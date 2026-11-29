@@ -47,7 +47,7 @@ def stage_generator(repo, dir)
   scripts = File.join(dir, 'scripts')
   FileUtils.mkdir_p(File.join(dir, 'assets/media/vreji'))
   FileUtils.mkdir_p(File.join(scripts, 'weasyprint'))
-  %w[generate_glossary.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-operators.json
+  %w[generate_glossary.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-signs.cjs
      weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
     FileUtils.cp(File.join(repo, 'scripts', file), File.join(scripts, file))
   end
@@ -178,7 +178,7 @@ Dir.mktmpdir do |dir|
     path, log, result = Open3.capture3(offline_env.merge('CLL_MATHJAX_DIR' => complete), 'ruby', resolver, build)
     check.(result.success? && path.strip == complete, "rejected a symlink to the complete installation:\n#{log}")
 
-    %w[glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-operators.json
+    %w[glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-signs.cjs
        weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
       File.open(File.join(scripts, file), 'a') { |f| f.puts }
       _output, log, result = run_generator(scripts, build)
@@ -222,6 +222,16 @@ Dir.mktmpdir do |dir|
   operators = sign_doc.xpath('//*[local-name()="mo"]').select { |node| %w[− + ±].include?(node.text) }
   check.(operators.count { |op| !op['form'] && !op['rspace'] && !op['lspace'] } == 7,
          'binary operators lost their spacing')
+
+  sign_table = JSON.parse(File.read(File.join(__dir__, 'test-mathml-signs.json')))
+  sign_inputs = sign_table.map { |label, tex, _mathml, _forms| [label, "$#{tex}$"] }
+  GlossaryMathML.render(sign_inputs, build_dir: build).zip(sign_table).each do |markup, (label, _tex, _mathml, expected)|
+    fragment = Nokogiri::XML::DocumentFragment.parse(markup) { |config| config.strict }
+    signs = fragment.xpath('.//*[local-name()="mo"]').select { |node| %w[+ − ± ∓].include?(node.text) }
+    check.(signs.map { |sign| sign['form'] } == expected, "wrong sign forms for #{label}: #{markup}")
+    check.(signs.all? { |sign| !sign['form'] || (sign['lspace'] == '0' && sign['rspace'] == '0') },
+           "a unary or postfix sign kept extra spacing for #{label}")
+  end
 
   ['x4', 'x 4', 'ab_5', 'ab _2', 'a b ^2'].each do |tex|
     File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })

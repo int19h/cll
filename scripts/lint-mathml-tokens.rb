@@ -1,5 +1,6 @@
 require 'json'
 require 'nokogiri'
+require 'open3'
 
 module MathMLTokens
   # MathJax 3's mo and mn font maps and its operator prime map replace
@@ -11,7 +12,7 @@ module MathMLTokens
   }.freeze
   PRIME_ALIASES = OPERATOR_ALIASES.keys - %w[- *]
   PRIME_MARKS = (PRIME_ALIASES + %w[′ ″ ‴ ‵ ‶ ‷ ⁗]).freeze
-  OPERATORS = JSON.parse(File.read(File.join(__dir__, 'mathml-operators.json'))).freeze
+  CLASSIFIER = File.join(__dir__, 'mathml-signs.cjs')
   ROOT = File.expand_path('..', __dir__)
   HEADER = <<~XML
     <!DOCTYPE book [<!ENTITY % pub SYSTEM "xml/iso-pub.ent">%pub;
@@ -23,6 +24,7 @@ module MathMLTokens
     doc = Nokogiri::XML("#{HEADER}#{source}\n</book>", File.join(ROOT, 'lint-mathml.xml')) do |config|
       config.strict.dtdload.noent.nonet
     end
+    forms = sign_forms(doc)
     doc.xpath('//*[local-name()="mo" or local-name()="mi" or local-name()="mn"]').flat_map do |token|
       next [] if token.namespace && token.namespace.href != 'http://www.w3.org/1998/Math/MathML'
 
@@ -42,9 +44,12 @@ module MathMLTokens
 
         "#{location}: <#{token.name}> uses #{char.inspect}, use #{glyph.inspect} instead"
       end
-      if token.name == 'mo' && OPERATORS.fetch('signs').include?(value) && prefix_sign?(token) &&
-         [token['form'], token['lspace'], token['rspace']] != %w[prefix 0 0]
+      if forms[token] == 'prefix' && [token['form'], token['lspace'], token['rspace']] != %w[prefix 0 0]
         diagnostics << "#{location}: mark the unary #{value} with form=\"prefix\" lspace=\"0\" rspace=\"0\""
+      elsif token['form'] == 'prefix' && %w[+ − ± ∓].include?(value) && !forms.key?(token)
+        diagnostics << "#{location}: remove prefix spacing from #{value}, which has no unary operand in this position"
+      elsif forms[token] == 'postfix' && token['form'] == 'prefix'
+        diagnostics << "#{location}: use postfix form for the doubled #{value}"
       end
       diagnostics
     end
@@ -52,50 +57,28 @@ module MathMLTokens
     ["#{path}: #{error.message}"]
   end
 
-  def self.prefix_sign?(token)
-    return true if token['form'] == 'prefix'
+  def self.sign_forms(doc)
+    roots = doc.xpath('//*[local-name()="math" or local-name()="mmlmath" or local-name()="mmlinlinemath"]')
+               .select { |node| node.namespace.nil? || node.namespace.href == 'http://www.w3.org/1998/Math/MathML' }
+    return {} if roots.empty?
 
-    item = token
-    while item.parent && operator_token(item.parent) == token
-      item = item.parent
-    end
-    return false unless OPERATORS.fetch('rows').include?(item.parent.name)
+    tokens = []
+    input = roots.map { |node| describe_node(node, tokens) }
+    json, diagnostics, status = Open3.capture3('node', CLASSIFIER, stdin_data: JSON.generate(input))
+    raise "MathML sign classifier failed: #{diagnostics}" unless status.success?
 
-    row = visible_children(item.parent)
-    index = row.index(item)
-    index < row.length - 1 && starts_operand?(row, index)
+    JSON.parse(json).to_h { |id, form| [tokens.fetch(id), form] }
   end
 
-  def self.visible_children(node)
-    node.element_children.reject { |child| OPERATORS.fetch('spaceLike').include?(child.name) }
+  def self.describe_node(node, tokens)
+    children = node.element_children
+    id = tokens.length
+    tokens << node
+    {id: id, kind: node.name, text: children.empty? ? node.text.strip : '',
+     form: node['form'], separator: node['separator'] == 'true',
+     children: children.map { |child| describe_node(child, tokens) }}
   end
-
-  def self.operator_token(node)
-    return node if node.nil? || node.name == 'mo'
-    return operator_token(node.element_children.first) if OPERATORS.fetch('scripts').include?(node.name)
-
-    if OPERATORS.fetch('singleItemRows').include?(node.name)
-      children = visible_children(node)
-      return operator_token(children.first) if children.length == 1
-    end
-    nil
-  end
-
-  def self.starts_operand?(row, index)
-    return true if index.zero?
-
-    previous = operator_token(row[index - 1])
-    return false unless previous
-    return true if previous['form'] == 'prefix'
-
-    symbol = previous.text.strip
-    return false if previous['form'] == 'postfix' || OPERATORS.fetch('postfix').include?(symbol) ||
-                    symbol.match?(/\A[\p{Pe}\p{Pf}]+\z/)
-
-    !OPERATORS.fetch('symmetricFences').include?(symbol) || previous['form'] == 'infix' ||
-      starts_operand?(row, index - 1)
-  end
-  private_class_method :prefix_sign?, :visible_children, :operator_token, :starts_operand?
+  private_class_method :sign_forms, :describe_node
 end
 
 if $PROGRAM_NAME == __FILE__

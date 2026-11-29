@@ -1,7 +1,7 @@
 // Convert a batch of glossary TeX fragments to inline MathML.
 const fs = require('node:fs');
 const mathjaxRequire = require('./mathjax_require.cjs');
-const operators = require('./mathml-operators.json');
+const {signForms} = require('./mathml-signs.cjs');
 
 const dependencies = process.env.CLL_MATHJAX_DIR;
 const {load} = mathjaxRequire(dependencies);
@@ -12,6 +12,7 @@ if (mathjax.version !== pinnedVersion) {
 }
 const {TeX} = load('@mathjax/src/js/input/tex.js');
 const {STATE} = load('@mathjax/src/js/core/MathItem.js');
+const {TEXCLASS} = load('@mathjax/src/js/core/MmlTree/MmlNode.js');
 const {SerializedMmlVisitor} = load('@mathjax/src/js/core/MmlTree/SerializedMmlVisitor.js');
 const {liteAdaptor} = load('@mathjax/src/js/adaptors/liteAdaptor.js');
 const {RegisterHTMLHandler} = load('@mathjax/src/js/handlers/html.js');
@@ -72,42 +73,26 @@ function hasContent(node) {
   return !rowWrappers.includes(node.kind) || node.childNodes.some(hasContent);
 }
 
-function visibleChildren(node) {
-  return node.childNodes.filter(child => !operators.spaceLike.includes(child.kind));
+function describeNode(node) {
+  const texClass = node.getProperty('texClass');
+  return {
+    node,
+    kind: node.kind,
+    text: node.isToken ? node.getText().trim() : '',
+    form: node.attributes?.getExplicit('form'),
+    separator: node.attributes?.getExplicit('separator') === true,
+    namedOperator: texClass === TEXCLASS.OP,
+    fence: texClass === TEXCLASS.OPEN ? 'opening' : texClass === TEXCLASS.CLOSE ? 'closing' : undefined,
+    children: node.isToken ? [] : node.childNodes.map(describeNode),
+  };
 }
 
-function operatorToken(node) {
-  if (!node || node.isKind('mo')) return node;
-  if (operators.scripts.includes(node.kind)) return operatorToken(node.childNodes[0]);
-  if (operators.singleItemRows.includes(node.kind)) {
-    const items = visibleChildren(node);
-    if (items.length === 1) return operatorToken(items[0]);
+function markSigns(root) {
+  for (const [{node}, form] of signForms(describeNode(root))) {
+    node.attributes.set('form', form);
+    node.attributes.set('lspace', '0');
+    node.attributes.set('rspace', '0');
   }
-}
-
-function startsOperand(row, index) {
-  if (index === 0) return true;
-  const previous = operatorToken(row[index - 1]);
-  if (!previous) return false;
-  const form = previous.attributes.getExplicit('form');
-  const symbol = previous.getText().trim();
-  if (form === 'prefix') return true;
-  if (form === 'postfix' || operators.postfix.includes(symbol) || /^[\p{Pe}\p{Pf}]+$/u.test(symbol)) return false;
-  return !operators.symmetricFences.includes(symbol) || form === 'infix' || startsOperand(row, index - 1);
-}
-
-function markPrefixOperators(node) {
-  if (operators.rows.includes(node.kind)) {
-    const row = visibleChildren(node);
-    row.slice(0, -1).forEach((item, index) => {
-      const sign = operatorToken(item);
-      if (!sign || !operators.signs.includes(sign.getText().trim()) || !startsOperand(row, index)) return;
-      sign.attributes.set('form', 'prefix');
-      sign.attributes.set('lspace', '0');
-      sign.attributes.set('rspace', '0');
-    });
-  }
-  node.childNodes.forEach(markPrefixOperators);
 }
 
 function toMathML(tex) {
@@ -115,7 +100,7 @@ function toMathML(tex) {
   if (node.attributes.get('display') === 'block') throw new Error('Expected inline TeX, not a display environment');
   if (!hasContent(node)) throw new Error('TeX produced an empty expression');
   checkMath(node);
-  markPrefixOperators(node);
+  markSigns(node);
   return visitor.visitTree(node);
 }
 

@@ -23,9 +23,10 @@ module InlineMath
     node.name == 'inlineequation' && node.element_children.any? { |child| child.name == 'math' }
   end
 
-  # Only ordinary-sized tokens and one level of scripts fit the compact
-  # Prince line. Unknown elements, sizing, and taller layout keep their height.
-  def self.compact_math?(node, scripts: true)
+  # Numbered slot subscripts fit the compact Prince line. Letter subscripts
+  # can descend further. Superscripts and tall layouts reserve their height
+  # so that an upper script cannot collide with the preceding line.
+  def self.compact_math?(node, subscript: true)
     attributes = node.attribute_nodes.map(&:name)
     children = node.element_children
     if COMPACT_TOKENS.key?(node.name)
@@ -36,9 +37,11 @@ module InlineMath
     return false unless attributes.empty?
     case node.name
     when 'math', 'mrow'
-      children.all? { |child| compact_math?(child, scripts: scripts) }
-    when 'msub', 'msup'
-      scripts && children.length == 2 && children.all? { |child| compact_math?(child, scripts: false) }
+      children.all? { |child| compact_math?(child, subscript: subscript) }
+    when 'msub'
+      base, index = children
+      subscript && children.length == 2 && compact_math?(base, subscript: false) &&
+        index.name == 'mn' && compact_math?(index, subscript: false)
     else
       false
     end

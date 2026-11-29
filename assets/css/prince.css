@@ -34,6 +34,6 @@
    used to be that h4. The shared rule is 1em, which is 9pt here. */
 h3.bridgehead { font-size: 12pt; margin: 16pt 0; font-weight: bold; }
 
-/* Keep short equations visible without increasing the prose line height.
-   Taller equations keep their natural height. */
+/* Numbered slot subscripts fit within the prose line. Superscripts and
+   expressions that can extend further keep their natural height. */
 .math-nobreak.math-compact { line-height: none; }

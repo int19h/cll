@@ -25,6 +25,31 @@ expected = [
 ]
 abort "Unexpected lint results:\n#{errors.join("\n")}" unless errors == expected
 
+sign_cases = JSON.parse(File.read(File.join(__dir__, 'test-mathml-signs.json')))
+sign_cases.each do |label, _tex, body, forms|
+  doc = Nokogiri::XML("<math>#{body}</math>") { |config| config.strict }
+  signs = doc.xpath('//mo').select { |node| %w[+ − ± ∓].include?(node.text) }
+  abort "Wrong fixture length for #{label}" unless signs.size == forms.size
+  errors = MathMLTokens.errors(doc.root.to_xml, 'unary.xml')
+  abort "#{label}: #{errors.inspect}" unless errors.size == forms.count('prefix')
+
+  signs.zip(forms).each do |sign, form|
+    next unless form
+
+    sign['form'] = form
+    sign['lspace'] = sign['rspace'] = '0'
+  end
+  errors = MathMLTokens.errors(doc.root.to_xml, 'marked.xml')
+  abort "#{label}: #{errors.inspect}" unless errors.empty?
+
+  signs.zip(forms).reject { |_sign, form| form == 'prefix' }.each do |sign, _form|
+    sign['form'] = 'prefix'
+    errors = MathMLTokens.errors(doc.root.to_xml, 'incorrect.xml')
+    abort "Incorrect prefix accepted for #{label}" unless errors.one?
+    sign.remove_attribute('form')
+  end
+end
+
 %w[− + ± ∓].each do |sign|
   bare = "<mo>#{sign}</mo>"
   marked = %(<mo form="prefix" lspace="0" rspace="0">#{sign}</mo>)

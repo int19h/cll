@@ -40,11 +40,18 @@ module InlineMath
       children.all? { |child| compact_math?(child, subscript: subscript) }
     when 'msub'
       base, index = children
-      subscript && children.length == 2 && compact_math?(base, subscript: false) &&
-        index.name == 'mn' && compact_math?(index, subscript: false)
+      subscript && children.length == 2 && compact_math?(base, subscript: false) && numbered_index?(index)
     else
       false
     end
+  end
+
+  def self.numbered_index?(node)
+    # MathJax wraps a braced number in one or more plain rows.
+    while node.name == 'mrow' && node.attribute_nodes.empty? && node.element_children.one?
+      node = node.element_children.first
+    end
+    node.name == 'mn' && compact_math?(node, subscript: false)
   end
 
   def self.compact_part?(node)

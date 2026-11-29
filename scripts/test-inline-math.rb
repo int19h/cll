@@ -56,10 +56,13 @@ class InlineMathTest < Minitest::Test
 
   def test_only_short_default_size_equation_groups_get_compact_line_height
     short = '<msub><mrow><mi/><mi>x</mi></mrow><mn>1</mn></msub>'
+    braced = '<msub><mi>x</mi><mrow><mrow><mn>1</mn></mrow></mrow></msub>'
     numeric_superscript = '<msup><mi>x</mi><mn>2</mn></msup>'
     wide = '<mfrac><mi>x</mi><mi>y</mi></mfrac>'
     tall = [
-      numeric_superscript, '<msup><mi>x</mi><mi>b</mi></msup>', '<msub><mi>x</mi><mi>g</mi></msub>',
+      numeric_superscript, '<msup><mi>x</mi><mi>b</mi></msup>',
+      '<msub><mi>x</mi><mrow><mi>g</mi></mrow></msub>',
+      '<msub><mi>x</mi><mrow mathsize="200%"><mn>1</mn></mrow></msub>',
       wide, "<mfrac>#{wide}<mi>y</mi></mfrac>", '<msqrt><mi>x</mi></msqrt>',
       '<mroot><mi>x</mi><mn>3</mn></mroot>',
       "<msup>#{short}<mn>1</mn></msup>", '<msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup>',
@@ -69,11 +72,11 @@ class InlineMathTest < Minitest::Test
       '<mstyle mathsize="200%"><mi>x</mi></mstyle>', '<mo>∫</mo>'
     ]
     equation = ->(math) { "<inlineequation><math>#{math}</math></inlineequation>" }
-    input = [short, '<mi>x</mi>', *tall].map { |math| "<para>here #{equation.call(math)}.</para>" }
+    input = [short, braced, '<mi>x</mi>', *tall].map { |math| "<para>here #{equation.call(math)}.</para>" }
     input << "<para>here #{equation.call(short)}=#{equation.call(numeric_superscript)}.</para>"
     doc = Nokogiri::XML("<root>#{input.join}</root>")
     wrap(doc)
-    assert_equal 2, doc.xpath("#{GROUP}[contains(@role, 'math-compact')]").size
+    assert_equal 3, doc.xpath("#{GROUP}[contains(@role, 'math-compact')]").size
     assert_equal tall.size + 1, doc.xpath("#{GROUP}[not(contains(@role, 'math-compact'))]").size
   end
 

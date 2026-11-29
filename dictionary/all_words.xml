@@ -2371,7 +2371,7 @@
       </user>
       <definition>letteral for a.</definition>
       <definitionid>63993</definitionid>
-      <notes>Synonymous with the original CLL definition of .{abu}.</notes>
+      <notes>Names the same letter as {.abu}.</notes>
       <glossword word="a"/>
     </valsi>
     <valsi word=".azarbaiDJAN" type="cmevla">
@@ -84324,7 +84324,7 @@
       </user>
       <definition>$x_{1}$ is a/the arm [body-part] of $x_{2}$; [metaphor: branch with strength].</definition>
       <definitionid>54</definitionid>
-      <notes>Also elbow (= {bircidni}), wrist (= {xanterjo'e}), appendage (but jimca, rebla preferred).  See also {jimca}, {janco}, {xance}, {rebla}.</notes>
+      <notes>Also elbow (= {bircidni}), wrist (= {xanterjo'e}), or appendage. See also {jimca}, {janco}, {xance}, {rebla}.</notes>
       <glossword word="arm" sense="shoulder appendage"/>
     </valsi>
     <valsi word="birke'a" type="lujvo">
@@ -91333,7 +91333,7 @@
       </user>
       <definition>argument list separator: acts as a comma between arguments in an argument list supplied to a function.</definition>
       <definitionid>38139</definitionid>
-      <notes>"ce'oi" is the word of choice to separate the arguments in $bridi_3$. Using {ce'o} there has obvious limitations when the selbri actually calls for a sequence. Obviously, ce'oi has issues too if the selbri can accept an argument list, but this can be circumvented more readily with {ke}...{ke'e} brackets than it can with {ce'o}. Consider ".i lo ka broda cu selbri fi ko'a ce'o ko'e". Without inspecting the type requirements of {broda} and the respective types of {ko'a} and {ko'e}, one cannot determine the meaning of the {bridi}. Furthermore, if one accepts non-static typing of {sumti} places, multiple correct answers can be given for a question asking what is the $bridi_1$. This would create ambiguity that is otherwise resolved by "ce'oi". See also {ka}, {du'u}, {me'au}</notes>
+      <notes>The proposed connective {ce'oi} separates arguments supplied to a function. Using {ce'o} there has obvious limitations when the selbri actually calls for a sequence. Obviously, ce'oi has issues too if the selbri can accept an argument list, but this can be circumvented more readily with {ke}...{ke'e} brackets than it can with {ce'o}. Consider ".i lo ka broda cu selbri fi ko'a ce'o ko'e". Without inspecting the type requirements of {broda} and the respective types of {ko'a} and {ko'e}, one cannot determine the meaning of the {bridi}. Furthermore, if one accepts non-static typing of {sumti} places, multiple correct answers can be given for a question asking what is the $bridi_1$. This would create ambiguity that is otherwise resolved by "ce'oi". See also {ka}, {du'u}, {me'au}</notes>
       <glossword word="argument list separator"/>
     </valsi>
     <valsi word="ce'ol" type="cmevla">
@@ -98114,7 +98114,7 @@
       </user>
       <definition>$x_{1}$ is a member/element of set $x_{2}$; $x_{1}$ belongs to group $x_{2}$; $x_{1}$ is amid/among/amongst group $x_{2}$.</definition>
       <definitionid>194</definitionid>
-      <notes>$x_1$ may be a complete or incomplete list of members; $x_2$ is normally marked by la'i/le'i/lo'i, defining the set in terms of its common property(ies), though it may be a complete enumeration of the membership.  See also {ciste}, {porsi}, {jbini}, {girzu}, {gunma}, {klesi}, cmavo list {mei}, {kampu}, {lanzu}, {liste}.</notes>
+      <notes>$x_1$ may be a complete or incomplete list of members; $x_2$ can be a set described with {le'i} or {lo'i}, a set named with {la'i}, or an enumeration of the whole membership.  See also {ciste}, {porsi}, {jbini}, {girzu}, {gunma}, {klesi}, cmavo list {mei}, {kampu}, {lanzu}, {liste}.</notes>
       <glossword word="belong to" sense="be a member of"/>
       <glossword word="member"/>
     </valsi>
@@ -107791,7 +107791,7 @@
       </user>
       <definition>$x_{1}$ is a ring/annulus/torus/circle [shape/form] of material $x_{2}$, inside diam. $x_{3}$, outside diam. $x_{4}$.</definition>
       <definitionid>300</definitionid>
-      <notes>Also ellipse, oval (= {jincla}); (usage has been for near-circles, such as tight spirals, even if not closed loops).  Also band, belt, encircle (= {jinsru}).  See also {clupa}, {cukla}, {dasri}, {karli}, {sovda}, {sruri}, {konju}.</notes>
+      <notes>Also ellipse, oval (= {jincla}). A near-circle can include a tight spiral even if the loop is open.  Also band, belt, encircle (= {jinsru}).  See also {clupa}, {cukla}, {dasri}, {karli}, {sovda}, {sruri}, {konju}.</notes>
       <glossword word="ring"/>
     </valsi>
     <valsi word="djintrau" type="fu'ivla">
@@ -111290,7 +111290,7 @@
       </user>
       <definition>letteral for e.</definition>
       <definitionid>63994</definitionid>
-      <notes>Synonymous with the original CLL definition of .{ebu}.</notes>
+      <notes>Names the same letter as {.ebu}.</notes>
       <glossword word="e"/>
     </valsi>
     <valsi word=".ezga" type="fu'ivla">
@@ -120234,7 +120234,7 @@
       </user>
       <definition>sumti assignment; used to define/assign ko'a/fo'a series pro-sumti; Latin 'sive'.</definition>
       <definitionid>1597</definitionid>
-      <notes>Note: Directionality of assignment may be ambiguous. {ca'e} on the "toward" side may be used to disambiguate.</notes>
+      <notes>The sumti that supplies the referent can go on either side of {goi}.</notes>
       <glossword word="pro-sumti assign"/>
     </valsi>
     <valsi unofficial="true" word="goi'e" type="experimental cmavo">
@@ -125114,7 +125114,7 @@
       </user>
       <definition>reset bridi-level to zero</definition>
       <definitionid>66786</definitionid>
-      <notes>Auto-inserts all necessary terminators to reset to the top-level bridi of the sentence (i.e. everything that {i} would insert except the last {vau}). This is useful if you have opened multiple NU/NOI subclauses, and just want to close them all to add more sumti, terms, or a {xoi} clause to the main bridi without using a bunch of terminators. // May also be used with UI-cmavo. UI-cmavo placed immediately after {i'au} would scope over the entire sentence. This is useful for attaching attitudinals as afterthoughts, without having to close the entire sentence manually with the right number of {vau}s. See {ji'au}, {fu'e}, {fu'o}.</notes>
+      <notes>Closes open subordinate constructs and returns to the main bridi. The speaker can then add terms or an experimental {xoi} phrase. An indicator immediately after {i'au} applies to the whole sentence. See also {ji'au}, {fu'e}, {fu'o}.</notes>
       <glossword word="reset bridi-level to zero"/>
     </valsi>
     <valsi unofficial="true" word="ia'u" type="experimental cmavo">
@@ -126834,7 +126834,7 @@
       </user>
       <definition>letteral for i.</definition>
       <definitionid>63995</definitionid>
-      <notes>Synonymous with the original CLL definition of .{ibu}.</notes>
+      <notes>Names the same letter as {.ibu}.</notes>
       <glossword word="i"/>
     </valsi>
     <valsi unofficial="true" word="iy" type="experimental cmavo">
@@ -133288,7 +133288,7 @@
       </user>
       <definition>non-logical connective: the more ..., the more...</definition>
       <definitionid>71441</definitionid>
-      <notes>These examples use the experimental connective {jo'oi}. Usually connects two sentences. "broda .i jo'oi brode" means roughly "the more broda, the more brode" (German "je... desto") and more precisely "lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba". Negating a component changes "zenba" to "jdika". For example, "jo'oi nai" means "the more..., the less...". A preceding na, as in NA jo'oi NAI, requires a grammar that allows na before a nonlogical connective. Using SE swaps the antecedent with the consequent. While this connective usually connects sentences, it is perfectly correct to use it to connect anything that non-logical connectives can. "mi ecre jo'oi certu" means "the more I practice, the more I'm skilled".</notes>
+      <notes>These examples use the experimental connective {jo'oi}. "broda .i jo'oi brode" means roughly "the more broda, the more brode" (German "je... desto") and more precisely "lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba". Negating a component changes "zenba" to "jdika". For example, "jo'oi nai" means "the more..., the less...". A preceding na, as in NA jo'oi NAI, requires a grammar that allows na before a nonlogical connective. Using SE swaps the antecedent with the consequent. The dictionary also proposes this connective in other JOI positions, such as between tanru components. "mi ecre jo'oi certu" means "the more I practice, the more I'm skilled".</notes>
     </valsi>
     <valsi word="jordo" type="gismu">
       <rafsi>jor</rafsi>
@@ -134634,7 +134634,7 @@
       </user>
       <definition>$l_1$ is a regular/predictable lujvo (compound predicate word) with meaning $l_2$ and arguments $l_3$ built from phrase $l_4$ and having an argument structure according to rule $j_1$.</definition>
       <definitionid>15580</definitionid>
-      <notes>A Lojban-specific term. The approach of jvajvo is intended to at least constrain what the $x_2$, $x_3$, $x_4$... etc. of a lujvo may be, and also to draw the semantic values of those places from the semantic values of the places of the component brivla. The rationale is that the place structure of an unknown {lujvo} should not require memorization. This was previously known as ``{dikyjvo}''; a mistranslation of ``regular lujvo'', as it used the wrong sense of ``regular'' (see {dikni}).</notes>
+      <notes>A Lojban-specific term. The approach of jvajvo is intended to at least constrain what the $x_2$, $x_3$, $x_4$... etc. of a lujvo may be, and also to draw the semantic values of those places from the semantic values of the places of the component brivla. The rationale is that the place structure of an unknown {lujvo} should not require memorization. This was previously known as “{dikyjvo}”; a mistranslation of “regular lujvo”, as it used the wrong sense of “regular” (see {dikni}).</notes>
     </valsi>
     <valsi word="jvalriio" type="fu'ivla">
       <user>
@@ -140832,7 +140832,7 @@
       </user>
       <definition>$x_{1}$ (object/medium) is clear/transparent/without obstacle to in-the-clear $x_{2}$ [transmission].</definition>
       <definitionid>586</definitionid>
-      <notes>Also lucid; $x_2$ remains apparent/lucid/clear (figurative use for 'understandable' is discouraged, better expressed as = {filseljmi} or {filsmu}).  (cf. {kandi}, {zunti} - {nalzu'i} is better for 'unhindered')</notes>
+      <notes>Also lucid. For the sense ‘understandable’, see {filseljmi} or {filsmu}. For ‘unhindered’, see {nalzu'i}. See also {kandi}, {zunti}.</notes>
       <glossword word="clear"/>
       <glossword word="direct" sense="straight/constant without interruption"/>
     </valsi>
@@ -141904,7 +141904,7 @@
       </user>
       <definition>discursive: imperative/hortative</definition>
       <definitionid>37902</definitionid>
-      <notes>With the experimental command marker, ``{ko}'' is a short form of ''{do} {ko'oi}''; broader term than {au}, {a'o}, {e'o}, {e'u}, {e'a}, {ei}; {minde}, {cpedu}, {curmi}, {pacna}, {stidi}, {djica}, {bilga}</notes>
+      <notes>With the experimental command marker, “{ko}” is a short form of “{do} {ko'oi}”; broader term than {au}, {a'o}, {e'o}, {e'u}, {e'a}, {ei}; {minde}, {cpedu}, {curmi}, {pacna}, {stidi}, {djica}, {bilga}</notes>
       <glossword word="hortative"/>
       <glossword word="imperative"/>
     </valsi>
@@ -144899,7 +144899,7 @@
       </user>
       <definition>opens a grammatical name quotation. li'u closes it. The quotation refers to what the text names.</definition>
       <definitionid>38146</definitionid>
-      <notes>Used to make more complex names where simple {la} doesn't apply, e.g. some book/song titles. Arbitrary non-Lojban text can be quoted with {la'o}. See also {lai'e} of LAhE, {la'ai} of LOhU and {la'o} of ZOI for naming cmavo.</notes>
+      <notes>Used to make more complex names where simple {la} doesn't apply, e.g. some book/song titles. Arbitrary non-Lojban text can be quoted with {la'o}. See also the experimental {lai'e} of LAhE and {la'ai} of LOhU. Standard {la'o} can name a cmavo with a delimited quotation.</notes>
       <glossword word="name quote" sense="grammatical lojban text"/>
     </valsi>
     <valsi word="labdjasluni" type="lujvo">
@@ -145348,7 +145348,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>name descriptor: the set of those named ... ; takes name or selbri description.</definition>
+      <definition>name set article: a set whose members the speaker has in mind and names with a predicate or a string of cmevla.</definition>
       <definitionid>1738</definitionid>
       <glossword word="the set of named"/>
     </valsi>
@@ -145895,7 +145895,7 @@
         <username>daniel</username>
         <realname>Daniel Brockman</realname>
       </user>
-      <definition>single-word name: quotes one following word as a name. Pauses delimit it in speech and whitespace delimits it in writing.</definition>
+      <definition>single-word name: quotes one following non-Lojban word as a name. Pauses delimit it in speech and whitespace delimits it in writing.</definition>
       <definitionid>16347</definitionid>
       <notes>See also {la'o}, {zo'oi}.</notes>
       <glossword word="1-word non-Lojban name"/>
@@ -146771,7 +146771,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>non-veridical descriptor: the set of those described as ..., treated as a set.</definition>
+      <definition>specific set article: a set whose members the speaker has in mind and describes as fitting the predicate.</definition>
       <definitionid>1755</definitionid>
       <glossword word="the set described"/>
     </valsi>
@@ -156755,8 +156755,9 @@
         <username>spheniscine</username>
         <realname>Jonathan</realname>
       </user>
-      <definition>gadganzu group article: “which group of ...?”</definition>
+      <definition>interrogative group article: “which group of ...?”</definition>
       <definitionid>66358</definitionid>
+      <notes>This is the interrogative group article in the gadganzu proposal.</notes>
       <glossword word="which group" sense="interrogative article"/>
     </valsi>
     <valsi word="mo'ipa'o" type="cmavo-compound">
@@ -161555,7 +161556,7 @@
       </user>
       <definition>$x_{1}$ is a boy/lad [young male person] of age $x_{2}$ immature by standard $x_{3}$.</definition>
       <definitionid>775</definitionid>
-      <notes>Word dispreferred in metaphor/example as sexist; (use verba).  See also {nixli}, {verba}, {nanmu}, {bersa}.</notes>
+      <notes>For a child of unspecified gender, see {verba}. See also {nixli}, {nanmu}, {bersa}.</notes>
       <glossword word="boy"/>
     </valsi>
     <valsi word="nanlybakni" type="lujvo">
@@ -161586,7 +161587,7 @@
       </user>
       <definition>$x_{1}$ is a man/men; $x_{1}$ is a male humanoid person [not necessarily adult].</definition>
       <definitionid>776</definitionid>
-      <notes>Word dispreferred in metaphor/example as sexist; (use remna or prenu).  See also {ninmu}, {remna}, {prenu}, {makcu}, {nanla}, {bersa}.</notes>
+      <notes>For a person of unspecified gender, see {remna} or {prenu}. See also {ninmu}, {makcu}, {nanla}, {bersa}.</notes>
       <glossword word="man"/>
     </valsi>
     <valsi word="nanrkafkaso" type="fu'ivla">
@@ -163821,7 +163822,7 @@
       </user>
       <definition>$x_{1}$ is a woman/women; $x_{1}$ is a female humanoid person [not necessarily adult].</definition>
       <definitionid>793</definitionid>
-      <notes>Word dispreferred in metaphor/example as sexist; (use remna or prenu).  See also {nanmu}, {remna}, {prenu}, {makcu}, {nixli}.</notes>
+      <notes>For a person of unspecified gender, see {remna} or {prenu}. See also {nanmu}, {makcu}, {nixli}.</notes>
       <glossword word="woman"/>
     </valsi>
     <valsi word="ninmu'o" type="lujvo">
@@ -164280,7 +164281,7 @@
       </user>
       <definition>$x_{1}$ is a girl [young female person] of age $x_{2}$ immature by standard $x_{3}$.</definition>
       <definitionid>797</definitionid>
-      <notes>Word dispreferred in metaphor/example as sexist; (use verba).  See also {nanla}, {verba}, {ninmu}.</notes>
+      <notes>For a child of unspecified gender, see {verba}. See also {nanla}, {ninmu}.</notes>
       <glossword word="girl"/>
     </valsi>
     <valsi word="no" type="cmavo">
@@ -164432,7 +164433,7 @@
       </user>
       <definition>incidental adverbial: the event of the main bridi fills the first place of the modifying predicate. The sentence asserts the main bridi. It adds a separate assertion that the event satisfies the modifying predicate. The elidable terminator is fe'u. For example, broda noi'a brode means lo nu broda ku goi ko'a cu fasnu .i ko'a brode.</definition>
       <definitionid>68607</definitionid>
-      <notes>Has rightward scope. Terminator {fe'u}. See also {poi'a}, {poi'o'a}, {noi'o'a}, {soi'a}, {soi}.</notes>
+      <notes>The example in the definition uses experimental adverbial syntax. Has rightward scope. Terminator {fe'u}. See also {poi'a}, {poi'o'a}, {noi'o'a}, {soi'a}, {soi}.</notes>
       <glossword word="incidental bridi adverbial"/>
     </valsi>
     <valsi unofficial="true" word="noi'a'u" type="experimental cmavo">
@@ -167667,7 +167668,7 @@
       </user>
       <definition>letteral for o.</definition>
       <definitionid>63996</definitionid>
-      <notes>Synonymous with the original CLL definition of .{obu}.</notes>
+      <notes>Names the same letter as {.obu}.</notes>
       <glossword word="o"/>
     </valsi>
     <valsi word="pa" type="cmavo">
@@ -173888,7 +173889,7 @@
       </user>
       <definition>restrictive adverbial: the event of the main bridi fills the first place of the modifying predicate. The sentence asserts both that the event occurs and that it satisfies the modifying predicate. The elidable terminator is fe'u. For example, broda poi'a brode means lo nu broda cu fasnu gi'e brode.</definition>
       <definitionid>68606</definitionid>
-      <notes>Has rightward scope. Terminator {fe'u}. See also {noi'a}, {poi'o'a}, {noi'o'a}, {soi'a}, {soi}.</notes>
+      <notes>The example in the definition uses experimental adverbial syntax. Has rightward scope. Terminator {fe'u}. See also {noi'a}, {poi'o'a}, {noi'o'a}, {soi'a}, {soi}.</notes>
       <glossword word="restrictive bridi adverbial"/>
     </valsi>
     <valsi unofficial="true" word="poi'a'u" type="experimental cmavo">
@@ -181943,9 +181944,9 @@
         <username>gusnikantu</username>
         <realname>guskant</realname>
       </user>
-      <definition>universal plural quantifier. ``All.''</definition>
+      <definition>universal plural quantifier. “All.”</definition>
       <definitionid>56838</definitionid>
-      <notes>With the experimental plural quantifiers, ``{ro'oi} {da}'' = ``{na} {ku} {su'oi} {da} {na} {ku}.'' cf. {ro} which is a universal singular quantifier.</notes>
+      <notes>With the experimental plural quantifiers, “{ro'oi} {da}” = “{na} {ku} {su'oi} {da} {na} {ku}.” cf. {ro} which is a universal singular quantifier.</notes>
       <glossword word="all" sense="in a universe of discourse"/>
     </valsi>
     <valsi word="ro'onai" type="cmavo-compound">
@@ -190760,7 +190761,7 @@
       </user>
       <definition>$x_{1}$ is the class of structure word $x_{2}$, which means or has function $x_{3}$ in language $x_{4}$.</definition>
       <definitionid>9510</definitionid>
-      <notes>$x_2$ can, for some speakers, take not just cmavo but any word.</notes>
+      <notes>The book groups cmavo by grammatical function. Each class takes its name from a representative cmavo.</notes>
       <glossword word="structure word class"/>
     </valsi>
     <valsi word="selmarde" type="lujvo">
@@ -191794,7 +191795,7 @@
       </user>
       <definition>$x_1$ is the modifying part of binary metaphor $x_2$ with modified part/modificand $x_3$ giving meaning $x_4$ in usage/instance $x_5$</definition>
       <definitionid>38079</definitionid>
-      <notes>In both English and Lojban, the word {seltau} is the usual way to refer to the left word in a tanru, whereas {tertau} refers to the right word in the tanru.</notes>
+      <notes>Each component of a tanru can itself be a tanru. The {seltau} modifies the {tertau}, which supplies the main meaning.</notes>
       <glossword word="binary metaphor modifier" sense="left part of tanru"/>
     </valsi>
     <valsi word="seltaxygau" type="lujvo">
@@ -195650,7 +195651,7 @@
       </user>
       <definition>$x_{1}$ reflects Gaelic/Scottish culture/nationality/language in aspect $x_{2}$.</definition>
       <definitionid>1029</definitionid>
-      <notes>Irish (= {sicko'o}), Scottish (= {sunko'o}), Celtic (= {dzeko'o}), Welsh (= {nanko'o}), Breton (= {fasko'o}); since Scottish/Gaelic is only the northern branch of the Celtic tribes, many would prefer a fu'ivla for Celtic; nationalism might also demand a separate fu'ivla for Irish.  See also {brito}, {glico}.</notes>
+      <notes>Irish (= {sicko'o}), Scottish (= {sunko'o}), Celtic (= {dzeko'o}), Welsh (= {nanko'o}), Breton (= {fasko'o}).  See also {brito}, {glico}.</notes>
       <glossword word="Scottish"/>
     </valsi>
     <valsi word="skrante" type="fu'ivla">
@@ -204534,9 +204535,9 @@
         <username>gusnikantu</username>
         <realname>guskant</realname>
       </user>
-      <definition>existential plural quantifier. ``There is/are.''</definition>
+      <definition>existential plural quantifier. “There is/are.”</definition>
       <definitionid>56835</definitionid>
-      <notes>With the experimental plural quantifiers, ``{su'oi} {da}'' = ``{na} {ku} {ro'oi} {da} {na} {ku}.'' cf. {su'o} which is an existential singular quantifier.</notes>
+      <notes>With the experimental plural quantifiers, “{su'oi} {da}” = “{na} {ku} {ro'oi} {da} {na} {ku}.” cf. {su'o} which is an existential singular quantifier.</notes>
       <glossword word="There are" sense="existence in a universe of discourse"/>
       <glossword word="There is" sense="existence in a universe of discourse"/>
     </valsi>
@@ -207297,7 +207298,7 @@
       </user>
       <definition>$x_1$ is the "ce ki tau jau" dialect of Lojban, used by $x_2$ to communicate $x_3$ (si'o/du'u)</definition>
       <definitionid>66780</definitionid>
-      <notes>Place structure based on {bangu}. Refers to a dialect of Lojban that swaps certain longer, common, cmavo with shorter, rarer, cmavo: see &lt;a href="http://mw.lojban.org/papri/ce_ki_tau_jau"&gt;http://mw.lojban.org/papri/ce_ki_tau_jau&lt;/a&gt;. Use of this dialect can be marked with the experimental dialect header "{jo'au} tcekitaujau". Also see {tcekitaujei}.</notes>
+      <notes>Place structure based on {bangu}. Refers to a dialect of Lojban that swaps certain longer, common, cmavo with shorter, rarer, cmavo: see http://mw.lojban.org/papri/ce_ki_tau_jau. Use of this dialect can be marked with the experimental dialect header "{jo'au} tcekitaujau". Also see {tcekitaujei}.</notes>
       <glossword word="ce ki tau jau" sense="Lojban dialect"/>
     </valsi>
     <valsi word="tcekitaujei" type="fu'ivla">
@@ -211035,7 +211036,7 @@
       </user>
       <definition>$x_1$ is the modified part/modificand of binary metaphor $x_2$ with modifying part $x_3$, giving meaning $x_4$ in usage/instance $x_5$</definition>
       <definitionid>38080</definitionid>
-      <notes>In both English and Lojban, the word {seltau} is the usual way to refer to the left word in a tanru, whereas {tertau} refers to the right word in the tanru.</notes>
+      <notes>Each component of a tanru can itself be a tanru. The {seltau} modifies the {tertau}, which supplies the main meaning.</notes>
       <glossword word="binary metaphor modificand" sense="right part of tanru"/>
     </valsi>
     <valsi word="tertcidu" type="lujvo">
@@ -224009,7 +224010,7 @@
       </user>
       <definition>$xa_1=z_1$ is better than $z_2$ for $xa_2$ by standard $xa_3$, by amount $z_4$.</definition>
       <definitionid>14506</definitionid>
-      <notes>Cf. {xamgu}, {zmadu}, {xlame'a}, {xauzma}, {xagmau}, {xagrai}. The canonical form is {xauzma}.</notes>
+      <notes>Cf. {xamgu}, {zmadu}, {xlame'a}, {xauzma}, {xagmau}, {xagrai}.</notes>
       <glossword word="better" sense="by the standard of goodness"/>
       <keyword word="better" place="1" sense="by the standard of goodness"/>
       <keyword word="worse" place="2" sense="by the standard of goodness"/>
@@ -224127,7 +224128,7 @@
       </user>
       <definition>discursive: imagining/roleplaying - not imagining/"out of character / in real life"</definition>
       <definitionid>66005</definitionid>
-      <notes>Denotes imaginary/roleplaying actions and events. Serves much the same purpose as *star-quotes* or the /me function [experimental equivalent: xa'i mi] would in online communities. Cf. {da'i}, {xanri}, {xarpei}</notes>
+      <notes>Denotes imaginary/roleplaying actions and events. Serves much the same purpose as asterisks around an action or the /me function [experimental equivalent: xa'i mi] would in online communities. Cf. {da'i}, {xanri}, {xarpei}</notes>
       <glossword word="imagination" sense="discursive"/>
       <glossword word="roleplay" sense="discursive"/>
     </valsi>
@@ -227511,7 +227512,7 @@
       </user>
       <definition>attitudinal modifier: sarcastically - sincerely/honestly</definition>
       <definitionid>20345</definitionid>
-      <notes>There is no good attitudinal for sarcasm. Chosen for its similarity to {zo'o}.</notes>
+      <notes>It marks the preceding indicator as sarcastic. On its own, it marks the utterance. With {nai}, it marks sincerity.</notes>
       <glossword word="sarcastically" sense="ironically taunting"/>
       <glossword word="sarcastically" sense="untruthfully humorous"/>
     </valsi>
@@ -230755,7 +230756,7 @@
       </user>
       <definition>joins a word or bound unit on each side into a single brivla, in left-to-right order.</definition>
       <definitionid>2404</definitionid>
-      <notes>To make tanru out of arbitrary cmavo, use {ze'oi} instead.</notes>
+      <notes>The result is a brivla and can serve as a component of a tanru, even when the input words are cmavo.</notes>
       <glossword word="lujvo glue"/>
     </valsi>
     <valsi unofficial="true" word="zei'a" type="experimental cmavo">
@@ -233029,9 +233030,9 @@
         <username>rlpowell</username>
         <realname>Robin Lee Powell</realname>
       </user>
-      <definition>Something associated with; equivalent to ''zo'e pe'' or "lo co'e be".</definition>
+      <definition>Something associated with. Equivalent to “zo'e pe” or “lo co'e be”.</definition>
       <definitionid>19060</definitionid>
-      <notes>There are a lot of cases where people use "tu'a" where they actually mean zo'ei; once I noticed the usefulness of such a word to elide whole chunks of sentences, I started wanting it all the time.  -camgusmis</notes>
+      <notes>The word refers to something associated with the following sumti. The standard {tu'a} refers to an associated abstraction.</notes>
       <glossword word="something associated with"/>
     </valsi>
     <valsi unofficial="true" word="zo'e'u" type="experimental cmavo">

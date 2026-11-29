@@ -10,7 +10,9 @@ from PIL import Image
 
 def stage(root, output):
     report = json.loads((output / 'conversion.json').read_text())
-    shutil.copytree(root / 'assets/fonts', output / 'assets/fonts', dirs_exist_ok=True)
+    # ConTeXt already supplies Libertinus Math through its typescript.
+    shutil.copytree(root / 'assets/fonts', output / 'assets/fonts', dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('libertinus-math'))
     for relative in report['images']:
         source = (root / relative).resolve()
         if not source.is_relative_to((root / 'assets/media').resolve()):

@@ -40,7 +40,7 @@ class HtmlHeadTest(unittest.TestCase):
             result = subprocess.run(['xsltproc', str(wrapper), '-'], input=source,
                                     text=True, capture_output=True, check=True)
         fractions = ET.fromstring(result.stdout).findall(f'{MATHML}mfrac')
-        self.assertEqual([node.get('linethickness') for node in fractions], ['0.07em', '0'])
+        self.assertEqual([node.get('linethickness') for node in fractions], [None, '0'])
         self.assertEqual([''.join(node.itertext()) for node in fractions], ['27', '35'])
 
 

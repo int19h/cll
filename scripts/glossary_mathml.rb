@@ -9,6 +9,8 @@ module GlossaryMathML
   # An escaped character consumes its backslash, so \$ stays in the
   # current run and \\ before a delimiter does not escape that delimiter.
   TOKENS = /(\\.|[$](?:\\.|[^$\\])*[$]|[$])/m
+  TEX_TOKENS = /\\(?:[A-Za-z]+|.)|./m
+  INVISIBLE_COMMANDS = %w[\label \tag \notag \nonumber \DeclareMathOperator].freeze
 
   # The dictionary uses these abbreviations as single labels. In TeX an
   # unbraced subscript base is only the preceding character. Group the
@@ -39,12 +41,32 @@ module GlossaryMathML
     'zernerkla' => {'_3' => '{}_3', '_5' => '{}_5'}
   }.freeze
 
+  def self.grouped_base_pattern(bases)
+    /(?<![a-z\\])(?:#{Regexp.union(bases)})(?=_)/
+  end
+
   def self.correct_tex(word, tex)
     tex = TEX_CORRECTIONS.fetch(word, {}).fetch(tex, tex)
     bases = GROUPED_BASES[word]
     return tex unless bases
 
-    tex.gsub(/(?<![a-z\\])(?:#{Regexp.union(bases)})(?=_)/) { |base| "{#{base}}" }
+    tex.gsub(grouped_base_pattern(bases)) { |base| "{#{base}}" }
+  end
+
+  def self.checked_tex(word, tex)
+    diagnostic = "#{word}: $#{tex}$"
+    raise "#{diagnostic}: empty inline TeX block" if tex.strip.empty?
+
+    tokens = tex.scan(TEX_TOKENS)
+    raise "#{diagnostic}: unescaped % starts a TeX comment" if tokens.include?('%')
+    command = tokens.find { |token| INVISIBLE_COMMANDS.include?(token) }
+    raise "#{diagnostic}: #{command} has no visible output in inline TeX" if command
+
+    corrected = correct_tex(word, tex)
+    bare = corrected.gsub(/\\(?:[A-Za-z]+|.)/m, ' ')
+    malformed = bare.scan(/[[:alpha:]][0-9]+|[[:alpha:]]{2,}(?=_)/).uniq
+    warn "#{diagnostic}: possible malformed glossary slot (#{malformed.join(', ')})" unless malformed.empty?
+    corrected
   end
 
   def self.render(definitions, build_dir:, packages_dir: nil)
@@ -56,7 +78,7 @@ module GlossaryMathML
 
         raise "#{word}: unmatched dollar in glossary text: #{text}" if part == '$'
 
-        inputs.push(word: word, tex: correct_tex(word, part[1...-1])).size - 1
+        inputs.push(word: word, tex: checked_tex(word, part[1...-1])).size - 1
       end
     end
     math = []

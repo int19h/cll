@@ -8,16 +8,43 @@ require 'fileutils'
 require 'nokogiri'
 require 'open3'
 require 'tmpdir'
+require_relative 'glossary_mathml'
 
 repo = File.expand_path('..', __dir__)
 failures = []
 check = lambda { |ok, msg| failures << msg unless ok }
 
+# Check definitions and notes, including repairs that only the future cards use.
+dictionary = Nokogiri::XML(File.read(File.join(repo, 'dictionary/all_words.xml'))) { |config| config.strict.nonet }
+words_with_repairs = GlossaryMathML::TEX_CORRECTIONS.keys | GlossaryMathML::GROUPED_BASES.keys
+blocks = dictionary.xpath('//valsi').each_with_object(Hash.new { |hash, word| hash[word] = [] }) do |entry, by_word|
+  word = entry['word']
+  next unless words_with_repairs.include?(word)
+
+  entry.xpath('definition | notes').each do |field|
+    field.text.split(GlossaryMathML::TOKENS).each do |part|
+      by_word[word] << part[1...-1] if part.start_with?('$') && part.length > 1
+    end
+  end
+end
+GlossaryMathML::TEX_CORRECTIONS.each do |word, repairs|
+  repairs.each_key do |tex|
+    check.(blocks[word].include?(tex), "dictionary no longer uses repair for #{word}: $#{tex}$")
+  end
+end
+GlossaryMathML::GROUPED_BASES.each do |word, bases|
+  corrected = blocks[word].map { |tex| GlossaryMathML::TEX_CORRECTIONS.fetch(word, {}).fetch(tex, tex) }
+  bases.each do |base|
+    pattern = GlossaryMathML.grouped_base_pattern([base])
+    check.(corrected.any? { |tex| tex.match?(pattern) }, "dictionary no longer uses grouping repair for #{word}: #{base}_")
+  end
+end
+
 def stage_generator(repo, dir)
   scripts = File.join(dir, 'scripts')
   FileUtils.mkdir_p(File.join(dir, 'assets/media/vreji'))
   FileUtils.mkdir_p(File.join(scripts, 'weasyprint'))
-  %w[generate_glossary.rb util.rb glossary_mathml.rb glossary-mathml.cjs mathjax_packages.rb
+  %w[generate_glossary.rb util.rb glossary_mathml.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs
      weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
     FileUtils.cp(File.join(repo, 'scripts', file), File.join(scripts, file))
   end
@@ -117,7 +144,29 @@ Dir.mktmpdir do |dir|
     check.(!result.success? && log.include?('Invalid CLL_MATHJAX_DIR') && log.include?('missing MathJax entry point'),
            "cached glossary did not reject an invalid override:\n#{log}")
 
-    %w[glossary_mathml.rb glossary-mathml.cjs mathjax_packages.rb weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
+    MathJaxPackages::ENTRY_POINTS.each do |missing|
+      partial = File.join(legacy, "#{File.basename(missing)}-partial-install")
+      FileUtils.mkdir_p(File.join(partial, 'node_modules/@mathjax'))
+      MathJaxPackages::ENTRY_POINTS.each do |entry|
+        name = entry.split('/').take(2).join('/')
+        if entry == missing
+          stub = File.join(partial, 'node_modules', entry)
+          FileUtils.mkdir_p(File.dirname(stub))
+          File.write(stub, '')
+        else
+          FileUtils.ln_s(File.join(packages.strip, 'node_modules', name), File.join(partial, 'node_modules', name))
+        end
+      end
+      _path, log, result = Open3.capture3(offline_env.merge('CLL_MATHJAX_DIR' => partial), 'ruby', resolver, build)
+      check.(!result.success? && log.include?('resolved outside the selected MathJax installation'),
+             "accepted an override that loads #{missing} from its parent:\n#{log}")
+    end
+    complete = File.join(legacy, 'complete-link')
+    FileUtils.ln_s(packages.strip, complete)
+    path, log, result = Open3.capture3(offline_env.merge('CLL_MATHJAX_DIR' => complete), 'ruby', resolver, build)
+    check.(result.success? && path.strip == complete, "rejected a symlink to the complete installation:\n#{log}")
+
+    %w[glossary_mathml.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
       File.open(File.join(scripts, file), 'a') { |f| f.puts }
       _output, log, result = run_generator(scripts, build)
       check.(result.success? && log.include?('Generating new glossary file.'), "editing #{file} reused the cache:\n#{log}")
@@ -130,11 +179,20 @@ Dir.mktmpdir do |dir|
   source = File.read(dictionary)
   [
     '\frac{a}{??}?', '?\frac{??}{a}', '\frac{??}{?}', '?\sqrt{??}',
-    '??\quad?', '?\quad??', '\phantom{???}', '?\phantom{?}??', '???^2'
+    '??\quad?', '?\quad??', '\phantom{???}', '?\phantom{?}??', '???^2',
+    '50\%', '\begin{matrix}a\\\\b\end{matrix}', '\alpha_1', '{ab}_2'
   ].each do |tex|
     File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
     stdout, stderr, status = run_generator(scripts, build)
     check.(status.success? && stdout.include?('<math '), "glossary rejected visible boundaries in #{tex}:\n#{stderr}")
+    check.(!stderr.include?('malformed glossary slot'), "valid TeX triggered a slot warning: #{tex}")
+  end
+
+  %w[x4 ab_5].each do |tex|
+    File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
+    stdout, stderr, status = run_generator(scripts, build)
+    check.(status.success? && stdout.include?('<math ') && stderr.include?("cinctu: $#{tex}$: possible malformed glossary slot"),
+           "missing slot warning for #{tex}:\n#{stderr}")
   end
 
   {
@@ -147,13 +205,31 @@ Dir.mktmpdir do |dir|
     '\frac{?}{???}' => 'question-mark placeholder',
     '{?}{?}{?}' => 'question-mark placeholder',
     '\text{???}' => 'question-mark placeholder',
-    '???' => 'question-mark placeholder'
+    '???' => 'question-mark placeholder',
+    '' => 'empty inline TeX block',
+    ' ' => 'empty inline TeX block',
+    '{}' => 'TeX produced an empty expression',
+    '50%' => 'unescaped % starts a TeX comment',
+    'x_1 % x_2' => 'unescaped % starts a TeX comment',
+    'x\\\\%' => 'unescaped % starts a TeX comment',
+    'x\\\\y' => 'line break cannot be rendered reliably',
+    'x\newline y' => 'line break cannot be rendered reliably',
+    '\[x\]' => 'Undefined control sequence',
+    '\begin{equation}x\end{equation}' => 'display environment',
+    'x\tag{A}' => 'has no visible output',
+    '\label{a}x' => 'has no visible output',
+    '\DeclareMathOperator{\m}{mock}' => 'has no visible output'
   }.each do |tex, diagnostic|
     File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
     stdout, stderr, status = run_generator(scripts, build)
     check.(!status.success? && stdout.empty? && stderr.include?("cinctu: $#{tex}$") && stderr.include?(diagnostic),
            "glossary did not reject #{tex} with its word and diagnostic:\n#{stderr}")
   end
+
+  File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { '$$x_1$$ shown' })
+  stdout, stderr, status = run_generator(scripts, build)
+  check.(!status.success? && stdout.empty? && stderr.include?('cinctu: $$: empty inline TeX block'),
+         "display-style delimiters leaked text into the glossary:\n#{stderr}")
 end
 
 words = <<~XML

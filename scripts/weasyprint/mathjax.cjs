@@ -1,11 +1,10 @@
 // Read MathML strings as JSON on stdin and emit static CommonHTML and CSS.
 const fs = require('node:fs');
 const path = require('node:path');
-const {createRequire} = require('node:module');
+const mathjaxRequire = require('../mathjax_require.cjs');
 
 const dependencies = process.env.CLL_MATHJAX_DIR;
-if (!dependencies) throw new Error('Set CLL_MATHJAX_DIR to the pinned MathJax installation.');
-const load = createRequire(path.join(path.resolve(dependencies), 'package.json'));
+const {load, resolve} = mathjaxRequire(dependencies);
 const {mathjax} = load('@mathjax/src/js/mathjax.js');
 const {MathML} = load('@mathjax/src/js/input/mathml.js');
 const {CHTML} = load('@mathjax/src/js/output/chtml.js');
@@ -19,7 +18,7 @@ const fontVersion = load(fontManifest).version;
 if (fontVersion !== fontPin) {
   throw new Error(`WeasyPrint needs MathJax New Computer Modern ${fontPin}. Found ${fontVersion} in ${dependencies}.`);
 }
-const fonts = path.join(path.dirname(load.resolve(fontManifest)), 'chtml/woff2');
+const fonts = path.join(path.dirname(resolve(fontManifest)), 'chtml/woff2');
 if (!fs.statSync(fonts, {throwIfNoEntry: false})?.isDirectory()) {
   throw new Error(`MathJax font directory is missing: ${fonts}`);
 }

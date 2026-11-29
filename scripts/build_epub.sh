@@ -75,6 +75,9 @@ do
   elif [[ $file =~ \.otf$ ]]
   then
     type="application/x-font-opentype"
+  elif [[ $file =~ \.txt$ ]]
+  then
+    type="text/plain"
   elif [[ $file =~ \.gif$ ]]
   then
     type="image/gif"

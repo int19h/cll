@@ -1,11 +1,9 @@
 // Convert a batch of glossary TeX fragments to inline MathML.
 const fs = require('node:fs');
-const path = require('node:path');
-const {createRequire} = require('node:module');
+const mathjaxRequire = require('./mathjax_require.cjs');
 
 const dependencies = process.env.CLL_MATHJAX_DIR;
-if (!dependencies) throw new Error('Set CLL_MATHJAX_DIR to the pinned MathJax installation.');
-const load = createRequire(path.join(path.resolve(dependencies), 'package.json'));
+const {load} = mathjaxRequire(dependencies);
 const {mathjax} = load('@mathjax/src/js/mathjax.js');
 const pinnedVersion = require('./weasyprint/package.json').dependencies['@mathjax/src'];
 if (mathjax.version !== pinnedVersion) {
@@ -37,6 +35,7 @@ const document = mathjax.document('', {
   }),
 });
 const visitor = new DocBookMathML();
+const rowWrappers = ['math', 'mrow', 'inferredMrow', 'mstyle', 'TeXAtom'];
 
 function checkMath(node, adjacent = '', visible = true) {
   if (node.isKind('merror') || node.attributes?.get('data-mjx-error')) {
@@ -45,7 +44,12 @@ function checkMath(node, adjacent = '', visible = true) {
   if (node.attributes?.get('class') === 'MathJax_ref' && node.attributes.get('href') === '#') {
     throw new Error('MathJax could not resolve an equation reference');
   }
-  if (node.isKind('mspace')) return '';
+  if (node.isKind('mspace')) {
+    if (node.attributes.get('linebreak') === 'newline') {
+      throw new Error('A line break cannot be rendered reliably in inline math');
+    }
+    return '';
+  }
   visible = visible && !node.isKind('mphantom');
   if (node.isToken) {
     if (!visible) return '';
@@ -56,15 +60,21 @@ function checkMath(node, adjacent = '', visible = true) {
 
   // Only row wrappers preserve adjacency. Layout elements break the outer
   // run, and each of their operands starts a separate run.
-  if (visible && ['math', 'mrow', 'inferredMrow', 'mstyle', 'TeXAtom'].includes(node.kind)) {
+  if (visible && rowWrappers.includes(node.kind)) {
     return node.childNodes.reduce((run, child) => checkMath(child, run), adjacent);
   }
   for (const child of node.childNodes) checkMath(child, '', visible);
   return '';
 }
 
+function hasContent(node) {
+  return !rowWrappers.includes(node.kind) || node.childNodes.some(hasContent);
+}
+
 function toMathML(tex) {
   const node = document.convert(tex, {display: false, end: STATE.COMPILED});
+  if (node.attributes.get('display') === 'block') throw new Error('Expected inline TeX, not a display environment');
+  if (!hasContent(node)) throw new Error('TeX produced an empty expression');
   checkMath(node);
   return visitor.visitTree(node);
 }

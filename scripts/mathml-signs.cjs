@@ -45,7 +45,9 @@ function category(node, expectingOperand) {
   if (form === 'postfix' || postfix.has(text) || /^[\p{Pe}\p{Pf}]+$/u.test(text)) return 'closing';
   if (form === 'prefix' || namedOperator || text === '\u2061' || prefixOperators.test(text)) return 'prefix';
   if (/^[\p{Ps}\p{Pi}]+$/u.test(text)) return 'opening';
-  if (form !== 'infix' && (text === '|' || text === '‖')) return expectingOperand ? 'opening' : 'closing';
+  // An unmarked symmetric fence in operand position still needs something
+  // inside it. In |−| the final bar cannot supply an operand for the sign.
+  if (form !== 'infix' && (text === '|' || text === '‖')) return expectingOperand ? 'prefix' : 'closing';
   return 'operator';
 }
 

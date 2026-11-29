@@ -7,6 +7,7 @@
   ["after operand", "x-y", "<mi>x</mi><mo>−</mo><mi>y</mi>", [null]],
   ["before relation", "(-=x)", "<mo>(</mo><mo>−</mo><mo>=</mo><mi>x</mi><mo>)</mo>", [null]],
   ["before closing fence", "(x+-)", "<mo>(</mo><mi>x</mi><mo>+</mo><mo>−</mo><mo>)</mo>", [null, null]],
+  ["before symmetric closing fence", "\\left|-\\right|", "<mo>|</mo><mo>−</mo><mo>|</mo>", [null]],
   ["row end", "x+", "<mi>x</mi><mo>+</mo>", [null]],
   ["nonempty text on left", "\\text{speed}-x", "<mtext>speed</mtext><mo>−</mo><mi>x</mi>", [null]],
   ["nonempty text on right", "-\\text{speed}", "<mo>−</mo><mtext>speed</mtext>", ["prefix"]],

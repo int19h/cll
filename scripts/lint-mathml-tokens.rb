@@ -10,6 +10,9 @@ module MathMLTokens
   }.freeze
   PRIME_ALIASES = OPERATOR_ALIASES.keys - %w[- *]
   PRIME_MARKS = (PRIME_ALIASES + %w[′ ″ ‴ ‵ ‶ ‷ ⁗]).freeze
+  SIGNS = %w[+ − ± ∓].freeze
+  ROWS = %w[math mmlmath mmlinlinemath mrow mstyle msqrt mtd mphantom mpadded].freeze
+  SPACE_LIKE = %w[mspace mtext maligngroup malignmark].freeze
   ROOT = File.expand_path('..', __dir__)
   HEADER = <<~XML
     <!DOCTYPE book [<!ENTITY % pub SYSTEM "xml/iso-pub.ent">%pub;
@@ -33,16 +36,31 @@ module MathMLTokens
                 when 'mn' then chars & ['-']
                 when 'mi' then value.size == 1 ? [value] : []
                 end
-      aliases.uniq.filter_map do |char|
+      location = "#{path}:#{token.line - HEADER.lines.size}"
+      diagnostics = aliases.uniq.filter_map do |char|
         glyph = OPERATOR_ALIASES[char]
         next unless glyph
 
-        "#{path}:#{token.line - HEADER.lines.size}: <#{token.name}> uses #{char.inspect}, use #{glyph.inspect} instead"
+        "#{location}: <#{token.name}> uses #{char.inspect}, use #{glyph.inspect} instead"
       end
+      if token.name == 'mo' && SIGNS.include?(value) && prefix_sign?(token) &&
+         [token['form'], token['lspace'], token['rspace']] != %w[prefix 0 0]
+        diagnostics << "#{location}: mark the leading #{value} with form=\"prefix\" lspace=\"0\" rspace=\"0\""
+      end
+      diagnostics
     end
   rescue Nokogiri::XML::SyntaxError => error
     ["#{path}: #{error.message}"]
   end
+
+  def self.prefix_sign?(token)
+    return token['form'] == 'prefix' if token['form']
+    return false unless ROWS.include?(token.parent.name)
+
+    visible = token.parent.element_children.reject { |child| SPACE_LIKE.include?(child.name) }
+    visible.length > 1 && visible.first == token && visible[1].name != 'mo'
+  end
+  private_class_method :prefix_sign?
 end
 
 if $PROGRAM_NAME == __FILE__

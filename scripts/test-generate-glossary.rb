@@ -206,6 +206,18 @@ Dir.mktmpdir do |dir|
     check.(!stderr.include?('malformed glossary slot'), "valid TeX triggered a slot warning: #{tex}")
   end
 
+  File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { '$x=-y+10^{-2}\pm z+\frac{+a}{-b}$' })
+  stdout, stderr, status = run_generator(scripts, build)
+  check.(status.success?, "glossary sign conversion failed:\n#{stderr}")
+  sign_doc = Nokogiri::XML("<wrapper>#{stdout}</wrapper>")
+  grouped_signs = sign_doc.xpath('//*[local-name()="mo"][@form="prefix"]')
+  check.(grouped_signs.map(&:text) == %w[− − + −], 'unary sign positions were not preserved')
+  check.(grouped_signs.all? { |sign| sign['lspace'] == '0' && sign['rspace'] == '0' },
+         'a unary operator kept binary spacing')
+  operators = sign_doc.xpath('//*[local-name()="mo"]').select { |node| %w[+ ±].include?(node.text) }
+  check.(operators.count { |op| !op['form'] && !op['rspace'] && !op['lspace'] } == 3,
+         'binary operators lost their spacing')
+
   ['x4', 'x 4', 'ab_5', 'ab _2', 'a b ^2'].each do |tex|
     File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
     stdout, stderr, status = run_generator(scripts, build)

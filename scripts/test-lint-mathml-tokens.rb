@@ -9,6 +9,8 @@ source = <<~XML
     <para>An asterisk (*) and a hyphen (-).</para>
     <!-- <mo>-</mo> -->
     <mmlmath><mo>if da'a</mo><mo>if da’a</mo><mo>&apos;′</mo></mmlmath>
+    <mmlmath><mrow><mspace width="1em"/><mo>±</mo><mi>x</mi></mrow></mmlmath>
+    <mmlmath><mo form="prefix" lspace="0" rspace="0">−</mo><mi>b</mi><mo>−</mo><mn>2</mn></mmlmath>
   </chapter>
 XML
 errors = MathMLTokens.errors(source, 'math.xml')
@@ -18,7 +20,8 @@ expected = [
   %q{math.xml:2: <mo> uses "*", use "∗" instead},
   %q{math.xml:3: <mn> uses "-", use "−" instead},
   %q{math.xml:3: <mi> uses "’", use "′" instead},
-  %q{math.xml:8: <mo> uses "'", use "′" instead}
+  %q{math.xml:8: <mo> uses "'", use "′" instead},
+  %q{math.xml:9: mark the leading ± with form="prefix" lspace="0" rspace="0"}
 ]
 abort "Unexpected lint results:\n#{errors.join("\n")}" unless errors == expected
 puts 'MathML token lint passed'

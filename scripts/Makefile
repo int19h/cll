@@ -235,7 +235,7 @@ endif
 $(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl assets/css/master.css assets/css/prince.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml scripts/xml_prince_postprocess.rb scripts/prince_check_margins.js scripts/prince_shave_index.js scripts/prince_check_index.js xml/iso-pub.ent $(pdf_copied_files)
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/pdf"
 	mkdir -p $(builddir)/pdf
-	cat assets/css/master.css assets/css/print-epub-math-font.css assets/css/prince.css > $(builddir)/pdf/final.css
+	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css assets/css/prince.css > $(builddir)/pdf/final.css
 	
 	cp -pr $(PWD)/assets $(builddir)/pdf/
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/scripts"
@@ -265,11 +265,11 @@ endif
 # outside this folder, because the cleanup below parses this folder as XML.
 # Remove a working copy left here by an older renderer so that build
 # folders from before that move rebuild instead of failing in the cleanup.
-$(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl scripts/xml_prince_postprocess.rb scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml assets/css/master.css assets/css/print-epub-math-font.css xml/iso-pub.ent $(dtd_files) $(WEASYPRINT_ASSETS)
+$(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl scripts/xml_prince_postprocess.rb scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css xml/iso-pub.ent $(dtd_files) $(WEASYPRINT_ASSETS)
 	mkdir -p $(builddir)/weasyprint
 	rm -f $(builddir)/weasyprint/cll-weasyprint.html
 	cp -pr $(PWD)/assets $(builddir)/weasyprint/
-	cat assets/css/master.css assets/css/print-epub-math-font.css > $(builddir)/weasyprint/final.css
+	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css > $(builddir)/weasyprint/final.css
 	xmlto -m xml/docbook2html_config_prince.xsl -o $(builddir)/weasyprint/ -x $(xsl_base)/xhtml5/docbook.xsl xhtml-nochunks $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 	CLL_HTML_FORMAT=none scripts/xhtml_postprocess_cleanup.sh $(builddir)/weasyprint/
 	ruby scripts/xml_prince_postprocess.rb $(builddir)/weasyprint/cll_processed_xhtml.html >$@.tmp

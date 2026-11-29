@@ -11,6 +11,7 @@ if (mathjax.version !== pinnedVersion) {
 }
 const {TeX} = load('@mathjax/src/js/input/tex.js');
 const {STATE} = load('@mathjax/src/js/core/MathItem.js');
+const {TEXCLASS} = load('@mathjax/src/js/core/MmlTree/MmlNode.js');
 const {SerializedMmlVisitor} = load('@mathjax/src/js/core/MmlTree/SerializedMmlVisitor.js');
 const {liteAdaptor} = load('@mathjax/src/js/adaptors/liteAdaptor.js');
 const {RegisterHTMLHandler} = load('@mathjax/src/js/handlers/html.js');
@@ -71,11 +72,35 @@ function hasContent(node) {
   return !rowWrappers.includes(node.kind) || node.childNodes.some(hasContent);
 }
 
+const prefixPredecessors = new Set([
+  TEXCLASS.NONE, TEXCLASS.BIN, TEXCLASS.OP, TEXCLASS.REL, TEXCLASS.OPEN, TEXCLASS.PUNCT,
+]);
+
+function markPrefixOperators(root) {
+  const binary = [];
+  function collect(node) {
+    if (node.isKind('mo') && node.texClass === TEXCLASS.BIN) binary.push(node);
+    node.childNodes.forEach(collect);
+  }
+  collect(root);
+  // TeX reclassifies operators such as the minus in x = -y. A renderer
+  // that sees only the MathML row cannot recover that TeX spacing rule.
+  root.setTeXclass(null);
+  for (const operator of binary) {
+    if (operator.texClass !== TEXCLASS.ORD ||
+        !prefixPredecessors.has(operator.prevClass ?? TEXCLASS.NONE)) continue;
+    operator.attributes.set('form', 'prefix');
+    operator.attributes.set('lspace', '0');
+    operator.attributes.set('rspace', '0');
+  }
+}
+
 function toMathML(tex) {
   const node = document.convert(tex, {display: false, end: STATE.COMPILED});
   if (node.attributes.get('display') === 'block') throw new Error('Expected inline TeX, not a display environment');
   if (!hasContent(node)) throw new Error('TeX produced an empty expression');
   checkMath(node);
+  markPrefixOperators(node);
   return visitor.visitTree(node);
 }
 

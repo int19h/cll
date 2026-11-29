@@ -2,11 +2,6 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:docbook="http://docbook.org/ns/docbook" version="1.0">
   <xsl:import href="docbook2html_config_common.xsl" />
 
-  <!-- Keep the existing line layout in both print engines. -->
-  <xsl:template match="phrase[contains(concat(' ', normalize-space(@role), ' '), ' math-nobreak ')]">
-    <xsl:apply-templates />
-  </xsl:template>
-
   <!-- Override generated text; see
        http://www.sagehill.net/docbookxsl/CustomGentext.html for an intro to what's happening here.
 

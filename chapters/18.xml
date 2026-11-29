@@ -3991,7 +3991,7 @@
             <mfrac>
               <mrow>
                 <mrow>
-                  <mo>&#x2212;</mo>
+                  <mo form="prefix" lspace="0" rspace="0">&#x2212;</mo>
                   <mi>b</mi>
                 </mrow>
                 <mo>±</mo>

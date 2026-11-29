@@ -33,3 +33,6 @@
 /* Prince's own h4 is 12pt with 16pt margins. The credits bridgehead
    used to be that h4. The shared rule is 1em, which is 9pt here. */
 h3.bridgehead { font-size: 12pt; margin: 16pt 0; font-weight: bold; }
+
+/* Keep the box and its baseline, but exclude it from the line height. */
+.math-nobreak { line-height: none; }

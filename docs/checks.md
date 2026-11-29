@@ -37,6 +37,7 @@ python3 scripts/test-safe-rmtree.py
 python3 scripts/test-chapter-pictures.py
 ruby scripts/test-lint-mathml-tokens.rb
 ruby scripts/lint-mathml-tokens.rb chapters/*.xml
+ruby scripts/test-inline-math.rb
 python3 scripts/test-lint-undotted-cmevla.py
 python3 scripts/lint-undotted-cmevla.py chapters/*.xml
 python3 scripts/test-extract-examples.py

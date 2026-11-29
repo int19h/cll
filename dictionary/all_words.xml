@@ -14,7 +14,7 @@
       <definition>And at the same time ...</definition>
     </valsi>
     <valsi word=".iesai">
-      <definition>attitudinal: “I strongly agree.”</definition>
+      <definition>attitudinal: “I strongly agree”.</definition>
     </valsi>
     <valsi word=".iicai">
       <definition>attitudinal: "Eek!"; utmost fear</definition>
@@ -130,7 +130,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: attentive - inattentive - avoiding.</definition>
+      <definition>attitudinal: attentive. The cu'i form means inattentive. The nai form means avoiding.</definition>
       <definitionid>1340</definitionid>
       <notes>See also {jundi}, {rivbi}.</notes>
       <glossword word="attentive"/>
@@ -356,7 +356,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: alertness - exhaustion.</definition>
+      <definition>attitudinal: alertness. The nai form means exhaustion.</definition>
       <definitionid>1343</definitionid>
       <notes>See also {sanji}, {cikna}, {tatpi}.</notes>
       <glossword word="alertness"/>
@@ -470,7 +470,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: effort - no special effort - repose.</definition>
+      <definition>attitudinal: effort. The cu'i form means no special effort. The nai form means repose.</definition>
       <definitionid>1345</definitionid>
       <notes>See also {gunka}, {slunandu}, {guksurla}, {troci}, {selprogunka}.</notes>
       <glossword word="effort"/>
@@ -481,7 +481,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: intent, with indecision at cu'i. In this edition, the nai form expresses unintentionality.</definition>
+      <definition>attitudinal: intent. The cu'i form means indecision. In this edition, the nai form means unintentionality.</definition>
       <definitionid>1354</definitionid>
       <notes>The official word lists give rejection or refusal for {.ai nai}. See also {termu'i}, {terzu'e}, {seljdi}, {selcu'a}.</notes>
       <glossword word="intent"/>
@@ -1493,7 +1493,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: hope - despair.</definition>
+      <definition>attitudinal: hope. The nai form means despair.</definition>
       <definitionid>1348</definitionid>
       <notes>See also {pacna}.</notes>
       <glossword word="hope"/>
@@ -2161,7 +2161,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: interest - disinterest - repulsion.</definition>
+      <definition>attitudinal: interest. The cu'i form means disinterest. The nai form means repulsion.</definition>
       <definitionid>1350</definitionid>
       <notes>See also {cinri}, {selcni}.</notes>
       <glossword word="interest"/>
@@ -2172,7 +2172,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: desire - indifference - reluctance.</definition>
+      <definition>attitudinal: desire. The cu'i form means indifference. The nai form means reluctance.</definition>
       <definitionid>1357</definitionid>
       <notes>See also {djica}.</notes>
       <glossword word="desire"/>
@@ -2297,7 +2297,7 @@
         <username>ues</username>
         <realname>Wesley Wilson</realname>
       </user>
-      <definition>attitudinal: cute (attractive in an innocent way) - lack of cuteness - repulsively uncute</definition>
+      <definition>attitudinal: cute (attractive in an innocent way). The cu'i form means lack of cuteness. The nai form means repulsively uncute.</definition>
       <definitionid>56968</definitionid>
       <notes>See {citmle}, {dibmle}</notes>
       <glossword word="attractive" sense="cute, innocent"/>
@@ -2419,7 +2419,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>evidential: I expect - I experience - I remember.</definition>
+      <definition>evidential: I expect. The cu'i form means I experience. The nai form means I remember.</definition>
       <definitionid>1361</definitionid>
       <notes>See also {kanpe}, {bavykri}, {lifri}, {morji}.</notes>
       <glossword word="I anticipate"/>
@@ -2916,7 +2916,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>basti modal, 1st place                            replaced by ...</definition>
+      <definition>basti modal, first place                            replaced by ...</definition>
       <definitionid>1365</definitionid>
       <glossword word="replaced by"/>
     </valsi>
@@ -2926,7 +2926,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>bapli modal, 1st place (forced by)                forcedly; compelled by force ...</definition>
+      <definition>bapli modal, first place (forced by)                forcedly; compelled by force ...</definition>
       <definitionid>1373</definitionid>
       <glossword word="compelled by"/>
     </valsi>
@@ -3216,7 +3216,7 @@
       </user>
       <definition>$p_1=r_1$ is a steak/beefsteak (flat cut of beef) from cow/cattle/kine/ox $p_2=r_2=b_1$.</definition>
       <definitionid>38272</definitionid>
-      <notes>Cf. {bakre'u}.</notes>
+      <notes>Compare {bakre'u}.</notes>
       <glossword word="beefsteak"/>
       <glossword word="steak" sense="beef"/>
       <keyword word="beefsteak" place="1"/>
@@ -3560,7 +3560,7 @@
       </user>
       <definition>$s_1=b_1$ is a great soldier of army $s_2$ great in property $b_2$ (ka) by standard $b_3$.</definition>
       <definitionid>17549</definitionid>
-      <notes>Cf. {jamna}.</notes>
+      <notes>Compare {jamna}.</notes>
       <glossword word="great soldier"/>
       <glossword word="war hero"/>
       <glossword word="warrior"/>
@@ -73610,7 +73610,7 @@
       </user>
       <definition>$x_1=k_1$ exits/goes out/outside from $x_2=k_2=b_1$ with route $x_3=k_3$ with transportation method $x_4$.</definition>
       <definitionid>13091</definitionid>
-      <notes>Omitted: x5 = klama2 (destination) = bartu1 (something external).  Cf. {bartu}, {klama}, {zevykla}.</notes>
+      <notes>Omitted: x5 = klama2 (destination) = bartu1 (something external).  Compare {bartu}, {klama}, {zevykla}.</notes>
       <glossword word="exit" sense="an action"/>
       <glossword word="to exit"/>
     </valsi>
@@ -73901,7 +73901,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: exaggeration - accuracy - understatement.</definition>
+      <definition>discursive: exaggeration. The cu'i form means accuracy. The nai form means understatement.</definition>
       <definitionid>1367</definitionid>
       <notes>See also {satci}, {dukse}.</notes>
       <glossword word="exaggeration"/>
@@ -73912,7 +73912,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>bangu modal, 1st place                            in language ...</definition>
+      <definition>bangu modal, first place                            in language ...</definition>
       <definitionid>1375</definitionid>
       <glossword word="in language"/>
     </valsi>
@@ -82111,7 +82111,7 @@
       </user>
       <definition>$b_1=l_1$ is next after $b_2=l_2$ in sequence $l_3$.</definition>
       <definitionid>14266</definitionid>
-      <notes>Cf. {prula'i}.</notes>
+      <notes>Compare {prula'i}.</notes>
       <glossword word="following"/>
       <glossword word="next"/>
     </valsi>
@@ -82660,7 +82660,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>benji modal, 1st place (sender)                   sent by ...</definition>
+      <definition>benji modal, first place (sender)                   sent by ...</definition>
       <definitionid>1379</definitionid>
       <glossword word="sent by"/>
     </valsi>
@@ -82927,7 +82927,7 @@
       </user>
       <definition>$x_{1}$ transfers/sends/transmits $x_{2}$ to receiver $x_{3}$ from transmitter/origin $x_{4}$ via means/medium $x_{5}$.</definition>
       <definitionid>37</definitionid>
-      <notes>[also possibly "sharing"; no (complete) alienation from origin is implied]; [$x_5$ carrier]; (cf. {muvdu}, {dunda}, {mrilu}, {nirna}, {xruti}, {cradi}, {tivni}, {preja}, cmavo list {be'i}, {bevri}, {mrilu}, {tcana}).</notes>
+      <notes>[also possibly "sharing"; no (complete) alienation from origin is implied]; [$x_5$ carrier]; (compare {muvdu}, {dunda}, {mrilu}, {nirna}, {xruti}, {cradi}, {tivni}, {preja}, cmavo list {be'i}, {bevri}, {mrilu}, {tcana}).</notes>
       <glossword word="send"/>
       <glossword word="transfer"/>
       <glossword word="transmit"/>
@@ -83071,7 +83071,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>elidable terminator: closes the linked arguments of a tanru unit.</definition>
+      <definition>elidable terminator: closes the sumti linked to a tanru unit.</definition>
       <definitionid>1380</definitionid>
       <glossword word="end linked sumti"/>
     </valsi>
@@ -83353,7 +83353,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal modifier: lack/need - presence/satisfaction - satiation.</definition>
+      <definition>attitudinal modifier: lack/need. The cu'i form means presence/satisfaction. The nai form means satiation.</definition>
       <definitionid>1381</definitionid>
       <notes>See also {claxu}, {nitcu}, {mansa}.</notes>
       <glossword word="lack"/>
@@ -83453,7 +83453,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 8 (digit) [eight].</definition>
+      <definition>number word: 8 (digit) [eight].</definition>
       <definitionid>1385</definitionid>
       <glossword word="8"/>
     </valsi>
@@ -84618,7 +84618,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: newly introduced information - previously introduced information.</definition>
+      <definition>discursive: newly introduced information. The nai form means previously introduced information.</definition>
       <definitionid>1389</definitionid>
       <notes>See also {nindatni}, {saurdatni}.</notes>
       <glossword word="new information"/>
@@ -84880,7 +84880,6 @@
       </user>
       <definition>$x_1$ is an eye of $x_2$ and has a blue iris</definition>
       <definitionid>67163</definitionid>
-      <notes>This word is in Jbovlaste based on its use in CLL</notes>
       <glossword word="blue eye"/>
     </valsi>
     <valsi word="blalalavla" type="fu'ivla">
@@ -84940,7 +84939,7 @@
       </user>
       <definition>$c_1$ is blue-green.</definition>
       <definitionid>14391</definitionid>
-      <notes>Cf. {cicna}.</notes>
+      <notes>Compare {cicna}.</notes>
       <glossword word="blue-green"/>
     </valsi>
     <valsi word="blaselkanla" type="lujvo">
@@ -84950,7 +84949,6 @@
       </user>
       <definition>$x_1$ has blue eyes</definition>
       <definitionid>67165</definitionid>
-      <notes>This word is in Jbovlaste based on its use in CLL</notes>
       <glossword word="blue-eyed"/>
     </valsi>
     <valsi word="blasmela" type="lujvo">
@@ -85204,7 +85202,7 @@
       </user>
       <definition>$k_1$ is a ship type/class within ships $b_1=k_2$, with features $k_3$.</definition>
       <definitionid>67762</definitionid>
-      <notes>Cf. {bloti}, {klesi}.</notes>
+      <notes>Compare {bloti}, {klesi}.</notes>
       <glossword word="ship class"/>
       <glossword word="ship type"/>
     </valsi>
@@ -85538,7 +85536,7 @@
       </user>
       <definition>short scope joiner; joins various constructs with shortest scope and right grouping.</definition>
       <definitionid>1397</definitionid>
-      <notes>Cf. {ke}, {ke'e}.</notes>
+      <notes>Compare {ke}, {ke'e}.</notes>
       <glossword word="short scope link"/>
     </valsi>
     <valsi unofficial="true" word="bo'a" type="experimental cmavo">
@@ -86672,7 +86670,7 @@
       </user>
       <definition>$z_1$ is bigger than $z_2$ in dimension $b_2$ by margin $z_4$.</definition>
       <definitionid>14423</definitionid>
-      <notes>Cf. {barda}, {zmadu}, {brarai}, {mecybrarai}, {brame'a}, {clamau}.</notes>
+      <notes>Compare {barda}, {zmadu}, {brarai}, {mecybrarai}, {brame'a}, {clamau}.</notes>
       <glossword word="bigger" sense="by the standard og bigness"/>
       <glossword word="larger" sense="by the standard of being large"/>
     </valsi>
@@ -87463,7 +87461,7 @@
       </user>
       <definition>$x_1$ is a bromeliad/pineapple of species $x_2$.</definition>
       <definitionid>13159</definitionid>
-      <notes>Cf. {grutrxananase}.</notes>
+      <notes>Compare {grutrxananase}.</notes>
       <glossword word="bromeliad"/>
       <glossword word="pineapple" sense="fruit"/>
     </valsi>
@@ -87590,8 +87588,8 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>forms a letteral from the preceding single word or bound unit. In this edition, earlier word-level operators act first.</definition>
-      <notes>The frozen BU definition excludes combining {bu} with {ba'e}, {za'e}, or {le'u}. The frozen BAhE material includes me'o ba'e bu. This edition follows the later account, which allows these combinations. Their status remains disputed.</notes>
+      <definition>forms a letteral from the preceding single word or unit. In this edition, earlier word-level operators act first.</definition>
+      <notes>In the 2005 BPFK Magic Words checkpoint, the BU definition excludes combining {bu} with {ba'e}, {za'e}, or {le'u}. The BAhE section includes me'o ba'e bu. This edition follows the later account, which allows these combinations. Their status remains disputed.</notes>
       <definitionid>1399</definitionid>
       <glossword word="word to lerfu"/>
     </valsi>
@@ -87925,7 +87923,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal contour: start emotion - continue emotion - end emotion.</definition>
+      <definition>attitudinal contour: a feeling begins. The cu'i form means the feeling continues. The nai form means the feeling ends.</definition>
       <definitionid>1403</definitionid>
       <glossword word="start emotion"/>
     </valsi>
@@ -88926,7 +88924,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>catni modal, 1st place                            by authority of ...</definition>
+      <definition>catni modal, first place                            by authority of ...</definition>
       <definitionid>1412</definitionid>
       <glossword word="by authority of"/>
     </valsi>
@@ -89158,7 +89156,7 @@
       </user>
       <definition>$x_1$ is a beetle of species $x_2$.</definition>
       <definitionid>13448</definitionid>
-      <notes>Not to be confused with {ckacinki}; Cf. {kokcinela}, {kurkuli}, {gusycinki}.</notes>
+      <notes>Not to be confused with {ckacinki}; compare {kokcinela}, {kurkuli}, {gusycinki}.</notes>
       <glossword word="beetle"/>
     </valsi>
     <valsi word="cakcurnu" type="lujvo">
@@ -90300,7 +90298,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>$x_{1}$(s) (normally a group, or one individual or individuals linked with jo'u) discuss(es)/talk(s) about topic/subject $x_{2}$.</definition>
+      <definition>$x_{1}$(s) (normally a group, but also one individual or several individuals joined with jo'u) discuss(es)/talk(s) about topic/subject $x_{2}$.</definition>
       <definitionid>106</definitionid>
       <notes>Also chat, converse.  See also {bacru}, {cusku}, {darlu}, {tavla}.</notes>
       <glossword word="converse" sense="talk about"/>
@@ -90427,7 +90425,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>claxu modal, 1st place                            lacked by ...</definition>
+      <definition>claxu modal, first place                            lacked by ...</definition>
       <definitionid>1421</definitionid>
       <glossword word="lacked by"/>
     </valsi>
@@ -90736,7 +90734,7 @@
       </user>
       <definition>lambda variable prenex; marks the end of introduction of lambda-scope variables.</definition>
       <definitionid>35286</definitionid>
-      <notes>Cf. {zo'u}. In effect this word is used as a shortcut around verbose repeated assignment in a {ka} prenex: lo ka ce'u goi ko'a ce'u goi ko'e ... zo'u ... is the same as the experimental form lo ka ko'a ko'e ... ce'ai ... In either form this style can be used to avoid subscripting and to disambiguate nested {ka}, {ni}, etc.</notes>
+      <notes>Compare {zo'u}. In effect this word is used as a shortcut around verbose repeated assignment in a {ka} prenex: lo ka ce'u goi ko'a ce'u goi ko'e ... zo'u ... is the same as the experimental form lo ka ko'a ko'e ... ce'ai ... In either form this style can be used to avoid subscripting and to disambiguate nested {ka}, {ni}, etc.</notes>
       <glossword word="end lambda prenex"/>
     </valsi>
     <valsi unofficial="true" word="ce'au" type="experimental cmavo">
@@ -90851,7 +90849,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: % percentage symbol, hundredths.</definition>
+      <definition>number word: % percentage symbol, hundredths.</definition>
       <definitionid>1425</definitionid>
       <glossword word="percent"/>
     </valsi>
@@ -91333,7 +91331,7 @@
       </user>
       <definition>argument list separator: acts as a comma between arguments in an argument list supplied to a function.</definition>
       <definitionid>38139</definitionid>
-      <notes>The proposed connective {ce'oi} separates arguments supplied to a function. Using {ce'o} there has obvious limitations when the selbri actually calls for a sequence. Obviously, ce'oi has issues too if the selbri can accept an argument list, but this can be circumvented more readily with {ke}...{ke'e} brackets than it can with {ce'o}. Consider ".i lo ka broda cu selbri fi ko'a ce'o ko'e". Without inspecting the type requirements of {broda} and the respective types of {ko'a} and {ko'e}, one cannot determine the meaning of the {bridi}. Furthermore, if one accepts non-static typing of {sumti} places, multiple correct answers can be given for a question asking what is the $bridi_1$. This would create ambiguity that is otherwise resolved by "ce'oi". See also {ka}, {du'u}, {me'au}</notes>
+      <notes>The proposed connective {ce'oi} separates arguments supplied to a function. {ce'o} forms a sequence. If an argument is itself a list, {ke} and {ke'e} can mark how the arguments group. See also {ka}, {du'u}, {me'au}.</notes>
       <glossword word="argument list separator"/>
     </valsi>
     <valsi word="ce'ol" type="cmevla">
@@ -91798,7 +91796,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 3 (digit) [three].</definition>
+      <definition>number word: 3 (digit) [three].</definition>
       <definitionid>1429</definitionid>
       <glossword word="3"/>
     </valsi>
@@ -91844,7 +91842,7 @@
       </user>
       <definition>$j_1$ is a writing desk of material $j_2$, supported by legs/base/pedestal $j_3$, used by writer $c_1$.</definition>
       <definitionid>17617</definitionid>
-      <notes>Cf. {bijyjbu}.</notes>
+      <notes>Compare {bijyjbu}.</notes>
       <glossword word="writing desk"/>
     </valsi>
     <valsi word="ci'anti" type="fu'ivla">
@@ -92526,7 +92524,7 @@
       </user>
       <definition>$x_1$ is a quantity of spaghetti (long, thin cylindrical pasta)</definition>
       <definitionid>67169</definitionid>
-      <notes>Synonyms: {djarspageti}, {spageti}. This word is in Jbovlaste based on its use in CLL.</notes>
+      <notes>Synonyms: {djarspageti}, {spageti}.</notes>
       <glossword word="spaghetti"/>
     </valsi>
     <valsi word="cidjrsuci" type="fu'ivla">
@@ -92820,7 +92818,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: infinity; followed by digits =&gt; aleph cardinality.</definition>
+      <definition>number word: infinity; followed by digits =&gt; aleph cardinality.</definition>
       <definitionid>1431</definitionid>
       <glossword word="infinity"/>
     </valsi>
@@ -93025,7 +93023,7 @@
       </user>
       <definition>$g_1$ (person/agent) wakes up $c_1$.</definition>
       <definitionid>17625</definitionid>
-      <notes>Cf. {cikybi'o}.</notes>
+      <notes>Compare {cikybi'o}.</notes>
       <glossword word="wake up" sense="cause to awaken"/>
     </valsi>
     <valsi word="cikyjunla" type="lujvo">
@@ -93838,7 +93836,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>cinmo modal, 1st place                            emotionally felt by ...</definition>
+      <definition>cinmo modal, first place                            emotionally felt by ...</definition>
       <definitionid>1433</definitionid>
       <glossword word="emotionally felt by"/>
     </valsi>
@@ -94179,7 +94177,7 @@
       </user>
       <definition>$x_1$ is an owl of species $x_2$</definition>
       <definitionid>67170</definitionid>
-      <notes>Synonymous with {glauka}. This word is in Jbovlaste based on its use in CLL.</notes>
+      <notes>Synonymous with {glauka}.</notes>
       <glossword word="owl"/>
     </valsi>
     <valsi unofficial="true" word="cipnrstrutio" type="obsolete fu'ivla">
@@ -94760,7 +94758,7 @@
       </user>
       <definition>$z_1=c_1$ is younger than $z_2$ by amount $z_4$.</definition>
       <definitionid>17781</definitionid>
-      <notes>Cf. {nilnalci'o}, {zatra'i}, {citme'a}, {citmle}.</notes>
+      <notes>Compare {nilnalci'o}, {zatra'i}, {citme'a}, {citmle}.</notes>
       <glossword word="younger"/>
     </valsi>
     <valsi word="citmlatu" type="lujvo">
@@ -94913,7 +94911,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>ckilu modal, 1st place                            on the scale ...</definition>
+      <definition>ckilu modal, first place                            on the scale ...</definition>
       <definitionid>1434</definitionid>
       <glossword word="on the scale"/>
     </valsi>
@@ -95721,7 +95719,6 @@
       </user>
       <definition>$x_1$ is a long knife</definition>
       <definitionid>67172</definitionid>
-      <notes>This word is in Jbovlaste based on its use in CLL</notes>
       <glossword word="long knife"/>
     </valsi>
     <valsi word="cladakyxa'i" type="lujvo">
@@ -95731,7 +95728,7 @@
       </user>
       <definition>$x_1=d_1=c_1$ is a sword / long knife weapon for use against $x_2=d_2$ by $x_3$ with blade of material $d_3$ long by standard $c_3$.</definition>
       <definitionid>15441</definitionid>
-      <notes>May be shortened to {cladaxi}. Cf. {clani}, {dakfu}, {xarci}, {baldakyxa'i}.</notes>
+      <notes>May be shortened to {cladaxi}. Compare {clani}, {dakfu}, {xarci}, {baldakyxa'i}.</notes>
       <glossword word="sword"/>
       <keyword word="sword" place="1"/>
       <keyword word="swordsman" place="2"/>
@@ -96552,7 +96549,7 @@
       </user>
       <definition>$c_1=r_1$ is a small rock of type $r_2$ from location $r_3$, small by standard $c_3$. $c_1$ is gravel.</definition>
       <definitionid>16241</definitionid>
-      <notes>Cf. {derxi}, {canre}.</notes>
+      <notes>Compare {derxi}, {canre}.</notes>
       <glossword word="gravel"/>
     </valsi>
     <valsi word="cmasai" type="lujvo">
@@ -98895,7 +98892,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>event contour: treats the whole situation as a single point. As a tag, it identifies the point when the situation occurs.</definition>
+      <definition>event contour: treats the whole situation as a single point. As a tag, its sumti identifies the point when the situation occurs.</definition>
       <definitionid>1444</definitionid>
       <glossword word="achievative"/>
       <glossword word="perfective" sense="achievative"/>
@@ -99069,7 +99066,7 @@
       </user>
       <definition>Combination of coi and co'o, indicating either greetings or partings according to context; may also constitute a greeting in passing (such as coico'o).</definition>
       <definitionid>27628</definitionid>
-      <notes>The scalar negated forms of this COI are apparently identical to its positive form. cf. {coi}, {co'o}, {rinsa}, {tolrinsa}.</notes>
+      <notes>The scalar negated forms of this COI are apparently identical to its positive form. Compare {coi}, {co'o}, {rinsa}, {tolrinsa}.</notes>
       <glossword word="aloha"/>
       <glossword word="ciao"/>
       <glossword word="good-bye"/>
@@ -99300,7 +99297,7 @@
       </user>
       <definition>$x_{1}$ requests/asks/petitions/solicits for $x_{2}$ of/from $x_{3}$ in manner/form $x_{4}$.</definition>
       <definitionid>209</definitionid>
-      <notes>Also demand (= {mi'ecpe}); $x_4$ is a means of expression See also ve {cusku}.: a request may be indicated in speech, in writing, or by an action (e.g. petitions are often in writing, while begging/panhandling may be indicated by an action or even demeanor).  (cf. {pikci}, te {preti}, te {frati}, se {spuda}, {danfu})</notes>
+      <notes>Also demand (= {mi'ecpe}); $x_4$ is a means of expression See also ve {cusku}.: a request may be indicated in speech, in writing, or by an action (e.g. petitions are often in writing, while begging/panhandling may be indicated by an action or even demeanor).  (compare {pikci}, te {preti}, te {frati}, se {spuda}, {danfu})</notes>
       <glossword word="ask" sense="make a request"/>
       <glossword word="request"/>
     </valsi>
@@ -99631,7 +99628,7 @@
       </user>
       <definition>$l_1=m_1$ is a tractor pulling $l_2$.</definition>
       <definitionid>13104</definitionid>
-      <notes>Cf. {cpumuvgau}, {trene}, {karce}, {pulni}.</notes>
+      <notes>Compare {cpumuvgau}, {trene}, {karce}, {pulni}.</notes>
       <glossword word="tractor"/>
     </valsi>
     <valsi word="cpumuvgau" type="lujvo">
@@ -99833,7 +99830,7 @@
       </user>
       <definition>$c_1=b_1$ becomes expert at $c_2=b_2$ under conditions $b_3$ by standard $c_3$.</definition>
       <definitionid>15982</definitionid>
-      <notes>Coined because {cilre} makes it hard to talk about just learning about a subject. Cf. {ckule}, {saske}, {ctuca}.</notes>
+      <notes>Compare {cilre} for learning about a subject. See also {ckule}, {saske}, {ctuca}.</notes>
       <glossword word="learn"/>
       <glossword word="master" sense="learn to a high degree of proficiency"/>
       <keyword word="learner" place="1" sense="expertise"/>
@@ -100433,7 +100430,7 @@
       </user>
       <definition>$g_1$ feeds $c_1$ with food $c_2$.</definition>
       <definitionid>17475</definitionid>
-      <notes>Cf. {citka}, {cidja}, {kurji}, {gusta}.</notes>
+      <notes>Compare {citka}, {cidja}, {kurji}, {gusta}.</notes>
       <glossword word="feed" sense="give food"/>
       <keyword word="feeder" place="1" sense="that which feeds"/>
     </valsi>
@@ -101707,7 +101704,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>cusku modal, 1st place (attribution/quotation)    as said by source ...; used for quotation.</definition>
+      <definition>cusku modal, first place (attribution/quotation)    as said by source ...; used for quotation.</definition>
       <definitionid>1454</definitionid>
       <glossword word="as said by"/>
     </valsi>
@@ -101942,7 +101939,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: all except n; all but n; default 1.</definition>
+      <definition>number word: all except n; all but n; default 1.</definition>
       <definitionid>1458</definitionid>
       <glossword word="all except"/>
       <glossword word="but" sense="except"/>
@@ -102240,7 +102237,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>pro-sumti: remote future utterance; "He'll tell you tomorrow. IT will be a doozy.".</definition>
+      <definition>pro-sumti: remote future utterance; "He'll tell you tomorrow. IT will be a doozy".</definition>
       <definitionid>1461</definitionid>
       <glossword word="eventual utterance"/>
     </valsi>
@@ -102415,7 +102412,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: supposing - in fact.</definition>
+      <definition>discursive: supposing. The nai form means in fact.</definition>
       <definitionid>1462</definitionid>
       <notes>See also {sruma}.</notes>
       <glossword word="supposing"/>
@@ -103836,7 +103833,7 @@
       </user>
       <definition>$t_1$ is a telescope for seeing $v_2=d_1$ which is far from $d_2$.</definition>
       <definitionid>13413</definitionid>
-      <notes>Cf. {darno}, {viska}, {vistci}, {darctatci}, {cmactatci}, {le'otci}, {barkalyle'o}.</notes>
+      <notes>Compare {darno}, {viska}, {vistci}, {darctatci}, {cmactatci}, {le'otci}, {barkalyle'o}.</notes>
       <glossword word="telescope"/>
     </valsi>
     <valsi word="darxa'i" type="lujvo">
@@ -104319,7 +104316,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>pro-sumti: a remote past utterance; "She couldn't have known that IT would be true.".</definition>
+      <definition>pro-sumti: a remote past utterance; "She couldn't have known that IT would be true".</definition>
       <definitionid>1465</definitionid>
       <glossword word="earlier utterance"/>
     </valsi>
@@ -104329,7 +104326,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: hex digit A (decimal 10) [ten].</definition>
+      <definition>number word: hex digit A (decimal 10) [ten].</definition>
       <definitionid>1467</definitionid>
       <notes>Experimental rafsi: -duv-</notes>
       <glossword word="hex digit A"/>
@@ -104679,7 +104676,7 @@
       </user>
       <definition>$x_{1}$ is a tenth [1/10; $10^{-1}$] of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>270</definitionid>
-      <notes>(cf. grake, mitre, snidu, stero, delno, molro, kelvo, xampo, gradu. litce, merli, centi, dekto, femti, gigdo, gocti, gotro, kilto, megdo, mikri, milti, nanvi, petso, picti, terto, xatsi, xecto, xexso, zepti, zetro)</notes>
+      <notes>(compare grake, mitre, snidu, stero, delno, molro, kelvo, xampo, gradu. litce, merli, centi, dekto, femti, gigdo, gocti, gotro, kilto, megdo, mikri, milti, nanvi, petso, picti, terto, xatsi, xecto, xexso, zepti, zetro)</notes>
       <glossword word=".1"/>
     </valsi>
     <valsi word="decydje" type="lujvo">
@@ -106103,7 +106100,7 @@
         <username>vensa</username>
         <realname>Aviv</realname>
       </user>
-      <definition>vocative: well-wish - curse</definition>
+      <definition>vocative: well-wish. The nai form means curse.</definition>
       <definitionid>18406</definitionid>
       <notes>Used to express well-wishes/curses. See also {dimna}, {zandapma}, {dapma}, {ki'e}, {doi}</notes>
       <glossword word="well-wish" sense="vocative"/>
@@ -106908,7 +106905,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>diklo modal, 1st place                            in the location of ...</definition>
+      <definition>diklo modal, first place                            in the location of ...</definition>
       <definitionid>1481</definitionid>
       <glossword word="in the location of"/>
     </valsi>
@@ -107791,7 +107788,7 @@
       </user>
       <definition>$x_{1}$ is a ring/annulus/torus/circle [shape/form] of material $x_{2}$, inside diam. $x_{3}$, outside diam. $x_{4}$.</definition>
       <definitionid>300</definitionid>
-      <notes>Also ellipse, oval (= {jincla}). A near-circle can include a tight spiral even if the loop is open.  Also band, belt, encircle (= {jinsru}).  See also {clupa}, {cukla}, {dasri}, {karli}, {sovda}, {sruri}, {konju}.</notes>
+      <notes>Also ellipse, oval (= {jincla}). Also used for near-circles, such as tight spirals, even when the loop is open.  Also band, belt, encircle (= {jinsru}).  See also {clupa}, {cukla}, {dasri}, {karli}, {sovda}, {sruri}, {konju}.</notes>
       <glossword word="ring"/>
     </valsi>
     <valsi word="djintrau" type="fu'ivla">
@@ -108077,7 +108074,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: generously - parsimoniously.</definition>
+      <definition>discursive: generously. The nai form means parsimoniously.</definition>
       <definitionid>1484</definitionid>
       <notes>See also {dunda}.</notes>
       <glossword word="generously"/>
@@ -108258,7 +108255,7 @@
       </user>
       <definition>$c_1$ is a second person pronoun in language $c_4$.</definition>
       <definitionid>15623</definitionid>
-      <notes>Cf. {do}, {do'o}, {cmavo}, {mibma'o}.</notes>
+      <notes>Compare {do}, {do'o}, {cmavo}, {mibma'o}.</notes>
       <glossword word="2nd person pronoun"/>
       <glossword word="pronoun for second person"/>
       <glossword word="second person pronoun"/>
@@ -108282,7 +108279,6 @@
       </user>
       <definition>$x_1$ talks to you (i.e. whoever $x_1$ is addressing) about $x_2$ in language $x_3$</definition>
       <definitionid>67793</definitionid>
-      <notes>This word is in Jbovlaste based on its use in CLL</notes>
     </valsi>
     <valsi word="do'o" type="cmavo">
       <selmaho>KOhA3</selmaho>
@@ -108715,7 +108711,7 @@
       </user>
       <definition>$x_{1}$ is a roof/top/ceiling/lid of $x_{2}$.</definition>
       <definitionid>307</definitionid>
-      <notes>(cf. bitmu, stedu, galtu, gapru, loldi, marbi, gacri, mapku; a drudi is (designed to be) over/above something and shelters it from other things above the drudi, mapku)</notes>
+      <notes>(compare bitmu, stedu, galtu, gapru, loldi, marbi, gacri, mapku; a drudi is (designed to be) over/above something and shelters it from other things above the drudi, mapku)</notes>
       <glossword word="roof"/>
     </valsi>
     <valsi word="drukorni'a" type="lujvo">
@@ -109001,7 +108997,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: too many; subjective.</definition>
+      <definition>number word: too many; subjective.</definition>
       <definitionid>1494</definitionid>
       <glossword word="too many"/>
     </valsi>
@@ -109085,7 +109081,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>dunli modal, 1st place (equalled by)              equally; as much as ...</definition>
+      <definition>dunli modal, first place (equalled by)              equally; as much as ...</definition>
       <definitionid>1497</definitionid>
       <glossword word="as much as"/>
     </valsi>
@@ -109332,7 +109328,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>djuno modal, 1st place (info source)            authoritatively; according to ...; known by ...</definition>
+      <definition>djuno modal, first place (info source)            authoritatively; according to ...; known by ...</definition>
       <definitionid>1498</definitionid>
       <glossword word="according to"/>
     </valsi>
@@ -109929,7 +109925,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: granting permission - prohibiting.</definition>
+      <definition>attitudinal: granting permission. The nai form means prohibiting.</definition>
       <definitionid>1502</definitionid>
       <notes>See also {curmi}.</notes>
       <glossword word="permission"/>
@@ -110020,7 +110016,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: exhortation in this edition. The nai form expresses discouragement.</definition>
+      <definition>attitudinal. In this edition, it expresses exhortation. The nai form means discouragement.</definition>
       <definitionid>1504</definitionid>
       <notes>The official word lists give competence and incompetence. This edition uses the BPFK draft senses. See also {.e'ende}, {.e'i}, {.e'o}, {.e'u}.</notes>
       <glossword word="competence"/>
@@ -110144,7 +110140,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: command in this edition. The nai form expresses release from command.</definition>
+      <definition>attitudinal. In this edition, it expresses command. The nai form means release from command.</definition>
       <definitionid>1506</definitionid>
       <notes>The official word lists give constraint, with independence at cu'i and resistance to constraint at nai. This edition uses the BPFK draft senses. See also {.e'inde}, {minde}, {.e'e}, {.ei}.</notes>
       <glossword word="constraint" sense="attitudinal"/>
@@ -110155,7 +110151,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: obligation - freedom.</definition>
+      <definition>attitudinal: obligation. The nai form means freedom.</definition>
       <definitionid>1515</definitionid>
       <notes>See also {bilga}, {zifre}.</notes>
       <glossword word="have to" sense="obligation"/>
@@ -110649,7 +110645,7 @@
       </user>
       <definition>$g_1$ is $g_2$ henry/henries of inductance (default is 1) by standard $g_3$.</definition>
       <definitionid>18012</definitionid>
-      <notes>Cf. {klanrxenri}, {klanrvolta}, {xampo}.</notes>
+      <notes>Compare {klanrxenri}, {klanrvolta}, {xampo}.</notes>
       <glossword word="henry" sense="SI unit"/>
       <keyword word="henry" place="1" sense="SI unit"/>
     </valsi>
@@ -110819,7 +110815,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: request. In this edition, the nai form expresses an offer.</definition>
+      <definition>attitudinal: request. In this edition, the nai form means an offer.</definition>
       <definitionid>1509</definitionid>
       <notes>The official word lists give a negative request for {.e'o nai}. See also {cpedu}, {pikci}.</notes>
       <glossword word="please"/>
@@ -111215,7 +111211,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: suggestion (cu'i: no suggestion, nai: warning).</definition>
+      <definition>attitudinal: suggestion. The cu'i form means no suggestion. The nai form means warning.</definition>
       <definitionid>1511</definitionid>
       <notes>See also {stidi}, {kajde}.</notes>
       <glossword word="suggestion"/>
@@ -111517,7 +111513,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>fatne modal, 1st place                            backwards; reverse of ...</definition>
+      <definition>fatne modal, first place                            backwards; reverse of ...</definition>
       <definitionid>1520</definitionid>
       <glossword word="reverse of"/>
     </valsi>
@@ -111714,7 +111710,7 @@
       </user>
       <definition>$x_1=fe_1$ is the ashes of $x_3=fa_2$, combusted by fire $x_2=fa_1$.</definition>
       <definitionid>15478</definitionid>
-      <notes>Cf. {fagyfesyska}.</notes>
+      <notes>Compare {fagyfesyska}.</notes>
       <glossword word="ashes" sense="combustion remains"/>
       <keyword word="ashes" place="1" sense="combustion remains"/>
     </valsi>
@@ -112758,7 +112754,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>fasnu modal, 1st place (non-causal)               in the event of ...</definition>
+      <definition>fasnu modal, first place (non-causal)               in the event of ...</definition>
       <definitionid>1525</definitionid>
       <glossword word="as" sense="varying through time to the same proportion that"/>
       <glossword word="in the event of"/>
@@ -113454,7 +113450,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: hex digit B (decimal 11) [eleven].</definition>
+      <definition>number word: hex digit B (decimal 11) [eleven].</definition>
       <definitionid>1541</definitionid>
       <notes>Experimental rafsi: -fel-</notes>
       <glossword word="hex digit B"/>
@@ -114263,7 +114259,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>finti modal, 1st place (creator)                  created by ...</definition>
+      <definition>finti modal, first place (creator)                  created by ...</definition>
       <definitionid>1544</definitionid>
       <glossword word="created by"/>
     </valsi>
@@ -114326,7 +114322,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vocative: hospitality - inhospitality; you are welcome/ make yourself at home.</definition>
+      <definition>vocative: hospitality. The nai form means inhospitality. The base form welcomes a visitor.</definition>
       <definitionid>1545</definitionid>
       <glossword word="hospitality"/>
     </valsi>
@@ -115558,7 +115554,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: fraction slash; default "/n" =&gt; 1/n, "n/" =&gt; n/1, or "/" alone =&gt; golden ratio.</definition>
+      <definition>number word: fraction slash; default "/n" =&gt; 1/n, "n/" =&gt; n/1, or "/" alone =&gt; golden ratio.</definition>
       <definitionid>1548</definitionid>
       <notes>See also {fe'i}, {frinu}</notes>
       <glossword word="fraction slash"/>
@@ -117292,7 +117288,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>zgana modal, 1st place                            to observer ... ; witnessed by ...</definition>
+      <definition>zgana modal, first place                            to observer ... ; witnessed by ...</definition>
       <definitionid>1565</definitionid>
       <glossword word="to observer"/>
     </valsi>
@@ -117553,7 +117549,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>honorific modifier: the referent is of lower rank than the speaker (cu'i: equal rank, nai: higher rank).</definition>
+      <definition>honorific modifier: the referent is of lower rank than the speaker. The cu'i form means equal rank. The nai form means higher rank.</definition>
       <definitionid>1567</definitionid>
       <notes>See also {gapru}, {cnita}.</notes>
       <glossword word="hauteur"/>
@@ -117564,7 +117560,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: hex digit C (decimal 12) [twelve].</definition>
+      <definition>number word: hex digit C (decimal 12) [twelve].</definition>
       <definitionid>1572</definitionid>
       <notes>Experimental rafsi: -gam-</notes>
       <glossword word="hex digit C"/>
@@ -117707,7 +117703,7 @@
       </user>
       <definition>$x_{1}$ (event) modifies/alters/changes/transforms/converts $x_{2}$ into $x_{3}$.</definition>
       <definitionid>379</definitionid>
-      <notes>Causal, resultative change; agentive modification (= {gafygau}, {gafyzu'e}).  (cf. {stika} for non-resultative, {binxo} for not-necessarily causal change, {cenba} for non-resultative change; {zasni})</notes>
+      <notes>Causal, resultative change; agentive modification (= {gafygau}, {gafyzu'e}).  (compare {stika} for non-resultative, {binxo} for not-necessarily causal change, {cenba} for non-resultative change; {zasni})</notes>
       <glossword word="modify"/>
     </valsi>
     <valsi word="galgau" type="lujvo">
@@ -118399,7 +118395,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>gasnu modal, 1st place agent/actor case tag       with active agent ...</definition>
+      <definition>gasnu modal, first place agent/actor case tag       with active agent ...</definition>
       <definitionid>1574</definitionid>
       <glossword word="with active agent"/>
     </valsi>
@@ -118694,7 +118690,6 @@
       </user>
       <definition>$x_1$ is happier than $x_2$ about $x_3$ by amount $x_4$</definition>
       <definitionid>67795</definitionid>
-      <notes>This word is in Jbovlaste based on its use in CLL</notes>
       <glossword word="happier"/>
     </valsi>
     <valsi word="geknimi" type="fu'ivla">
@@ -119139,7 +119134,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>forethought connective marker. It introduces the second part. After a tense, modal, or nonlogical connective, it also marks the start of the first part.</definition>
+      <definition>forethought connective marker. It introduces the second part. After a tense, modal, or non-logical connective, it also marks the start of the first part.</definition>
       <definitionid>1582</definitionid>
       <glossword word="connective medial"/>
       <examples>
@@ -119615,7 +119610,7 @@
       </user>
       <definition>$x_{1}$ is a (Lojban) root word expressing relation $x_{2}$ among argument roles $x_{3}$, with affix(es) $x_{4}$.</definition>
       <definitionid>402</definitionid>
-      <notes>Gismu list, if physical object (= ({loi}) {gimste}); referring to the mental construct (e.g. propose adding a new gismu to the gismu list = {gimpoi}, {gimselcmi}, {gimselste}).  See also {cmavo}, {cmene}, {lujvo}, {smuni}, {sumti}, {tanru}, {valsi}.</notes>
+      <notes>List of gismu, if a physical object (= ({loi}) {gimste}); referring to the mental construct (e.g. propose adding a new gismu to the gismu list = {gimpoi}, {gimselcmi}, {gimselste}).  See also {cmavo}, {cmene}, {lujvo}, {smuni}, {sumti}, {tanru}, {valsi}.</notes>
       <glossword word="root word"/>
     </valsi>
     <valsi word="gitsko" type="lujvo">
@@ -120051,7 +120046,7 @@
       </user>
       <definition>$x_{1}$ is English/pertains to English-speaking culture in aspect $x_{2}$.</definition>
       <definitionid>406</definitionid>
-      <notes>Generally assume broadest sense of 'English'; may refer to 'English', pertaining to the country/people/culture of England (normally requiring constraint = gligu'e, or simply redundancy = gligli-); British English, the norm language of the UK (= {gliglibau}).  (cf. {brito} which refers to the United Kingdom as a whole or to the British empire, {merko}, {sralo}, {kadno}, {skoto})</notes>
+      <notes>Generally assume broadest sense of 'English'; may refer to 'English', pertaining to the country/people/culture of England (normally requiring constraint = gligu'e, or simply redundancy = gligli-); British English, the norm language of the UK (= {gliglibau}).  (compare {brito} which refers to the United Kingdom as a whole or to the British empire, {merko}, {sralo}, {kadno}, {skoto})</notes>
       <glossword word="English" sense="culture"/>
     </valsi>
     <valsi unofficial="true" word="glife" type="experimental gismu">
@@ -120732,7 +120727,7 @@
       </user>
       <definition>$g_1$ makes $x_2=p_1$ pass through $x_3=p_2$ to destination side $x_4=p_3$ from origin side $x_5=p_4$.</definition>
       <definitionid>17406</definitionid>
-      <notes>Cf. {pijne}, {fenra}, {canko}, {greke'a}.</notes>
+      <notes>Compare {pijne}, {fenra}, {canko}, {greke'a}.</notes>
       <glossword word="pass through" sense="move something through something"/>
     </valsi>
     <valsi word="gregori zei nanca" type="zei-lujvo">
@@ -124708,7 +124703,7 @@
       </user>
       <definition>$x_1$ [energy] is light/illumination illuminating $x_2$ from light source $x_3$.</definition>
       <definitionid>427</definitionid>
-      <notes>[$x_3$ illuminates/lights $x_2$ with light/illumination $x_1$; $x_2$ is lit/illuminated by illumination $x_1$ from source $x_3$ (= {selgu'i} for reordered places); light/lamp (= {tergu'i})](cf. {dirce}, {manku}, {solri}, {carmi}, {ctino}, {kantu})</notes>
+      <notes>[$x_3$ illuminates/lights $x_2$ with light/illumination $x_1$; $x_2$ is lit/illuminated by illumination $x_1$ from source $x_3$ (= {selgu'i} for reordered places); light/lamp (= {tergu'i})](compare {dirce}, {manku}, {solri}, {carmi}, {ctino}, {kantu})</notes>
       <glossword word="illumine"/>
       <glossword word="light" sense="illumination"/>
     </valsi>
@@ -124956,7 +124951,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: acceptance. The nai form expresses refusal or blame.</definition>
+      <definition>attitudinal: acceptance. The nai form means refusal or blame.</definition>
       <definitionid>1609</definitionid>
       <notes>See also {nalna'e}, {nalpro}, {no'epro}, {nalzugjdi}.</notes>
       <glossword word="acceptance"/>
@@ -124967,7 +124962,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: belief - skepticism - disbelief.</definition>
+      <definition>attitudinal: belief. The cu'i form means skepticism. The nai form means disbelief.</definition>
       <definitionid>1620</definitionid>
       <notes>See also {krici}, {jinvi}.</notes>
       <glossword word="belief"/>
@@ -125213,7 +125208,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: approval - non-approval - disapproval.</definition>
+      <definition>attitudinal: approval. The cu'i form means non-approval. The nai form means disapproval.</definition>
       <definitionid>1611</definitionid>
       <notes>See also {zanru}.</notes>
       <glossword word="approval"/>
@@ -125224,7 +125219,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: agreement - disagreement.</definition>
+      <definition>attitudinal: agreement. The nai form means disagreement.</definition>
       <definitionid>1624</definitionid>
       <notes>See also {tugni}.</notes>
       <glossword word="agreement"/>
@@ -125421,7 +125416,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: togetherness - privacy.</definition>
+      <definition>attitudinal: togetherness. The nai form means privacy.</definition>
       <definitionid>1614</definitionid>
       <notes>See also {kansa}, {gunma}, {sivni}, {sepli}.</notes>
       <glossword word="togetherness"/>
@@ -125432,7 +125427,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: fear, with nervousness at cu'i and security at nai.</definition>
+      <definition>attitudinal: fear. The cu'i form means nervousness. The nai form means security.</definition>
       <definitionid>1626</definitionid>
       <notes>See also {terpa}, {snura}.</notes>
       <glossword word="fear"/>
@@ -126213,7 +126208,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: appreciation - envy.</definition>
+      <definition>attitudinal: appreciation. The nai form means envy.</definition>
       <definitionid>1616</definitionid>
       <notes>See also {ckire}, {jilra}.</notes>
       <glossword word="appreciation"/>
@@ -126224,7 +126219,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: respect - disrespect.</definition>
+      <definition>attitudinal: respect. The nai form means disrespect.</definition>
       <definitionid>1637</definitionid>
       <notes>See also {sinma}.</notes>
       <glossword word="respect"/>
@@ -126718,7 +126713,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: familiarity - mystery.</definition>
+      <definition>attitudinal: familiarity. The nai form means mystery.</definition>
       <definitionid>1618</definitionid>
       <notes>See also {slabu}, {nalni'o}, {kufra}.</notes>
       <glossword word="familiarity"/>
@@ -126729,7 +126724,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: love - no love lost - hatred.</definition>
+      <definition>attitudinal: love. The cu'i form means no love lost. The nai form means hatred.</definition>
       <definitionid>1639</definitionid>
       <notes>See also {prami}.</notes>
       <glossword word="love"/>
@@ -126897,7 +126892,7 @@
       </user>
       <definition>affirm last word: attached to cmavo to affirm them; denies negation by nai whenever it is applicable.</definition>
       <definitionid>15608</definitionid>
-      <notes>Suggested by Mark Shoulson in 1999 as an affirmative of {nai}. By analogy with the pairs {na}/{ja'a}, {na'e}/{je'a}, and {na'i}/{jo'a}.</notes>
+      <notes>It affirms a word that {nai} can negate. Compare the pairs {na}/{ja'a}, {na'e}/{je'a}, and {na'i}/{jo'a}.</notes>
     </valsi>
     <valsi word="ja'aku" type="cmavo-compound">
       <selmaho>NAKU</selmaho>
@@ -126925,7 +126920,7 @@
         <username>tijlan</username>
         <realname>Pascal</realname>
       </user>
-      <definition>weak bridi affirmation; barely; almost not at all.</definition>
+      <definition>bridi logical affirmer: weak affirmation, meaning barely or almost not at all.</definition>
       <definitionid>17371</definitionid>
       <glossword word="barely" sense="almost not at all"/>
     </valsi>
@@ -127194,7 +127189,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>jalge modal, 1st place                            resultingly; therefore result ...</definition>
+      <definition>jalge modal, first place                            resultingly; therefore result ...</definition>
       <definitionid>1644</definitionid>
       <glossword word="therefore result"/>
     </valsi>
@@ -127244,7 +127239,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>javni modal, 1st place (by standard 1)            orderly; by rule ...</definition>
+      <definition>javni modal, first place (by standard 1)            orderly; by rule ...</definition>
       <definitionid>1646</definitionid>
       <glossword word="by rule"/>
     </valsi>
@@ -127255,7 +127250,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>conversion: promotes a tagged place to the first place and moves the old first place to fai. Without a tag, lets a concrete argument stand for an abstraction involving it.</definition>
+      <definition>conversion: promotes a tagged place to the first place and moves the old first place to fai. Without a tag, lets a concrete sumti stand for an abstraction involving it.</definition>
       <definitionid>1648</definitionid>
       <glossword word="modal conversion"/>
       <examples>
@@ -127945,7 +127940,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: hex digit D (decimal 13) [thirteen].</definition>
+      <definition>number word: hex digit D (decimal 13) [thirteen].</definition>
       <definitionid>1652</definitionid>
       <notes>Experimental rafsi: -juz-</notes>
       <glossword word="hex digit D"/>
@@ -129456,7 +129451,7 @@
       </user>
       <definition>negation sumti qualifier: that which indeed is.</definition>
       <definitionid>18786</definitionid>
-      <notes>Cf. {je'a}, {bo}, {na'ebo}, {no'ebo}, {to'ebo}.</notes>
+      <notes>Compare {je'a}, {bo}, {na'ebo}, {no'ebo}, {to'ebo}.</notes>
       <glossword word="that which indeed is"/>
     </valsi>
     <valsi unofficial="true" word="je'ai" type="experimental cmavo">
@@ -129674,7 +129669,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vocative: roger (ack) - negative acknowledge; used to acknowledge offers and thanks.</definition>
+      <definition>vocative: acknowledgment. The nai form means unsuccessful receipt. The base form can acknowledge offers and thanks.</definition>
       <definitionid>1655</definitionid>
       <glossword word="roger"/>
       <examples>
@@ -129991,7 +129986,7 @@
       </user>
       <definition>$n_1=j_1$ is toasted bread made from grain(s) $n_2$.</definition>
       <definitionid>18435</definitionid>
-      <notes>Cf. {jelca}, {nanba}, {titnanba}.</notes>
+      <notes>Compare {jelca}, {nanba}, {titnanba}.</notes>
       <glossword word="toast" sense="toasted bread"/>
     </valsi>
     <valsi word="jelspo" type="lujvo">
@@ -130450,7 +130445,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: truth - falsity.</definition>
+      <definition>discursive: truth. The nai form means falsity.</definition>
       <definitionid>1659</definitionid>
       <notes>See also {jetnu}.</notes>
       <glossword word="truth"/>
@@ -130836,7 +130831,7 @@
         <username>gusnikantu</username>
         <realname>guskant</realname>
       </user>
-      <definition>even</definition>
+      <definition>discursive: even.</definition>
       <definitionid>66190</definitionid>
       <notes>Used to indicate an intense additional case or intense additional cases. ex.) lo xagji cribe cu citka lo cinki ku ji'a sai (A hungry bear will eat even insects.)</notes>
       <glossword word="even" sense="intense additional case(s)"/>
@@ -131041,7 +131036,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>jimte modal, 1st place                            limitedly; up to limit ...</definition>
+      <definition>jimte modal, first place                            limitedly; up to limit ...</definition>
       <definitionid>1665</definitionid>
       <glossword word="up to limit"/>
     </valsi>
@@ -131265,7 +131260,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: approximately (default the typical value in this context) (number).</definition>
+      <definition>number word: approximately (default the typical value in this context) (number).</definition>
       <definitionid>1666</definitionid>
       <glossword word="approximately"/>
     </valsi>
@@ -132426,7 +132421,7 @@
       </user>
       <definition>$k_1=j_1$ is a well in $k_2$ containing fluid $j_2$ at location $j_3$.</definition>
       <definitionid>17440</definitionid>
-      <notes>C.f. {jinto}, {kevna}.</notes>
+      <notes>Compare {jinto}, {kevna}.</notes>
       <glossword word="well" sense="containing fluid"/>
       <keyword word="well" place="1" sense="containing fluid"/>
     </valsi>
@@ -132483,7 +132478,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>jitro modal, 1st place (control)                  controlledly; under direction of ...</definition>
+      <definition>jitro modal, first place (control)                  controlledly; under direction of ...</definition>
       <definitionid>1669</definitionid>
       <glossword word="under direction of"/>
     </valsi>
@@ -132696,7 +132691,7 @@
       </user>
       <definition>$x_{1}$ has control over/harnesses/manages/directs/conducts $x_{2}$ in $x_{3}$ (activity/event/performance).</definition>
       <definitionid>509</definitionid>
-      <notes>$x_2$ are aspects/individuals controlled within activity/event $x_3$; manage (= {selzuktro}, {selzukfu'e}, {gu'etro}, {gunfu'e}, {xaktro}, {xakfu'e}) (as distinct from manager/boss = {gunterbe'e}, {gunja'a}, {gunmi'e}, {gunca'i}).  (cf. cmavo list {ji'o}, {bapli}, te {bende}, {gidva} - which does not necessarily control or command, {jatna}, {macnu}, {minde}, {ponse}, {ralju}, {rinka}, {sazri}, {turni}, {vlipa}, {xance}, {xlura})</notes>
+      <notes>$x_2$ are aspects/individuals controlled within activity/event $x_3$; manage (= {selzuktro}, {selzukfu'e}, {gu'etro}, {gunfu'e}, {xaktro}, {xakfu'e}) (as distinct from manager/boss = {gunterbe'e}, {gunja'a}, {gunmi'e}, {gunca'i}).  (compare cmavo list {ji'o}, {bapli}, te {bende}, {gidva} - which does not necessarily control or command, {jatna}, {macnu}, {minde}, {ponse}, {ralju}, {rinka}, {sazri}, {turni}, {vlipa}, {xance}, {xlura})</notes>
       <glossword word="control"/>
       <keyword word="manager" place="1" sense="director"/>
     </valsi>
@@ -132720,7 +132715,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>jicmu modal, 1st place (assumptions);             given that ...; based on ...</definition>
+      <definition>jicmu modal, first place (assumptions);             given that ...; based on ...</definition>
       <definitionid>1670</definitionid>
       <glossword word="based on"/>
     </valsi>
@@ -133120,7 +133115,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>non-logical connective: “in a group with.” Joins references into a group.</definition>
+      <definition>non-logical connective: “in a group with”. Joins sumti into a group.</definition>
       <definitionid>1677</definitionid>
       <glossword word="in a mass with"/>
     </valsi>
@@ -133288,7 +133283,7 @@
       </user>
       <definition>non-logical connective: the more ..., the more...</definition>
       <definitionid>71441</definitionid>
-      <notes>These examples use the experimental connective {jo'oi}. "broda .i jo'oi brode" means roughly "the more broda, the more brode" (German "je... desto") and more precisely "lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba". Negating a component changes "zenba" to "jdika". For example, "jo'oi nai" means "the more..., the less...". A preceding na, as in NA jo'oi NAI, requires a grammar that allows na before a nonlogical connective. Using SE swaps the antecedent with the consequent. The dictionary also proposes this connective in other JOI positions, such as between tanru components. "mi ecre jo'oi certu" means "the more I practice, the more I'm skilled".</notes>
+      <notes>These examples use the experimental connective {jo'oi}. "broda .i jo'oi brode" means roughly "the more broda, the more brode" (German "je... desto") and more precisely "lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba". Negating a component changes "zenba" to "jdika". For example, "jo'oi nai" means "the more..., the less...". A preceding na, as in na jo'oi nai, requires a grammar that allows na before a non-logical connective. Using SE swaps the antecedent with the consequent. The proposal also permits it in other JOI positions, such as between tanru components. "mi ecre jo'oi certu" means "the more I practice, the more I'm skilled".</notes>
     </valsi>
     <valsi word="jordo" type="gismu">
       <rafsi>jor</rafsi>
@@ -133365,7 +133360,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>non-logical connective: “in common with.” Joins references in one sumti that still refers to the individuals together.</definition>
+      <definition>non-logical connective: “in common with”. Joins sumti into one sumti that still refers to the individuals, considered jointly.</definition>
       <definitionid>1676</definitionid>
       <glossword word="in common with"/>
     </valsi>
@@ -133386,7 +133381,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>evidential: I state - (default) elliptical/non-specific basis.</definition>
+      <definition>evidential: I state, without specifying a basis for the statement.</definition>
       <definitionid>1681</definitionid>
       <notes>See also {xusra}.</notes>
       <glossword word="I state"/>
@@ -133675,7 +133670,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vocative: attention - at ease - ignore me.</definition>
+      <definition>vocative: attention. The cu'i form means at ease. The nai form means ignore me.</definition>
       <definitionid>1683</definitionid>
       <glossword word="attention"/>
     </valsi>
@@ -134252,7 +134247,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>knowledge discursive: “certainly.” Ju'o cu'i expresses uncertainty. Ju'o nai means “certainly not.”</definition>
+      <definition>knowledge discursive: “certainly”. The cu'i form means uncertainty. The nai form means “certainly not”.</definition>
       <definitionid>1686</definitionid>
       <notes>See also {birti}.</notes>
       <glossword word="certainty"/>
@@ -135077,7 +135072,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>klama modal, 1st place                            gone to by ...</definition>
+      <definition>klama modal, first place                            gone to by ...</definition>
       <definitionid>1694</definitionid>
       <glossword word="gone to by"/>
     </valsi>
@@ -135087,7 +135082,7 @@
         <username>gleki</username>
         <realname>gleki</realname>
       </user>
-      <definition>kansa modal, 1 place; with .../with a companion ...</definition>
+      <definition>kansa modal, first place; with .../with a companion ...</definition>
       <definitionid>37906</definitionid>
       <notes>See also {kansa}</notes>
       <glossword word="with"/>
@@ -135768,7 +135763,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>krati modal, 1st place                            represented by ...</definition>
+      <definition>krati modal, first place                            represented by ...</definition>
       <definitionid>1696</definitionid>
       <glossword word="represented by"/>
     </valsi>
@@ -135778,7 +135773,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>ckaji modal, 1st place                            characterizing ...</definition>
+      <definition>ckaji modal, first place                            characterizing ...</definition>
       <definitionid>1699</definitionid>
       <glossword word="characterizing"/>
     </valsi>
@@ -136056,7 +136051,7 @@
       </user>
       <definition>$x_{1}$ is able to do/be/capable of doing/being $x_{2}$ (event/state) under conditions $x_{3}$ (event/state).</definition>
       <definitionid>541</definitionid>
-      <notes>Also: has talent; know how to; know how to use (= {plika'e}).  (cf. {stati}, {certu}, {gasnu} (in the time-free potential sense), {cmavo} list {ka'e}, cmavo list {nu'o}, cmavo list {pu'i}, {djuno}, {zifre})</notes>
+      <notes>Also: has talent; know how to; know how to use (= {plika'e}).  (compare {stati}, {certu}, {gasnu} (in the time-free potential sense), {cmavo} list {ka'e}, cmavo list {nu'o}, cmavo list {pu'i}, {djuno}, {zifre})</notes>
       <glossword word="able"/>
       <examples>
         <example>
@@ -136300,7 +136295,7 @@
       </user>
       <definition>$x_1=v_2$ is a tear/tear fluid of $x_2=v_1$.</definition>
       <definitionid>17156</definitionid>
-      <notes>Cf. {kalboi}, {kalgai}, {kalgaikre}, {molselpu'u}.</notes>
+      <notes>Compare {kalboi}, {kalgai}, {kalgaikre}, {molselpu'u}.</notes>
       <glossword word="tears" sense="eye fluid"/>
     </valsi>
     <valsi word="kalsrumu'a" type="lujvo">
@@ -136400,7 +136395,6 @@
       </user>
       <definition>$x_1$ is blueness</definition>
       <definitionid>67798</definitionid>
-      <notes>This word is in Jbovlaste based on its use in CLL</notes>
       <glossword word="blueness"/>
     </valsi>
     <valsi word="kamcedu" type="fu'ivla">
@@ -137175,7 +137169,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: imaginary i; square root of -1.</definition>
+      <definition>number word: imaginary i; square root of -1.</definition>
       <definitionid>1697</definitionid>
       <notes>Acts as a number punctuation mark (separating the real and the imaginary parts of a complex number); for example "ci ka'o re" means 3 + 2i. See also: {kau'o}, {ka'o'ai}, {ka'o'ei}.</notes>
       <glossword word="imaginary i"/>
@@ -137464,7 +137458,7 @@
       </user>
       <definition>$g_1$ opens portal/passage/entranceway $k_1$, permitting access to $k_2$ by $k_3$.</definition>
       <definitionid>14518</definitionid>
-      <notes>Cf. {kalri}, {gasnu}, {toltelgau}.</notes>
+      <notes>Compare {kalri}, {gasnu}, {toltelgau}.</notes>
       <glossword word="open" sense="transitive"/>
       <keyword word="opener" place="1"/>
       <keyword word="opened" place="2" sense="door or passageway"/>
@@ -138142,7 +138136,7 @@
       </user>
       <definition>opens a grammatical group, such as a group of tanru units, sumti, bridi-tails, or mathematical operands or operators. The terminator is ke'e.</definition>
       <definitionid>1701</definitionid>
-      <notes>Cf. {ke'e}, {bo}.</notes>
+      <notes>Compare {ke'e}, {bo}.</notes>
       <glossword word="start grouping"/>
     </valsi>
     <valsi word="ke'a" type="cmavo">
@@ -139059,7 +139053,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: repeating - continuing.</definition>
+      <definition>discursive: repeating. The nai form means continuing.</definition>
       <definitionid>1706</definitionid>
       <notes>See also {refbasna}, {krefu}, {rapli}, {velde'a}.</notes>
       <glossword word="repeating"/>
@@ -139452,7 +139446,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vocative: thanks - no thanks to you.</definition>
+      <definition>vocative: thanks. The nai form means no thanks to you.</definition>
       <definitionid>1712</definitionid>
       <glossword word="thanks"/>
       <examples>
@@ -139504,7 +139498,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>ckini modal, 1st place (related to)               relatively; as a relation of ...</definition>
+      <definition>ckini modal, first place (related to)               relatively; as a relation of ...</definition>
       <definitionid>1714</definitionid>
       <glossword word="as a relation of"/>
     </valsi>
@@ -139791,7 +139785,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: number comma; thousands.</definition>
+      <definition>number word: number comma; thousands.</definition>
       <definitionid>1715</definitionid>
       <glossword word="number comma"/>
     </valsi>
@@ -140037,7 +140031,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>krinu modal, 1st place (justified by)             justifiably; because of reason ...</definition>
+      <definition>krinu modal, first place (justified by)             justifiably; because of reason ...</definition>
       <definitionid>1716</definitionid>
       <glossword word="as" sense="considering that, because, since"/>
       <glossword word="because of reason"/>
@@ -140290,7 +140284,7 @@
       </user>
       <definition>$x_1=k_1=m_1$ arrives at $x_2=k_2$ from $x_3=k_3$ by route $x_4=k_4$ with transportation means $x_5=k_5$ by completion standard $x_6=m_3$</definition>
       <definitionid>20723</definitionid>
-      <notes>cf. {klama}, {mulno}.</notes>
+      <notes>Compare {klama}, {mulno}.</notes>
       <glossword word="arrive"/>
     </valsi>
     <valsi word="klani" type="gismu">
@@ -141318,7 +141312,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>korbi modal, 1st place (bordered by)              bounded by ...</definition>
+      <definition>korbi modal, first place (bordered by)              bounded by ...</definition>
       <definitionid>1725</definitionid>
       <glossword word="bounded by"/>
     </valsi>
@@ -142904,7 +142898,7 @@
       </user>
       <definition>$r_1=k_1$ curtseys in front of $r_2$.</definition>
       <definitionid>18423</definitionid>
-      <notes>Cf. {korcu}, {rinsa}, {krosa'i}.</notes>
+      <notes>Compare {korcu}, {rinsa}, {krosa'i}.</notes>
       <glossword word="bow" sense="to greet or show respect"/>
       <glossword word="curtsey"/>
     </valsi>
@@ -143045,7 +143039,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>elidable terminator: ends a description, a modal without an explicit argument, or a negation term. After a tag, it separates the tag from a following selbri.</definition>
+      <definition>elidable terminator: ends a description, a tag without a sumti, or a negation term. After a tag, it separates the tag from a following selbri.</definition>
       <definitionid>1726</definitionid>
       <glossword word="end sumti"/>
     </valsi>
@@ -144618,7 +144612,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>kulnu modal, 1st place                            in culture ...</definition>
+      <definition>kulnu modal, first place                            in culture ...</definition>
       <definitionid>1731</definitionid>
       <glossword word="in culture"/>
     </valsi>
@@ -144775,7 +144769,7 @@
       </user>
       <definition>Letteral: “q” character</definition>
       <definitionid>66826</definitionid>
-      <notes>See https://lojban.github.io/cll/17/5/</notes>
+      <notes>See Chapter 17 on letterals for non-Lojban letters.</notes>
       <glossword word="q" sense="letter"/>
     </valsi>
     <valsi word="kylombys" type="cmevla">
@@ -144811,7 +144805,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>name article: the thing or things the speaker names with a predicate or a string of name words.</definition>
+      <definition>name article: the thing or things the speaker names with a predicate or a string of cmevla.</definition>
       <definitionid>1733</definitionid>
       <glossword word="that named"/>
       <examples>
@@ -144829,7 +144823,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: probability - improbability.</definition>
+      <definition>discursive: probability. The nai form means improbability.</definition>
       <definitionid>1734</definitionid>
       <notes>See also {lakne}.</notes>
       <glossword word="probability"/>
@@ -145358,7 +145352,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>group name article: a group whose members share the name supplied by the predicate or name words.</definition>
+      <definition>name group article: a group whose members share the name supplied by a predicate or a string of cmevla.</definition>
       <definitionid>1742</definitionid>
       <glossword word="the mass of named"/>
     </valsi>
@@ -145629,7 +145623,7 @@
       </user>
       <definition>$p_1=l_1$ passes by $p_2$ to $p_3$ from $p_4$ by $l_2$.</definition>
       <definitionid>18442</definitionid>
-      <notes>Synonym: {lamgre}. Cf. {lamji}, {pagre}.</notes>
+      <notes>Synonym: {lamgre}. Compare {lamji}, {pagre}.</notes>
       <glossword word="go by"/>
       <glossword word="go past"/>
       <glossword word="pass by"/>
@@ -145841,7 +145835,6 @@
       </user>
       <definition>$x_1$ shepherds flock $x_2$ composed of sheep $x_3$</definition>
       <definitionid>67802</definitionid>
-      <notes>This word is in Jbovlaste based on its use in CLL</notes>
       <glossword word="shepherd"/>
     </valsi>
     <valsi word="lanxe" type="gismu">
@@ -145885,7 +145878,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>delimited name. Uses the same delimiters as zoi and refers to what the quoted text names.</definition>
+      <definition>delimited non-Lojban name. Uses the same delimiters as zoi and refers to what the quoted text names.</definition>
       <definitionid>1739</definitionid>
       <glossword word="the non-Lojban named"/>
     </valsi>
@@ -146321,7 +146314,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>klani modal, 1st place (amount)                   quantifying ...; being a quantity of ...</definition>
+      <definition>klani modal, first place (amount)                   quantifying ...; being a quantity of ...</definition>
       <definitionid>1740</definitionid>
       <glossword word="quantifying"/>
     </valsi>
@@ -146615,7 +146608,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>klesi modal, 1st place (scalar set)               in/of category ...</definition>
+      <definition>klesi modal, first place (scalar set)               in/of category ...</definition>
       <definitionid>1753</definitionid>
       <glossword word="in category"/>
     </valsi>
@@ -146672,7 +146665,7 @@
       </user>
       <definition>$x_{1}$ takes/gets/gains/obtains/seizes/[removes] $x_{2}$ (object/property) from $x_{3}$ (possessor).</definition>
       <definitionid>648</definitionid>
-      <notes>Also confiscate, appropriate.  Acquire with volition such that $x_1$ gains possession; $x_3$ is possessor and not merely source, alienation is implied.  (cf. {punji}, {cpacu} where volition or previous possession is not necessarily implied, {vimcu} for alienation where $x_1$ need not gain possession, {canci}, {cliva})</notes>
+      <notes>Also confiscate, appropriate.  Acquire with volition such that $x_1$ gains possession; $x_3$ is possessor and not merely source, alienation is implied.  (compare {punji}, {cpacu} where volition or previous possession is not necessarily implied, {vimcu} for alienation where $x_1$ need not gain possession, {canci}, {cliva})</notes>
       <glossword word="gain" sense="get"/>
       <glossword word="take"/>
     </valsi>
@@ -147135,7 +147128,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal modifier: aggressive - passive - defensive.</definition>
+      <definition>attitudinal modifier: aggressive. The cu'i form means passive. The nai form means defensive.</definition>
       <definitionid>1756</definitionid>
       <notes>See also {gunta}, {bandu}.</notes>
       <glossword word="aggressive"/>
@@ -147591,7 +147584,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: clearly - obscurely.</definition>
+      <definition>discursive: clearly. The nai form means obscurely.</definition>
       <definitionid>1771</definitionid>
       <notes>See also {klina}.</notes>
       <glossword word="clearly"/>
@@ -147777,7 +147770,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>lidne modal, 1st place                            preceded by ...; non-time sequencing.</definition>
+      <definition>lidne modal, first place                            preceded by ...; non-time sequencing.</definition>
       <definitionid>1773</definitionid>
       <glossword word="preceded by"/>
     </valsi>
@@ -147989,7 +147982,7 @@
       </user>
       <definition>$g_1$ is a row (group) showing common property (ka) $g_2$ due to set $g_3$ linked by relations $g_4$.</definition>
       <definitionid>17262</definitionid>
-      <notes>Cf. {lerpinsle}, {depypoi}.</notes>
+      <notes>Compare {lerpinsle}, {depypoi}.</notes>
       <glossword word="row" sense="of objects"/>
     </valsi>
     <valsi word="lijnilcla" type="lujvo">
@@ -148474,7 +148467,7 @@
       </user>
       <definition>$x_{1}$ (physical object) is a list/catalog/register of sequence/set $x_{2}$ in order $x_{3}$ in medium $x_{4}$.</definition>
       <definitionid>663</definitionid>
-      <notes>Also roll, log.  ($x_2$ is completely specified); (cf. {porsi}, {girzu}, {cmima} for mental objects wherein order is of varying importance; some manifested order is intrinsic to a physical list, but the specific order may be incidental and not intentional/purposeful)</notes>
+      <notes>Also roll, log.  ($x_2$ is completely specified); (compare {porsi}, {girzu}, {cmima} for mental objects wherein order is of varying importance; some manifested order is intrinsic to a physical list, but the specific order may be incidental and not intentional/purposeful)</notes>
       <glossword word="list"/>
     </valsi>
     <valsi word="lisxra" type="lujvo">
@@ -148746,7 +148739,7 @@
       </user>
       <definition>generic article: one or more things that fit the predicate, as supplied by context.</definition>
       <definitionid>1777</definitionid>
-      <notes>Terminated with {ku}. {lo broda} refers as {zo'e noi ke'a broda} does. It has no default inner or outer quantifier.</notes>
+      <notes>Terminated with {ku}. {lo broda} means the same as {zo'e noi ke'a broda}. It has no default inner or outer quantifier.</notes>
       <glossword word="that, which"/>
     </valsi>
     <valsi word="lo'a" type="cmavo">
@@ -148864,7 +148857,7 @@
       </user>
       <definition>generalizing group article: describes a group in general, viewed as a whole.</definition>
       <definitionid>67138</definitionid>
-      <notes>Part of the "gadganzu proposal" for the article system. http://mw.lojban.org/papri/zipcpi:_Yet_another_gadri_article</notes>
+      <notes>Part of the gadganzu proposal for the article system.</notes>
       <glossword word="generalized mass descriptor"/>
     </valsi>
     <valsi unofficial="true" word="loi'i" type="experimental cmavo">
@@ -148923,7 +148916,7 @@
       </user>
       <definition>Lojban.</definition>
       <definitionid>13148</definitionid>
-      <notes>Cf. {banjubu'o}.</notes>
+      <notes>Compare {banjubu'o}.</notes>
       <glossword word="Lojban" sense="name of lojban language"/>
     </valsi>
     <valsi word="lojbangirz" type="cmevla">
@@ -149639,7 +149632,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>sumti qualifier: forms a group from the members or individuals that its argument supplies.</definition>
+      <definition>sumti qualifier: forms a group from the members or individuals that the following sumti supplies.</definition>
       <definitionid>1788</definitionid>
       <glossword word="the mass composed of"/>
     </valsi>
@@ -150170,7 +150163,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>marji modal, 1st place                            material in object/substance ...</definition>
+      <definition>marji modal, first place                            material in object/substance ...</definition>
       <definitionid>1793</definitionid>
       <glossword word="material object"/>
     </valsi>
@@ -150355,7 +150348,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>manri modal, 1st place (by standard 2)            in reference frame ...</definition>
+      <definition>manri modal, first place (by standard 2)            in reference frame ...</definition>
       <definitionid>1794</definitionid>
       <glossword word="in reference frame"/>
     </valsi>
@@ -151363,7 +151356,7 @@
       </user>
       <definition>$x_{1}$ is dark/lacking in illumination.</definition>
       <definitionid>689</definitionid>
-      <notes>(cf. {blabi}, {gusni}, {ctino}; use {kandi} or {xekri} with colors, {ctino})</notes>
+      <notes>(compare {blabi}, {gusni}, {ctino}; use {kandi} or {xekri} with colors, {ctino})</notes>
       <glossword word="dark"/>
     </valsi>
     <valsi word="manri" type="gismu">
@@ -151520,7 +151513,7 @@
       </user>
       <definition>selma'o quote; quotes a word (a cmavo) and uses it to name a selma'o.</definition>
       <definitionid>19223</definitionid>
-      <notes>The output is the selma'o to which the quoted cmavo belongs (according to the relevant grammar/standards/version); thus any cmavo in the same given selma'o could be used in order to reference that selma'o (not just the canonical cmavo works). With this experimental quotation syntax, "ma'oi coi" is equivalent to COI, as is "ma'oi co'o". For the most part, this will ignore sub-selma'o classes (such as VUhU1 versus VUhU2; both would be treated as simply VUhU). See also: "{ra'oi}".</notes>
+      <notes>The output is the selma'o to which the quoted cmavo belongs (according to the relevant grammar/standards/version); thus any cmavo in the same given selma'o could be used in order to reference that selma'o (not just the canonical cmavo works). With this experimental quotation syntax, "ma'oi coi" is equivalent to COI, as is "ma'oi co'o". For the most part, this will ignore sub-selma'o classes (such as VUhU1 versus VUhU2; both would be treated as simply VUhU). See also {ra'oi}.</notes>
       <glossword word="selma'o quote"/>
     </valsi>
     <valsi unofficial="true" word="ma'oi'e" type="experimental cmavo">
@@ -152484,7 +152477,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: plus sign; positive number; default any positive.</definition>
+      <definition>number word: plus sign; positive number; default any positive.</definition>
       <definitionid>1796</definitionid>
       <glossword word="positive number"/>
     </valsi>
@@ -152494,7 +152487,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>zmadu modal, 1st place (a greater)                exceeded by ... ; usually a sumti modifier.</definition>
+      <definition>zmadu modal, first place (a greater)                exceeded by ... ; usually a sumti modifier.</definition>
       <definitionid>1798</definitionid>
       <glossword word="exceeded by"/>
     </valsi>
@@ -152808,7 +152801,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>mleca modal, 1st place (a lesser)                 undercut by ... ; usually a sumti modifier.</definition>
+      <definition>mleca modal, first place (a lesser)                 undercut by ... ; usually a sumti modifier.</definition>
       <definitionid>1800</definitionid>
       <glossword word="undercut by"/>
     </valsi>
@@ -153142,7 +153135,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>quantifier: less than. In this edition, bare me'i means “less than all” (me'i ro), an established reading. The first edition read it as “less than one” (me'i pa).</definition>
+      <definition>number word: less than. In this edition, bare me'i means “less than all” (me'i ro), an established reading. The first edition read it as “less than one” (me'i pa).</definition>
       <definitionid>1803</definitionid>
       <glossword word="less than"/>
     </valsi>
@@ -154432,7 +154425,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>self vocative: self-introduction - denial of identity; identifies speaker.</definition>
+      <definition>self vocative: self-introduction. The nai form means denial of identity. The base form identifies the speaker.</definition>
       <definitionid>1809</definitionid>
       <glossword word="self-introduction"/>
     </valsi>
@@ -155021,7 +155014,7 @@
       </user>
       <definition>$x_{1}$ is the same/identical thing as $x_{2}$ by standard $x_{3}$; ($x_{1}$ and $x_{2}$ interchangeable).</definition>
       <definitionid>732</definitionid>
-      <notes>(cf. {panra}, {satci}, {mapti}, {simsa}, {drata}, {dunli}, cmavo list {du} - which has no standard place, {simxu})</notes>
+      <notes>(compare {panra}, {satci}, {mapti}, {simsa}, {drata}, {dunli}, cmavo list {du} - which has no standard place, {simxu})</notes>
       <glossword word="same"/>
     </valsi>
     <valsi word="mi'o" type="cmavo">
@@ -155898,7 +155891,7 @@
       </user>
       <definition>$x_{1}$ is to the side of/lateral to $x_{2}$ and facing $x_{3}$ from point of view/in-frame-of-reference $x_{4}$.</definition>
       <definitionid>739</definitionid>
-      <notes>(cf. {crane}, {trixe}, {pritu}, {zunle} which differ in that the direction of facing is the front and not the lateral side.  The $x_4$ of mlana may be either the front, or back side of $x_2$, {korbi})</notes>
+      <notes>(compare {crane}, {trixe}, {pritu}, {zunle} which differ in that the direction of facing is the front and not the lateral side.  The $x_4$ of mlana may be either the front, or back side of $x_2$, {korbi})</notes>
       <glossword word="side" sense="directional"/>
     </valsi>
     <valsi word="mlaparsince" type="lujvo">
@@ -156426,7 +156419,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: too few; subjective.</definition>
+      <definition>number word: too few; subjective.</definition>
       <definitionid>1815</definitionid>
       <glossword word="not enough"/>
       <glossword word="too few"/>
@@ -157023,7 +157016,7 @@
       </user>
       <definition>$s_1$ is a structure of parts $s_2$ as a monument/memorial to $m_3$.</definition>
       <definitionid>16380</definitionid>
-      <notes>Cf. {mrostu}.</notes>
+      <notes>Compare {mrostu}.</notes>
       <glossword word="memorial"/>
       <glossword word="monument"/>
     </valsi>
@@ -157370,7 +157363,7 @@
         <username>spheniscine</username>
         <realname>Jonathan</realname>
       </user>
-      <definition>interrogative gadri: "which"</definition>
+      <definition>interrogative article: “which ...?”</definition>
       <definitionid>66348</definitionid>
       <notes>Roughly equivalent to {ma} {noi}, but doesn't start a new bridi. This is the interrogative article in the gadganzu proposal.</notes>
       <glossword word="which" sense="interrogative article"/>
@@ -157981,7 +157974,7 @@
       </user>
       <definition>$s_1$ is the grave/tomb of $m_1=s_2$.</definition>
       <definitionid>15991</definitionid>
-      <notes>Cf. {morsi}, {mrofoi}, {derse'a}.</notes>
+      <notes>Compare {morsi}, {mrofoi}, {derse'a}.</notes>
       <glossword word="grave"/>
       <glossword word="sepulcher" sense="tomb"/>
       <glossword word="tomb"/>
@@ -158082,7 +158075,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 5 (digit) [five].</definition>
+      <definition>number word: 5 (digit) [five].</definition>
       <definitionid>1844</definitionid>
       <glossword word="5"/>
     </valsi>
@@ -158092,7 +158085,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: for example. The cu'i form signals omitted examples. The nai form marks the end of the examples.</definition>
+      <definition>discursive: for example. The cu'i form means omitted examples. The nai form means the end of the examples.</definition>
       <definitionid>1845</definitionid>
       <notes>See also {mupli}.</notes>
       <glossword word="for example"/>
@@ -158687,7 +158680,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>mukti modal, 1st place                            because of motive ...</definition>
+      <definition>mukti modal, first place                            because of motive ...</definition>
       <definitionid>1849</definitionid>
       <glossword word="because of motive"/>
     </valsi>
@@ -158787,7 +158780,7 @@
       </user>
       <definition>$x_{1}$ (action/event/state) motivates/is a motive/incentive for action/event $x_{2}$, per volition of $x_{3}$.</definition>
       <definitionid>758</definitionid>
-      <notes>Also; $x_3$ is motivated to bring about result/goal/objective $x_2$ by $x_1$ (= {termu'i} for reordered places); (note that 'under conditions' BAI may apply and be appropriately added to the main predicate level or within the $x_2$ action level).  (cf. cmavo list {mu'i}, {nibli}, te {zukte} - generally better for 'goal', se {jalge}, {krinu}, {rinka}, {ciksi}, {djica}, {xlura})</notes>
+      <notes>Also; $x_3$ is motivated to bring about result/goal/objective $x_2$ by $x_1$ (= {termu'i} for reordered places); (note that 'under conditions' BAI may apply and be appropriately added to the main predicate level or within the $x_2$ action level).  (compare cmavo list {mu'i}, {nibli}, te {zukte} - generally better for 'goal', se {jalge}, {krinu}, {rinka}, {ciksi}, {djica}, {xlura})</notes>
       <glossword word="motive"/>
     </valsi>
     <valsi word="mulbi'o" type="lujvo">
@@ -158844,7 +158837,7 @@
       </user>
       <definition>$g_1=m_1$ is a complete set showing common property (ka) $g_2$, complete by standard $m_3$.</definition>
       <definitionid>16026</definitionid>
-      <notes>Cf. {mulno}, {girzu}</notes>
+      <notes>Compare {mulno}, {girzu}</notes>
       <glossword word="complete set"/>
       <glossword word="gamut"/>
     </valsi>
@@ -159193,7 +159186,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vocative: over (response OK) - more to come.</definition>
+      <definition>vocative: over, with a response possible. The nai form means more to come.</definition>
       <definitionid>1852</definitionid>
       <glossword word="over"/>
     </valsi>
@@ -159427,7 +159420,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>mupli modal, 1st place                            exemplified by ...</definition>
+      <definition>mupli modal, first place                            exemplified by ...</definition>
       <definitionid>1854</definitionid>
       <glossword word="exemplified by"/>
     </valsi>
@@ -160107,7 +160100,7 @@
       </user>
       <definition>negation sumti qualifier: something other than.</definition>
       <definitionid>18785</definitionid>
-      <notes>Cf. {na'e}, {bo}, {je'abo}, {no'ebo}, {to'ebo}.</notes>
+      <notes>Compare {na'e}, {bo}, {je'abo}, {no'ebo}, {to'ebo}.</notes>
       <glossword word="something other than"/>
     </valsi>
     <valsi word="na'efa'a" type="cmavo-compound">
@@ -160209,7 +160202,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>negation suffix. In afterthought logical connections, it negates the right operand. In forethought logical connections, it negates the part introduced by the marker it follows. With an indicator, it selects the opposite pole. Under the BPFK checkpoint, after a BAI tag it denies the tagged relation and leaves the main claim in place. After a nonlogical connective, nai calls for a different connection. Tense and frequency markers also take nai.</definition>
+      <definition>negation suffix. In afterthought logical connections, it negates the right operand. In forethought logical connections, it negates the part introduced by the marker it follows. With an indicator, it selects the opposite pole. Under the BPFK checkpoint, after a BAI tag it denies the tagged relation and leaves the main claim in place. After a non-logical connective, nai calls for a different connection. Tense and frequency markers also take nai.</definition>
       <definitionid>1873</definitionid>
       <glossword word="negate last word"/>
       <examples>
@@ -160802,7 +160795,7 @@
       </user>
       <definition>$f_1$ [member] is uncommon/atypical/unusual in property $f_2$ (ka) among members of $f_3$ (set).</definition>
       <definitionid>19075</definitionid>
-      <notes>Cf. {na'e}, {fadni}, {rirci}.</notes>
+      <notes>Compare {na'e}, {fadni}, {rirci}.</notes>
       <glossword word="atypical"/>
       <glossword word="rare" sense="uncommon"/>
       <glossword word="uncommon"/>
@@ -162780,7 +162773,7 @@
       </user>
       <definition>$x_{1}$ is in/inside/within $x_{2}$; $x_{1}$ is on the inside/interior of $x_{2}$ [totally within the bounds of $x_{2}$].</definition>
       <definitionid>787</definitionid>
-      <notes>Indicates total containment.  (cf. se {vasru} (for containment that need not be total), {jbini}, {zvati}, {cpana}, {sruri}, {senta}, {snuji}, {bartu}, {diklo}, {jibni}, {jinru}, {setca})</notes>
+      <notes>Indicates total containment.  (compare se {vasru} (for containment that need not be total), {jbini}, {zvati}, {cpana}, {sruri}, {senta}, {snuji}, {bartu}, {diklo}, {jibni}, {jinru}, {setca})</notes>
       <glossword word="in"/>
     </valsi>
     <valsi word="nenrxamilto" type="fu'ivla">
@@ -163268,7 +163261,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>nibli modal, 1st place                            logically; logically because ...</definition>
+      <definition>nibli modal, first place                            logically; logically because ...</definition>
       <definitionid>1885</definitionid>
       <glossword word="because of logic"/>
     </valsi>
@@ -164135,7 +164128,7 @@
       </user>
       <definition>$s_1$ dips at an angle of $s_2$ to reference frame $s_3$, to beneath $c_2$.</definition>
       <definitionid>18419</definitionid>
-      <notes>Cf. {cnita}, {salpo}, {sa'orgau}.</notes>
+      <notes>Compare {cnita}, {salpo}, {sa'orgau}.</notes>
       <glossword word="decline" sense="slope downwards"/>
       <glossword word="dip" sense="slope downwards"/>
       <glossword word="pitch" sense="slope downwards"/>
@@ -164186,7 +164179,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: minus sign; negative number); default any negative.</definition>
+      <definition>number word: minus sign; negative number); default any negative.</definition>
       <definitionid>1889</definitionid>
       <glossword word="negative number"/>
     </valsi>
@@ -164291,7 +164284,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 0 (digit) [zero].</definition>
+      <definition>number word: 0 (digit) [zero].</definition>
       <definitionid>1890</definitionid>
       <glossword word="0"/>
     </valsi>
@@ -164382,7 +164375,7 @@
       </user>
       <definition>negation sumti qualifier: the neutral form/value of.</definition>
       <definitionid>18788</definitionid>
-      <notes>Cf. {no'e}, {bo}, {na'ebo}, {je'abo}, {to'ebo}. Midpoint between {je'abo} and {to'ebo}.</notes>
+      <notes>Compare {no'e}, {bo}, {na'ebo}, {je'abo}, {to'ebo}. Midpoint between {je'abo} and {to'ebo}.</notes>
       <glossword word="the neutral form/value of"/>
     </valsi>
     <valsi unofficial="true" word="no'e'u" type="experimental cmavo">
@@ -164623,7 +164616,7 @@
       </user>
       <definition>$t_1=n_1$ is a regent/monarch of $t_2$ by standard $n_2$.</definition>
       <definitionid>14363</definitionid>
-      <notes>Cf. {nobli}, {traji}, {turni}, {balnoltru}, {noltruni'u}, {noltrunau}, {noltroni'u}, {noltronau}, {nolse'u}, {nolkansa}, {gugja'a}, {truralju}.</notes>
+      <notes>Compare {nobli}, {traji}, {turni}, {balnoltru}, {noltruni'u}, {noltrunau}, {noltroni'u}, {noltronau}, {nolse'u}, {nolkansa}, {gugja'a}, {truralju}.</notes>
       <glossword word="king"/>
       <glossword word="monarch"/>
       <glossword word="queen"/>
@@ -165149,7 +165142,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: typical/average value.</definition>
+      <definition>number word: typical/average value.</definition>
       <definitionid>1894</definitionid>
       <glossword word="typical value"/>
     </valsi>
@@ -165588,7 +165581,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vocative: promise - promise release - un-promise.</definition>
+      <definition>vocative: promise. The cu'i form means release from a promise. The nai form means non-promise.</definition>
       <definitionid>1902</definitionid>
       <glossword word="promise"/>
     </valsi>
@@ -165773,9 +165766,9 @@
         <username>totus</username>
         <realname>Andrew Piekarski</realname>
       </user>
-      <definition>$n_1$ is a conversation involving $c_1$(s)  (normally a group, or one individual or individuals linked with jo'u) about topic/subject $c_2$.</definition>
+      <definition>$n_1$ is a conversation involving $c_1$(s)  (normally a group, but also one individual or several individuals joined with jo'u) about topic/subject $c_2$.</definition>
       <definitionid>18626</definitionid>
-      <notes>Cf. {nu}, {casnu}.</notes>
+      <notes>Compare {nu}, {casnu}.</notes>
       <glossword word="conversation"/>
       <glossword word="discourse"/>
     </valsi>
@@ -165861,7 +165854,7 @@
       </user>
       <definition>$n_1$ is an event at which $c_1$ eat(s) $c_2$.</definition>
       <definitionid>19078</definitionid>
-      <notes>Cf. {nu}, {citka}, {sanmi}, {ctisla}, {balsai}.</notes>
+      <notes>Compare {nu}, {citka}, {sanmi}, {ctisla}, {balsai}.</notes>
       <glossword word="meal" sense="event"/>
     </valsi>
     <valsi word="nunctikezgau" type="lujvo">
@@ -166842,7 +166835,7 @@
       </user>
       <definition>$x_1$ reflects New Zealand culture/nationality/geography/dialect in aspect $x_2$.</definition>
       <definitionid>16413</definitionid>
-      <notes>Cf. {glico}, {sralo}.</notes>
+      <notes>Compare {glico}, {sralo}.</notes>
     </valsi>
     <valsi word="nuznoi" type="lujvo">
       <user>
@@ -166881,7 +166874,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: pride - modesty/humility - shame.</definition>
+      <definition>attitudinal: pride. The cu'i form means modesty/humility. The nai form means shame.</definition>
       <definitionid>1910</definitionid>
       <notes>See also {jgira}, {cumla}, {ckeji}.</notes>
       <glossword word="pride"/>
@@ -166980,7 +166973,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: closeness, with detachment at cu'i and distance at nai.</definition>
+      <definition>attitudinal: closeness. The cu'i form means detachment. The nai form means distance.</definition>
       <definitionid>1913</definitionid>
       <notes>See also {cnijbi}, {cnikansa}.</notes>
       <glossword word="closeness"/>
@@ -167001,7 +166994,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: caution, with boldness at cu'i and rashness at nai.</definition>
+      <definition>attitudinal: caution. The cu'i form means boldness. The nai form means rashness.</definition>
       <definitionid>1915</definitionid>
       <notes>See also {capyrivbi}, {capfanta}, {srerivbi}, {srefanta}, {naldarsi}, {seljde}.</notes>
       <glossword word="caution"/>
@@ -167012,7 +167005,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: complaint or pain, with “doing OK” at cu'i and pleasure at nai.</definition>
+      <definition>attitudinal: complaint or pain. The cu'i form means “doing OK”. The nai form means pleasure.</definition>
       <definitionid>1924</definitionid>
       <notes>See also {pante}, {pluka}, {kufra}.</notes>
       <glossword word="complaint"/>
@@ -167375,7 +167368,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: patience - mere tolerance - anger.</definition>
+      <definition>attitudinal: patience. The cu'i form means mere tolerance. The nai form means anger.</definition>
       <definitionid>1917</definitionid>
       <notes>See also {fengu}, {to'ersteba}, {de'acni}</notes>
       <glossword word="patience"/>
@@ -167595,7 +167588,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: relaxation - composure - stress.</definition>
+      <definition>attitudinal: relaxation. The cu'i form means composure. The nai form means stress.</definition>
       <definitionid>1920</definitionid>
       <notes>See also {surla}, {cnilanxe}, {dunku}.</notes>
       <glossword word="relaxation"/>
@@ -167678,7 +167671,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 1 (digit) [one].</definition>
+      <definition>number word: 1 (digit) [one].</definition>
       <definitionid>1933</definitionid>
       <glossword word="1"/>
       <examples>
@@ -167696,7 +167689,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>panra modal, 1st place (parallel; shared property) similarly; in addition to ...</definition>
+      <definition>panra modal, first place (parallel; shared property) similarly; in addition to ...</definition>
       <definitionid>1934</definitionid>
       <glossword word="in addition to"/>
     </valsi>
@@ -167882,7 +167875,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: justice - prejudice.</definition>
+      <definition>discursive: justice. The nai form means prejudice.</definition>
       <definitionid>1936</definitionid>
       <notes>See also {tcinydracu'a}, {tcinydrapai}, {vudypai}.</notes>
       <glossword word="justice"/>
@@ -168010,7 +168003,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: pi (approximately 3.1416...); the constant defined by the ratio of the circumference to the diameter of all circles.</definition>
+      <definition>number word: pi (approximately 3.1416...); the constant defined by the ratio of the circumference to the diameter of all circles.</definition>
       <definitionid>1943</definitionid>
       <glossword word="pi"/>
     </valsi>
@@ -169103,7 +169096,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number/quantity: 19 [nineteen].</definition>
+      <definition>number word: 19 [nineteen].</definition>
       <definitionid>1959</definitionid>
       <glossword word="19"/>
     </valsi>
@@ -169269,7 +169262,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>pagbu modal, 1st place                            having component ...</definition>
+      <definition>pagbu modal, first place                            having component ...</definition>
       <definitionid>1940</definitionid>
       <glossword word="having component"/>
     </valsi>
@@ -170261,7 +170254,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>marks a construct as figurative (non-literal/metaphorical) speech/text.</definition>
+      <definition>discursive: marks a construct as figurative, metaphorical, or otherwise nonliteral.</definition>
       <definitionid>1966</definitionid>
       <glossword word="figurative"/>
     </valsi>
@@ -170296,7 +170289,7 @@
         <username>krtisfranks</username>
         <realname>Curtis W Franks</realname>
       </user>
-      <definition>literal sense; marks a construct as literal (non-figurative/non-metaphorical/exact) speech/text</definition>
+      <definition>discursive: marks a construct as literal rather than figurative, metaphorical, or otherwise nonliteral.</definition>
       <definitionid>44166</definitionid>
       <notes>"Literally"; one sense of "exactly speaking".  Not to be used as an intensifier (unlike some usages of "literally" in English).</notes>
       <glossword word="literal" sense="interpretation"/>
@@ -170413,7 +170406,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>introduces the logical or nonlogical connective that joins two termsets in afterthought. It takes a JA connective or a joik.</definition>
+      <definition>introduces the logical or non-logical connective that joins two termsets in afterthought. It takes a JA connective or a joik.</definition>
       <definitionid>1967</definitionid>
       <glossword word="termset conn mark"/>
     </valsi>
@@ -170789,7 +170782,7 @@
       </user>
       <definition>$x_1$ is a lemon of variety $x_2$.</definition>
       <definitionid>15822</definitionid>
-      <notes>Cf. {pelxu}, {nimre}, {ri'ornimre}, {najnimre}, {branimre}, {nimre}.</notes>
+      <notes>Compare {pelxu}, {nimre}, {ri'ornimre}, {najnimre}, {branimre}, {nimre}.</notes>
       <glossword word="lemon"/>
     </valsi>
     <valsi word="pelnimryjisra" type="lujvo">
@@ -171582,7 +171575,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: radix (number base) point; default decimal.</definition>
+      <definition>number word: radix (number base) point; default decimal.</definition>
       <definitionid>1972</definitionid>
       <glossword word="decimal point"/>
     </valsi>
@@ -171604,7 +171597,7 @@
       </user>
       <definition>Prefix multiplication of unit selbri</definition>
       <definitionid>35287</definitionid>
-      <notes>Cf. {te'ai}, {fei'u}. In the proposed unit syntax, {pi'ai} constructs selbri for units such as coulombs, which is pi'ai xampo snidu [ke'e] which is x1 is measured in Coulombs (Ampere-seconds) as x2 (li) etc. Since pi'ai is prefix, pi'ai mitre snidu grake [ke'e] is m s g, etc.; separate multipliers are not necessary.</notes>
+      <notes>Compare {te'ai}, {fei'u}. In the proposed unit syntax, {pi'ai} constructs selbri for units such as coulombs, which is pi'ai xampo snidu [ke'e] which is x1 is measured in Coulombs (Ampere-seconds) as x2 (li) etc. Since pi'ai is prefix, pi'ai mitre snidu grake [ke'e] is m s g, etc.; separate multipliers are not necessary.</notes>
       <glossword word="times" sense="units"/>
     </valsi>
     <valsi unofficial="true" word="pi'au'e" type="experimental cmavo">
@@ -171673,7 +171666,7 @@
       </user>
       <definition>$x_{1}$ is a trillionth [$10^{-12}$] of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>841</definitionid>
-      <notes>Cf. {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {terto}, {xatsi}, {xecto}, {xexso}, {zepti}, {zetro}.</notes>
+      <notes>Compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {terto}, {xatsi}, {xecto}, {xexso}, {zepti}, {zetro}.</notes>
       <glossword word="1E-12"/>
       <glossword word="trillionth"/>
     </valsi>
@@ -171683,7 +171676,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number: too much of.</definition>
+      <definition>number word: too much of.</definition>
       <definitionid>1978</definitionid>
       <glossword word="too much of"/>
     </valsi>
@@ -171693,7 +171686,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>compound-base separator: separates components such as hours, minutes, and seconds. Also separates digits in a base with more than sixteen digits.</definition>
+      <definition>number word: separates the components of a compound base, such as hours, minutes, and seconds. It also separates digits in a base with more than sixteen digits.</definition>
       <definitionid>1974</definitionid>
       <glossword word="digit separator"/>
     </valsi>
@@ -171971,7 +171964,7 @@
       </user>
       <definition>$x_{1}$ uses/employs $x_{2}$ [tool, apparatus, machine, agent, acting entity, material] for purpose $x_{3}$.</definition>
       <definitionid>847</definitionid>
-      <notes>Also utilize; $x_2$ is useful/used productively by $x_1$ to do $x_3$ (= {selpli} for reordered places); hire/employ (= {le'ipli}, {lejyplicu'a}).  (cf. {tutci}, {cabra}, {minji}, {gasnu}, {zukte} for $x_2$, cmavo list {pi'o}, {sazri}, {jibri})</notes>
+      <notes>Also utilize; $x_2$ is useful/used productively by $x_1$ to do $x_3$ (= {selpli} for reordered places); hire/employ (= {le'ipli}, {lejyplicu'a}).  (compare {tutci}, {cabra}, {minji}, {gasnu}, {zukte} for $x_2$, cmavo list {pi'o}, {sazri}, {jibri})</notes>
       <glossword word="use"/>
       <examples>
         <example>
@@ -172048,7 +172041,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number: too little of.</definition>
+      <definition>number word: too little of.</definition>
       <definitionid>1980</definitionid>
       <glossword word="too little of"/>
     </valsi>
@@ -172067,7 +172060,7 @@
         <username>phma</username>
         <realname>Pierre Abbat</realname>
       </user>
-      <definition>half.</definition>
+      <definition>number word: half.</definition>
       <definitionid>13599</definitionid>
       <notes>synonym {fi'ure}; see also {xadba}</notes>
       <glossword word="half"/>
@@ -172483,7 +172476,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>pilno modal, 1st place                            used by ...</definition>
+      <definition>pilno modal, first place                            used by ...</definition>
       <definitionid>1976</definitionid>
       <glossword word="used by"/>
     </valsi>
@@ -172657,7 +172650,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number: all of.</definition>
+      <definition>number word: all of.</definition>
       <definitionid>1983</definitionid>
       <glossword word="all of"/>
     </valsi>
@@ -172677,7 +172670,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number: almost all of.</definition>
+      <definition>number word: almost all of.</definition>
       <definitionid>1985</definitionid>
       <glossword word="almost all of"/>
     </valsi>
@@ -172687,7 +172680,7 @@
         <username>durka42</username>
         <realname>Alex Burka</realname>
       </user>
-      <definition>number: most of.</definition>
+      <definition>number word: most of.</definition>
       <definitionid>57509</definitionid>
       <glossword word="most of"/>
     </valsi>
@@ -172697,7 +172690,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number: much of.</definition>
+      <definition>number word: much of.</definition>
       <definitionid>1986</definitionid>
       <glossword word="much of"/>
     </valsi>
@@ -172750,7 +172743,7 @@
         <username>durka42</username>
         <realname>Alex Burka</realname>
       </user>
-      <definition>fractional quantifier: a small part of.</definition>
+      <definition>number word: fractional quantifier for a small part of something.</definition>
       <definitionid>57510</definitionid>
       <glossword word="some of"/>
     </valsi>
@@ -172760,7 +172753,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number: a little of.</definition>
+      <definition>number word: a little of.</definition>
       <definitionid>1988</definitionid>
       <glossword word="a little of"/>
     </valsi>
@@ -172802,7 +172795,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number: at least some of.</definition>
+      <definition>number word: at least some of.</definition>
       <definitionid>1990</definitionid>
       <glossword word="at least some of"/>
     </valsi>
@@ -173775,7 +173768,7 @@
       </user>
       <definition>$x_1$ is a route/path/way/course/track to $x_2$ from $x_3$ via/defined by points including $x_4$ (set).</definition>
       <definitionid>870</definitionid>
-      <notes>A route merely connects origin/destination, but need not be improved in any way; ($x_4$ is a set of points at least sufficient to constrain the route relevantly).  (cf. {litru}, {naxle}, {tcana}, {dargu}, {klaji}, ve {klama}; {tadji}, {zukte} for means to a goal, {klama}, {pagre})</notes>
+      <notes>A route merely connects origin/destination, but need not be improved in any way; ($x_4$ is a set of points at least sufficient to constrain the route relevantly).  (compare {litru}, {naxle}, {tcana}, {dargu}, {klaji}, ve {klama}; {tadji}, {zukte} for means to a goal, {klama}, {pagre})</notes>
       <glossword word="path" sense="route"/>
       <glossword word="route" sense="any path along defined points"/>
       <glossword word="way" sense="path"/>
@@ -173867,7 +173860,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>porsi modal, 1st place (in order)                 sequentially; in the sequence ...</definition>
+      <definition>porsi modal, first place (in order)                 sequentially; in the sequence ...</definition>
       <definitionid>1993</definitionid>
       <glossword word="in the sequence"/>
     </valsi>
@@ -173922,9 +173915,8 @@
         <username>selpahi</username>
         <realname>Lorenzo Von Matterhorn</realname>
       </user>
-      <definition>$x_1$ is such that poi'i abstraction is true; $x_1$ binds ke'a within the abstraction. </definition>
+      <definition>abstractor: $x_1$ is such that the enclosed bridi is true, where ke'a stands for $x_1$.</definition>
       <definitionid>56443</definitionid>
-      <notes>Originally proposed by And Rosta around 2001.</notes>
       <glossword word="binding abstraction"/>
     </valsi>
     <valsi word="poiklo" type="lujvo">
@@ -175619,7 +175611,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>pluka modal, 1st place                            pleased by ...</definition>
+      <definition>pluka modal, first place                            pleased by ...</definition>
       <definitionid>1998</definitionid>
       <glossword word="pleased by"/>
     </valsi>
@@ -175727,7 +175719,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>pruce modal, 1st place (in manner 1)              by process ...</definition>
+      <definition>pruce modal, first place (in manner 1)              by process ...</definition>
       <definitionid>1999</definitionid>
       <glossword word="by process"/>
     </valsi>
@@ -176332,7 +176324,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>srana modal, 1st place                            pertained to by ... (generally more specific).</definition>
+      <definition>srana modal, first place                            pertained to by ... (generally more specific).</definition>
       <definitionid>2017</definitionid>
       <glossword word="pertained to by"/>
     </valsi>
@@ -176489,7 +176481,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: repeating digits (of a decimal) follow.</definition>
+      <definition>number word: repeating digits (of a decimal) follow.</definition>
       <definitionid>2018</definitionid>
       <glossword word="repeating decimal"/>
     </valsi>
@@ -176615,7 +176607,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>krasi modal, 1st place                            from source/origin/starting point ...</definition>
+      <definition>krasi modal, first place                            from source/origin/starting point ...</definition>
       <definitionid>2019</definitionid>
       <glossword word="from" sense="with origin/source"/>
       <glossword word="from source"/>
@@ -176626,7 +176618,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>traji modal, 1st place                            with superlative ...</definition>
+      <definition>traji modal, first place                            with superlative ...</definition>
       <definitionid>2024</definitionid>
       <glossword word="with superlative"/>
     </valsi>
@@ -177313,7 +177305,7 @@
       </user>
       <definition>single-word rafsi quote; quotes a single word delimited by pauses (in speech) or whitespace (in writing) and treats it as a rafsi</definition>
       <definitionid>19089</definitionid>
-      <notes>Useful for quoting rafsi that aren't legal words on their own. See http://mw.lojban.org/papri/unspeakable_rafsi_gotcha for details.</notes>
+      <notes>Useful for quoting rafsi that aren't legal words on their own.</notes>
       <glossword word="1-word rafsi quote"/>
     </valsi>
     <valsi word="rapcreze'a" type="lujvo">
@@ -177356,7 +177348,7 @@
       </user>
       <definition>$c_1$ repeats $c_2$ (sedu'u/text/lu'e concept) for audience $c_3$ via expressive medium $c_4$, $r_2$ times (default: one).</definition>
       <definitionid>20366</definitionid>
-      <notes>Cf. {rapli}, {cusku}, {refsku}.</notes>
+      <notes>Compare {rapli}, {cusku}, {refsku}.</notes>
       <glossword word="recapitulate" sense="repeat expression"/>
       <glossword word="repeat" sense="expression"/>
     </valsi>
@@ -177729,7 +177721,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: chiefly - equally - incidentally.</definition>
+      <definition>discursive: chiefly. The cu'i form means equally. The nai form means incidentally.</definition>
       <definitionid>2021</definitionid>
       <notes>See also {ralju}, {vajni}.</notes>
       <glossword word="chiefly"/>
@@ -177740,7 +177732,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: enough; subjective.</definition>
+      <definition>number word: enough; subjective.</definition>
       <definitionid>2025</definitionid>
       <glossword word="enough" sense="digit/number"/>
     </valsi>
@@ -177906,7 +177898,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 2 (digit) [two].</definition>
+      <definition>number word: 2 (digit) [two].</definition>
       <definitionid>2028</definitionid>
       <glossword word="2"/>
       <glossword word="two"/>
@@ -178069,7 +178061,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>emotion category: spiritual, with secular at cu'i and sacrilegious at nai.</definition>
+      <definition>emotion category: spiritual. The cu'i form means secular. The nai form means sacrilegious.</definition>
       <definitionid>2030</definitionid>
       <notes>See also {lijda}.</notes>
       <glossword word="spiritual"/>
@@ -178186,7 +178178,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vocative: ready to receive - not ready to receive.</definition>
+      <definition>vocative: ready to receive. The nai form means not ready to receive.</definition>
       <definitionid>2032</definitionid>
       <glossword word="ready to receive"/>
     </valsi>
@@ -178196,7 +178188,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: hex digit E (decimal 14) [fourteen].</definition>
+      <definition>number word: hex digit E (decimal 14) [fourteen].</definition>
       <definitionid>2036</definitionid>
       <glossword word="hex digit E"/>
     </valsi>
@@ -179260,7 +179252,7 @@
       </user>
       <definition>$c_1=p_3$ asks/puts question $c_2=p_1$ (sedu'u/text/lu'e concept) of/to $c_3=p_4$ via expressive medium $c_4$ about subject $p_2$.</definition>
       <definitionid>16573</definitionid>
-      <notes>Cf. {preti}, {cusku}, {kuclanli}, {piksku}, {xu}, {xo}, {ma}, {mo}.</notes>
+      <notes>Compare {preti}, {cusku}, {kuclanli}, {piksku}, {xu}, {xo}, {ma}, {mo}.</notes>
       <glossword word="ask" sense="ask a question"/>
       <glossword word="put question"/>
       <glossword word="question" sense="ask a question"/>
@@ -179417,7 +179409,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>rinka modal, 1st place (phys./mental)             causal because ...</definition>
+      <definition>rinka modal, first place (phys./mental)             causal because ...</definition>
       <definitionid>2046</definitionid>
       <glossword word="because of cause"/>
     </valsi>
@@ -180402,7 +180394,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal modifier: emotional release (cu'i: restraint, nai: control).</definition>
+      <definition>attitudinal modifier: emotional release. The cu'i form means restraint. The nai form means control.</definition>
       <definitionid>2049</definitionid>
       <notes>See also {cniri'u}, {cnicru}.</notes>
       <glossword word="release of emotion"/>
@@ -180469,7 +180461,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>lifri modal, 1st place patient/passive case tag; happens to...,experienced by...,with passive...</definition>
+      <definition>lifri modal, first place patient/passive case tag; happens to...,experienced by...,with passive...</definition>
       <definitionid>2051</definitionid>
       <glossword word="experienced by"/>
     </valsi>
@@ -180932,7 +180924,7 @@
       </user>
       <definition>$x_{1}$ is a river of land mass $x_{2}$, draining watershed $x_{3}$ into $x_{4}$/terminating at $x_{4}$.</definition>
       <definitionid>937</definitionid>
-      <notes>(cf. {flecu}, {senta} for most metaphorical aspects; {daplu}, {djacu}, {lalxu}, {xamsi}, {rinci}, {naxle})</notes>
+      <notes>(compare {flecu}, {senta} for most metaphorical aspects; {daplu}, {djacu}, {lalxu}, {xamsi}, {rinci}, {naxle})</notes>
       <glossword word="river"/>
     </valsi>
     <valsi word="riryrirni" type="lujvo">
@@ -181231,7 +181223,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: each, all.</definition>
+      <definition>number word: each, all.</definition>
       <definitionid>2054</definitionid>
       <glossword word="each"/>
       <examples>
@@ -181255,7 +181247,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>emotion category: social, with asocial at cu'i and antisocial at nai.</definition>
+      <definition>emotion category: social. The cu'i form means asocial. The nai form means antisocial.</definition>
       <definitionid>2055</definitionid>
       <notes>See also {jikca}.</notes>
       <glossword word="social"/>
@@ -181275,7 +181267,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal modifier: antisocial.</definition>
+      <definition>emotion category: antisocial.</definition>
       <definitionid>2056</definitionid>
       <glossword word="antisocial"/>
     </valsi>
@@ -181315,7 +181307,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>emotion category/modifier: mental - mindless.</definition>
+      <definition>emotion category: mental. The nai form means absence of thought.</definition>
       <definitionid>2057</definitionid>
       <notes>See also {menli}.</notes>
       <glossword word="mental"/>
@@ -181355,7 +181347,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>emotion category/modifier: emotional - denying emotion.</definition>
+      <definition>emotion category: emotional. The nai form means denial of emotion.</definition>
       <definitionid>2059</definitionid>
       <notes>See also {cinmo}.</notes>
       <glossword word="emotional"/>
@@ -181933,7 +181925,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>emotion category/modifier: physical - denying physical.</definition>
+      <definition>emotion category: physical. The nai form means denial of a physical response.</definition>
       <definitionid>2061</definitionid>
       <notes>See also {xadni}.</notes>
       <glossword word="physical"/>
@@ -181944,9 +181936,9 @@
         <username>gusnikantu</username>
         <realname>guskant</realname>
       </user>
-      <definition>universal plural quantifier. “All.”</definition>
+      <definition>number word: universal plural quantifier. “All”.</definition>
       <definitionid>56838</definitionid>
-      <notes>With the experimental plural quantifiers, “{ro'oi} {da}” = “{na} {ku} {su'oi} {da} {na} {ku}.” cf. {ro} which is a universal singular quantifier.</notes>
+      <notes>With the experimental plural quantifiers, “{ro'oi} {da}” = “{na} {ku} {su'oi} {da} {na} {ku}”. Compare {ro} which is a universal singular quantifier.</notes>
       <glossword word="all" sense="in a universe of discourse"/>
     </valsi>
     <valsi word="ro'onai" type="cmavo-compound">
@@ -182051,7 +182043,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>emotion category/modifier: sexual - sexual abstinence.</definition>
+      <definition>emotion category: sexual. The nai form means sexual abstinence.</definition>
       <definitionid>2063</definitionid>
       <notes>See also {cinse}.</notes>
       <glossword word="sexual"/>
@@ -185063,7 +185055,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: precisely speaking - loosely speaking.</definition>
+      <definition>discursive: precisely speaking. The nai form means loosely speaking.</definition>
       <definitionid>2080</definitionid>
       <notes>See also {satci}, {jibni}.</notes>
       <glossword word="precisely speaking"/>
@@ -185245,7 +185237,7 @@
       </user>
       <definition>$b_1=s_1$ stands up/arises onto surface $s_2$ supported by limbs $s_3$.</definition>
       <definitionid>17953</definitionid>
-      <notes>Cf. {sanli}, {binxo}, {galmu'u}.</notes>
+      <notes>Compare {sanli}, {binxo}, {galmu'u}.</notes>
       <glossword word="arise" sense="stand up"/>
       <glossword word="rise" sense="stand up"/>
       <glossword word="stand up"/>
@@ -187265,7 +187257,7 @@
       </user>
       <definition>$m_1=s_1$ is a quantity of/contains toffee/caramel/butterscotch.</definition>
       <definitionid>18431</definitionid>
-      <notes>Cf. {sakta}, {matne}.</notes>
+      <notes>Compare {sakta}, {matne}.</notes>
       <glossword word="butterscotch"/>
       <glossword word="caramel"/>
       <glossword word="toffee"/>
@@ -187339,7 +187331,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: simply - elaborating.</definition>
+      <definition>discursive: simply. The nai form means elaborating.</definition>
       <definitionid>2084</definitionid>
       <notes>See also {sampu}, {pluja}.</notes>
       <glossword word="just" sense="simply"/>
@@ -187351,7 +187343,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>sarcu modal, 1st place                            requiring ...</definition>
+      <definition>sarcu modal, first place                            requiring ...</definition>
       <definitionid>2087</definitionid>
       <glossword word="requiring"/>
     </valsi>
@@ -187363,7 +187355,7 @@
       </user>
       <definition>quotes a nonce Lojban word (an onomatopoeia), turns it into selbri unit meaning "$x_1$ makes a sound like (quoted word)".</definition>
       <definitionid>70969</definitionid>
-      <notes>This is Loglan's "sue". With this experimental sound quotation, "sau'e uaf" has place structure "$x_1$ barks (utters 'waf!')"</notes>
+      <notes>With this experimental sound quotation, "sau'e uaf" has place structure "$x_1$ barks (utters 'waf!')"</notes>
     </valsi>
     <valsi unofficial="true" word="sau'ei" type="experimental cmavo">
       <selmaho>COI</selmaho>
@@ -187594,7 +187586,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal modifier: self-sufficiency - dependency.</definition>
+      <definition>attitudinal modifier: self-sufficiency. The nai form means dependency.</definition>
       <definitionid>2089</definitionid>
       <notes>See also {sezysei}, {kantcu}.</notes>
       <glossword word="self-sufficiency"/>
@@ -187637,7 +187629,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>basti modal, 2nd place                            instead of ...</definition>
+      <definition>basti modal, second place                            instead of ...</definition>
       <definitionid>2096</definitionid>
       <glossword word="instead"/>
       <glossword word="instead of"/>
@@ -187710,7 +187702,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>claxu modal, 2nd place (lacking)                  without ...</definition>
+      <definition>claxu modal, second place (lacking)                  without ...</definition>
       <definitionid>2101</definitionid>
       <glossword word="without"/>
     </valsi>
@@ -188072,7 +188064,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal modifier: self-oriented - other-oriented.</definition>
+      <definition>attitudinal modifier: self-oriented. The nai form means other-oriented.</definition>
       <definitionid>2092</definitionid>
       <notes>See also {sevzi}, {drata}.</notes>
       <glossword word="self-oriented"/>
@@ -188280,7 +188272,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>jalge modal, 2nd place (event causal)             results because of ...</definition>
+      <definition>jalge modal, second place (event causal)             results because of ...</definition>
       <definitionid>2116</definitionid>
       <glossword word="results because"/>
     </valsi>
@@ -188341,7 +188333,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>klama modal, 2nd place                            with destination ...</definition>
+      <definition>klama modal, second place                            with destination ...</definition>
       <definitionid>2122</definitionid>
       <glossword word="with destination"/>
     </valsi>
@@ -188361,7 +188353,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>ckaji modal, 2nd place (quality)                  characterized by ...; with property ...</definition>
+      <definition>ckaji modal, second place (quality)                  characterized by ...; with property ...</definition>
       <definitionid>2124</definitionid>
       <glossword word="with property"/>
     </valsi>
@@ -190465,7 +190457,7 @@
       </user>
       <definition>$j_2$ is cooked/prepared-for-eating by $j_1$ according to recipe/method $j_3$ (process).</definition>
       <definitionid>9481</definitionid>
-      <notes>Cf. {jukpa}, {bregau}.</notes>
+      <notes>Compare {jukpa}, {bregau}.</notes>
       <glossword word="cooked"/>
     </valsi>
     <valsi word="seljunri" type="lujvo">
@@ -190494,7 +190486,7 @@
       </user>
       <definition>$k_2$ (event/state] [can be done]/[is capable of being done] by $k_1$ under conditions of $k_3$ (event/state).</definition>
       <definitionid>9485</definitionid>
-      <notes>Cf. {kakne}, </notes>
+      <notes>Compare {kakne}, </notes>
       <glossword word="able to be done"/>
       <glossword word="capable of being done"/>
     </valsi>
@@ -192380,7 +192372,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>zmadu modal, 2nd place (relative!)                more than ...; usually a sumti modifier.</definition>
+      <definition>zmadu modal, second place (relative!)                more than ...; usually a sumti modifier.</definition>
       <definitionid>2136</definitionid>
       <glossword word="more than"/>
     </valsi>
@@ -192400,7 +192392,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>mleca modal, 2nd place (relative!)                less than ...; usually a sumti modifier.</definition>
+      <definition>mleca modal, second place (relative!)                less than ...; usually a sumti modifier.</definition>
       <definitionid>2138</definitionid>
       <glossword word="less than"/>
     </valsi>
@@ -192697,7 +192689,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>pilno modal, 2nd place (instrumental) tool/machine/apparatus/acting entity;  using (tool) ...</definition>
+      <definition>pilno modal, second place (instrumental) tool/machine/apparatus/acting entity;  using (tool) ...</definition>
       <definitionid>2148</definitionid>
       <glossword word="using tool"/>
     </valsi>
@@ -192829,7 +192821,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>rinka modal, 2nd place (phys./mental)             causal therefore ...</definition>
+      <definition>rinka modal, second place (phys./mental)             causal therefore ...</definition>
       <definitionid>2155</definitionid>
       <glossword word="causal therefore"/>
     </valsi>
@@ -193025,7 +193017,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>elidable terminator: ends a metalinguistic insertion such as sei, soi, or ti'o.</definition>
+      <definition>elidable terminator: ends a metalinguistic insertion opened by sei, ti'o, or soi.</definition>
       <definitionid>2095</definitionid>
       <glossword word="end discursive"/>
     </valsi>
@@ -193113,7 +193105,7 @@
       </user>
       <definition>6th conversion; switch 1st/6th places</definition>
       <definitionid>71113</definitionid>
-      <notes>See https://lojban.github.io/cll/19/6/.</notes>
+      <notes>See Chapter 19 on subscripts for another example of conversion with this form.</notes>
       <glossword word="6th conversion"/>
     </valsi>
     <valsi word="sexmti" type="fu'ivla">
@@ -194866,7 +194858,7 @@
       </user>
       <definition>$d_1=s_1$ is drowsy/sleepy.</definition>
       <definitionid>18418</definitionid>
-      <notes>Cf. {sipna}, {djica}, {tatpi}, {sipta'i}.</notes>
+      <notes>Compare {sipna}, {djica}, {tatpi}, {sipta'i}.</notes>
       <glossword word="dozy" sense="sleepy"/>
       <glossword word="drowsy" sense="sleepy"/>
       <glossword word="sleepy" sense="wanting sleep"/>
@@ -195120,7 +195112,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>sidju modal, 1st place (aiding agent)             aided by ...</definition>
+      <definition>sidju modal, first place (aiding agent)             aided by ...</definition>
       <definitionid>2174</definitionid>
       <glossword word="aided by"/>
     </valsi>
@@ -196553,7 +196545,7 @@
       </user>
       <definition>$x_1$ is a plum/peach/cherry/apricot/almond/sloe [fruit] (genus Prunus) of species/variety $x_2$</definition>
       <definitionid>18968</definitionid>
-      <notes>{zirsmela} for plum, {xunsmela} for cherry, {najysmela} for peach, {pelsmela} for apricot, {ri'orsmela} for almond, {blasmela} for sloe. Cf. {rutrprunu}, {ricrprunu}, {flaume}, {persika}, {rutrceraso}, {birkoku}, {frambesi}, {fragari}, {plise}, {perli}, {rozgu}</notes>
+      <notes>{zirsmela} for plum, {xunsmela} for cherry, {najysmela} for peach, {pelsmela} for apricot, {ri'orsmela} for almond, {blasmela} for sloe. Compare {rutrprunu}, {ricrprunu}, {flaume}, {persika}, {rutrceraso}, {birkoku}, {frambesi}, {fragari}, {plise}, {perli}, {rozgu}</notes>
       <glossword word="almond"/>
       <glossword word="apricot"/>
       <glossword word="cherry" sense="fruit"/>
@@ -196705,7 +196697,7 @@
       </user>
       <definition>$d_1$ and $d_2=s_2$ are antonyms of each other.</definition>
       <definitionid>18460</definitionid>
-      <notes>Cf. {smuni}, {dukti}.</notes>
+      <notes>Compare {smuni}, {dukti}.</notes>
       <glossword word="antonym"/>
       <glossword word="opposite word"/>
     </valsi>
@@ -197233,7 +197225,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 9 (digit) [nine].</definition>
+      <definition>number word: 9 (digit) [nine].</definition>
       <definitionid>2176</definitionid>
       <glossword word="9"/>
     </valsi>
@@ -197244,7 +197236,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: almost all (digit/number).</definition>
+      <definition>number word: almost all.</definition>
       <definitionid>2177</definitionid>
       <glossword word="almost all"/>
     </valsi>
@@ -197440,7 +197432,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: most.</definition>
+      <definition>number word: most.</definition>
       <definitionid>2178</definitionid>
       <glossword word="most"/>
     </valsi>
@@ -197502,7 +197494,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: many.</definition>
+      <definition>number word: many.</definition>
       <definitionid>2180</definitionid>
       <glossword word="many"/>
       <glossword word="much"/>
@@ -197897,7 +197889,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number/quantity: 90 [ninety].</definition>
+      <definition>number word: 90 [ninety].</definition>
       <definitionid>2189</definitionid>
       <glossword word="90"/>
     </valsi>
@@ -197918,7 +197910,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: several.</definition>
+      <definition>number word: several.</definition>
       <definitionid>2183</definitionid>
       <glossword word="several"/>
     </valsi>
@@ -198415,7 +198407,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: few.</definition>
+      <definition>number word: few.</definition>
       <definitionid>2184</definitionid>
       <glossword word="few"/>
     </valsi>
@@ -198458,7 +198450,7 @@
       </user>
       <definition>$k_1$ is made of/contains a quantity of custard.</definition>
       <definitionid>18430</definitionid>
-      <notes>Cf. {sovda}, {kruji}.</notes>
+      <notes>Compare {sovda}, {kruji}.</notes>
       <glossword word="custard"/>
     </valsi>
     <valsi word="sozepimu" type="cmavo-compound">
@@ -198521,7 +198513,7 @@
       </user>
       <definition>$b_1$ is a hedge separating $b_2$ and $b_3$ in $b_4$ made of plants of species $s_2$.</definition>
       <definitionid>9819</definitionid>
-      <notes>Cf. {spati}, {bitmu}.</notes>
+      <notes>Compare {spati}, {bitmu}.</notes>
       <glossword word="hedge" sense="planted shrubs"/>
       <glossword word="hedgerow"/>
     </valsi>
@@ -202541,7 +202533,7 @@
       </user>
       <definition>$x_{1}$ [abrasive/cutting/scratching object/implement] scratches/[carves]/erodes/cuts [into] $x_{2}$.</definition>
       <definitionid>1081</definitionid>
-      <notes>(cf. {guska}, {katna}, {mosra}, {plixa}, {kakpa} (unlike kakpa, sraku does not imply material is removed), {spali})</notes>
+      <notes>(compare {guska}, {katna}, {mosra}, {plixa}, {kakpa} (unlike kakpa, sraku does not imply material is removed), {spali})</notes>
       <glossword word="scratch"/>
     </valsi>
     <valsi word="sralo" type="gismu">
@@ -203234,7 +203226,7 @@
       </user>
       <definition>$x_{1}$ (ka) is specific/particular/specialized/[special]/a defining property of $x_{2}$ among $x_{3}$ (set).</definition>
       <definitionid>1098</definitionid>
-      <notes>[$x_2$ are members/individuals of a subset of $x_3$; object whose association is specific/defining of a subset or individuals (= {tecra'a}, also cf. cmavo list {po'e}, [$x_2$ is also special to $x_1$]); also: especially/strongly/specifically associated]; ($x_3$ is completely specified set)]; See also {srana}, se {ponse}, {ckini}, {tcila}, {tutra}.</notes>
+      <notes>[$x_2$ are members/individuals of a subset of $x_3$; object whose association is specific/defining of a subset or individuals (= {tecra'a}, also compare cmavo list {po'e}, [$x_2$ is also special to $x_1$]); also: especially/strongly/specifically associated]; ($x_3$ is completely specified set)]; See also {srana}, se {ponse}, {ckini}, {tcila}, {tutra}.</notes>
       <glossword word="particular" sense="specific"/>
       <glossword word="special" sense="of particular interest/value"/>
       <glossword word="specific"/>
@@ -203713,7 +203705,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>evidential: I generalize - I particularize; discursive: abstractly - concretely.</definition>
+      <definition>evidential: I generalize. The nai form means I particularize. As a discursive, it means abstractly. In that use, the nai form means concretely.</definition>
       <definitionid>2194</definitionid>
       <notes>See also {sucta}, {sucni'i}.</notes>
       <glossword word="I generalize"/>
@@ -203738,7 +203730,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>evidential: I draw a particular conclusion. As a discursive, “in particular.”</definition>
+      <definition>evidential: I draw a particular conclusion. As a discursive, “in particular”.</definition>
       <definitionid>2195</definitionid>
       <glossword word="I particularize"/>
     </valsi>
@@ -203978,7 +203970,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>quantifier: at most. The default is pa, so su'e alone means “at most one.”</definition>
+      <definition>number word: at most. The default is pa, so su'e alone means “at most one”.</definition>
       <definitionid>2196</definitionid>
       <glossword word="at most"/>
     </valsi>
@@ -204516,7 +204508,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>quantifier: at least. The default is pa, so su'o alone means “at least one.”</definition>
+      <definition>number word: at least. The default is pa, so su'o alone means “at least one”.</definition>
       <definitionid>2198</definitionid>
       <glossword word="at least"/>
       <glossword word="some" sense="at least one"/>
@@ -204535,9 +204527,9 @@
         <username>gusnikantu</username>
         <realname>guskant</realname>
       </user>
-      <definition>existential plural quantifier. “There is/are.”</definition>
+      <definition>number word: existential plural quantifier. “There is/are”.</definition>
       <definitionid>56835</definitionid>
-      <notes>With the experimental plural quantifiers, “{su'oi} {da}” = “{na} {ku} {ro'oi} {da} {na} {ku}.” cf. {su'o} which is an existential singular quantifier.</notes>
+      <notes>With the experimental plural quantifiers, “{su'oi} {da}” = “{na} {ku} {ro'oi} {da} {na} {ku}”. Compare {su'o} which is an existential singular quantifier.</notes>
       <glossword word="There are" sense="existence in a universe of discourse"/>
       <glossword word="There is" sense="existence in a universe of discourse"/>
     </valsi>
@@ -205457,7 +205449,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>tadji modal, 1st place (in manner 3)              methodically; by method ...</definition>
+      <definition>tadji modal, first place (in manner 3)              methodically; by method ...</definition>
       <definitionid>2207</definitionid>
       <glossword word="by method"/>
     </valsi>
@@ -206207,7 +206199,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: by the way - returning to main point.</definition>
+      <definition>discursive: by the way. The nai form means a return to the main point.</definition>
       <definitionid>2209</definitionid>
       <notes>See also {denpa}, {cneterta'a}.</notes>
       <glossword word="by the way"/>
@@ -206727,7 +206719,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: expanding the tanru - making a tanru.</definition>
+      <definition>discursive: expanding the tanru. The nai form means making a tanru.</definition>
       <definitionid>2211</definitionid>
       <notes>See also {tanru}.</notes>
       <glossword word="expanding a tanru"/>
@@ -206821,9 +206813,9 @@
         <username>ues</username>
         <realname>Wesley Wilson</realname>
       </user>
-      <definition>digit/number: tau (approximately 6.2831...). The constant defined by the ratio of the circumference to the radius of all circles.</definition>
+      <definition>number word: tau (approximately 6.2831...). The constant defined by the ratio of the circumference to the radius of all circles.</definition>
       <definitionid>57396</definitionid>
-      <notes>Defaults to Euclidean geometric case. Context or explicit specification of overriding this default or of a different geometry can alter its value. See also: "{pai}".</notes>
+      <notes>Defaults to Euclidean geometric case. Context or explicit specification of overriding this default or of a different geometry can alter its value. See also {pai}.</notes>
       <glossword word="2π"/>
       <glossword word="circle constant"/>
       <glossword word="tau" sense="2π"/>
@@ -207298,7 +207290,7 @@
       </user>
       <definition>$x_1$ is the "ce ki tau jau" dialect of Lojban, used by $x_2$ to communicate $x_3$ (si'o/du'u)</definition>
       <definitionid>66780</definitionid>
-      <notes>Place structure based on {bangu}. Refers to a dialect of Lojban that swaps certain longer, common, cmavo with shorter, rarer, cmavo: see http://mw.lojban.org/papri/ce_ki_tau_jau. Use of this dialect can be marked with the experimental dialect header "{jo'au} tcekitaujau". Also see {tcekitaujei}.</notes>
+      <notes>Place structure based on {bangu}. In this dialect, shorter cmavo replace some longer ones. The experimental header “{jo'au} tcekitaujau” announces it. See also {tcekitaujei}.</notes>
       <glossword word="ce ki tau jau" sense="Lojban dialect"/>
     </valsi>
     <valsi word="tcekitaujei" type="fu'ivla">
@@ -208312,7 +208304,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>ciste modal, 3rd place                            of system components ...</definition>
+      <definition>ciste modal, third place                            of system components ...</definition>
       <definitionid>2223</definitionid>
       <glossword word="of system components"/>
     </valsi>
@@ -208783,7 +208775,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>klama modal, 3rd place                            with origin ...</definition>
+      <definition>klama modal, third place                            with origin ...</definition>
       <definitionid>2236</definitionid>
       <glossword word="with origin"/>
     </valsi>
@@ -209250,7 +209242,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: exponential e (approx 2.71828...).</definition>
+      <definition>number word: exponential e (approx 2.71828...).</definition>
       <definitionid>2218</definitionid>
       <glossword word="exponential e"/>
     </valsi>
@@ -210257,7 +210249,7 @@
       </user>
       <definition>$x_{1}$ is the Earth/the home planet of race $x_{2}$; (adjective:) $x_{1}$ is terrestrial/earthbound.</definition>
       <definitionid>1163</definitionid>
-      <notes>(cf. {lunra}, {plini}, {solri}, {kensa}, {tsani}; {dertu} for ground, dirt, except when used to express physical relative frame of reference E.g. on the ground, the ground beneath us.  {tsani})</notes>
+      <notes>(compare {lunra}, {plini}, {solri}, {kensa}, {tsani}; {dertu} for ground, dirt, except when used to express physical relative frame of reference E.g. on the ground, the ground beneath us.  {tsani})</notes>
       <glossword word="earth"/>
       <keyword word="terrestrial" place="1"/>
     </valsi>
@@ -211059,7 +211051,7 @@
       </user>
       <definition>$x_{1}$ is a trillion [$10^{12}$] of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>1165</definitionid>
-      <notes>Cf. {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {xatsi}, {xecto}, {xexso}, {zepti}, {zetro}.</notes>
+      <notes>Compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {xatsi}, {xecto}, {xexso}, {zepti}, {zetro}.</notes>
       <glossword word="1E12"/>
       <glossword word="trillion"/>
     </valsi>
@@ -211424,7 +211416,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>zukte modal, 3rd place                            purposefully; (as an action) with goal ...</definition>
+      <definition>zukte modal, third place                            purposefully; (as an action) with goal ...</definition>
       <definitionid>2265</definitionid>
       <glossword word="with goal"/>
     </valsi>
@@ -211664,7 +211656,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>stidi modal, 1st place                            suggested by ...; proposed by ...</definition>
+      <definition>stidi modal, first place                            suggested by ...; proposed by ...</definition>
       <definitionid>2269</definitionid>
       <glossword word="suggested by"/>
     </valsi>
@@ -211885,7 +211877,7 @@
       </user>
       <definition>$t_1=j_1$ listens to/pays attention to sound $t_2=j_2$ with ambient background $t_3$.</definition>
       <definitionid>10086</definitionid>
-      <notes>Cf. {zgatirna}.</notes>
+      <notes>Compare {zgatirna}.</notes>
       <glossword word="listen"/>
     </valsi>
     <valsi word="tinka'e" type="lujvo">
@@ -212531,7 +212523,7 @@
       </user>
       <definition>negation sumti qualifier: the opposite of.</definition>
       <definitionid>18787</definitionid>
-      <notes>Cf. {to'e}, {bo}, {na'ebo}, {no'ebo}, {je'abo}.</notes>
+      <notes>Compare {to'e}, {bo}, {na'ebo}, {no'ebo}, {je'abo}.</notes>
       <glossword word="the opposite of"/>
     </valsi>
     <valsi unofficial="true" word="to'ei'au" type="experimental cmavo">
@@ -212699,7 +212691,7 @@
       </user>
       <definition>start UI-applicative metalinguistic UI-parenthetical</definition>
       <definitionid>56614</definitionid>
-      <notes>Presently (without this word), there is no "official" way to apply a UI cmavo to another (instead, they merely express simultaneous emotions pertaining to the relevant construct). This word begins a parenthetical which can contain UI cmavo and applies these cmavo as a string of UI to the immediately previous UI cmavo metalinguistically (as if the external UI is/are any other type of word which can be acted upon by UI). An omitted UI (external or internal) in this case is equivalent to {ge'e}. Since the produced parenthetical functions as UI, nested or subsequent such parentheticals operate on it as it operates on external UI cmavo. For details on grouping and application, see {koi'e}. See also: {toi'o}.</notes>
+      <notes>This word begins a parenthetical which can contain UI cmavo and applies these cmavo as a string of UI to the immediately previous UI cmavo metalinguistically (as if the external UI is/are any other type of word which can be acted upon by UI). An omitted UI (external or internal) in this case is equivalent to {ge'e}. Since the produced parenthetical functions as UI, nested or subsequent such parentheticals operate on it as it operates on external UI cmavo. For details on grouping and application, see {koi'e}. See also: {toi'o}.</notes>
       <glossword word="start UI-applicative metalinguistic UI-parenthetical" sense="metalinguistic application of UI to other UI"/>
     </valsi>
     <valsi unofficial="true" word="toi'o" type="experimental cmavo">
@@ -213643,7 +213635,7 @@
       </user>
       <definition>$x_{1}$ is ugly to $x_{2}$ in aspect $x_{3}$ (ka) by aesthetic standard $x_{4}$.</definition>
       <definitionid>18590</definitionid>
-      <notes>Example 15.73 (cll 1.1). Cf. {to'e}, {melbi}, {tolmlemau}, {tolmlerai}, {mectolmlerai}, {tolmleme'a}, {tolmletce}.</notes>
+      <notes>Example 15.73 (cll 1.1). Compare {to'e}, {melbi}, {tolmlemau}, {tolmlerai}, {mectolmlerai}, {tolmleme'a}, {tolmletce}.</notes>
       <glossword word="ugly" sense="opposite of beautiful"/>
       <glossword word="unsightly"/>
     </valsi>
@@ -214343,7 +214335,7 @@
       </user>
       <definition>$x_1$ is a coward in activity $x_2$ (event) by standard $x_3$.</definition>
       <definitionid>14156</definitionid>
-      <notes>Cf. {to'e}, {virnu}, {pronalka'e}, {u'onai}.</notes>
+      <notes>Compare {to'e}, {virnu}, {pronalka'e}, {u'onai}.</notes>
       <glossword word="coward"/>
     </valsi>
     <valsi word="tolvudypai" type="lujvo">
@@ -214775,7 +214767,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: in brief - in detail.</definition>
+      <definition>discursive: in brief. The nai form means in detail.</definition>
       <definitionid>2277</definitionid>
       <notes>See also {tordu}, {clani}, {tcidu}.</notes>
       <glossword word="in brief"/>
@@ -214887,7 +214879,7 @@
       </user>
       <definition>$x_{1}$ is superlative in property $x_{2}$ (ka), the $x_{3}$ extreme (ka; default ka zmadu) among set/range $x_{4}$.</definition>
       <definitionid>1184</definitionid>
-      <notes>Also: $x_1$ is $x_3$-est/utmost in $x_2$ among $x_4$; $x_1$ is the $x_3$ end of $x_4$; $x_1$ is extreme; $x_1$ is simply $x_3$.  (cf. cmavo list {rai}, {jimte}, {milxe}, {mutce}, note contrast with milxe and mutce rather than with mleca and zmadu, which are values for $x_3$, {banli}, {curve}, {fanmo}, {krasi}, {manfo}, {prane})</notes>
+      <notes>Also: $x_1$ is $x_3$-est/utmost in $x_2$ among $x_4$; $x_1$ is the $x_3$ end of $x_4$; $x_1$ is extreme; $x_1$ is simply $x_3$.  (compare cmavo list {rai}, {jimte}, {milxe}, {mutce}, note contrast with milxe and mutce rather than with mleca and zmadu, which are values for $x_3$, {banli}, {curve}, {fanmo}, {krasi}, {manfo}, {prane})</notes>
       <glossword word="best" sense="superlative"/>
       <glossword word="least" sense="superlative"/>
       <glossword word="superlative"/>
@@ -216432,7 +216424,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>demonstrative pro-sumti: that yonder, at a far distance. When contrasted with ta in conversation, it refers to something far from both speaker and listener.</definition>
+      <definition>demonstrative pro-sumti: that yonder, far away. When contrasted with ta in conversation, it refers to something far from both speaker and listener.</definition>
       <definitionid>2280</definitionid>
       <glossword word="that yonder"/>
     </valsi>
@@ -216897,7 +216889,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>null operand (used in unary mekso operations).</definition>
+      <definition>number word: null operand (used in unary mekso operations).</definition>
       <definitionid>2284</definitionid>
       <notes>See also {xo'e}.</notes>
       <glossword word="null operand"/>
@@ -217270,7 +217262,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: gain - loss.</definition>
+      <definition>attitudinal: gain. The nai form means loss.</definition>
       <definitionid>2288</definitionid>
       <notes>See also {jinga}, {selne'u}, {prali}, {cirko}.</notes>
       <glossword word="gain"/>
@@ -217281,7 +217273,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: discovery - confusion/searching.</definition>
+      <definition>attitudinal: discovery. The nai form means confusion/searching.</definition>
       <definitionid>2300</definitionid>
       <notes>See also {facki}, {cfipu}, {sisku}.</notes>
       <glossword word="discovery"/>
@@ -217527,7 +217519,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: wonder - commonplace.</definition>
+      <definition>attitudinal: wonder. The nai form means a sense that something is commonplace.</definition>
       <definitionid>2290</definitionid>
       <notes>See also {manci}, {fadni}.</notes>
       <glossword word="wonder" sense="feeling awe; attitudinal"/>
@@ -217538,7 +217530,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: surprise - not really surprised - expectation.</definition>
+      <definition>attitudinal: surprise. The cu'i form means little surprise. The nai form means expectation.</definition>
       <definitionid>2303</definitionid>
       <notes>See also {spaji}.</notes>
       <glossword word="surprise"/>
@@ -217759,7 +217751,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: amusement - weariness.</definition>
+      <definition>attitudinal: amusement. The nai form means weariness.</definition>
       <definitionid>2292</definitionid>
       <notes>See also {selzdi}, {selxajmi}, {xalbo}.</notes>
       <glossword word="amusement"/>
@@ -217770,7 +217762,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: happiness - unhappiness.</definition>
+      <definition>attitudinal: happiness. The nai form means unhappiness.</definition>
       <definitionid>2307</definitionid>
       <notes>See also {gleki}.</notes>
       <glossword word="happiness"/>
@@ -218154,7 +218146,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: courage - timidity - cowardice.</definition>
+      <definition>attitudinal: courage. The cu'i form means timidity. The nai form means cowardice.</definition>
       <definitionid>2294</definitionid>
       <notes>See also {virnu}.</notes>
       <glossword word="courage"/>
@@ -218165,7 +218157,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: completion - incompleteness.</definition>
+      <definition>attitudinal: completion. The nai form means incompleteness.</definition>
       <definitionid>2310</definitionid>
       <notes>See also {mulno}, {mansa}, {fanmo}, {snada}.</notes>
       <glossword word="completion"/>
@@ -218508,7 +218500,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: repentance - lack of regret - innocence.</definition>
+      <definition>attitudinal: repentance. The cu'i form means lack of regret. The nai form means innocence.</definition>
       <definitionid>2297</definitionid>
       <notes>See also {xenru}, {zugycni}.</notes>
       <glossword word="repentance"/>
@@ -218520,7 +218512,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: pity - cruelty.</definition>
+      <definition>attitudinal: pity. The nai form means cruelty.</definition>
       <definitionid>2312</definitionid>
       <notes>See also {kecti}.</notes>
       <glossword word="pity"/>
@@ -218552,7 +218544,7 @@
         <username>ractu</username>
         <realname>Bruno Panasiewicz</realname>
       </user>
-      <definition>attitudinal: feeling schadenfreude (pleasure from someone's misfortune) - denying feeling schadenfreude.</definition>
+      <definition>attitudinal: feeling schadenfreude (pleasure from someone's misfortune). The nai form means denying feeling schadenfreude.</definition>
       <definitionid>68541</definitionid>
       <notes>Formed from clashing {uu} and {u'i} together. See the brivla equivalent, {cadnfroide}.</notes>
       <glossword word="Schadenfreude"/>
@@ -218730,7 +218722,7 @@
       </user>
       <definition>$s_1$ (group) is a dinner (evening meal), supper composed of dishes including $s_2$.</definition>
       <definitionid>17616</definitionid>
-      <notes>Cf. {cersai}, {dormijysai}, {ctesai}, {citka}, {cidja}.</notes>
+      <notes>Compare {cersai}, {dormijysai}, {ctesai}, {citka}, {cidja}.</notes>
       <glossword word="dinner" sense="meal"/>
       <glossword word="supper" sense="evening meal"/>
     </valsi>
@@ -218780,7 +218772,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: in other words - in the same words.</definition>
+      <definition>discursive: in other words. The nai form means in the same words.</definition>
       <definitionid>2317</definitionid>
       <notes>See also {cneselsku}.</notes>
       <glossword word="in other words"/>
@@ -218791,7 +218783,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: hex digit F (decimal 15) [fifteen].</definition>
+      <definition>number word: hex digit F (decimal 15) [fifteen].</definition>
       <definitionid>2321</definitionid>
       <notes>Experimental rafsi: -vav-</notes>
       <glossword word="hex digit F"/>
@@ -218997,7 +218989,7 @@
       </user>
       <definition>$x_{1}$ (ni) is the equivalent value/worth of $x_{2}$ [item(s) of value] to $x_{3}$ for use/appreciation $x_{4}$.</definition>
       <definitionid>1212</definitionid>
-      <notes>Also: $x_2$ is worth $x_1$ to $x_3$; (for $x_2$ person:) $x_2$ merits (one sense), (adjective:) $x_2$ is worthy (= selva'i for reordered places); merit reward (= {nemselva'i}); receive merited reward (= {vamselne'u}); $x_2$ may be a specific object, a commodity (mass), an event, or a property; pedantically, for objects/commodities, this is sumti-raising from ownership of the object/commodity (= {posyva'i}, {posyselva'i} for unambiguous semantics).  (cf. {jdima}, {jerna}, {vecnu}, {dirba}, {janta}, {kargu}, {pleji}; see note at jdima on cost/price/value distinction, {vajni})</notes>
+      <notes>Also: $x_2$ is worth $x_1$ to $x_3$; (for $x_2$ person:) $x_2$ merits (one sense), (adjective:) $x_2$ is worthy (= selva'i for reordered places); merit reward (= {nemselva'i}); receive merited reward (= {vamselne'u}); $x_2$ may be a specific object, a commodity (mass), an event, or a property; pedantically, for objects/commodities, this is sumti-raising from ownership of the object/commodity (= {posyva'i}, {posyselva'i} for unambiguous semantics).  (compare {jdima}, {jerna}, {vecnu}, {dirba}, {janta}, {kargu}, {pleji}; see note at jdima on cost/price/value distinction, {vajni})</notes>
       <glossword word="value" sense="monetary worth"/>
       <glossword word="worth" sense="equal in value to"/>
     </valsi>
@@ -219218,7 +219210,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vanbi modal, 1st place (conditions 1)             under conditions ...; in environment ...</definition>
+      <definition>vanbi modal, first place (conditions 1)             under conditions ...; in environment ...</definition>
       <definitionid>2319</definitionid>
       <glossword word="under conditions"/>
     </valsi>
@@ -219401,7 +219393,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>xamgu modal, 1st place beneficiary case tag complement  benefiting from ...</definition>
+      <definition>xamgu modal, first place beneficiary case tag complement  benefiting from ...</definition>
       <definitionid>2320</definitionid>
       <glossword word="benefiting from"/>
     </valsi>
@@ -219628,7 +219620,7 @@
       </user>
       <definition>$x_{1}$ [seller] sells/vends $x_{2}$ [goods/service/commodity] to buyer $x_{3}$ for amount/cost/expense $x_{4}$.</definition>
       <definitionid>1219</definitionid>
-      <notes>$x_1$ is a salesperson/salesman/vendor; $x_3$ buys $x_2$ from $x_1$ (= {terve'u} for reordered terms); $x_4$ is the price of $x_2$ to $x_3$ (= {velve'u} for reordered terms); for sale (= {fitselve'u}, {selvenfriti}); $x_2$ may be a specific object, a commodity (mass), an event, or a property; pedantically, for objects/commodities, this is sumti-raising from ownership of the object/commodity (= {posyve'u}, {posyselve'u} for unambiguous semantics).  (cf. {canja}, {dunda}, {janta}, {pleji}, {jerna}, {kargu}, {prali}, {zarci}, {vamji}, {jdima}; see note at {jdima} on cost/price/value distinction, {fepni}, {friti}, {jerna}, {rupnu})</notes>
+      <notes>$x_1$ is a salesperson/salesman/vendor; $x_3$ buys $x_2$ from $x_1$ (= {terve'u} for reordered terms); $x_4$ is the price of $x_2$ to $x_3$ (= {velve'u} for reordered terms); for sale (= {fitselve'u}, {selvenfriti}); $x_2$ may be a specific object, a commodity (mass), an event, or a property; pedantically, for objects/commodities, this is sumti-raising from ownership of the object/commodity (= {posyve'u}, {posyselve'u} for unambiguous semantics).  (compare {canja}, {dunda}, {janta}, {pleji}, {jerna}, {kargu}, {prali}, {zarci}, {vamji}, {jdima}; see note at {jdima} on cost/price/value distinction, {fepni}, {friti}, {jerna}, {rupnu})</notes>
       <glossword word="sell"/>
     </valsi>
     <valsi word="vecu'u" type="cmavo-compound">
@@ -219854,7 +219846,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>klama modal, 4th place                            via route ...</definition>
+      <definition>klama modal, fourth place                            via route ...</definition>
       <definitionid>2337</definitionid>
       <glossword word="via route"/>
     </valsi>
@@ -220327,7 +220319,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>zmadu modal, 4th place (relative!)                more than/exceeding by amount ...</definition>
+      <definition>zmadu modal, fourth place (relative!)                more than/exceeding by amount ...</definition>
       <definitionid>2338</definitionid>
       <glossword word="more by amount"/>
     </valsi>
@@ -220337,7 +220329,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>mleca modal, 4th place (relative!)                less than by amount ...</definition>
+      <definition>mleca modal, fourth place (relative!)                less than by amount ...</definition>
       <definitionid>2339</definitionid>
       <glossword word="less by amount"/>
     </valsi>
@@ -222180,7 +222172,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 4 (digit) [four].</definition>
+      <definition>number word: 4 (digit) [four].</definition>
       <definitionid>2352</definitionid>
       <glossword word="4"/>
     </valsi>
@@ -222317,7 +222309,7 @@
       </user>
       <definition>titular relative clause: gives a title/name in the form of a relative clause, e.g. "Alexander the Great" or "Woobie, Destroyer of Worlds"</definition>
       <definitionid>66420</definitionid>
-      <notes>See comments for dialectal/proposal-related notes. For a bare title without a name or a descriptor, use the experimental form {la} {poi'i}. Also see {voi'e}</notes>
+      <notes>For a bare title without a name or a descriptor, use the experimental form {la} {poi'i}. See also {voi'e}.</notes>
       <glossword word="titular clause" sense="cmavo"/>
     </valsi>
     <valsi word="voikla" type="lujvo">
@@ -222365,7 +222357,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number/quantity: 4,000 expressed with comma.</definition>
+      <definition>number word: 4,000 expressed with comma.</definition>
       <definitionid>2359</definitionid>
       <glossword word="4,000"/>
     </valsi>
@@ -223093,7 +223085,7 @@
       </user>
       <definition>$g_1$ is a door/gate (movable barrier) in portal/doorway (opening) $v_1=g_2$ between $v_2$ and $v_3$, in structure $v_4$.</definition>
       <definitionid>15602</definitionid>
-      <notes>Also: hinged/swinging barrier or flap, sliding panel, and possibly window. Cf. {vorme}, {gacri}, {li'avro}, {kumfa}, {dinju}, {pagre}</notes>
+      <notes>Also: hinged/swinging barrier or flap, sliding panel, and possibly window. Compare {vorme}, {gacri}, {li'avro}, {kumfa}, {dinju}, {pagre}</notes>
       <glossword word="door" sense="movable barrier"/>
     </valsi>
     <valsi word="vrogaibatke" type="lujvo">
@@ -223303,7 +223295,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal modifier: virtue - sin.</definition>
+      <definition>attitudinal modifier: virtue. The nai form means sin.</definition>
       <definitionid>2365</definitionid>
       <notes>See also {vrude}, {zungi}.</notes>
       <glossword word="virtue"/>
@@ -223480,7 +223472,7 @@
       </user>
       <definition>Letteral: “w” character</definition>
       <definitionid>66828</definitionid>
-      <notes>See https://lojban.github.io/cll/17/5/</notes>
+      <notes>See Chapter 17 on letterals for non-Lojban letters.</notes>
       <glossword word="w" sense="letter"/>
     </valsi>
     <valsi word="VYNTxuk" type="cmevla">
@@ -223500,7 +223492,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 6 (digit) [six].</definition>
+      <definition>number word: 6 (digit) [six].</definition>
       <definitionid>2371</definitionid>
       <glossword word="6"/>
     </valsi>
@@ -224010,7 +224002,7 @@
       </user>
       <definition>$xa_1=z_1$ is better than $z_2$ for $xa_2$ by standard $xa_3$, by amount $z_4$.</definition>
       <definitionid>14506</definitionid>
-      <notes>Cf. {xamgu}, {zmadu}, {xlame'a}, {xauzma}, {xagmau}, {xagrai}.</notes>
+      <notes>Compare {xamgu}, {zmadu}, {xlame'a}, {xauzma}, {xagmau}, {xagrai}.</notes>
       <glossword word="better" sense="by the standard of goodness"/>
       <keyword word="better" place="1" sense="by the standard of goodness"/>
       <keyword word="worse" place="2" sense="by the standard of goodness"/>
@@ -224038,7 +224030,7 @@
       </user>
       <definition> $t_1=x_1$ is the best among set/range $t_4$ for $x_2$ by standard $x_3$.</definition>
       <definitionid>18579</definitionid>
-      <notes>Cf. {xamgu}, {traji}, {mecyxlarai}, {xauzma}, {xagmau}, {xagme'a}, {zanrai}.</notes>
+      <notes>Compare {xamgu}, {traji}, {mecyxlarai}, {xauzma}, {xagmau}, {xagme'a}, {zanrai}.</notes>
       <glossword word="best" sense="surpassing all others"/>
       <glossword word="superlative in goodness"/>
     </valsi>
@@ -224128,7 +224120,7 @@
       </user>
       <definition>discursive: imagining/roleplaying - not imagining/"out of character / in real life"</definition>
       <definitionid>66005</definitionid>
-      <notes>Denotes imaginary/roleplaying actions and events. Serves much the same purpose as asterisks around an action or the /me function [experimental equivalent: xa'i mi] would in online communities. Cf. {da'i}, {xanri}, {xarpei}</notes>
+      <notes>Marks an imagined or roleplaying action, like asterisks or the /me command. The experimental expression xa'i mi marks the speaker’s action. Compare {da'i}, {xanri}, {xarpei}.</notes>
       <glossword word="imagination" sense="discursive"/>
       <glossword word="roleplay" sense="discursive"/>
     </valsi>
@@ -224826,7 +224818,7 @@
       </user>
       <definition>$s_1$ hold hands/are hand-in-hand.</definition>
       <definitionid>18425</definitionid>
-      <notes>Cf. {xance}, {jgari}, {simxu}.</notes>
+      <notes>Compare {xance}, {jgari}, {simxu}.</notes>
       <glossword word="hand in hand"/>
       <glossword word="hold hands"/>
     </valsi>
@@ -225327,7 +225319,7 @@
       </user>
       <definition>$cu_1$ is a shellfish of species $cu_2$.</definition>
       <definitionid>70668</definitionid>
-      <notes>This is for aquatic {cakcurnu}. Implication of food is not given. Cf. {xaskemcakydja}, {cakcurnu}, {curnu}.</notes>
+      <notes>This is for aquatic {cakcurnu}. Implication of food is not given. Compare {xaskemcakydja}, {cakcurnu}, {curnu}.</notes>
       <glossword word="shellfish" sense="aquatic invertibrate"/>
       <keyword word="shellfish" place="1" sense="aquatic invertibrate"/>
     </valsi>
@@ -225912,7 +225904,7 @@
       </user>
       <definition>$x_{1}$ is a hundred [100; $10^2$] of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>1279</definitionid>
-      <notes>Cf. {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xexso}, {zepti}, {zetro}.</notes>
+      <notes>Compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xexso}, {zepti}, {zetro}.</notes>
       <glossword word="100"/>
     </valsi>
     <valsi word="xedja" type="gismu">
@@ -226026,7 +226018,7 @@
         <username>spheniscine</username>
         <realname>Jonathan</realname>
       </user>
-      <definition>digit/number: hex digit E (decimal 14) [fourteen]</definition>
+      <definition>number word: hex digit E (decimal 14) [fourteen]</definition>
       <definitionid>16190</definitionid>
       <notes>An experimental alternative to {rei} that avoids confusion with {re}. Experimental rafsi: -xem-</notes>
       <glossword word="hex digit E" sense="alternate"/>
@@ -226122,7 +226114,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>klama modal, 5th place                            by transport mode ...</definition>
+      <definition>klama modal, fifth place                            by transport mode ...</definition>
       <definitionid>2379</definitionid>
       <glossword word="by transport mode"/>
     </valsi>
@@ -226490,7 +226482,7 @@
       </user>
       <definition>$x_{1}$ is $10^{18}$ of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>1285</definitionid>
-      <notes>Cf. {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}. {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {zepti}, {zetro}.</notes>
+      <notes>Compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}. {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {zepti}, {zetro}.</notes>
       <glossword word="1E18"/>
     </valsi>
     <valsi word="xi" type="cmavo">
@@ -227318,7 +227310,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: number/digit/lerfu question.</definition>
+      <definition>number word: number/digit/lerfu question.</definition>
       <definitionid>2381</definitionid>
       <glossword word="number ?"/>
     </valsi>
@@ -227369,7 +227361,7 @@
         <username>daniel</username>
         <realname>Daniel Brockman</realname>
       </user>
-      <definition>elliptical/unspecified number.</definition>
+      <definition>number word: elliptical/unspecified number.</definition>
       <definitionid>18316</definitionid>
       <notes>See also {no'o}, {tu'o}, {xo}, {zo'e}, {co'e}, and {do'e}.</notes>
       <glossword word="elliptical digit"/>
@@ -228386,7 +228378,7 @@
       </user>
       <definition>$b_1=x_1$ is pink.</definition>
       <definitionid>18936</definitionid>
-      <notes>Cf. {xunre}, {blabi}, {labyxu'e}.</notes>
+      <notes>Compare {xunre}, {blabi}, {labyxu'e}.</notes>
       <glossword word="pink"/>
     </valsi>
     <valsi word="xuncindu" type="lujvo">
@@ -228798,7 +228790,7 @@
       </user>
       <definition>letteral for "h" character</definition>
       <definitionid>66832</definitionid>
-      <notes>Synonym: {xy.bu} . See https://lojban.github.io/cll/17/5/</notes>
+      <notes>Synonym: {xy.bu}. See Chapter 17 on letterals for non-Lojban letters.</notes>
       <glossword word="h" sense="letter"/>
     </valsi>
     <valsi unofficial="true" word="yyy" type="experimental cmavo">
@@ -229509,7 +229501,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>event contour: the situation continues past its natural end. As a tag, it names the natural ending point that the main situation passes.</definition>
+      <definition>event contour: the situation continues past its natural end. As a tag, its sumti names the natural ending point that the main situation passes.</definition>
       <definitionid>2391</definitionid>
       <glossword word="still" sense="at the present time, as in the past"/>
       <glossword word="superfective"/>
@@ -229742,7 +229734,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>quantifier: greater than. The default is pa, so za'u alone means “more than one.”</definition>
+      <definition>number word: greater than. The default is pa, so za'u alone means “more than one”.</definition>
       <definitionid>2392</definitionid>
       <glossword word="greater than"/>
       <glossword word="more" sense="in greater number"/>
@@ -229761,7 +229753,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>zanru modal, 1st place                            approved by ...</definition>
+      <definition>zanru modal, first place                            approved by ...</definition>
       <definitionid>2394</definitionid>
       <glossword word="approved by"/>
     </valsi>
@@ -229961,7 +229953,7 @@
       </user>
       <definition>$x_{1}$ makes/assembles/builds/manufactures/creates $x_{2}$ out of materials/parts/components $x_{3}$.</definition>
       <definitionid>1316</definitionid>
-      <notes>Should not be used to express causation.  Cf. {cupra}, {larcu}, {rutni}, {finti}, {gundi}.</notes>
+      <notes>Should not be used to express causation.  Compare {cupra}, {larcu}, {rutni}, {finti}, {gundi}.</notes>
       <glossword word="build" sense="form by combining materials"/>
       <glossword word="make"/>
       <glossword word="manufacture"/>
@@ -230557,7 +230549,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>digit/number: 7 (digit) [seven].</definition>
+      <definition>number word: 7 (digit) [seven].</definition>
       <definitionid>2395</definitionid>
       <glossword word="7"/>
     </valsi>
@@ -230754,7 +230746,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>joins a word or bound unit on each side into a single brivla, in left-to-right order.</definition>
+      <definition>joins the word or unit on each side into a single brivla, in left-to-right order.</definition>
       <definitionid>2404</definitionid>
       <notes>The result is a brivla and can serve as a component of a tanru, even when the input words are cmavo.</notes>
       <glossword word="lujvo glue"/>
@@ -231137,7 +231129,7 @@
       </user>
       <definition>$x_{1}$ is $10^{-21}$ of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>1322</definitionid>
-      <notes>(cf. {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {xexso}, {zetro})</notes>
+      <notes>(compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {xexso}, {zetro})</notes>
       <glossword word="1E-21"/>
     </valsi>
     <valsi word="zercu'upre" type="lujvo">
@@ -231335,7 +231327,7 @@
       </user>
       <definition>$x_{1}$ is $10^{21}$ of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>1323</definitionid>
-      <notes>Cf. {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {xexso}, {zepti}.</notes>
+      <notes>Compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {xexso}, {zepti}.</notes>
       <glossword word="1E21"/>
       <glossword word="zetta" sense="prefix"/>
     </valsi>
@@ -232029,7 +232021,7 @@
       </user>
       <definition>$v_1$ is a fu'ivla-form word meaning $v_2$ (in Lojban); $v_1$ is morphologically a fu'ivla.</definition>
       <definitionid>18305</definitionid>
-      <notes>Generalization of "{fu'ivla}" to include non-borrowings; specialization of "{fu'ivla}" to exclude non-Lojban words. See also: "{zevla}".</notes>
+      <notes>Generalization of "{fu'ivla}" to include non-borrowings; specialization of "{fu'ivla}" to exclude non-Lojban words. See also {zevla}.</notes>
       <glossword word="free word"/>
       <glossword word="fu'ivla"/>
       <glossword word="morphologically fu'ivla"/>
@@ -233063,7 +233055,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>delimited quotation of arbitrary text. A single Lojban word opens and closes the quoted text as a delimiter. The first repetition of that delimiter closes it.</definition>
+      <definition>delimited quotation of arbitrary text. Any single Lojban word serves as the delimiter. Its first repetition closes the quotation.</definition>
       <definitionid>2421</definitionid>
       <glossword word="non-Lojban quote"/>
     </valsi>
@@ -233145,7 +233137,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal modifier: humorously - dully - seriously.</definition>
+      <definition>attitudinal modifier: humorously. The cu'i form means dully. The nai form means seriously.</definition>
       <definitionid>2416</definitionid>
       <notes>See also {xajmi}, {junri}.</notes>
       <glossword word="humorously"/>
@@ -233348,7 +233340,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>zukte modal, 1st place (purposed agent)           with goal-seeking actor ...</definition>
+      <definition>zukte modal, first place (purposed agent)           with goal-seeking actor ...</definition>
       <definitionid>2424</definitionid>
       <glossword word="with actor"/>
     </valsi>
@@ -233837,7 +233829,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>discursive: on the one hand - on the other hand.</definition>
+      <definition>discursive: on the one hand. The nai form means on the other hand.</definition>
       <definitionid>2427</definitionid>
       <notes>See also {karbi}, {frica}, {dukti}</notes>
       <glossword word="on the one hand"/>
@@ -234019,7 +234011,7 @@
       </user>
       <definition>$x_{1}$ (object/event) is at/attending/present at $x_{2}$ (event/location).</definition>
       <definitionid>1338</definitionid>
-      <notes>Atemporal; location equivalent of {cabna}.  Refers to a nonce location for an object/activity that is mobile.  (cf. especially {stuzi} for an inherent/inalienable location, {jbini}, {nenri}, se {vasru}, {cpana}, {diklo}, {jibni}, {cabna}, {lamji}, {tcini}, {xabju}, {jmive}, {jundi}, {vitke})</notes>
+      <notes>Atemporal; location equivalent of {cabna}.  Refers to a nonce location for an object/activity that is mobile.  (compare especially {stuzi} for an inherent/inalienable location, {jbini}, {nenri}, se {vasru}, {cpana}, {diklo}, {jibni}, {cabna}, {lamji}, {tcini}, {xabju}, {jmive}, {jundi}, {vitke})</notes>
       <glossword word="at"/>
       <keyword word="position" place="1" sense="place/location"/>
     </valsi>

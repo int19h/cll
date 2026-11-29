@@ -96600,7 +96600,7 @@
         <username>vensa</username>
         <realname>Aviv</realname>
       </user>
-      <definition>$x1=c1=m1$ is tiny in property\dimension $x2=c2$ by standard $x3=c3$</definition>
+      <definition>$x1=c1=m1$ is tiny in property/dimension $x2=c2$ by standard $x3=c3$</definition>
       <definitionid>32247</definitionid>
       <glossword word="tiny" sense="extremely small"/>
     </valsi>
@@ -100797,7 +100797,7 @@
         <username>nejni-marji</username>
         <realname>Matthew</realname>
       </user>
-      <definition>experimental universal terminator: closes the most recently opened construct. With xi ro, it closes every open construct in the current sentence.</definition>
+      <definition>universal terminator: closes the most recently opened construct. With xi ro, it closes every open construct in the current sentence.</definition>
       <definitionid>64395</definitionid>
       <notes>The examples use the experimental universal terminator. cu'au looks back for the most recently opened construct that has not been terminated, and emulates whatever {famyma'o} would terminate it. It can also be subscripted with {xi}, and will terminate that many times. Note that that means grammatical function is being put in a {xi} clause, so be careful when using it. Additionally, cu'au {xi} {ro} will terminate all the way up to the last sentence-starting word (.i mi klama lo zarci pe lo pendo be mi cu'au xi ro -&gt; .i mi klama lo zarci pe lo pendo be mi cu'au-be'o-ku-ge'u-ku-vau). This will also terminate to sentences started in {lu} (will NOT emulate li'u UNLESS used multiple times), {ni'o}, and {no'i}. It will NOT emulate {le'u}. In addition to {ro}, it can be subscripted with {da'a}, which terminates to the sentence level, minus 1. In the previous example, this would just leave the {vau} remaining, and allow you to continue to add to the place structure of {klama}.</notes>
     </valsi>
@@ -132504,7 +132504,7 @@
         <username>Ilmen</username>
         <realname>Ilmen</realname>
       </user>
-      <definition>experimental connective: takes a predicate with at least two places and gives it JA syntax. The predicate states the relation between the connected propositions. The terminator is te'u.</definition>
+      <definition>connective: takes a predicate with at least two places and gives it JA syntax. The predicate states the relation between the connected propositions. The terminator is te'u.</definition>
       <definitionid>68736</definitionid>
       <notes>{je} = «ji'oi {zilkanxe} te'u»; {ja} = «ji'oi {zilvlina} te'u». All three sentences below require the proposed connective reform. The first two join sumti. The third joins bridi-tails. • «mi ji'oi balvi do snada» = «lo nu mi snada cu balvi lo nu do snada» • «mi ji'oi fanta do cmima» = «lo nu mi cmima cu fanta lo nu do cmima» • «mi se zunti ji'oi fanta cu jundi» = «lo nu mi se zunti cu fanta lo nu mi jundi»</notes>
     </valsi>
@@ -164430,7 +164430,7 @@
         <username>selpahi</username>
         <realname>Lorenzo Von Matterhorn</realname>
       </user>
-      <definition>experimental incidental adverbial: the event of the main bridi fills the first place of the modifying predicate. The sentence asserts the main bridi. It adds a separate assertion that the event satisfies the modifying predicate. The elidable terminator is fe'u. For example, broda noi'a brode means lo nu broda ku goi ko'a cu fasnu .i ko'a brode.</definition>
+      <definition>incidental adverbial: the event of the main bridi fills the first place of the modifying predicate. The sentence asserts the main bridi. It adds a separate assertion that the event satisfies the modifying predicate. The elidable terminator is fe'u. For example, broda noi'a brode means lo nu broda ku goi ko'a cu fasnu .i ko'a brode.</definition>
       <definitionid>68607</definitionid>
       <notes>Has rightward scope. Terminator {fe'u}. See also {poi'a}, {poi'o'a}, {noi'o'a}, {soi'a}, {soi}.</notes>
       <glossword word="incidental bridi adverbial"/>
@@ -173886,7 +173886,7 @@
         <username>selpahi</username>
         <realname>Lorenzo Von Matterhorn</realname>
       </user>
-      <definition>experimental restrictive adverbial: the event of the main bridi fills the first place of the modifying predicate. The sentence asserts both that the event occurs and that it satisfies the modifying predicate. The elidable terminator is fe'u. For example, broda poi'a brode means lo nu broda cu fasnu gi'e brode.</definition>
+      <definition>restrictive adverbial: the event of the main bridi fills the first place of the modifying predicate. The sentence asserts both that the event occurs and that it satisfies the modifying predicate. The elidable terminator is fe'u. For example, broda poi'a brode means lo nu broda cu fasnu gi'e brode.</definition>
       <definitionid>68606</definitionid>
       <notes>Has rightward scope. Terminator {fe'u}. See also {noi'a}, {poi'o'a}, {noi'o'a}, {soi'a}, {soi}.</notes>
       <glossword word="restrictive bridi adverbial"/>
@@ -225164,7 +225164,7 @@
         <username>araizen</username>
         <realname>Adam Raizen</realname>
       </user>
-      <definition>experimental event contour: the part of a situation that is already under way before its natural beginning.</definition>
+      <definition>event contour: the part of a situation that is already under way before its natural beginning.</definition>
       <definitionid>14481</definitionid>
       <glossword word="already" sense="starting before natural beginning"/>
       <glossword word="subfective" sense="starting before natural beginning"/>

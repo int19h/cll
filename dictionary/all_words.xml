@@ -470,7 +470,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: effort. The cu'i form means no special effort. The nai form means repose.</definition>
+      <definition>attitudinal: effort. The cu'i form means no real effort. The nai form means repose.</definition>
       <definitionid>1345</definitionid>
       <notes>See also {gunka}, {slunandu}, {guksurla}, {troci}, {selprogunka}.</notes>
       <glossword word="effort"/>
@@ -2161,7 +2161,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: interest. The cu'i form means disinterest. The nai form means repulsion.</definition>
+      <definition>attitudinal: interest. The cu'i form means no interest. The nai form means repulsion.</definition>
       <definitionid>1350</definitionid>
       <notes>See also {cinri}, {selcni}.</notes>
       <glossword word="interest"/>
@@ -73610,7 +73610,7 @@
       </user>
       <definition>$x_1=k_1$ exits/goes out/outside from $x_2=k_2=b_1$ with route $x_3=k_3$ with transportation method $x_4$.</definition>
       <definitionid>13091</definitionid>
-      <notes>Omitted: x5 = klama2 (destination) = bartu1 (something external).  Compare {bartu}, {klama}, {zevykla}.</notes>
+      <notes>This lujvo omits the destination, which is the second place of {klama} and the first place of {bartu}. Compare {bartu}, {klama}, and {zevykla}.</notes>
       <glossword word="exit" sense="an action"/>
       <glossword word="to exit"/>
     </valsi>
@@ -90734,7 +90734,7 @@
       </user>
       <definition>lambda variable prenex; marks the end of introduction of lambda-scope variables.</definition>
       <definitionid>35286</definitionid>
-      <notes>Compare {zo'u}. In effect this word is used as a shortcut around verbose repeated assignment in a {ka} prenex: lo ka ce'u goi ko'a ce'u goi ko'e ... zo'u ... is the same as the experimental form lo ka ko'a ko'e ... ce'ai ... In either form this style can be used to avoid subscripting and to disambiguate nested {ka}, {ni}, etc.</notes>
+      <notes>In the proposed syntax, {ce'ai} ends the list of bound variables in a {ka} prenex. The bridi that follows can use those variables in place order. For example, “lo ka ko'a ko'e ce'ai …” replaces “lo ka ce'u goi ko'a ce'u goi ko'e zo'u …”. Both forms can distinguish nested abstractions without subscripts. Compare {zo'u}.</notes>
       <glossword word="end lambda prenex"/>
     </valsi>
     <valsi unofficial="true" word="ce'au" type="experimental cmavo">
@@ -99297,7 +99297,7 @@
       </user>
       <definition>$x_{1}$ requests/asks/petitions/solicits for $x_{2}$ of/from $x_{3}$ in manner/form $x_{4}$.</definition>
       <definitionid>209</definitionid>
-      <notes>Also demand (= {mi'ecpe}); $x_4$ is a means of expression See also ve {cusku}.: a request may be indicated in speech, in writing, or by an action (e.g. petitions are often in writing, while begging/panhandling may be indicated by an action or even demeanor).  (compare {pikci}, te {preti}, te {frati}, se {spuda}, {danfu})</notes>
+      <notes>$x_4$ gives the form of the request, such as speech, a written petition, or a gesture. Compare ve {cusku}. For a demand, compare {mi'ecpe}. See also {pikci}, te {preti}, te {frati}, se {spuda}, and {danfu}.</notes>
       <glossword word="ask" sense="make a request"/>
       <glossword word="request"/>
     </valsi>
@@ -104676,7 +104676,7 @@
       </user>
       <definition>$x_{1}$ is a tenth [1/10; $10^{-1}$] of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>270</definitionid>
-      <notes>(compare grake, mitre, snidu, stero, delno, molro, kelvo, xampo, gradu. litce, merli, centi, dekto, femti, gigdo, gocti, gotro, kilto, megdo, mikri, milti, nanvi, petso, picti, terto, xatsi, xecto, xexso, zepti, zetro)</notes>
+      <notes>Compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {xexso}, {zepti}, and {zetro}.</notes>
       <glossword word=".1"/>
     </valsi>
     <valsi word="decydje" type="lujvo">
@@ -108711,7 +108711,7 @@
       </user>
       <definition>$x_{1}$ is a roof/top/ceiling/lid of $x_{2}$.</definition>
       <definitionid>307</definitionid>
-      <notes>(compare bitmu, stedu, galtu, gapru, loldi, marbi, gacri, mapku; a drudi is (designed to be) over/above something and shelters it from other things above the drudi, mapku)</notes>
+      <notes>A {drudi} is above what it covers and shelters it from things above. Compare {bitmu}, {stedu}, {galtu}, {gapru}, {loldi}, {marbi}, {gacri}, and {mapku}.</notes>
       <glossword word="roof"/>
     </valsi>
     <valsi word="drukorni'a" type="lujvo">
@@ -130833,7 +130833,7 @@
       </user>
       <definition>discursive: even.</definition>
       <definitionid>66190</definitionid>
-      <notes>Used to indicate an intense additional case or intense additional cases. ex.) lo xagji cribe cu citka lo cinki ku ji'a sai (A hungry bear will eat even insects.)</notes>
+      <notes>Use {ji'asai} to emphasize an additional case. For example, “lo xagji cribe cu citka lo cinki ku ji'a sai” means “A hungry bear will eat even insects”.</notes>
       <glossword word="even" sense="intense additional case(s)"/>
     </valsi>
     <valsi unofficial="true" word="ji'au" type="experimental cmavo">
@@ -133283,7 +133283,7 @@
       </user>
       <definition>non-logical connective: the more ..., the more...</definition>
       <definitionid>71441</definitionid>
-      <notes>These examples use the experimental connective {jo'oi}. "broda .i jo'oi brode" means roughly "the more broda, the more brode" (German "je... desto") and more precisely "lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba". Negating a component changes "zenba" to "jdika". For example, "jo'oi nai" means "the more..., the less...". A preceding na, as in na jo'oi nai, requires a grammar that allows na before a non-logical connective. Using SE swaps the antecedent with the consequent. The proposal also permits it in other JOI positions, such as between tanru components. "mi ecre jo'oi certu" means "the more I practice, the more I'm skilled".</notes>
+      <notes>With the experimental connective {jo'oi}, “broda .i jo'oi brode” says that an increase in broda entails an increase in brode. In Lojban, this is “lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba”. Adding {nai} after the connective changes the second increase to a decrease. Adding {na} before it changes the first increase to a decrease and requires a grammar that permits {na} there. A prefix from SE swaps the two sides. The proposal also allows {jo'oi} between tanru components.</notes>
     </valsi>
     <valsi word="jordo" type="gismu">
       <rafsi>jor</rafsi>
@@ -139446,7 +139446,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>vocative: thanks. The nai form means no thanks to you.</definition>
+      <definition>vocative: thanks. The nai form means ingratitude.</definition>
       <definitionid>1712</definitionid>
       <glossword word="thanks"/>
       <examples>
@@ -151513,7 +151513,7 @@
       </user>
       <definition>selma'o quote; quotes a word (a cmavo) and uses it to name a selma'o.</definition>
       <definitionid>19223</definitionid>
-      <notes>The output is the selma'o to which the quoted cmavo belongs (according to the relevant grammar/standards/version); thus any cmavo in the same given selma'o could be used in order to reference that selma'o (not just the canonical cmavo works). With this experimental quotation syntax, "ma'oi coi" is equivalent to COI, as is "ma'oi co'o". For the most part, this will ignore sub-selma'o classes (such as VUhU1 versus VUhU2; both would be treated as simply VUhU). See also {ra'oi}.</notes>
+      <notes>Any cmavo in the selma'o can name it in this experimental syntax. For example, “ma'oi coi” and “ma'oi co'o” both name COI. The result usually ignores subdivisions, such as VUhU1 and VUhU2, which both give VUhU. See also {ra'oi}.</notes>
       <glossword word="selma'o quote"/>
     </valsi>
     <valsi unofficial="true" word="ma'oi'e" type="experimental cmavo">
@@ -154425,7 +154425,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>self vocative: self-introduction. The nai form means denial of identity. The base form identifies the speaker.</definition>
+      <definition>self vocative: self-identification. The nai form means non-identification. The base form identifies the speaker.</definition>
       <definitionid>1809</definitionid>
       <glossword word="self-introduction"/>
     </valsi>
@@ -158780,7 +158780,7 @@
       </user>
       <definition>$x_{1}$ (action/event/state) motivates/is a motive/incentive for action/event $x_{2}$, per volition of $x_{3}$.</definition>
       <definitionid>758</definitionid>
-      <notes>Also; $x_3$ is motivated to bring about result/goal/objective $x_2$ by $x_1$ (= {termu'i} for reordered places); (note that 'under conditions' BAI may apply and be appropriately added to the main predicate level or within the $x_2$ action level).  (compare cmavo list {mu'i}, {nibli}, te {zukte} - generally better for 'goal', se {jalge}, {krinu}, {rinka}, {ciksi}, {djica}, {xlura})</notes>
+      <notes>$x_1$ motivates $x_3$ to bring about $x_2$. See {termu'i} for the reordered places. A tag for conditions can apply to the main bridi or to the action in $x_2$. Compare {mu'i}, {nibli}, te {zukte} for a goal, se {jalge}, {krinu}, {rinka}, {ciksi}, {djica}, and {xlura}.</notes>
       <glossword word="motive"/>
     </valsi>
     <valsi word="mulbi'o" type="lujvo">
@@ -164179,7 +164179,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number word: minus sign; negative number); default any negative.</definition>
+      <definition>number word: minus sign; negative number; default any negative.</definition>
       <definitionid>1889</definitionid>
       <glossword word="negative number"/>
     </valsi>
@@ -171597,7 +171597,7 @@
       </user>
       <definition>Prefix multiplication of unit selbri</definition>
       <definitionid>35287</definitionid>
-      <notes>Compare {te'ai}, {fei'u}. In the proposed unit syntax, {pi'ai} constructs selbri for units such as coulombs, which is pi'ai xampo snidu [ke'e] which is x1 is measured in Coulombs (Ampere-seconds) as x2 (li) etc. Since pi'ai is prefix, pi'ai mitre snidu grake [ke'e] is m s g, etc.; separate multipliers are not necessary.</notes>
+      <notes>In the proposed unit syntax, “pi'ai xampo snidu [ke'e]” forms a selbri for ampere-seconds (coulombs). Its first place is the quantity measured. Its second place is the numerical measure. One prefix can multiply more than two units. For example, “pi'ai mitre snidu grake [ke'e]” forms the product of meters, seconds, and grams. Compare {te'ai} and {fei'u}.</notes>
       <glossword word="times" sense="units"/>
     </valsi>
     <valsi unofficial="true" word="pi'au'e" type="experimental cmavo">
@@ -181925,7 +181925,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>emotion category: physical. The nai form means denial of a physical response.</definition>
+      <definition>emotion category: physical. The nai form means denial of the physical.</definition>
       <definitionid>2061</definitionid>
       <notes>See also {xadni}.</notes>
       <glossword word="physical"/>
@@ -181938,7 +181938,7 @@
       </user>
       <definition>number word: universal plural quantifier. “All”.</definition>
       <definitionid>56838</definitionid>
-      <notes>With the experimental plural quantifiers, “{ro'oi} {da}” = “{na} {ku} {su'oi} {da} {na} {ku}”. Compare {ro} which is a universal singular quantifier.</notes>
+      <notes>With the experimental plural quantifiers, “{ro'oi} {da}” means “{na} {ku} {su'oi} {da} {na} {ku}”. Compare the singular universal quantifier {ro}.</notes>
       <glossword word="all" sense="in a universe of discourse"/>
     </valsi>
     <valsi word="ro'onai" type="cmavo-compound">
@@ -190484,9 +190484,9 @@
         <username>noralujv</username>
         <realname>NORALUJV data</realname>
       </user>
-      <definition>$k_2$ (event/state] [can be done]/[is capable of being done] by $k_1$ under conditions of $k_3$ (event/state).</definition>
+      <definition>$k_2$ (event/state) [can be done]/[is capable of being done] by $k_1$ under conditions of $k_3$ (event/state).</definition>
       <definitionid>9485</definitionid>
-      <notes>Compare {kakne}, </notes>
+      <notes>Compare {kakne}.</notes>
       <glossword word="able to be done"/>
       <glossword word="capable of being done"/>
     </valsi>
@@ -203226,7 +203226,7 @@
       </user>
       <definition>$x_{1}$ (ka) is specific/particular/specialized/[special]/a defining property of $x_{2}$ among $x_{3}$ (set).</definition>
       <definitionid>1098</definitionid>
-      <notes>[$x_2$ are members/individuals of a subset of $x_3$; object whose association is specific/defining of a subset or individuals (= {tecra'a}, also compare cmavo list {po'e}, [$x_2$ is also special to $x_1$]); also: especially/strongly/specifically associated]; ($x_3$ is completely specified set)]; See also {srana}, se {ponse}, {ckini}, {tcila}, {tutra}.</notes>
+      <notes>[$x_2$ are members/individuals of a subset of $x_3$; object whose association is specific/defining of a subset or individuals (= {tecra'a}, also compare cmavo list {po'e}, [$x_2$ is also special to $x_1$]); also: especially/strongly/specifically associated]; $x_3$ is a completely specified set. See also {srana}, se {ponse}, {ckini}, {tcila}, {tutra}.</notes>
       <glossword word="particular" sense="specific"/>
       <glossword word="special" sense="of particular interest/value"/>
       <glossword word="specific"/>
@@ -204529,7 +204529,7 @@
       </user>
       <definition>number word: existential plural quantifier. “There is/are”.</definition>
       <definitionid>56835</definitionid>
-      <notes>With the experimental plural quantifiers, “{su'oi} {da}” = “{na} {ku} {ro'oi} {da} {na} {ku}”. Compare {su'o} which is an existential singular quantifier.</notes>
+      <notes>With the experimental plural quantifiers, “{su'oi} {da}” means “{na} {ku} {ro'oi} {da} {na} {ku}”. Compare the singular existential quantifier {su'o}.</notes>
       <glossword word="There are" sense="existence in a universe of discourse"/>
       <glossword word="There is" sense="existence in a universe of discourse"/>
     </valsi>
@@ -206815,7 +206815,7 @@
       </user>
       <definition>number word: tau (approximately 6.2831...). The constant defined by the ratio of the circumference to the radius of all circles.</definition>
       <definitionid>57396</definitionid>
-      <notes>Defaults to Euclidean geometric case. Context or explicit specification of overriding this default or of a different geometry can alter its value. See also {pai}.</notes>
+      <notes>The value assumes Euclidean geometry. The ratio can differ in another geometry. See also {pai}.</notes>
       <glossword word="2π"/>
       <glossword word="circle constant"/>
       <glossword word="tau" sense="2π"/>
@@ -210249,7 +210249,7 @@
       </user>
       <definition>$x_{1}$ is the Earth/the home planet of race $x_{2}$; (adjective:) $x_{1}$ is terrestrial/earthbound.</definition>
       <definitionid>1163</definitionid>
-      <notes>(compare {lunra}, {plini}, {solri}, {kensa}, {tsani}; {dertu} for ground, dirt, except when used to express physical relative frame of reference E.g. on the ground, the ground beneath us.  {tsani})</notes>
+      <notes>Use {dertu} for soil or dirt. {terdi} names the Earth or a home planet. It can also refer to the ground as a frame of reference, as in “the ground beneath us”. Compare {lunra}, {plini}, {solri}, {kensa}, and {tsani}.</notes>
       <glossword word="earth"/>
       <keyword word="terrestrial" place="1"/>
     </valsi>
@@ -212691,7 +212691,7 @@
       </user>
       <definition>start UI-applicative metalinguistic UI-parenthetical</definition>
       <definitionid>56614</definitionid>
-      <notes>This word begins a parenthetical which can contain UI cmavo and applies these cmavo as a string of UI to the immediately previous UI cmavo metalinguistically (as if the external UI is/are any other type of word which can be acted upon by UI). An omitted UI (external or internal) in this case is equivalent to {ge'e}. Since the produced parenthetical functions as UI, nested or subsequent such parentheticals operate on it as it operates on external UI cmavo. For details on grouping and application, see {koi'e}. See also: {toi'o}.</notes>
+      <notes>The indicators inside the parenthesis apply to the indicator immediately before it. If either the preceding indicator or the contents are omitted, {ge'e} supplies the missing part. The whole parenthesis acts as an indicator, so a nested or following parenthesis can apply to it in the same way. See also {koi'e} for grouping and {toi'o} for the terminator.</notes>
       <glossword word="start UI-applicative metalinguistic UI-parenthetical" sense="metalinguistic application of UI to other UI"/>
     </valsi>
     <valsi unofficial="true" word="toi'o" type="experimental cmavo">
@@ -217273,7 +217273,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: discovery. The nai form means confusion/searching.</definition>
+      <definition>attitudinal: discovery. The nai form means confusion.</definition>
       <definitionid>2300</definitionid>
       <notes>See also {facki}, {cfipu}, {sisku}.</notes>
       <glossword word="discovery"/>
@@ -217530,7 +217530,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: surprise. The cu'i form means little surprise. The nai form means expectation.</definition>
+      <definition>attitudinal: surprise. The cu'i form means no surprise. The nai form means expectation.</definition>
       <definitionid>2303</definitionid>
       <notes>See also {spaji}.</notes>
       <glossword word="surprise"/>
@@ -226482,7 +226482,7 @@
       </user>
       <definition>$x_{1}$ is $10^{18}$ of $x_{2}$ in dimension/aspect $x_{3}$ (default is units).</definition>
       <definitionid>1285</definitionid>
-      <notes>Compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}. {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {zepti}, {zetro}.</notes>
+      <notes>Compare {grake}, {mitre}, {snidu}, {stero}, {delno}, {molro}, {kelvo}, {xampo}, {gradu}, {litce}, {merli}, {centi}, {decti}, {dekto}, {femti}, {gigdo}, {gocti}, {gotro}, {kilto}, {megdo}, {mikri}, {milti}, {nanvi}, {petso}, {picti}, {terto}, {xatsi}, {xecto}, {zepti}, {zetro}.</notes>
       <glossword word="1E18"/>
     </valsi>
     <valsi word="xi" type="cmavo">

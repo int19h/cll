@@ -3,7 +3,7 @@
   <xsl:import href="docbook2html_config_common.xsl" />
 
   <!-- Keep the existing line layout in both print engines. -->
-  <xsl:template match="phrase[@role='math-nobreak']">
+  <xsl:template match="phrase[contains(concat(' ', normalize-space(@role), ' '), ' math-nobreak ')]">
     <xsl:apply-templates />
   </xsl:template>
 

@@ -37,3 +37,5 @@ h3.bridgehead { font-size: 12pt; margin: 16pt 0; font-weight: bold; }
 /* Numbered slot subscripts fit within the prose line. Superscripts and
    expressions that can extend further keep their natural height. */
 .math-nobreak.math-compact { line-height: none; }
+/* Leave clearance above a tall equation for a slot on the preceding line. */
+.math-nobreak:not(.math-compact) { padding-top: 0.1em; }

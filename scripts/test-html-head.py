@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the HTML head for offline reading and native math."""
+from io import BytesIO
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,6 +15,34 @@ STYLESHEET = ROOT / 'xml/docbook2html_config_xhtml.xsl'
 
 
 class HtmlHeadTest(unittest.TestCase):
+    def test_webfont_contains_math_table(self):
+        path = ROOT / 'assets/fonts/libertinus-math/LibertinusMath-Regular.woff2'
+        font = BytesIO(path.read_bytes())
+        header = font.read(48)
+        self.assertEqual(header[:8], b'wOF2OTTO')
+        table_count = int.from_bytes(header[12:14], 'big')
+
+        def skip_base128_length():
+            for _ in range(5):
+                byte = font.read(1)
+                if byte and byte[0] < 128:
+                    return
+            self.fail('Invalid WOFF2 table length')
+
+        # The WOFF2 table directory uses tag 31 for MATH.
+        # https://www.w3.org/TR/WOFF2/#table_dir_format
+        for _ in range(table_count):
+            flags = font.read(1)[0]
+            index = flags & 63
+            tag = font.read(4) if index == 63 else None
+            if index == 31 or tag == b'MATH':
+                return
+            skip_base128_length()
+            null_transform = 3 if index in (10, 11) else 0  # glyf and loca
+            if flags >> 6 != null_transform:
+                skip_base128_length()
+        self.fail('Libertinus Math webfont has no MATH table')
+
     def test_offline_script_and_native_math(self):
         root = ET.parse(STYLESHEET).getroot()
         head = root.find(f"{XSL}template[@name='user.head.content']")

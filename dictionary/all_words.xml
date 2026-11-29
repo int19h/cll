@@ -73608,7 +73608,7 @@
         <username>rlpowell</username>
         <realname>Robin Lee Powell</realname>
       </user>
-      <definition>$x_1=k_1$ exits/goes out/outside from $x_2=k_2=b_1$ with route $x_3=k_3$ with transportation method $x_4$.</definition>
+      <definition>$x_1=k_1$ leaves $x_2=k_3=b_2$ via route $x_3=k_4$ by means of transport $x_4=k_5$.</definition>
       <definitionid>13091</definitionid>
       <notes>This lujvo omits the destination, which is the second place of {klama} and the first place of {bartu}. Compare {bartu}, {klama}, and {zevykla}.</notes>
       <glossword word="exit" sense="an action"/>
@@ -90734,7 +90734,7 @@
       </user>
       <definition>lambda variable prenex; marks the end of introduction of lambda-scope variables.</definition>
       <definitionid>35286</definitionid>
-      <notes>In the proposed syntax, {ce'ai} ends the list of bound variables in a {ka} prenex. The bridi that follows can use those variables in place order. For example, “lo ka ko'a ko'e ce'ai …” replaces “lo ka ce'u goi ko'a ce'u goi ko'e zo'u …”. Both forms can distinguish nested abstractions without subscripts. Compare {zo'u}.</notes>
+      <notes>In the proposed syntax, {ce'ai} ends the list of bound variables in a {ka} prenex. The list gives the bound places of the property in order. The following bridi can use the variables by name. For example, “lo ka ko'a ko'e ce'ai ko'e prami ko'a” means the same as “lo ka ce'u goi ko'a ce'u goi ko'e zo'u ko'e prami ko'a”. Both forms can distinguish nested abstractions without subscripts. Compare {zo'u}.</notes>
       <glossword word="end lambda prenex"/>
     </valsi>
     <valsi unofficial="true" word="ce'au" type="experimental cmavo">
@@ -96719,7 +96719,7 @@
       </user>
       <definition>$x_{1}$ is a structure word of grammatical class $x_{2}$, with meaning/function $x_{3}$ in usage (language) $x_{4}$.</definition>
       <definitionid>191</definitionid>
-      <notes>$x_4$ may be a specific usage (with an embedded language place) or a description of usage taken as a whole; $x_3$ and $x_4$ may be merely an example of cmavo usage or refer to an actual expression; cmavo list, if physical object (= (loi) {ma'oste}); referring to the mental construct (e.g. propose adding a new cmavo to the cmavo list = {ma'orpoi}, {ma'orselcmi}, {ma'orselste}).  See also {gismu}, {lujvo}, {gerna}, {smuni}, {valsi}.</notes>
+      <notes>$x_4$ may be a specific usage (with an embedded language place) or a description of the language taken as a whole; $x_3$ and $x_4$ may be merely an example of cmavo usage or refer to an actual expression; cmavo list, if physical object (= (loi) {ma'oste}); referring to the mental construct (e.g. propose adding a new cmavo to the cmavo list = {ma'orpoi}, {ma'orselcmi}, {ma'orselste}).  See also {gismu}, {lujvo}, {gerna}, {smuni}, {valsi}.</notes>
       <glossword word="structure word"/>
     </valsi>
     <valsi word="cmavrba'e" type="fu'ivla">
@@ -99126,7 +99126,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>event contour: the situation is stopping. As a tag, the situation stops at the tagged event, whether or not it is complete.</definition>
+      <definition>event contour: marks the point when the situation ends, whether or not it reaches completion. As a tag, the situation ends at the tagged event.</definition>
       <definitionid>1446</definitionid>
       <glossword word="cessative"/>
     </valsi>
@@ -100794,7 +100794,7 @@
         <username>nejni-marji</username>
         <realname>Matthew</realname>
       </user>
-      <definition>universal terminator: closes the most recently opened construct. With xi ro, it closes every open construct in the current sentence.</definition>
+      <definition>universal terminator: closes the most recently opened construct that is still open. With xi ro, it applies repeatedly up to the current sentence boundary.</definition>
       <definitionid>64395</definitionid>
       <notes>The examples use the experimental universal terminator. cu'au looks back for the most recently opened construct that has not been terminated, and emulates whatever {famyma'o} would terminate it. It can also be subscripted with {xi}, and will terminate that many times. Note that that means grammatical function is being put in a {xi} clause, so be careful when using it. Additionally, cu'au {xi} {ro} will terminate all the way up to the last sentence-starting word (.i mi klama lo zarci pe lo pendo be mi cu'au xi ro -&gt; .i mi klama lo zarci pe lo pendo be mi cu'au-be'o-ku-ge'u-ku-vau). This will also terminate to sentences started in {lu} (will NOT emulate li'u UNLESS used multiple times), {ni'o}, and {no'i}. It will NOT emulate {le'u}. In addition to {ro}, it can be subscripted with {da'a}, which terminates to the sentence level, minus 1. In the previous example, this would just leave the {vau} remaining, and allow you to continue to add to the place structure of {klama}.</notes>
     </valsi>
@@ -108711,7 +108711,7 @@
       </user>
       <definition>$x_{1}$ is a roof/top/ceiling/lid of $x_{2}$.</definition>
       <definitionid>307</definitionid>
-      <notes>A {drudi} is above what it covers and shelters it from things above. Compare {bitmu}, {stedu}, {galtu}, {gapru}, {loldi}, {marbi}, {gacri}, and {mapku}.</notes>
+      <notes>A {drudi} is designed to cover something from above and shelter it from things above. Compare {bitmu}, {stedu}, {galtu}, {gapru}, {loldi}, {marbi}, {gacri}, and {mapku}.</notes>
       <glossword word="roof"/>
     </valsi>
     <valsi word="drukorni'a" type="lujvo">
@@ -126724,7 +126724,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>attitudinal: love. The cu'i form means no love lost. The nai form means hatred.</definition>
+      <definition>attitudinal: love. The cu'i form marks the neutral point between love and hatred. The nai form means hatred.</definition>
       <definitionid>1639</definitionid>
       <notes>See also {prami}.</notes>
       <glossword word="love"/>
@@ -133283,7 +133283,7 @@
       </user>
       <definition>non-logical connective: the more ..., the more...</definition>
       <definitionid>71441</definitionid>
-      <notes>With the experimental connective {jo'oi}, “broda .i jo'oi brode” says that an increase in broda entails an increase in brode. In Lojban, this is “lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba”. Adding {nai} after the connective changes the second increase to a decrease. Adding {na} before it changes the first increase to a decrease and requires a grammar that permits {na} there. A prefix from SE swaps the two sides. The proposal also allows {jo'oi} between tanru components.</notes>
+      <notes>The experimental connective {jo'oi} usually joins two sentences. For example, “broda .i jo'oi brode” says that an increase in broda entails an increase in brode. In Lojban, this is “lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba”. Adding {nai} after the connective changes the second increase to a decrease. Adding {na} before it changes the first increase to a decrease and requires a grammar that permits {na} there. Prefixing {se} swaps the two sides. The proposal also allows {jo'oi} between tanru components.</notes>
     </valsi>
     <valsi word="jordo" type="gismu">
       <rafsi>jor</rafsi>
@@ -140826,7 +140826,7 @@
       </user>
       <definition>$x_{1}$ (object/medium) is clear/transparent/without obstacle to in-the-clear $x_{2}$ [transmission].</definition>
       <definitionid>586</definitionid>
-      <notes>Also lucid. For the sense ‘understandable’, see {filseljmi} or {filsmu}. For ‘unhindered’, see {nalzu'i}. See also {kandi}, {zunti}.</notes>
+      <notes>Also lucid. $x_2$ remains clear or apparent through $x_1$. For the sense ‘understandable’, see {filseljmi} or {filsmu}. For ‘unhindered’, see {nalzu'i}. See also {kandi}, {zunti}.</notes>
       <glossword word="clear"/>
       <glossword word="direct" sense="straight/constant without interruption"/>
     </valsi>
@@ -144891,7 +144891,7 @@
         <username>djeikyb</username>
         <realname>Jacob Thomas Errington</realname>
       </user>
-      <definition>opens a grammatical name quotation. li'u closes it. The quotation refers to what the text names.</definition>
+      <definition>opens a name quotation whose text must be grammatical on its own. li'u closes it. The quotation refers to what the text names.</definition>
       <definitionid>38146</definitionid>
       <notes>Some book and song titles need a name that simple {la} cannot form. Use {zoi} to quote arbitrary foreign text. Use {la'o} to refer to the bearer of a foreign name. Use {zo} to mention one Lojban word. See also the experimental forms {lai'e} of LAhE and {la'ai} of LOhU.</notes>
       <glossword word="name quote" sense="grammatical lojban text"/>
@@ -145352,7 +145352,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>name group article: a group whose members share the name supplied by a predicate or a string of cmevla.</definition>
+      <definition>name group article: a group whose members the speaker has in mind and names with a predicate or a string of cmevla.</definition>
       <definitionid>1742</definitionid>
       <glossword word="the mass of named"/>
     </valsi>
@@ -145888,7 +145888,7 @@
         <username>daniel</username>
         <realname>Daniel Brockman</realname>
       </user>
-      <definition>single-word name: quotes one following non-Lojban word as a name. Pauses delimit it in speech and whitespace delimits it in writing.</definition>
+      <definition>single-word name: quotes one following non-Lojban word as a name and refers to its bearer. Pauses delimit it in speech and whitespace delimits it in writing.</definition>
       <definitionid>16347</definitionid>
       <notes>See also {la'o}, {zo'oi}.</notes>
       <glossword word="1-word non-Lojban name"/>
@@ -148465,7 +148465,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>$x_{1}$ (physical object) is a list/catalog/register of sequence/set $x_{2}$ in order $x_{3}$ in medium $x_{4}$.</definition>
+      <definition>$x_{1}$ (physical object) is a list/catalog/register of sequence $x_{2}$ in order $x_{3}$ in medium $x_{4}$.</definition>
       <definitionid>663</definitionid>
       <notes>Also roll, log.  ($x_2$ is completely specified); (compare {porsi}, {girzu}, {cmima} for mental objects wherein order is of varying importance; some manifested order is intrinsic to a physical list, but the specific order may be incidental and not intentional/purposeful)</notes>
       <glossword word="list"/>
@@ -151513,7 +151513,7 @@
       </user>
       <definition>selma'o quote; quotes a word (a cmavo) and uses it to name a selma'o.</definition>
       <definitionid>19223</definitionid>
-      <notes>Any cmavo in the selma'o can name it in this experimental syntax. For example, “ma'oi coi” and “ma'oi co'o” both name COI. The result usually ignores subdivisions, such as VUhU1 and VUhU2, which both give VUhU. See also {ra'oi}.</notes>
+      <notes>In this experimental syntax, a quoted cmavo names its selma'o in the grammar in use. For example, “ma'oi coi” and “ma'oi co'o” both name COI. The result usually ignores subdivisions, such as VUhU1 and VUhU2, which both give VUhU. See also {ra'oi}.</notes>
       <glossword word="selma'o quote"/>
     </valsi>
     <valsi unofficial="true" word="ma'oi'e" type="experimental cmavo">
@@ -155014,7 +155014,7 @@
       </user>
       <definition>$x_{1}$ is the same/identical thing as $x_{2}$ by standard $x_{3}$; ($x_{1}$ and $x_{2}$ interchangeable).</definition>
       <definitionid>732</definitionid>
-      <notes>(compare {panra}, {satci}, {mapti}, {simsa}, {drata}, {dunli}, cmavo list {du} - which has no standard place, {simxu})</notes>
+      <notes>Compare {du} for identity without a separate place for the standard. See also {panra}, {satci}, {mapti}, {simsa}, {drata}, {dunli}, and {simxu}.</notes>
       <glossword word="same"/>
     </valsi>
     <valsi word="mi'o" type="cmavo">
@@ -206813,9 +206813,9 @@
         <username>ues</username>
         <realname>Wesley Wilson</realname>
       </user>
-      <definition>number word: tau (approximately 6.2831...). The constant defined by the ratio of the circumference to the radius of all circles.</definition>
+      <definition>number word: tau (approximately 6.2831...). In Euclidean geometry it is the ratio of a circle's circumference to its radius.</definition>
       <definitionid>57396</definitionid>
-      <notes>The value assumes Euclidean geometry. The ratio can differ in another geometry. See also {pai}.</notes>
+      <notes>The value defaults to the Euclidean case. Context or an explicit choice of a different geometry can change the ratio. See also {pai}.</notes>
       <glossword word="2π"/>
       <glossword word="circle constant"/>
       <glossword word="tau" sense="2π"/>
@@ -231244,7 +231244,7 @@
       </user>
       <definition>$x_1$ trespasses (illegally enters) into $x_2$, which is a crime according to $x_3$</definition>
       <definitionid>67400</definitionid>
-      <notes>The omitted places of {klama} can be added with {teka'a} for the origin, {veka'a} for the route, and {xeka'a} for the means of transport. See {zekri}, {nerkla}, {gutnerkla}.</notes>
+      <notes>This lujvo omits the places of {klama} that are usually irrelevant to trespassing. To supply them, use {teka'a} for the origin, {veka'a} for the route, and {xeka'a} for the means of transport. See {zekri}, {nerkla}, {gutnerkla}.</notes>
       <glossword word="trespass"/>
     </valsi>
     <valsi word="zerske" type="lujvo">

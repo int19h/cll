@@ -263,7 +263,6 @@ $document.css('mmlinlinemath').each do |node|
   children = node.children.to_xml
   convert!(node: node, newname: 'inlineequation')
   node.inner_html = "<math>#{children}</math>"
-  InlineMath.keep_together(node)
 end
 
 ## <dbmath>3:22:40 + 0:3:33 = 3:26:13</dbmath>
@@ -557,6 +556,10 @@ $document.xpath('//@valid').remove
 $document.xpath('//@split').remove
 $document.xpath('//@se').remove
 $document.xpath('//@point').remove
+
+$document.xpath('//*[local-name()="inlineequation"]').each do |equation|
+  InlineMath.keep_together(equation) if InlineMath.inline_equation?(equation)
+end
 
 # No pretty-printing: the formatter would put whitespace between the
 # separately linked parts of a split compound cell (rule 12), and the

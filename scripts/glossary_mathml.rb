@@ -133,7 +133,7 @@ module GlossaryMathML
       next definition if parts.all?(String)
 
       fragment = Nokogiri::XML::DocumentFragment.parse(definition) { |config| config.strict.nonet }
-      fragment.xpath('./inlineequation').each { |equation| InlineMath.keep_together(equation) }
+      InlineMath.keep_together(fragment.at_xpath('./inlineequation'))
       fragment.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML)
     end
   end

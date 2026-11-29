@@ -8,6 +8,8 @@ module MathMLTokens
     '‘' => '‵', '’' => '′', '‚' => '′', '‛' => '‵',
     '“' => '‶', '”' => '″', '„' => '″', '‟' => '‶'
   }.freeze
+  PRIME_ALIASES = OPERATOR_ALIASES.keys - %w[- *]
+  PRIME_MARKS = (PRIME_ALIASES + %w[′ ″ ‴ ‵ ‶ ‷ ⁗]).freeze
   ROOT = File.expand_path('..', __dir__)
   HEADER = <<~XML
     <!DOCTYPE book [<!ENTITY % pub SYSTEM "xml/iso-pub.ent">%pub;
@@ -23,9 +25,12 @@ module MathMLTokens
       next [] if token.namespace && token.namespace.href != 'http://www.w3.org/1998/Math/MathML'
 
       value = token.text.strip
+      chars = value.chars
       aliases = case token.name
-                when 'mo' then value.chars
-                when 'mn' then value.chars & ['-']
+                when 'mo'
+                  signs = chars & %w[- *]
+                  chars.all? { |char| PRIME_MARKS.include?(char) } ? signs + (chars & PRIME_ALIASES) : signs
+                when 'mn' then chars & ['-']
                 when 'mi' then value.size == 1 ? [value] : []
                 end
       aliases.uniq.filter_map do |char|

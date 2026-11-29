@@ -37,6 +37,7 @@ jobs:
         run: |
           ruby scripts/test-lint-mathml-tokens.rb
           ruby scripts/lint-mathml-tokens.rb chapters/*.xml
+          ruby scripts/test-inline-math.rb
       - name: Assemble book (build header + chapters) and check well-formedness
         run: |
           { cat scripts/header.xml chapters/*.xml; echo '</book>'; } > book-assembled.xml

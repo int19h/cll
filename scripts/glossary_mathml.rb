@@ -1,15 +1,23 @@
 require 'htmlentities'
 require 'json'
+require 'nokogiri'
 require 'open3'
 require_relative 'mathjax_packages'
 
 module GlossaryMathML
   CONVERTER = File.join(__dir__, 'glossary-mathml.cjs')
-  INPUT_FILES = [__FILE__, *MathJaxPackages::INPUT_FILES].freeze
+  SOURCE_ROOT = File.expand_path('..', __dir__)
+  MATHML_DTD = 'dtd/mathml3.dtd'
+  DTD_FILES = [MATHML_DTD, 'dtd/mathml3-qname.mod', 'dtd/htmlmathml-f.ent'].freeze
+  INPUT_FILES = [__FILE__, *MathJaxPackages::INPUT_FILES, *DTD_FILES.map { |file| File.join(SOURCE_ROOT, file) }].freeze
   # An escaped character consumes its backslash, so \$ stays in the
   # current run and \\ before a delimiter does not escape that delimiter.
   TOKENS = /(\\.|[$](?:\\.|[^$\\])*[$]|[$])/m
-  TEX_TOKENS = /\\(?:[A-Za-z]+|.)|./m
+  TEX_CONTROL = /\\(?:[A-Za-z]+|.)/m
+  TEX_TOKENS = /#{TEX_CONTROL}|./m
+  # Match the whitespace skipped by MathJax's TexParser#getNext (\s in JS).
+  TEX_SPACE = /[\p{Z}\t-\r\uFEFF]/
+  SCRIPT_BASE = /[[:alpha:]](?:#{TEX_SPACE}*[[:alpha:]])*(?=#{TEX_SPACE}*[_^])/
   INVISIBLE_COMMANDS = %w[\label \tag \notag \nonumber \DeclareMathOperator].freeze
 
   # The dictionary uses these abbreviations as single labels. In TeX an
@@ -41,16 +49,21 @@ module GlossaryMathML
     'zernerkla' => {'_3' => '{}_3', '_5' => '{}_5'}
   }.freeze
 
-  def self.grouped_base_pattern(bases)
-    /(?<![a-z\\])(?:#{Regexp.union(bases)})(?=_)/
+  def self.correct_spelling(word, tex)
+    repairs = TEX_CORRECTIONS[word]
+    repairs ? repairs.fetch(tex.gsub(TEX_SPACE, ''), tex) : tex
+  end
+
+  def self.group_bases(tex, bases)
+    tex.gsub(/#{TEX_CONTROL}|#{SCRIPT_BASE}/) do |base|
+      bases.include?(base.gsub(TEX_SPACE, '')) ? "{#{base}}" : base
+    end
   end
 
   def self.correct_tex(word, tex)
-    tex = TEX_CORRECTIONS.fetch(word, {}).fetch(tex, tex)
+    tex = correct_spelling(word, tex)
     bases = GROUPED_BASES[word]
-    return tex unless bases
-
-    tex.gsub(grouped_base_pattern(bases)) { |base| "{#{base}}" }
+    bases ? group_bases(tex, bases) : tex
   end
 
   def self.checked_tex(word, tex)
@@ -63,10 +76,21 @@ module GlossaryMathML
     raise "#{diagnostic}: #{command} has no visible output in inline TeX" if command
 
     corrected = correct_tex(word, tex)
-    bare = corrected.gsub(/\\(?:[A-Za-z]+|.)/m, ' ')
-    malformed = bare.scan(/[[:alpha:]][0-9]+|[[:alpha:]]{2,}(?=_)/).uniq
+    # Control sequences, including explicit spacing, separate bare labels.
+    bare = corrected.gsub(TEX_CONTROL, '|').gsub(TEX_SPACE, '')
+    malformed = bare.scan(/[[:alpha:]][0-9]+|[[:alpha:]]{2,}(?=[_^])/).uniq
     warn "#{diagnostic}: possible malformed glossary slot (#{malformed.join(', ')})" unless malformed.empty?
     corrected
+  end
+
+  def self.validate_mathml(math, word, source)
+    xml = "<!DOCTYPE math SYSTEM '#{MATHML_DTD}'>\n#{math}"
+    doc = Nokogiri::XML(xml, File.join(SOURCE_ROOT, 'glossary-math.xml')) do |config|
+      config.strict.dtdvalid.nonet
+    end
+    raise doc.errors.first unless doc.errors.empty?
+  rescue Nokogiri::XML::SyntaxError => error
+    raise "#{word}: $#{source}$: invalid MathML for the book's DTD: #{error.message}"
   end
 
   def self.render(definitions, build_dir:, packages_dir: nil)
@@ -78,7 +102,8 @@ module GlossaryMathML
 
         raise "#{word}: unmatched dollar in glossary text: #{text}" if part == '$'
 
-        inputs.push(word: word, tex: checked_tex(word, part[1...-1])).size - 1
+        source = part[1...-1]
+        inputs.push(word: word, tex: checked_tex(word, source), source: source).size - 1
       end
     end
     math = []
@@ -88,6 +113,14 @@ module GlossaryMathML
       raise "Glossary TeX conversion failed:\n#{stderr}" unless status.success?
 
       math = JSON.parse(stdout)
+      # Glossary slots repeat. Validate each distinct result once per batch.
+      validated = {}
+      inputs.zip(math).each do |input, expression|
+        next if validated.key?(expression)
+
+        validate_mathml(expression, input.fetch(:word), input.fetch(:source))
+        validated[expression] = true
+      end
     end
     pieces.map do |parts|
       parts.map do |part|

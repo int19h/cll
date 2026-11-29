@@ -13,6 +13,8 @@ require_relative 'glossary_mathml'
 repo = File.expand_path('..', __dir__)
 failures = []
 check = lambda { |ok, msg| failures << msg unless ok }
+check.(GlossaryMathML.correct_tex('cinctu', "c i\t^2") == "{c i}\t^2",
+       'whitespace prevented a known-base repair before a superscript')
 
 # Check definitions and notes, including repairs that only the future cards use.
 dictionary = Nokogiri::XML(File.read(File.join(repo, 'dictionary/all_words.xml'))) { |config| config.strict.nonet }
@@ -29,14 +31,15 @@ blocks = dictionary.xpath('//valsi').each_with_object(Hash.new { |hash, word| ha
 end
 GlossaryMathML::TEX_CORRECTIONS.each do |word, repairs|
   repairs.each_key do |tex|
-    check.(blocks[word].include?(tex), "dictionary no longer uses repair for #{word}: $#{tex}$")
+    check.(blocks[word].any? { |block| block.gsub(GlossaryMathML::TEX_SPACE, '') == tex },
+           "dictionary no longer uses repair for #{word}: $#{tex}$")
   end
 end
 GlossaryMathML::GROUPED_BASES.each do |word, bases|
-  corrected = blocks[word].map { |tex| GlossaryMathML::TEX_CORRECTIONS.fetch(word, {}).fetch(tex, tex) }
+  corrected = blocks[word].map { |tex| GlossaryMathML.correct_spelling(word, tex) }
   bases.each do |base|
-    pattern = GlossaryMathML.grouped_base_pattern([base])
-    check.(corrected.any? { |tex| tex.match?(pattern) }, "dictionary no longer uses grouping repair for #{word}: #{base}_")
+    check.(corrected.any? { |tex| GlossaryMathML.group_bases(tex, [base]) != tex },
+           "dictionary no longer uses grouping repair for #{word}: #{base}_")
   end
 end
 
@@ -47,6 +50,10 @@ def stage_generator(repo, dir)
   %w[generate_glossary.rb util.rb glossary_mathml.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs
      weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
     FileUtils.cp(File.join(repo, 'scripts', file), File.join(scripts, file))
+  end
+  FileUtils.mkdir_p(File.join(dir, 'dtd'))
+  GlossaryMathML::DTD_FILES.each do |file|
+    FileUtils.cp(File.join(repo, file), File.join(dir, file))
   end
   File.write(File.join(scripts, 'update_jbovlaste_xml.sh'), <<~'SH')
     #!/bin/bash
@@ -85,8 +92,8 @@ Dir.mktmpdir do |dir|
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu"><definition>$ci_{1}=ct_{1}$ teaches $x_2$$x_3$ &amp; $2 &lt; 10^{-2}$.</definition></valsi>
-      <valsi word="cmatce"><definition>$x1=c1=m1$ is tiny.</definition></valsi>
+      <valsi word="cinctu"><definition>$ci _{1}=ct_{1}$ teaches $ci_{2}$, $x_2$$x_3$ &amp; $2 &lt; 10^{-2}$.</definition></valsi>
+      <valsi word="cmatce"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
     </dictionary>
     EOF
   SH
@@ -100,12 +107,13 @@ Dir.mktmpdir do |dir|
     end
     doc = Nokogiri::XML("<wrapper>#{stdout}</wrapper>") { |config| config.strict.nonet }
     ns = {'m' => 'http://www.w3.org/1998/Math/MathML'}
-    check.(doc.xpath('//inlineequation/m:math', ns).size == 5, 'each TeX block must produce its own inline MathML')
+    check.(doc.xpath('//inlineequation/m:math', ns).size == 6, 'each TeX block must produce its own inline MathML')
     formula = doc.at_xpath('//m:math[m:mo = "<"]', ns)
     check.(formula && formula.at_xpath('m:msup', ns), 'math with XML metacharacters lost its comparison or exponent')
     aliases = doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//m:math', ns)
     bases = aliases.xpath('m:msub/m:mrow[1]', ns).map { |node| node.element_children.map(&:text).join }
     check.(bases == %w[ci ct], "multi-letter subscript bases changed: #{bases.inspect}")
+    check.(!stderr.include?('malformed glossary slot'), "ordinary whitespace prevented a known repair:\n#{stderr}")
     repaired = doc.xpath('//glossentry[@xml:id="valsi-cmatce"]//m:msub/m:mi', ns).map(&:text)
     check.(repaired == %w[x c m], "missing underscores were not repaired: #{repaired.inspect}")
     check.(doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.include?(' & '), 'prose was not XML-escaped')
@@ -176,11 +184,17 @@ Dir.mktmpdir do |dir|
     end
   end
 
+  if status.success?
+    File.open(File.join(dir, GlossaryMathML::MATHML_DTD), 'a') { |file| file.puts }
+    _out, stderr, status = run_generator(scripts, build)
+    check.(status.success? && stderr.include?('Generating new glossary file.'), "DTD changes did not invalidate the cache:\n#{stderr}")
+  end
+
   source = File.read(dictionary)
   [
     '\frac{a}{??}?', '?\frac{??}{a}', '\frac{??}{?}', '?\sqrt{??}',
     '??\quad?', '?\quad??', '\phantom{???}', '?\phantom{?}??', '???^2',
-    '50\%', '\begin{matrix}a\\\\b\end{matrix}', '\alpha_1', '{ab}_2'
+    '50\%', '\alpha _1', '{ab} _2', '{ab} ^2', 'a\quad 2'
   ].each do |tex|
     File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
     stdout, stderr, status = run_generator(scripts, build)
@@ -188,11 +202,24 @@ Dir.mktmpdir do |dir|
     check.(!stderr.include?('malformed glossary slot'), "valid TeX triggered a slot warning: #{tex}")
   end
 
-  %w[x4 ab_5].each do |tex|
+  ['x4', 'x 4', 'ab_5', 'ab _2', 'a b ^2'].each do |tex|
     File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
     stdout, stderr, status = run_generator(scripts, build)
     check.(status.success? && stdout.include?('<math ') && stderr.include?("cinctu: $#{tex}$: possible malformed glossary slot"),
            "missing slot warning for #{tex}:\n#{stderr}")
+  end
+
+  {
+    '\begin{aligned}a&=b\\\\c&=d\end{aligned}' => '<mtable',
+    '\begin{matrix}a&b\\\\c&d\end{matrix}' => '<mtable',
+    '\begin{smallmatrix}a&b\\\\c&d\end{smallmatrix}' => '<mtable',
+    '\begin{cases}a&b\\\\c&d\end{cases}' => '<mtable',
+    '\overset{!}{=}' => '<mover'
+  }.each do |tex, element|
+    File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex.gsub('&', '&amp;')}$" })
+    stdout, stderr, status = run_generator(scripts, build)
+    check.(status.success? && stdout.include?(element) && !stdout.match?(/\sdata-[\w-]+=/),
+           "glossary did not emit valid MathML for #{tex}:\n#{stderr}")
   end
 
   {
@@ -230,6 +257,18 @@ Dir.mktmpdir do |dir|
   stdout, stderr, status = run_generator(scripts, build)
   check.(!status.success? && stdout.empty? && stderr.include?('cinctu: $$: empty inline TeX block'),
          "display-style delimiters leaked text into the glossary:\n#{stderr}")
+
+  # Ensure a non-MathML attribute that survives filtering fails at conversion.
+  File.write(dictionary, source)
+  converter = File.join(scripts, 'glossary-mathml.cjs')
+  File.write(converter, File.read(converter).sub('return visitor.visitTree(node);') do
+    "return visitor.visitTree(node).replace('<msub>', '<msub bogus=\"1\">');"
+  end)
+  stdout, stderr, status = run_generator(scripts, build)
+  check.(!status.success? && stdout.empty? &&
+         stderr.include?("cinctu: $ci _{1}=ct_{1}$: invalid MathML for the book's DTD") &&
+         stderr.include?('No declaration for attribute bogus'),
+         "glossary did not reject a non-MathML attribute with its original expression:\n#{stderr}")
 end
 
 words = <<~XML

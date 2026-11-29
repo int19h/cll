@@ -21,7 +21,7 @@ class DocBookMathML extends SerializedMmlVisitor {
     const attributes = super.getAttributeList(node);
     for (const name of Object.keys(attributes)) {
       // Strip MathJax's private attributes to satisfy the DocBook DTD.
-      if (name.startsWith('data-mjx-') || name.startsWith('data-latex')) delete attributes[name];
+      if (name.startsWith('data-')) delete attributes[name];
     }
     return attributes;
   }
@@ -82,11 +82,11 @@ function toMathML(tex) {
 if (require.main === module) {
   try {
     const inputs = JSON.parse(fs.readFileSync(0, 'utf8'));
-    const expressions = inputs.map(({word, tex}) => {
+    const expressions = inputs.map(({word, tex, source = tex}) => {
       try {
         return toMathML(tex);
       } catch (error) {
-        throw new Error(`${word}: $${tex}$: ${error.message}`);
+        throw new Error(`${word}: $${source}$: ${error.message}`);
       }
     });
     process.stdout.write(JSON.stringify(expressions));

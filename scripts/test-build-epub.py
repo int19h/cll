@@ -35,6 +35,20 @@ class EpubAssets(unittest.TestCase):
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
             (xhtml / 'final.css').write_text('body { color: black; }')
+            extra_types = {
+                'sample.ttf': 'font/ttf', 'sample.woff': 'font/woff',
+                'sample.woff2': 'font/woff2', 'sample.gif': 'image/gif',
+                'sample.jpg': 'image/jpeg', 'sample.jpeg': 'image/jpeg',
+                'sample.webp': 'image/webp', 'sample.js': 'text/javascript',
+                'sample.avif': 'image/avif', 'sample.jxl': 'image/jxl',
+                'sample.ncx': 'application/x-dtbncx+xml',
+            }
+            for filename in extra_types:
+                (xhtml / filename).touch()
+            (xhtml / 'math.xhtml').write_text('''<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>Math fixture</title></head>
+<body><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math></body></html>
+''')
             # Content pages are rewritten to the ePub contract. Title and link stay.
             (xhtml / 'index.html').write_text('''<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -145,6 +159,20 @@ class EpubAssets(unittest.TestCase):
                                      for n in names))
                 self.assertFalse(any(n.startswith('assets/context/') for n in names))
                 items = manifest.findall('{*}manifest/{*}item')
+                by_href = {item.get('href'): item for item in items}
+                core_types = {
+                    **extra_types, 'index.html': 'application/xhtml+xml',
+                    'math.xhtml': 'application/xhtml+xml', 'toc.xhtml': 'application/xhtml+xml',
+                    'assets/media/logo.png': 'image/png', 'assets/media/cover.svg': 'image/svg+xml',
+                    'final.css': 'text/css',
+                }
+                for filename, expected_type in core_types.items():
+                    self.assertEqual(by_href[filename].get('media-type'), expected_type, filename)
+                self.assertEqual(by_href['math.xhtml'].get('properties'), 'mathml')
+                otf_files = [name for name in names if name.endswith('.otf')]
+                self.assertIn('assets/fonts/libertinus-math/LibertinusMath-Regular.otf', otf_files)
+                for filename in otf_files:
+                    self.assertEqual(by_href[filename].get('media-type'), 'font/otf', filename)
                 self.assertTrue(any(i.get('href') == 'assets/media/logo.png' for i in items))
                 self.assertFalse(any('context/' in i.get('href', '') for i in items))
                 self.assertFalse(any(name == 'sw.js' or name.endswith('/sw.js')

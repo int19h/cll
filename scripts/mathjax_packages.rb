@@ -7,7 +7,8 @@ module MathJaxPackages
   MANIFESTS = %w[package.json package-lock.json].map { |file| File.join(__dir__, 'weasyprint', file) }.freeze
   CONVERTERS = %w[glossary-mathml.cjs weasyprint/mathjax.cjs].map { |file| File.join(__dir__, file) }.freeze
   ENTRY_POINTS = %w[@mathjax/src/cjs/mathjax.js @mathjax/mathjax-newcm-font/cjs/chtml.js].freeze
-  INPUT_FILES = [__FILE__, File.join(__dir__, 'mathjax_require.cjs'), *MANIFESTS, *CONVERTERS].freeze
+  INPUT_FILES = [__FILE__, File.join(__dir__, 'mathjax_require.cjs'), File.join(__dir__, 'mathml-operators.json'),
+                 *MANIFESTS, *CONVERTERS].freeze
 
   def self.matching_install?(directory)
     ENTRY_POINTS.all? { |file| File.file?(File.join(directory, 'node_modules', file)) } &&

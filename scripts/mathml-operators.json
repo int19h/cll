@@ -1,0 +1,9 @@
+{
+  "signs": ["+", "−", "±", "∓"],
+  "rows": ["math", "mmlmath", "mmlinlinemath", "mrow", "inferredMrow", "mstyle", "TeXAtom", "msqrt", "mtd", "mphantom", "mpadded", "menclose"],
+  "spaceLike": ["mspace", "mtext", "maligngroup", "malignmark", "mphantom"],
+  "singleItemRows": ["mrow", "inferredMrow", "mstyle", "TeXAtom", "mpadded"],
+  "scripts": ["msub", "msup", "msubsup", "munder", "mover", "munderover", "mmultiscripts"],
+  "postfix": ["!", "!!", "%", "‰", "‱", "°", "′", "″", "‴", "⁗", "‵", "‶", "‷"],
+  "symmetricFences": ["|", "‖"]
+}

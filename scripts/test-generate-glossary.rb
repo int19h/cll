@@ -47,7 +47,7 @@ def stage_generator(repo, dir)
   scripts = File.join(dir, 'scripts')
   FileUtils.mkdir_p(File.join(dir, 'assets/media/vreji'))
   FileUtils.mkdir_p(File.join(scripts, 'weasyprint'))
-  %w[generate_glossary.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs
+  %w[generate_glossary.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-operators.json
      weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
     FileUtils.cp(File.join(repo, 'scripts', file), File.join(scripts, file))
   end
@@ -108,7 +108,7 @@ Dir.mktmpdir do |dir|
     doc = Nokogiri::XML("<wrapper>#{stdout}</wrapper>") { |config| config.strict.nonet }
     ns = {'m' => 'http://www.w3.org/1998/Math/MathML'}
     check.(doc.xpath('//inlineequation/m:math', ns).size == 6, 'each TeX block must produce its own inline MathML')
-    bound = doc.xpath('//glossentry[@xml:id="valsi-cinctu"]//phrase[@role="math-nobreak"]')
+    bound = doc.xpath('//glossentry[@xml:id="valsi-cinctu"]//phrase[contains(@role,"math-nobreak")]')
     runs = bound.map { |phrase| phrase.xpath('text()').map(&:content) }
     check.(runs == [['[', ']'], [','], ['='], ['-less.']], "wrong attached text: #{runs.inspect}")
     check.(bound[2].xpath('inlineequation').size == 2, 'an attached run between equations must bind both')
@@ -178,7 +178,8 @@ Dir.mktmpdir do |dir|
     path, log, result = Open3.capture3(offline_env.merge('CLL_MATHJAX_DIR' => complete), 'ruby', resolver, build)
     check.(result.success? && path.strip == complete, "rejected a symlink to the complete installation:\n#{log}")
 
-    %w[glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
+    %w[glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-operators.json
+       weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
       File.open(File.join(scripts, file), 'a') { |f| f.puts }
       _output, log, result = run_generator(scripts, build)
       check.(result.success? && log.include?('Generating new glossary file.'), "editing #{file} reused the cache:\n#{log}")
@@ -206,16 +207,20 @@ Dir.mktmpdir do |dir|
     check.(!stderr.include?('malformed glossary slot'), "valid TeX triggered a slot warning: #{tex}")
   end
 
-  File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { '$x=-y+10^{-2}\pm z+\frac{+a}{-b}$' })
+  sign_cases = [
+    'x=-y+10^{-2}\pm z+\frac{+a}{-b}', '-(x+1)', 'x \cdot +y', 'x=(\pm y)',
+    '\left|-x\right|-y', '(x)-y', 'x!-y', 'x \mathrel{=} -y'
+  ]
+  File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { sign_cases.map { |tex| "$#{tex}$" }.join(' ') })
   stdout, stderr, status = run_generator(scripts, build)
   check.(status.success?, "glossary sign conversion failed:\n#{stderr}")
   sign_doc = Nokogiri::XML("<wrapper>#{stdout}</wrapper>")
   grouped_signs = sign_doc.xpath('//*[local-name()="mo"][@form="prefix"]')
-  check.(grouped_signs.map(&:text) == %w[− − + −], 'unary sign positions were not preserved')
+  check.(grouped_signs.map(&:text) == %w[− − + − − + ± − −], 'unary sign positions were not preserved')
   check.(grouped_signs.all? { |sign| sign['lspace'] == '0' && sign['rspace'] == '0' },
          'a unary operator kept binary spacing')
-  operators = sign_doc.xpath('//*[local-name()="mo"]').select { |node| %w[+ ±].include?(node.text) }
-  check.(operators.count { |op| !op['form'] && !op['rspace'] && !op['lspace'] } == 3,
+  operators = sign_doc.xpath('//*[local-name()="mo"]').select { |node| %w[− + ±].include?(node.text) }
+  check.(operators.count { |op| !op['form'] && !op['rspace'] && !op['lspace'] } == 7,
          'binary operators lost their spacing')
 
   ['x4', 'x 4', 'ab_5', 'ab _2', 'a b ^2'].each do |tex|

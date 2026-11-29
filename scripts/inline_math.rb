@@ -2,10 +2,12 @@ require 'nokogiri'
 
 module InlineMath
   ROLE = 'math-nobreak'
+  COMPACT_ROLE = 'math-compact'
   # These elements carry their children's text through the DocBook renderers.
-  # Generated labels and quotes have their own visible content.
-  TEXT_STYLES = %w[emphasis foreignphrase phrase link ulink subscript superscript].freeze
-  INVISIBLE = %w[anchor indexterm].freeze
+  # Only plain styles can be split. Links, references, and identified or
+  # otherwise annotated elements leave the surrounding text flow intact.
+  TEXT_STYLES = %w[emphasis foreignphrase phrase literal replaceable subscript superscript].freeze
+  COMPACT_TOKENS = {'mi' => /\A[a-zA-Z]*\z/, 'mn' => /\A[0-9]+\z/, 'mo' => /\A[=+−±∓]?\z/}.freeze
   TEXT_RUNS = /[[:space:]]+|[^[:space:]]+/
   SPACE = /\A[[:space:]]/
 
@@ -14,11 +16,36 @@ module InlineMath
   end
 
   def self.text_style?(node)
-    node.element? && TEXT_STYLES.include?(node.name) && !grouped?(node)
+    node.element? && TEXT_STYLES.include?(node.name) && node.attribute_nodes.empty?
   end
 
   def self.inline_equation?(node)
     node.name == 'inlineequation' && node.element_children.any? { |child| child.name == 'math' }
+  end
+
+  # Only ordinary-sized tokens and one level of scripts fit the compact
+  # Prince line. Unknown elements, sizing, and taller layout keep their height.
+  def self.compact_math?(node, scripts: true)
+    attributes = node.attribute_nodes.map(&:name)
+    children = node.element_children
+    if COMPACT_TOKENS.key?(node.name)
+      return children.empty? && (attributes - %w[form lspace rspace]).empty? &&
+             COMPACT_TOKENS.fetch(node.name).match?(node.text)
+    end
+
+    return false unless attributes.empty?
+    case node.name
+    when 'math', 'mrow'
+      children.all? { |child| compact_math?(child, scripts: scripts) }
+    when 'msub', 'msup'
+      scripts && children.length == 2 && children.all? { |child| compact_math?(child, scripts: false) }
+    else
+      false
+    end
+  end
+
+  def self.compact_part?(node)
+    !node.element? || (inline_equation?(node) && node.element_children.all? { |child| compact_math?(child) })
   end
 
   # Use the nearest text container so an inline style boundary does not
@@ -45,7 +72,7 @@ module InlineMath
       parts.chunk_while { |left, right| left[0] == right[0] }.each do |group|
         if group.first[0]
           phrase = Nokogiri::XML::Node.new('phrase', container.document)
-          phrase['role'] = ROLE
+          phrase['role'] = group.all? { |_, node| InlineMath.compact_part?(node) } ? "#{ROLE} #{COMPACT_ROLE}" : ROLE
           group.each { |_, node| phrase.add_child(node) }
           container.add_child(phrase)
         else
@@ -73,7 +100,7 @@ module InlineMath
             [@run, part]
           end
         end
-      elsif node.comment? || node.processing_instruction? || INVISIBLE.include?(node.name)
+      elsif node.comment? || node.processing_instruction?
         @parts[node] = [[@run, node]]
       else
         @run += 1
@@ -94,13 +121,9 @@ module InlineMath
       return [[nil, node]] if chunks.empty?
 
       # Clone a style only when its text falls on both sides of a wrapper.
-      chunks.map.with_index do |chunk, index|
+      chunks.map do |chunk|
         style = chunks.length == 1 ? node : node.dup(2)
         style.children.unlink
-        if index.positive?
-          style.remove_attribute('id')
-          style.attribute_with_ns('id', 'http://www.w3.org/XML/1998/namespace')&.remove
-        end
         chunk.each { |_, child| style.add_child(child) }
         [chunk.first[0], style]
       end

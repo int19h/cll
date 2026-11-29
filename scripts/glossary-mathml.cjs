@@ -1,6 +1,7 @@
 // Convert a batch of glossary TeX fragments to inline MathML.
 const fs = require('node:fs');
 const mathjaxRequire = require('./mathjax_require.cjs');
+const operators = require('./mathml-operators.json');
 
 const dependencies = process.env.CLL_MATHJAX_DIR;
 const {load} = mathjaxRequire(dependencies);
@@ -11,7 +12,6 @@ if (mathjax.version !== pinnedVersion) {
 }
 const {TeX} = load('@mathjax/src/js/input/tex.js');
 const {STATE} = load('@mathjax/src/js/core/MathItem.js');
-const {TEXCLASS} = load('@mathjax/src/js/core/MmlTree/MmlNode.js');
 const {SerializedMmlVisitor} = load('@mathjax/src/js/core/MmlTree/SerializedMmlVisitor.js');
 const {liteAdaptor} = load('@mathjax/src/js/adaptors/liteAdaptor.js');
 const {RegisterHTMLHandler} = load('@mathjax/src/js/handlers/html.js');
@@ -72,27 +72,42 @@ function hasContent(node) {
   return !rowWrappers.includes(node.kind) || node.childNodes.some(hasContent);
 }
 
-const prefixPredecessors = new Set([
-  TEXCLASS.NONE, TEXCLASS.BIN, TEXCLASS.OP, TEXCLASS.REL, TEXCLASS.OPEN, TEXCLASS.PUNCT,
-]);
+function visibleChildren(node) {
+  return node.childNodes.filter(child => !operators.spaceLike.includes(child.kind));
+}
 
-function markPrefixOperators(root) {
-  const binary = [];
-  function collect(node) {
-    if (node.isKind('mo') && node.texClass === TEXCLASS.BIN) binary.push(node);
-    node.childNodes.forEach(collect);
+function operatorToken(node) {
+  if (!node || node.isKind('mo')) return node;
+  if (operators.scripts.includes(node.kind)) return operatorToken(node.childNodes[0]);
+  if (operators.singleItemRows.includes(node.kind)) {
+    const items = visibleChildren(node);
+    if (items.length === 1) return operatorToken(items[0]);
   }
-  collect(root);
-  // TeX reclassifies operators such as the minus in x = -y. A renderer
-  // that sees only the MathML row cannot recover that TeX spacing rule.
-  root.setTeXclass(null);
-  for (const operator of binary) {
-    if (operator.texClass !== TEXCLASS.ORD ||
-        !prefixPredecessors.has(operator.prevClass ?? TEXCLASS.NONE)) continue;
-    operator.attributes.set('form', 'prefix');
-    operator.attributes.set('lspace', '0');
-    operator.attributes.set('rspace', '0');
+}
+
+function startsOperand(row, index) {
+  if (index === 0) return true;
+  const previous = operatorToken(row[index - 1]);
+  if (!previous) return false;
+  const form = previous.attributes.getExplicit('form');
+  const symbol = previous.getText().trim();
+  if (form === 'prefix') return true;
+  if (form === 'postfix' || operators.postfix.includes(symbol) || /^[\p{Pe}\p{Pf}]+$/u.test(symbol)) return false;
+  return !operators.symmetricFences.includes(symbol) || form === 'infix' || startsOperand(row, index - 1);
+}
+
+function markPrefixOperators(node) {
+  if (operators.rows.includes(node.kind)) {
+    const row = visibleChildren(node);
+    row.slice(0, -1).forEach((item, index) => {
+      const sign = operatorToken(item);
+      if (!sign || !operators.signs.includes(sign.getText().trim()) || !startsOperand(row, index)) return;
+      sign.attributes.set('form', 'prefix');
+      sign.attributes.set('lspace', '0');
+      sign.attributes.set('rspace', '0');
+    });
   }
+  node.childNodes.forEach(markPrefixOperators);
 }
 
 function toMathML(tex) {

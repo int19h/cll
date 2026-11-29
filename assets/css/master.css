@@ -301,11 +301,6 @@ special glyphs
   font-weight: bold;
 }
 
-@font-face {
-  font-family: "Libertinus Math";
-  src: url("./assets/fonts/libertinus-math/LibertinusMath-Regular.otf") format("opentype");
-}
-
 math {
   font-family: "Libertinus Math", math;
 }

@@ -144,7 +144,7 @@ $(builddir)/build-metadata: build_metadata_force
 	@cmp -s $@.tmp $@ && rm $@.tmp || mv $@.tmp $@
 
 mathjax_inputs := scripts/mathjax_packages.rb scripts/mathjax_require.cjs scripts/glossary-mathml.cjs scripts/weasyprint/mathjax.cjs scripts/weasyprint/package.json scripts/weasyprint/package-lock.json
-glossary_math_inputs := scripts/glossary_mathml.rb $(mathjax_inputs) dtd/mathml3.dtd dtd/mathml3-qname.mod dtd/htmlmathml-f.ent
+glossary_math_inputs := scripts/glossary_mathml.rb scripts/inline_math.rb $(mathjax_inputs) dtd/mathml3.dtd dtd/mathml3-qname.mod dtd/htmlmathml-f.ent
 $(builddir)/cll.xml: $(chapters) xml/iso-pub.ent xml/identity.xsl xml/docbook2html_config_common.xsl scripts/update_jbovlaste_xml.sh scripts/generate_glossary.rb scripts/util.rb scripts/header.xml scripts/merge.sh .env dictionary/all_words.xml assets/scripts/sance-next.js $(glossary_math_inputs) $(builddir)/build-metadata
 	regenerator --include-runtime $(PWD)/assets/scripts/sance-next.js > $(builddir)/sance.js
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xml" "$(builddir)/dtd"
@@ -152,7 +152,7 @@ $(builddir)/cll.xml: $(chapters) xml/iso-pub.ent xml/identity.xsl xml/docbook2ht
 	cp -pr $(PWD)/dtd $(builddir)/
 	scripts/merge.sh -b "$(builddir)" $(test) $(chapters)
 
-$(builddir)/cll_processed_xhtml.xml: $(builddir)/cll.xml scripts/xml_preprocess.rb scripts/gloss-cells.rb scripts/util.rb scripts/header.xml xml/iso-pub.ent $(dtd_files)
+$(builddir)/cll_processed_xhtml.xml: $(builddir)/cll.xml scripts/xml_preprocess.rb scripts/gloss-cells.rb scripts/inline_math.rb scripts/util.rb scripts/header.xml xml/iso-pub.ent $(dtd_files)
 	ruby scripts/xml_preprocess.rb $(builddir)/cll.xml >$(builddir)/cll_processed_xhtml.xml 2>$(builddir)/xml_preprocess.out || (tail $(builddir)/xml_preprocess.out && false)
 
 #*******
@@ -199,8 +199,9 @@ $(builddir)/xhtml_%_chunks.done: xml/docbook2html_config_%_chunks.xsl xml/docboo
 # Handle the no-chunk case; can't figure out how to set the
 # name of the output file, so move it to index.html
 	test -f $(builddir)/xhtml_$*_chunks/index.html || mv $(builddir)/xhtml_$*_chunks/cll_processed_xhtml.html $(builddir)/xhtml_$*_chunks/index.html
-	cp $(PWD)/assets/css/master.css $(builddir)/xhtml_$*_chunks/final.css
+	cat assets/css/master.css assets/css/reading.css assets/css/html-math-font.css > $(builddir)/xhtml_$*_chunks/final.css
 	cp -pr $(PWD)/assets $(builddir)/xhtml_$*_chunks/
+	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 	cp -avr $(builddir)/sance.js $(builddir)/xhtml_$*_chunks/assets/scripts/sance.js
 	scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
 ifneq ($(offline),no)
@@ -234,8 +235,7 @@ endif
 $(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl assets/css/master.css assets/css/prince.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml scripts/xml_prince_postprocess.rb scripts/prince_check_margins.js scripts/prince_shave_index.js scripts/prince_check_index.js xml/iso-pub.ent $(pdf_copied_files)
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/pdf"
 	mkdir -p $(builddir)/pdf
-	cp -pr $(PWD)/assets/css/master.css $(builddir)/pdf/final.css
-	cat $(PWD)/assets/css/prince.css >> $(builddir)/pdf/final.css
+	cat assets/css/master.css assets/css/print-epub-math-font.css assets/css/prince.css > $(builddir)/pdf/final.css
 	
 	cp -pr $(PWD)/assets $(builddir)/pdf/
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/scripts"
@@ -265,11 +265,11 @@ endif
 # outside this folder, because the cleanup below parses this folder as XML.
 # Remove a working copy left here by an older renderer so that build
 # folders from before that move rebuild instead of failing in the cleanup.
-$(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl scripts/xml_prince_postprocess.rb scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml assets/css/master.css xml/iso-pub.ent $(dtd_files) $(WEASYPRINT_ASSETS)
+$(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl scripts/xml_prince_postprocess.rb scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml assets/css/master.css assets/css/print-epub-math-font.css xml/iso-pub.ent $(dtd_files) $(WEASYPRINT_ASSETS)
 	mkdir -p $(builddir)/weasyprint
 	rm -f $(builddir)/weasyprint/cll-weasyprint.html
 	cp -pr $(PWD)/assets $(builddir)/weasyprint/
-	cp assets/css/master.css $(builddir)/weasyprint/final.css
+	cat assets/css/master.css assets/css/print-epub-math-font.css > $(builddir)/weasyprint/final.css
 	xmlto -m xml/docbook2html_config_prince.xsl -o $(builddir)/weasyprint/ -x $(xsl_base)/xhtml5/docbook.xsl xhtml-nochunks $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 	CLL_HTML_FORMAT=none scripts/xhtml_postprocess_cleanup.sh $(builddir)/weasyprint/
 	ruby scripts/xml_prince_postprocess.rb $(builddir)/weasyprint/cll_processed_xhtml.html >$@.tmp
@@ -319,13 +319,13 @@ $(builddir)/cll.epub: $(builddir)/epub-xhtml/index.html scripts/build_epub.sh sc
 # path would be resolved against that directory (issue #208).
 # epubnavdir is defined and checked at the top of this file.
 
-$(builddir)/epub-xhtml/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl xml/docbook2html_config_epub.xsl assets/css/master.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(dtd_files) $(epub_copied_files)
+$(builddir)/epub-xhtml/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl xml/docbook2html_config_epub.xsl assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(dtd_files) $(epub_copied_files)
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/epub-xhtml" "$(epubnavdir)"
 	mkdir -p $(builddir)/epub-xhtml/ $(epubnavdir)/
 	xmlto -m xml/docbook2html_config_epub.xsl --stringparam cll.epub.nav.file=$(epubnavdir)/toc.xhtml --stringparam generate.manifest=1 --stringparam manifest=$(epubnavdir)/spine.txt -o $(builddir)/epub-xhtml/ -x $(xsl_base)/xhtml5/chunk.xsl xhtml $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 	test -s $(epubnavdir)/toc.xhtml
 	test -s $(epubnavdir)/spine.txt
-	cp -p $(PWD)/assets/css/master.css $(builddir)/epub-xhtml/final.css
+	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css > $(builddir)/epub-xhtml/final.css
 	cp -pr $(PWD)/assets $(builddir)/epub-xhtml/
 	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/css"
 	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/scripts"

@@ -2,6 +2,7 @@ require 'htmlentities'
 require 'json'
 require 'nokogiri'
 require 'open3'
+require_relative 'inline_math'
 require_relative 'mathjax_packages'
 
 module GlossaryMathML
@@ -9,7 +10,8 @@ module GlossaryMathML
   SOURCE_ROOT = File.expand_path('..', __dir__)
   MATHML_DTD = 'dtd/mathml3.dtd'
   DTD_FILES = [MATHML_DTD, 'dtd/mathml3-qname.mod', 'dtd/htmlmathml-f.ent'].freeze
-  INPUT_FILES = [__FILE__, *MathJaxPackages::INPUT_FILES, *DTD_FILES.map { |file| File.join(SOURCE_ROOT, file) }].freeze
+  INPUT_FILES = [__FILE__, File.join(__dir__, 'inline_math.rb'), *MathJaxPackages::INPUT_FILES,
+                 *DTD_FILES.map { |file| File.join(SOURCE_ROOT, file) }].freeze
   # An escaped character consumes its backslash, so \$ stays in the
   # current run and \\ before a delimiter does not escape that delimiter.
   TOKENS = /(\\.|[$](?:\\.|[^$\\])*[$]|[$])/m
@@ -123,11 +125,16 @@ module GlossaryMathML
       end
     end
     pieces.map do |parts|
-      parts.map do |part|
+      definition = parts.map do |part|
         next part if part.is_a?(String)
 
         "<inlineequation role='mmlinlinemath'>#{math.fetch(part)}</inlineequation>"
       end.join
+      next definition if parts.all?(String)
+
+      fragment = Nokogiri::XML::DocumentFragment.parse(definition) { |config| config.strict.nonet }
+      fragment.xpath('./inlineequation').each { |equation| InlineMath.keep_together(equation) }
+      fragment.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML)
     end
   end
 end

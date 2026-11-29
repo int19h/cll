@@ -47,7 +47,7 @@ def stage_generator(repo, dir)
   scripts = File.join(dir, 'scripts')
   FileUtils.mkdir_p(File.join(dir, 'assets/media/vreji'))
   FileUtils.mkdir_p(File.join(scripts, 'weasyprint'))
-  %w[generate_glossary.rb util.rb glossary_mathml.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs
+  %w[generate_glossary.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs
      weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
     FileUtils.cp(File.join(repo, 'scripts', file), File.join(scripts, file))
   end
@@ -92,7 +92,7 @@ Dir.mktmpdir do |dir|
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu"><definition>$ci _{1}=ct_{1}$ teaches $ci_{2}$, $x_2$$x_3$ &amp; $2 &lt; 10^{-2}$.</definition></valsi>
+      <valsi word="cinctu"><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition></valsi>
       <valsi word="cmatce"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
     </dictionary>
     EOF
@@ -108,6 +108,10 @@ Dir.mktmpdir do |dir|
     doc = Nokogiri::XML("<wrapper>#{stdout}</wrapper>") { |config| config.strict.nonet }
     ns = {'m' => 'http://www.w3.org/1998/Math/MathML'}
     check.(doc.xpath('//inlineequation/m:math', ns).size == 6, 'each TeX block must produce its own inline MathML')
+    bound = doc.xpath('//glossentry[@xml:id="valsi-cinctu"]//phrase[@role="math-nobreak"]')
+    runs = bound.map { |phrase| phrase.xpath('text()').map(&:content) }
+    check.(runs == [['[', ']'], [','], ['='], ['-less.']], "wrong attached text: #{runs.inspect}")
+    check.(bound[2].xpath('inlineequation').size == 2, 'an attached run between equations must bind both')
     formula = doc.at_xpath('//m:math[m:mo = "<"]', ns)
     check.(formula && formula.at_xpath('m:msup', ns), 'math with XML metacharacters lost its comparison or exponent')
     aliases = doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//m:math', ns)
@@ -174,7 +178,7 @@ Dir.mktmpdir do |dir|
     path, log, result = Open3.capture3(offline_env.merge('CLL_MATHJAX_DIR' => complete), 'ruby', resolver, build)
     check.(result.success? && path.strip == complete, "rejected a symlink to the complete installation:\n#{log}")
 
-    %w[glossary_mathml.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
+    %w[glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
       File.open(File.join(scripts, file), 'a') { |f| f.puts }
       _output, log, result = run_generator(scripts, build)
       check.(result.success? && log.include?('Generating new glossary file.'), "editing #{file} reused the cache:\n#{log}")

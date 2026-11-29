@@ -34,6 +34,7 @@ cp -pr $builddir/epub-xhtml/* $epubbuilddir/
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/dtd"
 # Keep the ConTeXt renderer's source files out of the reader package.
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/context"
+rm -f -- "$epubbuilddir/assets/fonts/libertinus-math/LibertinusMath-Regular.woff2"
 
 # Each content page: drop scripts, rename lists, and write the ePub contract.
 html_pages=()

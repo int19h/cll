@@ -3991,7 +3991,7 @@
             <mfrac>
               <mrow>
                 <mrow>
-                  <mo>-</mo>
+                  <mo>&#x2212;</mo>
                   <mi>b</mi>
                 </mrow>
                 <mo>±</mo>
@@ -4001,7 +4001,7 @@
                       <mi>b</mi>
                       <mn>2</mn>
                     </msup>
-                    <mo>-</mo>
+                    <mo>&#x2212;</mo>
                     <mrow>
                       <mn>4</mn>
                       <mo>&InvisibleTimes;</mo>

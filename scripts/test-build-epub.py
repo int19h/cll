@@ -171,6 +171,7 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(by_href['math.xhtml'].get('properties'), 'mathml')
                 otf_files = [name for name in names if name.endswith('.otf')]
                 self.assertIn('assets/fonts/libertinus-math/LibertinusMath-Regular.otf', otf_files)
+                self.assertNotIn('assets/fonts/libertinus-math/LibertinusMath-Regular.woff2', names)
                 for filename in otf_files:
                     self.assertEqual(by_href[filename].get('media-type'), 'font/otf', filename)
                 self.assertTrue(any(i.get('href') == 'assets/media/logo.png' for i in items))

@@ -233055,7 +233055,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>delimited quotation of arbitrary text. Any single Lojban word serves as the delimiter. Its first repetition closes the quotation.</definition>
+      <definition>delimited quotation of arbitrary text. A single Lojban word other than the hesitation sound .y. serves as the delimiter. Its first repetition closes the quotation.</definition>
       <definitionid>2421</definitionid>
       <glossword word="non-Lojban quote"/>
     </valsi>

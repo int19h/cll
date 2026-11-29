@@ -98114,7 +98114,7 @@
       </user>
       <definition>$x_{1}$ is a member/element of set $x_{2}$; $x_{1}$ belongs to group $x_{2}$; $x_{1}$ is amid/among/amongst group $x_{2}$.</definition>
       <definitionid>194</definitionid>
-      <notes>$x_1$ may be a complete or incomplete list of members; $x_2$ can be a set described with {le'i} or {lo'i}, a set named with {la'i}, or an enumeration of the whole membership.  See also {ciste}, {porsi}, {jbini}, {girzu}, {gunma}, {klesi}, cmavo list {mei}, {kampu}, {lanzu}, {liste}.</notes>
+      <notes>$x_1$ may be a complete or incomplete list of members. For $x_2$, {le'i} gives a set of members the speaker has in mind and describes. {lo'i} gives a set supplied by context whose members fit the predicate. {la'i} gives a set whose members the speaker has in mind and names. The speaker can also enumerate the whole membership. See also {ciste}, {porsi}, {jbini}, {girzu}, {gunma}, {klesi}, cmavo list {mei}, {kampu}, {lanzu}, {liste}.</notes>
       <glossword word="belong to" sense="be a member of"/>
       <glossword word="member"/>
     </valsi>
@@ -125136,7 +125136,7 @@
       </user>
       <definition>reset bridi-level to zero</definition>
       <definitionid>66255</definitionid>
-      <notes>Shortened variant of {i'au}.</notes>
+      <notes>Shortened spelling of the experimental {i'au}.</notes>
     </valsi>
     <valsi word=".iaves" type="cmevla">
       <user>
@@ -144899,7 +144899,7 @@
       </user>
       <definition>opens a grammatical name quotation. li'u closes it. The quotation refers to what the text names.</definition>
       <definitionid>38146</definitionid>
-      <notes>Used to make more complex names where simple {la} doesn't apply, e.g. some book/song titles. Arbitrary non-Lojban text can be quoted with {la'o}. See also the experimental {lai'e} of LAhE and {la'ai} of LOhU. Standard {la'o} can name a cmavo with a delimited quotation.</notes>
+      <notes>Some book and song titles need a name that simple {la} cannot form. Use {zoi} to quote arbitrary foreign text. Use {la'o} to refer to the bearer of a foreign name. Use {zo} to mention one Lojban word. See also the experimental forms {lai'e} of LAhE and {la'ai} of LOhU.</notes>
       <glossword word="name quote" sense="grammatical lojban text"/>
     </valsi>
     <valsi word="labdjasluni" type="lujvo">
@@ -146627,7 +146627,7 @@
       </user>
       <definition>closes an error correction. On its own, acknowledges a mistake without specifying the repair.</definition>
       <definitionid>16350</definitionid>
-      <notes>The forms below use the experimental correction syntax. The {lo'ai} ... {sa'ai} ... {le'ai} replacement construct asks the listener to replace the text after {lo'ai} with the text after {sa'ai}.  The order {sa'ai} ... {lo'ai} ... {le'ai} is also allowed, and either or both parts can be omitted and thus left up to context.  When both parts are omitted, the word {le'ai} on its own indicates that a mistake was made while leaving all the details up to context. It is also possible to attach indicators to a le'ai construct: le'ai {dai} (or le'ai {da'oi} ko'a) indicates that someone else made a mistake; le'ai {pei} asks whether someone else made a mistake; and {sai}, {ru'e} and {cu'i} can be used to indicate the importance of the substitution. Furthermore, le'ai {nai} can be used to explicitly deny mistakes instead of acknowledging them (compare "sic").</notes>
+      <notes>The forms below use the experimental correction syntax. The {lo'ai} ... {sa'ai} ... {le'ai} replacement construct asks the listener to replace the text after {lo'ai} with the text after {sa'ai}.  The order {sa'ai} ... {lo'ai} ... {le'ai} is also allowed, and either or both parts can be omitted and thus left up to context.  When both parts are omitted, the word {le'ai} on its own indicates that a mistake was made while leaving all the details up to context. It is also possible to attach indicators to a le'ai construct: le'ai {dai} indicates that someone else made a mistake. The experimental attribution form le'ai {da'oi} ko'a identifies who made it. The form le'ai {pei} asks whether someone else made a mistake; and {sai}, {ru'e} and {cu'i} can be used to indicate the importance of the substitution. Furthermore, le'ai {nai} can be used to explicitly deny mistakes instead of acknowledging them (compare "sic").</notes>
       <glossword word="end mistake quote"/>
       <glossword word="end replacement quote"/>
       <glossword word="mistake indicator"/>
@@ -226028,7 +226028,7 @@
       </user>
       <definition>digit/number: hex digit E (decimal 14) [fourteen]</definition>
       <definitionid>16190</definitionid>
-      <notes>Used as an alternative to {rei} to avoid confusion with {re}. Experimental rafsi: -xem-</notes>
+      <notes>An experimental alternative to {rei} that avoids confusion with {re}. Experimental rafsi: -xem-</notes>
       <glossword word="hex digit E" sense="alternate"/>
     </valsi>
     <valsi unofficial="true" word="xei'a" type="experimental cmavo">
@@ -231252,7 +231252,7 @@
       </user>
       <definition>$x_1$ trespasses (illegally enters) into $x_2$, which is a crime according to $x_3$</definition>
       <definitionid>67400</definitionid>
-      <notes>klama$_3$ through klama$_5$ dropped for being usually irrelevant to this concept; if need be they can be replaced with {teka'a}/{veka'a}/{xeka'a} or {ra'i}/{pu'ai}/{sepi'o}. See {zekri}, {nerkla}, {gutnerkla}</notes>
+      <notes>The omitted places of {klama} can be added with {teka'a} for the origin, {veka'a} for the route, and {xeka'a} for the means of transport. See {zekri}, {nerkla}, {gutnerkla}.</notes>
       <glossword word="trespass"/>
     </valsi>
     <valsi word="zerske" type="lujvo">

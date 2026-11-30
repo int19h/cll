@@ -100,10 +100,10 @@ jobs:
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          sections=http://127.0.0.1:18906/xhtml_section_chunks/
-          curl --fail --silent --retry 10 --retry-connrefused "${sections}section-BAI.html" -o /dev/null
+          fixture=http://127.0.0.1:18906/xhtml_section_chunks/chapter-word-card-test.html
+          curl --fail --silent --retry 10 --retry-connrefused "$fixture" -o /dev/null
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
-            node tests/browser-word-cards.cjs chromium --layout-only "$sections"
+            node tests/browser-word-cards.cjs chromium --layout-only "$fixture"
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest

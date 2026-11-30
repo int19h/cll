@@ -1131,7 +1131,7 @@ async function regressionChecks(browser, url, layout, output) {
   }
   await scrollers(browser, url);
   if (layout === 'sections') {
-    await layoutChecks(browser, url);
+    await layoutChecks(browser, new URL('section-BAI.html', url).href);
     await retargetedTaps(browser, url);
     await pendingTransitions(browser, url);
   }
@@ -1211,10 +1211,10 @@ async function hoverExpiry(page) {
   console.log('mouse expansion leaves after', Math.round(times.closed - times.left), 'ms and allows hover replacement');
 }
 
-async function layoutChecks(browser, url) {
+async function layoutChecks(browser, chapterUrl) {
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, serviceWorkers: 'block'});
   try {
-    await page.goto(new URL('section-BAI.html', url).href);
+    await page.goto(chapterUrl);
     await page.evaluate(() => document.fonts.ready);
     await notesLayout(page);
     await hoverExpiry(page);
@@ -1227,7 +1227,7 @@ if (require.main === module) {
   const [engine, single, sections, output] = process.argv.slice(2);
   (async () => {
     assert(engine && single && sections,
-      'Usage: browser-word-cards.cjs ENGINE SINGLE_INDEX_URL SECTIONS_ROOT_URL [OUTPUT] or ENGINE --layout-only SECTIONS_ROOT_URL');
+      'Usage: browser-word-cards.cjs ENGINE SINGLE_INDEX_URL SECTIONS_ROOT_URL [OUTPUT] or ENGINE --layout-only PAGE_URL');
     if (output) fs.mkdirSync(output, {recursive: true});
     const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
     const browser = await playwright[engine].launch();

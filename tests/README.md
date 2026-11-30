@@ -66,7 +66,7 @@ done
 The `word-cards-browser` CI job builds a small chapter with the book’s glossary generator and section HTML stylesheet. It runs the notes and hover tests in Chromium. You can run the same tests against the full section edition.
 
 ```sh
-node tests/browser-word-cards.cjs chromium --layout-only http://127.0.0.1:18906/xhtml_section_chunks/
+node tests/browser-word-cards.cjs chromium --layout-only http://127.0.0.1:18906/xhtml_section_chunks/section-BAI.html
 ```
 
 The offline suite starts its own server. It checks the service worker, which keeps pages and assets available offline. It uses port 18905 by default.

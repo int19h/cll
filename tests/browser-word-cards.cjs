@@ -1155,9 +1155,11 @@ async function notesLayout(page) {
         if (!notes) return {button: Boolean(button), clamped: false, hidden: false};
         const clamped = notes.classList.contains('word-card-clamped');
         notes.classList.add('word-card-clamped');
-        const hidden = notes.scrollHeight > notes.clientHeight;
+        const {scrollHeight, clientHeight} = notes;
+        // Integer scroll metrics can report one extra pixel on an unclipped line.
+        const hidden = scrollHeight > clientHeight + 1;
         notes.classList.toggle('word-card-clamped', clamped);
-        return {button: Boolean(button), clamped, hidden};
+        return {button: Boolean(button), clamped, hidden, scrollHeight, clientHeight};
       });
       assert.equal(result.button, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
       assert.equal(result.clamped, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);

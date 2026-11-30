@@ -940,6 +940,134 @@ async function scrollers(browser, url) {
   }
 }
 
+async function fallbackChecks(browser, url, layout) {
+  const single = layout === 'single';
+  const address = single ? url : new URL('section-BAI.html', url).href;
+  const dataPath = '**/words-data.js';
+  const activations = {
+    touch: link => link.tap(),
+    mouse: link => link.click(),
+    keyboard: link => link.press('Enter'),
+  };
+  const validEntry = JSON.stringify({word: 'klama', definition: 'go', rafsi: []});
+  const badScripts = {
+    syntax: 'window.CLL_WORDS = {',
+    execution: `window.CLL_WORDS = {"valsi-klama":${validEntry}}; throw new Error("data execution fixture");`,
+    missing: 'window.CLL_WORDS = {};',
+    malformed: 'window.CLL_WORDS = {"valsi-klama": {"word": "klama", "rafsi": []}};',
+  };
+  const cases = single
+    ? [['offline', ['touch', 'mouse', 'keyboard', 'touch']]]
+    : ['offline', ...Object.keys(badScripts), 'slow', 'layout-throws', 'setup-throws', 'unsupported']
+        .flatMap(scenario => Object.keys(activations).map(activation => [scenario, [activation]]));
+
+  for (const [scenario, inputs] of cases) {
+    const page = await browser.newPage({
+      viewport: {width: 1365, height: 900}, hasTouch: true, serviceWorkers: 'block',
+    });
+    const context = page.context();
+    page.setDefaultTimeout(15000);
+    page.setDefaultNavigationTimeout(120000);
+    let dataRequests = 0;
+    page.on('request', request => { if (request.url().endsWith('/words-data.js')) dataRequests++; });
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.addInitScript(scenario => {
+      window.cardFailure = {settled: false, threw: false};
+      if (scenario === 'unsupported') window.PointerEvent = undefined;
+      const append = Element.prototype.append;
+      Element.prototype.append = function (...nodes) {
+        const script = this === document.head && nodes.find(node => node.src?.endsWith('/words-data.js'));
+        if (script) {
+          if (scenario === 'setup-throws') {
+            window.cardFailure.threw = true;
+            throw new Error('card setup fixture');
+          }
+          for (const type of ['load', 'error']) {
+            script.addEventListener(type, () => { window.cardFailure.settled = true; });
+          }
+        }
+        return append.apply(this, nodes);
+      };
+      window.addEventListener('error', event => {
+        if (event.filename?.endsWith('/words-data.js')) window.cardFailure.settled = true;
+      });
+      if (scenario === 'layout-throws') {
+        const bounds = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function () {
+          if (this.classList.contains('word-card')) {
+            window.cardFailure.threw = true;
+            throw new Error('card layout fixture');
+          }
+          return bounds.call(this);
+        };
+      }
+    }, scenario);
+    if (scenario === 'slow') {
+      await page.route(dataPath, async route => {
+        await held;
+        await route.abort().catch(() => {});
+      });
+    } else if (Object.hasOwn(badScripts, scenario)) {
+      await page.route(dataPath, route =>
+        route.fulfill({contentType: 'text/javascript', body: badScripts[scenario]}));
+    }
+    try {
+      await page.goto(address);
+      await page.evaluate(() => document.fonts.ready);
+      const trigger = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+      const destination = await trigger.evaluate(link => link.href);
+      if (scenario === 'offline') {
+        assert.equal(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)), false);
+        assert.equal(dataRequests, 0);
+        if (!single) {
+          // Supply the actual glossary chapter locally. A disconnected
+          // reader can only open a separate page if the page is available.
+          const glossary = await context.request.get(destination);
+          assert(glossary.ok());
+          await page.route('**/go01.html', route => route.fulfill({response: glossary}));
+        }
+        await context.setOffline(true);
+      }
+      for (const [index, input] of inputs.entries()) {
+        try {
+          if (index) await page.evaluate(address => history.replaceState(null, '', address), address);
+          await trigger.scrollIntoViewIfNeeded();
+          if (scenario === 'slow') {
+            const started = page.waitForRequest(dataPath);
+            if (input === 'touch') await trigger.tap();
+            else await keyboardFocus(page, trigger);
+            await started;
+            assert.equal(page.url(), address, 'first activation navigated while waiting');
+          } else if (input !== 'touch' && !index && scenario !== 'unsupported') {
+            await keyboardFocus(page, trigger);
+            await page.waitForFunction(() => window.cardFailure.settled || window.cardFailure.threw);
+          }
+          await Promise.all([
+            page.waitForURL(destination, {waitUntil: 'commit'}),
+            activations[input](trigger),
+          ]);
+          await page.locator('#valsi-klama').waitFor({state: 'attached'});
+          assert.equal(page.url(), destination);
+          assert.equal(await page.locator('.word-card').count(), 0);
+          if (single) {
+            assert.equal(await trigger.getAttribute('aria-expanded'), null);
+            assert(await page.locator('#valsi-klama').evaluate(node =>
+              Math.abs(node.getBoundingClientRect().top) < innerHeight), 'native hash navigation missed the entry');
+          }
+          assert.equal(dataRequests, ['unsupported', 'setup-throws'].includes(scenario) ? 0 : 1);
+          console.log(layout, 'native glossary fallback', scenario, input, 'pass', dataRequests, 'data requests');
+        } catch (cause) {
+          throw new Error(`${layout} ${scenario} ${input} fallback did not reach ${destination}`, {cause});
+        }
+      }
+    } finally {
+      release();
+      await context.close();
+    }
+  }
+}
+
 async function regressionChecks(browser, url, layout, output) {
   const context = await browser.newContext({
     viewport: {width: 1440, height: 900}, hasTouch: true, serviceWorkers: 'block',
@@ -979,6 +1107,8 @@ if (require.main === module) {
     try {
       await regressionChecks(browser, single, 'single', output);
       await regressionChecks(browser, sections, 'sections', output);
+      await fallbackChecks(browser, single, 'single');
+      await fallbackChecks(browser, sections, 'sections');
     } finally {
       await browser.close();
     }
@@ -987,4 +1117,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps};
+module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks};

@@ -1,35 +1,59 @@
 (() => {
   'use strict';
 
-  const dataUrl = document.currentScript.getAttribute('data-words-src');
+  const dataUrl = document.currentScript?.getAttribute('data-words-src');
+  if (!dataUrl || !window.PointerEvent || !window.matchMedia || !window.requestAnimationFrame ||
+      !window.cancelAnimationFrame || !Element.prototype.closest || !document.elementFromPoint) return;
+
   const wordLink = 'a.glossterm[href]';
   const narrow = window.matchMedia('(max-width: 512px)');
   const edge = 8;
   const gap = 6;
   const touchClickDelay = 350;
-  let dataRequest;
+  let dataScript;
+  let words;
+  let waitingTouchLink;
+  let disabled = false;
   let state = {phase: 'idle'};
   let pointer;
   let keyboard = true;
   let restoringFocus = false;
 
   function loadWords() {
-    if (!dataRequest) {
-      dataRequest = new Promise(resolve => {
-        const script = document.createElement('script');
-        script.src = dataUrl;
-        script.onload = () => resolve(window.CLL_WORDS);
-        script.onerror = () => {
-          script.remove();
-          resolve(null);
-        };
-        document.head.append(script);
-      }).then(words => {
-        if (!words) dataRequest = null;
-        return words;
-      });
+    if (dataScript || words) return;
+    dataScript = document.createElement('script');
+    dataScript.src = dataUrl;
+    dataScript.onload = () => dispatch('data-loaded');
+    dataScript.onerror = () => dispatch('data-failed');
+    window.addEventListener('error', dataExecutionError);
+    document.head.append(dataScript);
+  }
+
+  function dataExecutionError(event) {
+    // A script can assign the global and then throw, before its load event.
+    if (event.filename && event.filename === dataScript?.src) dispatch('data-failed');
+  }
+
+  function releaseDataScript(remove = false) {
+    window.removeEventListener('error', dataExecutionError);
+    const script = dataScript;
+    dataScript = null;
+    if (remove) script?.remove();
+  }
+
+  function disableCards(resume = true) {
+    if (disabled) return;
+    disabled = true;
+    const link = resume && state.resumeLink;
+    try {
+      dismiss();
+    } finally {
+      pointer = null;
+      waitingTouchLink = null;
+      releaseDataScript(true);
+      // Only a direct tap that is still waiting for its card can resume.
+      if (link?.isConnected) link.click();
     }
-    return dataRequest;
   }
 
   function entryLink(target) {
@@ -181,8 +205,11 @@
 
   function focusLink(link) {
     restoringFocus = true;
-    link.focus({preventScroll: true});
-    restoringFocus = false;
+    try {
+      link.focus({preventScroll: true});
+    } finally {
+      restoringFocus = false;
+    }
   }
 
   function contains(target) {
@@ -223,13 +250,16 @@
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     clearTimeout(leave);
-    if (card) {
-      link.removeAttribute('aria-expanded');
-      link.removeAttribute('aria-controls');
-      link.classList.remove('word-card-active');
+    try {
+      if (card) {
+        link.removeAttribute('aria-expanded');
+        link.removeAttribute('aria-controls');
+        link.classList.remove('word-card-active');
+      }
+      if (restoreFocus) focusLink(link);
+    } finally {
+      card?.remove();
     }
-    if (restoreFocus) focusLink(link);
-    card?.remove();
   }
 
   function scrollOffset(container) {
@@ -249,14 +279,14 @@
   }
 
   function request(link, owner) {
-    if (!link || !canShow(link, owner) || (owner === 'pointer' && protectedFromPointer())) return;
+    if (!link || !canShow(link, owner) || (owner === 'pointer' && protectedFromPointer())) return false;
     if (state.link === link) {
-      if (state.owner === owner || owner === 'pointer') return;
+      if (state.owner === owner || owner === 'pointer') return true;
       if (state.phase === 'open') {
         clearTimeout(state.leave);
         state.owner = owner;
         state.card.classList.toggle('word-card-touch', owner === 'touch');
-        return;
+        return true;
       }
     }
     dismiss({restore: false});
@@ -267,27 +297,36 @@
     }
     const pending = {phase: 'pending', owner, link, offsets: scrollOffsets(link)};
     state = pending;
-    const data = loadWords();
-    const ready = () => data.then(words => dispatch('ready', {pending, words}));
+    loadWords();
+    const ready = () => dispatch('ready', pending);
     if (owner === 'pointer') {
       pending.timer = setTimeout(ready, 300);
     } else if (owner === 'keyboard') {
       pending.frame = requestAnimationFrame(ready);
     } else {
-      ready();
+      show(pending);
     }
+    return state === pending;
   }
 
-  function show({pending, words}) {
+  function show(pending) {
     if (state !== pending) return;
+    pending.ready = true;
+    if (!words) return;
     const {link, owner, offsets} = pending;
-    const id = link.hash.slice(1);
-    if (!words || !Object.hasOwn(words, id) || !link.isConnected || !canShow(link, owner) ||
+    if (!link.isConnected || !canShow(link, owner) ||
         [...offsets].some(([container, previous]) => moved(container, previous))) {
       dismiss();
       return;
     }
-    Object.assign(state, makeCard(link, words[id], owner === 'touch'), {phase: 'open'});
+    const id = link.hash.slice(1);
+    const entry = Object.prototype.hasOwnProperty.call(words, id) && words[id];
+    if (!entry || typeof entry.word !== 'string' || typeof entry.definition !== 'string' ||
+        !Array.isArray(entry.rafsi)) {
+      disableCards();
+      return;
+    }
+    Object.assign(state, makeCard(link, entry, owner === 'touch'), {phase: 'open'});
     const {card} = state;
     link.after(card);
     link.classList.add('word-card-active');
@@ -295,6 +334,7 @@
     link.setAttribute('aria-controls', card.id);
     position(state);
     state.offsets = scrollOffsets(link);
+    delete state.resumeLink;
   }
 
   function handleClick(event) {
@@ -324,19 +364,29 @@
         dismiss();
         return;
       }
+      if (touch && matches && waitingTouchLink === link && !words && !event.defaultPrevented) {
+        // A reader tapping again can follow the link even if the request hangs.
+        disableCards(false);
+        return;
+      }
 
-      const alreadyPrevented = event.defaultPrevented;
-      event.preventDefault();
       // An adjusted hit from inert book text can identify a first tap. It
       // cannot follow the link or steal a press from the card or another control.
       const canOpen = release && !press.inside && !release.inside &&
         (!press.action || press.action === link) && (!release.action || release.action === link);
-      if (touch && !alreadyPrevented && canOpen) {
+      if (touch && !event.defaultPrevented && canOpen) {
         const focus = document.activeElement;
         if (!link.contains(focus) && (hasPageFocus(focus) || press.focusedCard)) focusLink(link);
-        request(link, 'touch');
+        if (request(link, 'touch')) {
+          if (!words) waitingTouchLink = link;
+          if (matches && state.phase === 'pending') state.resumeLink = link;
+          event.preventDefault();
+        } else if (!matches && !disabled) {
+          event.preventDefault();
+        }
         return;
       }
+      event.preventDefault();
     } else if (touch && press.inside && action) {
       event.preventDefault();
       // Underlying book controls can have their own click listeners.
@@ -359,9 +409,34 @@
   // Only this dispatcher can start, promote, open or dismiss a card.
   // The pending record also identifies its async completions.
   function dispatch(type, event) {
+    if (disabled) return;
+    try {
+      transition(type, event);
+    } catch (error) {
+      console.warn('Word cards disabled', error);
+      disableCards();
+    }
+  }
+
+  function transition(type, event) {
     switch (type) {
       case 'ready':
         show(event);
+        break;
+      case 'data-loaded': {
+        const entries = window.CLL_WORDS;
+        if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
+          disableCards();
+          break;
+        }
+        releaseDataScript();
+        words = entries;
+        waitingTouchLink = null;
+        if (state.phase === 'pending' && state.ready) show(state);
+        break;
+      }
+      case 'data-failed':
+        disableCards();
         break;
       case 'pointerover': {
         if (event.pointerType !== 'mouse') break;

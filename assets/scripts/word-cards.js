@@ -303,12 +303,13 @@
     if (press?.id !== event.pointerId || press.type !== 'touch' || press.link ||
         contains(active, event.target) || contains(opening, event.target)) return;
     // Some touch engines send no click on inert content. Give the native
-    // click and focus transfer a chance to run, then dismiss if they did not.
+    // click and focus transfer time to finish before restoring card focus.
+    // A compatibility click can be delayed by the double-tap interval.
     setTimeout(() => {
       if (pointer !== press) return;
       dismiss();
       pointer = null;
-    }, 0);
+    }, press.focusedCard ? 350 : 0);
   });
 
   document.addEventListener('click', event => {

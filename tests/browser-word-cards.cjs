@@ -958,8 +958,9 @@ async function fallbackChecks(browser, url, layout) {
   };
   const cases = single
     ? [['offline', ['touch', 'mouse', 'keyboard', 'touch']]]
-    : ['offline', ...Object.keys(badScripts), 'slow', 'layout-throws', 'setup-throws', 'unsupported']
-        .flatMap(scenario => Object.keys(activations).map(activation => [scenario, [activation]]));
+    : ['offline', ...Object.keys(badScripts), 'slow', 'layout-throws', 'setup-throws', 'unsupported', 'unstyled']
+        .flatMap(scenario => Object.keys(activations).map(activation => [scenario, [activation]]))
+        .concat([['abandoned', ['touch']], ['adjusted', ['touch']]]);
 
   for (const [scenario, inputs] of cases) {
     const page = await browser.newPage({
@@ -1003,7 +1004,7 @@ async function fallbackChecks(browser, url, layout) {
         };
       }
     }, scenario);
-    if (scenario === 'slow') {
+    if (['slow', 'abandoned', 'adjusted'].includes(scenario)) {
       await page.route(dataPath, async route => {
         await held;
         await route.abort().catch(() => {});
@@ -1012,6 +1013,7 @@ async function fallbackChecks(browser, url, layout) {
       await page.route(dataPath, route =>
         route.fulfill({contentType: 'text/javascript', body: badScripts[scenario]}));
     }
+    if (scenario === 'unstyled') await page.route('**/word-cards.css', route => route.abort());
     try {
       await page.goto(address);
       await page.evaluate(() => document.fonts.ready);
@@ -1039,6 +1041,25 @@ async function fallbackChecks(browser, url, layout) {
             else await keyboardFocus(page, trigger);
             await started;
             assert.equal(page.url(), address, 'first activation navigated while waiting');
+          } else if (scenario === 'abandoned' || scenario === 'adjusted') {
+            const started = page.waitForRequest(dataPath);
+            if (scenario === 'abandoned') {
+              await trigger.tap();
+              await page.keyboard.press('Escape');
+            } else {
+              await trigger.evaluate(link => {
+                const touch = {bubbles: true, pointerId: 23, pointerType: 'touch'};
+                link.parentElement.dispatchEvent(new PointerEvent('pointerdown', touch));
+                link.parentElement.dispatchEvent(new PointerEvent('pointerup', touch));
+                link.dispatchEvent(new PointerEvent('click', {
+                  bubbles: true, cancelable: true, detail: 1, pointerType: 'mouse',
+                }));
+              });
+            }
+            await started;
+            release();
+            await page.waitForFunction(() => window.cardFailure.settled);
+            assert.equal(page.url(), address, 'a failed request replayed an obsolete or adjusted tap');
           } else if (input !== 'touch' && !index && scenario !== 'unsupported') {
             await keyboardFocus(page, trigger);
             await page.waitForFunction(() => window.cardFailure.settled || window.cardFailure.threw);

@@ -329,6 +329,10 @@
     Object.assign(state, makeCard(link, entry, owner === 'touch'), {phase: 'open'});
     const {card} = state;
     link.after(card);
+    if (getComputedStyle(card).position !== 'fixed') {
+      disableCards();
+      return;
+    }
     link.classList.add('word-card-active');
     link.setAttribute('aria-expanded', 'true');
     link.setAttribute('aria-controls', card.id);

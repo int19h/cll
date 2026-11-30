@@ -408,6 +408,17 @@ async function pendingTransitions(browser, url) {
       }
     }
 
+    // Native focus can scroll a previously offscreen word into view.
+    // That reveal should not cancel the new keyboard selection.
+    await page.goto(address);
+    const deepWord = page.locator('a.glossterm[href$="#valsi-klama"]').last();
+    const before = await page.evaluate(() => scrollY);
+    await deepWord.focus();
+    await isCard('klama');
+    assert(await focused(deepWord));
+    assert((await page.evaluate(() => scrollY)) > before, 'the native focus probe did not scroll');
+    console.log('keyboard focus reveal passed');
+
     // Astra's actual section 9.6 case, with the data held or already loaded.
     for (const delayed of [true, false]) {
       let release;

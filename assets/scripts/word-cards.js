@@ -243,6 +243,11 @@
       }
     }
     dismiss({restore: false});
+    if (owner === 'keyboard') {
+      // Finish the focus reveal before recording offsets. Scrolling after
+      // this point dismisses a pending card as well as a visible one.
+      link.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
+    }
     const pending = {phase: 'pending', owner, link, offsets: scrollOffsets(link)};
     state = pending;
     const data = loadWords();
@@ -250,11 +255,7 @@
     if (owner === 'pointer') {
       pending.timer = setTimeout(ready, 300);
     } else if (owner === 'keyboard') {
-      // Tab can scroll the link into view as part of moving focus.
-      pending.frame = requestAnimationFrame(() => {
-        dispatch('focus-frame', pending);
-        ready();
-      });
+      pending.frame = requestAnimationFrame(ready);
     } else {
       ready();
     }
@@ -306,11 +307,6 @@
     switch (type) {
       case 'ready':
         show(event);
-        break;
-      case 'focus-frame':
-        if (state !== event) break;
-        state.frame = null;
-        state.offsets = scrollOffsets(state.link);
         break;
       case 'pointerover': {
         if (event.pointerType !== 'mouse') break;
@@ -388,7 +384,7 @@
         break;
       case 'scroll': {
         const container = event.target === window ? document : event.target;
-        if (state.link && !state.frame && container.contains?.(state.link) &&
+        if (state.link && container.contains?.(state.link) &&
             moved(container, state.offsets.get(container))) dismiss();
         break;
       }

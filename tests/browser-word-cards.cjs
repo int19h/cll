@@ -1041,6 +1041,11 @@ async function fallbackChecks(browser, url, layout) {
             else await keyboardFocus(page, trigger);
             await started;
             assert.equal(page.url(), address, 'first activation navigated while waiting');
+            if (input === 'touch') {
+              const other = await fixture(page, 'slow-other', 'kihu', 'top:25px;left:8px');
+              await other.tap();
+              assert.equal(page.url(), address, 'first tap on a different word navigated while waiting');
+            }
           } else if (scenario === 'abandoned' || scenario === 'adjusted') {
             const started = page.waitForRequest(dataPath);
             if (scenario === 'abandoned') {

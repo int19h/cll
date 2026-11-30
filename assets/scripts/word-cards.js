@@ -12,7 +12,7 @@
   const touchClickDelay = 350;
   let dataScript;
   let words;
-  let waitingTouchLink;
+  let waitingTouchLinks;
   let disabled = false;
   let state = {phase: 'idle'};
   let pointer;
@@ -49,7 +49,7 @@
       dismiss();
     } finally {
       pointer = null;
-      waitingTouchLink = null;
+      waitingTouchLinks = null;
       releaseDataScript(true);
       // Only a direct tap that is still waiting for its card can resume.
       if (link?.isConnected) link.click();
@@ -368,7 +368,7 @@
         dismiss();
         return;
       }
-      if (touch && matches && waitingTouchLink === link && !words && !event.defaultPrevented) {
+      if (touch && matches && waitingTouchLinks?.has(link) && !event.defaultPrevented) {
         // A reader tapping again can follow the link even if the request hangs.
         disableCards(false);
         return;
@@ -382,7 +382,10 @@
         const focus = document.activeElement;
         if (!link.contains(focus) && (hasPageFocus(focus) || press.focusedCard)) focusLink(link);
         if (request(link, 'touch')) {
-          if (!words) waitingTouchLink = link;
+          if (!words) {
+            waitingTouchLinks ??= new Set();
+            waitingTouchLinks.add(link);
+          }
           if (matches && state.phase === 'pending') state.resumeLink = link;
           event.preventDefault();
         } else if (!matches && !disabled) {
@@ -435,7 +438,7 @@
         }
         releaseDataScript();
         words = entries;
-        waitingTouchLink = null;
+        waitingTouchLinks = null;
         if (state.phase === 'pending' && state.ready) show(state);
         break;
       }

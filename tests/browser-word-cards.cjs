@@ -942,6 +942,7 @@ async function scrollers(browser, url) {
 
 async function fallbackChecks(browser, url, layout) {
   const single = layout === 'single';
+  const archive = url.startsWith('file:');
   const address = single ? url : new URL('section-BAI.html', url).href;
   const dataPath = '**/words-data.js';
   const activations = {
@@ -958,9 +959,10 @@ async function fallbackChecks(browser, url, layout) {
   };
   const cases = single
     ? [['offline', ['touch', 'mouse', 'keyboard', 'touch']]]
-    : ['offline', ...Object.keys(badScripts), 'slow', 'layout-throws', 'setup-throws', 'unsupported', 'unstyled']
+    : (archive ? ['offline'] :
+        ['offline', ...Object.keys(badScripts), 'slow', 'layout-throws', 'setup-throws', 'unsupported', 'unstyled'])
         .flatMap(scenario => Object.keys(activations).map(activation => [scenario, [activation]]))
-        .concat([['abandoned', ['touch']], ['adjusted', ['touch']]]);
+        .concat(archive ? [] : [['abandoned', ['touch']], ['adjusted', ['touch']]]);
 
   for (const [scenario, inputs] of cases) {
     const page = await browser.newPage({
@@ -970,7 +972,7 @@ async function fallbackChecks(browser, url, layout) {
     page.setDefaultTimeout(15000);
     page.setDefaultNavigationTimeout(120000);
     let dataRequests = 0;
-    page.on('request', request => { if (request.url().endsWith('/words-data.js')) dataRequests++; });
+    page.on('console', message => { if (message.text() === 'word-card fixture: data request') dataRequests++; });
     let release;
     const held = new Promise(resolve => { release = resolve; });
     await page.addInitScript(scenario => {
@@ -984,6 +986,7 @@ async function fallbackChecks(browser, url, layout) {
             window.cardFailure.threw = true;
             throw new Error('card setup fixture');
           }
+          console.log('word-card fixture: data request');
           for (const type of ['load', 'error']) {
             script.addEventListener(type, () => { window.cardFailure.settled = true; });
           }
@@ -1014,22 +1017,20 @@ async function fallbackChecks(browser, url, layout) {
         route.fulfill({contentType: 'text/javascript', body: badScripts[scenario]}));
     }
     if (scenario === 'unstyled') await page.route('**/word-cards.css', route => route.abort());
+    if (archive) await page.route(/^https?:/, route => route.abort());
+    else if (!single && scenario === 'offline') {
+      // Lose the data request while keeping the real glossary page reachable.
+      await page.route(dataPath, route => route.abort('internetdisconnected'));
+    }
     try {
       await page.goto(address);
       await page.evaluate(() => document.fonts.ready);
       const trigger = page.locator('a.glossterm[href$="#valsi-klama"]').first();
       const destination = await trigger.evaluate(link => link.href);
       if (scenario === 'offline') {
-        assert.equal(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)), false);
+        assert.equal(await page.evaluate(() => Boolean(navigator.serviceWorker?.controller)), false);
         assert.equal(dataRequests, 0);
-        if (!single) {
-          // Supply the actual glossary chapter locally. A disconnected
-          // reader can only open a separate page if the page is available.
-          const glossary = await context.request.get(destination);
-          assert(glossary.ok());
-          await page.route('**/go01.html', route => route.fulfill({response: glossary}));
-        }
-        await context.setOffline(true);
+        if (single) await context.setOffline(true);
       }
       for (const [index, input] of inputs.entries()) {
         try {
@@ -1078,11 +1079,14 @@ async function fallbackChecks(browser, url, layout) {
           assert.equal(await page.locator('.word-card').count(), 0);
           if (single) {
             assert.equal(await trigger.getAttribute('aria-expanded'), null);
-            assert(await page.locator('#valsi-klama').evaluate(node =>
-              Math.abs(node.getBoundingClientRect().top) < innerHeight), 'native hash navigation missed the entry');
+            await page.waitForFunction(() => {
+              const {top, bottom} = document.getElementById('valsi-klama').getBoundingClientRect();
+              return top < innerHeight && bottom > 0;
+            });
           }
           assert.equal(dataRequests, ['unsupported', 'setup-throws'].includes(scenario) ? 0 : 1);
-          console.log(layout, 'native glossary fallback', scenario, input, 'pass', dataRequests, 'data requests');
+          console.log(archive ? 'section archive' : layout, 'native glossary fallback',
+            scenario, input, 'pass', dataRequests, 'data requests');
         } catch (cause) {
           throw new Error(`${layout} ${scenario} ${input} fallback did not reach ${destination}`, {cause});
         }

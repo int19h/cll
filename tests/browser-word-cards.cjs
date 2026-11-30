@@ -42,13 +42,19 @@ async function placement(page, save) {
   for (const width of [390, 1440]) {
     for (const height of [300, 900]) {
       await page.setViewportSize({width, height});
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       for (const [vertical, horizontal] of [['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']]) {
         const id = 'corner';
         const inset = height === 300 ? 45 : 1;
         const trigger = await fixture(page, id, 'klama', `${vertical}:${inset}px;${horizontal}:1px`);
         if (width === 390) await trigger.tap();
-        else await trigger.hover();
-        await dialog(page).waitFor();
+        else {
+          await page.mouse.move(width / 2, height / 2);
+          await trigger.hover();
+        }
+        await dialog(page).waitFor().catch(cause => {
+          throw new Error(`Card did not open at ${width} × ${height}, ${vertical} ${horizontal}`, {cause});
+        });
         const card = await dialog(page).boundingBox();
         const link = await trigger.boundingBox();
         const viewport = await page.evaluate(() => document.documentElement.clientWidth);
@@ -121,18 +127,24 @@ async function keyboardAndLanguage(page, save, snapshots) {
   await closed(page);
   assert(await focused(trigger));
 
-  for (const action of [
-    () => page.evaluate(() => window.scrollBy(0, 50)),
-    () => page.setViewportSize({width: 1430, height: 890}),
-    () => page.touchscreen.tap(2, 2),
-    () => page.mouse.click(2, 2),
-  ]) {
+  for (const [name, action] of Object.entries({
+    scroll: () => page.evaluate(() => window.scrollBy(0, 50)),
+    resize: () => page.setViewportSize({width: 1430, height: 890}),
+    'outside tap': () => page.touchscreen.tap(2, 2),
+    'outside click': () => page.mouse.click(2, 2),
+    'tap without click': () => page.evaluate(() => {
+      const target = document.elementFromPoint(2, 2);
+      const options = {bubbles: true, pointerId: 10, pointerType: 'touch'};
+      target.dispatchEvent(new PointerEvent('pointerdown', options));
+      target.dispatchEvent(new PointerEvent('pointerup', options));
+    }),
+  })) {
     await atKeyboard(page, trigger);
     await footer.focus();
     assert(await focused(footer));
     await action();
-    await closed(page);
-    assert(await focused(trigger), 'closing a focused card did not return focus');
+    await closed(page).catch(cause => { throw new Error(`Card stayed open after ${name}`, {cause}); });
+    assert(await focused(trigger), `Closing after ${name} did not return focus`);
   }
 
   await atKeyboard(page, trigger);

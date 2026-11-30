@@ -293,9 +293,22 @@
   document.addEventListener('pointerdown', event => {
     keyboard = false;
     pointer = {
-      link: entryLink(event.target), type: event.pointerType,
+      id: event.pointerId, link: entryLink(event.target), type: event.pointerType,
       focusedCard: active?.card.contains(document.activeElement) ? active.card : null,
     };
+  });
+
+  document.addEventListener('pointerup', event => {
+    const press = pointer;
+    if (press?.id !== event.pointerId || press.type !== 'touch' || press.link ||
+        contains(active, event.target) || contains(opening, event.target)) return;
+    // Some touch engines send no click on inert content. Give the native
+    // click and focus transfer a chance to run, then dismiss if they did not.
+    setTimeout(() => {
+      if (pointer !== press) return;
+      dismiss();
+      pointer = null;
+    }, 0);
   });
 
   document.addEventListener('click', event => {
@@ -318,7 +331,8 @@
     pointer = null;
   });
 
-  document.addEventListener('pointercancel', () => {
+  document.addEventListener('pointercancel', event => {
+    if (pointer?.id !== event.pointerId) return;
     if (pointer?.focusedCard && active?.card === pointer.focusedCard &&
         !contains(active, document.activeElement)) closeCard();
     pointer = null;

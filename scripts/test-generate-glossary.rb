@@ -9,6 +9,7 @@ require 'nokogiri'
 require 'open3'
 require 'tmpdir'
 require_relative 'glossary_mathml'
+require_relative 'word_cards'
 
 repo = File.expand_path('..', __dir__)
 failures = []
@@ -88,17 +89,23 @@ Dir.mktmpdir do |dir|
   FileUtils.mkdir_p(build)
   File.write(File.join(build, 'cll_preglossary.xml'),
              "<book><para><valsi>cinctu</valsi><valsi>cmatce</valsi><valsi>.alis.</valsi>" \
-             "<valsi>lo'u</valsi><valsi>lonu</valsi></para></book>")
+             "<valsi>lo'u</valsi><valsi>lonu</valsi><valsi>ce</valsi><valsi>ki</valsi><valsi>lujvo</valsi><valsi>do</valsi><valsi>to</valsi><valsi>by</valsi></para></book>")
   dictionary = File.join(scripts, 'update_jbovlaste_xml.sh')
   File.write(dictionary, <<~'SH')
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lo'u"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki" sense="Lojban dialect"/><glossword word="do to by"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
       <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
       <valsi word=".alis."><definition>A name.</definition></valsi>
       <valsi word="lo'u"><definition>Open quotation.</definition></valsi>
       <valsi word="lonu"><definition>An event.</definition></valsi>
+      <valsi word="ce"><definition>set connective</definition></valsi>
+      <valsi word="ki"><definition>sticky modal</definition></valsi>
+      <valsi word="lujvo"><definition>compound word</definition></valsi>
+      <valsi word="do"><definition>you</definition></valsi>
+      <valsi word="to"><definition>parenthesis</definition></valsi>
+      <valsi word="by"><definition>letter B</definition></valsi>
     </dictionary>
     EOF
   SH
@@ -131,7 +138,7 @@ Dir.mktmpdir do |dir|
     check.(result.success? && script.start_with?('window.CLL_WORDS = '), "word card data failed:\n#{log}")
     if result.success?
       cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
-      check.(cards.keys.sort == %w[valsi-alis valsi-cinctu valsi-cmatce valsi-lohu valsi-lonu], 'card IDs differ from glossary IDs')
+      check.(cards.keys.sort == %w[valsi-alis valsi-by valsi-ce valsi-cinctu valsi-cmatce valsi-do valsi-ki valsi-lohu valsi-lonu valsi-lujvo valsi-to], 'card IDs differ from glossary IDs')
       card = cards.fetch('valsi-cinctu')
       definition = Nokogiri::XML::DocumentFragment.parse(card.fetch('definition'))
       check.(definition.text.gsub(/\s+/, '') ==
@@ -150,10 +157,16 @@ Dir.mktmpdir do |dir|
       check.(emphasis == [['unknown', 'jbo'], ['lo broda', 'jbo'],
                           ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'en']] &&
              !notes.root.text.match?(/[{}]/), 'phrase references or language suffix leaked')
-      check.(card.values_at('type', 'rafsi', 'glosses', 'lojbanGlosses', 'examples') ==
-             ['gismu', ['cit'], ['teach', "generic lo'u"], ["lo'u"], 1],
+      glosses = Nokogiri::XML("<glosses>#{card.fetch('glosses')}</glosses>")
+      check.(glosses.root.text == 'teach; generic lujvo; ce ki; do to by' &&
+             glosses.xpath('//span[@lang="jbo"]').map(&:text) == ['lujvo', 'ce ki'],
+             "glosses lost their text or misidentified the language: #{glosses.root}")
+      check.(notes.xpath('//span[@lang="jbo"]').map(&:text) == ['lujvo'], 'unmarked note term lost its language')
+      check.(card.values_at('type', 'rafsi', 'examples') == ['<span lang="jbo">gismu</span>', ['cit'], 1],
              'card shows incorrect dictionary metadata')
-      check.(cards.fetch('valsi-cmatce')['type'] == "zi'evla" && !cards.fetch('valsi-cmatce').key?('notes'),
+      cmatce = cards.fetch('valsi-cmatce')
+      type = Nokogiri::XML("<type>#{cmatce.fetch('type')}</type>")
+      check.(type.at_xpath('//span[@lang="jbo"]')&.text == "zi'evla" && !cmatce.key?('notes'),
              'card translated the type incorrectly or invented notes')
     end
     # A checkout prepared by the old native installer can build offline.
@@ -254,6 +267,25 @@ Dir.mktmpdir do |dir|
     stdout, stderr, status = run_generator(scripts, build)
     check.(status.success? && stdout.include?('<math '), "glossary rejected visible boundaries in #{tex}:\n#{stderr}")
     check.(!stderr.include?('malformed glossary slot'), "valid TeX triggered a slot warning: #{tex}")
+  end
+
+  # Keep the structure and layout from the base/AMS presentation fixtures.
+  layout_cases = [
+    ['\boxed{x}', 'menclose[@notation="box"]'],
+    ['\surd', 'mo'], ['\sqrt{x}', 'msqrt'],
+    ['\pmod{2}', 'mspace[@linebreak="nobreak"]', 2],
+    ['\binom{n}{k}', 'mfrac[@linethickness="0"]'], ['\frac{a}{b}', 'mfrac'],
+    ['\cfrac[l]{a}{b}', 'mfrac[@numalign="left"][@denomalign="left"]'],
+    ['\overline{x}', 'mover'], ['\underline{x}', 'munder'],
+    ['\phantom{x}', 'mphantom'], ['\smash{x}', 'mpadded[@height="0"][@depth="0"]'],
+    ['\underbrace{x+y}', 'munder'], ['\begin{matrix}x&y\\\\z&w\end{matrix}', 'mtable'],
+    ['\hspace{1em}', 'mspace[@width="1em"]']
+  ]
+  layouts = GlossaryMathML.render(layout_cases.map { |tex,| ['layout', "$#{tex}$"] }, build_dir: build)
+  layouts.zip(layout_cases).each do |markup, (tex, selector, count)|
+    fragment = Nokogiri::XML::DocumentFragment.parse(markup) { |config| config.strict.nonet }
+    check.(fragment.xpath(".//m:#{selector}", 'm' => 'http://www.w3.org/1998/Math/MathML').size == (count || 1),
+           "MathML layout lost for #{tex}: #{markup}")
   end
 
   sign_cases = [

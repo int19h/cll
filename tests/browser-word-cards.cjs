@@ -29,12 +29,16 @@ async function fixture(page, id, slug, style, word = slug) {
   return page.locator('#' + id);
 }
 
-async function atKeyboard(page, trigger) {
+async function keyboardFocus(page, trigger) {
   await page.keyboard.press('Shift');
   await trigger.evaluate(link => {
     link.blur();
     link.focus({preventScroll: true});
   });
+}
+
+async function atKeyboard(page, trigger) {
+  await keyboardFocus(page, trigger);
   await dialog(page).waitFor();
 }
 
@@ -86,8 +90,34 @@ async function keyboardAndLanguage(page, save, snapshots) {
   const trigger = await fixture(page, 'card-first', 'klama', 'top:25px;left:8px');
   const other = await fixture(page, 'card-other', 'kihu', 'top:25px;right:8px', "ki'u");
   const gloss = await fixture(page, 'card-gloss', 'zihevla', 'top:55px;right:8px', "zi'evla");
-  await atKeyboard(page, trigger);
+  const dialect = await fixture(page, 'card-dialect', 'tcekitaujau', 'top:85px;right:8px');
+  const homograph = await fixture(page, 'card-homograph', 'gasnu', 'top:115px;right:8px');
+  const cardsData = '**/words-data.js';
+  let resume;
+  const delayed = new Promise(resolve => { resume = resolve; });
+  await page.route(cardsData, async route => {
+    await delayed;
+    await route.continue();
+  });
+  const pending = page.waitForRequest(cardsData);
+  await other.hover();
+  await pending;
+  await keyboardFocus(page, trigger);
+  await page.mouse.move(2, 2);
+  await other.hover();
+  await page.waitForTimeout(360);
+  assert.equal(await dialog(page).count(), 0, 'data request was not held');
+  resume();
+  await dialog(page).waitFor();
+  await page.unroute(cardsData);
+
   const card = dialog(page);
+  assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
+  await page.mouse.move(2, 2);
+  await other.hover();
+  await page.waitForTimeout(360);
+  assert(await focused(trigger));
+  assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
   const toggle = card.getByRole('button', {name: 'Show all notes'});
   const footer = card.getByRole('link', {name: 'Open in the glossary'});
   await page.keyboard.press('Tab');
@@ -110,7 +140,9 @@ async function keyboardAndLanguage(page, save, snapshots) {
   snapshots(original, expanded);
   const languages = await card.evaluate(root => [...root.querySelectorAll('*')].map(node => ({
     own: node.getAttribute('lang'), effective: node.closest('[lang]')?.lang,
-    isLojban: Boolean(node.closest('.word-card-headword, .word-card-meta em, .word-card-note-text a, .word-card-note-text em')),
+    isLojban: Boolean(node.closest(`.word-card-headword, .word-card-definition .foreignphrase,
+      .word-card-meta em, .word-card-note-text a, .word-card-note-text em`)) ||
+      (!node.childElementCount && ['gismu', 'rafsi'].includes(node.textContent.trim())),
     tag: node.nodeName,
   })));
   const lang = await page.locator('html').getAttribute('lang');
@@ -164,18 +196,36 @@ async function keyboardAndLanguage(page, save, snapshots) {
   assert((await card.locator('.word-card-glosses').textContent()).includes("morphologically fu'ivla"));
   await page.keyboard.press('Escape');
   await closed(page);
+  await atKeyboard(page, dialect);
+  assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ['ce ki tau jau']);
+  assert.deepEqual(await card.locator('.word-card-meta [lang=jbo]').allTextContents(), ["zi'evla"]);
+  await page.keyboard.press('Escape');
+  await closed(page);
+  await atKeyboard(page, homograph);
+  assert.match(await card.locator('.word-card-glosses').textContent(), /\bdo\b/);
+  assert.equal(await card.locator('.word-card-glosses [lang=jbo]').count(), 0);
+  await page.keyboard.press('Escape');
+  await closed(page);
 
   const activationUrl = page.url();
-  const tapHandled = await trigger.evaluate(link => {
+  const tapHandled = await trigger.evaluate(async link => {
     link.dispatchEvent(new PointerEvent('pointerover', {bubbles: true, pointerType: 'mouse'}));
     const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
-    link.dispatchEvent(new PointerEvent('pointerdown', touch));
-    link.dispatchEvent(new PointerEvent('pointerup', touch));
-    return !link.dispatchEvent(new PointerEvent('click', {...touch, cancelable: true, detail: 1}));
+    const target = link.parentElement;
+    target.dispatchEvent(new PointerEvent('pointerdown', touch));
+    target.dispatchEvent(new PointerEvent('pointerup', touch));
+    // WebKit can send a mouse-typed click after the touch has ended.
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return !link.dispatchEvent(new PointerEvent('click', {
+      bubbles: true, pointerType: 'mouse', cancelable: true, detail: 1,
+    }));
   });
-  assert(tapHandled, 'a pending hover was mistaken for a first tap');
+  assert(tapHandled, 'a delayed click retargeted from outside the link did not open the first tap');
   await card.waitFor();
   assert.equal(page.url(), activationUrl);
+  await other.hover();
+  await page.waitForTimeout(360);
+  assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
   await page.keyboard.press('Escape');
   await closed(page);
 
@@ -186,9 +236,61 @@ async function keyboardAndLanguage(page, save, snapshots) {
   await card.waitFor();
   assert.equal(page.url(), activationUrl);
   assert((await footer.boundingBox()).height >= 43.5, 'the visible hover card did not switch to touch');
+  await page.mouse.click(2, 2);
+  await closed(page);
+  await trigger.hover();
+  await card.waitFor();
+  await keyboardFocus(page, trigger);
+  await other.hover();
+  await page.waitForTimeout(360);
+  assert(await focused(trigger));
+  assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
   await page.keyboard.press('Escape');
   await closed(page);
-  for (const link of [trigger, other, gloss]) await link.evaluate(node => node.parentElement.remove());
+  for (const link of [trigger, other, gloss, dialect, homograph]) await link.evaluate(node => node.parentElement.remove());
+}
+
+async function tapAtWordEdge(page, engine, layout) {
+  await page.setViewportSize({width: 1365, height: 900});
+  const paragraph = page.locator('p').filter({hasText: 'Some BAI cmavo make sense with as well as without a SE cmavo.'}).first();
+  const word = paragraph.locator('a.glossterm[href$="#valsi-klama"]').first();
+  await word.evaluate(link => link.scrollIntoView({block: 'center'}));
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const bounds = await word.boundingBox();
+  const edge = {x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height + 1};
+  const url = page.url();
+  const hit = await page.evaluate(({x, y}) => {
+    window.cardTapTrace = [];
+    for (const type of ['pointerdown', 'pointerup', 'click']) {
+      document.addEventListener(type, event => {
+        window.cardTapTrace.push({
+          type, word: event.target.closest?.('a.glossterm')?.hash,
+          pointer: event.pointerType, prevented: event.defaultPrevented,
+        });
+      }, {once: true});
+    }
+    return document.elementFromPoint(x, y)?.closest('a.glossterm')?.hash;
+  }, edge);
+  assert.equal(hit, undefined, 'the edge probe started inside a glossary word');
+  await page.touchscreen.tap(edge.x, edge.y);
+  await page.waitForTimeout(400);
+  assert.equal(page.url(), url, 'the first edge tap navigated');
+  const trace = await page.evaluate(() => window.cardTapTrace);
+  assert.equal(trace[0]?.pointer, 'touch');
+  const click = trace.find(event => event.type === 'click');
+  if (click?.word) {
+    assert(click.prevented, JSON.stringify(trace));
+    assert.equal(await dialog(page).getAttribute('aria-label'), 'klama: glossary entry');
+    await page.keyboard.press('Escape');
+    await closed(page);
+  } else {
+    assert.equal(await dialog(page).count(), 0);
+  }
+  if (engine === 'webkit' && layout === 'sections') {
+    assert.equal(trace[0].word, undefined, 'WebKit initially hit the link');
+    assert.equal(click?.word, '#valsi-klama', 'WebKit did not retarget the test tap');
+  }
+  console.log(layout, 'native word-edge tap', edge, JSON.stringify(trace));
 }
 
 async function scrollers(browser, url) {
@@ -287,6 +389,7 @@ async function regressionChecks(browser, url, layout, output) {
     await page.goto(layout === 'single' ? url : new URL('section-BAI.html', url).href);
     await page.evaluate(() => document.fonts.ready);
     await keyboardAndLanguage(page, save, snapshots);
+    await tapAtWordEdge(page, browser.browserType().name(), layout);
     await placement(page, save);
     console.log(layout, 'viewport edges, focus and language tree, complete collapsed and expanded accessibility snapshots');
   } finally {

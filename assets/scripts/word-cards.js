@@ -313,14 +313,15 @@
 
   document.addEventListener('click', event => {
     const press = event.detail ? pointer : null;
-    if (press?.type === 'touch' && !contains(active, event.target) && !contains(opening, event.target)) {
+    if (!press) return;
+    if (press.type === 'touch' && !contains(active, event.target) && !contains(opening, event.target)) {
       dismiss();
-    } else if (press?.focusedCard && active?.card === press.focusedCard &&
+    } else if (press.focusedCard && active?.card === press.focusedCard &&
         !contains(active, event.target) && !contains(active, document.activeElement)) {
       closeCard();
     }
     const link = entryLink(event.target);
-    if (link && !event.defaultPrevented && press?.link === link && press.type === 'touch') {
+    if (link && !event.defaultPrevented && press.link === link && press.type === 'touch') {
       if (active?.link === link || opening?.link === link) {
         dismiss();
       } else if (!loadingFailed && (!loadedWords || Object.hasOwn(loadedWords, link.hash.slice(1)))) {

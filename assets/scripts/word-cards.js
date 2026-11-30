@@ -190,9 +190,18 @@
     return link.contains(focus) || (owner !== 'keyboard' && !hasPageFocus(focus));
   }
 
+  function retainCard(target) {
+    if (!state.card?.contains(target)) return false;
+    // A press or text selection inside the card is an active interaction.
+    // Focus can move to the body, and a drag can end outside the card.
+    state.interacting = true;
+    clearTimeout(state.leave);
+    return true;
+  }
+
   function protectedFromPointer() {
     const focus = document.activeElement;
-    return state.owner === 'touch' || state.card?.contains(focus) ||
+    return state.interacting || state.owner === 'touch' || state.card?.contains(focus) ||
       (state.owner === 'keyboard' && keyboard && contains(focus));
   }
 
@@ -282,6 +291,10 @@
 
   function pointerClick(event) {
     if (!event.detail || !pointer) return;
+    if (pointer.inside === state || retainCard(event.target)) {
+      pointer = null;
+      return;
+    }
     const link = entryLink(event.target);
     const touch = pointer.type === 'touch';
     // A compatibility click can target a glossary link even when the
@@ -333,13 +346,28 @@
       case 'pointer-left':
         if (state === event && !protectedFromPointer()) dismiss();
         break;
-      case 'pointerdown':
-        keyboard = false;
+      case 'pointerdown': {
+        const inside = retainCard(event.target) ? state : null;
+        if (!inside) keyboard = false;
         pointer = {
-          id: event.pointerId, type: event.pointerType,
+          id: event.pointerId, type: event.pointerType, inside,
           focused: contains(document.activeElement) ? state : null,
           focusedCard: state.card?.contains(document.activeElement) ? state.card : null,
         };
+        break;
+      }
+      case 'mousedown':
+        // A compatibility mouse event can have a different hit target.
+        if (retainCard(event.target) && pointer) pointer.inside = state;
+        break;
+      case 'selectstart':
+        retainCard(event.target);
+        break;
+      case 'selectionchange':
+        retainCard(document.getSelection()?.anchorNode);
+        break;
+      case 'contextmenu':
+        if (!retainCard(event.target) && !contains(event.target) && pointer?.inside !== state) dismiss();
         break;
       case 'pointerup': {
         const press = pointer;
@@ -350,7 +378,7 @@
       }
       case 'touch-release':
         if (pointer !== event.press) break;
-        if (state === event.selection && !contains(event.target)) dismiss();
+        if (state === event.selection && event.press.inside !== state && !contains(event.target)) dismiss();
         pointer = null;
         break;
       case 'click':
@@ -358,20 +386,25 @@
         break;
       case 'pointercancel':
         if (pointer?.id !== event.pointerId) break;
-        if (state === pointer.focused && !contains(document.activeElement)) dismiss();
+        if (state === pointer.focused && pointer.inside !== state && !contains(document.activeElement)) dismiss();
         pointer = null;
         break;
       case 'focusin':
         if (restoringFocus) break;
-        if (contains(event.target)) clearTimeout(state.leave);
-        else dismiss({restore: false});
+        if (contains(event.target)) {
+          clearTimeout(state.leave);
+          if (state.card?.contains(event.target)) break;
+        } else {
+          dismiss({restore: false});
+        }
         if (keyboard) request(entryLink(event.target), 'keyboard');
         break;
       case 'focusout':
         if (restoringFocus || !contains(event.target) || contains(event.relatedTarget)) break;
-        // A touch or a press on inert text can cause a blur before the
-        // browser chooses a click target. Keep the state until that choice.
-        if (!hasPageFocus(event.relatedTarget) && (pointer?.type === 'touch' ||
+        // A press on card content can blur the trigger to the body.
+        // Other presses can also blur before the browser chooses a click
+        // target. A focus move to an outside element still dismisses.
+        if (!hasPageFocus(event.relatedTarget) && (state.interacting || pointer?.type === 'touch' ||
             (state.card && pointer?.focusedCard === state.card))) break;
         dismiss({restore: false});
         break;
@@ -405,7 +438,7 @@
   }
 
   for (const type of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'click', 'pointercancel',
-    'focusin', 'focusout', 'keydown']) {
+    'mousedown', 'selectstart', 'selectionchange', 'contextmenu', 'focusin', 'focusout', 'keydown']) {
     document.addEventListener(type, event => dispatch(type, event));
   }
   window.addEventListener('scroll', event => dispatch('scroll', event), {capture: true, passive: true});

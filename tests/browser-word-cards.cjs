@@ -255,6 +255,163 @@ async function keyboardAndLanguage(page, save, snapshots) {
   for (const link of [trigger, other, gloss, dialect, homograph]) await link.evaluate(node => node.parentElement.remove());
 }
 
+async function cardTextBounds(content, phrase) {
+  return content.evaluate((root, phrase) => {
+    const textNodes = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (textNodes.nextNode()) {
+      const text = textNodes.currentNode;
+      const offset = text.data.indexOf(phrase);
+      if (offset !== -1) {
+        const range = document.createRange();
+        range.setStart(text, offset);
+        range.setEnd(text, offset + phrase.length);
+        const {left, right, top, height} = range.getBoundingClientRect();
+        return {left, right, y: top + height / 2};
+      }
+    }
+    throw new Error('No card text matching ' + phrase);
+  }, phrase);
+}
+
+async function insideInteractions(page, layout) {
+  const paragraph = page.locator('p').filter({hasText: 'Some BAI cmavo make sense with as well as without a SE cmavo.'}).first();
+  const trigger = paragraph.locator('a.glossterm[href$="#valsi-klama"]').first();
+  await trigger.evaluate(link => link.scrollIntoView({block: 'center'}));
+  await page.evaluate(() => {
+    // Observe an actual link click without leaving the fixture page.
+    const fixture = new AbortController();
+    window.cardInteractionFixture = fixture;
+    window.cardContextMenu = 0;
+    document.addEventListener('click', event => {
+      if (event.target.closest('.word-card a')) event.preventDefault();
+    }, {capture: true, signal: fixture.signal});
+    document.addEventListener('contextmenu', event => {
+      if (event.target.closest('.word-card')) {
+        window.cardContextMenu++;
+        event.preventDefault();
+      }
+    }, {signal: fixture.signal});
+  });
+
+  const card = dialog(page);
+  const definition = card.locator('.word-card-definition');
+  const open = async () => {
+    await atKeyboard(page, trigger);
+    assert(await focused(trigger));
+  };
+  const check = async label => {
+    assert(await card.isVisible(), 'the card closed during ' + label);
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
+  };
+  const escape = async () => {
+    await page.keyboard.press('Escape');
+    await closed(page);
+    assert(await focused(trigger));
+  };
+  const clickText = async (content, phrase) => {
+    const {left, right, y} = await cardTextBounds(content, phrase);
+    await page.mouse.click((left + right) / 2, y);
+  };
+
+  try {
+    const clicks = {
+      headword: () => card.locator('.word-card-headword').click(),
+      metadata: () => card.locator('.word-card-meta').click(),
+      definition: () => clickText(definition, 'comes/goes'),
+      MathML: () => definition.locator('math').first().click(),
+      glosses: () => clickText(card.locator('.word-card-glosses'), 'come'),
+      note: () => clickText(card.locator('.word-card-note-text'), 'Also travels'),
+      'note reference': () => card.locator('.word-card-note-text a[href]').first().click(),
+      'notes button': () => card.getByRole('button', {name: 'Show all notes'}).click(),
+      'footer link': () => card.getByRole('link', {name: 'Open in the glossary'}).click(),
+      'example count': () => card.locator('.word-card-footer > span').click(),
+      padding: async () => {
+        const box = await card.boundingBox();
+        await page.mouse.click(box.x + 4, box.y + 5);
+      },
+    };
+    for (const [part, click] of Object.entries(clicks)) {
+      await open();
+      await click();
+      await check(part);
+      if (part === 'notes button') {
+        assert.equal(await card.getByRole('button', {name: 'Show fewer notes'}).getAttribute('aria-expanded'), 'true');
+      }
+      await escape();
+    }
+
+    await open();
+    const {left, right, y} = await cardTextBounds(definition, 'comes/goes to');
+    await page.mouse.move(left + 0.1, y);
+    await page.mouse.down();
+    await check('drag start');
+    await page.mouse.move(right - 0.1, y, {steps: 12});
+    await page.mouse.up();
+    await check('selection');
+    const selection = await definition.evaluate(node => {
+      const selection = document.getSelection();
+      return {
+        text: selection.toString(),
+        inside: node.contains(selection.anchorNode) && node.contains(selection.focusNode),
+      };
+    });
+    assert(selection.inside && selection.text.includes('comes/goes'), JSON.stringify(selection));
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(300);
+    await check('moving the pointer after selection');
+    await page.mouse.click(2, 2);
+    await closed(page);
+
+    await open();
+    const start = await cardTextBounds(definition, 'comes/goes');
+    const box = await card.boundingBox();
+    const viewport = await page.evaluate(() => document.documentElement.clientWidth);
+    const outside = box.x + box.width + 12 < viewport ? box.x + box.width + 12 : box.x - 12;
+    await page.mouse.move(start.left + 0.1, start.y);
+    await page.mouse.down();
+    await page.mouse.move(outside, start.y, {steps: 12});
+    await page.waitForTimeout(300);
+    await check('drag beyond the card');
+    await page.mouse.up();
+    await check('release outside after dragging from the card');
+    await escape();
+
+    await open();
+    const menu = await cardTextBounds(definition, 'comes/goes');
+    await page.mouse.click((menu.left + menu.right) / 2, menu.y, {button: 'right'});
+    await page.waitForFunction(() => window.cardContextMenu === 1);
+    await check('context menu');
+    await trigger.locator('xpath=following-sibling::button[1]').waitFor({state: 'attached'});
+    await card.getByRole('link', {name: 'Open in the glossary'}).focus();
+    await page.keyboard.press('Tab');
+    await closed(page);
+    assert(!await focused(trigger), 'outside Tab should keep its new focus');
+
+    await open();
+    await trigger.evaluate(link => {
+      const definition = document.querySelector('.word-card-definition');
+      definition.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+      link.blur();
+    });
+    await check('compatibility mousedown and neutral blur');
+    await escape();
+
+    await open();
+    await trigger.evaluate(link => {
+      const definition = document.querySelector('.word-card-definition');
+      const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
+      definition.dispatchEvent(new PointerEvent('pointerdown', touch));
+      link.blur();
+      definition.dispatchEvent(new PointerEvent('pointercancel', touch));
+    });
+    await check('canceled touch inside the card');
+    await escape();
+    console.log(layout, 'inside-card interaction passed', Object.keys(clicks), 'selection', selection.text);
+  } finally {
+    await page.evaluate(() => window.cardInteractionFixture.abort());
+  }
+}
+
 async function tapAtWordEdge(page, engine, layout) {
   await page.setViewportSize({width: 1365, height: 900});
   const paragraph = page.locator('p').filter({hasText: 'Some BAI cmavo make sense with as well as without a SE cmavo.'}).first();
@@ -565,6 +722,7 @@ async function regressionChecks(browser, url, layout, output) {
     await page.goto(layout === 'single' ? url : new URL('section-BAI.html', url).href);
     await page.evaluate(() => document.fonts.ready);
     await keyboardAndLanguage(page, save, snapshots);
+    await insideInteractions(page, layout);
     await tapAtWordEdge(page, browser.browserType().name(), layout);
     await placement(page, save);
     console.log(layout, 'viewport edges, focus and language tree, complete collapsed and expanded accessibility snapshots');
@@ -593,4 +751,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks, pendingTransitions};
+module.exports = {regressionChecks, pendingTransitions, insideInteractions};

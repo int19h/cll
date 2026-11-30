@@ -482,7 +482,7 @@ async function retargetedTaps(browser, url) {
       window.addEventListener(type, event => {
         const action = event.target.closest?.('a[href], button');
         window.tapTrace.push({
-          type, pointer: event.pointerType,
+          type, pointer: event.pointerType, x: event.clientX, y: event.clientY,
           control: action?.textContent.trim(), prevented: event.defaultPrevented,
           card: Boolean(event.target.closest?.('.word-card')),
         });
@@ -552,7 +552,9 @@ async function retargetedTaps(browser, url) {
                 ['control right', target.right + inset, my],
               );
             }
-            return points.filter(([, x, y]) => {
+            // The touchscreen drivers send whole-pixel coordinates. Hit-test
+            // the same position so a neighboring link is not a padding probe.
+            return points.map(([edge, x, y]) => [edge, Math.round(x), Math.round(y)]).filter(([, x, y]) => {
               const hit = document.elementFromPoint(x, y);
               return root.contains(hit) && !hit.closest('a[href], button');
             }).map(([edge, x, y]) => ({x, y, label: `${edge} ${inset}px by ${control.textContent.trim()}`}));
@@ -567,6 +569,7 @@ async function retargetedTaps(browser, url) {
         const hit = await safeTap(point);
         if (hit) adjusted.push([point.label, hit]);
       }
+      console.log('native collapsed card edges', side, JSON.stringify(adjusted));
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
       // Also verify that a valid tap on the same button performs its action.
       await toggle.tap();

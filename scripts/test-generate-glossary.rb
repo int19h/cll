@@ -95,7 +95,7 @@ Dir.mktmpdir do |dir|
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki" sense="Lojban dialect"/><glossword word="do to by"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki"/><glossword word="lo’u"/><glossword word="do to by"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
       <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
       <valsi word=".alis."><definition>A name.</definition></valsi>
       <valsi word="lo'u"><definition>Open quotation.</definition></valsi>
@@ -155,19 +155,36 @@ Dir.mktmpdir do |dir|
              "dotted name, apostrophe or compound links differ: #{links.inspect}")
       emphasis = notes.xpath('//em').map { |ref| [ref.text, ref['lang']] }
       check.(emphasis == [['unknown', 'jbo'], ['lo broda', 'jbo'],
-                          ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'en']] &&
+                          ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'jbo']] &&
              !notes.root.text.match?(/[{}]/), 'phrase references or language suffix leaked')
       glosses = Nokogiri::XML("<glosses>#{card.fetch('glosses')}</glosses>")
-      check.(glosses.root.text == 'teach; generic lujvo; ce ki; do to by' &&
-             glosses.xpath('//span[@lang="jbo"]').map(&:text) == ['lujvo', 'ce ki'],
+      check.(glosses.root.text == 'teach; generic lujvo; ce ki; lo’u; do to by' &&
+             glosses.xpath('//span[@lang="jbo"]').map(&:text) == ['ce ki', 'lo’u', 'do to by'],
              "glosses lost their text or misidentified the language: #{glosses.root}")
-      check.(notes.xpath('//span[@lang="jbo"]').map(&:text) == ['lujvo'], 'unmarked note term lost its language')
-      check.(card.values_at('type', 'rafsi', 'examples') == ['<span lang="jbo">gismu</span>', ['cit'], 1],
+      check.(notes.xpath('//span[@lang]').empty? && notes.root.text.end_with?('Reply to lujvo.'),
+             'plain note text should inherit the page language')
+      check.(card.values_at('type', 'rafsi', 'examples') == ['gismu', ['cit'], 1],
              'card shows incorrect dictionary metadata')
       cmatce = cards.fetch('valsi-cmatce')
-      type = Nokogiri::XML("<type>#{cmatce.fetch('type')}</type>")
-      check.(type.at_xpath('//span[@lang="jbo"]')&.text == "zi'evla" && !cmatce.key?('notes'),
+      check.(cmatce['type'] == "zi'evla" && !cmatce.key?('notes'),
              'card translated the type incorrectly or invented notes')
+
+      partial = File.join(dir, 'partial')
+      FileUtils.mkdir_p(partial)
+      File.write(File.join(partial, 'cll_preglossary.xml'), '<book><para><valsi>cinctu</valsi></para></book>')
+      script, log, result = run_generator(scripts, partial, '--word-cards')
+      check.(result.success?, "partial word card data failed:\n#{log}")
+      if result.success?
+        partial_cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
+        check.(partial_cards.keys == ['valsi-cinctu'], 'partial build included unselected glossary entries')
+        partial_card = partial_cards.fetch('valsi-cinctu')
+        check.(partial_card['glosses'] == card['glosses'], 'gloss languages depend on the selected glossary')
+        partial_notes = Nokogiri::XML("<notes>#{partial_card.fetch('notes')}</notes>")
+        check.(partial_notes.xpath('//a').empty? &&
+               partial_notes.xpath('//*[@lang]').map { |ref| [ref.text, ref['lang']] } ==
+               notes.xpath('//*[@lang]').map { |ref| [ref.text, ref['lang']] },
+               'note languages depend on the selected glossary')
+      end
     end
     # A checkout prepared by the old native installer can build offline.
     packages, log, result = Open3.capture3('ruby', File.join(scripts, 'mathjax_packages.rb'), build)

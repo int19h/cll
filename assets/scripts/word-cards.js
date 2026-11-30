@@ -10,9 +10,7 @@
   let dataRequest;
   let loadedWords;
   let loadingFailed = false;
-  let opening;
-  let active;
-  let leaveTimer;
+  let state = {phase: 'idle'};
   let pointer;
   let keyboard = true;
   let restoringFocus = false;
@@ -75,10 +73,7 @@
       const separate = () => {
         if (meta.hasChildNodes()) meta.append(' · ');
       };
-      if (entry.type) {
-        const type = label(meta);
-        type.innerHTML = entry.type;
-      }
+      if (entry.type) label(meta, entry.type);
       if (entry.selmaho) {
         separate();
         label(meta, "selma'o ").lang = 'jbo';
@@ -121,12 +116,7 @@
       }
       if (toggle) {
         noteText.classList.add('word-card-clamped');
-        toggle.addEventListener('click', () => {
-          const expanded = !noteText.classList.toggle('word-card-clamped');
-          toggle.setAttribute('aria-expanded', String(expanded));
-          toggle.textContent = expanded ? 'Show fewer notes' : 'Show all notes';
-          position(active);
-        });
+        toggle.addEventListener('click', () => dispatch('toggle'));
       }
     }
     const footer = part(card, 'span', 'word-card-footer');
@@ -181,229 +171,246 @@
     }
   }
 
-  function cancelOpening() {
-    if (opening) {
-      clearTimeout(opening.timer);
-      cancelAnimationFrame(opening.frame);
-    }
-    opening = null;
-  }
-
   function focusLink(link) {
     restoringFocus = true;
     link.focus({preventScroll: true});
     restoringFocus = false;
   }
 
-  function closeCard({restore = true, focusTrigger = false} = {}) {
-    clearTimeout(leaveTimer);
-    if (!active) return;
-    const {link, card} = active;
+  function contains(target) {
+    return state.link?.contains(target) || state.card?.contains(target);
+  }
+
+  function hasPageFocus(focus) {
+    return focus && focus !== document.body && focus !== document.documentElement;
+  }
+
+  function canShow(link, owner) {
     const focus = document.activeElement;
-    const restoreFocus = focusTrigger || (restore && (card.contains(focus) ||
-      (pointer?.focusedCard === card && (focus === document.body || !focus))));
-    active = null;
-    link.removeAttribute('aria-expanded');
-    link.removeAttribute('aria-controls');
-    link.classList.remove('word-card-active');
+    return link.contains(focus) || (owner !== 'keyboard' && !hasPageFocus(focus));
+  }
+
+  function protectedFromPointer() {
+    const focus = document.activeElement;
+    return state.owner === 'touch' || state.card?.contains(focus) ||
+      (state.owner === 'keyboard' && keyboard && contains(focus));
+  }
+
+  function dismiss({restore = true, focusTrigger = false} = {}) {
+    if (state.phase === 'idle') return;
+    const {link, card, timer, frame, leave} = state;
+    const focus = document.activeElement;
+    const restoreFocus = focusTrigger || (restore && card &&
+      (card.contains(focus) || (pointer?.focusedCard === card && !hasPageFocus(focus))));
+    state = {phase: 'idle'};
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    clearTimeout(leave);
+    if (card) {
+      link.removeAttribute('aria-expanded');
+      link.removeAttribute('aria-controls');
+      link.classList.remove('word-card-active');
+    }
     if (restoreFocus) focusLink(link);
-    card.remove();
+    card?.remove();
   }
-
-  function dismiss() {
-    cancelOpening();
-    closeCard();
-  }
-
-  function contains(state, target) {
-    return state && (state.link.contains(target) || state.card?.contains(target));
-  }
-
-  function protectedFromHover(state) {
-    if (!state) return false;
-    const focus = document.activeElement;
-    // A touch card stays open until an explicit dismissal or focus change.
-    // Keyboard ownership lasts through the Tab from trigger to controls.
-    return state.method === 'touch' || state.card?.contains(focus) ||
-      (state.method === 'keyboard' && keyboard && contains(state, focus));
-  }
-
-  function canOpen(link, method) {
-    if (method === 'hover') return !protectedFromHover(active) && !protectedFromHover(opening);
-    if (method === 'keyboard') return link.contains(document.activeElement);
-    return true;
-  }
-
-  function open(link, method) {
-    if (!canOpen(link, method)) return;
-    if (active?.link === link) {
-      if (method !== 'hover') {
-        cancelOpening();
-        clearTimeout(leaveTimer);
-        active.method = method;
-        active.card.classList.toggle('word-card-touch', method === 'touch');
-      }
-      return;
-    }
-    if (opening?.link === link && opening.method === method) return;
-    cancelOpening();
-    const request = {link, method};
-    opening = request;
-    const data = loadWords();
-    const show = async () => {
-      const words = await data;
-      if (opening !== request) return;
-      opening = null;
-      const id = link.hash.slice(1);
-      if (!words || !Object.hasOwn(words, id) || !link.isConnected) return;
-      if (!canOpen(link, method)) return;
-      closeCard();
-      active = makeCard(link, words[id], method === 'touch');
-      active.method = method;
-      const {card} = active;
-      link.after(card);
-      link.classList.add('word-card-active');
-      link.setAttribute('aria-expanded', 'true');
-      link.setAttribute('aria-controls', card.id);
-      position(active);
-      // Ignore scroll events queued while the browser brought a newly
-      // focused trigger into view.
-      active.scrollOffsets = new Map([[document, scrollOffset(document)]]);
-      for (let ancestor = link.parentElement; ancestor; ancestor = ancestor.parentElement) {
-        active.scrollOffsets.set(ancestor, scrollOffset(ancestor));
-      }
-    };
-    if (method === 'hover') {
-      request.timer = setTimeout(show, 300);
-    } else if (method === 'keyboard') {
-      // Tab can scroll the newly focused link into view. Measure on the
-      // first frame after that scroll, without the pointer's hover delay.
-      request.frame = requestAnimationFrame(() => {
-        request.frame = null;
-        show();
-      });
-    } else {
-      show();
-    }
-  }
-
-  document.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'mouse') return;
-    if (contains(active, event.target)) {
-      clearTimeout(leaveTimer);
-      return;
-    }
-    const link = entryLink(event.target);
-    if (link && !link.contains(event.relatedTarget)) open(link, 'hover');
-  });
-
-  document.addEventListener('pointerout', event => {
-    if (event.pointerType !== 'mouse') return;
-    if (opening?.method === 'hover' && contains(opening, event.target) && !contains(opening, event.relatedTarget)) {
-      cancelOpening();
-    }
-    if (contains(active, event.target) && !contains(active, event.relatedTarget) &&
-        !protectedFromHover(active)) {
-      clearTimeout(leaveTimer);
-      leaveTimer = setTimeout(() => {
-        if (!protectedFromHover(active)) closeCard();
-      }, 250);
-    }
-  });
-
-  document.addEventListener('pointerdown', event => {
-    keyboard = false;
-    pointer = {
-      id: event.pointerId, type: event.pointerType,
-      focusedCard: active?.card.contains(document.activeElement) ? active.card : null,
-    };
-  });
-
-  document.addEventListener('pointerup', event => {
-    const press = pointer;
-    if (press?.id !== event.pointerId || press.type !== 'touch') return;
-    const target = event.target;
-    // WebKit can deliver a mouse-typed click to a nearby link. Keep the
-    // touch sequence alive through the compatibility click interval.
-    // If there is no click, use the release target for outside dismissal.
-    setTimeout(() => {
-      if (pointer !== press) return;
-      if (!contains(active, target) && !contains(opening, target)) dismiss();
-      pointer = null;
-    }, touchClickDelay);
-  });
-
-  document.addEventListener('click', event => {
-    const press = event.detail ? pointer : null;
-    if (!press) return;
-    const link = entryLink(event.target);
-    if (press.type === 'touch') {
-      if (link && !event.defaultPrevented) {
-        const secondTap = [active, opening].some(state => state?.link === link && state.method === 'touch');
-        if (secondTap) dismiss();
-        else if (!loadingFailed && (!loadedWords || Object.hasOwn(loadedWords, link.hash.slice(1)))) {
-          event.preventDefault();
-          open(link, 'touch');
-        }
-      } else if (!contains(active, event.target) && !contains(opening, event.target)) {
-        dismiss();
-      }
-    } else if ([active, opening].some(state => state?.method === 'touch') &&
-        !contains(active, event.target) && !contains(opening, event.target)) {
-      dismiss();
-    } else if (press.focusedCard && active?.card === press.focusedCard &&
-        !contains(active, event.target) && !contains(active, document.activeElement)) {
-      closeCard();
-    }
-    pointer = null;
-  });
-
-  document.addEventListener('pointercancel', event => {
-    if (pointer?.id !== event.pointerId) return;
-    if (pointer?.focusedCard && active?.card === pointer.focusedCard &&
-        !contains(active, document.activeElement)) closeCard();
-    pointer = null;
-  });
-
-  document.addEventListener('focusin', event => {
-    if (contains(active, event.target)) clearTimeout(leaveTimer);
-    if (!keyboard || restoringFocus) return;
-    const link = entryLink(event.target);
-    if (link) open(link, 'keyboard');
-  });
-
-  document.addEventListener('focusout', event => {
-    if (contains(active, event.target) && !contains(active, event.relatedTarget)) {
-      // A pointer on inert text can clear focus before the click. Handle
-      // that dismissal after the browser has chosen its focus target.
-      const destination = event.relatedTarget;
-      const pointerMayStillClick = pointer?.type === 'touch' || pointer?.focusedCard === active.card;
-      if ((destination && destination !== document.body) || !pointerMayStillClick) closeCard({restore: false});
-    }
-    if (opening?.method === 'keyboard' && opening.link === event.target) cancelOpening();
-  });
-
-  document.addEventListener('keydown', event => {
-    keyboard = true;
-    pointer = null;
-    if (event.key !== 'Escape' || (!active && !opening)) return;
-    const link = opening?.link;
-    event.preventDefault();
-    cancelOpening();
-    if (active) closeCard({focusTrigger: true});
-    else focusLink(link);
-  });
 
   function scrollOffset(container) {
     return container === document ? [window.scrollX, window.scrollY] : [container.scrollLeft, container.scrollTop];
   }
 
-  window.addEventListener('scroll', event => {
-    const container = event.target === window ? document : event.target;
-    if (opening && !opening.frame && container.contains?.(opening.link)) cancelOpening();
-    if (!active || !container.contains?.(active.link)) return;
-    const previous = active.scrollOffsets.get(container);
-    if (!previous || scrollOffset(container).some((offset, index) => offset !== previous[index])) closeCard();
-  }, {capture: true, passive: true});
-  window.addEventListener('resize', dismiss);
+  function scrollOffsets(link) {
+    const offsets = new Map([[document, scrollOffset(document)]]);
+    for (let ancestor = link.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      offsets.set(ancestor, scrollOffset(ancestor));
+    }
+    return offsets;
+  }
+
+  function moved(container, previous) {
+    return !previous || scrollOffset(container).some((offset, index) => offset !== previous[index]);
+  }
+
+  function request(link, owner) {
+    if (!link || !canShow(link, owner) || (owner === 'pointer' && protectedFromPointer())) return;
+    if (state.link === link) {
+      if (state.owner === owner || owner === 'pointer') return;
+      if (state.phase === 'open') {
+        clearTimeout(state.leave);
+        state.owner = owner;
+        state.card.classList.toggle('word-card-touch', owner === 'touch');
+        return;
+      }
+    }
+    dismiss({restore: false});
+    const pending = {phase: 'pending', owner, link, offsets: scrollOffsets(link)};
+    state = pending;
+    const data = loadWords();
+    const ready = () => data.then(words => dispatch('ready', {pending, words}));
+    if (owner === 'pointer') {
+      pending.timer = setTimeout(ready, 300);
+    } else if (owner === 'keyboard') {
+      // Tab can scroll the link into view as part of moving focus.
+      pending.frame = requestAnimationFrame(() => {
+        dispatch('focus-frame', pending);
+        ready();
+      });
+    } else {
+      ready();
+    }
+  }
+
+  function show({pending, words}) {
+    if (state !== pending) return;
+    const {link, owner, offsets} = pending;
+    const id = link.hash.slice(1);
+    if (!words || !Object.hasOwn(words, id) || !link.isConnected || !canShow(link, owner) ||
+        [...offsets].some(([container, previous]) => moved(container, previous))) {
+      dismiss();
+      return;
+    }
+    state = {phase: 'open', owner, offsets, ...makeCard(link, words[id], owner === 'touch')};
+    const {card} = state;
+    link.after(card);
+    link.classList.add('word-card-active');
+    link.setAttribute('aria-expanded', 'true');
+    link.setAttribute('aria-controls', card.id);
+    position(state);
+    state.offsets = scrollOffsets(link);
+  }
+
+  function pointerClick(event) {
+    if (!event.detail || !pointer) return;
+    const link = entryLink(event.target);
+    const touch = pointer.type === 'touch';
+    // A compatibility click can target a glossary link even when the
+    // pointerdown hit the surrounding text. Only the click selects a word.
+    if (touch && link && !event.defaultPrevented) {
+      if (state.link === link && state.owner === 'touch') {
+        dismiss();
+      } else if (!loadingFailed && (!loadedWords || Object.hasOwn(loadedWords, link.hash.slice(1)))) {
+        event.preventDefault();
+        const focus = document.activeElement;
+        if (!link.contains(focus) && (hasPageFocus(focus) || pointer.focusedCard)) focusLink(link);
+        request(link, 'touch');
+      }
+    } else if (!contains(event.target)) {
+      dismiss();
+    }
+    pointer = null;
+  }
+
+  // Only this dispatcher can start, promote, open or dismiss a card.
+  // The pending record also identifies its async completions.
+  function dispatch(type, event) {
+    switch (type) {
+      case 'ready':
+        show(event);
+        break;
+      case 'focus-frame':
+        if (state !== event) break;
+        state.frame = null;
+        state.offsets = scrollOffsets(state.link);
+        break;
+      case 'pointerover': {
+        if (event.pointerType !== 'mouse') break;
+        if (contains(event.target)) {
+          clearTimeout(state.leave);
+          break;
+        }
+        const link = entryLink(event.target);
+        if (link && !link.contains(event.relatedTarget)) request(link, 'pointer');
+        break;
+      }
+      case 'pointerout': {
+        if (event.pointerType !== 'mouse' || !contains(event.target) ||
+            contains(event.relatedTarget) || protectedFromPointer()) break;
+        if (state.phase === 'pending') {
+          dismiss();
+        } else {
+          clearTimeout(state.leave);
+          const current = state;
+          state.leave = setTimeout(() => dispatch('pointer-left', current), 250);
+        }
+        break;
+      }
+      case 'pointer-left':
+        if (state === event && !protectedFromPointer()) dismiss();
+        break;
+      case 'pointerdown':
+        keyboard = false;
+        pointer = {
+          id: event.pointerId, type: event.pointerType,
+          focusedCard: state.card?.contains(document.activeElement) ? state.card : null,
+        };
+        break;
+      case 'pointerup': {
+        const press = pointer;
+        if (press?.id !== event.pointerId || press.type !== 'touch') break;
+        setTimeout(() => dispatch('touch-release', {press, target: event.target}), touchClickDelay);
+        break;
+      }
+      case 'touch-release':
+        if (pointer !== event.press) break;
+        if (!contains(event.target)) dismiss();
+        pointer = null;
+        break;
+      case 'click':
+        pointerClick(event);
+        break;
+      case 'pointercancel':
+        if (pointer?.id !== event.pointerId) break;
+        if (pointer.focusedCard && state.card === pointer.focusedCard && !contains(document.activeElement)) dismiss();
+        pointer = null;
+        break;
+      case 'focusin':
+        if (restoringFocus) break;
+        if (contains(event.target)) clearTimeout(state.leave);
+        else dismiss({restore: false});
+        if (keyboard) request(entryLink(event.target), 'keyboard');
+        break;
+      case 'focusout':
+        if (restoringFocus || !contains(event.target) || contains(event.relatedTarget)) break;
+        // A touch or a press on inert text can cause a blur before the
+        // browser chooses a click target. Keep the state until that choice.
+        if (!hasPageFocus(event.relatedTarget) && (pointer?.type === 'touch' ||
+            (state.card && pointer?.focusedCard === state.card))) break;
+        dismiss({restore: false});
+        break;
+      case 'keydown':
+        keyboard = true;
+        pointer = null;
+        if (event.key !== 'Escape' || state.phase === 'idle') break;
+        event.preventDefault();
+        dismiss({focusTrigger: true});
+        break;
+      case 'scroll': {
+        const container = event.target === window ? document : event.target;
+        if (state.link && !state.frame && container.contains?.(state.link) &&
+            moved(container, state.offsets.get(container))) dismiss();
+        break;
+      }
+      case 'resize':
+      case 'blur':
+        dismiss();
+        break;
+      case 'toggle': {
+        if (state.phase !== 'open') break;
+        const {toggle, noteText} = state;
+        const expanded = !noteText.classList.toggle('word-card-clamped');
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.textContent = expanded ? 'Show fewer notes' : 'Show all notes';
+        position(state);
+        break;
+      }
+    }
+  }
+
+  for (const type of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'click', 'pointercancel',
+    'focusin', 'focusout', 'keydown']) {
+    document.addEventListener(type, event => dispatch(type, event));
+  }
+  window.addEventListener('scroll', event => dispatch('scroll', event), {capture: true, passive: true});
+  window.addEventListener('resize', () => dispatch('resize'));
+  window.addEventListener('blur', () => dispatch('blur'));
 })();

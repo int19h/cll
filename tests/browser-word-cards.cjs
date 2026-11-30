@@ -142,7 +142,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
     own: node.getAttribute('lang'), effective: node.closest('[lang]')?.lang,
     isLojban: Boolean(node.closest(`.word-card-headword, .word-card-definition .foreignphrase,
       .word-card-meta em, .word-card-note-text a, .word-card-note-text em`)) ||
-      (!node.childElementCount && ['gismu', 'rafsi', 'cmavo'].includes(node.textContent.trim())),
+      (!node.childElementCount && node.textContent.trim() === 'rafsi'),
     tag: node.nodeName,
   })));
   const lang = await page.locator('html').getAttribute('lang');
@@ -191,21 +191,23 @@ async function keyboardAndLanguage(page, save, snapshots) {
   }
   assert.equal(await card.locator('.word-card-notes').count(), 0);
   assert.deepEqual((await card.locator('.word-card-meta [lang=jbo]').allTextContents()).map(text => text.trim()),
-                   ['cmavo', "selma'o", 'BAI']);
+                   ["selma'o", 'BAI']);
   await page.keyboard.press('Escape');
   await atKeyboard(page, gloss);
-  assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ["fu'ivla", "fu'ivla"]);
+  assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ["fu'ivla"]);
   assert((await card.locator('.word-card-glosses').textContent()).includes("morphologically fu'ivla"));
   await page.keyboard.press('Escape');
   await closed(page);
   await atKeyboard(page, dialect);
   assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ['ce ki tau jau']);
-  assert.deepEqual(await card.locator('.word-card-meta [lang=jbo]').allTextContents(), ["zi'evla"]);
+  assert.equal(await card.locator('.word-card-meta [lang]').count(), 0);
+  const noteLanguages = await card.locator('.word-card-note-text [lang=jbo]').allTextContents();
+  assert(noteLanguages.includes("jo'au") && !noteLanguages.includes('tcekitaujau'));
   await page.keyboard.press('Escape');
   await closed(page);
   await atKeyboard(page, homograph);
   assert.match(await card.locator('.word-card-glosses').textContent(), /\bdo\b/);
-  assert.equal(await card.locator('.word-card-glosses [lang=jbo]').count(), 0);
+  assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ['do']);
   await page.keyboard.press('Escape');
   await closed(page);
 
@@ -293,6 +295,137 @@ async function tapAtWordEdge(page, engine, layout) {
     assert.equal(click?.word, '#valsi-klama', 'WebKit did not retarget the test tap');
   }
   console.log(layout, 'native word-edge tap', edge, JSON.stringify(trace));
+}
+
+async function pendingTransitions(browser, url) {
+  const context = await browser.newContext({
+    viewport: {width: 1440, height: 900}, hasTouch: true, serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  const dataUrl = '**/words-data.js';
+  const address = new URL('section-BAI.html', url).href;
+  const finishes = {
+    show: async () => {},
+    focus: (_trigger, other) => other.locator('xpath=following-sibling::button[1]').focus(),
+    Escape: () => page.keyboard.press('Escape'),
+    scroll: () => page.evaluate(() => new Promise(resolve => {
+      window.addEventListener('scroll', resolve, {once: true});
+      window.scrollBy(0, 60);
+    })),
+    resize: () => page.setViewportSize({width: 1400, height: 880}),
+    outside: async () => {
+      await page.touchscreen.tap(2, 2);
+      // The outside release fallback needs time for compatibility click dispatch.
+      await page.waitForTimeout(400);
+    },
+    replace: (_trigger, other) => keyboardFocus(page, other),
+  };
+  const starts = {
+    keyboard: trigger => keyboardFocus(page, trigger),
+    pointer: trigger => trigger.hover(),
+    touch: trigger => trigger.tap(),
+  };
+  const isCard = async word => {
+    const card = dialog(page);
+    await card.waitFor();
+    assert.equal(await card.getAttribute('aria-label'), word + ': glossary entry');
+  };
+  try {
+    for (const [owner, start] of Object.entries(starts)) {
+      const actions = {...finishes};
+      if (owner === 'pointer') {
+        actions.leave = () => page.mouse.move(2, 2);
+        actions.pointerReplace = (_trigger, other) => other.hover();
+      }
+      actions.touchReplace = (_trigger, other) => other.tap();
+      for (const [action, finish] of Object.entries(actions)) {
+        let release;
+        const held = new Promise(resolve => { release = resolve; });
+        const route = async route => {
+          await held;
+          await route.continue();
+        };
+        await page.route(dataUrl, route);
+        try {
+          await page.setViewportSize({width: 1440, height: 900});
+          await page.goto(address);
+          await page.evaluate(() => document.fonts.ready);
+          const trigger = await fixture(page, 'pending-first', 'klama', 'top:25px;left:8px');
+          const other = await fixture(page, 'pending-other', 'kihu', 'top:25px;right:8px', "ki'u");
+          await other.evaluate(node =>
+            node.after(Object.assign(document.createElement('button'), {textContent: 'Outside card'})));
+          const requested = page.waitForRequest(dataUrl);
+          await start(trigger);
+          await requested;
+          await finish(trigger, other);
+          assert.equal(await dialog(page).count(), 0, 'dialog opened while data was held');
+          release();
+          await page.waitForFunction(() => Boolean(window.CLL_WORDS));
+          if (action === 'show') await isCard('klama');
+          else if (/replace/i.test(action)) await isCard("ki'u");
+          else {
+            // Allow the 300 ms hover delay to complete on a stale request.
+            await page.waitForTimeout(330);
+            assert.equal(await dialog(page).count(), 0, 'a canceled request opened a dialog');
+            if (action === 'Escape') assert(await focused(trigger));
+            if (action === 'focus') {
+              await other.hover();
+              await page.waitForTimeout(330);
+              assert.equal(await dialog(page).count(), 0, 'hover opened a card while focus was elsewhere');
+            }
+          }
+          console.log('pending transition', owner, action, 'passed');
+        } catch (cause) {
+          throw new Error(`Pending transition failed for ${owner} and ${action}`, {cause});
+        } finally {
+          release();
+          await page.unroute(dataUrl, route);
+        }
+      }
+    }
+
+    // Astra's actual section 9.6 case, with the data held or already loaded.
+    for (const delayed of [true, false]) {
+      let release;
+      const held = new Promise(resolve => { release = resolve; });
+      if (!delayed) release();
+      const route = async route => {
+        await held;
+        await route.continue();
+      };
+      await page.route(dataUrl, route);
+      try {
+        await page.goto(address);
+        await page.evaluate(() => document.fonts.ready);
+        const trigger = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+        const audio = trigger.locator('xpath=following-sibling::button[1]');
+        await trigger.evaluate(node => node.scrollIntoView({block: 'center'}));
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const requested = page.waitForRequest(dataUrl);
+        await trigger.tap();
+        await requested;
+        if (delayed) {
+          if (!await focused(trigger)) await trigger.focus();
+        } else {
+          await isCard('klama');
+          await dialog(page).getByRole('link', {name: 'Open in the glossary'}).focus();
+        }
+        await page.keyboard.press('Tab');
+        assert(await focused(audio), 'Tab should reach the pronunciation button');
+        release();
+        await page.waitForFunction(() => Boolean(window.CLL_WORDS));
+        await page.waitForTimeout(330);
+        await closed(page);
+        assert(await focused(audio), 'the canceled card changed focus');
+        console.log('section 9.6 touch then Tab', delayed ? 'pending' : 'open', 'passed');
+      } finally {
+        release();
+        await page.unroute(dataUrl, route);
+      }
+    }
+  } finally {
+    await context.close();
+  }
 }
 
 async function scrollers(browser, url) {
@@ -398,6 +531,7 @@ async function regressionChecks(browser, url, layout, output) {
     await context.close();
   }
   await scrollers(browser, url);
+  if (layout === 'sections') await pendingTransitions(browser, url);
 }
 
 if (require.main === module) {

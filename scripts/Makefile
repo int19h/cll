@@ -188,9 +188,9 @@ ifdef copydir
 	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js"
 endif
 
-# Use the generated glossary as the definition source for the word cards.
+# Solo builds (-s) use the real glossary. Only -t disables its generation.
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
-	scripts/generate_glossary.rb -b "$(builddir)" $(test) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
+	scripts/generate_glossary.rb -b "$(builddir)" $(filter -t,$(lastword $(test))) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
 
 # Do the actual chunking work.
 # offline=no skips sw.js. Any other value writes it.

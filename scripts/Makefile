@@ -110,7 +110,7 @@ SHELL=/bin/bash -o pipefail
 # rebuild the same output a clean build would produce.
 dtd_files := $(shell find dtd -type f | LC_ALL=C sort)
 html_copied_files := $(shell find assets -type f | LC_ALL=C sort)
-pdf_copied_files := $(shell find assets/css assets/fonts assets/media -type f ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
+pdf_copied_files := $(shell find assets/css assets/fonts assets/media -type f ! -path 'assets/css/word-cards.css' ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 epub_copied_files := $(shell find assets/fonts assets/media -type f ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 
 .PHONY: all
@@ -188,11 +188,15 @@ ifdef copydir
 	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js"
 endif
 
+# Use the generated glossary as the definition source for the word cards.
+$(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
+	scripts/generate_glossary.rb -b "$(builddir)" $(test) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
+
 # Do the actual chunking work.
 # offline=no skips sw.js. Any other value writes it.
 # cll_build does not forward arguments to make. Pass the variable in the environment:
 #   offline=no ./cll_build -n -T xhtml_nochunks
-$(builddir)/xhtml_%_chunks.done: xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files)
+$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files)
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	mkdir -p $(builddir)/xhtml_$*_chunks
 	xmlto -m xml/docbook2html_config_$*_chunks.xsl -x $(xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
@@ -203,6 +207,7 @@ $(builddir)/xhtml_%_chunks.done: xml/docbook2html_config_%_chunks.xsl xml/docboo
 	cp -pr $(PWD)/assets $(builddir)/xhtml_$*_chunks/
 	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 	cp -avr $(builddir)/sance.js $(builddir)/xhtml_$*_chunks/assets/scripts/sance.js
+	cp $(builddir)/words-data.js $(builddir)/xhtml_$*_chunks/assets/scripts/words-data.js
 	scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
 ifneq ($(offline),no)
 	scripts/xhtml_postprocess_offline.rb $(builddir)/xhtml_$*_chunks/ scripts/sw.template.js
@@ -238,6 +243,7 @@ $(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_confi
 	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css assets/css/prince.css > $(builddir)/pdf/final.css
 	
 	cp -pr $(PWD)/assets $(builddir)/pdf/
+	rm -f "$(builddir)/pdf/assets/css/word-cards.css"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/scripts"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/media/examples"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/media/vreji"
@@ -269,6 +275,7 @@ $(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_x
 	mkdir -p $(builddir)/weasyprint
 	rm -f $(builddir)/weasyprint/cll-weasyprint.html
 	cp -pr $(PWD)/assets $(builddir)/weasyprint/
+	rm -f "$(builddir)/weasyprint/assets/css/word-cards.css" "$(builddir)/weasyprint/assets/scripts/word-cards.js"
 	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css > $(builddir)/weasyprint/final.css
 	xmlto -m xml/docbook2html_config_prince.xsl -o $(builddir)/weasyprint/ -x $(xsl_base)/xhtml5/docbook.xsl xhtml-nochunks $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 	CLL_HTML_FORMAT=none scripts/xhtml_postprocess_cleanup.sh $(builddir)/weasyprint/

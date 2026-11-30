@@ -3,6 +3,8 @@
 
   <xsl:template name="user.head.content">
     <script defer="defer" src="assets/scripts/offline.js"></script>
+    <link rel="stylesheet" href="assets/css/word-cards.css" />
+    <script defer="defer" src="assets/scripts/word-cards.js" data-words-src="assets/scripts/words-data.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
   </xsl:template>
 

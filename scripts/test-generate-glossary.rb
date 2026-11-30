@@ -47,7 +47,7 @@ def stage_generator(repo, dir)
   scripts = File.join(dir, 'scripts')
   FileUtils.mkdir_p(File.join(dir, 'assets/media/vreji'))
   FileUtils.mkdir_p(File.join(scripts, 'weasyprint'))
-  %w[generate_glossary.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-signs.cjs
+  %w[generate_glossary.rb word_cards.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-signs.cjs
      weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
     FileUtils.cp(File.join(repo, 'scripts', file), File.join(scripts, file))
   end
@@ -92,8 +92,8 @@ Dir.mktmpdir do |dir|
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu"><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition></valsi>
-      <valsi word="cmatce"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce} and {unknown}.</notes><glossword word="teach" sense="a definition"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
     </dictionary>
     EOF
   SH
@@ -122,6 +122,26 @@ Dir.mktmpdir do |dir|
     check.(repaired == %w[x c m], "missing underscores were not repaired: #{repaired.inspect}")
     check.(doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.include?(' & '), 'prose was not XML-escaped')
     check.(doc.xpath('//@data-latex | //@data-mjx-texclass').empty?, 'MathJax-only metadata leaked into DocBook')
+    script, log, result = run_generator(scripts, build, '--word-cards')
+    check.(result.success? && script.start_with?('window.CLL_WORDS = '), "word card data failed:\n#{log}")
+    if result.success?
+      cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
+      check.(cards.keys.sort == %w[valsi-cinctu valsi-cmatce], 'card IDs differ from glossary IDs')
+      card = cards.fetch('valsi-cinctu')
+      definition = Nokogiri::XML::DocumentFragment.parse(card.fetch('definition'))
+      check.(definition.text.gsub(/\s+/, '') ==
+             doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.gsub(/\s+/, ''),
+             'card definition differs from the glossary')
+      check.(definition.xpath('.//m:math', ns).size == 5, 'card definition lost glossary MathML')
+      notes = Nokogiri::XML("<notes>#{card.fetch('notes')}</notes>")
+      check.(notes.xpath('.//m:math', ns).size == 1, 'card notes lost MathML')
+      check.(notes.at_xpath('//a[@href="#valsi-cmatce"]')&.text == 'cmatce' &&
+             notes.at_xpath('//em')&.text == 'unknown', 'note links do not match the glossary')
+      check.(card.values_at('type', 'rafsi', 'glosses', 'examples') == ['gismu', ['cit'], ['teach'], 1],
+             'card shows incorrect dictionary metadata')
+      check.(cards.fetch('valsi-cmatce')['type'] == "zi'evla" && !cards.fetch('valsi-cmatce').key?('notes'),
+             'card translated the type incorrectly or invented notes')
+    end
     # A checkout prepared by the old native installer can build offline.
     packages, log, result = Open3.capture3('ruby', File.join(scripts, 'mathjax_packages.rb'), build)
     check.(result.success?, "could not locate fixture packages:\n#{log}")

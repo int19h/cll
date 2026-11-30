@@ -97,7 +97,9 @@ module GlossaryMathML
     inputs = []
     pieces = definitions.map do |word, text|
       text.split(TOKENS).map do |part|
-        next coder.encode(part, :basic) unless part.start_with?('$')
+        unless part.start_with?('$')
+          next block_given? ? yield(part) : coder.encode(part, :basic)
+        end
 
         raise "#{word}: unmatched dollar in glossary text: #{text}" if part == '$'
 

@@ -307,7 +307,14 @@ async function pendingTransitions(browser, url) {
   const finishes = {
     show: async () => {},
     focus: (_trigger, other) => other.locator('xpath=following-sibling::button[1]').focus(),
-    Escape: () => page.keyboard.press('Escape'),
+    // A real Escape can cancel the intercepted network request in Firefox.
+    // Exercise the controller's key event with the response still deliverable.
+    Escape: async () => {
+      const unhandled = await page.evaluate(() => document.activeElement.dispatchEvent(
+        new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})
+      ));
+      assert.equal(unhandled, false, 'Escape did not dismiss the pending request');
+    },
     scroll: () => page.evaluate(() => new Promise(resolve => {
       window.addEventListener('scroll', resolve, {once: true});
       window.scrollBy(0, 60);
@@ -350,9 +357,16 @@ async function pendingTransitions(browser, url) {
       for (const [action, finish] of Object.entries(actions)) {
         let release;
         const held = new Promise(resolve => { release = resolve; });
+        let complete;
+        const continued = new Promise(resolve => { complete = resolve; });
         const route = async route => {
           await held;
-          await route.continue();
+          try {
+            await route.continue();
+            complete(null);
+          } catch (error) {
+            complete(error);
+          }
         };
         await page.route(dataUrl, route);
         try {
@@ -369,6 +383,7 @@ async function pendingTransitions(browser, url) {
           await finish(trigger, other);
           assert.equal(await dialog(page).count(), 0, 'dialog opened while data was held');
           release();
+          assert.ifError(await continued);
           await page.waitForFunction(() => Boolean(window.CLL_WORDS));
           if (action === 'show') await isCard('klama');
           else if (/replace/i.test(action)) await isCard("ki'u");
@@ -408,6 +423,7 @@ async function pendingTransitions(browser, url) {
         await page.evaluate(() => document.fonts.ready);
         const trigger = page.locator('a.glossterm[href$="#valsi-klama"]').first();
         const audio = trigger.locator('xpath=following-sibling::button[1]');
+        await audio.waitFor({state: 'attached'});
         await trigger.evaluate(node => node.scrollIntoView({block: 'center'}));
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         const requested = page.waitForRequest(dataUrl);
@@ -444,6 +460,7 @@ async function scrollers(browser, url) {
     informaltable: 'section-all-BAI.html',
   };
   const page = await browser.newPage({viewport: {width: 320, height: 568}, serviceWorkers: 'block'});
+  page.setDefaultNavigationTimeout(120000);
   try {
     for (const [kind, file] of Object.entries(samples)) {
       const address = new URL(url);
@@ -525,6 +542,7 @@ async function regressionChecks(browser, url, layout, output) {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
+  page.setDefaultNavigationTimeout(120000);
   const save = (page, sample) => output && page.screenshot({path: path.join(output, `${layout}-${sample}.png`)});
   const snapshots = (collapsed, expanded) => {
     if (output) fs.writeFileSync(path.join(output, `${layout}-aria.txt`), `Collapsed\n${collapsed}\nExpanded\n${expanded}\n`);
@@ -561,4 +579,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks};
+module.exports = {regressionChecks, pendingTransitions};

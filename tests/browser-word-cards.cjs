@@ -297,98 +297,113 @@ async function tapAtWordEdge(page, engine, layout) {
   console.log(layout, 'native word-edge tap', edge, JSON.stringify(trace));
 }
 
-async function pendingTransitions(browser, url) {
-  const context = await browser.newContext({
+async function withHeldData(browser, address, check, delay = true) {
+  // Give each case an empty document, input state and HTTP cache.
+  const page = await browser.newPage({
     viewport: {width: 1440, height: 900}, hasTouch: true, serviceWorkers: 'block',
   });
-  const page = await context.newPage();
   const dataUrl = '**/words-data.js';
+  let release;
+  let complete;
+  const held = new Promise(resolve => { release = resolve; });
+  const continued = new Promise(resolve => { complete = resolve; });
+  if (!delay) release();
+  await page.route(dataUrl, async route => {
+    await held;
+    try {
+      await route.continue();
+      complete(null);
+    } catch (error) {
+      complete(error);
+    }
+  });
+  try {
+    await page.goto(address);
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => typeof window.CLL_WORDS), 'undefined');
+    await check(page, {
+      requested: () => page.waitForRequest(dataUrl),
+      receive: async () => {
+        release();
+        assert.ifError(await continued);
+        await page.waitForFunction(() => Boolean(window.CLL_WORDS));
+      },
+    });
+  } finally {
+    release();
+    await page.close();
+  }
+}
+
+async function expectCard(page, word) {
+  const card = dialog(page);
+  await card.waitFor();
+  assert.equal(await card.getAttribute('aria-label'), word + ': glossary entry');
+}
+
+async function pendingTransitions(browser, url) {
   const address = new URL('section-BAI.html', url).href;
   const finishes = {
     show: async () => {},
-    focus: (_trigger, other) => other.locator('xpath=following-sibling::button[1]').focus(),
-    // A real Escape can cancel the intercepted network request in Firefox.
-    // Exercise the controller's key event with the response still deliverable.
-    Escape: async () => {
+    focus: (_page, _trigger, other) => other.locator('xpath=following-sibling::button[1]').focus(),
+    // Exercise the pending Escape handler without the browser's own
+    // Escape behavior interfering with the held network request.
+    Escape: async page => {
       const unhandled = await page.evaluate(() => document.activeElement.dispatchEvent(
         new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})
       ));
       assert.equal(unhandled, false, 'Escape did not dismiss the pending request');
     },
-    scroll: () => page.evaluate(() => new Promise(resolve => {
+    scroll: page => page.evaluate(() => new Promise(resolve => {
       window.addEventListener('scroll', resolve, {once: true});
       window.scrollBy(0, 60);
     })),
-    resize: () => page.setViewportSize({width: 1400, height: 880}),
-    outside: async () => {
+    resize: page => page.setViewportSize({width: 1400, height: 880}),
+    outside: async page => {
       await page.touchscreen.tap(2, 2);
       // The outside release fallback needs time for compatibility click dispatch.
       await page.waitForTimeout(400);
     },
-    replace: (_trigger, other) => keyboardFocus(page, other),
+    replace: (page, _trigger, other) => keyboardFocus(page, other),
+    touchReplace: (_page, _trigger, other) => other.tap(),
   };
   const starts = {
-    keyboard: trigger => keyboardFocus(page, trigger),
-    pointer: trigger => trigger.hover(),
-    touch: trigger => trigger.tap(),
+    keyboard: keyboardFocus,
+    pointer: (_page, trigger) => trigger.hover(),
+    touch: (_page, trigger) => trigger.tap(),
   };
-  const isCard = async word => {
-    const card = dialog(page);
-    await card.waitFor();
-    assert.equal(await card.getAttribute('aria-label'), word + ': glossary entry');
-  };
-  try {
-    for (const [owner, start] of Object.entries(starts)) {
-      const actions = {...finishes};
-      if (owner === 'pointer') {
-        actions.leave = () => page.mouse.move(2, 2);
-        actions.pointerReplace = (_trigger, other) => other.hover();
-      }
-      if (owner === 'touch') {
-        actions.cancelGesture = trigger => trigger.evaluate(link => {
-          link.focus({preventScroll: true});
-          const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
-          document.body.dispatchEvent(new PointerEvent('pointerdown', touch));
-          link.blur();
-          document.body.dispatchEvent(new PointerEvent('pointercancel', touch));
-        });
-      }
-      actions.touchReplace = (_trigger, other) => other.tap();
-      for (const [action, finish] of Object.entries(actions)) {
-        let release;
-        const held = new Promise(resolve => { release = resolve; });
-        let complete;
-        const continued = new Promise(resolve => { complete = resolve; });
-        const route = async route => {
-          await held;
-          try {
-            await route.continue();
-            complete(null);
-          } catch (error) {
-            complete(error);
-          }
-        };
-        await page.route(dataUrl, route);
-        try {
-          await page.setViewportSize({width: 1440, height: 900});
-          await page.goto(address);
-          await page.evaluate(() => document.fonts.ready);
+  for (const [owner, start] of Object.entries(starts)) {
+    const actions = {...finishes};
+    if (owner === 'pointer') {
+      actions.leave = page => page.mouse.move(2, 2);
+      actions.pointerReplace = (_page, _trigger, other) => other.hover();
+    }
+    if (owner === 'touch') {
+      actions.cancelGesture = (_page, trigger) => trigger.evaluate(link => {
+        link.focus({preventScroll: true});
+        const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
+        document.body.dispatchEvent(new PointerEvent('pointerdown', touch));
+        link.blur();
+        document.body.dispatchEvent(new PointerEvent('pointercancel', touch));
+      });
+    }
+    for (const [action, finish] of Object.entries(actions)) {
+      try {
+        await withHeldData(browser, address, async (page, data) => {
           const trigger = await fixture(page, 'pending-first', 'klama', 'top:25px;left:8px');
           const other = await fixture(page, 'pending-other', 'kihu', 'top:25px;right:8px', "ki'u");
           await other.evaluate(node =>
             node.after(Object.assign(document.createElement('button'), {textContent: 'Outside card'})));
-          const requested = page.waitForRequest(dataUrl);
-          await start(trigger);
+          const requested = data.requested();
+          await start(page, trigger);
           await requested;
-          await finish(trigger, other);
+          await finish(page, trigger, other);
           assert.equal(await dialog(page).count(), 0, 'dialog opened while data was held');
-          release();
-          assert.ifError(await continued);
-          await page.waitForFunction(() => Boolean(window.CLL_WORDS));
-          if (action === 'show') await isCard('klama');
-          else if (/replace/i.test(action)) await isCard("ki'u");
+          await data.receive();
+          if (action === 'show') await expectCard(page, 'klama');
+          else if (/replace/i.test(action)) await expectCard(page, "ki'u");
           else {
-            // Allow the 300 ms hover delay to complete on a stale request.
+            // Allow the hover delay to complete on a stale request.
             await page.waitForTimeout(330);
             assert.equal(await dialog(page).count(), 0, 'a canceled request opened a dialog');
             if (action === 'Escape') assert(await focused(trigger));
@@ -399,70 +414,55 @@ async function pendingTransitions(browser, url) {
             }
           }
           console.log('pending transition', owner, action, 'passed');
-        } catch (cause) {
-          throw new Error(`Pending transition failed for ${owner} and ${action}`, {cause});
-        } finally {
-          release();
-          await page.unroute(dataUrl, route);
-        }
+        });
+      } catch (cause) {
+        throw new Error(`Pending transition failed for ${owner} and ${action}`, {cause});
       }
     }
+  }
 
-    // Native focus can scroll a previously offscreen word into view.
-    // That reveal should not cancel the new keyboard selection.
+  // Native focus can scroll a previously offscreen word into view.
+  // That reveal should not cancel the new keyboard selection.
+  await withHeldData(browser, address, async (page, data) => {
     await page.setViewportSize({width: 1440, height: 300});
-    await page.goto(address);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const deepWord = page.locator('a.glossterm[href$="#valsi-klama"]').last();
     const before = await page.evaluate(() => scrollY);
+    const requested = data.requested();
     await deepWord.focus();
-    await isCard('klama');
+    await requested;
+    await data.receive();
+    await expectCard(page, 'klama');
     assert(await focused(deepWord));
     assert((await page.evaluate(() => scrollY)) > before, 'the native focus probe did not scroll');
     console.log('keyboard focus reveal passed');
-    await page.setViewportSize({width: 1440, height: 900});
+  });
 
-    // Astra's actual section 9.6 case, with the data held or already loaded.
-    for (const delayed of [true, false]) {
-      let release;
-      const held = new Promise(resolve => { release = resolve; });
-      if (!delayed) release();
-      const route = async route => {
-        await held;
-        await route.continue();
-      };
-      await page.route(dataUrl, route);
-      try {
-        await page.goto(address);
-        await page.evaluate(() => document.fonts.ready);
-        const trigger = page.locator('a.glossterm[href$="#valsi-klama"]').first();
-        const audio = trigger.locator('xpath=following-sibling::button[1]');
-        await audio.waitFor({state: 'attached'});
-        await trigger.evaluate(node => node.scrollIntoView({block: 'center'}));
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-        const requested = page.waitForRequest(dataUrl);
-        await trigger.tap();
-        await requested;
-        if (delayed) {
-          if (!await focused(trigger)) await trigger.focus();
-        } else {
-          await isCard('klama');
-          await dialog(page).getByRole('link', {name: 'Open in the glossary'}).focus();
-        }
-        await page.keyboard.press('Tab');
-        assert(await focused(audio), 'Tab should reach the pronunciation button');
-        release();
-        await page.waitForFunction(() => Boolean(window.CLL_WORDS));
-        await page.waitForTimeout(330);
-        await closed(page);
-        assert(await focused(audio), 'the canceled card changed focus');
-        console.log('section 9.6 touch then Tab', delayed ? 'pending' : 'open', 'passed');
-      } finally {
-        release();
-        await page.unroute(dataUrl, route);
+  // Astra's actual section 9.6 case, with the data held or already loaded.
+  for (const delayed of [true, false]) {
+    await withHeldData(browser, address, async (page, data) => {
+      const trigger = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+      const audio = trigger.locator('xpath=following-sibling::button[1]');
+      await audio.waitFor({state: 'attached'});
+      await trigger.evaluate(node => node.scrollIntoView({block: 'center'}));
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const requested = data.requested();
+      await trigger.tap();
+      await requested;
+      if (delayed) {
+        if (!await focused(trigger)) await trigger.focus();
+      } else {
+        await expectCard(page, 'klama');
+        await dialog(page).getByRole('link', {name: 'Open in the glossary'}).focus();
       }
-    }
-  } finally {
-    await context.close();
+      await page.keyboard.press('Tab');
+      assert(await focused(audio), 'Tab should reach the pronunciation button');
+      await data.receive();
+      await page.waitForTimeout(330);
+      await closed(page);
+      assert(await focused(audio), 'the canceled card changed focus');
+      console.log('section 9.6 touch then Tab', delayed ? 'pending' : 'open', 'passed');
+    }, delayed);
   }
 }
 

@@ -142,7 +142,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
     own: node.getAttribute('lang'), effective: node.closest('[lang]')?.lang,
     isLojban: Boolean(node.closest(`.word-card-headword, .word-card-definition .foreignphrase,
       .word-card-meta em, .word-card-note-text a, .word-card-note-text em`)) ||
-      (!node.childElementCount && ['gismu', 'rafsi'].includes(node.textContent.trim())),
+      (!node.childElementCount && ['gismu', 'rafsi', 'cmavo'].includes(node.textContent.trim())),
     tag: node.nodeName,
   })));
   const lang = await page.locator('html').getAttribute('lang');
@@ -190,6 +190,8 @@ async function keyboardAndLanguage(page, save, snapshots) {
     assert.equal(await card.locator(selector).evaluate(node => node.closest('[lang]').lang), lang);
   }
   assert.equal(await card.locator('.word-card-notes').count(), 0);
+  assert.deepEqual((await card.locator('.word-card-meta [lang=jbo]').allTextContents()).map(text => text.trim()),
+                   ['cmavo', "selma'o", 'BAI']);
   await page.keyboard.press('Escape');
   await atKeyboard(page, gloss);
   assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ["fu'ivla", "fu'ivla"]);

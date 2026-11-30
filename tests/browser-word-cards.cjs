@@ -276,7 +276,15 @@ async function cardTextBounds(content, phrase) {
 async function insideInteractions(page, layout) {
   const paragraph = page.locator('p').filter({hasText: 'Some BAI cmavo make sense with as well as without a SE cmavo.'}).first();
   const trigger = paragraph.locator('a.glossterm[href$="#valsi-klama"]').first();
-  await trigger.evaluate(link => link.scrollIntoView({block: 'center'}));
+  await trigger.evaluate(link => {
+    link.scrollIntoView({block: 'center'});
+    const outside = document.createElement('button');
+    outside.id = 'card-interaction-outside';
+    outside.textContent = 'Next control';
+    outside.style.cssText = 'position:fixed;left:2px;bottom:2px';
+    link.after(outside);
+  });
+  const outsideControl = page.locator('#card-interaction-outside');
   await page.evaluate(() => {
     // Observe an actual link click without leaving the fixture page.
     const fixture = new AbortController();
@@ -381,11 +389,10 @@ async function insideInteractions(page, layout) {
     await page.mouse.click((menu.left + menu.right) / 2, menu.y, {button: 'right'});
     await page.waitForFunction(() => window.cardContextMenu === 1);
     await check('context menu');
-    await trigger.locator('xpath=following-sibling::button[1]').waitFor({state: 'attached'});
     await card.getByRole('link', {name: 'Open in the glossary'}).focus();
     await page.keyboard.press('Tab');
     await closed(page);
-    assert(!await focused(trigger), 'outside Tab should keep its new focus');
+    assert(await focused(outsideControl), 'outside Tab should keep its new focus');
 
     await open();
     await trigger.evaluate(link => {
@@ -408,7 +415,10 @@ async function insideInteractions(page, layout) {
     await escape();
     console.log(layout, 'inside-card interaction passed', Object.keys(clicks), 'selection', selection.text);
   } finally {
-    await page.evaluate(() => window.cardInteractionFixture.abort());
+    await outsideControl.evaluate(control => {
+      window.cardInteractionFixture.abort();
+      control.remove();
+    });
   }
 }
 

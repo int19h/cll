@@ -86,14 +86,19 @@ Dir.mktmpdir do |dir|
   scripts = stage_generator(repo, dir)
   build = File.join(dir, 'build')
   FileUtils.mkdir_p(build)
-  File.write(File.join(build, 'cll_preglossary.xml'), '<book><para><valsi>cinctu</valsi><valsi>cmatce</valsi></para></book>')
+  File.write(File.join(build, 'cll_preglossary.xml'),
+             "<book><para><valsi>cinctu</valsi><valsi>cmatce</valsi><valsi>.alis.</valsi>" \
+             "<valsi>lo'u</valsi><valsi>lonu</valsi></para></book>")
   dictionary = File.join(scripts, 'update_jbovlaste_xml.sh')
   File.write(dictionary, <<~'SH')
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce} and {unknown}.</notes><glossword word="teach" sense="a definition"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}.</notes><glossword word="teach" sense="a definition"/><glossword word="lo'u"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
       <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
+      <valsi word=".alis."><definition>A name.</definition></valsi>
+      <valsi word="lo'u"><definition>Open quotation.</definition></valsi>
+      <valsi word="lonu"><definition>An event.</definition></valsi>
     </dictionary>
     EOF
   SH
@@ -126,7 +131,7 @@ Dir.mktmpdir do |dir|
     check.(result.success? && script.start_with?('window.CLL_WORDS = '), "word card data failed:\n#{log}")
     if result.success?
       cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
-      check.(cards.keys.sort == %w[valsi-cinctu valsi-cmatce], 'card IDs differ from glossary IDs')
+      check.(cards.keys.sort == %w[valsi-alis valsi-cinctu valsi-cmatce valsi-lohu valsi-lonu], 'card IDs differ from glossary IDs')
       card = cards.fetch('valsi-cinctu')
       definition = Nokogiri::XML::DocumentFragment.parse(card.fetch('definition'))
       check.(definition.text.gsub(/\s+/, '') ==
@@ -137,7 +142,16 @@ Dir.mktmpdir do |dir|
       check.(notes.xpath('.//m:math', ns).size == 1, 'card notes lost MathML')
       check.(notes.at_xpath('//a[@href="#valsi-cmatce"]')&.text == 'cmatce' &&
              notes.at_xpath('//em')&.text == 'unknown', 'note links do not match the glossary')
-      check.(card.values_at('type', 'rafsi', 'glosses', 'examples') == ['gismu', ['cit'], ['teach'], 1],
+      links = notes.xpath('//a').to_h { |ref| [ref['href'], [ref.text, ref['lang']]] }
+      check.(links == {'#valsi-cmatce' => %w[cmatce jbo], '#valsi-alis' => %w[.alis. jbo],
+                       '#valsi-lohu' => %w[lo’u jbo], '#valsi-lonu' => %w[lonu jbo]},
+             "dotted name, apostrophe or compound links differ: #{links.inspect}")
+      emphasis = notes.xpath('//em').map { |ref| [ref.text, ref['lang']] }
+      check.(emphasis == [['unknown', 'jbo'], ['lo broda', 'jbo'],
+                          ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'en']] &&
+             !notes.root.text.match?(/[{}]/), 'phrase references or language suffix leaked')
+      check.(card.values_at('type', 'rafsi', 'glosses', 'lojbanGlosses', 'examples') ==
+             ['gismu', ['cit'], ['teach', "lo'u"], ["lo'u"], 1],
              'card shows incorrect dictionary metadata')
       check.(cards.fetch('valsi-cmatce')['type'] == "zi'evla" && !cards.fetch('valsi-cmatce').key?('notes'),
              'card translated the type incorrectly or invented notes')
@@ -216,6 +230,21 @@ Dir.mktmpdir do |dir|
   end
 
   source = File.read(dictionary)
+  token = '\mmlToken{mi}[href="#valsi-cmatce" style="color:red" id="fixture" class="fixture" mathvariant="bold"]{z}'
+  File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{token}$" }.sub('<notes>$x_2$') { "<notes>$#{token}$" })
+  xml, stderr, status = run_generator(scripts, build)
+  check.(status.success?, "failed to filter a glossary token:\n#{stderr}")
+  script, stderr, status = run_generator(scripts, build, '--word-cards')
+  check.(status.success?, "failed to filter a card token:\n#{stderr}")
+  if status.success?
+    card = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';')).fetch('valsi-cinctu')
+    [xml, card.fetch('definition'), card.fetch('notes')].each do |markup|
+      fragment = Nokogiri::XML::DocumentFragment.parse(markup)
+      stylized = fragment.xpath('.//*[local-name()="mi" and text()="z"]')
+      check.(stylized.size == 1 && stylized.first.keys == ['mathvariant'] && stylized.first['mathvariant'] == 'bold',
+             "MathML must keep the variant and strip link, style, ID and class: #{stylized}")
+    end
+  end
   [
     '\frac{a}{??}?', '?\frac{??}{a}', '\frac{??}{?}', '?\sqrt{??}',
     '??\quad?', '?\quad??', '\phantom{???}', '?\phantom{?}??', '???^2',
@@ -275,6 +304,7 @@ Dir.mktmpdir do |dir|
 
   {
     '\notARealTeXCommand' => 'Undefined control sequence',
+    '\mmlToken{mi}[onclick="unused"]{z}' => 'not a recognized attribute',
     '\ref{missing}' => 'could not resolve an equation reference',
     '1 + \eqref{missing}' => 'could not resolve an equation reference',
     '\sqrt{\ref{missing}}' => 'could not resolve an equation reference',

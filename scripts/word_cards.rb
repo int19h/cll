@@ -9,7 +9,7 @@ module WordCards
     'cmavo-compound' => 'cmavo compound', 'bu-letteral' => 'letteral',
     "fu'ivla" => "zi'evla", 'experimental cmavo' => 'cmavo', 'experimental gismu' => 'gismu'
   }.freeze
-  REFERENCES = /\{([.a-zA-Z',]+)\}/
+  REFERENCES = /\{([^{}]+)\}/
   XML = Nokogiri::XML::Node::SaveOptions::AS_XML
 
   def self.script(glossary, entries_by_word, build_dir:, packages_dir:)
@@ -34,6 +34,10 @@ module WordCards
       card[:selmaho] = sources.flat_map { |source| source.xpath('selmaho').map(&:text) }.uniq.join(' ') if type&.start_with?('cmavo')
       card[:rafsi] = values(sources, 'rafsi') { |rafsi| rafsi.text }
       card[:glosses] = values(sources, 'glossword') { |gloss| gloss['word'] }
+      # An exact Lojban spelling with an apostrophe distinguishes glosses
+      # like fu'ivla from English glosses that happen to be glossary IDs.
+      lojban_glosses = card[:glosses].select { |gloss| gloss.include?("'") && glossary_id(gloss, entries) }
+      card[:lojbanGlosses] = lojban_glosses unless lojban_glosses.empty?
       unless notes[index].last.empty?
         card[:notes] = html(rendered_notes.fetch(index))
         card[:longNotes] = true if notes[index].last.length > 200
@@ -51,16 +55,24 @@ module WordCards
   def self.note_text(text, entries)
     coder = HTMLEntities.new
     text.split(REFERENCES).map.with_index do |part, index|
-      label = coder.encode(part, :basic)
-      next label if index.even?
+      next coder.encode(part, :basic) if index.even?
 
-      id = "valsi-#{slugify(part)}"
-      if entries[id] && bare_spelling(entries.fetch(id)) == bare_spelling(part)
+      # A dictionary reference can name a phrase or carry a language suffix.
+      spelling, language = part.strip.split(/!([a-z]{2,3})\z/, 2)
+      language ||= 'jbo'
+      label = coder.encode(spelling, :basic)
+      id = glossary_id(spelling.tr('’', "'"), entries) if language == 'jbo'
+      if id
         %(<a href="##{id}" lang="jbo">#{label}</a>)
       else
-        %(<em lang="jbo">#{label}</em>)
+        %(<em lang="#{language}">#{label}</em>)
       end
     end.join
+  end
+
+  def self.glossary_id(spelling, entries)
+    id = "valsi-#{slugify(spelling)}"
+    id if entries.key?(id) && bare_spelling(entries.fetch(id)) == bare_spelling(spelling)
   end
 
   def self.html(markup)
@@ -77,5 +89,5 @@ module WordCards
     fragment.xpath('.//*[local-name()="math"]/text()[normalize-space(.) = ""]').unlink
     fragment.to_xml(save_with: XML)
   end
-  private_class_method :values, :note_text, :html
+  private_class_method :values, :note_text, :glossary_id, :html
 end

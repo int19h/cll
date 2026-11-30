@@ -18,12 +18,24 @@ const {liteAdaptor} = load('@mathjax/src/js/adaptors/liteAdaptor.js');
 const {RegisterHTMLHandler} = load('@mathjax/src/js/handlers/html.js');
 load('@mathjax/src/js/input/tex/ams/AmsConfiguration.js');
 
+const presentationAttributes = new Set([
+  'accent', 'accentunder', 'align', 'columnalign', 'columnlines', 'columnspacing',
+  'columnspan', 'columnwidth', 'depth', 'displaystyle', 'equalcolumns',
+  'equalrows', 'fence', 'form', 'frame', 'framespacing', 'height', 'indentshift',
+  'largeop', 'linethickness', 'lspace', 'mathsize', 'mathvariant', 'maxsize',
+  'minsize', 'movablelimits', 'rowalign', 'rowlines', 'rowspacing', 'rowspan',
+  'rspace', 'scriptlevel', 'separator', 'stretchy', 'symmetric', 'voffset', 'width',
+]);
+
 class DocBookMathML extends SerializedMmlVisitor {
   getAttributeList(node) {
     const attributes = super.getAttributeList(node);
     for (const name of Object.keys(attributes)) {
-      // Strip MathJax's private attributes to satisfy the DocBook DTD.
-      if (name.startsWith('data-')) delete attributes[name];
+      // Both DocBook and the cards consume this output. Keep layout
+      // attributes and the root namespace, independent of the TeX source.
+      if (name === 'xmlns' && node.kind === 'math' &&
+          attributes[name] === 'http://www.w3.org/1998/Math/MathML') continue;
+      if (!presentationAttributes.has(name)) delete attributes[name];
     }
     return attributes;
   }

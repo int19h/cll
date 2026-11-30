@@ -59,6 +59,7 @@
     // The fixed-position box is a sibling of the trigger in tab order.
     card.id = 'cll-word-card';
     card.className = 'word-card';
+    card.lang = document.documentElement.lang;
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-label', `${entry.word}: glossary entry`);
     if (touch) card.classList.add('word-card-touch');
@@ -89,11 +90,17 @@
     if (entry.glosses.length) {
       const glosses = part(card, 'span', 'word-card-glosses');
       label(glosses, 'glosses ');
-      glosses.append(entry.glosses.join('; '));
+      entry.glosses.forEach((text, index) => {
+        if (index) glosses.append('; ');
+        if (entry.lojbanGlosses?.includes(text)) part(glosses, 'span', null, text).lang = 'jbo';
+        else glosses.append(text);
+      });
     }
+    let toggle;
+    let noteText;
+    const references = new Map();
     if (entry.notes) {
       const notes = part(card, 'span', 'word-card-notes');
-      let toggle;
       if (entry.longNotes) {
         // The button comes first in tab order, and appears below the excerpt.
         toggle = part(notes, 'button', 'word-card-more', 'Show all notes');
@@ -101,20 +108,21 @@
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-controls', 'cll-word-card-notes');
       }
-      const content = part(notes, 'span', 'word-card-note-text');
-      content.id = 'cll-word-card-notes';
-      label(content, 'notes ');
-      const text = part(content, 'span');
+      noteText = part(notes, 'span', 'word-card-note-text');
+      noteText.id = 'cll-word-card-notes';
+      label(noteText, 'notes ');
+      const text = part(noteText, 'span');
       text.innerHTML = entry.notes;
       for (const reference of text.querySelectorAll('a[href^="#valsi-"]')) {
         const destination = new URL(link.href);
         destination.hash = reference.hash;
         reference.href = destination.href;
+        references.set(reference, reference.href);
       }
       if (toggle) {
-        content.classList.add('word-card-clamped');
+        noteText.classList.add('word-card-clamped');
         toggle.addEventListener('click', () => {
-          const expanded = !content.classList.toggle('word-card-clamped');
+          const expanded = !noteText.classList.toggle('word-card-clamped');
           toggle.setAttribute('aria-expanded', String(expanded));
           toggle.textContent = expanded ? 'Show fewer notes' : 'Show all notes';
           position(active);
@@ -127,13 +135,11 @@
       const noun = entry.examples === 1 ? 'example' : 'examples';
       part(footer, 'span', null, `${entry.examples} ${noun} there`);
     }
-    return card;
+    return {card, link, noteText, toggle, references};
   }
 
   function position(state) {
-    const {card, link} = state;
-    state.scrollX = window.scrollX;
-    state.scrollY = window.scrollY;
+    const {card, link, noteText, toggle, references} = state;
     const viewport = document.documentElement;
     const bounds = link.getBoundingClientRect();
     const margin = narrow.matches ? 16 : edge;
@@ -141,28 +147,34 @@
     card.style.maxWidth = `${width}px`;
     card.style.width = narrow.matches ? `${width}px` : '';
     card.style.maxHeight = '';
-    const below = viewport.clientHeight - bounds.bottom - gap - edge;
-    const above = bounds.top - gap - edge;
+    const belowStart = Math.max(edge, bounds.bottom + gap);
+    const aboveEnd = Math.min(viewport.clientHeight - edge, bounds.top - gap);
+    const below = viewport.clientHeight - edge - belowStart;
+    const above = aboveEnd - edge;
     if (state.above === undefined) {
-      state.above = card.offsetHeight > below;
+      const height = card.getBoundingClientRect().height;
+      state.above = height > below && (height <= above || above > below);
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
-    const left = narrow.matches ? margin : Math.max(margin, Math.min(bounds.left, viewport.clientWidth - margin - card.offsetWidth));
+    const {width: cardWidth, height: cardHeight} = card.getBoundingClientRect();
+    const left = narrow.matches ? margin : Math.max(margin, Math.min(bounds.left, viewport.clientWidth - margin - cardWidth));
+    const top = state.above ? aboveEnd - cardHeight : belowStart;
     card.style.left = `${left}px`;
-    card.style.top = `${state.above ? bounds.top - gap - card.offsetHeight : bounds.bottom + gap}px`;
+    card.style.top = `${Math.max(edge, Math.min(top, viewport.clientHeight - edge - cardHeight))}px`;
 
-    const notes = card.querySelector('.word-card-note-text');
-    if (notes) {
-      const clipped = notes.classList.contains('word-card-clamped');
-      const bottom = notes.getBoundingClientRect().bottom;
-      for (const link of notes.querySelectorAll('a')) {
-        const hidden = clipped && link.getBoundingClientRect().bottom > bottom + 0.5;
-        if (hidden) {
-          link.tabIndex = -1;
-          link.setAttribute('aria-hidden', 'true');
+    if (toggle) {
+      const clipped = noteText.classList.contains('word-card-clamped');
+      const bottom = noteText.getBoundingClientRect().bottom;
+      const hidden = new Set(clipped ? [...references.keys()].filter(reference =>
+        reference.getBoundingClientRect().bottom > bottom + 0.5) : []);
+      for (const [reference, href] of references) {
+        // An offscreen reference is plain text in the collapsed note. The
+        // complete sentence stays available to assistive technology.
+        if (hidden.has(reference)) {
+          if (reference === document.activeElement) toggle.focus({preventScroll: true});
+          reference.removeAttribute('href');
         } else {
-          link.removeAttribute('tabindex');
-          link.removeAttribute('aria-hidden');
+          reference.href = href;
         }
       }
     }
@@ -176,14 +188,24 @@
     opening = null;
   }
 
-  function closeCard() {
+  function focusLink(link) {
+    restoringFocus = true;
+    link.focus({preventScroll: true});
+    restoringFocus = false;
+  }
+
+  function closeCard({restore = true, focusTrigger = false} = {}) {
     clearTimeout(leaveTimer);
     if (!active) return;
     const {link, card} = active;
+    const focus = document.activeElement;
+    const restoreFocus = focusTrigger || (restore && (card.contains(focus) ||
+      (pointer?.focusedCard === card && (focus === document.body || !focus))));
     active = null;
     link.removeAttribute('aria-expanded');
     link.removeAttribute('aria-controls');
     link.classList.remove('word-card-active');
+    if (restoreFocus) focusLink(link);
     card.remove();
   }
 
@@ -198,6 +220,7 @@
 
   function open(link, method) {
     if (active?.link === link || (opening?.link === link && opening.method === method)) return;
+    if (method === 'hover' && active?.card.contains(document.activeElement)) return;
     cancelOpening();
     const request = {link, method};
     opening = request;
@@ -208,14 +231,21 @@
       opening = null;
       const id = link.hash.slice(1);
       if (!words || !Object.hasOwn(words, id) || !link.isConnected) return;
+      if (method === 'hover' && active?.card.contains(document.activeElement)) return;
       closeCard();
-      const card = makeCard(link, words[id], method === 'touch');
-      active = {link, card};
+      active = makeCard(link, words[id], method === 'touch');
+      const {card} = active;
       link.after(card);
       link.classList.add('word-card-active');
       link.setAttribute('aria-expanded', 'true');
       link.setAttribute('aria-controls', card.id);
       position(active);
+      // Ignore scroll events queued while the browser brought a newly
+      // focused trigger into view.
+      active.scrollOffsets = new Map([[document, scrollOffset(document)]]);
+      for (let ancestor = link.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        active.scrollOffsets.set(ancestor, scrollOffset(ancestor));
+      }
     };
     if (method === 'hover') {
       request.timer = setTimeout(show, 300);
@@ -255,20 +285,36 @@
 
   document.addEventListener('pointerdown', event => {
     keyboard = false;
-    pointer = {link: entryLink(event.target), type: event.pointerType};
-    if (event.pointerType === 'touch' && !contains(active, event.target) && !contains(opening, event.target)) dismiss();
+    pointer = {
+      link: entryLink(event.target), type: event.pointerType,
+      focusedCard: active?.card.contains(document.activeElement) ? active.card : null,
+    };
   });
 
   document.addEventListener('click', event => {
-    const link = entryLink(event.target);
-    if (!link || event.defaultPrevented || !event.detail || pointer?.link !== link || pointer.type !== 'touch') return;
-    if (active?.link === link || opening?.link === link) {
+    const press = event.detail ? pointer : null;
+    if (press?.type === 'touch' && !contains(active, event.target) && !contains(opening, event.target)) {
       dismiss();
-      return;
+    } else if (press?.focusedCard && active?.card === press.focusedCard &&
+        !contains(active, event.target) && !contains(active, document.activeElement)) {
+      closeCard();
     }
-    if (loadingFailed || (loadedWords && !Object.hasOwn(loadedWords, link.hash.slice(1)))) return;
-    event.preventDefault();
-    open(link, 'touch');
+    const link = entryLink(event.target);
+    if (link && !event.defaultPrevented && press?.link === link && press.type === 'touch') {
+      if (active?.link === link || opening?.link === link) {
+        dismiss();
+      } else if (!loadingFailed && (!loadedWords || Object.hasOwn(loadedWords, link.hash.slice(1)))) {
+        event.preventDefault();
+        open(link, 'touch');
+      }
+    }
+    pointer = null;
+  });
+
+  document.addEventListener('pointercancel', () => {
+    if (pointer?.focusedCard && active?.card === pointer.focusedCard &&
+        !contains(active, document.activeElement)) closeCard();
+    pointer = null;
   });
 
   document.addEventListener('focusin', event => {
@@ -282,7 +328,14 @@
   });
 
   document.addEventListener('focusout', event => {
-    if (contains(active, event.target) && !contains(active, event.relatedTarget)) closeCard();
+    if (contains(active, event.target) && !contains(active, event.relatedTarget)) {
+      // A pointer on inert text can clear focus before the click. Handle
+      // that dismissal after the browser has chosen its focus target.
+      const destination = event.relatedTarget;
+      if ((destination && destination !== document.body) || pointer?.focusedCard !== active.card) {
+        closeCard({restore: false});
+      }
+    }
     if (opening?.method === 'keyboard' && opening.link === event.target) cancelOpening();
   });
 
@@ -290,17 +343,23 @@
     keyboard = true;
     pointer = null;
     if (event.key !== 'Escape' || (!active && !opening)) return;
-    const link = (active || opening).link;
+    const link = opening?.link;
     event.preventDefault();
-    dismiss();
-    restoringFocus = true;
-    link.focus({preventScroll: true});
-    restoringFocus = false;
+    cancelOpening();
+    if (active) closeCard({focusTrigger: true});
+    else focusLink(link);
   });
 
-  window.addEventListener('scroll', () => {
-    if (opening?.frame || (active && window.scrollX === active.scrollX && window.scrollY === active.scrollY)) return;
-    dismiss();
-  }, {passive: true});
+  function scrollOffset(container) {
+    return container === document ? [window.scrollX, window.scrollY] : [container.scrollLeft, container.scrollTop];
+  }
+
+  window.addEventListener('scroll', event => {
+    const container = event.target === window ? document : event.target;
+    if (opening && !opening.frame && container.contains?.(opening.link)) cancelOpening();
+    if (!active || !container.contains?.(active.link)) return;
+    const previous = active.scrollOffsets.get(container);
+    if (!previous || scrollOffset(container).some((offset, index) => offset !== previous[index])) closeCard();
+  }, {capture: true, passive: true});
   window.addEventListener('resize', dismiss);
 })();

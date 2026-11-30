@@ -165,7 +165,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
   await page.keyboard.press('Escape');
   await closed(page);
 
-  const original = page.url();
+  const activationUrl = page.url();
   const tapHandled = await trigger.evaluate(link => {
     link.dispatchEvent(new PointerEvent('pointerover', {bubbles: true, pointerType: 'mouse'}));
     const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
@@ -175,7 +175,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
   });
   assert(tapHandled, 'a pending hover was mistaken for a first tap');
   await card.waitFor();
-  assert.equal(page.url(), original);
+  assert.equal(page.url(), activationUrl);
   await page.keyboard.press('Escape');
   await closed(page);
 
@@ -184,7 +184,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
   await card.waitFor();
   await trigger.tap();
   await card.waitFor();
-  assert.equal(page.url(), original);
+  assert.equal(page.url(), activationUrl);
   assert((await footer.boundingBox()).height >= 43.5, 'the visible hover card did not switch to touch');
   await page.keyboard.press('Escape');
   await closed(page);

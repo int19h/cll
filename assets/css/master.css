@@ -301,6 +301,10 @@ special glyphs
   font-weight: bold;
 }
 
+math {
+  font-family: "Libertinus Math", math;
+}
+
 .p[lang="zlm"],
 em[lang="zlm"],
 span[lang="zlm"] {

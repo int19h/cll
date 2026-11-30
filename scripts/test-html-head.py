@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Check the HTML head for offline reading and native math."""
+from io import BytesIO
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+XSL = '{http://www.w3.org/1999/XSL/Transform}'
+XHTML = '{http://www.w3.org/1999/xhtml}'
+MATHML = '{http://www.w3.org/1998/Math/MathML}'
+STYLESHEET = ROOT / 'xml/docbook2html_config_xhtml.xsl'
+
+
+class HtmlHeadTest(unittest.TestCase):
+    def test_webfont_contains_math_table(self):
+        path = ROOT / 'assets/fonts/libertinus-math/LibertinusMath-Regular.woff2'
+        font = BytesIO(path.read_bytes())
+        header = font.read(48)
+        self.assertEqual(header[:8], b'wOF2OTTO')
+        table_count = int.from_bytes(header[12:14], 'big')
+
+        def skip_base128_length():
+            for _ in range(5):
+                byte = font.read(1)
+                if byte and byte[0] < 128:
+                    return
+            self.fail('Invalid WOFF2 table length')
+
+        # The WOFF2 table directory uses tag 31 for MATH.
+        # https://www.w3.org/TR/WOFF2/#table_dir_format
+        for _ in range(table_count):
+            flags = font.read(1)[0]
+            index = flags & 63
+            tag = font.read(4) if index == 63 else None
+            if index == 31 or tag == b'MATH':
+                return
+            skip_base128_length()
+            null_transform = 3 if index in (10, 11) else 0  # glyf and loca
+            if flags >> 6 != null_transform:
+                skip_base128_length()
+        self.fail('Libertinus Math webfont has no MATH table')
+
+    def test_offline_script_and_native_math(self):
+        root = ET.parse(STYLESHEET).getroot()
+        head = root.find(f"{XSL}template[@name='user.head.content']")
+        self.assertIsNotNone(head)
+        scripts = head.findall(f'.//{XHTML}script')
+        offline = [node for node in scripts if node.get('src') == 'assets/scripts/offline.js']
+        self.assertEqual(len(offline), 1)
+        self.assertEqual(offline[0].get('defer'), 'defer')
+        self.assertNotIn('mathjax', ET.tostring(head, encoding='unicode').lower())
+
+    def test_fraction_thickness_preserves_explicit_values(self):
+        source = '<math xmlns="http://www.w3.org/1998/Math/MathML">' \
+                 '<mfrac><mn>2</mn><mn>7</mn></mfrac>' \
+                 '<mfrac linethickness="0"><mn>3</mn><mn>5</mn></mfrac></math>'
+        with tempfile.TemporaryDirectory() as directory:
+            wrapper = Path(directory) / 'wrapper.xsl'
+            wrapper.write_text(f'''<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:include href="{STYLESHEET.as_uri()}"/>
+  <xsl:template match="*">
+    <xsl:copy><xsl:copy-of select="@*"/><xsl:apply-templates/></xsl:copy>
+  </xsl:template>
+</xsl:stylesheet>''')
+            result = subprocess.run(['xsltproc', str(wrapper), '-'], input=source,
+                                    text=True, capture_output=True, check=True)
+        fractions = ET.fromstring(result.stdout).findall(f'{MATHML}mfrac')
+        self.assertEqual([node.get('linethickness') for node in fractions], [None, '0'])
+        self.assertEqual([''.join(node.itertext()) for node in fractions], ['27', '35'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -8,17 +8,53 @@ require 'fileutils'
 require 'nokogiri'
 require 'open3'
 require 'tmpdir'
+require_relative 'glossary_mathml'
 
 repo = File.expand_path('..', __dir__)
 failures = []
 check = lambda { |ok, msg| failures << msg unless ok }
+check.(GlossaryMathML.correct_tex('cinctu', "c i\t^2") == "{c i}\t^2",
+       'whitespace prevented a known-base repair before a superscript')
+
+# Check definitions and notes, including repairs that only the future cards use.
+dictionary = Nokogiri::XML(File.read(File.join(repo, 'dictionary/all_words.xml'))) { |config| config.strict.nonet }
+words_with_repairs = GlossaryMathML::TEX_CORRECTIONS.keys | GlossaryMathML::GROUPED_BASES.keys
+blocks = dictionary.xpath('//valsi').each_with_object(Hash.new { |hash, word| hash[word] = [] }) do |entry, by_word|
+  word = entry['word']
+  next unless words_with_repairs.include?(word)
+
+  entry.xpath('definition | notes').each do |field|
+    field.text.split(GlossaryMathML::TOKENS).each do |part|
+      by_word[word] << part[1...-1] if part.start_with?('$') && part.length > 1
+    end
+  end
+end
+GlossaryMathML::TEX_CORRECTIONS.each do |word, repairs|
+  repairs.each_key do |tex|
+    check.(blocks[word].any? { |block| block.gsub(GlossaryMathML::TEX_SPACE, '') == tex },
+           "dictionary no longer uses repair for #{word}: $#{tex}$")
+  end
+end
+GlossaryMathML::GROUPED_BASES.each do |word, bases|
+  corrected = blocks[word].map { |tex| GlossaryMathML.correct_spelling(word, tex) }
+  bases.each do |base|
+    check.(corrected.any? { |tex| GlossaryMathML.group_bases(tex, [base]) != tex },
+           "dictionary no longer uses grouping repair for #{word}: #{base}_")
+  end
+end
 
 def stage_generator(repo, dir)
   scripts = File.join(dir, 'scripts')
   FileUtils.mkdir_p(File.join(dir, 'assets/media/vreji'))
-  FileUtils.mkdir_p(scripts)
-  FileUtils.cp(File.join(repo, 'scripts/generate_glossary.rb'), scripts)
-  FileUtils.cp(File.join(repo, 'scripts/util.rb'), scripts)
+  FileUtils.mkdir_p(File.join(scripts, 'weasyprint'))
+  %w[generate_glossary.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-signs.cjs
+     weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
+    FileUtils.cp(File.join(repo, 'scripts', file), File.join(scripts, file))
+  end
+  FileUtils.mkdir_p(File.join(dir, 'dtd'))
+  GlossaryMathML::DTD_FILES.each do |file|
+    FileUtils.cp(File.join(repo, file), File.join(dir, file))
+  end
   File.write(File.join(scripts, 'update_jbovlaste_xml.sh'), <<~'SH')
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
@@ -37,13 +73,233 @@ def stage_generator(repo, dir)
   scripts
 end
 
-def run_generator(scripts, build, *args)
-  Open3.capture3('ruby', File.join(scripts, 'generate_glossary.rb'), *args, '-b', build)
+def run_generator(scripts, build, *args, env: {})
+  Open3.capture3(env, 'ruby', File.join(scripts, 'generate_glossary.rb'), *args, '-b', build)
 end
 
 def entry_map(xml)
   doc = Nokogiri::XML("<wrapper>#{xml}</wrapper>") { |config| config.strict.nonet }
   doc.xpath('//glossentry').map { |entry| [entry['xml:id'], entry.at('glossterm').text, entry.at('para').text] }
+end
+
+Dir.mktmpdir do |dir|
+  scripts = stage_generator(repo, dir)
+  build = File.join(dir, 'build')
+  FileUtils.mkdir_p(build)
+  File.write(File.join(build, 'cll_preglossary.xml'), '<book><para><valsi>cinctu</valsi><valsi>cmatce</valsi></para></book>')
+  dictionary = File.join(scripts, 'update_jbovlaste_xml.sh')
+  File.write(dictionary, <<~'SH')
+    #!/bin/bash
+    cat > "$1/jbovlaste.xml" <<'EOF'
+    <dictionary>
+      <valsi word="cinctu"><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition></valsi>
+      <valsi word="cmatce"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
+    </dictionary>
+    EOF
+  SH
+
+  stdout, stderr, status = run_generator(scripts, build)
+  check.(status.success?, "MathML glossary failed:\n#{stderr}")
+  if status.success?
+    if ENV['CLL_MATHJAX_DIR'].to_s.empty?
+      check.(stderr.include?('Installing pinned MathJax'), 'clean glossary did not install MathJax')
+      check.(Dir.glob(File.join(build, 'glossary-mathjax/*/.complete')).size == 1, 'install did not finish in the selected build directory')
+    end
+    doc = Nokogiri::XML("<wrapper>#{stdout}</wrapper>") { |config| config.strict.nonet }
+    ns = {'m' => 'http://www.w3.org/1998/Math/MathML'}
+    check.(doc.xpath('//inlineequation/m:math', ns).size == 6, 'each TeX block must produce its own inline MathML')
+    bound = doc.xpath('//glossentry[@xml:id="valsi-cinctu"]//phrase[contains(@role,"math-nobreak")]')
+    runs = bound.map { |phrase| phrase.xpath('text()').map(&:content) }
+    check.(runs == [['[', ']'], [','], ['='], ['-less.']], "wrong attached text: #{runs.inspect}")
+    check.(bound[2].xpath('inlineequation').size == 2, 'an attached run between equations must bind both')
+    formula = doc.at_xpath('//m:math[m:mo = "<"]', ns)
+    check.(formula && formula.at_xpath('m:msup', ns), 'math with XML metacharacters lost its comparison or exponent')
+    aliases = doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//m:math', ns)
+    bases = aliases.xpath('m:msub/m:mrow[1]', ns).map { |node| node.element_children.map(&:text).join }
+    check.(bases == %w[ci ct], "multi-letter subscript bases changed: #{bases.inspect}")
+    check.(!stderr.include?('malformed glossary slot'), "ordinary whitespace prevented a known repair:\n#{stderr}")
+    repaired = doc.xpath('//glossentry[@xml:id="valsi-cmatce"]//m:msub/m:mi', ns).map(&:text)
+    check.(repaired == %w[x c m], "missing underscores were not repaired: #{repaired.inspect}")
+    check.(doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.include?(' & '), 'prose was not XML-escaped')
+    check.(doc.xpath('//@data-latex | //@data-mjx-texclass').empty?, 'MathJax-only metadata leaked into DocBook')
+    # A checkout prepared by the old native installer can build offline.
+    packages, log, result = Open3.capture3('ruby', File.join(scripts, 'mathjax_packages.rb'), build)
+    check.(result.success?, "could not locate fixture packages:\n#{log}")
+    offline_build = File.join(dir, 'offline-build')
+    legacy = File.join(offline_build, 'weasyprint-tools')
+    FileUtils.mkdir_p(legacy)
+    FileUtils.cp(File.join(build, 'cll_preglossary.xml'), offline_build)
+    %w[package.json package-lock.json].each do |file|
+      FileUtils.cp(File.join(scripts, 'weasyprint', file), legacy)
+    end
+    FileUtils.ln_s(File.join(packages.strip, 'node_modules'), legacy)
+    offline_env = {'CLL_MATHJAX_DIR' => nil, 'npm_config_offline' => 'true'}
+    resolver = File.join(scripts, 'mathjax_packages.rb')
+    selected, log, result = Open3.capture3(offline_env, 'ruby', resolver, offline_build)
+    check.(result.success? && selected.strip == legacy, "selected legacy installation did not take precedence:\n#{log}")
+    output, log, result = run_generator(scripts, offline_build, env: offline_env)
+    check.(result.success? && output == stdout, "offline legacy installation failed:\n#{log}")
+    check.(!File.exist?(File.join(offline_build, 'glossary-mathjax')), 'offline legacy build created a second installation')
+
+    default_legacy = File.join(build, 'weasyprint-tools')
+    FileUtils.mkdir_p(default_legacy)
+    FileUtils.cp(Dir.glob(File.join(legacy, 'package*.json')), default_legacy)
+    FileUtils.ln_s(File.join(packages.strip, 'node_modules'), default_legacy)
+    File.open(File.join(legacy, 'package-lock.json'), 'a') { |f| f.puts }
+    selected, log, result = Open3.capture3(offline_env, 'ruby', resolver, offline_build, chdir: offline_build)
+    expected = ENV['CLL_MATHJAX_DIR'].to_s.empty? ? packages.strip : default_legacy
+    check.(result.success? && selected.strip == expected, "did not fall back to the source checkout's matching installation:\n#{log}")
+    check.(!File.exist?(File.join(offline_build, 'glossary-mathjax')), 'source fallback created a second installation')
+
+    invalid_env = offline_env.merge('CLL_MATHJAX_DIR' => File.join(dir, 'missing'))
+    _output, log, result = run_generator(scripts, build, env: invalid_env)
+    check.(!result.success? && log.include?('Invalid CLL_MATHJAX_DIR') && log.include?('missing MathJax entry point'),
+           "cached glossary did not reject an invalid override:\n#{log}")
+
+    MathJaxPackages::ENTRY_POINTS.each do |missing|
+      partial = File.join(legacy, "#{File.basename(missing)}-partial-install")
+      FileUtils.mkdir_p(File.join(partial, 'node_modules/@mathjax'))
+      MathJaxPackages::ENTRY_POINTS.each do |entry|
+        name = entry.split('/').take(2).join('/')
+        if entry == missing
+          stub = File.join(partial, 'node_modules', entry)
+          FileUtils.mkdir_p(File.dirname(stub))
+          File.write(stub, '')
+        else
+          FileUtils.ln_s(File.join(packages.strip, 'node_modules', name), File.join(partial, 'node_modules', name))
+        end
+      end
+      _path, log, result = Open3.capture3(offline_env.merge('CLL_MATHJAX_DIR' => partial), 'ruby', resolver, build)
+      check.(!result.success? && log.include?('resolved outside the selected MathJax installation'),
+             "accepted an override that loads #{missing} from its parent:\n#{log}")
+    end
+    complete = File.join(legacy, 'complete-link')
+    FileUtils.ln_s(packages.strip, complete)
+    path, log, result = Open3.capture3(offline_env.merge('CLL_MATHJAX_DIR' => complete), 'ruby', resolver, build)
+    check.(result.success? && path.strip == complete, "rejected a symlink to the complete installation:\n#{log}")
+
+    %w[glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-signs.cjs
+       weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
+      File.open(File.join(scripts, file), 'a') { |f| f.puts }
+      _output, log, result = run_generator(scripts, build)
+      check.(result.success? && log.include?('Generating new glossary file.'), "editing #{file} reused the cache:\n#{log}")
+      if file == 'glossary_mathml.rb'
+        check.(!log.include?('Installing pinned MathJax'), 'converter change reinstalled the same package pins')
+      end
+    end
+  end
+
+  if status.success?
+    File.open(File.join(dir, GlossaryMathML::MATHML_DTD), 'a') { |file| file.puts }
+    _out, stderr, status = run_generator(scripts, build)
+    check.(status.success? && stderr.include?('Generating new glossary file.'), "DTD changes did not invalidate the cache:\n#{stderr}")
+  end
+
+  source = File.read(dictionary)
+  [
+    '\frac{a}{??}?', '?\frac{??}{a}', '\frac{??}{?}', '?\sqrt{??}',
+    '??\quad?', '?\quad??', '\phantom{???}', '?\phantom{?}??', '???^2',
+    '50\%', '\alpha _1', '{ab} _2', '{ab} ^2', 'a\quad 2'
+  ].each do |tex|
+    File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
+    stdout, stderr, status = run_generator(scripts, build)
+    check.(status.success? && stdout.include?('<math '), "glossary rejected visible boundaries in #{tex}:\n#{stderr}")
+    check.(!stderr.include?('malformed glossary slot'), "valid TeX triggered a slot warning: #{tex}")
+  end
+
+  sign_cases = [
+    'x=-y+10^{-2}\pm z+\frac{+a}{-b}', '-(x+1)', 'x \cdot +y', 'x=(\pm y)',
+    '\left|-x\right|-y', '(x)-y', 'x!-y', 'x \mathrel{=} -y'
+  ]
+  File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { sign_cases.map { |tex| "$#{tex}$" }.join(' ') })
+  stdout, stderr, status = run_generator(scripts, build)
+  check.(status.success?, "glossary sign conversion failed:\n#{stderr}")
+  sign_doc = Nokogiri::XML("<wrapper>#{stdout}</wrapper>")
+  grouped_signs = sign_doc.xpath('//*[local-name()="mo"][@form="prefix"]')
+  check.(grouped_signs.map(&:text) == %w[− − + − − + ± − −], 'unary sign positions were not preserved')
+  check.(grouped_signs.all? { |sign| sign['lspace'] == '0' && sign['rspace'] == '0' },
+         'a unary operator kept binary spacing')
+  operators = sign_doc.xpath('//*[local-name()="mo"]').select { |node| %w[− + ±].include?(node.text) }
+  check.(operators.count { |op| !op['form'] && !op['rspace'] && !op['lspace'] } == 7,
+         'binary operators lost their spacing')
+
+  sign_table = JSON.parse(File.read(File.join(__dir__, 'test-mathml-signs.json')))
+  sign_inputs = sign_table.map { |label, tex, _mathml, _forms| [label, "$#{tex}$"] }
+  GlossaryMathML.render(sign_inputs, build_dir: build).zip(sign_table).each do |markup, (label, _tex, _mathml, expected)|
+    fragment = Nokogiri::XML::DocumentFragment.parse(markup) { |config| config.strict }
+    signs = fragment.xpath('.//*[local-name()="mo"]').select { |node| %w[+ − ± ∓].include?(node.text) }
+    check.(signs.map { |sign| sign['form'] } == expected, "wrong sign forms for #{label}: #{markup}")
+    check.(signs.all? { |sign| !sign['form'] || (sign['lspace'] == '0' && sign['rspace'] == '0') },
+           "a unary or postfix sign kept extra spacing for #{label}")
+  end
+
+  ['x4', 'x 4', 'ab_5', 'ab _2', 'a b ^2'].each do |tex|
+    File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
+    stdout, stderr, status = run_generator(scripts, build)
+    check.(status.success? && stdout.include?('<math ') && stderr.include?("cinctu: $#{tex}$: possible malformed glossary slot"),
+           "missing slot warning for #{tex}:\n#{stderr}")
+  end
+
+  {
+    '\begin{aligned}a&=b\\\\c&=d\end{aligned}' => '<mtable',
+    '\begin{matrix}a&b\\\\c&d\end{matrix}' => '<mtable',
+    '\begin{smallmatrix}a&b\\\\c&d\end{smallmatrix}' => '<mtable',
+    '\begin{cases}a&b\\\\c&d\end{cases}' => '<mtable',
+    '\overset{!}{=}' => '<mover'
+  }.each do |tex, element|
+    File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex.gsub('&', '&amp;')}$" })
+    stdout, stderr, status = run_generator(scripts, build)
+    check.(status.success? && stdout.include?(element) && !stdout.match?(/\sdata-[\w-]+=/),
+           "glossary did not emit valid MathML for #{tex}:\n#{stderr}")
+  end
+
+  {
+    '\notARealTeXCommand' => 'Undefined control sequence',
+    '\ref{missing}' => 'could not resolve an equation reference',
+    '1 + \eqref{missing}' => 'could not resolve an equation reference',
+    '\sqrt{\ref{missing}}' => 'could not resolve an equation reference',
+    '\phantom{\eqref{missing}}' => 'could not resolve an equation reference',
+    '\sqrt{???}' => 'question-mark placeholder',
+    '\frac{?}{???}' => 'question-mark placeholder',
+    '{?}{?}{?}' => 'question-mark placeholder',
+    '\text{???}' => 'question-mark placeholder',
+    '???' => 'question-mark placeholder',
+    '' => 'empty inline TeX block',
+    ' ' => 'empty inline TeX block',
+    '{}' => 'TeX produced an empty expression',
+    '50%' => 'unescaped % starts a TeX comment',
+    'x_1 % x_2' => 'unescaped % starts a TeX comment',
+    'x\\\\%' => 'unescaped % starts a TeX comment',
+    'x\\\\y' => 'line break cannot be rendered reliably',
+    'x\newline y' => 'line break cannot be rendered reliably',
+    '\[x\]' => 'Undefined control sequence',
+    '\begin{equation}x\end{equation}' => 'display environment',
+    'x\tag{A}' => 'has no visible output',
+    '\label{a}x' => 'has no visible output',
+    '\DeclareMathOperator{\m}{mock}' => 'has no visible output'
+  }.each do |tex, diagnostic|
+    File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{tex}$" })
+    stdout, stderr, status = run_generator(scripts, build)
+    check.(!status.success? && stdout.empty? && stderr.include?("cinctu: $#{tex}$") && stderr.include?(diagnostic),
+           "glossary did not reject #{tex} with its word and diagnostic:\n#{stderr}")
+  end
+
+  File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { '$$x_1$$ shown' })
+  stdout, stderr, status = run_generator(scripts, build)
+  check.(!status.success? && stdout.empty? && stderr.include?('cinctu: $$: empty inline TeX block'),
+         "display-style delimiters leaked text into the glossary:\n#{stderr}")
+
+  # Ensure a non-MathML attribute that survives filtering fails at conversion.
+  File.write(dictionary, source)
+  converter = File.join(scripts, 'glossary-mathml.cjs')
+  File.write(converter, File.read(converter).sub('return visitor.visitTree(node);') do
+    "return visitor.visitTree(node).replace('<msub>', '<msub bogus=\"1\">');"
+  end)
+  stdout, stderr, status = run_generator(scripts, build)
+  check.(!status.success? && stdout.empty? &&
+         stderr.include?("cinctu: $ci _{1}=ct_{1}$: invalid MathML for the book's DTD") &&
+         stderr.include?('No declaration for attribute bogus'),
+         "glossary did not reject a non-MathML attribute with its original expression:\n#{stderr}")
 end
 
 words = <<~XML

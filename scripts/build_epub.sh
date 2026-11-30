@@ -34,13 +34,14 @@ cp -pr $builddir/epub-xhtml/* $epubbuilddir/
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/dtd"
 # Keep the ConTeXt renderer's source files out of the reader package.
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/context"
+rm -f -- "$epubbuilddir/assets/fonts/libertinus-math/LibertinusMath-Regular.woff2"
 
 # Each content page: drop scripts, rename lists, and write the ePub contract.
 html_pages=()
 while IFS= read -r -d '' page
 do
   html_pages+=("$page")
-done < <(find "$epubbuilddir" -name '*.html' -print0)
+done < <(find "$epubbuilddir" \( -name '*.html' -o -name '*.xhtml' \) -type f -print0)
 if [ "${#html_pages[@]}" -eq 0 ]
 then
   echo "No HTML pages in $epubbuilddir ; bailing."
@@ -68,37 +69,33 @@ cd $epubbuilddir/
 
 for file in $(find -type f | grep -P -v '/(mimetype|toc.xhtml|final.css|content.opf|META-INF.*)$' | sed 's;^.\/;;')
 do
-  type=""
-  if [[ $file =~ \.png$ ]]
-  then
-    type="image/png"
-  elif [[ $file =~ \.otf$ ]]
-  then
-    type="application/x-font-opentype"
-  elif [[ $file =~ \.gif$ ]]
-  then
-    type="image/gif"
-  elif [[ $file =~ \.css$ ]]
-  then
-    type="text/css"
-  elif [[ $file =~ \.svg$ ]]
-  then
-    type="image/svg"
-  elif [[ $file =~ \.html$ ]]
-  then
-    type="application/xhtml+xml"
-  fi
+  case "$file" in
+    *.otf) type="font/otf" ;;
+    *.ttf) type="font/ttf" ;;
+    *.woff) type="font/woff" ;;
+    *.woff2) type="font/woff2" ;;
+    *.gif) type="image/gif" ;;
+    *.jpg|*.jpeg) type="image/jpeg" ;;
+    *.png) type="image/png" ;;
+    *.svg) type="image/svg+xml" ;;
+    *.webp) type="image/webp" ;;
+    *.avif) type="image/avif" ;;
+    *.jxl) type="image/jxl" ;;
+    *.css) type="text/css" ;;
+    *.js) type="text/javascript" ;;
+    *.html|*.xhtml) type="application/xhtml+xml" ;;
+    *.ncx) type="application/x-dtbncx+xml" ;;
+    *.txt) type="text/plain" ;; # Font licenses and source notes.
+    *)
+      echo "No type found for $file ; bailing."
+      exit 1
+      ;;
+  esac
 
   properties=""
-  if grep -q '<math' $file
+  if [[ $type == application/xhtml+xml ]] && grep -q '<math' "$file"
   then
     properties="properties=\"mathml\""
-  fi
-
-  if [ ! "$type" ]
-  then
-    echo "No type found for $file ; bailing."
-    exit 1
   fi
 
   id="$(echo $file | tr -d '_./-')"

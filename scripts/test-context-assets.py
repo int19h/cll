@@ -22,6 +22,15 @@ class ContextAssetsTest(unittest.TestCase):
         (self.output / 'conversion.json').write_text(json.dumps({'images': images}))
         stage(self.root, self.output)
 
+    def test_web_math_font_does_not_shadow_context_font(self):
+        fonts = self.root / 'assets/fonts'
+        (fonts / 'libertinus-math').mkdir()
+        (fonts / 'libertinus-math/LibertinusMath-Regular.otf').touch()
+        (fonts / 'text.otf').touch()
+        self.prepare([])
+        self.assertTrue((self.output / 'assets/fonts/text.otf').is_file())
+        self.assertFalse((self.output / 'assets/fonts/libertinus-math').exists())
+
     def test_png_keeps_pixels_and_alpha_but_uses_css_resolution(self):
         source = self.root / 'assets/media/test.png'
         image = Image.new('RGBA', (2, 1), (24, 48, 96, 128))

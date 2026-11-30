@@ -65,7 +65,7 @@ module HtmlFormat
   # and from the comparison-page style.
   EXCLUSION_TAGS = %w[br h3 hr].freeze
   EXCLUSION_CLASSES = %w[
-    display-none example-break guibutton release-date release-separator
+    display-none example-break guibutton math-nobreak release-date release-separator
     release-version table-break tutci
   ].freeze
   # Subjects of a whitespace-preserving rule. The property is inherited, so

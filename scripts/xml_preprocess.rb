@@ -18,6 +18,7 @@ require "#{mydir}/util.rb"
 # We want to break up all the bits except the quote/subscript, and still keep it all in one row.
 #
 require_relative 'gloss-cells'
+require_relative 'inline_math'
 
 
 # Add index information ; put the index entry element as the first
@@ -258,7 +259,11 @@ end
 # Math
 ## <natlang>Both <dbinlinemath>2 + 2 = 4</dbinlinemath> and <dbinlinemath>2 x 2 = 4</dbinlinemath>.</natlang>
 $document.css('dbinlinemath').each { |e| convert!( node: e, newname: 'mathphrase' ) ; e.replace("<inlineequation role='dbinlinemath'>#{e}</inlineequation>" ) }
-$document.css('mmlinlinemath').each { |e| e.replace( "<inlineequation role='mmlinlinemath'><math>#{e.children.to_xml}</math></inlineequation>" ) }
+$document.css('mmlinlinemath').each do |node|
+  children = node.children.to_xml
+  convert!(node: node, newname: 'inlineequation')
+  node.inner_html = "<math>#{children}</math>"
+end
 
 ## <dbmath>3:22:40 + 0:3:33 = 3:26:13</dbmath>
 $document.css('dbmath').each { |e| convert!( node: e, newname: 'mathphrase' ) ; e.replace("<informalequation role='dbmath'>#{e}</informalequation>" ) }
@@ -551,6 +556,10 @@ $document.xpath('//@valid').remove
 $document.xpath('//@split').remove
 $document.xpath('//@se').remove
 $document.xpath('//@point').remove
+
+$document.xpath('//*[local-name()="inlineequation"]').each do |equation|
+  InlineMath.keep_together(equation) if InlineMath.inline_equation?(equation)
+end
 
 # No pretty-printing: the formatter would put whitespace between the
 # separately linked parts of a split compound cell (rule 12), and the

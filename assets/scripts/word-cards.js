@@ -320,9 +320,9 @@
       event.preventDefault();
       // An adjusted hit from inert book text can identify a first tap. It
       // cannot follow the link or steal a press from the card or another control.
-      const adjusted = release && !press.action && !release.action && !press.inside &&
-        !state.card?.contains(release.target);
-      if (touch && !alreadyPrevented && (matches || adjusted)) {
+      const canOpen = release && !press.inside && !state.card?.contains(release.target) &&
+        (!press.action || press.action === link) && (!release.action || release.action === link);
+      if (touch && !alreadyPrevented && canOpen) {
         const focus = document.activeElement;
         if (!link.contains(focus) && (hasPageFocus(focus) || press.focusedCard)) focusLink(link);
         request(link, 'touch');
@@ -330,6 +330,8 @@
       }
     } else if (touch && press.inside && action) {
       event.preventDefault();
+      // Underlying book controls can have their own click listeners.
+      event.stopPropagation();
     }
 
     const hit = release ? release.target : event.target;
@@ -476,10 +478,11 @@
     }
   }
 
-  for (const type of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'click', 'pointercancel',
+  for (const type of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'pointercancel',
     'mousedown', 'selectstart', 'selectionchange', 'contextmenu', 'focusin', 'focusout', 'keydown']) {
     document.addEventListener(type, event => dispatch(type, event));
   }
+  document.addEventListener('click', event => dispatch('click', event), {capture: true});
   window.addEventListener('scroll', event => dispatch('scroll', event), {capture: true, passive: true});
   window.addEventListener('resize', () => dispatch('resize'));
   window.addEventListener('blur', () => dispatch('blur'));

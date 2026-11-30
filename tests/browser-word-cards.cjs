@@ -437,6 +437,7 @@ async function tapAtWordEdge(page, engine, layout) {
       document.addEventListener(type, event => {
         window.cardTapTrace.push({
           type, word: event.target.closest?.('a.glossterm')?.hash,
+          hit: document.elementFromPoint(event.clientX, event.clientY)?.closest('a.glossterm')?.hash,
           pointer: event.pointerType, prevented: event.defaultPrevented,
         });
       }, {once: true});
@@ -448,6 +449,7 @@ async function tapAtWordEdge(page, engine, layout) {
   await page.waitForTimeout(400);
   assert.equal(page.url(), url, 'the first edge tap navigated');
   const trace = await page.evaluate(() => window.cardTapTrace);
+  console.log(layout, 'native word-edge tap', edge, JSON.stringify(trace));
   assert.equal(trace[0]?.pointer, 'touch');
   const click = trace.find(event => event.type === 'click');
   if (click?.word) {
@@ -462,7 +464,6 @@ async function tapAtWordEdge(page, engine, layout) {
     assert.equal(trace[0].word, undefined, 'WebKit initially hit the link');
     assert.equal(click?.word, '#valsi-klama', 'WebKit did not retarget the test tap');
   }
-  console.log(layout, 'native word-edge tap', edge, JSON.stringify(trace));
 }
 
 async function retargetedTaps(browser, url) {
@@ -483,10 +484,11 @@ async function retargetedTaps(browser, url) {
         const action = event.target.closest?.('a[href], button');
         window.tapTrace.push({
           type, pointer: event.pointerType, x: event.clientX, y: event.clientY,
-          control: action?.textContent.trim(), prevented: event.defaultPrevented,
+          control: action?.textContent.trim(),
+          get prevented() { return event.defaultPrevented; },
           card: Boolean(event.target.closest?.('.word-card')),
         });
-      });
+      }, {capture: true});
     }
   });
 
@@ -628,13 +630,28 @@ async function retargetedTaps(browser, url) {
     // second tap that navigates. Each authentic control tap still works.
     const outside = await word.evaluate(link => {
       const touch = {bubbles: true, pointerId: 23, pointerType: 'touch'};
-      document.body.dispatchEvent(new PointerEvent('pointerdown', touch));
-      document.body.dispatchEvent(new PointerEvent('pointerup', touch));
-      return link.dispatchEvent(new PointerEvent('click', {
-        bubbles: true, cancelable: true, detail: 1, pointerType: 'mouse',
-      }));
+      const tap = (start, end, target) => {
+        start.dispatchEvent(new PointerEvent('pointerdown', touch));
+        end.dispatchEvent(new PointerEvent('pointerup', touch));
+        return target.dispatchEvent(new PointerEvent('click', {
+          bubbles: true, cancelable: true, detail: 1, pointerType: 'mouse',
+        }));
+      };
+      const card = link.nextElementSibling;
+      const bookButton = document.createElement('button');
+      document.body.append(bookButton);
+      let activated = false;
+      bookButton.addEventListener('click', () => { activated = true; });
+      const buttonClick = tap(card, card, bookButton);
+      bookButton.remove();
+      return {
+        outsideBoth: tap(document.body, document.body, link),
+        outsideStart: tap(document.body, link, link),
+        outsideEnd: tap(link, document.body, link),
+        buttonClick, activated,
+      };
     });
-    assert.equal(outside, false);
+    assert(Object.values(outside).every(value => value === false), JSON.stringify(outside));
     assert(await card.isVisible());
     assert.equal(page.url(), address);
     const navigate = async (target, hash) => {

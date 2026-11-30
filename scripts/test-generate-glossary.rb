@@ -94,7 +94,7 @@ Dir.mktmpdir do |dir|
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}.</notes><glossword word="teach" sense="a definition"/><glossword word="lo'u"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lo'u"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
       <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
       <valsi word=".alis."><definition>A name.</definition></valsi>
       <valsi word="lo'u"><definition>Open quotation.</definition></valsi>
@@ -151,7 +151,7 @@ Dir.mktmpdir do |dir|
                           ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'en']] &&
              !notes.root.text.match?(/[{}]/), 'phrase references or language suffix leaked')
       check.(card.values_at('type', 'rafsi', 'glosses', 'lojbanGlosses', 'examples') ==
-             ['gismu', ['cit'], ['teach', "lo'u"], ["lo'u"], 1],
+             ['gismu', ['cit'], ['teach', "generic lo'u"], ["lo'u"], 1],
              'card shows incorrect dictionary metadata')
       check.(cards.fetch('valsi-cmatce')['type'] == "zi'evla" && !cards.fetch('valsi-cmatce').key?('notes'),
              'card translated the type incorrectly or invented notes')

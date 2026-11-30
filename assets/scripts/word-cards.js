@@ -90,11 +90,17 @@
     if (entry.glosses.length) {
       const glosses = part(card, 'span', 'word-card-glosses');
       label(glosses, 'glosses ');
-      entry.glosses.forEach((text, index) => {
-        if (index) glosses.append('; ');
-        if (entry.lojbanGlosses?.includes(text)) part(glosses, 'span', null, text).lang = 'jbo';
-        else glosses.append(text);
-      });
+      const text = entry.glosses.join('; ');
+      if (entry.lojbanGlosses) {
+        // The generator supplies only apostrophized Lojban spellings here.
+        const words = new RegExp("\\b(" + entry.lojbanGlosses.join('|') + ")\\b", 'g');
+        text.split(words).forEach((piece, index) => {
+          if (index % 2) part(glosses, 'span', null, piece).lang = 'jbo';
+          else glosses.append(piece);
+        });
+      } else {
+        glosses.append(text);
+      }
     }
     let toggle;
     let noteText;
@@ -158,9 +164,10 @@
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
     const {width: cardWidth, height: cardHeight} = card.getBoundingClientRect();
     const left = narrow.matches ? margin : Math.max(margin, Math.min(bounds.left, viewport.clientWidth - margin - cardWidth));
-    const top = state.above ? aboveEnd - cardHeight : belowStart;
+    const oppositeEdge = viewport.clientHeight - edge - cardHeight;
     card.style.left = `${left}px`;
-    card.style.top = `${Math.max(edge, Math.min(top, viewport.clientHeight - edge - cardHeight))}px`;
+    card.style.top = state.above ? '' : `${Math.max(edge, Math.min(belowStart, oppositeEdge))}px`;
+    card.style.bottom = state.above ? `${Math.max(edge, Math.min(viewport.clientHeight - aboveEnd, oppositeEdge))}px` : '';
 
     if (toggle) {
       const clipped = noteText.classList.contains('word-card-clamped');

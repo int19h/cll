@@ -10,6 +10,7 @@ module WordCards
     "fu'ivla" => "zi'evla", 'experimental cmavo' => 'cmavo', 'experimental gismu' => 'gismu'
   }.freeze
   REFERENCES = /\{([^{}]+)\}/
+  APOSTROPHIZED_WORD = /\b[a-z]+(?:'[a-z]+)+\b/i
   XML = Nokogiri::XML::Node::SaveOptions::AS_XML
 
   def self.script(glossary, entries_by_word, build_dir:, packages_dir:)
@@ -36,7 +37,8 @@ module WordCards
       card[:glosses] = values(sources, 'glossword') { |gloss| gloss['word'] }
       # An exact Lojban spelling with an apostrophe distinguishes glosses
       # like fu'ivla from English glosses that happen to be glossary IDs.
-      lojban_glosses = card[:glosses].select { |gloss| gloss.include?("'") && glossary_id(gloss, entries) }
+      lojban_glosses = card[:glosses].flat_map { |gloss| gloss.scan(APOSTROPHIZED_WORD) }
+                                    .uniq.select { |word| glossary_id(word, entries) }
       card[:lojbanGlosses] = lojban_glosses unless lojban_glosses.empty?
       unless notes[index].last.empty?
         card[:notes] = html(rendered_notes.fetch(index))

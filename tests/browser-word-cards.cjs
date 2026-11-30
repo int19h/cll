@@ -1,0 +1,265 @@
+// Playwright regression checks against a served HTML book.
+// Pass the single-page and section-edition roots after the engine name.
+// PLAYWRIGHT_CORE can point to a local playwright-core installation.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const dialog = page => page.getByRole('dialog');
+const closed = page => dialog(page).waitFor({state: 'detached'});
+const focused = element => element.evaluate(node => document.activeElement === node);
+
+async function fixture(page, id, slug, style, word = slug) {
+  await page.evaluate(({id, slug, style, word}) => {
+    const original = [...document.querySelectorAll('a.glossterm')].find(a => a.hash === '#valsi-klama');
+    const href = new URL(original.href);
+    href.hash = '#valsi-' + slug;
+    const link = document.createElement('a');
+    link.className = 'glossterm';
+    link.href = href;
+    link.textContent = word;
+    link.id = id;
+    link.style.cssText = 'position:fixed;z-index:4;' + style;
+    // Real book links live inside a Lojban phrase.
+    const phrase = document.createElement('em');
+    phrase.lang = 'jbo';
+    phrase.append(link);
+    document.body.append(phrase);
+  }, {id, slug, style, word});
+  return page.locator('#' + id);
+}
+
+async function atKeyboard(page, trigger) {
+  await page.keyboard.press('Shift');
+  await trigger.evaluate(link => {
+    link.blur();
+    link.focus({preventScroll: true});
+  });
+  await dialog(page).waitFor();
+}
+
+async function placement(page, save) {
+  for (const width of [390, 1440]) {
+    for (const height of [300, 900]) {
+      await page.setViewportSize({width, height});
+      for (const [vertical, horizontal] of [['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']]) {
+        const id = 'corner';
+        const inset = height === 300 ? 45 : 1;
+        const trigger = await fixture(page, id, 'klama', `${vertical}:${inset}px;${horizontal}:1px`);
+        if (width === 390) await trigger.tap();
+        else await trigger.hover();
+        await dialog(page).waitFor();
+        const card = await dialog(page).boundingBox();
+        const link = await trigger.boundingBox();
+        const viewport = await page.evaluate(() => document.documentElement.clientWidth);
+        const margin = width === 390 ? 16 : 8;
+        assert(card.x >= margin - 0.5 && card.x + card.width <= viewport - margin + 0.5, JSON.stringify(card));
+        assert(card.y >= 7.5 && card.y + card.height <= height - 7.5, JSON.stringify(card));
+        const room = vertical === 'top' ? height - 8 - (link.y + link.height + 6) : link.y - 6 - 8;
+        const gap = vertical === 'top' ? card.y - link.y - link.height : link.y - card.y - card.height;
+        assert(Math.abs(gap - 6) < 0.51 && card.height <= room + 0.5, JSON.stringify({link, card, gap, room}));
+        if (height === 300) {
+          const innerScroll = await dialog(page).evaluate(card => {
+            card.scrollTop = card.scrollHeight;
+            return card.scrollTop;
+          });
+          assert(innerScroll > 0, 'short card must scroll internally');
+          assert(await dialog(page).isVisible());
+          await dialog(page).evaluate(card => { card.scrollTop = 0; });
+          if (horizontal === 'right') await save(page, `short-${width}-${vertical}`);
+        }
+        await page.keyboard.press('Escape');
+        await closed(page);
+        await trigger.evaluate(link => link.parentElement.remove());
+      }
+    }
+  }
+}
+
+async function keyboardAndLanguage(page, save, snapshots) {
+  const trigger = await fixture(page, 'card-first', 'klama', 'top:25px;left:8px');
+  const other = await fixture(page, 'card-other', 'kihu', 'top:25px;right:8px', "ki'u");
+  const gloss = await fixture(page, 'card-gloss', 'zihevla', 'top:55px;right:8px', "zi'evla");
+  await atKeyboard(page, trigger);
+  const card = dialog(page);
+  const toggle = card.getByRole('button', {name: 'Show all notes'});
+  const footer = card.getByRole('link', {name: 'Open in the glossary'});
+  await page.keyboard.press('Tab');
+  assert(await focused(toggle));
+  const original = await card.ariaSnapshot();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  let cursor = -1;
+  for (const text of ['cadzu', 'marce', 'pluta', 'bevri', 'farlu', 'limna', 'vitke']) {
+    cursor = original.indexOf(text, cursor + 1);
+    assert(cursor !== -1, `collapsed notes lost ${text}:\n${original}`);
+  }
+  const available = await card.locator('.word-card-note-text a[href]').count();
+  const references = await card.locator('.word-card-note-text a').count();
+  assert(available > 0 && references > available);
+  assert.equal(await card.locator('[aria-hidden]').count(), 0);
+  await page.keyboard.press('Space');
+  const expanded = await card.ariaSnapshot();
+  assert.equal(await card.locator('.word-card-note-text a[href]').count(), references);
+  assert(expanded.includes('Show fewer notes') && expanded.includes('vitke'));
+  snapshots(original, expanded);
+  const languages = await card.evaluate(root => [...root.querySelectorAll('*')].map(node => ({
+    own: node.getAttribute('lang'), effective: node.closest('[lang]')?.lang,
+    isLojban: Boolean(node.closest('.word-card-headword, .word-card-meta em, .word-card-note-text a, .word-card-note-text em')),
+    tag: node.nodeName,
+  })));
+  const lang = await page.locator('html').getAttribute('lang');
+  assert.equal(await card.getAttribute('lang'), lang);
+  assert(languages.some(node => node.own === 'jbo'));
+  for (const node of languages) assert.equal(node.effective, node.isLojban ? 'jbo' : lang, JSON.stringify(node));
+  await save(page, 'language-and-focus');
+  await other.hover();
+  await page.waitForTimeout(360);
+  assert(await focused(card.getByRole('button', {name: 'Show fewer notes'})));
+  assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
+  await footer.focus();
+  await page.keyboard.press('Escape');
+  await closed(page);
+  assert(await focused(trigger));
+
+  for (const action of [
+    () => page.evaluate(() => window.scrollBy(0, 50)),
+    () => page.setViewportSize({width: 1430, height: 890}),
+    () => page.touchscreen.tap(2, 2),
+    () => page.mouse.click(2, 2),
+  ]) {
+    await atKeyboard(page, trigger);
+    await footer.focus();
+    assert(await focused(footer));
+    await action();
+    await closed(page);
+    assert(await focused(trigger), 'closing a focused card did not return focus');
+  }
+
+  await atKeyboard(page, trigger);
+  await footer.focus();
+  await page.keyboard.press('Tab');
+  await page.getByRole('dialog', {name: 'klama: glossary entry'}).waitFor({state: 'detached'});
+  assert(await focused(other), 'Tab did not keep the reader on the next word');
+  await dialog(page).waitFor();
+  assert.equal(await card.getAttribute('aria-label'), "ki'u: glossary entry");
+  for (const selector of ['.word-card-definition', '.word-card-glosses', '.word-card-footer']) {
+    assert.equal(await card.locator(selector).evaluate(node => node.closest('[lang]').lang), lang);
+  }
+  assert.equal(await card.locator('.word-card-notes').count(), 0);
+  await page.keyboard.press('Escape');
+  await atKeyboard(page, gloss);
+  assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ["fu'ivla", "fu'ivla"]);
+  assert((await card.locator('.word-card-glosses').textContent()).includes("morphologically fu'ivla"));
+  await page.keyboard.press('Escape');
+  await closed(page);
+  for (const link of [trigger, other, gloss]) await link.evaluate(node => node.parentElement.remove());
+}
+
+async function scrollers(browser, url) {
+  const samples = {
+    example: 'section-anomalous-lujvo.html',
+    table: 'section-asymmetric-tanru.html',
+    informaltable: 'section-all-BAI.html',
+  };
+  const page = await browser.newPage({viewport: {width: 320, height: 568}, serviceWorkers: 'block'});
+  try {
+    for (const [kind, file] of Object.entries(samples)) {
+      const address = new URL(url);
+      if (!address.pathname.endsWith('/index.html')) address.pathname += file;
+      if (page.url() !== address.href) await page.goto(address.href);
+      const anchor = await page.evaluate(kind => {
+        for (const container of document.querySelectorAll('div.' + kind)) {
+          if (getComputedStyle(container).overflowX !== 'auto' || container.scrollWidth <= container.clientWidth) continue;
+          const bounds = container.getBoundingClientRect();
+          const max = container.scrollWidth - container.clientWidth;
+          for (const link of container.querySelectorAll('a.glossterm[href]')) {
+            const word = link.getBoundingClientRect();
+            const start = word.left - bounds.left + container.scrollLeft;
+            if (word.width && (start + word.width < max - 1 || start > container.clientWidth + 1)) {
+              container.dataset.cardScrollProbe = '';
+              link.dataset.cardScrollWord = '';
+              return link.href;
+            }
+          }
+        }
+        return null;
+      }, kind);
+      assert(anchor, `no real scroll-and-clip sample for ${kind} on ${address}`);
+      const trigger = page.locator('[data-card-scroll-word]');
+      await trigger.evaluate(node => node.scrollIntoView({block: 'center', inline: 'center'}));
+      await atKeyboard(page, trigger);
+      await dialog(page).getByRole('link', {name: 'Open in the glossary'}).focus();
+      const movement = await page.locator('[data-card-scroll-probe]').evaluate(container => {
+        const old = container.scrollLeft;
+        const windowBefore = [scrollX, scrollY];
+        const max = container.scrollWidth - container.clientWidth;
+        const link = container.querySelector('[data-card-scroll-word]');
+        const bounds = container.getBoundingClientRect();
+        const word = link.getBoundingClientRect();
+        const start = word.left - bounds.left + old;
+        container.scrollLeft = start + word.width < max - 1 ? max : 0;
+        const movedWord = link.getBoundingClientRect();
+        return {
+          previous: old, current: container.scrollLeft, windowBefore, windowAfter: [scrollX, scrollY],
+          visible: Math.max(0, Math.min(bounds.right, movedWord.right) - Math.max(bounds.left, movedWord.left)),
+        };
+      });
+      assert.notEqual(movement.previous, movement.current);
+      assert.equal(movement.visible, 0);
+      assert.deepEqual(movement.windowBefore, movement.windowAfter);
+      await closed(page);
+      assert(await focused(trigger));
+      assert.equal(await page.locator('[data-card-scroll-probe]').evaluate(node => node.scrollLeft), movement.current);
+      assert.deepEqual(await page.evaluate(() => [scrollX, scrollY]), movement.windowAfter);
+      console.log(kind, anchor, 'scroll positions', movement);
+      await page.locator('[data-card-scroll-probe]').evaluate(container => {
+        delete container.querySelector('[data-card-scroll-word]').dataset.cardScrollWord;
+        delete container.dataset.cardScrollProbe;
+      });
+    }
+  } finally {
+    await page.close();
+  }
+}
+
+async function regressionChecks(browser, url, layout, output) {
+  const context = await browser.newContext({
+    viewport: {width: 1440, height: 900}, hasTouch: true, serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const save = (page, sample) => output && page.screenshot({path: path.join(output, `${layout}-${sample}.png`)});
+  const snapshots = (collapsed, expanded) => {
+    if (output) fs.writeFileSync(path.join(output, `${layout}-aria.txt`), `Collapsed\n${collapsed}\nExpanded\n${expanded}\n`);
+  };
+  try {
+    await page.goto(layout === 'single' ? url : new URL('section-BAI.html', url).href);
+    await page.evaluate(() => document.fonts.ready);
+    await keyboardAndLanguage(page, save, snapshots);
+    await placement(page, save);
+    console.log(layout, 'viewport edges, focus and language tree, complete collapsed and expanded accessibility snapshots');
+  } finally {
+    await context.close();
+  }
+  await scrollers(browser, url);
+}
+
+if (require.main === module) {
+  const [engine, single, sections, output] = process.argv.slice(2);
+  (async () => {
+    assert(engine && single && sections, 'Usage: browser-word-cards.cjs ENGINE SINGLE_INDEX_URL SECTIONS_ROOT_URL [OUTPUT]');
+    if (output) fs.mkdirSync(output, {recursive: true});
+    const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+    const browser = await playwright[engine].launch();
+    try {
+      await regressionChecks(browser, single, 'single', output);
+      await regressionChecks(browser, sections, 'sections', output);
+    } finally {
+      await browser.close();
+    }
+  })().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+module.exports = {regressionChecks};

@@ -197,7 +197,6 @@
   }
 
   function open(link, method) {
-    clearTimeout(leaveTimer);
     if (active?.link === link || (opening?.link === link && opening.method === method)) return;
     cancelOpening();
     const request = {link, method};
@@ -273,6 +272,10 @@
   });
 
   document.addEventListener('focusin', event => {
+    if (contains(active, event.target)) {
+      clearTimeout(leaveTimer);
+      return;
+    }
     if (!keyboard || restoringFocus) return;
     const link = entryLink(event.target);
     if (link) open(link, 'keyboard');

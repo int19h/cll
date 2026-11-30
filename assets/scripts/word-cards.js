@@ -89,7 +89,7 @@
     if (entry.glosses) {
       const glosses = part(card, 'span', 'word-card-glosses');
       label(glosses, 'glosses ');
-      part(glosses, 'span').innerHTML = entry.glosses;
+      part(glosses, 'span', null, entry.glosses);
     }
     let toggle;
     let noteText;

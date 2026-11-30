@@ -1,7 +1,6 @@
 require 'htmlentities'
 require 'json'
 require 'nokogiri'
-require 'set'
 require_relative 'glossary_mathml'
 require_relative 'util'
 
@@ -16,7 +15,6 @@ module WordCards
   def self.script(glossary, entries_by_word, build_dir:, packages_dir:)
     doc = Nokogiri::XML(glossary) { |config| config.strict.nonet }
     entries = glossary_entries(doc)
-    dictionary_words = entries_by_word.keys.map { |word| bare_spelling(word) }.to_set
     coder = HTMLEntities.new
     notes = entries.values.map do |word|
       text = entries_by_word.fetch(word).flat_map { |entry| entry.xpath('notes').map(&:text) }
@@ -37,17 +35,7 @@ module WordCards
       card[:selmaho] = sources.flat_map { |source| source.xpath('selmaho').map(&:text) }.uniq.join(' ') if type&.start_with?('cmavo')
       card[:rafsi] = values(sources, 'rafsi') { |rafsi| rafsi.text }
       glosses = values(sources, 'glossword') { |gloss| gloss['word'] }
-      unless glosses.empty?
-        card[:glosses] = glosses.map do |text|
-          tokens = text.split
-          escaped = coder.encode(text, :basic)
-          if !tokens.empty? && tokens.all? { |word| dictionary_words.include?(bare_spelling(word.tr('’', "'"))) }
-            %(<span lang="jbo">#{escaped}</span>)
-          else
-            escaped
-          end
-        end.join('; ')
-      end
+      card[:glosses] = glosses.join('; ') unless glosses.empty?
       unless notes[index].last.empty?
         card[:notes] = html(rendered_notes.fetch(index))
         card[:longNotes] = true if notes[index].last.length > 200

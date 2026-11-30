@@ -193,23 +193,24 @@ async function keyboardAndLanguage(page, save, snapshots) {
   assert.deepEqual((await card.locator('.word-card-meta [lang=jbo]').allTextContents()).map(text => text.trim()),
                    ["selma'o", 'BAI']);
   await page.keyboard.press('Escape');
-  await atKeyboard(page, gloss);
-  assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ["fu'ivla"]);
-  assert((await card.locator('.word-card-glosses').textContent()).includes("morphologically fu'ivla"));
-  await page.keyboard.press('Escape');
-  await closed(page);
-  await atKeyboard(page, dialect);
-  assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ['ce ki tau jau']);
-  assert.equal(await card.locator('.word-card-meta [lang]').count(), 0);
-  const noteLanguages = await card.locator('.word-card-note-text [lang=jbo]').allTextContents();
-  assert(noteLanguages.includes("jo'au") && !noteLanguages.includes('tcekitaujau'));
-  await page.keyboard.press('Escape');
-  await closed(page);
-  await atKeyboard(page, homograph);
-  assert.match(await card.locator('.word-card-glosses').textContent(), /\bdo\b/);
-  assert.deepEqual(await card.locator('.word-card-glosses [lang=jbo]').allTextContents(), ['do']);
-  await page.keyboard.press('Escape');
-  await closed(page);
+  for (const [word, text] of [
+    [gloss, "free word; fu'ivla; morphologically fu'ivla"],
+    [dialect, 'ce ki tau jau'],
+    [homograph, 'bring about; do'],
+  ]) {
+    await atKeyboard(page, word);
+    const glossText = card.locator('.word-card-glosses > span:last-child');
+    assert.equal(await glossText.textContent(), text);
+    assert.equal(await glossText.locator('*').count(), 0, 'gloss must be plain text');
+    assert.equal(await glossText.evaluate(node => node.closest('[lang]').lang), lang);
+    if (word === dialect) {
+      assert.equal(await card.locator('.word-card-meta [lang]').count(), 0);
+      const noteLanguages = await card.locator('.word-card-note-text [lang=jbo]').allTextContents();
+      assert(noteLanguages.includes("jo'au") && !noteLanguages.includes('tcekitaujau'));
+    }
+    await page.keyboard.press('Escape');
+    await closed(page);
+  }
 
   const activationUrl = page.url();
   const tapHandled = await trigger.evaluate(async link => {

@@ -95,7 +95,7 @@ Dir.mktmpdir do |dir|
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki"/><glossword word="lo’u"/><glossword word="do to by"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki"/><glossword word="lo’u"/><glossword word="do to by"/><glossword word="&lt;b&gt; &amp; term"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
       <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
       <valsi word=".alis."><definition>A name.</definition></valsi>
       <valsi word="lo'u"><definition>Open quotation.</definition></valsi>
@@ -157,10 +157,8 @@ Dir.mktmpdir do |dir|
       check.(emphasis == [['unknown', 'jbo'], ['lo broda', 'jbo'],
                           ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'jbo']] &&
              !notes.root.text.match?(/[{}]/), 'phrase references or language suffix leaked')
-      glosses = Nokogiri::XML("<glosses>#{card.fetch('glosses')}</glosses>")
-      check.(glosses.root.text == 'teach; generic lujvo; ce ki; lo’u; do to by' &&
-             glosses.xpath('//span[@lang="jbo"]').map(&:text) == ['ce ki', 'lo’u', 'do to by'],
-             "glosses lost their text or misidentified the language: #{glosses.root}")
+      check.(card.fetch('glosses') == 'teach; generic lujvo; ce ki; lo’u; do to by; <b> & term',
+             "glosses should be plain text: #{card.fetch('glosses')}")
       check.(notes.xpath('//span[@lang]').empty? && notes.root.text.end_with?('Reply to lujvo.'),
              'plain note text should inherit the page language')
       check.(card.values_at('type', 'rafsi', 'examples') == ['gismu', ['cit'], 1],

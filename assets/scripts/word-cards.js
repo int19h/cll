@@ -269,7 +269,7 @@
       dismiss();
       return;
     }
-    state = {phase: 'open', owner, offsets, ...makeCard(link, words[id], owner === 'touch')};
+    Object.assign(state, makeCard(link, words[id], owner === 'touch'), {phase: 'open'});
     const {card} = state;
     link.after(card);
     link.classList.add('word-card-active');
@@ -341,18 +341,20 @@
         keyboard = false;
         pointer = {
           id: event.pointerId, type: event.pointerType,
+          focused: contains(document.activeElement) ? state : null,
           focusedCard: state.card?.contains(document.activeElement) ? state.card : null,
         };
         break;
       case 'pointerup': {
         const press = pointer;
         if (press?.id !== event.pointerId || press.type !== 'touch') break;
-        setTimeout(() => dispatch('touch-release', {press, target: event.target}), touchClickDelay);
+        const selection = state;
+        setTimeout(() => dispatch('touch-release', {press, selection, target: event.target}), touchClickDelay);
         break;
       }
       case 'touch-release':
         if (pointer !== event.press) break;
-        if (!contains(event.target)) dismiss();
+        if (state === event.selection && !contains(event.target)) dismiss();
         pointer = null;
         break;
       case 'click':
@@ -360,7 +362,7 @@
         break;
       case 'pointercancel':
         if (pointer?.id !== event.pointerId) break;
-        if (pointer.focusedCard && state.card === pointer.focusedCard && !contains(document.activeElement)) dismiss();
+        if (state === pointer.focused && !contains(document.activeElement)) dismiss();
         pointer = null;
         break;
       case 'focusin':

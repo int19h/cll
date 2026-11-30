@@ -337,6 +337,15 @@ async function pendingTransitions(browser, url) {
         actions.leave = () => page.mouse.move(2, 2);
         actions.pointerReplace = (_trigger, other) => other.hover();
       }
+      if (owner === 'touch') {
+        actions.cancelGesture = trigger => trigger.evaluate(link => {
+          link.focus({preventScroll: true});
+          const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
+          document.body.dispatchEvent(new PointerEvent('pointerdown', touch));
+          link.blur();
+          document.body.dispatchEvent(new PointerEvent('pointercancel', touch));
+        });
+      }
       actions.touchReplace = (_trigger, other) => other.tap();
       for (const [action, finish] of Object.entries(actions)) {
         let release;

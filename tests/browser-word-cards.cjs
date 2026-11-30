@@ -467,16 +467,18 @@ async function tapAtWordEdge(page, engine, layout) {
 }
 
 async function retargetedTaps(browser, url) {
-  const context = await browser.newContext({
+  const contextOptions = {
     viewport: {width: 1365, height: 900}, hasTouch: true, serviceWorkers: 'block',
-  });
+  };
+  const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const address = new URL('section-BAI.html', url).href;
   // Keep native navigation enabled while isolating it from glossary audio.
-  await page.route('**/go01.html', route => route.fulfill({
+  const glossaryPage = route => route.fulfill({
     contentType: 'text/html', body: '<title>Glossary navigation</title>',
-  }));
+  });
+  await page.route('**/go01.html', glossaryPage);
   await page.addInitScript(() => {
     window.tapTrace = [];
     for (const type of ['pointerdown', 'pointerup', 'click']) {
@@ -498,8 +500,6 @@ async function retargetedTaps(browser, url) {
   const word = page.locator('a.glossterm[href$="#valsi-klama"]').first();
   const card = dialog(page);
   const toggle = card.locator('button');
-  const reference = card.locator('.word-card-note-text a[href]').first();
-  const footer = card.locator('.word-card-footer a');
   const placeWord = async y => {
     await word.evaluate((link, y) => {
       link.scrollIntoView({block: 'center'});
@@ -662,17 +662,25 @@ async function retargetedTaps(browser, url) {
     assert(Object.values(outside).every(value => value === false), JSON.stringify(outside));
     assert(await card.isVisible());
     assert.equal(page.url(), address);
-    const navigate = async (target, hash) => {
-      await Promise.all([page.waitForURL(`**/go01.html#${hash}`), target.tap()]);
-    };
-    await navigate(word, 'valsi-klama');
-    for (const target of [reference, footer]) {
-      await page.goto(address);
-      await page.evaluate(() => document.fonts.ready);
-      await placeWord(165);
-      await atKeyboard(page, word);
-      const hash = await target.evaluate(link => link.hash.slice(1));
-      await navigate(target, hash);
+    await Promise.all([page.waitForURL('**/go01.html#valsi-klama'), word.tap()]);
+    for (const selector of ['.word-card-note-text a[href]', '.word-card-footer a']) {
+      // A glossary navigation ends a case. Start the next one with its own
+      // page and data load, as with the held-response tests.
+      const fresh = await browser.newContext(contextOptions);
+      try {
+        const chapter = await fresh.newPage();
+        await chapter.route('**/go01.html', glossaryPage);
+        await chapter.goto(address);
+        await chapter.evaluate(() => document.fonts.ready);
+        const trigger = chapter.locator('a.glossterm[href$="#valsi-klama"]').first();
+        await trigger.scrollIntoViewIfNeeded();
+        await atKeyboard(chapter, trigger);
+        const target = dialog(chapter).locator(selector).first();
+        const hash = await target.evaluate(link => link.hash.slice(1));
+        await Promise.all([chapter.waitForURL(`**/go01.html#${hash}`), target.tap()]);
+      } finally {
+        await fresh.close();
+      }
     }
     console.log('retargeted pointer sequences passed', decisions.map(({control}) => control));
   } finally {

@@ -663,7 +663,13 @@ async function retargetedTaps(browser, url) {
     assert(await card.isVisible());
     assert.equal(page.url(), address);
     await Promise.all([page.waitForURL('**/go01.html#valsi-klama'), word.tap()]);
-    for (const selector of ['.word-card-note-text a[href]', '.word-card-footer a']) {
+    for (const [selector, input] of [
+      ['.word-card-note-text a[href]', 'touch'],
+      ['.word-card-footer a', 'touch'],
+      [null, 'keyboard'],
+      ['.word-card-note-text a[href]', 'keyboard'],
+      ['.word-card-footer a', 'keyboard'],
+    ]) {
       // A glossary navigation ends a case. Start the next one with its own
       // page and data load, as with the held-response tests.
       const fresh = await browser.newContext(contextOptions);
@@ -675,9 +681,12 @@ async function retargetedTaps(browser, url) {
         const trigger = chapter.locator('a.glossterm[href$="#valsi-klama"]').first();
         await trigger.scrollIntoViewIfNeeded();
         await atKeyboard(chapter, trigger);
-        const target = dialog(chapter).locator(selector).first();
+        const target = selector ? dialog(chapter).locator(selector).first() : trigger;
         const hash = await target.evaluate(link => link.hash.slice(1));
-        await Promise.all([chapter.waitForURL(`**/go01.html#${hash}`), target.tap()]);
+        await Promise.all([
+          chapter.waitForURL(`**/go01.html#${hash}`, {waitUntil: 'commit'}),
+          input === 'touch' ? target.tap() : target.press('Enter'),
+        ]);
       } finally {
         await fresh.close();
       }

@@ -344,8 +344,8 @@
 
   function handleClick(event) {
     const action = activationTarget(event.target);
-    if (!event.detail) {
-      // Keyboard and assistive technology activate without a pointer sequence.
+    if (!event.detail || event.pointerId === -1) {
+      // Non-pointer activation can have a nonzero click count in Firefox.
       if (action && action === state.toggle && !event.defaultPrevented) toggleNotes();
       return;
     }

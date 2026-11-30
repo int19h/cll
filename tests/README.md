@@ -63,7 +63,7 @@ for engine in chromium firefox webkit; do
 done
 ```
 
-The `word-cards-browser` CI job builds the section edition and runs the notes and hover tests in Chromium. You can run the same subset locally.
+The `word-cards-browser` CI job builds a small chapter with the book’s glossary generator and section HTML stylesheet. It runs the notes and hover tests in Chromium. You can run the same tests against the full section edition.
 
 ```sh
 node tests/browser-word-cards.cjs chromium --layout-only http://127.0.0.1:18906/xhtml_section_chunks/

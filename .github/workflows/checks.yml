@@ -94,9 +94,9 @@ jobs:
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-tools" regenerator@0.14.12 playwright-core@1.64.1
           printf '%s\n' "$RUNNER_TEMP/cll-tools/node_modules/.bin" >> "$GITHUB_PATH"
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium
-      - name: Build section HTML and test card layout and hover
+      - name: Build the word card fixture and test layout and hover
         run: |
-          ./cll_build -n -T xhtml_sections
+          ./cll_build -n -s -T xhtml_sections tests/fixtures/word-card-chapter.xml
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT

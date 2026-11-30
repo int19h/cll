@@ -18,7 +18,10 @@ XSL_ZIP = REPO / 'xml' / 'docbook-xsl-1.78.1.zip'
 
 MML_NS = 'http://www.w3.org/1998/Math/MathML'
 SVG_NS = 'http://www.w3.org/2000/svg'
+XLINK_NS = 'http://www.w3.org/1999/xlink'
 DOCBOOK_NS = 'http://docbook.org/ns/docbook'
+ET.register_namespace('xlink', XLINK_NS)
+ET.register_namespace('svg', SVG_NS)
 FOREIGN_ROOTS = {'mmlmath', 'mmlinlinemath', 'math', 'svg'}
 
 
@@ -444,6 +447,197 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
         out, _ = self.run_diff(old, new)
         self.assert_no_docbook_inside_foreign(out)
         self.assert_valid_dtd(out)
+
+    # ---- Round 2 regression tests (PR #369 review findings 1-5) ----
+
+    def test_reinsert_deleted_sibling_around_changed_formula(self):
+        """Finding 1: deleted siblings before/after replaced or wrapped formulas."""
+        # 1a. Block mmlmath replaced with informalequation + deleted following para
+        old_after = (
+            '<example xml:id="e1"><title>Example</title>'
+            '<mmlmath><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></mmlmath>'
+            '<para>Omitted material.</para></example>'
+        )
+        new_after = (
+            '<example xml:id="e1"><title>Example</title>'
+            '<mmlmath><mrow><mi>x</mi><mo>-</mo><mn>1</mn></mrow></mmlmath></example>'
+        )
+        out, _ = self.run_diff(old_after, new_after)
+        self.assert_no_docbook_inside_foreign(out)
+        self.assert_valid_dtd(out)
+        root = ET.fromstring(out)
+        ex_kids = [local(c.tag) for c in root.find('.//example')]
+        self.assertEqual(ex_kids, ['title', 'informalequation', 'informalequation', 'para'], out)
+        self.assertEqual(root.find('.//example/para').get('revisionflag'), 'deleted', out)
+
+        # 1b. Deleted preceding para must go BEFORE the deleted/added formula pair
+        old_before = (
+            '<example xml:id="e1"><title>Example</title>'
+            '<para>Omitted before.</para>'
+            '<informalequation><math display="block"><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></math></informalequation>'
+            '</example>'
+        )
+        new_before = (
+            '<example xml:id="e1"><title>Example</title>'
+            '<informalequation><math display="block"><mrow><mi>x</mi><mo>-</mo><mn>1</mn></mrow></math></informalequation>'
+            '</example>'
+        )
+        out, _ = self.run_diff(old_before, new_before)
+        self.assert_no_docbook_inside_foreign(out)
+        self.assert_valid_dtd(out)
+        root = ET.fromstring(out)
+        ex_kids = [(local(c.tag), c.get('revisionflag')) for c in root.find('.//example')]
+        self.assertEqual(
+            ex_kids,
+            [('title', None), ('para', 'deleted'),
+             ('informalequation', 'deleted'), ('informalequation', 'added')],
+            out)
+
+        # 1c. Wrapped mmlmath inside interlinear-gloss + deleted following natlang
+        old_ig = (
+            '<example xml:id="e1"><title>Example</title><interlinear-gloss>'
+            '<jbo>coi</jbo><gloss>hello</gloss>'
+            '<mmlmath><mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow></mmlmath>'
+            '<natlang>Hello.</natlang></interlinear-gloss></example>'
+        )
+        new_ig = (
+            '<example xml:id="e1"><title>Example</title><interlinear-gloss>'
+            '<jbo>coi</jbo><gloss>hello</gloss>'
+            '<mmlmath><mrow><mi>x</mi><mo>-</mo><mn>1</mn></mrow></mmlmath>'
+            '</interlinear-gloss></example>'
+        )
+        out, _ = self.run_diff(old_ig, new_ig)
+        self.assert_no_docbook_inside_foreign(out)
+        self.assert_valid_dtd(out)
+        root = ET.fromstring(out)
+        ig_kids = [(local(c.tag), c.get('revisionflag')) for c in root.find('.//interlinear-gloss')]
+        self.assertEqual(
+            ig_kids,
+            [('jbo', None), ('gloss', None), ('para', 'deleted'),
+             ('para', 'added'), ('natlang', 'deleted')],
+            out)
+
+    def test_mixed_caption_and_restricted_block_roots(self):
+        """Finding 2: per-run wrapping in mixed captions and NO_PHRASE block roots."""
+        # 2a. Mixed caption edited (direct text + existing <para>)
+        old_cap = '<table><caption>A version<para>Separate detail.</para></caption><tr><td>x</td></tr></table>'
+        new_cap = '<table><caption>B version<para>Separate detail.</para></caption><tr><td>x</td></tr></table>'
+        out, stats = self.run_diff(old_cap, new_cap)
+        self.assert_valid_dtd(out)
+        root = ET.fromstring(out)
+        cap = root.find('.//caption')
+        self.assertEqual([local(c.tag) for c in cap], ['para', 'para'], out)
+        self.assertIn('s1', stats['sections'])
+
+        # 2b. Mixed caption wholly added inside surviving table
+        old_cap_add = '<table><tr><td>Keep this row unchanged.</td></tr></table>'
+        new_cap_add = (
+            '<table><caption>Intro text<para>Separate detail.</para></caption>'
+            '<tr><td>Keep this row unchanged.</td></tr></table>'
+        )
+        out, _ = self.run_diff(old_cap_add, new_cap_add)
+        self.assert_valid_dtd(out)
+        root = ET.fromstring(out)
+        cap = root.find('.//caption')
+        self.assertEqual([(local(c.tag), c.get('revisionflag')) for c in cap],
+                         [('para', 'added'), ('para', 'added')], out)
+
+        # 2c. <date> as block root inside <info>: edited and added
+        old_info_edit = '<info><date>2026-09-18</date></info><para>Same.</para>'
+        new_info_edit = '<info><date>2026-09-19</date></info><para>Same.</para>'
+        out, stats = self.run_diff(old_info_edit, new_info_edit)
+        self.assert_valid_dtd(out)
+        root = ET.fromstring(out)
+        dates = list(root.iter('date'))
+        self.assertEqual([(d.get('revisionflag'), d.text) for d in dates],
+                         [('deleted', '2026-09-18'), ('added', '2026-09-19')], out)
+        self.assertNotIn('<phrase', out)
+        self.assertIn('s1', stats['sections'])
+
+        old_info_add = '<info><title>Section info</title></info><para>Same.</para>'
+        new_info_add = '<info><title>Section info</title><date>2026-09-19</date></info><para>Same.</para>'
+        out, stats = self.run_diff(old_info_add, new_info_add)
+        self.assert_valid_dtd(out)
+        root = ET.fromstring(out)
+        dates = list(root.iter('date'))
+        self.assertEqual([(d.get('revisionflag'), d.text) for d in dates],
+                         [('added', '2026-09-19')], out)
+        self.assertNotIn('<phrase', out)
+        self.assertIn('s1', stats['sections'])
+
+    def test_differences_beneath_atomic_boundaries_are_detected(self):
+        """Finding 3: link targets inside computeroutput and alt-only equation edits."""
+        # 3a. External xlink:href change inside computeroutput
+        old_href = '<para>Use <computeroutput><link xlink:href="https://example.org/a">manual</link></computeroutput> now.</para>'
+        new_href = '<para>Use <computeroutput><link xlink:href="https://example.org/b">manual</link></computeroutput> now.</para>'
+        out, stats = self.run_diff(old_href, new_href, chapter_attrs=' xmlns:xlink="http://www.w3.org/1999/xlink"')
+        self.assert_valid_dtd(out)
+        self.assertIn('s1', stats['sections'])
+        self.assertIn('https://example.org/a', out)
+        self.assertIn('https://example.org/b', out)
+        self.assertIn('diff-link-destination', out)
+
+        # 3b. Internal linkend change inside computeroutput
+        old_le = '<para>Use <computeroutput><link linkend="s1">manual</link></computeroutput> now.</para>'
+        new_le = '<para>Use <computeroutput><link linkend="c1">manual</link></computeroutput> now.</para>'
+        out, stats = self.run_diff(old_le, new_le)
+        self.assert_valid_dtd(out)
+        self.assertIn('s1', stats['sections'])
+        self.assertIn('#s1', out)
+        self.assertIn('#c1', out)
+
+        # 3c. alt-only edit on informalequation
+        old_alt = '<informalequation><alt>speed</alt><math><mi>v</mi></math></informalequation>'
+        new_alt = '<informalequation><alt>velocity</alt><math><mi>v</mi></math></informalequation>'
+        out, stats = self.run_diff(old_alt, new_alt)
+        self.assert_no_docbook_inside_foreign(out)
+        self.assert_valid_dtd(out)
+        root = ET.fromstring(out)
+        eqs = list(root.iter('informalequation'))
+        self.assertEqual([e.get('revisionflag') for e in eqs], ['deleted', 'added'], out)
+        self.assertIn('s1', stats['sections'])
+
+    def test_comment_tail_retained_in_foreign_signature(self):
+        """Finding 4: skipping a comment inside MathML/SVG must keep its tail text."""
+        old_m = '<para><mmlinlinemath><mn><!--number-->12</mn></mmlinlinemath></para>'
+        new_m = '<para><mmlinlinemath><mn><!--number-->13</mn></mmlinlinemath></para>'
+        out, stats = self.run_diff(old_m, new_m)
+        self.assert_no_docbook_inside_foreign(out)
+        self.assert_valid_dtd(out)
+        self.assertIn('s1', stats['sections'])
+        self.assertIn('12', out)
+        self.assertIn('13', out)
+
+        old_svg = '<para><svg xmlns="http://www.w3.org/2000/svg"><text><!--n-->Alpha<tspan>X</tspan></text></svg></para>'
+        new_svg = '<para><svg xmlns="http://www.w3.org/2000/svg"><text><!--n-->Beta<tspan>X</tspan></text></svg></para>'
+        out, stats = self.run_diff(old_svg, new_svg)
+        self.assert_no_docbook_inside_foreign(out)
+        self.assertIn('s1', stats['sections'])
+        self.assertIn('Alpha', out)
+        self.assertIn('Beta', out)
+
+    def test_deleted_formula_copy_strips_mathml_id(self):
+        """Finding 5: deleted copy must not duplicate MathML id attributes."""
+        for old, new in [
+            (
+                '<example xml:id="e1"><title>Ex</title><mmlmath><mi id="variable-x">x</mi><mn>1</mn></mmlmath></example>',
+                '<example xml:id="e1"><title>Ex</title><mmlmath><mi id="variable-x">x</mi><mn>2</mn></mmlmath></example>',
+            ),
+            (
+                '<para><mmlinlinemath><mi id="variable-x">x</mi><mn>1</mn></mmlinlinemath></para>',
+                '<para><mmlinlinemath><mi id="variable-x">x</mi><mn>2</mn></mmlinlinemath></para>',
+            ),
+        ]:
+            out, _ = self.run_diff(old, new)
+            self.assert_no_docbook_inside_foreign(out)
+            self.assert_valid_dtd(out)
+            self.assertEqual(out.count('id="variable-x"'), 1, out)
+            root = ET.fromstring(out)
+            for el in root.iter():
+                if el.get('revisionflag') == 'deleted':
+                    for d in el.iter():
+                        self.assertIsNone(d.get('id'), out)
+                        self.assertIsNone(d.get('{http://www.w3.org/XML/1998/namespace}id'), out)
 
     # ---- End-to-end XSL render check ----
 

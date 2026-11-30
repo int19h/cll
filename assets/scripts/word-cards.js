@@ -3,7 +3,8 @@
 
   const dataUrl = document.currentScript?.getAttribute('data-words-src');
   if (!dataUrl || !window.PointerEvent || !window.matchMedia || !window.requestAnimationFrame ||
-      !window.cancelAnimationFrame || !Element.prototype.closest || !document.elementFromPoint) return;
+      !window.cancelAnimationFrame || !document.elementFromPoint || !Element.prototype.closest ||
+      !Element.prototype.after || !Element.prototype.remove || !Element.prototype.scrollIntoView) return;
 
   const wordLink = 'a.glossterm[href]';
   const narrow = window.matchMedia('(max-width: 512px)');
@@ -52,7 +53,7 @@
       waitingTouchLinks = null;
       releaseDataScript(true);
       // Only a direct tap that is still waiting for its card can resume.
-      if (link?.isConnected) link.click();
+      if (link && document.contains(link)) link.click();
     }
   }
 
@@ -314,7 +315,7 @@
     pending.ready = true;
     if (!words) return;
     const {link, owner, offsets} = pending;
-    if (!link.isConnected || !canShow(link, owner) ||
+    if (!document.contains(link) || !canShow(link, owner) ||
         [...offsets].some(([container, previous]) => moved(container, previous))) {
       dismiss();
       return;

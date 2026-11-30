@@ -26,7 +26,6 @@ module GlossaryMathML
   # unbraced subscript base is only the preceding character. Group the
   # known labels here, without resolving them to this entry's places.
   GROUPED_BASES = {
-    "ce'oi" => %w[bridi],
     'cinctu' => %w[ci ct],
     'fagyfesti' => %w[fa fe],
     'nalbrablo' => %w[ba bl],
@@ -43,12 +42,10 @@ module GlossaryMathML
     'xaskemcakcurnu' => %w[cu]
   }.freeze
 
-  # Dictionary corrections for #358. The last two fragments are suffixes
-  # attached to the word "klama" in the surrounding notes prose.
+  # Dictionary corrections for #358.
   TEX_CORRECTIONS = {
     'cmatce' => {'x1=c1=m1' => 'x_1=c_1=m_1', 'x2=c2' => 'x_2=c_2', 'x3=c3' => 'x_3=c_3'},
-    "pi'egre" => {'pl_1=pa1' => 'pl_1=pa_1'},
-    'zernerkla' => {'_3' => '{}_3', '_5' => '{}_5'}
+    "pi'egre" => {'pl_1=pa1' => 'pl_1=pa_1'}
   }.freeze
 
   def self.correct_spelling(word, tex)

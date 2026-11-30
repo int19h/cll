@@ -241,6 +241,7 @@
       if (method === 'hover' && active?.card.contains(document.activeElement)) return;
       closeCard();
       active = makeCard(link, words[id], method === 'touch');
+      active.method = method;
       const {card} = active;
       link.after(card);
       link.classList.add('word-card-active');
@@ -323,11 +324,21 @@
     }
     const link = entryLink(event.target);
     if (link && !event.defaultPrevented && press.link === link && press.type === 'touch') {
-      if (active?.link === link || opening?.link === link) {
+      if ((active?.link === link && active.method === 'touch') ||
+          (opening?.link === link && opening.method === 'touch')) {
         dismiss();
       } else if (!loadingFailed && (!loadedWords || Object.hasOwn(loadedWords, link.hash.slice(1)))) {
         event.preventDefault();
-        open(link, 'touch');
+        // Hover can be queued by a mouse pointer before the first tap.
+        // The first tap still starts a touch interaction in that case.
+        if (active?.link === link) {
+          cancelOpening();
+          clearTimeout(leaveTimer);
+          active.method = 'touch';
+          active.card.classList.add('word-card-touch');
+        } else {
+          open(link, 'touch');
+        }
       }
     }
     pointer = null;

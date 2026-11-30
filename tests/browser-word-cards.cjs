@@ -164,6 +164,30 @@ async function keyboardAndLanguage(page, save, snapshots) {
   assert((await card.locator('.word-card-glosses').textContent()).includes("morphologically fu'ivla"));
   await page.keyboard.press('Escape');
   await closed(page);
+
+  const original = page.url();
+  const tapHandled = await trigger.evaluate(link => {
+    link.dispatchEvent(new PointerEvent('pointerover', {bubbles: true, pointerType: 'mouse'}));
+    const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
+    link.dispatchEvent(new PointerEvent('pointerdown', touch));
+    link.dispatchEvent(new PointerEvent('pointerup', touch));
+    return !link.dispatchEvent(new PointerEvent('click', {...touch, cancelable: true, detail: 1}));
+  });
+  assert(tapHandled, 'a pending hover was mistaken for a first tap');
+  await card.waitFor();
+  assert.equal(page.url(), original);
+  await page.keyboard.press('Escape');
+  await closed(page);
+
+  await page.mouse.move(2, 2);
+  await trigger.hover();
+  await card.waitFor();
+  await trigger.tap();
+  await card.waitFor();
+  assert.equal(page.url(), original);
+  assert((await footer.boundingBox()).height >= 43.5, 'the visible hover card did not switch to touch');
+  await page.keyboard.press('Escape');
+  await closed(page);
   for (const link of [trigger, other, gloss]) await link.evaluate(node => node.parentElement.remove());
 }
 

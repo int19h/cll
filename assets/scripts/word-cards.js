@@ -144,7 +144,7 @@
     const below = viewport.clientHeight - bounds.bottom - gap - edge;
     const above = bounds.top - gap - edge;
     if (state.above === undefined) {
-      state.above = card.offsetHeight > below && (card.offsetHeight <= above || above > below);
+      state.above = card.offsetHeight > below;
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
     const left = narrow.matches ? margin : Math.max(margin, Math.min(bounds.left, viewport.clientWidth - margin - card.offsetWidth));

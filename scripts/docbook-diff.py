@@ -57,9 +57,12 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 XML_ID = '{http://www.w3.org/XML/1998/namespace}id'
+DOCBOOK_NS = 'http://docbook.org/ns/docbook'
 XLINK_NS = 'http://www.w3.org/1999/xlink'
 MML_NS = 'http://www.w3.org/1998/Math/MathML'
+SVG_NS = 'http://www.w3.org/2000/svg'
 ET.register_namespace('xlink', XLINK_NS)
+ET.register_namespace('svg', SVG_NS)
 PREDEFINED = {'amp', 'lt', 'gt', 'quot', 'apos'}
 
 # ---------------------------------------------------------------- element classes
@@ -85,14 +88,25 @@ SECTIONISH = {'chapter', 'article', 'appendix', 'section', 'preface',
 # matches the gone old chapter its subsections continue.
 CONTENT_BLOCKS = 3
 VERBATIM = {'programlisting', 'literallayout', 'screen'}
-SKIP = {'indexterm', 'anchor', 'imagedata', 'colgroup', 'col'}
+SKIP = {'indexterm', 'anchor', 'imagedata', 'colgroup', 'col', 'alt'}
 CELL = {'td', 'th', 'entry'}
+# Elements whose subtree is foreign (non-DocBook) markup, even when unprefixed:
+# no DocBook markup (<phrase>, <anchor>, revisionflag) may ever go inside them.
+FOREIGN_ROOTS = {'mmlmath', 'mmlinlinemath', 'math', 'svg'}
+# Inline DocBook elements whose DTD content model allows #PCDATA but forbids
+# <phrase> as a child, while <phrase> allows them as a child.
+NO_PHRASE_ATOMS = {'computeroutput', 'userinput', 'date', 'nonterminal'}
+# DocBook elements whose DTD content model forbids <phrase> as a child and
+# which cannot be wrapped in <phrase>; they accept revisionflag directly.
+NO_PHRASE_SELF_FLAG = {'pubdate', 'keyword', 'subjectterm', 'lhs', 'rhs',
+                       'refclass', 'synopfragmentref'}
 # Inline elements diffed as one token (never descended into): their text is
-# used by the build, they have no text, or their destination is meaningful.
+# used by the build, they have no text, their destination is meaningful, or
+# their DTD content model forbids <phrase> children.
 ATOM = {'xref', 'link', 'valsi', 'glossterm', 'footnoteref', 'inlinemediaobject',
-        'mmlinlinemath', 'inlineequation', 'imageobject'}
+        'mmlinlinemath', 'inlineequation', 'imageobject', 'math', 'svg'} | NO_PHRASE_ATOMS
 LIVE_ATOMS = {'xref', 'footnoteref', 'inlinemediaobject', 'mmlinlinemath',
-              'inlineequation'}
+              'inlineequation', 'math', 'mmlmath', 'svg'}
 # Structural elements whose own text is only indentation: no phrase may be
 # put directly in them.
 STRUCT = {'tr', 'row', 'thead', 'tbody', 'tfoot', 'tgroup', 'table',
@@ -101,9 +115,11 @@ STRUCT = {'tr', 'row', 'thead', 'tbody', 'tfoot', 'tgroup', 'table',
           'itemizedlist', 'orderedlist', 'variablelist', 'varlistentry',
           'listitem', 'lujvo-making', 'pronunciation', 'compound-cmavo',
           'lojbanization', 'example', 'informalexample', 'blockquote',
-          'mediaobject', 'textobject', 'imageobject', 'footnote', 'note',
+          'mediaobject', 'inlinemediaobject', 'textobject', 'imageobject',
+          'videoobject', 'audioobject', 'textdata', 'footnote', 'note',
+          'caution', 'important', 'tip', 'warning', 'sidebar', 'info',
           'rafsi-group', 'figure', 'informalfigure', 'equation',
-          'informalequation'} | SECTIONISH
+          'informalequation', 'inlineequation'} | SECTIONISH
 # Elements on which revisionflag survives xml_preprocess.rb and is rendered
 # by the driver stylesheet (as a div or a span). Anything else is marked by
 # recursing into it.
@@ -115,13 +131,16 @@ FLAGGABLE = {
     'interlinear-gloss', 'interlinear-gloss-itemized', 'lujvo-making',
     'cmavo-list', 'pronunciation', 'compound-cmavo', 'lojbanization',
     'programlisting', 'literallayout', 'screen', 'bridgehead', 'mediaobject',
-    'note', 'natlang', 'ipa', 'dbmath', 'grammar-template', 'definition',
+    'note', 'caution', 'important', 'tip', 'warning', 'sidebar',
+    'figure', 'informalfigure', 'equation', 'informalequation',
+    'natlang', 'ipa', 'dbmath', 'grammar-template', 'definition',
     'simplelist',
     # inlines
     'member', 'phrase', 'emphasis', 'quote', 'foreignphrase', 'jbophrase',
     'valsi', 'cmevla', 'letteral', 'diphthong', 'morphology', 'veljvo',
     'citetitle', 'subscript', 'superscript', 'xref', 'link', 'glossterm',
     'filename', 'literal', 'dbinlinemath', 'comment', 'rafsi',
+    'inlineequation', 'inlinemediaobject', 'mathphrase',
 }
 # cmavo-entry / itemized-row children become para (flaggable) in place.
 ROWCHILD_FLAGGABLE = {'cmavo', 'gismu', 'selmaho', 'series', 'rafsi',
@@ -149,8 +168,78 @@ def local(tag):
     return tag.split('}', 1)[1] if isinstance(tag, str) and '}' in tag else tag
 
 
+def el_ns(el):
+    if isinstance(el.tag, str) and el.tag.startswith('{'):
+        return el.tag[1:].split('}', 1)[0]
+    return None
+
+
 def is_el(e):
     return isinstance(e.tag, str)
+
+
+def is_foreign(el):
+    """True for MathML, SVG, and any non-DocBook-namespace element."""
+    if not is_el(el):
+        return False
+    ns = el_ns(el)
+    if ns is not None and ns != DOCBOOK_NS:
+        return True
+    return local(el.tag) in FOREIGN_ROOTS
+
+
+def contains_foreign(el):
+    """True when el is foreign or has a foreign descendant."""
+    return any(is_foreign(e) for e in el.iter())
+
+
+def is_atomic_foreign_block(el):
+    """Block-level unit containing foreign markup, diffed atomically."""
+    if not is_el(el):
+        return False
+    if is_foreign(el):
+        return True
+    t = local(el.tag)
+    return t in ('informalequation', 'mathphrase', 'imageobject') and contains_foreign(el)
+
+
+def _encode_ws(s):
+    return re.sub(r'\s', lambda m: '\\u%04x' % ord(m.group(0)), s)
+
+
+def foreign_key(el):
+    """Canonical structural signature of a foreign/formula subtree.
+
+    Normalizes namespace prefixes to local names and ignores inter-element
+    indentation while preserving element structure, attributes, and leaf
+    text (including whitespace inside token elements). Emits no whitespace
+    so finalize()'s whitespace/punctuation normalization cannot alter it.
+    """
+    parts = []
+
+    def walk(e):
+        t = local(e.tag)
+        attrs = sorted((local(k), v) for k, v in e.attrib.items()
+                       if k != XML_ID and k != 'revisionflag')
+        attr_s = ''.join(';%s=%s' % (k, _encode_ws(v)) for k, v in attrs)
+        skip_docbook = not is_foreign(e)
+        kids = [c for c in e if is_el(c) and not (skip_docbook and local(c.tag) in SKIP)]
+        if kids:
+            parts.append('<%s%s>' % (t, attr_s))
+            lead = (e.text or '').strip()
+            if lead:
+                parts.append(_encode_ws(lead))
+            for c in kids:
+                walk(c)
+                tail = (c.tail or '').strip()
+                if tail:
+                    parts.append(_encode_ws(tail))
+            parts.append('</%s>' % t)
+        else:
+            parts.append('<%s%s>%s</%s>' % (t, attr_s, _encode_ws(e.text or ''), t))
+
+    walk(el)
+    return ''.join(parts)
 
 
 def ws(s):
@@ -219,7 +308,7 @@ def parse(text, ents):
     # chapters rely on the book element's xlink declaration
     # (and old sources use an undeclared mml: prefix for MathML)
     m = re.search(r'<(?![?!])[^>]*>', text)
-    for prefix, uri in (('xlink', XLINK_NS), ('mml', MML_NS)):
+    for prefix, uri in (('xlink', XLINK_NS), ('mml', MML_NS), ('svg', SVG_NS)):
         if m and prefix + ':' in text and 'xmlns:' + prefix not in m.group():
             text = text[:m.start()] + re.sub(r'^(<[^\s/>]+)', r'\1 xmlns:%s="%s"' % (prefix, uri),
                                              m.group()) + text[m.end():]
@@ -273,9 +362,12 @@ def inline_text(el, out, nested):
         t = local(ch.tag)
         if not is_el(ch) or t in SKIP:
             pass
-        elif t in BLOCK:
+        elif t in BLOCK or (t == 'informalequation' and contains_foreign(ch)):
             nested.append(ch)
             out.append(' ')
+        elif is_foreign(ch) or (t in ('inlineequation', 'inlinemediaobject', 'mathphrase')
+                                and contains_foreign(ch)):
+            out.append(' ' + foreign_key(ch) + ' ')
         elif t in ('xref', 'footnoteref'):
             out.append(' ' + reference_text(ch) + ' ')
         elif t == 'link':
@@ -343,6 +435,9 @@ class Book:
                 return
             t = local(el.tag)
             if t in SKIP:
+                return
+            if is_atomic_foreign_block(el):
+                self.blocks.append(Block(name, t, foreign_key(el), el, path))
                 return
             if t in SECTIONISH:
                 title = el.find('title')
@@ -545,7 +640,11 @@ def is_row(el, parent):
 
 
 def writable(el, parent=None):
+    if is_foreign(el):
+        return False
     t = local(el.tag)
+    if t in NO_PHRASE_SELF_FLAG:
+        return False
     if t in ('jbo', 'gloss') and parent is not None and \
             local(parent.tag) == 'interlinear-gloss-itemized':
         return False
@@ -587,9 +686,10 @@ class Flat:
         self.add_seg(el, 'text', el)
         for ch in el:
             t = local(ch.tag) if is_el(ch) else None
-            if t is None or t in SKIP or (t in BLOCK and t not in CELL):
+            if t is None or t in SKIP or (t in BLOCK and t not in CELL) or (
+                    t == 'informalequation' and contains_foreign(ch)):
                 pass
-            elif t in ATOM:
+            elif is_foreign(ch) or t in ATOM or (t == 'mathphrase' and contains_foreign(ch)):
                 tk = Tok()
                 tk.kind, tk.el, tk.prev_seg = 'a', ch, len(self.segs) - 1
                 tk.seg = tk.prev_seg
@@ -603,6 +703,8 @@ class Flat:
                     label, nested = [], []
                     inline_text(ch, label, nested)
                     tk.key = ('link', kind, target, inline_key(''.join(label), self.idkey))
+                elif is_foreign(ch) or contains_foreign(ch):
+                    tk.key = ('foreign', foreign_key(ch))
                 else:
                     tk.key = t + ':' + ws(''.join(ch.itertext()))
                 tk.next_seg = len(self.segs)       # the tail seg added next
@@ -862,21 +964,125 @@ def place_pieces(seg, pieces, parent_of):
 
 
 
+def strip_mml_ns(el):
+    for e in el.iter():
+        if is_el(e) and e.tag.startswith('{%s}' % MML_NS):
+            e.tag = local(e.tag)
+
+
+def _wrap_in(el, tag, attrib, parent_of):
+    par = parent_of[el]
+    idx = list(par).index(el)
+    wrap = ET.Element(tag, attrib)
+    wrap.tail, el.tail = el.tail, None
+    par.remove(el)
+    wrap.append(el)
+    par.insert(idx, wrap)
+    parent_of[wrap] = par
+    parent_of[el] = wrap
+    return wrap
+
+
+def needs_para_for_phrase(el, parent_of):
+    """True for caption (and cmavo-list/title, which xml_preprocess.rb turns
+    into caption), whose DTD content model allows <para> but forbids <phrase>."""
+    t = local(el.tag)
+    if t == 'caption':
+        return True
+    if t == 'title':
+        par = parent_of.get(el)
+        return par is not None and local(par.tag) == 'cmavo-list'
+    return False
+
+
+def wrap_contents_in_para(el, flag, parent_of):
+    """Wrap direct text and inline children of el in a <para>."""
+    p = ET.Element('para', {'revisionflag': flag} if flag else {})
+    p.text, el.text = el.text, None
+    for ch in list(el):
+        el.remove(ch)
+        p.append(ch)
+        parent_of[ch] = p
+    el.append(p)
+    parent_of[p] = el
+    return p
+
+
+def flag_foreign_element(el, flag, parent_of):
+    """Mark a foreign/formula element in a DTD-valid way without ever placing
+    DocBook markup inside MathML, SVG, or other foreign-namespace content."""
+    t = local(el.tag)
+    par = parent_of.get(el)
+    pt = local(par.tag) if par is not None else None
+    if t == 'mmlmath':
+        strip_mml_ns(el)
+        if pt == 'interlinear-gloss':
+            # interlinear-gloss only accepts jbo/gloss/dbmath/mmlmath/natlang/para
+            # in xml_preprocess.rb, and xml_preprocess.rb drops attributes on mmlmath.
+            return _wrap_in(el, 'para', {'revisionflag': flag}, parent_of)
+        # Replace mmlmath with DTD-valid informalequation carrying revisionflag,
+        # because xml_preprocess.rb drops attributes on mmlmath.
+        attrib = {'role': 'mmlmath', 'revisionflag': flag}
+        if el.get(XML_ID):
+            attrib[XML_ID] = el.get(XML_ID)
+        eq = ET.Element('informalequation', attrib)
+        math = ET.SubElement(eq, 'math', {'display': 'block'})
+        math.text = el.text
+        for ch in list(el):
+            el.remove(ch)
+            math.append(ch)
+            parent_of[ch] = math
+        eq.tail = el.tail
+        if par is not None:
+            idx = list(par).index(el)
+            par.remove(el)
+            par.insert(idx, eq)
+            parent_of[eq] = par
+        parent_of[math] = eq
+        return eq
+    if t == 'mmlinlinemath':
+        strip_mml_ns(el)
+        return _wrap_in(el, 'phrase', {'revisionflag': flag}, parent_of)
+    if t in ('informalequation', 'inlineequation', 'equation', 'mathphrase',
+             'imageobject', 'mediaobject', 'inlinemediaobject'):
+        el.set('revisionflag', flag)
+        return el
+    if t == 'math':
+        strip_mml_ns(el)
+        if pt in ('equation', 'informalequation', 'inlineequation'):
+            return _wrap_in(el, 'mathphrase', {'revisionflag': flag}, parent_of)
+        if pt == 'interlinear-gloss':
+            p = _wrap_in(el, 'para', {'revisionflag': flag}, parent_of)
+            _wrap_in(el, 'informalequation', {}, parent_of)
+            return p
+        if pt == 'para' and el.get('display') == 'block':
+            return _wrap_in(el, 'informalequation', {'revisionflag': flag}, parent_of)
+        if pt in ('para', 'phrase', 'emphasis', 'quote', 'title', 'term', 'entry', 'td', 'th'):
+            return _wrap_in(el, 'inlineequation', {'revisionflag': flag}, parent_of)
+        return _wrap_in(el, 'informalequation', {'revisionflag': flag}, parent_of)
+    # SVG or any other foreign-namespace element: never inject DocBook markup inside.
+    if pt in ('imageobject', 'imagedata'):
+        anc = par
+        while anc is not None and local(anc.tag) == 'imagedata':
+            anc = parent_of.get(anc)
+        if anc is not None:
+            anc.set('revisionflag', flag)
+            return anc
+        return el
+    if pt in PARA_OK:
+        return _wrap_in(el, 'para', {'revisionflag': flag}, parent_of)
+    return _wrap_in(el, 'phrase', {'revisionflag': flag}, parent_of)
+
+
 def flag_element(el, flag, parent_of):
     """Flag an inline atom, wrapping it in a phrase if its own flag would be
     lost."""
+    if is_foreign(el) or is_atomic_foreign_block(el):
+        return flag_foreign_element(el, flag, parent_of)
     if local(el.tag) in FLAGGABLE:
         el.set('revisionflag', flag)
-        return
-    par = parent_of[el]
-    idx = list(par).index(el)
-    p = ET.Element('phrase', {'revisionflag': flag})
-    p.tail, el.tail = el.tail, None
-    par.remove(el)
-    p.append(el)
-    par.insert(idx, p)
-    parent_of[p] = par
-    parent_of[el] = p
+        return el
+    return _wrap_in(el, 'phrase', {'revisionflag': flag}, parent_of)
 
 
 def mark_all(el, flag, parent_of, top=True, skip=frozenset()):
@@ -885,34 +1091,43 @@ def mark_all(el, flag, parent_of, top=True, skip=frozenset()):
     Nested blocks in skip keep their own alignment and annotations.
     """
     if not is_el(el) or id(el) in skip:
-        return
+        return el
     t = local(el.tag)
     if t in SKIP:
-        return
+        return el
+    if is_atomic_foreign_block(el) or is_foreign(el):
+        return flag_foreign_element(el, flag, parent_of)
+    if t in NO_PHRASE_SELF_FLAG:
+        el.set('revisionflag', flag)
+        return el
     par = parent_of.get(el)
     pt = local(par.tag) if par is not None else None
     row = is_row(el, par)
     has_skipped = any(id(e) in skip for e in el.iter())
+    if not has_skipped and needs_para_for_phrase(el, parent_of) and not any(
+            is_el(c) and local(c.tag) in ('para', 'simpara', 'formalpara') for c in el):
+        wrap_contents_in_para(el, flag, parent_of)
+        return el
     if not row and not has_skipped and t not in ('title', 'term', 'caption', 'attribution') and (
             t in FLAGGABLE and not (t in ('jbo', 'gloss')) or
             (t in ROWCHILD_FLAGGABLE and pt in ROWCHILD_PARENTS and t != 'td')):
         el.set('revisionflag', flag)
-        return
+        return el
     if t in ('jbo', 'gloss') and not row and not has_skipped and pt in (
             'lujvo-making', 'pronunciation', 'compound-cmavo', 'lojbanization'):
         el.set('revisionflag', flag)
-        return
+        return el
     wr = writable(el, par)
     children = list(el)
     for c in children:
         if id(c) in skip:
             continue
-        if is_el(c) and local(c.tag) in ATOM:
+        if is_el(c) and (local(c.tag) in ATOM or is_foreign(c)):
             flag_element(c, flag, parent_of)
         else:
             mark_all(c, flag, parent_of, False, skip)
     if not wr:
-        return
+        return el
     segs = [(el, 'text')] + [(c, 'tail') for c in el]
     for owner, slot in segs:
         text = (owner.text if slot == 'text' else owner.tail) or ''
@@ -929,6 +1144,7 @@ def mark_all(el, flag, parent_of, top=True, skip=frozenset()):
             m = re.match(r'(\s*)(.*?)(\s*)$', text, re.S)
             pieces = [m.group(1), make_phrase(flag, [m.group(2)]), m.group(3)]
         place_pieces(seg, pieces, parent_of)
+    return el
 
 
 # ---------------------------------------------------------------- the diff proper
@@ -993,12 +1209,28 @@ class Differ:
             p.append(k)
         return p
 
+    def _sanitize_foreign(self, el):
+        if el.tag.startswith('{%s}' % MML_NS):
+            el.tag = local(el.tag)
+        if el.get(XML_ID):
+            del el.attrib[XML_ID]
+        for ch in el:
+            if is_el(ch):
+                self._sanitize_foreign(ch)
+
     def _sanitize(self, el):
         new_children = []
         for ch in list(el):
             el.remove(ch)
             if not is_el(ch):
                 new_children.append(ch)
+                continue
+            if is_foreign(ch):
+                self._sanitize_foreign(ch)
+                tail, ch.tail = ch.tail, None
+                new_children.append(ch)
+                if tail:
+                    new_children.append(tail)
                 continue
             t = local(ch.tag)
             if ch.tag.startswith('{%s}' % MML_NS):
@@ -1074,6 +1306,10 @@ class Differ:
                 continue
             c = self.sanitize(t.el)
             c.tail = None
+            if local(c.tag) == 'math':
+                wrap = ET.Element('inlineequation')
+                wrap.append(c)
+                c = wrap
             out.append(c)
             if show_targets and local(t.el.tag) == 'link':
                 out.append(self.target_note(t.el))
@@ -1200,8 +1436,35 @@ class Differ:
             else:
                 self.word_diff(x)
 
+    def replace_atomic_foreign(self, new_el, old_copy):
+        """Show a changed foreign/formula block as deleted old + added new."""
+        par = self.parent_of[new_el]
+        idx = list(par).index(new_el)
+        par.insert(idx, old_copy)
+        self.parent_of[old_copy] = par
+        for p in old_copy.iter():
+            for ch in p:
+                self.parent_of[ch] = p
+        marked_old = flag_foreign_element(old_copy, 'deleted', self.parent_of)
+        if local(marked_old.tag) not in ('phrase', 'inlineequation'):
+            marked_old.tail = '\n'
+        flag_foreign_element(new_el, 'added', self.parent_of)
+
     def word_diff(self, b):
         o = b.partner
+        if is_atomic_foreign_block(b.el):
+            if foreign_key(o.el) == foreign_key(b.el):
+                self.count('changed_blocks_ws_only')
+                return
+            old_copy = self.sanitize(o.el)
+            old_copy.tail = None
+            self.replace_atomic_foreign(b.el, old_copy)
+            self.count('changed_blocks')
+            return
+        if local(b.el.tag) in NO_PHRASE_SELF_FLAG:
+            b.el.set('revisionflag', 'changed')
+            self.count('changed_blocks')
+            return
         verb = b.tag in VERBATIM
         fo = Flat(o.el, self.old.parent, verb, self._old_key)
         fn = Flat(b.el, self.parent_of, verb, self._new_key)
@@ -1239,6 +1502,9 @@ class Differ:
                     self.dropped_words.append(o.el)
                 changed = True
         ed.apply()
+        if changed and needs_para_for_phrase(b.el, self.parent_of) and not any(
+                is_el(c) and local(c.tag) in ('para', 'simpara', 'formalpara') for c in b.el):
+            wrap_contents_in_para(b.el, None, self.parent_of)
         for el in target_notes:
             note = self.target_note(el)
             note.set('revisionflag', 'added')
@@ -1312,7 +1578,7 @@ class Differ:
         if not nmov:
             cp = self.sanitize(O)
             cp.tail = None
-            self.mark_deleted_copy(cp, O)
+            cp = self.mark_deleted_copy(cp, O)
             self.count('deleted_elements')
             if local(O.tag) in SECTIONISH:
                 # A wholly deleted section keeps its id (when nothing in the
@@ -1342,7 +1608,7 @@ class Differ:
                 if t in SINGLETON:
                     cp = self.sanitize(ch)
                     cp.tail = ch.tail
-                    self.mark_deleted_copy(cp, ch, parent_tag=local(O.tag))
+                    cp = self.mark_deleted_copy(cp, ch, parent_tag=local(O.tag))
                     S.append(cp)
                     continue
                 parts = self.reconstruct(ch)
@@ -1395,8 +1661,9 @@ class Differ:
         for p in cp.iter():
             for ch in p:
                 pmap[ch] = p
-        mark_all(cp, 'deleted', pmap)
-        tmp_parent.remove(cp)
+        res = mark_all(cp, 'deleted', pmap)
+        tmp_parent.remove(res)
+        return res
 
     def target_of(self, O):
         """Where the moved blocks under O went: the ids of the nearest
@@ -1924,7 +2191,7 @@ class Differ:
             def walk(e, flag):
                 flag = (e.get('revisionflag')
                         if e.get('revisionflag') in ('added', 'deleted') else flag)
-                if local(e.tag) in LIVE_ATOMS:
+                if local(e.tag) in LIVE_ATOMS or is_foreign(e):
                     seen.add(flag or 'live')
                     return
                 if (e.text or '').strip():
@@ -1967,14 +2234,15 @@ class Differ:
             if id(e) in self.added_row_elements:
                 kinds.add('added')
             direct = (e.text or '').strip() or any((c.tail or '').strip() for c in e)
-            if t in BLOCK or (direct and t not in SECTIONISH):
+            if is_atomic_foreign_block(e) or t in BLOCK or (direct and t not in SECTIONISH):
                 kind = block_kind(e, flag)
                 if kind:
                     kinds.add(kind)
-                out, nested = [], []
-                inline_text(e, out, nested)
-                for n in nested:
-                    walk(n, flag)
+                if not is_atomic_foreign_block(e):
+                    out, nested = [], []
+                    inline_text(e, out, nested)
+                    for n in nested:
+                        walk(n, flag)
                 return
             for c in e:
                 walk(c, flag)

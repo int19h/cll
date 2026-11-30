@@ -38,11 +38,17 @@ jobs:
         run: bash scripts/test-site-versions.sh
       - name: Link destinations in DocBook comparisons
         run: python3 scripts/test-docbook-diff-links.py
-      - name: Install xsltproc
+      - name: Install xsltproc and xmllint
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xsltproc
+          sudo apt-get install -y --no-install-recommends xsltproc libxml2-utils
           xsltproc --version
+          xmllint --version
+      - name: MathML, SVG and restricted content in DocBook comparisons
+        run: |
+          command -v xmllint >/dev/null
+          command -v xsltproc >/dev/null
+          python3 scripts/test-docbook-diff-mathml.py
       - name: End-to-end DocBook comparison render
         run: |
           command -v xsltproc >/dev/null

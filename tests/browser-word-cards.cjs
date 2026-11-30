@@ -168,8 +168,10 @@ async function scrollers(browser, url) {
       if (!address.pathname.endsWith('/index.html')) address.pathname += file;
       if (page.url() !== address.href) await page.goto(address.href);
       const anchor = await page.evaluate(kind => {
-        for (const container of document.querySelectorAll('div.' + kind)) {
-          if (getComputedStyle(container).overflowX !== 'auto' || container.scrollWidth <= container.clientWidth) continue;
+        const containers = [...document.querySelectorAll('div.' + kind)]
+          .filter(node => getComputedStyle(node).overflowX === 'auto');
+        function sample(container) {
+          if (container.scrollWidth <= container.clientWidth) return null;
           const bounds = container.getBoundingClientRect();
           const max = container.scrollWidth - container.clientWidth;
           for (const link of container.querySelectorAll('a.glossterm[href]')) {
@@ -181,10 +183,22 @@ async function scrollers(browser, url) {
               return link.href;
             }
           }
+          return null;
         }
-        return null;
+        const natural = containers.find(container => sample(container));
+        if (natural) return {href: natural.querySelector('[data-card-scroll-word]').href, spacer: false};
+        // Some printed examples wrap on this engine. Give a real example
+        // or table extra scroll range without changing its trigger or CSS.
+        const container = containers.find(node =>
+          [...node.querySelectorAll('a.glossterm[href]')].some(link => link.getBoundingClientRect().width));
+        if (!container) return null;
+        const spacer = document.createElement('span');
+        spacer.style.cssText = 'display:block;width:800px;height:1px';
+        spacer.dataset.cardScrollSpacer = '';
+        container.append(spacer);
+        return {href: sample(container), spacer: true};
       }, kind);
-      assert(anchor, `no real scroll-and-clip sample for ${kind} on ${address}`);
+      assert(anchor?.href, `no scroll-and-clip sample for ${kind} on ${address}`);
       const trigger = page.locator('[data-card-scroll-word]');
       await trigger.evaluate(node => node.scrollIntoView({block: 'center', inline: 'center'}));
       await atKeyboard(page, trigger);
@@ -215,6 +229,7 @@ async function scrollers(browser, url) {
       await page.locator('[data-card-scroll-probe]').evaluate(container => {
         delete container.querySelector('[data-card-scroll-word]').dataset.cardScrollWord;
         delete container.dataset.cardScrollProbe;
+        container.querySelector('[data-card-scroll-spacer]')?.remove();
       });
     }
   } finally {

@@ -41,6 +41,15 @@
     return target?.closest?.('a[href], button');
   }
 
+  function pointerHit(event) {
+    // Touch adjustment and implicit capture can both redirect pointer events.
+    if ((event.isTrusted && event.pointerType === 'touch') ||
+        event.target.hasPointerCapture?.(event.pointerId)) {
+      return document.elementFromPoint(event.clientX, event.clientY);
+    }
+    return event.target;
+  }
+
   function part(parent, name, className, text) {
     const element = document.createElement(name);
     if (className) element.className = className;
@@ -320,7 +329,7 @@
       event.preventDefault();
       // An adjusted hit from inert book text can identify a first tap. It
       // cannot follow the link or steal a press from the card or another control.
-      const canOpen = release && !press.inside && !state.card?.contains(release.target) &&
+      const canOpen = release && !press.inside && !release.inside &&
         (!press.action || press.action === link) && (!release.action || release.action === link);
       if (touch && !alreadyPrevented && canOpen) {
         const focus = document.activeElement;
@@ -380,11 +389,12 @@
         if (state === event && !protectedFromPointer()) dismiss();
         break;
       case 'pointerdown': {
-        const inside = retainCard(event.target) ? state : null;
+        const target = pointerHit(event);
+        const inside = retainCard(target) ? state : null;
         if (!inside) keyboard = false;
         pointer = {
           id: event.pointerId, type: event.pointerType, inside,
-          action: activationTarget(event.target),
+          action: activationTarget(target),
           openTouchCard: state.phase === 'open' && state.owner === 'touch' ? state : null,
           focused: contains(document.activeElement) ? state : null,
           focusedCard: state.card?.contains(document.activeElement) ? state.card : null,
@@ -416,10 +426,8 @@
       case 'pointerup': {
         const press = pointer;
         if (press?.id !== event.pointerId) break;
-        // Implicit touch capture can leave pointerup targeted at pointerdown.
-        const target = event.target.hasPointerCapture?.(press.id) ?
-          document.elementFromPoint(event.clientX, event.clientY) : event.target;
-        press.release = {action: activationTarget(target), target};
+        const target = pointerHit(event);
+        press.release = {action: activationTarget(target), inside: state.card?.contains(target), target};
         if (press.type !== 'touch') break;
         const selection = state;
         setTimeout(() => dispatch('touch-release', {press, selection, target}), touchClickDelay);

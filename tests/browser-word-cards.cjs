@@ -482,11 +482,14 @@ async function retargetedTaps(browser, url) {
     for (const type of ['pointerdown', 'pointerup', 'click']) {
       window.addEventListener(type, event => {
         const action = event.target.closest?.('a[href], button');
+        const hit = document.elementFromPoint(event.clientX, event.clientY);
         window.tapTrace.push({
           type, pointer: event.pointerType, x: event.clientX, y: event.clientY,
           control: action?.textContent.trim(),
           get prevented() { return event.defaultPrevented; },
           card: Boolean(event.target.closest?.('.word-card')),
+          physicalControl: hit?.closest('a[href], button')?.textContent.trim(),
+          physicalCard: Boolean(hit?.closest('.word-card')),
         });
       }, {capture: true});
     }
@@ -512,7 +515,7 @@ async function retargetedTaps(browser, url) {
     const trace = await page.evaluate(() => window.tapTrace);
     for (const type of ['pointerdown', 'pointerup']) {
       const hit = trace.find(e => e.type === type);
-      assert(hit?.card && !hit.control, `${label}: ${JSON.stringify(trace)}`);
+      assert(hit?.physicalCard && !hit.physicalControl, `${label}: ${JSON.stringify(trace)}`);
     }
     const click = trace.find(e => e.type === 'click');
     if (click?.control) assert(click.prevented, `${label}: ${JSON.stringify(trace)}`);
@@ -573,6 +576,11 @@ async function retargetedTaps(browser, url) {
       }
       console.log('native collapsed card edges', side, JSON.stringify(adjusted));
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      // Boundary taps are also harmless after a deliberate first tap has
+      // made the trigger eligible for second-tap navigation.
+      await word.tap();
+      assert.equal(page.url(), address);
+      assert(await card.evaluate(node => node.classList.contains('word-card-touch')));
       // Also verify that a valid tap on the same button performs its action.
       await toggle.tap();
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
@@ -660,9 +668,9 @@ async function retargetedTaps(browser, url) {
     await navigate(word, 'valsi-klama');
     for (const target of [reference, footer]) {
       await page.goto(address);
+      await page.evaluate(() => document.fonts.ready);
       await placeWord(165);
-      await word.tap();
-      await card.waitFor();
+      await atKeyboard(page, word);
       const hash = await target.evaluate(link => link.hash.slice(1));
       await navigate(target, hash);
     }

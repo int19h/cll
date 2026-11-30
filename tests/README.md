@@ -34,3 +34,46 @@ Reproducible artifacts backing the CLL-update research claims (issue #11).
   skipped entirely; rows with `A`/`R` are checked when `JBOTCI_BIN` is set,
   and mismatches are printed as INFO lines without affecting the exit code.
   A CI workflow running the ilmentufa half is tracked as issue #8.
+
+## Browser tests
+
+Run these commands from the repository root. See the [native build guide](../docs/build-native.md) for the HTML build tools.
+
+```sh
+npm install --prefix /tmp/cll-playwright playwright-core@1.64.1
+node /tmp/cll-playwright/node_modules/playwright-core/cli.js install chromium firefox webkit
+export PLAYWRIGHT_CORE=/tmp/cll-playwright/node_modules/playwright-core
+./cll_build -n -T xhtml_sections
+./cll_build -n -T xhtml_nochunks
+```
+
+For the word-card tests, start a local HTTP server in a separate terminal.
+
+```sh
+python3 -m http.server 18906 --bind 127.0.0.1 --directory build
+```
+
+Run the word-card suite with the URL of the single-page edition and the URL of the section directory. The optional last argument saves screenshots and accessibility snapshots.
+
+```sh
+for engine in chromium firefox webkit; do
+  node tests/browser-word-cards.cjs "$engine" \
+    http://127.0.0.1:18906/xhtml_no_chunks/index.html \
+    http://127.0.0.1:18906/xhtml_section_chunks/ "build/browser-word-cards/$engine"
+done
+```
+
+The `word-cards-browser` CI job builds the section edition and runs the notes and hover tests in Chromium. You can run the same subset locally.
+
+```sh
+node tests/browser-word-cards.cjs chromium --layout-only http://127.0.0.1:18906/xhtml_section_chunks/
+```
+
+The offline suite starts its own server. It checks the service worker, which keeps pages and assets available offline. It uses port 18905 by default.
+
+```sh
+node tests/browser-offline.mjs chromium
+node tests/browser-offline.mjs firefox
+```
+
+If the build folders or port differ, set `CLL_SECTION`, `CLL_SINGLE`, or `CLL_PORT`. See [Offline reading in a browser](../docs/checks.md#offline-reading-in-a-browser) for the checks and other options.

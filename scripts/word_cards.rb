@@ -10,6 +10,7 @@ module WordCards
     "fu'ivla" => "zi'evla", 'experimental cmavo' => 'cmavo', 'experimental gismu' => 'gismu'
   }.freeze
   REFERENCES = /\{([^{}]+)\}/
+  LANGUAGE_SUFFIX = /!([a-z]{2,3})\z/
   XML = Nokogiri::XML::Node::SaveOptions::AS_XML
 
   def self.script(glossary, entries_by_word, build_dir:, packages_dir:)
@@ -36,10 +37,7 @@ module WordCards
       card[:rafsi] = values(sources, 'rafsi') { |rafsi| rafsi.text }
       glosses = values(sources, 'glossword') { |gloss| gloss['word'] }
       card[:glosses] = glosses.join('; ') unless glosses.empty?
-      unless notes[index].last.empty?
-        card[:notes] = html(rendered_notes.fetch(index))
-        card[:longNotes] = true if notes[index].last.length > 200
-      end
+      card[:notes] = html(rendered_notes.fetch(index)) unless notes[index].last.empty?
       card[:examples] = paragraphs.length - 1 if paragraphs.length > 1
       [id, card]
     end
@@ -54,10 +52,13 @@ module WordCards
     text.split(REFERENCES).map.with_index do |part, index|
       next coder.encode(part, :basic) if index.even?
 
-      # Braces identify Lojban text. A link is available only when this
-      # build includes the reference in its glossary.
-      spelling = part.strip.sub(/![a-z]{2,3}\z/, '')
+      # Untagged references are Lojban. A language suffix suppresses lookup.
+      reference = part.strip
+      language = LANGUAGE_SUFFIX.match(reference)
+      spelling = language ? language.pre_match : reference
       label = coder.encode(spelling, :basic)
+      next %(<em lang="#{language[1]}">#{label}</em>) if language
+
       id = glossary_id(spelling.tr('’', "'"), entries)
       if id
         %(<a href="##{id}" lang="jbo">#{label}</a>)

@@ -367,7 +367,7 @@ async function insideInteractions(page, layout) {
     await page.mouse.move(2, 2);
     await page.waitForTimeout(300);
     await check('moving the pointer after selection');
-    await page.mouse.click(2, 2);
+    await definition.evaluate(() => document.getSelection().removeAllRanges());
     await closed(page);
 
     await open();
@@ -1131,19 +1131,109 @@ async function regressionChecks(browser, url, layout, output) {
   }
   await scrollers(browser, url);
   if (layout === 'sections') {
+    await layoutChecks(browser, url);
     await retargetedTaps(browser, url);
     await pendingTransitions(browser, url);
+  }
+}
+
+async function notesLayout(page) {
+  const card = dialog(page);
+  const word = await fixture(page, 'notes-layout-word', 'klama', 'top:25px;left:16px');
+  const samples = ['bapli', 'gismu', 'gunma', 'lerfu', 'cmevla', 'xampo', 'smela',
+    'gadri', 'klama', 'lijda', 'vecnu', 'kihu'];
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({width, height: 900});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const overflow = [];
+    for (const slug of samples) {
+      await word.evaluate((link, slug) => { link.hash = '#valsi-' + slug; }, slug);
+      await atKeyboard(page, word);
+      const result = await card.evaluate(root => {
+        const notes = root.querySelector('.word-card-note-text');
+        const button = root.querySelector('.word-card-more');
+        if (!notes) return {button: Boolean(button), clamped: false, hidden: false};
+        const clamped = notes.classList.contains('word-card-clamped');
+        notes.classList.add('word-card-clamped');
+        const hidden = notes.scrollHeight > notes.clientHeight;
+        notes.classList.toggle('word-card-clamped', clamped);
+        return {button: Boolean(button), clamped, hidden};
+      });
+      assert.equal(result.button, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
+      assert.equal(result.clamped, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
+      if (result.hidden) overflow.push(slug);
+      await page.keyboard.press('Escape');
+      await closed(page);
+    }
+    assert(overflow.includes('gadri') && !overflow.includes('gismu'));
+    console.log('measured notes at', width, 'px:', overflow.join(', '), 'overflow among', samples.length, 'cards');
+  }
+  await word.evaluate(node => node.parentElement.remove());
+}
+
+async function hoverExpiry(page) {
+  await page.setViewportSize({width: 1440, height: 900});
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const word = await fixture(page, 'hover-expiry-first', 'klama', 'top:25px;left:16px');
+  const other = await fixture(page, 'hover-expiry-other', 'kaha', 'top:25px;right:16px', "ka'a");
+  const card = dialog(page);
+  const expand = async () => {
+    await word.hover();
+    await expectCard(page, 'klama');
+    await card.getByRole('button', {name: 'Show all notes'}).click();
+    assert.equal(await card.getByRole('button', {name: 'Show fewer notes'}).getAttribute('aria-expanded'), 'true');
+  };
+  await page.mouse.move(2, 2);
+  await expand();
+  await card.evaluate(node => {
+    const timing = window.cardHoverExpiry = {};
+    node.addEventListener('pointerout', event => {
+      if (!node.contains(event.relatedTarget)) timing.left ??= performance.now();
+    });
+    const observer = new MutationObserver(() => {
+      if (node.isConnected) return;
+      timing.closed = performance.now();
+      observer.disconnect();
+    });
+    observer.observe(node.parentNode, {childList: true});
+  });
+  await page.mouse.move(2, 2);
+  await closed(page);
+  const times = await page.evaluate(() => window.cardHoverExpiry);
+  assert(times.closed - times.left >= 235, JSON.stringify(times));
+  await expand();
+  await other.hover();
+  await page.getByRole('dialog', {name: "ka'a: glossary entry"}).waitFor();
+  await page.mouse.move(2, 2);
+  await closed(page);
+  console.log('mouse expansion leaves after', Math.round(times.closed - times.left), 'ms and allows hover replacement');
+}
+
+async function layoutChecks(browser, url) {
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}, serviceWorkers: 'block'});
+  try {
+    await page.goto(new URL('section-BAI.html', url).href);
+    await page.evaluate(() => document.fonts.ready);
+    await notesLayout(page);
+    await hoverExpiry(page);
+  } finally {
+    await page.close();
   }
 }
 
 if (require.main === module) {
   const [engine, single, sections, output] = process.argv.slice(2);
   (async () => {
-    assert(engine && single && sections, 'Usage: browser-word-cards.cjs ENGINE SINGLE_INDEX_URL SECTIONS_ROOT_URL [OUTPUT]');
+    assert(engine && single && sections,
+      'Usage: browser-word-cards.cjs ENGINE SINGLE_INDEX_URL SECTIONS_ROOT_URL [OUTPUT] or ENGINE --layout-only SECTIONS_ROOT_URL');
     if (output) fs.mkdirSync(output, {recursive: true});
     const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
     const browser = await playwright[engine].launch();
     try {
+      if (single === '--layout-only') {
+        await layoutChecks(browser, sections);
+        return;
+      }
       await regressionChecks(browser, single, 'single', output);
       await regressionChecks(browser, sections, 'sections', output);
       await fallbackChecks(browser, single, 'single');
@@ -1156,4 +1246,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks};
+module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks};

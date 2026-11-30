@@ -95,7 +95,7 @@ Dir.mktmpdir do |dir|
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki"/><glossword word="lo’u"/><glossword word="do to by"/><glossword word="&lt;b&gt; &amp; term"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}, {cmatce!en}, {cmatce!jbo}, {mot!fra}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki"/><glossword word="lo’u"/><glossword word="do to by"/><glossword word="&lt;b&gt; &amp; term"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
       <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
       <valsi word=".alis."><definition>A name.</definition></valsi>
       <valsi word="lo'u"><definition>Open quotation.</definition></valsi>
@@ -139,6 +139,7 @@ Dir.mktmpdir do |dir|
     if result.success?
       cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
       check.(cards.keys.sort == %w[valsi-alis valsi-by valsi-ce valsi-cinctu valsi-cmatce valsi-do valsi-ki valsi-lohu valsi-lonu valsi-lujvo valsi-to], 'card IDs differ from glossary IDs')
+      check.(cards.values.none? { |entry| entry.key?('longNotes') }, 'card data must leave layout to the browser')
       card = cards.fetch('valsi-cinctu')
       definition = Nokogiri::XML::DocumentFragment.parse(card.fetch('definition'))
       check.(definition.text.gsub(/\s+/, '') ==
@@ -155,7 +156,8 @@ Dir.mktmpdir do |dir|
              "dotted name, apostrophe or compound links differ: #{links.inspect}")
       emphasis = notes.xpath('//em').map { |ref| [ref.text, ref['lang']] }
       check.(emphasis == [['unknown', 'jbo'], ['lo broda', 'jbo'],
-                          ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'jbo']] &&
+                          ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'en'],
+                          ['cmatce', 'en'], ['cmatce', 'jbo'], ['mot', 'fra']] &&
              !notes.root.text.match?(/[{}]/), 'phrase references or language suffix leaked')
       check.(card.fetch('glosses') == 'teach; generic lujvo; ce ki; lo’u; do to by; <b> & term',
              "glosses should be plain text: #{card.fetch('glosses')}")

@@ -10,15 +10,16 @@
   const narrow = window.matchMedia('(max-width: 512px)');
   const edge = 8;
   const gap = 6;
-  const touchClickDelay = 350;
-  let dataScript;
-  let words;
-  let waitingTouchLinks;
-  let disabled = false;
-  let state = {phase: 'idle'};
-  let pointer;
-  let keyboard = true;
-  let restoringFocus = false;
+  const clickDelay = 350;
+  let dataScript; // Released when the request settles or cards are disabled.
+  let words; // Cached for the document's lifetime.
+  let waitingTouchLinks; // Cleared when data settles or a reader follows the link.
+  let disabled = false; // A failure disables cards until the document unloads.
+  let state = {phase: 'idle'}; // A request owns its card and timers until dismissal or replacement.
+  let pointer; // Ends on click, cancellation, blur, keyboard input, or the release deadline.
+  let keyboard = true; // Input mode changes on a key or a pointer press.
+  let keyboardFocus; // Cleared when the reader moves focus away or presses with a pointer.
+  let restoringFocus = false; // True only during the synchronous focus restoration.
 
   function loadWords() {
     if (dataScript || words) return;
@@ -125,19 +126,11 @@
       label(glosses, 'glosses ');
       part(glosses, 'span', null, entry.glosses);
     }
-    let toggle;
     let noteText;
     const references = new Map();
     if (entry.notes) {
       const notes = part(card, 'span', 'word-card-notes');
-      if (entry.longNotes) {
-        // The button comes first in tab order, and appears below the excerpt.
-        toggle = part(notes, 'button', 'word-card-more', 'Show all notes');
-        toggle.type = 'button';
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-controls', 'cll-word-card-notes');
-      }
-      noteText = part(notes, 'span', 'word-card-note-text');
+      noteText = part(notes, 'span', 'word-card-note-text word-card-clamped');
       noteText.id = 'cll-word-card-notes';
       label(noteText, 'notes ');
       const text = part(noteText, 'span');
@@ -148,9 +141,6 @@
         reference.href = destination.href;
         references.set(reference, reference.href);
       }
-      if (toggle) {
-        noteText.classList.add('word-card-clamped');
-      }
     }
     const footer = part(card, 'span', 'word-card-footer');
     part(footer, 'a', null, 'Open in the glossary').href = link.href;
@@ -158,11 +148,11 @@
       const noun = entry.examples === 1 ? 'example' : 'examples';
       part(footer, 'span', null, `${entry.examples} ${noun} there`);
     }
-    return {card, link, noteText, toggle, references};
+    return {card, link, noteText, references};
   }
 
-  function position(state) {
-    const {card, link, noteText, toggle, references} = state;
+  function place(state) {
+    const {card, link} = state;
     const viewport = document.documentElement;
     const bounds = link.getBoundingClientRect();
     const margin = narrow.matches ? 16 : edge;
@@ -176,6 +166,7 @@
     const above = aboveEnd - edge;
     if (state.above === undefined) {
       const height = card.getBoundingClientRect().height;
+      // Keep the chosen side for this card when notes expand or collapse.
       state.above = height > below && (height <= above || above > below);
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
@@ -185,7 +176,45 @@
     card.style.left = `${left}px`;
     card.style.top = state.above ? '' : `${Math.max(edge, Math.min(belowStart, oppositeEdge))}px`;
     card.style.bottom = state.above ? `${Math.max(edge, Math.min(viewport.clientHeight - aboveEnd, oppositeEdge))}px` : '';
+  }
 
+  function fitNotes(state) {
+    const {noteText, toggle, link} = state;
+    const clamped = noteText.classList.contains('word-card-clamped');
+    noteText.classList.add('word-card-clamped');
+    const collapsedHeight = noteText.getBoundingClientRect().height;
+    noteText.classList.remove('word-card-clamped');
+    const overflows = noteText.getBoundingClientRect().height > collapsedHeight + 0.5;
+    if (overflows && (clamped || !toggle)) noteText.classList.add('word-card-clamped');
+    if (overflows === Boolean(toggle)) return false;
+
+    if (toggle) {
+      if (document.activeElement === toggle) focusLink(link);
+      toggle.remove();
+      delete state.toggle;
+    } else {
+      // The button comes first in tab order and appears below the excerpt.
+      const button = document.createElement('button');
+      button.className = 'word-card-more';
+      button.textContent = 'Show all notes';
+      button.type = 'button';
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-controls', noteText.id);
+      noteText.before(button);
+      state.toggle = button;
+    }
+    return true;
+  }
+
+  function position(state, measureNotes = false) {
+    const initial = state.above === undefined;
+    place(state);
+    if (measureNotes && state.noteText && fitNotes(state)) {
+      if (initial) delete state.above;
+      place(state);
+    }
+
+    const {noteText, toggle, references} = state;
     if (toggle) {
       const clipped = noteText.classList.contains('word-card-clamped');
       const bottom = noteText.getBoundingClientRect().bottom;
@@ -208,6 +237,7 @@
     restoringFocus = true;
     try {
       link.focus({preventScroll: true});
+      keyboardFocus = keyboard && document.activeElement === link ? link : null;
     } finally {
       restoringFocus = false;
     }
@@ -223,22 +253,38 @@
 
   function canShow(link, owner) {
     const focus = document.activeElement;
-    return link.contains(focus) || (owner !== 'keyboard' && !hasPageFocus(focus));
+    return link.contains(focus) || (owner !== 'keyboard' && !hasPageFocus(focus)) ||
+      (owner === 'pointer' && keyboardFocus !== focus && (state.card?.contains(focus) || Boolean(entryLink(focus))));
   }
 
-  function retainCard(target) {
-    if (!state.card?.contains(target)) return false;
-    // A press or text selection inside the card is an active interaction.
-    // Focus can move to the body, and a drag can end outside the card.
-    state.interacting = true;
-    clearTimeout(state.leave);
-    return true;
+  function selectingCard() {
+    if (!state.card) return false;
+    const selection = document.getSelection?.();
+    // Read the live selection so collapsing it ends protection.
+    return selection?.rangeCount && !selection.isCollapsed && selection.getRangeAt(0).intersectsNode(state.card);
   }
 
   function protectedFromPointer() {
     const focus = document.activeElement;
-    return state.interacting || state.owner === 'touch' || state.card?.contains(focus) ||
-      (state.owner === 'keyboard' && keyboard && contains(focus));
+    return state.owner === 'touch' || (focus === keyboardFocus && contains(focus)) || selectingCard() ||
+      state.mousePress || (pointer?.inside === state && !pointer.release);
+  }
+
+  function clearLeave() {
+    clearTimeout(state.leave);
+    delete state.leave;
+  }
+
+  function syncLeave() {
+    if (!state.mouseOutside || protectedFromPointer()) {
+      clearLeave();
+    } else if (state.phase === 'pending') {
+      dismiss();
+    } else if (!state.leave) {
+      // Ends when the mouse returns, protection resumes, or the timer fires.
+      const current = state;
+      state.leave = setTimeout(() => dispatch('pointer-left', current), 250);
+    }
   }
 
   function dismiss({restore = true, focusTrigger = false} = {}) {
@@ -284,13 +330,14 @@
     if (state.link === link) {
       if (state.owner === owner || owner === 'pointer') return true;
       if (state.phase === 'open') {
-        clearTimeout(state.leave);
+        clearLeave();
         state.owner = owner;
         state.card.classList.toggle('word-card-touch', owner === 'touch');
+        position(state, true);
         return true;
       }
     }
-    dismiss({restore: false});
+    dismiss({restore: owner === 'pointer'});
     if (owner === 'keyboard') {
       // Finish the focus reveal before recording offsets. Scrolling after
       // this point dismisses a pending card as well as a visible one.
@@ -312,7 +359,7 @@
 
   function show(pending) {
     if (state !== pending) return;
-    pending.ready = true;
+    pending.ready = true; // This request's delay elapsed. Dismissal discards it.
     if (!words) return;
     const {link, owner, offsets} = pending;
     if (!document.contains(link) || !canShow(link, owner) ||
@@ -328,6 +375,7 @@
       return;
     }
     Object.assign(state, makeCard(link, entry, owner === 'touch'), {phase: 'open'});
+    delete state.ready;
     const {card} = state;
     link.after(card);
     if (getComputedStyle(card).position !== 'fixed') {
@@ -337,7 +385,10 @@
     link.classList.add('word-card-active');
     link.setAttribute('aria-expanded', 'true');
     link.setAttribute('aria-controls', card.id);
-    position(state);
+    position(state, true);
+    if (state.noteText && document.fonts?.status === 'loading') {
+      document.fonts.ready.then(() => dispatch('fonts-ready', pending));
+    }
     state.offsets = scrollOffsets(link);
     delete state.resumeLink;
   }
@@ -387,6 +438,7 @@
             waitingTouchLinks ??= new Set();
             waitingTouchLinks.add(link);
           }
+          // Cleared on opening or dismissal. Only a pending direct tap can resume on failure.
           if (matches && state.phase === 'pending') state.resumeLink = link;
           event.preventDefault();
         } else if (!matches && !disabled) {
@@ -402,7 +454,7 @@
     }
 
     const hit = release ? release.target : event.target;
-    if (stayedInCard || retainCard(hit)) return;
+    if (stayedInCard || state.card?.contains(hit)) return;
     if (press && !contains(hit)) dismiss();
   }
 
@@ -431,6 +483,9 @@
       case 'ready':
         show(event);
         break;
+      case 'fonts-ready':
+        if (state === event) position(state, true);
+        break;
       case 'data-loaded': {
         const entries = window.CLL_WORDS;
         if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
@@ -449,7 +504,8 @@
       case 'pointerover': {
         if (event.pointerType !== 'mouse') break;
         if (contains(event.target)) {
-          clearTimeout(state.leave);
+          delete state.mouseOutside;
+          clearLeave();
           break;
         }
         const link = entryLink(event.target);
@@ -458,23 +514,23 @@
       }
       case 'pointerout': {
         if (event.pointerType !== 'mouse' || !contains(event.target) ||
-            contains(event.relatedTarget) || protectedFromPointer()) break;
-        if (state.phase === 'pending') {
-          dismiss();
-        } else {
-          clearTimeout(state.leave);
-          const current = state;
-          state.leave = setTimeout(() => dispatch('pointer-left', current), 250);
-        }
+            contains(event.relatedTarget)) break;
+        state.mouseOutside = true; // Cleared on return or dismissal.
+        syncLeave();
         break;
       }
       case 'pointer-left':
-        if (state === event && !protectedFromPointer()) dismiss();
+        if (state === event) {
+          clearLeave();
+          if (state.mouseOutside && !protectedFromPointer()) dismiss();
+        }
         break;
       case 'pointerdown': {
         const target = pointerHit(event);
-        const inside = retainCard(target) ? state : null;
-        if (!inside) keyboard = false;
+        const inside = state.card?.contains(target) ? state : null;
+        keyboard = false;
+        keyboardFocus = null;
+        if (inside) clearLeave();
         pointer = {
           id: event.pointerId, type: event.pointerType, inside,
           action: activationTarget(target),
@@ -492,48 +548,60 @@
             (action !== pointer.action || (pointer.release && action !== pointer.release.action)) &&
             (entryLink(action) || state.card?.contains(action) || pointer.inside)) {
           event.preventDefault();
-        } else {
-          retainCard(event.target);
+        } else if (!pointer && state.card?.contains(event.target)) {
+          // Follow a compatibility press without pointerdown until mouseup or dismissal.
+          keyboard = false;
+          keyboardFocus = null;
+          state.mousePress = true;
+          clearLeave();
         }
         break;
       }
+      case 'mouseup':
+        delete state.mousePress;
+        syncLeave();
+        break;
       case 'selectstart':
-        retainCard(event.target);
+        if (state.card?.contains(event.target)) clearLeave();
         break;
       case 'selectionchange':
-        retainCard(document.getSelection()?.anchorNode);
+        syncLeave();
         break;
       case 'contextmenu':
-        if (!retainCard(event.target) && !contains(event.target) && pointer?.inside !== state) dismiss();
+        if (!contains(event.target) && pointer?.inside !== state) dismiss();
         break;
       case 'pointerup': {
         const press = pointer;
         if (press?.id !== event.pointerId) break;
         const target = pointerHit(event);
         press.release = {action: activationTarget(target), inside: state.card?.contains(target), target};
-        if (press.type !== 'touch') break;
         const selection = state;
-        setTimeout(() => dispatch('touch-release', {press, selection, target}), touchClickDelay);
+        setTimeout(() => dispatch('click-expired', {press, selection, target}), clickDelay);
+        if (press.type === 'mouse') syncLeave();
         break;
       }
-      case 'touch-release':
+      case 'click-expired':
         if (pointer !== event.press) break;
-        if (state === event.selection && event.press.inside !== state && !contains(event.target)) dismiss();
+        if (event.press.type === 'touch' && state === event.selection &&
+            event.press.inside !== state && !contains(event.target)) dismiss();
         pointer = null;
         break;
       case 'click':
         handleClick(event);
         if (event.detail) pointer = null;
+        syncLeave();
         break;
       case 'pointercancel':
         if (pointer?.id !== event.pointerId) break;
         if (state === pointer.focused && pointer.inside !== state && !contains(document.activeElement)) dismiss();
         pointer = null;
+        syncLeave();
         break;
       case 'focusin':
         if (restoringFocus) break;
+        keyboardFocus = keyboard ? event.target : null;
         if (contains(event.target)) {
-          clearTimeout(state.leave);
+          syncLeave();
           if (state.card?.contains(event.target)) break;
         } else {
           dismiss({restore: false});
@@ -541,17 +609,21 @@
         if (keyboard) request(entryLink(event.target), 'keyboard');
         break;
       case 'focusout':
-        if (restoringFocus || !contains(event.target) || contains(event.relatedTarget)) break;
+        if (restoringFocus) break;
+        if (event.target === keyboardFocus) keyboardFocus = null;
+        if (!contains(event.target) || contains(event.relatedTarget)) break;
         // A press on card content can blur the trigger to the body.
         // Other presses can also blur before the browser chooses a click
         // target. A focus move to an outside element still dismisses.
-        if (!hasPageFocus(event.relatedTarget) && (state.interacting || pointer?.type === 'touch' ||
+        if (!hasPageFocus(event.relatedTarget) && (state.mousePress || selectingCard() ||
+            pointer?.inside === state || pointer?.type === 'touch' ||
             (state.card && pointer?.focusedCard === state.card))) break;
         dismiss({restore: false});
         break;
       case 'keydown':
         keyboard = true;
         pointer = null;
+        syncLeave();
         if (event.key !== 'Escape' || state.phase === 'idle') break;
         event.preventDefault();
         dismiss({focusTrigger: true});
@@ -563,14 +635,18 @@
         break;
       }
       case 'resize':
+        dismiss();
+        break;
       case 'blur':
         dismiss();
+        pointer = null;
+        keyboardFocus = null;
         break;
     }
   }
 
   for (const type of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'pointercancel',
-    'mousedown', 'selectstart', 'selectionchange', 'contextmenu', 'focusin', 'focusout', 'keydown']) {
+    'mousedown', 'mouseup', 'selectstart', 'selectionchange', 'contextmenu', 'focusin', 'focusout', 'keydown']) {
     document.addEventListener(type, event => dispatch(type, event));
   }
   document.addEventListener('click', event => dispatch('click', event), {capture: true});

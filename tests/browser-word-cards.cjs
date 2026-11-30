@@ -465,6 +465,193 @@ async function tapAtWordEdge(page, engine, layout) {
   console.log(layout, 'native word-edge tap', edge, JSON.stringify(trace));
 }
 
+async function retargetedTaps(browser, url) {
+  const context = await browser.newContext({
+    viewport: {width: 1365, height: 900}, hasTouch: true, serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const address = new URL('section-BAI.html', url).href;
+  // Keep native navigation enabled while isolating it from glossary audio.
+  await page.route('**/go01.html', route => route.fulfill({
+    contentType: 'text/html', body: '<title>Glossary navigation</title>',
+  }));
+  await page.addInitScript(() => {
+    window.tapTrace = [];
+    for (const type of ['pointerdown', 'pointerup', 'click']) {
+      window.addEventListener(type, event => {
+        const action = event.target.closest?.('a[href], button');
+        window.tapTrace.push({
+          type, pointer: event.pointerType,
+          control: action?.textContent.trim(), prevented: event.defaultPrevented,
+          card: Boolean(event.target.closest?.('.word-card')),
+        });
+      });
+    }
+  });
+
+  const word = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+  const card = dialog(page);
+  const toggle = card.locator('button');
+  const reference = card.locator('.word-card-note-text a[href]').first();
+  const footer = card.locator('.word-card-footer a');
+  const placeWord = async y => {
+    await word.evaluate((link, y) => {
+      link.scrollIntoView({block: 'center'});
+      window.scrollBy(0, link.getBoundingClientRect().top - y);
+    }, y);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  };
+  const resetTrace = () => page.evaluate(() => { window.tapTrace = []; });
+  const safeTap = async ({x, y, label}) => {
+    await resetTrace();
+    await page.touchscreen.tap(x, y);
+    assert.equal(page.url(), address, `navigation by ${label}`);
+    const trace = await page.evaluate(() => window.tapTrace);
+    for (const type of ['pointerdown', 'pointerup']) {
+      const hit = trace.find(e => e.type === type);
+      assert(hit?.card && !hit.control, `${label}: ${JSON.stringify(trace)}`);
+    }
+    const click = trace.find(e => e.type === 'click');
+    if (click?.control) assert(click.prevented, `${label}: ${JSON.stringify(trace)}`);
+    return click?.control;
+  };
+
+  try {
+    await page.goto(address);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [side, y] of [['above', 715], ['below', 165]]) {
+      await placeWord(y);
+      await atKeyboard(page, word);
+      assert.equal(await card.evaluate(node => node.getBoundingClientRect().bottom <
+        node.previousElementSibling.getBoundingClientRect().top), side === 'above');
+
+      const edgePoints = async (includeControls) => card.evaluate((root, includeControls) => {
+        const box = root.getBoundingClientRect();
+        const trigger = root.previousElementSibling;
+        const controls = includeControls ? [...root.querySelectorAll('a[href], button')] : [];
+        return [trigger, ...controls].flatMap(control => {
+          const target = control.getBoundingClientRect();
+          const limit = (middle, min, max) => Math.max(min + 4, Math.min(max - 4, middle));
+          const cx = limit((target.left + target.right) / 2, box.left, box.right);
+          const cy = limit((target.top + target.bottom) / 2, box.top, box.bottom);
+          return [1, 2].flatMap(inset => {
+            const points = [
+              ['top', cx, box.top + inset],
+              ['bottom', cx, box.bottom - inset],
+              ['left', box.left + inset, cy],
+              ['right', box.right - inset, cy],
+            ];
+            if (control !== trigger) {
+              const mx = (target.left + target.right) / 2;
+              const my = (target.top + target.bottom) / 2;
+              points.push(
+                ['control top', mx, target.top - inset],
+                ['control bottom', mx, target.bottom + inset],
+                ['control left', target.left - inset, my],
+                ['control right', target.right + inset, my],
+              );
+            }
+            return points.filter(([, x, y]) => {
+              const hit = document.elementFromPoint(x, y);
+              return root.contains(hit) && !hit.closest('a[href], button');
+            }).map(([edge, x, y]) => ({x, y, label: `${edge} ${inset}px by ${control.textContent.trim()}`}));
+          });
+        });
+      }, includeControls);
+
+      const adjusted = [];
+      const collapsed = await edgePoints(false);
+      assert.equal(collapsed.length, 8, 'expected both insets at each outer edge');
+      for (const point of collapsed) {
+        const hit = await safeTap(point);
+        if (hit) adjusted.push([point.label, hit]);
+      }
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      // Also verify that a valid tap on the same button performs its action.
+      await toggle.tap();
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      const expanded = await edgePoints(true);
+      for (const name of await card.locator('a[href], button').allTextContents()) {
+        for (const inset of [1, 2]) {
+          assert(expanded.some(point => point.label.startsWith('control ') &&
+            point.label.endsWith(` ${inset}px by ${name.trim()}`)), `missing adjacent tap by ${name}`);
+        }
+      }
+      // Several controls project to the same outer-edge pixel.
+      const unique = new Map(expanded.map(point => [`${point.x},${point.y}`, point]));
+      for (const point of unique.values()) {
+        const hit = await safeTap(point);
+        if (hit) adjusted.push([point.label, hit]);
+      }
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      assert(await card.isVisible());
+      console.log('native card edge taps', side, collapsed.length + unique.size, 'adjusted', JSON.stringify(adjusted));
+      await page.keyboard.press('Escape');
+      await closed(page);
+    }
+
+    await word.tap();
+    await card.waitFor();
+    // The click may look like a mouse click even after a touch sequence.
+    // Force the same retargeting for every kind of activation in every engine.
+    const decisions = await card.evaluate(root => {
+      const trigger = root.previousElementSibling;
+      const controls = [...root.querySelectorAll('a[href], button')];
+      const gesture = (start, end, click) => {
+        const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
+        start.dispatchEvent(new PointerEvent('pointerdown', touch));
+        end.dispatchEvent(new PointerEvent('pointerup', touch));
+        return click.dispatchEvent(new PointerEvent('click', {
+          bubbles: true, cancelable: true, detail: 1, pointerType: 'mouse',
+        }));
+      };
+      return [trigger, ...controls].map(control => ({
+        control: control.textContent.trim(),
+        fromPadding: gesture(root, root, control),
+        endsOnPadding: gesture(control, root, control),
+        startsOnPadding: gesture(root, control, control),
+        fromAnotherControl: gesture(control === trigger ? controls[0] : trigger,
+                                   control === trigger ? controls[0] : trigger, control),
+      }));
+    });
+    for (const {control, ...result} of decisions) {
+      assert(Object.values(result).every(value => value === false), JSON.stringify({control, result}));
+    }
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(page.url(), address);
+
+    // The earlier edge adjustment can open a card, but can never act as the
+    // second tap that navigates. Each authentic control tap still works.
+    const outside = await word.evaluate(link => {
+      const touch = {bubbles: true, pointerId: 23, pointerType: 'touch'};
+      document.body.dispatchEvent(new PointerEvent('pointerdown', touch));
+      document.body.dispatchEvent(new PointerEvent('pointerup', touch));
+      return link.dispatchEvent(new PointerEvent('click', {
+        bubbles: true, cancelable: true, detail: 1, pointerType: 'mouse',
+      }));
+    });
+    assert.equal(outside, false);
+    assert(await card.isVisible());
+    assert.equal(page.url(), address);
+    const navigate = async (target, hash) => {
+      await Promise.all([page.waitForURL(`**/go01.html#${hash}`), target.tap()]);
+    };
+    await navigate(word, 'valsi-klama');
+    for (const target of [reference, footer]) {
+      await page.goto(address);
+      await placeWord(165);
+      await word.tap();
+      await card.waitFor();
+      const hash = await target.evaluate(link => link.hash.slice(1));
+      await navigate(target, hash);
+    }
+    console.log('retargeted pointer sequences passed', decisions.map(({control}) => control));
+  } finally {
+    await context.close();
+  }
+}
+
 async function withHeldData(browser, address, check, delay = true) {
   // Give each case an empty document, input state and HTTP cache.
   const page = await browser.newPage({
@@ -740,7 +927,10 @@ async function regressionChecks(browser, url, layout, output) {
     await context.close();
   }
   await scrollers(browser, url);
-  if (layout === 'sections') await pendingTransitions(browser, url);
+  if (layout === 'sections') {
+    await retargetedTaps(browser, url);
+    await pendingTransitions(browser, url);
+  }
 }
 
 if (require.main === module) {
@@ -761,4 +951,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks, pendingTransitions, insideInteractions};
+module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps};

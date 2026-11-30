@@ -8,8 +8,6 @@
   const gap = 6;
   const touchClickDelay = 350;
   let dataRequest;
-  let loadedWords;
-  let loadingFailed = false;
   let state = {phase: 'idle'};
   let pointer;
   let keyboard = true;
@@ -27,9 +25,7 @@
         };
         document.head.append(script);
       }).then(words => {
-        loadingFailed = !words;
         if (!words) dataRequest = null;
-        loadedWords = words;
         return words;
       });
     }
@@ -39,6 +35,10 @@
   function entryLink(target) {
     const link = target?.closest?.(wordLink);
     return link && link.hash.startsWith('#valsi-') ? link : null;
+  }
+
+  function activationTarget(target) {
+    return target?.closest?.('a[href], button');
   }
 
   function part(parent, name, className, text) {
@@ -116,7 +116,6 @@
       }
       if (toggle) {
         noteText.classList.add('word-card-clamped');
-        toggle.addEventListener('click', () => dispatch('toggle'));
       }
     }
     const footer = part(card, 'span', 'word-card-footer');
@@ -289,29 +288,61 @@
     state.offsets = scrollOffsets(link);
   }
 
-  function pointerClick(event) {
-    if (!event.detail || !pointer) return;
-    if (pointer.inside === state || retainCard(event.target)) {
-      pointer = null;
+  function handleClick(event) {
+    const action = activationTarget(event.target);
+    if (!event.detail) {
+      // Keyboard and assistive technology activate without a pointer sequence.
+      if (action && action === state.toggle && !event.defaultPrevented) toggleNotes();
       return;
     }
-    const link = entryLink(event.target);
-    const touch = pointer.type === 'touch';
-    // A compatibility click can target a glossary link even when the
-    // pointerdown hit the surrounding text. Only the click selects a word.
-    if (touch && link && !event.defaultPrevented) {
-      if (state.link === link && state.owner === 'touch') {
-        dismiss();
-      } else if (!loadingFailed && (!loadedWords || Object.hasOwn(loadedWords, link.hash.slice(1)))) {
-        event.preventDefault();
-        const focus = document.activeElement;
-        if (!link.contains(focus) && (hasPageFocus(focus) || pointer.focusedCard)) focusLink(link);
-        request(link, 'touch');
+
+    const press = pointer;
+    const release = press?.release;
+    const matches = action && action === press?.action && action === release?.action;
+    const link = entryLink(action);
+    const cardAction = state.card?.contains(action);
+    const touch = press?.type === 'touch';
+    const stayedInCard = press?.inside === state;
+
+    if (cardAction) {
+      if (matches) {
+        if (action === state.toggle && !event.defaultPrevented) toggleNotes();
+        return;
       }
-    } else if (!contains(event.target)) {
-      dismiss();
+      event.preventDefault();
+    } else if (link && (touch || !matches)) {
+      if (touch && matches && press.openTouchCard === state && state.link === link && !event.defaultPrevented) {
+        dismiss();
+        return;
+      }
+
+      const alreadyPrevented = event.defaultPrevented;
+      event.preventDefault();
+      // An adjusted hit from inert book text can identify a first tap. It
+      // cannot follow the link or steal a press from the card or another control.
+      const adjusted = release && !press.action && !release.action && !press.inside &&
+        !state.card?.contains(release.target);
+      if (touch && !alreadyPrevented && (matches || adjusted)) {
+        const focus = document.activeElement;
+        if (!link.contains(focus) && (hasPageFocus(focus) || press.focusedCard)) focusLink(link);
+        request(link, 'touch');
+        return;
+      }
+    } else if (touch && press.inside && action) {
+      event.preventDefault();
     }
-    pointer = null;
+
+    const hit = release ? release.target : event.target;
+    if (stayedInCard || retainCard(hit)) return;
+    if (press && !contains(hit)) dismiss();
+  }
+
+  function toggleNotes() {
+    const {toggle, noteText} = state;
+    const expanded = !noteText.classList.toggle('word-card-clamped');
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? 'Show fewer notes' : 'Show all notes';
+    position(state);
   }
 
   // Only this dispatcher can start, promote, open or dismiss a card.
@@ -351,15 +382,26 @@
         if (!inside) keyboard = false;
         pointer = {
           id: event.pointerId, type: event.pointerType, inside,
+          action: activationTarget(event.target),
+          openTouchCard: state.phase === 'open' && state.owner === 'touch' ? state : null,
           focused: contains(document.activeElement) ? state : null,
           focusedCard: state.card?.contains(document.activeElement) ? state.card : null,
         };
         break;
       }
-      case 'mousedown':
-        // A compatibility mouse event can have a different hit target.
-        if (retainCard(event.target) && pointer) pointer.inside = state;
+      case 'mousedown': {
+        // WebKit's compatibility event can focus a different control before
+        // it delivers the click. Keep focus with the real press in that case.
+        const action = activationTarget(event.target);
+        if (pointer?.type === 'touch' && action &&
+            (action !== pointer.action || (pointer.release && action !== pointer.release.action)) &&
+            (entryLink(action) || state.card?.contains(action) || pointer.inside)) {
+          event.preventDefault();
+        } else {
+          retainCard(event.target);
+        }
         break;
+      }
       case 'selectstart':
         retainCard(event.target);
         break;
@@ -371,9 +413,14 @@
         break;
       case 'pointerup': {
         const press = pointer;
-        if (press?.id !== event.pointerId || press.type !== 'touch') break;
+        if (press?.id !== event.pointerId) break;
+        // Implicit touch capture can leave pointerup targeted at pointerdown.
+        const target = event.target.hasPointerCapture?.(press.id) ?
+          document.elementFromPoint(event.clientX, event.clientY) : event.target;
+        press.release = {action: activationTarget(target), target};
+        if (press.type !== 'touch') break;
         const selection = state;
-        setTimeout(() => dispatch('touch-release', {press, selection, target: event.target}), touchClickDelay);
+        setTimeout(() => dispatch('touch-release', {press, selection, target}), touchClickDelay);
         break;
       }
       case 'touch-release':
@@ -382,7 +429,8 @@
         pointer = null;
         break;
       case 'click':
-        pointerClick(event);
+        handleClick(event);
+        if (event.detail) pointer = null;
         break;
       case 'pointercancel':
         if (pointer?.id !== event.pointerId) break;
@@ -425,15 +473,6 @@
       case 'blur':
         dismiss();
         break;
-      case 'toggle': {
-        if (state.phase !== 'open') break;
-        const {toggle, noteText} = state;
-        const expanded = !noteText.classList.toggle('word-card-clamped');
-        toggle.setAttribute('aria-expanded', String(expanded));
-        toggle.textContent = expanded ? 'Show fewer notes' : 'Show all notes';
-        position(state);
-        break;
-      }
     }
   }
 

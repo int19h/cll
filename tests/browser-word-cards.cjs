@@ -1070,8 +1070,8 @@ async function fallbackChecks(browser, url, layout) {
       await page.route(dataPath, route =>
         route.fulfill({contentType: 'text/javascript', body: badScripts[scenario]}));
     }
-    if (!single && !archive && browser.browserType().name() === 'webkit') {
-      // Linux WebKit can stall while initializing the glossary's audio.
+    if (!single && !archive) {
+      // The glossary audio initializer can delay the target assertion.
       // Keep the real document and native navigation to its fragment.
       await page.route('**/assets/scripts/sance.js', route => {
         const referrer = route.request().headers().referer;

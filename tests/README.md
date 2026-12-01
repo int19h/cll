@@ -58,7 +58,7 @@ python3 -m http.server 18906 --bind 127.0.0.1 --directory build
 
 Run the suite in the terminal where you set the Playwright variables. The last argument saves screenshots and accessibility snapshots.
 
-WebKit can stall when the glossary starts its audio controls. The suite replaces that one audio script with an empty response in the WebKit fallback tests. The tests still load the real glossary page and follow the original link to the entry. The suite sets up this route itself.
+The glossary can stall while it starts its audio controls. In the fallback tests, the suite replaces that one glossary script with an empty response. The tests still load the real glossary page and follow the original link to the entry.
 
 ```sh
 for engine in chromium firefox webkit; do

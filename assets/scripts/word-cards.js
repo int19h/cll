@@ -147,15 +147,20 @@
     return {card, link, noteText, references};
   }
 
-  function place(state) {
-    const {card, link} = state;
+  function viewportBounds() {
     const viewport = document.documentElement;
     const visual = window.visualViewport;
-    const minX = visual?.offsetLeft ?? 0;
-    const minY = visual?.offsetTop ?? 0;
-    const viewWidth = Math.min(viewport.clientWidth, visual?.width ?? viewport.clientWidth);
-    const maxY = minY + Math.min(viewport.clientHeight, visual?.height ?? viewport.clientHeight);
-    const bounds = link.getBoundingClientRect();
+    const left = visual?.offsetLeft ?? 0;
+    const top = visual?.offsetTop ?? 0;
+    const width = Math.min(viewport.clientWidth, visual?.width ?? viewport.clientWidth);
+    const height = Math.min(viewport.clientHeight, visual?.height ?? viewport.clientHeight);
+    return {left, top, right: left + width, bottom: top + height};
+  }
+
+  function place(state, bounds, viewport) {
+    const {card} = state;
+    const {left: minX, top: minY, bottom: maxY} = viewport;
+    const viewWidth = viewport.right - minX;
     const margin = narrow.matches ? 16 : edge;
     const width = Math.max(0, viewWidth - 2 * margin);
     card.style.maxWidth = `${width}px`;
@@ -178,7 +183,7 @@
     card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;
   }
 
-  function fitNotes(state) {
+  function fitNotes(state, anchor, viewport) {
     const {noteText, toggle, link, references} = state;
     const expanded = toggle?.getAttribute('aria-expanded') === 'true';
     // Remove the previous excerpt's changes before measuring. Take the
@@ -186,7 +191,7 @@
     for (const [reference, href] of references) reference.href = href;
     if (toggle) toggle.style.position = 'absolute';
     noteText.classList.add('word-card-clamped');
-    place(state);
+    place(state, anchor, viewport);
     const collapsedHeight = noteText.getBoundingClientRect().height;
     noteText.classList.remove('word-card-clamped');
     const overflows = noteText.getBoundingClientRect().height > collapsedHeight + 0.5;
@@ -212,17 +217,26 @@
     }
   }
 
-  function position(state, refresh = false) {
+  function position(state, refresh = false, anchor = state.link.getBoundingClientRect()) {
     const {card, noteText, references} = state;
+    const viewport = viewportBounds();
+    if (!state.link.isConnected || !card.isConnected || !anchor.width || !anchor.height ||
+        anchor.bottom <= viewport.top || anchor.top >= viewport.bottom ||
+        anchor.right <= viewport.left || anchor.left >= viewport.right) {
+      dismiss();
+      return false;
+    }
+    state.anchor = anchor;
+    state.layoutNeeded = false;
     const chooseSide = refresh || state.above === undefined;
     const {scrollTop, scrollLeft} = card;
     if (refresh) delete state.above;
     const bookStyle = getComputedStyle(document.body);
     card.style.fontSize = `${parseFloat(bookStyle.fontSize) * 0.9}px`;
     card.style.fontFamily = bookStyle.fontFamily;
-    if (noteText) fitNotes(state);
+    if (noteText) fitNotes(state, anchor, viewport);
     if (chooseSide) delete state.above;
-    place(state);
+    place(state, anchor, viewport);
 
     if (noteText?.classList.contains('word-card-clamped')) {
       const bottom = noteText.getBoundingClientRect().bottom;
@@ -236,18 +250,13 @@
     }
     card.scrollTop = scrollTop;
     card.scrollLeft = scrollLeft;
-    state.boxes = layoutBoxes(state);
+    const {width, height} = card.getBoundingClientRect();
+    state.cardSize = {width, height};
+    return true;
   }
 
-  function layoutBoxes({link, card}) {
-    return [link, card].flatMap(node => {
-      const {x, y, width, height} = node.getBoundingClientRect();
-      return [x, y, width, height];
-    });
-  }
-
-  function queueLayout(state) {
-    if (state.phase !== 'open' || state.layoutFrame !== undefined) return;
+  function watchLayout(state) {
+    // The loop belongs to this open card. Dismissal cancels its frame.
     state.layoutFrame = requestAnimationFrame(() => dispatch('layout', state));
   }
 
@@ -325,8 +334,8 @@
     if (state.phase === 'idle') return;
     const {link, card, timer, frame, leave, layoutFrame, observer} = state;
     const focus = document.activeElement;
-    const restoreFocus = focusTrigger || (restore && card &&
-      (card.contains(focus) || (pointer?.focusedCard === card && !hasPageFocus(focus))));
+    const restoreFocus = link.isConnected && (focusTrigger || (restore && card &&
+      (card.contains(focus) || (pointer?.focusedCard === card && !hasPageFocus(focus)))));
     state = {phase: 'idle'};
     clearTimeout(timer);
     cancelAnimationFrame(frame);
@@ -421,17 +430,21 @@
     link.classList.add('word-card-active');
     link.setAttribute('aria-expanded', 'true');
     link.setAttribute('aria-controls', card.id);
-    position(state, true);
+    if (!position(state, true)) return;
     if (document.fonts?.status === 'loading') {
       document.fonts.ready.then(() => dispatch('layout-changed', pending));
     }
     if (window.ResizeObserver) {
-      state.observer = new ResizeObserver(() => dispatch('size-changed', pending));
-      state.observer.observe(card);
-      state.observer.observe(link);
+      state.observer = new ResizeObserver(entries => {
+        if (entries.some(entry => entry.target === document.body)) dispatch('layout-changed', pending);
+        else dispatch('size-changed', pending);
+      });
+      state.observer.observe(document.body);
+      state.observer.observe(card, {box: 'border-box'});
     }
     state.offsets = scrollOffsets(link);
     delete state.resumeLink;
+    watchLayout(state);
   }
 
   function handleClick(event) {
@@ -525,18 +538,27 @@
         show(event);
         break;
       case 'layout-changed':
-        if (state === event) queueLayout(state);
+        if (state === event && state.phase === 'open') state.layoutNeeded = true;
         break;
       case 'size-changed':
-        // Ignore the observer notification from our own positioning.
-        if (state === event && layoutBoxes(state).some((value, i) => value !== state.boxes[i])) queueLayout(state);
-        break;
-      case 'layout':
         if (state === event) {
-          delete state.layoutFrame;
-          position(state, true);
+          const {width, height} = state.card.getBoundingClientRect();
+          // Ignore the observer notification from our own positioning.
+          if (width !== state.cardSize.width || height !== state.cardSize.height) state.layoutNeeded = true;
         }
         break;
+      case 'layout': {
+        if (state !== event) break;
+        const anchor = state.link.getBoundingClientRect();
+        const previous = state.anchor;
+        if (state.layoutNeeded || !state.link.isConnected || !state.card.isConnected ||
+            anchor.x !== previous.x || anchor.y !== previous.y ||
+            anchor.width !== previous.width || anchor.height !== previous.height) {
+          if (!position(state, true, anchor)) break;
+        }
+        watchLayout(state);
+        break;
+      }
       case 'data-loaded': {
         const entries = window.CLL_WORDS;
         if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
@@ -703,7 +725,7 @@
       }
       case 'resize':
         if (state.phase === 'pending') dismiss();
-        else queueLayout(state);
+        else if (state.phase === 'open') state.layoutNeeded = true;
         break;
       case 'blur':
         dismiss();

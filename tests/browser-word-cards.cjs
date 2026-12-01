@@ -1280,7 +1280,7 @@ async function loadGate(browser, url) {
     await page.waitForTimeout(350);
     for (const activate of [() => word.click(), () => word.press('Enter'), () => word.tap()]) {
       await activate();
-      await page.waitForURL(address + '#valsi-klama');
+      await page.waitForURL(address + '#valsi-klama', {waitUntil: 'commit'});
       await page.evaluate(() => history.replaceState(null, '', location.pathname));
     }
     assert.equal(requests, 0);

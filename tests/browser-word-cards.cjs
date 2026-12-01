@@ -1226,7 +1226,7 @@ async function notesRelayout(browser, url) {
   let releaseFonts;
   const heldFonts = new Promise(resolve => { releaseFonts = resolve; });
   let requests = 0;
-  await page.route(/LinLibertine_\w+\.otf$/, async route => {
+  await page.route(/LinLibertine_\w+\.otf\?word-card-test$/, async route => {
     requests++;
     await heldFonts;
     await route.continue().catch(() => {});
@@ -1243,13 +1243,27 @@ async function notesRelayout(browser, url) {
   }));
   const toggle = dialog(page).locator('.word-card-more');
   try {
-    await page.goto(new URL('section-dialects-connectives.html', url).href, {waitUntil: 'domcontentloaded'});
+    await page.goto(new URL('section-dialects-connectives.html', url).href);
+    await page.evaluate(() => document.fonts.ready);
     const trigger = page.locator('a.glossterm[href$="#valsi-cehoi"]').first();
-    // Use a wider fallback regardless of which serif fonts the host ships.
-    await page.addStyleTag({content: 'body { font-family: "Linux Libertine", monospace !important; }'});
     // Keep the real link in view while the chapter table reflows.
     await trigger.evaluate(link => { link.style.cssText = 'position:fixed;top:25px;left:16px'; });
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    // Start a fresh load of the shipped fonts after first paint. WebKit can
+    // hold the first animation frame while the initial book fonts load.
+    const fonts = [
+      ['R', 'font-weight: normal'],
+      ['RI', 'font-style: italic'],
+      ['RB', 'font-weight: bold'],
+    ].map(([file, style]) => `
+      @font-face {
+        font-family: "Delayed Libertine";
+        src: url("assets/fonts/linux-libertine/LinLibertine_${file}.otf?word-card-test");
+        font-display: swap;
+        ${style};
+      }
+    `);
+    await page.addStyleTag({content: fonts.join('') +
+      'body { font-family: "Delayed Libertine", monospace !important; }'});
     await keyboardFocus(page, trigger);
     await dialog(page).waitFor({timeout: 8000}).catch(async cause => {
       const layout = await trigger.evaluate(link => ({

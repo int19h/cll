@@ -122,7 +122,7 @@ html_check:
         html.mkdir()
         (html / 'index.html').write_text('coverage HTML')
         (html / 'sw.js').touch()
-        for name in ('pdf.done', 'xhtml_no_chunks.done'):
+        for name in ('cll.xml', 'words-data.js', 'pdf.done', 'xhtml_no_chunks.done'):
             (self.build / name).touch()
         for name in ('first', 'second'):
             archive = self.root / name
@@ -437,6 +437,8 @@ html_check:
             (self.build / 'weasyprint/cll_processed_xhtml_pdf.html', True),
             (self.build / 'epub-xhtml/index.html', False),
         ]
+        self.touch_output(self.build / 'cll.xml')
+        self.touch_output(self.build / 'words-data.js')
         self.touch_output(processed)
         for path, _none in targets:
             self.touch_output(path)

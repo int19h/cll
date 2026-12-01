@@ -34,3 +34,52 @@ Reproducible artifacts backing the CLL-update research claims (issue #11).
   skipped entirely; rows with `A`/`R` are checked when `JBOTCI_BIN` is set,
   and mismatches are printed as INFO lines without affecting the exit code.
   A CI workflow running the ilmentufa half is tracked as issue #8.
+
+## Browser tests
+
+Run the commands from the repository root. Install the HTML build tools first. [Native build guide](../docs/build-native.md)
+
+Install Playwright and its pinned browsers. Use an operating system that Playwright supports. On supported Linux releases, you can add `--with-deps` to install the browser system packages.
+
+```sh
+npm install --prefix build/tools/playwright playwright-core@1.64.1
+export PLAYWRIGHT_CORE="$PWD/build/tools/playwright/node_modules/playwright-core"
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/build/tools/playwright-browsers"
+node "$PLAYWRIGHT_CORE/cli.js" install chromium firefox webkit
+./cll_build -n -T xhtml_sections
+./cll_build -n -T xhtml_nochunks
+```
+
+For the word-card suite, start this HTTP server in a separate terminal. Port 18906 must be free.
+
+```sh
+python3 -m http.server 18906 --bind 127.0.0.1 --directory build
+```
+
+Run the suite in the terminal where you set the Playwright variables. The last argument saves screenshots and accessibility snapshots.
+
+The glossary can stall while it starts its audio controls. In the fallback tests, the suite replaces that one glossary script with an empty response. The tests still load the real glossary page and follow the original link to the entry.
+
+```sh
+for engine in chromium firefox webkit; do
+  node tests/browser-word-cards.cjs "$engine" \
+    http://127.0.0.1:18906/xhtml_no_chunks/index.html \
+    http://127.0.0.1:18906/xhtml_section_chunks/ "build/browser-word-cards/$engine" || exit
+done
+```
+
+The `word-cards-browser` CI job builds a small chapter and runs the notes and hover checks in Chromium. Run this command to make the same checks against the full section edition.
+
+```sh
+node tests/browser-word-cards.cjs chromium --layout-only http://127.0.0.1:18906/xhtml_section_chunks/section-BAI.html
+```
+
+The offline suite starts its own server on port 18905. The service worker stores pages and assets so the book opens offline. Use the terminal where you set the Playwright variables, and make sure that this port is free.
+
+```sh
+export CLL_SCRATCH="$PWD/build/browser-offline"
+node tests/browser-offline.mjs chromium
+node tests/browser-offline.mjs firefox
+```
+
+If the build folders or port differ, set `CLL_SECTION`, `CLL_SINGLE`, or `CLL_PORT`. [Offline reading checks](../docs/checks.md#offline-reading-in-a-browser)

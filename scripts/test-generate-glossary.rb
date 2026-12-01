@@ -9,6 +9,7 @@ require 'nokogiri'
 require 'open3'
 require 'tmpdir'
 require_relative 'glossary_mathml'
+require_relative 'word_cards'
 
 repo = File.expand_path('..', __dir__)
 failures = []
@@ -47,7 +48,7 @@ def stage_generator(repo, dir)
   scripts = File.join(dir, 'scripts')
   FileUtils.mkdir_p(File.join(dir, 'assets/media/vreji'))
   FileUtils.mkdir_p(File.join(scripts, 'weasyprint'))
-  %w[generate_glossary.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-signs.cjs
+  %w[generate_glossary.rb word_cards.rb util.rb glossary_mathml.rb inline_math.rb glossary-mathml.cjs mathjax_packages.rb mathjax_require.cjs mathml-signs.cjs
      weasyprint/mathjax.cjs weasyprint/package.json weasyprint/package-lock.json].each do |file|
     FileUtils.cp(File.join(repo, 'scripts', file), File.join(scripts, file))
   end
@@ -86,14 +87,25 @@ Dir.mktmpdir do |dir|
   scripts = stage_generator(repo, dir)
   build = File.join(dir, 'build')
   FileUtils.mkdir_p(build)
-  File.write(File.join(build, 'cll_preglossary.xml'), '<book><para><valsi>cinctu</valsi><valsi>cmatce</valsi></para></book>')
+  File.write(File.join(build, 'cll_preglossary.xml'),
+             "<book><para><valsi>cinctu</valsi><valsi>cmatce</valsi><valsi>.alis.</valsi>" \
+             "<valsi>lo'u</valsi><valsi>lonu</valsi><valsi>ce</valsi><valsi>ki</valsi><valsi>lujvo</valsi><valsi>do</valsi><valsi>to</valsi><valsi>by</valsi></para></book>")
   dictionary = File.join(scripts, 'update_jbovlaste_xml.sh')
   File.write(dictionary, <<~'SH')
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu"><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition></valsi>
-      <valsi word="cmatce"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}, {cmatce!en}, {cmatce!jbo}, {mot!fra}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki"/><glossword word="lo’u"/><glossword word="do to by"/><glossword word="&lt;b&gt; &amp; term"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
+      <valsi word=".alis."><definition>A name.</definition></valsi>
+      <valsi word="lo'u"><definition>Open quotation.</definition></valsi>
+      <valsi word="lonu"><definition>An event.</definition></valsi>
+      <valsi word="ce"><definition>set connective</definition></valsi>
+      <valsi word="ki"><definition>sticky modal</definition></valsi>
+      <valsi word="lujvo"><definition>compound word</definition></valsi>
+      <valsi word="do"><definition>you</definition></valsi>
+      <valsi word="to"><definition>parenthesis</definition></valsi>
+      <valsi word="by"><definition>letter B</definition></valsi>
     </dictionary>
     EOF
   SH
@@ -122,6 +134,58 @@ Dir.mktmpdir do |dir|
     check.(repaired == %w[x c m], "missing underscores were not repaired: #{repaired.inspect}")
     check.(doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.include?(' & '), 'prose was not XML-escaped')
     check.(doc.xpath('//@data-latex | //@data-mjx-texclass').empty?, 'MathJax-only metadata leaked into DocBook')
+    script, log, result = run_generator(scripts, build, '--word-cards')
+    check.(result.success? && script.start_with?('window.CLL_WORDS = '), "word card data failed:\n#{log}")
+    if result.success?
+      cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
+      check.(cards.keys.sort == %w[valsi-alis valsi-by valsi-ce valsi-cinctu valsi-cmatce valsi-do valsi-ki valsi-lohu valsi-lonu valsi-lujvo valsi-to], 'card IDs differ from glossary IDs')
+      check.(cards.values.none? { |entry| entry.key?('longNotes') }, 'card data must leave layout to the browser')
+      card = cards.fetch('valsi-cinctu')
+      definition = Nokogiri::XML::DocumentFragment.parse(card.fetch('definition'))
+      check.(definition.text.gsub(/\s+/, '') ==
+             doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.gsub(/\s+/, ''),
+             'card definition differs from the glossary')
+      check.(definition.xpath('.//m:math', ns).size == 5, 'card definition lost glossary MathML')
+      notes = Nokogiri::XML("<notes>#{card.fetch('notes')}</notes>")
+      check.(notes.xpath('.//m:math', ns).size == 1, 'card notes lost MathML')
+      check.(notes.at_xpath('//a[@href="#valsi-cmatce"]')&.text == 'cmatce' &&
+             notes.at_xpath('//em')&.text == 'unknown', 'note links do not match the glossary')
+      links = notes.xpath('//a').to_h { |ref| [ref['href'], [ref.text, ref['lang']]] }
+      check.(links == {'#valsi-cmatce' => %w[cmatce jbo], '#valsi-alis' => %w[.alis. jbo],
+                       '#valsi-lohu' => %w[lo’u jbo], '#valsi-lonu' => %w[lonu jbo]},
+             "dotted name, apostrophe or compound links differ: #{links.inspect}")
+      emphasis = notes.xpath('//em').map { |ref| [ref.text, ref['lang']] }
+      check.(emphasis == [['unknown', 'jbo'], ['lo broda', 'jbo'],
+                          ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'en'],
+                          ['cmatce', 'en'], ['cmatce', 'jbo'], ['mot', 'fra']] &&
+             !notes.root.text.match?(/[{}]/), 'phrase references or language suffix leaked')
+      check.(card.fetch('glosses') == 'teach; generic lujvo; ce ki; lo’u; do to by; <b> & term',
+             "glosses should be plain text: #{card.fetch('glosses')}")
+      check.(notes.xpath('//span[@lang]').empty? && notes.root.text.end_with?('Reply to lujvo.'),
+             'plain note text should inherit the page language')
+      check.(card.values_at('type', 'rafsi', 'examples') == ['gismu', ['cit'], 1],
+             'card shows incorrect dictionary metadata')
+      cmatce = cards.fetch('valsi-cmatce')
+      check.(cmatce['type'] == "zi'evla" && !cmatce.key?('notes'),
+             'card translated the type incorrectly or invented notes')
+
+      partial = File.join(dir, 'partial')
+      FileUtils.mkdir_p(partial)
+      File.write(File.join(partial, 'cll_preglossary.xml'), '<book><para><valsi>cinctu</valsi></para></book>')
+      script, log, result = run_generator(scripts, partial, '--word-cards')
+      check.(result.success?, "partial word card data failed:\n#{log}")
+      if result.success?
+        partial_cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
+        check.(partial_cards.keys == ['valsi-cinctu'], 'partial build included unselected glossary entries')
+        partial_card = partial_cards.fetch('valsi-cinctu')
+        check.(partial_card['glosses'] == card['glosses'], 'gloss languages depend on the selected glossary')
+        partial_notes = Nokogiri::XML("<notes>#{partial_card.fetch('notes')}</notes>")
+        check.(partial_notes.xpath('//a').empty? &&
+               partial_notes.xpath('//*[@lang]').map { |ref| [ref.text, ref['lang']] } ==
+               notes.xpath('//*[@lang]').map { |ref| [ref.text, ref['lang']] },
+               'note languages depend on the selected glossary')
+      end
+    end
     # A checkout prepared by the old native installer can build offline.
     packages, log, result = Open3.capture3('ruby', File.join(scripts, 'mathjax_packages.rb'), build)
     check.(result.success?, "could not locate fixture packages:\n#{log}")
@@ -196,6 +260,21 @@ Dir.mktmpdir do |dir|
   end
 
   source = File.read(dictionary)
+  token = '\mmlToken{mi}[href="#valsi-cmatce" style="color:red" id="fixture" class="fixture" mathvariant="bold"]{z}'
+  File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{token}$" }.sub('<notes>$x_2$') { "<notes>$#{token}$" })
+  xml, stderr, status = run_generator(scripts, build)
+  check.(status.success?, "failed to filter a glossary token:\n#{stderr}")
+  script, stderr, status = run_generator(scripts, build, '--word-cards')
+  check.(status.success?, "failed to filter a card token:\n#{stderr}")
+  if status.success?
+    card = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';')).fetch('valsi-cinctu')
+    [xml, card.fetch('definition'), card.fetch('notes')].each do |markup|
+      fragment = Nokogiri::XML::DocumentFragment.parse(markup)
+      stylized = fragment.xpath('.//*[local-name()="mi" and text()="z"]')
+      check.(stylized.size == 1 && stylized.first.keys == ['mathvariant'] && stylized.first['mathvariant'] == 'bold',
+             "MathML must keep the variant and strip link, style, ID and class: #{stylized}")
+    end
+  end
   [
     '\frac{a}{??}?', '?\frac{??}{a}', '\frac{??}{?}', '?\sqrt{??}',
     '??\quad?', '?\quad??', '\phantom{???}', '?\phantom{?}??', '???^2',
@@ -205,6 +284,25 @@ Dir.mktmpdir do |dir|
     stdout, stderr, status = run_generator(scripts, build)
     check.(status.success? && stdout.include?('<math '), "glossary rejected visible boundaries in #{tex}:\n#{stderr}")
     check.(!stderr.include?('malformed glossary slot'), "valid TeX triggered a slot warning: #{tex}")
+  end
+
+  # Keep the structure and layout from the base/AMS presentation fixtures.
+  layout_cases = [
+    ['\boxed{x}', 'menclose[@notation="box"]'],
+    ['\surd', 'mo'], ['\sqrt{x}', 'msqrt'],
+    ['\pmod{2}', 'mspace[@linebreak="nobreak"]', 2],
+    ['\binom{n}{k}', 'mfrac[@linethickness="0"]'], ['\frac{a}{b}', 'mfrac'],
+    ['\cfrac[l]{a}{b}', 'mfrac[@numalign="left"][@denomalign="left"]'],
+    ['\overline{x}', 'mover'], ['\underline{x}', 'munder'],
+    ['\phantom{x}', 'mphantom'], ['\smash{x}', 'mpadded[@height="0"][@depth="0"]'],
+    ['\underbrace{x+y}', 'munder'], ['\begin{matrix}x&y\\\\z&w\end{matrix}', 'mtable'],
+    ['\hspace{1em}', 'mspace[@width="1em"]']
+  ]
+  layouts = GlossaryMathML.render(layout_cases.map { |tex,| ['layout', "$#{tex}$"] }, build_dir: build)
+  layouts.zip(layout_cases).each do |markup, (tex, selector, count)|
+    fragment = Nokogiri::XML::DocumentFragment.parse(markup) { |config| config.strict.nonet }
+    check.(fragment.xpath(".//m:#{selector}", 'm' => 'http://www.w3.org/1998/Math/MathML').size == (count || 1),
+           "MathML layout lost for #{tex}: #{markup}")
   end
 
   sign_cases = [
@@ -255,6 +353,7 @@ Dir.mktmpdir do |dir|
 
   {
     '\notARealTeXCommand' => 'Undefined control sequence',
+    '\mmlToken{mi}[onclick="unused"]{z}' => 'not a recognized attribute',
     '\ref{missing}' => 'could not resolve an equation reference',
     '1 + \eqref{missing}' => 'could not resolve an equation reference',
     '\sqrt{\ref{missing}}' => 'could not resolve an equation reference',

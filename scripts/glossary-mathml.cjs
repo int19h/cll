@@ -18,12 +18,29 @@ const {liteAdaptor} = load('@mathjax/src/js/adaptors/liteAdaptor.js');
 const {RegisterHTMLHandler} = load('@mathjax/src/js/handlers/html.js');
 load('@mathjax/src/js/input/tex/ams/AmsConfiguration.js');
 
+// Geometry and operator presentation for the base and AMS TeX packages.
+const presentationAttributes = new Set([
+  'accent', 'accentunder', 'align', 'alignmentscope', 'bevelled', 'columnalign',
+  'columnlines', 'columnspacing', 'columnspan', 'columnwidth', 'denomalign',
+  'depth', 'displaystyle', 'equalcolumns', 'equalrows', 'fence', 'form',
+  'frame', 'framespacing', 'groupalign', 'height', 'indentshift', 'largeop',
+  'linebreak', 'linebreakmultchar', 'linebreakstyle', 'linethickness',
+  'lspace', 'mathsize', 'mathvariant', 'maxsize', 'minlabelspacing', 'minsize',
+  'movablelimits', 'notation', 'numalign', 'rowalign', 'rowlines', 'rowspacing',
+  'rowspan', 'rspace', 'scriptlevel', 'scriptminsize', 'scriptsizemultiplier',
+  'separator', 'side', 'stretchy', 'subscriptshift', 'superscriptshift',
+  'symmetric', 'voffset', 'width',
+]);
+
 class DocBookMathML extends SerializedMmlVisitor {
   getAttributeList(node) {
     const attributes = super.getAttributeList(node);
     for (const name of Object.keys(attributes)) {
-      // Strip MathJax's private attributes to satisfy the DocBook DTD.
-      if (name.startsWith('data-')) delete attributes[name];
+      // Both DocBook and the cards consume this output. Keep layout
+      // attributes and the root namespace, independent of the TeX source.
+      if (name === 'xmlns' && node.kind === 'math' &&
+          attributes[name] === 'http://www.w3.org/1998/Math/MathML') continue;
+      if (!presentationAttributes.has(name)) delete attributes[name];
     }
     return attributes;
   }
@@ -46,12 +63,10 @@ function checkMath(node, adjacent = '', visible = true) {
   if (node.attributes?.get('class') === 'MathJax_ref' && node.attributes.get('href') === '#') {
     throw new Error('MathJax could not resolve an equation reference');
   }
-  if (node.isKind('mspace')) {
-    if (node.attributes.get('linebreak') === 'newline') {
-      throw new Error('A line break cannot be rendered reliably in inline math');
-    }
-    return '';
+  if (['newline', 'indentingnewline'].includes(node.attributes?.get('linebreak'))) {
+    throw new Error('A line break cannot be rendered reliably in inline math');
   }
+  if (node.isKind('mspace')) return '';
   visible = visible && !node.isKind('mphantom');
   if (node.isToken) {
     if (!visible) return '';

@@ -108,6 +108,22 @@ class OfflineListTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_word_card_data_is_precached_before_first_use(self):
+        path = self.folder / 'index.html'
+        html = path.read_text()
+        path.write_text(html.replace('</head>',
+            '<script src="assets/scripts/offline.js" data-words-src="assets/scripts/words-data.js"></script></head>'))
+        missing = run(self.folder)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn('missing: assets/scripts/words-data.js', missing.stderr)
+        data = self.folder / 'assets/scripts/words-data.js'
+        data.write_text('window.CLL_WORDS = {};')
+        result = run(self.folder)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        _, precache, lazy = parse_worker((self.folder / 'sw.js').read_text())
+        self.assertIn(['assets/scripts/words-data.js', integrity(self.folder, 'assets/scripts/words-data.js')], precache)
+        self.assertNotIn('assets/scripts/words-data.js', lazy)
+
     def test_list_integrity_and_stable_hash(self):
         pages = {
             name: (self.folder / name).read_bytes()

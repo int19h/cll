@@ -121,6 +121,7 @@ Dir.chdir(folder) do
       add_local(node['href'], page, refs)
     end
     doc.css('script[src]').each { |node| add_local(node['src'], page, refs) }
+    doc.css('script[data-words-src]').each { |node| add_local(node['data-words-src'], page, refs) }
     doc.css('img[src]').each { |node| add_local(node['src'], page, refs) }
   end
 

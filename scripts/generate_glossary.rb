@@ -25,6 +25,7 @@ parser = Optimist::Parser.new do
   text "\n\nblah blah blah\n\n---"
 
   opt :testing, %q{testing mode: will replace all external xrefs in each chapter and turn off the glossary}, :short => 't'
+  opt :word_cards, 'Write the HTML word card data', :short => :none
   opt :build_dir, %q{The path of the build dir}, :type => String, :short => 'b'
 
   stop_on_unknown
@@ -288,4 +289,14 @@ group: the <foreignphrase xml:lang="jbo">gunma</foreignphrase> that
   File.rename(glossfile + ".tmp", glossfile)
 end
 
-puts File.read(glossfile)
+glossary = File.read(glossfile)
+if opts[:word_cards]
+  if opts[:testing]
+    puts 'window.CLL_WORDS = {};'
+  else
+    require_relative 'word_cards'
+    print WordCards.script(glossary, entries_by_word, build_dir: builddir, packages_dir: packages_dir)
+  end
+else
+  puts glossary
+end

@@ -1,0 +1,13 @@
+<chapter xml:id="chapter-word-card-test">
+  <title>Word card test chapter</title>
+  <section xml:id="section-word-card-test">
+    <title>Words with notes of different lengths</title>
+    <para>
+      <valsi>bapli</valsi>, <valsi>gismu</valsi>, <valsi>gunma</valsi>,
+      <valsi>lerfu</valsi>, <valsi>cmevla</valsi>, <valsi>xampo</valsi>,
+      <valsi>smela</valsi>, <valsi>gadri</valsi>, <valsi>klama</valsi>,
+      <valsi>lijda</valsi>, <valsi>vecnu</valsi>, <valsi>ki'u</valsi>,
+      <valsi>ka'a</valsi>.
+    </para>
+  </section>
+</chapter>

@@ -240,8 +240,8 @@
 
   function canShow(link, owner) {
     const focus = document.activeElement;
-    return link.contains(focus) || (owner !== 'keyboard' && !hasPageFocus(focus)) ||
-      (owner === 'pointer' && keyboardFocus !== focus && (state.card?.contains(focus) || Boolean(entryLink(focus))));
+    if (owner === 'pointer') return focus !== keyboardFocus || !hasPageFocus(focus);
+    return link.contains(focus) || (owner === 'touch' && !hasPageFocus(focus));
   }
 
   function selectingCard() {

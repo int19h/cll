@@ -741,11 +741,39 @@ async function expectCard(page, word) {
   assert.equal(await card.getAttribute('aria-label'), word + ': glossary entry');
 }
 
+async function hoverAfterControl(browser, url) {
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}, serviceWorkers: 'block'});
+  try {
+    await page.goto(new URL('section-BAI.html', url).href);
+    await page.evaluate(() => document.fonts.ready);
+    const klama = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+    const audio = klama.locator('xpath=following-sibling::button[1]');
+    const word = page.locator('a.glossterm[href$="#valsi-kaha"]').first();
+    await audio.click();
+    assert(await focused(audio), 'the mouse click did not focus the pronunciation button');
+    await word.hover();
+    await expectCard(page, "ka'a");
+    assert(await focused(audio), 'hover took focus from the pronunciation button');
+    await page.keyboard.press('Escape');
+    await closed(page);
+
+    await keyboardFocus(page, audio);
+    await page.mouse.move(2, 2);
+    await word.hover();
+    await page.waitForTimeout(360);
+    assert.equal(await dialog(page).count(), 0, 'hover overrode keyboard focus on the pronunciation button');
+    assert(await focused(audio));
+    console.log('Hover works after clicking the pronunciation button and respects keyboard focus on the same button');
+  } finally {
+    await page.close();
+  }
+}
+
 async function pendingTransitions(browser, url) {
   const address = new URL('section-BAI.html', url).href;
   const finishes = {
     show: async () => {},
-    focus: (_page, _trigger, other) => other.locator('xpath=following-sibling::button[1]').focus(),
+    focus: (page, _trigger, other) => keyboardFocus(page, other.locator('xpath=following-sibling::button[1]')),
     // Exercise the pending Escape handler without the browser's own
     // Escape behavior interfering with the held network request.
     Escape: async page => {
@@ -1411,6 +1439,7 @@ if (require.main === module) {
         await layoutChecks(browser, sections);
         return;
       }
+      await hoverAfterControl(browser, sections);
       await regressionChecks(browser, single, 'single', output);
       await regressionChecks(browser, sections, 'sections', output);
       await loadGate(browser, sections);
@@ -1425,4 +1454,5 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks, loadGate, dragRelease, scrollers};
+module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks, loadGate, dragRelease, scrollers,
+  hoverAfterControl};

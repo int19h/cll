@@ -234,7 +234,8 @@ async function keyboardAndLanguage(page, save, snapshots) {
   await page.keyboard.press('Escape');
   await closed(page);
 
-  await page.mouse.move(2, 2);
+  // Escape restored keyboard focus. Switch to pointer input for this case.
+  await page.mouse.click(2, 2);
   await trigger.hover();
   await card.waitFor();
   await trigger.tap();

@@ -1269,24 +1269,28 @@ async function hoverExpiry(page) {
 
 async function loadGate(browser, url) {
   const page = await browser.newPage({viewport: {width: 720, height: 900}, hasTouch: true, serviceWorkers: 'block'});
-  const address = new URL('word-card-load-gate.html', url).href;
+  // Like a comparison page, this document lives outside the book directory.
+  const address = new URL('../word-card-load-gate.html', url).href;
+  const assets = new URL('assets/', url);
   const fontPath = /LinLibertine_R\.otf\?load-gate$/;
   let releaseImage, releaseFont;
   const image = new Promise(resolve => { releaseImage = resolve; });
   const font = new Promise(resolve => { releaseFont = resolve; });
-  let requests = 0;
-  page.on('request', request => { if (request.url().endsWith('/words-data.js')) requests++; });
+  const requests = [];
+  page.on('request', request => {
+    if (request.url().endsWith('/words-data.js')) requests.push(request.url());
+  });
   await page.route(address, route => route.fulfill({contentType: 'text/html', body: `
     <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-    <link rel="stylesheet" href="assets/css/word-cards.css">
+    <link rel="stylesheet" href="${assets}css/word-cards.css">
     <script>
       window.addEventListener('load', () => {
-        const font = new FontFace('Gate probe', 'url(assets/fonts/linux-libertine/LinLibertine_R.otf?load-gate)');
+        const font = new FontFace('Gate probe', 'url(${assets}fonts/linux-libertine/LinLibertine_R.otf?load-gate)');
         document.fonts.add(font);
         font.load();
       }, {once: true});
     </script>
-    <script defer src="assets/scripts/word-cards.js" data-words-src="assets/scripts/words-data.js"></script>
+    <script defer src="${assets}scripts/word-cards.js" data-words-src="words-data.js"></script>
     </head><body>
     <a class="glossterm" href="#valsi-klama">klama</a>
     <p id="valsi-klama">Glossary entry</p>
@@ -1312,7 +1316,7 @@ async function loadGate(browser, url) {
       await page.waitForURL(address + '#valsi-klama', {waitUntil: 'commit'});
       await page.evaluate(() => history.replaceState(null, '', location.pathname));
     }
-    assert.equal(requests, 0);
+    assert.deepEqual(requests, []);
     assert.equal(await dialog(page).count(), 0);
     assert.equal(await word.getAttribute('aria-expanded'), null);
     console.log(label, 'hover and focus remain inactive, and mouse, Enter and touch follow the glossary link');
@@ -1331,9 +1335,9 @@ async function loadGate(browser, url) {
     await page.evaluate(() => document.fonts.ready);
     await atKeyboard(page, word);
     await expectCard(page, 'klama');
-    assert.equal(requests, 1);
+    assert.deepEqual(requests, [new URL('scripts/words-data.js', assets).href]);
     assert.equal(page.url(), address);
-    console.log('After load and font readiness the first new focus opens the card and requests its data');
+    console.log('After load and font readiness, focus opens the card with data from the script directory');
   } finally {
     releaseImage();
     releaseFont();

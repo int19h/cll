@@ -32,11 +32,13 @@ def strip_css_comments(text)
   text.gsub(%r{/\*.*?\*/}m, '')
 end
 
-def add_local(ref, where, into)
+def add_local(ref, where, into, base: '.')
   kind = classify_ref(ref)
   return if kind.nil? || kind == :external
   fail!("root-relative reference in #{where}: #{ref}") if kind == :root
-  into << kind
+  path = resolve_path(base, kind)
+  fail!("path escapes the book folder: #{ref} in #{where}") if path.nil?
+  into << path
 end
 
 # style attributes and <style> blocks are not read. A reference there stops the build.
@@ -121,17 +123,13 @@ Dir.chdir(folder) do
       add_local(node['href'], page, refs)
     end
     doc.css('script[src]').each { |node| add_local(node['src'], page, refs) }
-    doc.css('script[data-words-src]').each { |node| add_local(node['data-words-src'], page, refs) }
+    doc.css('script[src][data-words-src]').each do |node|
+      script = classify_ref(node['src'])
+      # The card data is relative to its script, even if the page moves.
+      add_local(node['data-words-src'], page, refs, base: File.dirname(script)) if script.is_a?(String)
+    end
     doc.css('img[src]').each { |node| add_local(node['src'], page, refs) }
   end
-
-  resolved = Set.new
-  refs.each do |ref|
-    path = resolve_path('.', ref)
-    fail!("path escapes the book folder: #{ref}") if path.nil?
-    resolved << path
-  end
-  refs = resolved
 
   refs.select { |ref| ref.end_with?('.css') && File.file?(ref) }.each do |css|
     base = File.dirname(css)

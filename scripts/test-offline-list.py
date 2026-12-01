@@ -112,7 +112,8 @@ class OfflineListTest(unittest.TestCase):
         path = self.folder / 'index.html'
         html = path.read_text()
         path.write_text(html.replace('</head>',
-            '<script src="assets/scripts/offline.js" data-words-src="assets/scripts/words-data.js"></script></head>'))
+            '<script src="assets/scripts/word-cards.js" data-words-src="words-data.js"></script></head>'))
+        (self.folder / 'assets/scripts/word-cards.js').write_text('/* cards */')
         missing = run(self.folder)
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn('missing: assets/scripts/words-data.js', missing.stderr)

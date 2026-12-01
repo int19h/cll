@@ -161,7 +161,6 @@ async function keyboardAndLanguage(page, save, snapshots) {
 
   for (const [name, action] of Object.entries({
     scroll: () => page.evaluate(() => window.scrollBy(0, 50)),
-    resize: () => page.setViewportSize({width: 1430, height: 890}),
     'outside tap': () => page.touchscreen.tap(2, 2),
     'outside click': () => page.mouse.click(2, 2),
     'tap without click': () => page.evaluate(() => {
@@ -1025,6 +1024,17 @@ async function fallbackChecks(browser, url, layout) {
       await page.route(dataPath, route =>
         route.fulfill({contentType: 'text/javascript', body: badScripts[scenario]}));
     }
+    if (!single && !archive && browser.browserType().name() === 'webkit') {
+      // Linux WebKit can stall while initializing the glossary's audio.
+      // Keep the real document and native navigation to its fragment.
+      await page.route('**/assets/scripts/sance.js', route => {
+        const referrer = route.request().headers().referer;
+        if (referrer && new URL(referrer).pathname.endsWith('/go01.html')) {
+          return route.fulfill({contentType: 'text/javascript', body: ''});
+        }
+        return route.continue();
+      });
+    }
     if (scenario === 'unstyled') await page.route('**/word-cards.css', route => route.abort());
     if (archive) await page.route(/^https?:/, route => route.abort());
     else if (!single && scenario === 'offline') {
@@ -1211,6 +1221,149 @@ async function hoverExpiry(page) {
   console.log('mouse expansion leaves after', Math.round(times.closed - times.left), 'ms and allows hover replacement');
 }
 
+async function notesRelayout(browser, url) {
+  const page = await browser.newPage({viewport: {width: 390, height: 900}, serviceWorkers: 'block'});
+  let releaseFonts;
+  const heldFonts = new Promise(resolve => { releaseFonts = resolve; });
+  let requests = 0;
+  await page.route(/LinLibertine_\w+\.otf$/, async route => {
+    requests++;
+    await heldFonts;
+    await route.continue();
+  });
+  const notes = dialog(page).locator('.word-card-note-text');
+  const stateOfNotes = () => notes.evaluate(node => ({
+    clamped: node.classList.contains('word-card-clamped'),
+    links: [...node.querySelectorAll('a')].map(link => ({
+      word: link.textContent.trim(),
+      href: link.getAttribute('href'),
+      tabindex: link.getAttribute('tabindex'),
+      hidden: link.getAttribute('aria-hidden'),
+    })),
+  }));
+  const toggle = dialog(page).locator('.word-card-more');
+  try {
+    await page.goto(new URL('section-dialects-connectives.html', url).href, {waitUntil: 'domcontentloaded'});
+    const trigger = page.locator('a.glossterm[href$="#valsi-cehoi"]').first();
+    await atKeyboard(page, trigger);
+    const sameCard = await dialog(page).elementHandle();
+    await toggle.waitFor();
+    const fallback = await stateOfNotes();
+    const hidden = fallback.links.filter(link => !link.href).map(link => link.word);
+    assert(fallback.clamped && hidden.includes("me'au") && requests > 0, JSON.stringify(fallback));
+    await toggle.focus();
+    releaseFonts();
+    await page.evaluate(() => document.fonts.ready);
+    await toggle.waitFor({state: 'detached'});
+    const settled = await stateOfNotes();
+    assert(!settled.clamped && settled.links.every(link => link.href && link.tabindex === null && link.hidden === null),
+      JSON.stringify(settled));
+    assert(await sameCard.evaluate(node => node.isConnected));
+    assert(await focused(trigger), 'focus returns to the trigger when the toggle disappears');
+    await page.keyboard.press('Tab');
+    assert(await focused(notes.locator('a').first()), 'restored notes have normal keyboard order');
+
+    await page.setViewportSize({width: 310, height: 900});
+    await toggle.waitFor();
+    const narrow = await stateOfNotes();
+    assert(narrow.clamped && narrow.links.some(link => !link.href), JSON.stringify(narrow));
+    await page.setViewportSize({width: 390, height: 900});
+    await toggle.waitFor({state: 'detached'});
+    assert.deepEqual(await stateOfNotes(), settled);
+    assert(await sameCard.evaluate(node => node.isConnected));
+
+    const style = await page.addStyleTag({content: '.word-card { max-width: 278px !important; }'});
+    await toggle.waitFor();
+    assert((await stateOfNotes()).links.some(link => !link.href));
+    await style.evaluate(node => node.remove());
+    await toggle.waitFor({state: 'detached'});
+    assert.deepEqual(await stateOfNotes(), settled);
+    assert(await sameCard.evaluate(node => node.isConnected));
+
+    await page.keyboard.press('Escape');
+    await closed(page);
+    await atKeyboard(page, trigger);
+    assert.deepEqual(await stateOfNotes(), settled);
+    console.log("ce'oi notes restored after fonts, viewport resize and card resize.", requests, 'font requests.', hidden);
+  } finally {
+    releaseFonts();
+    await page.close();
+  }
+}
+
+async function dragRelease(browser, url) {
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}, serviceWorkers: 'block'});
+  try {
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    const trigger = await fixture(page, 'drag-source', 'klama', 'top:25px;left:16px');
+    const other = await fixture(page, 'drag-next', 'kaha', 'top:25px;right:16px', "ka'a");
+    const card = dialog(page);
+    const definition = card.locator('.word-card-definition');
+    await page.evaluate(() => {
+      window.cardDragEvents = [];
+      for (const type of ['dragstart', 'dragend', 'pointerup', 'pointercancel']) {
+        document.addEventListener(type, () => window.cardDragEvents.push(type), true);
+      }
+      document.addEventListener('contextmenu', event => event.preventDefault());
+    });
+    const open = async () => {
+      await trigger.hover();
+      await expectCard(page, 'klama');
+    };
+    const dragOut = async (x, y, source) => {
+      await page.mouse.move(x, y);
+      await page.evaluate(() => { window.cardDragEvents.length = 0; });
+      await page.mouse.down();
+      await page.mouse.move(720, 260, {steps: 15});
+      await page.mouse.up();
+      // Firefox can continue a selection with an ordinary pointer release.
+      await page.waitForFunction(() => window.cardDragEvents.includes('dragend') ||
+        (!window.cardDragEvents.includes('dragstart') && window.cardDragEvents.includes('pointerup')));
+      console.log(source, 'drag release events', await page.evaluate(() => window.cardDragEvents));
+    };
+    const replace = async () => {
+      await other.hover();
+      await expectCard(page, "ka'a");
+      await page.mouse.move(2, 2);
+      await closed(page);
+    };
+    await open();
+    await card.getByRole('button', {name: 'Show all notes'}).click();
+    const reference = await card.locator('.word-card-note-text a[href]').first().boundingBox();
+    await dragOut(reference.x + reference.width / 2, reference.y + reference.height / 2, 'note link');
+    await replace();
+
+    await open();
+    const {left, right, y} = await cardTextBounds(definition, 'destination');
+    await page.mouse.move(left + 0.5, y);
+    await page.mouse.down();
+    await page.mouse.move(right - 0.5, y, {steps: 12});
+    await page.mouse.up();
+    assert.equal(await page.evaluate(() => getSelection().toString()), 'destination');
+    await dragOut((left + right) / 2, y, 'selected text');
+    if (await page.evaluate(() => !getSelection().isCollapsed)) {
+      assert(await card.isVisible(), 'a live selection keeps the card open after a native drag ends');
+      await page.evaluate(() => getSelection().removeAllRanges());
+    }
+    await replace();
+
+    for (const event of ['dragend', 'lostpointercapture', 'contextmenu', 'blur']) {
+      await open();
+      await definition.evaluate((node, event) => {
+        const press = {bubbles: true, pointerId: 5, pointerType: 'mouse', buttons: 1};
+        node.dispatchEvent(new PointerEvent('pointerdown', press));
+        if (event === 'blur') window.dispatchEvent(new Event('blur'));
+        else node.dispatchEvent(new PointerEvent(event, {...press, buttons: 0}));
+      }, event);
+      await replace();
+    }
+    console.log('Native note-link and selected-text drags release press protection. Lost capture, context menu and blur also pass.');
+  } finally {
+    await page.close();
+  }
+}
+
 async function layoutChecks(browser, chapterUrl) {
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, serviceWorkers: 'block'});
   try {
@@ -1238,6 +1391,8 @@ if (require.main === module) {
       }
       await regressionChecks(browser, single, 'single', output);
       await regressionChecks(browser, sections, 'sections', output);
+      await notesRelayout(browser, sections);
+      await dragRelease(browser, new URL('section-BAI.html', sections).href);
       await fallbackChecks(browser, single, 'single');
       await fallbackChecks(browser, sections, 'sections');
     } finally {
@@ -1248,4 +1403,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks};
+module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks, notesRelayout, dragRelease};

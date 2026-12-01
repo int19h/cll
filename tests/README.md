@@ -37,43 +37,49 @@ Reproducible artifacts backing the CLL-update research claims (issue #11).
 
 ## Browser tests
 
-Run these commands from the repository root. See the [native build guide](../docs/build-native.md) for the HTML build tools.
+Run the commands from the repository root. Install the HTML build tools first. [Native build guide](../docs/build-native.md)
+
+Install Playwright and its pinned browsers. Use an operating system that Playwright supports. On supported Linux releases, you can add `--with-deps` to install the browser system packages.
 
 ```sh
-npm install --prefix /tmp/cll-playwright playwright-core@1.64.1
-node /tmp/cll-playwright/node_modules/playwright-core/cli.js install chromium firefox webkit
-export PLAYWRIGHT_CORE=/tmp/cll-playwright/node_modules/playwright-core
+npm install --prefix build/tools/playwright playwright-core@1.64.1
+export PLAYWRIGHT_CORE="$PWD/build/tools/playwright/node_modules/playwright-core"
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/build/tools/playwright-browsers"
+node "$PLAYWRIGHT_CORE/cli.js" install chromium firefox webkit
 ./cll_build -n -T xhtml_sections
 ./cll_build -n -T xhtml_nochunks
 ```
 
-For the word-card tests, start a local HTTP server in a separate terminal.
+For the word-card suite, start this HTTP server in a separate terminal. Port 18906 must be free.
 
 ```sh
 python3 -m http.server 18906 --bind 127.0.0.1 --directory build
 ```
 
-Run the word-card suite with the URL of the single-page edition and the URL of the section directory. The optional last argument saves screenshots and accessibility snapshots.
+Run the suite in the terminal where you set the Playwright variables. The last argument saves screenshots and accessibility snapshots.
+
+WebKit can stall when the glossary starts its audio controls. The suite replaces that one audio script with an empty response in the WebKit fallback tests. The tests still load the real glossary page and follow the original link to the entry. The suite sets up this route itself.
 
 ```sh
 for engine in chromium firefox webkit; do
   node tests/browser-word-cards.cjs "$engine" \
     http://127.0.0.1:18906/xhtml_no_chunks/index.html \
-    http://127.0.0.1:18906/xhtml_section_chunks/ "build/browser-word-cards/$engine"
+    http://127.0.0.1:18906/xhtml_section_chunks/ "build/browser-word-cards/$engine" || exit
 done
 ```
 
-The `word-cards-browser` CI job builds a small chapter with the book’s glossary generator and section HTML stylesheet. It runs the notes and hover tests in Chromium. You can run the same tests against the full section edition.
+The `word-cards-browser` CI job builds a small chapter and runs the notes and hover checks in Chromium. Run this command to make the same checks against the full section edition.
 
 ```sh
 node tests/browser-word-cards.cjs chromium --layout-only http://127.0.0.1:18906/xhtml_section_chunks/section-BAI.html
 ```
 
-The offline suite starts its own server. It checks the service worker, which keeps pages and assets available offline. It uses port 18905 by default.
+The offline suite starts its own server on port 18905. The service worker stores pages and assets so the book opens offline. Use the terminal where you set the Playwright variables, and make sure that this port is free.
 
 ```sh
+export CLL_SCRATCH="$PWD/build/browser-offline"
 node tests/browser-offline.mjs chromium
 node tests/browser-offline.mjs firefox
 ```
 
-If the build folders or port differ, set `CLL_SECTION`, `CLL_SINGLE`, or `CLL_PORT`. See [Offline reading in a browser](../docs/checks.md#offline-reading-in-a-browser) for the checks and other options.
+If the build folders or port differ, set `CLL_SECTION`, `CLL_SINGLE`, or `CLL_PORT`. [Offline reading checks](../docs/checks.md#offline-reading-in-a-browser)

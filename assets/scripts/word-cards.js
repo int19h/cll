@@ -16,7 +16,7 @@
   let waitingTouchLinks; // Cleared when data settles or a reader follows the link.
   let disabled = false; // A failure disables cards until the document unloads.
   let state = {phase: 'idle'}; // A request owns its card and timers until dismissal or replacement.
-  let pointer; // Ends on click, cancellation, blur, keyboard input, or the release deadline.
+  let pointer; // After release, keeps the hit record until click or its deadline.
   let keyboard = true; // Input mode changes on a key or a pointer press.
   let keyboardFocus; // Cleared when the reader moves focus away or presses with a pointer.
   let restoringFocus = false; // True only during the synchronous focus restoration.
@@ -97,10 +97,6 @@
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-label', `${entry.word}: glossary entry`);
     if (touch) card.classList.add('word-card-touch');
-    const bookStyle = getComputedStyle(document.body);
-    card.style.fontSize = `${parseFloat(bookStyle.fontSize) * 0.9}px`;
-    card.style.fontFamily = bookStyle.fontFamily;
-
     const header = part(card, 'span', 'word-card-header');
     part(header, 'strong', 'word-card-headword', entry.word).lang = 'jbo';
     if (entry.type || entry.selmaho || entry.rafsi.length) {
@@ -154,16 +150,21 @@
   function place(state) {
     const {card, link} = state;
     const viewport = document.documentElement;
+    const visual = window.visualViewport;
+    const minX = visual?.offsetLeft ?? 0;
+    const minY = visual?.offsetTop ?? 0;
+    const viewWidth = Math.min(viewport.clientWidth, visual?.width ?? viewport.clientWidth);
+    const maxY = minY + Math.min(viewport.clientHeight, visual?.height ?? viewport.clientHeight);
     const bounds = link.getBoundingClientRect();
     const margin = narrow.matches ? 16 : edge;
-    const width = viewport.clientWidth - 2 * margin;
+    const width = Math.max(0, viewWidth - 2 * margin);
     card.style.maxWidth = `${width}px`;
     card.style.width = narrow.matches ? `${width}px` : '';
     card.style.maxHeight = '';
-    const belowStart = Math.max(edge, bounds.bottom + gap);
-    const aboveEnd = Math.min(viewport.clientHeight - edge, bounds.top - gap);
-    const below = viewport.clientHeight - edge - belowStart;
-    const above = aboveEnd - edge;
+    const belowStart = Math.max(minY + edge, bounds.bottom + gap);
+    const aboveEnd = Math.min(maxY - edge, bounds.top - gap);
+    const below = maxY - edge - belowStart;
+    const above = aboveEnd - minY - edge;
     if (state.above === undefined) {
       const height = card.getBoundingClientRect().height;
       // Keep the chosen side for this card when notes expand or collapse.
@@ -171,28 +172,34 @@
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
     const {width: cardWidth, height: cardHeight} = card.getBoundingClientRect();
-    const left = narrow.matches ? margin : Math.max(margin, Math.min(bounds.left, viewport.clientWidth - margin - cardWidth));
-    const oppositeEdge = viewport.clientHeight - edge - cardHeight;
-    card.style.left = `${left}px`;
-    card.style.top = state.above ? '' : `${Math.max(edge, Math.min(belowStart, oppositeEdge))}px`;
-    card.style.bottom = state.above ? `${Math.max(edge, Math.min(viewport.clientHeight - aboveEnd, oppositeEdge))}px` : '';
+    const left = narrow.matches ? margin : Math.max(margin, Math.min(bounds.left - minX, viewWidth - margin - cardWidth));
+    const top = state.above ? aboveEnd - cardHeight : belowStart;
+    card.style.left = `${minX + left}px`;
+    card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;
   }
 
   function fitNotes(state) {
-    const {noteText, toggle, link} = state;
-    const clamped = noteText.classList.contains('word-card-clamped');
+    const {noteText, toggle, link, references} = state;
+    const expanded = toggle?.getAttribute('aria-expanded') === 'true';
+    // Remove the previous excerpt's changes before measuring. Take the
+    // button out of flow without blurring it if the reader is using it.
+    for (const [reference, href] of references) reference.href = href;
+    if (toggle) toggle.style.position = 'absolute';
     noteText.classList.add('word-card-clamped');
+    place(state);
     const collapsedHeight = noteText.getBoundingClientRect().height;
     noteText.classList.remove('word-card-clamped');
     const overflows = noteText.getBoundingClientRect().height > collapsedHeight + 0.5;
-    if (overflows && (clamped || !toggle)) noteText.classList.add('word-card-clamped');
-    if (overflows === Boolean(toggle)) return false;
+    noteText.classList.toggle('word-card-clamped', overflows && !expanded);
 
     if (toggle) {
-      if (document.activeElement === toggle) focusLink(link);
-      toggle.remove();
-      delete state.toggle;
-    } else {
+      toggle.style.removeProperty('position');
+      if (!overflows) {
+        if (document.activeElement === toggle) focusLink(link);
+        toggle.remove();
+        delete state.toggle;
+      }
+    } else if (overflows) {
       // The button comes first in tab order and appears below the excerpt.
       const button = document.createElement('button');
       button.className = 'word-card-more';
@@ -203,34 +210,45 @@
       noteText.before(button);
       state.toggle = button;
     }
-    return true;
   }
 
-  function position(state, measureNotes = false) {
-    const initial = state.above === undefined;
+  function position(state, refresh = false) {
+    const {card, noteText, references} = state;
+    const chooseSide = refresh || state.above === undefined;
+    const {scrollTop, scrollLeft} = card;
+    if (refresh) delete state.above;
+    const bookStyle = getComputedStyle(document.body);
+    card.style.fontSize = `${parseFloat(bookStyle.fontSize) * 0.9}px`;
+    card.style.fontFamily = bookStyle.fontFamily;
+    if (noteText) fitNotes(state);
+    if (chooseSide) delete state.above;
     place(state);
-    if (measureNotes && state.noteText && fitNotes(state)) {
-      if (initial) delete state.above;
-      place(state);
-    }
 
-    const {noteText, toggle, references} = state;
-    if (toggle) {
-      const clipped = noteText.classList.contains('word-card-clamped');
+    if (noteText?.classList.contains('word-card-clamped')) {
       const bottom = noteText.getBoundingClientRect().bottom;
-      const hidden = new Set(clipped ? [...references.keys()].filter(reference =>
-        reference.getBoundingClientRect().bottom > bottom + 0.5) : []);
-      for (const [reference, href] of references) {
-        // An offscreen reference is plain text in the collapsed note. The
-        // complete sentence stays available to assistive technology.
-        if (hidden.has(reference)) {
-          if (reference === document.activeElement) toggle.focus({preventScroll: true});
-          reference.removeAttribute('href');
-        } else {
-          reference.href = href;
-        }
+      for (const reference of references.keys()) {
+        if (reference.getBoundingClientRect().bottom <= bottom + 0.5) continue;
+        // Without href the reference stays in the accessible sentence and
+        // leaves the tab order. No ARIA or tabindex override is necessary.
+        if (reference === document.activeElement) state.toggle.focus({preventScroll: true});
+        reference.removeAttribute('href');
       }
     }
+    card.scrollTop = scrollTop;
+    card.scrollLeft = scrollLeft;
+    state.boxes = layoutBoxes(state);
+  }
+
+  function layoutBoxes({link, card}) {
+    return [link, card].flatMap(node => {
+      const {x, y, width, height} = node.getBoundingClientRect();
+      return [x, y, width, height];
+    });
+  }
+
+  function queueLayout(state) {
+    if (state.phase !== 'open' || state.layoutFrame !== undefined) return;
+    state.layoutFrame = requestAnimationFrame(() => dispatch('layout', state));
   }
 
   function focusLink(link) {
@@ -287,15 +305,33 @@
     }
   }
 
+  function trackMouse(target) {
+    if (contains(target)) {
+      delete state.mouseOutside;
+      clearLeave();
+    } else if (state.link) {
+      state.mouseOutside = true; // Cleared on return or dismissal.
+      syncLeave();
+    }
+  }
+
+  function endPress(keepActivation = false) {
+    delete state.mousePress;
+    if (!keepActivation) pointer = null;
+    syncLeave();
+  }
+
   function dismiss({restore = true, focusTrigger = false} = {}) {
     if (state.phase === 'idle') return;
-    const {link, card, timer, frame, leave} = state;
+    const {link, card, timer, frame, leave, layoutFrame, observer} = state;
     const focus = document.activeElement;
     const restoreFocus = focusTrigger || (restore && card &&
       (card.contains(focus) || (pointer?.focusedCard === card && !hasPageFocus(focus))));
     state = {phase: 'idle'};
     clearTimeout(timer);
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(layoutFrame);
+    observer?.disconnect();
     clearTimeout(leave);
     try {
       if (card) {
@@ -386,8 +422,13 @@
     link.setAttribute('aria-expanded', 'true');
     link.setAttribute('aria-controls', card.id);
     position(state, true);
-    if (state.noteText && document.fonts?.status === 'loading') {
-      document.fonts.ready.then(() => dispatch('fonts-ready', pending));
+    if (document.fonts?.status === 'loading') {
+      document.fonts.ready.then(() => dispatch('layout-changed', pending));
+    }
+    if (window.ResizeObserver) {
+      state.observer = new ResizeObserver(() => dispatch('size-changed', pending));
+      state.observer.observe(card);
+      state.observer.observe(link);
     }
     state.offsets = scrollOffsets(link);
     delete state.resumeLink;
@@ -483,8 +524,18 @@
       case 'ready':
         show(event);
         break;
-      case 'fonts-ready':
-        if (state === event) position(state, true);
+      case 'layout-changed':
+        if (state === event) queueLayout(state);
+        break;
+      case 'size-changed':
+        // Ignore the observer notification from our own positioning.
+        if (state === event && layoutBoxes(state).some((value, i) => value !== state.boxes[i])) queueLayout(state);
+        break;
+      case 'layout':
+        if (state === event) {
+          delete state.layoutFrame;
+          position(state, true);
+        }
         break;
       case 'data-loaded': {
         const entries = window.CLL_WORDS;
@@ -510,6 +561,13 @@
         }
         const link = entryLink(event.target);
         if (link && !link.contains(event.relatedTarget)) request(link, 'pointer');
+        break;
+      }
+      case 'pointermove': {
+        // A native drag can suppress boundary events until after its release.
+        if (event.pointerType !== 'mouse' || event.buttons || state.phase !== 'open') break;
+        trackMouse(event.target);
+        if (!contains(event.target)) request(entryLink(event.target), 'pointer');
         break;
       }
       case 'pointerout': {
@@ -549,7 +607,7 @@
             (entryLink(action) || state.card?.contains(action) || pointer.inside)) {
           event.preventDefault();
         } else if (!pointer && state.card?.contains(event.target)) {
-          // Follow a compatibility press without pointerdown until mouseup or dismissal.
+          // Follow a compatibility press without a matching pointerdown.
           keyboard = false;
           keyboardFocus = null;
           state.mousePress = true;
@@ -558,8 +616,7 @@
         break;
       }
       case 'mouseup':
-        delete state.mousePress;
-        syncLeave();
+        if (!event.buttons) endPress(pointer?.type === 'touch' || Boolean(pointer?.release));
         break;
       case 'selectstart':
         if (state.card?.contains(event.target)) clearLeave();
@@ -569,6 +626,18 @@
         break;
       case 'contextmenu':
         if (!contains(event.target) && pointer?.inside !== state) dismiss();
+        endPress();
+        break;
+      case 'dragend': {
+        if (!state.card?.contains(event.target) && pointer?.inside !== state && !state.mousePress) break;
+        const hit = document.elementFromPoint(event.clientX, event.clientY);
+        trackMouse(hit);
+        endPress();
+        if (!contains(hit)) request(entryLink(hit), 'pointer');
+        break;
+      }
+      case 'lostpointercapture':
+        if (pointer?.id === event.pointerId && !pointer.release) endPress();
         break;
       case 'pointerup': {
         const press = pointer;
@@ -577,25 +646,23 @@
         press.release = {action: activationTarget(target), inside: state.card?.contains(target), target};
         const selection = state;
         setTimeout(() => dispatch('click-expired', {press, selection, target}), clickDelay);
-        if (press.type === 'mouse') syncLeave();
+        endPress(true);
         break;
       }
       case 'click-expired':
         if (pointer !== event.press) break;
         if (event.press.type === 'touch' && state === event.selection &&
             event.press.inside !== state && !contains(event.target)) dismiss();
-        pointer = null;
+        endPress();
         break;
       case 'click':
         handleClick(event);
-        if (event.detail) pointer = null;
-        syncLeave();
+        if (event.detail) endPress();
         break;
       case 'pointercancel':
         if (pointer?.id !== event.pointerId) break;
         if (state === pointer.focused && pointer.inside !== state && !contains(document.activeElement)) dismiss();
-        pointer = null;
-        syncLeave();
+        endPress();
         break;
       case 'focusin':
         if (restoringFocus) break;
@@ -622,8 +689,7 @@
         break;
       case 'keydown':
         keyboard = true;
-        pointer = null;
-        syncLeave();
+        endPress();
         if (event.key !== 'Escape' || state.phase === 'idle') break;
         event.preventDefault();
         dismiss({focusTrigger: true});
@@ -635,22 +701,30 @@
         break;
       }
       case 'resize':
-        dismiss();
+        if (state.phase === 'pending') dismiss();
+        else queueLayout(state);
         break;
       case 'blur':
         dismiss();
-        pointer = null;
         keyboardFocus = null;
+        endPress();
         break;
     }
   }
 
-  for (const type of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'pointercancel',
-    'mousedown', 'mouseup', 'selectstart', 'selectionchange', 'contextmenu', 'focusin', 'focusout', 'keydown']) {
+  for (const type of ['pointerover', 'pointerout', 'pointermove', 'pointerdown', 'pointerup', 'pointercancel',
+    'lostpointercapture', 'dragend', 'mousedown', 'mouseup', 'selectstart', 'selectionchange',
+    'contextmenu', 'focusin', 'focusout', 'keydown']) {
     document.addEventListener(type, event => dispatch(type, event));
   }
   document.addEventListener('click', event => dispatch('click', event), {capture: true});
   window.addEventListener('scroll', event => dispatch('scroll', event), {capture: true, passive: true});
   window.addEventListener('resize', () => dispatch('resize'));
+  window.visualViewport?.addEventListener('resize', () => dispatch('resize'));
+  window.visualViewport?.addEventListener('scroll', () => {
+    if (window.visualViewport.scale !== 1) dispatch('resize');
+  });
+  document.fonts?.addEventListener('loadingdone', () => dispatch('layout-changed', state));
+  document.fonts?.addEventListener('loadingerror', () => dispatch('layout-changed', state));
   window.addEventListener('blur', () => dispatch('blur'));
 })();

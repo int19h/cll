@@ -1245,7 +1245,20 @@ async function notesRelayout(browser, url) {
   try {
     await page.goto(new URL('section-dialects-connectives.html', url).href, {waitUntil: 'domcontentloaded'});
     const trigger = page.locator('a.glossterm[href$="#valsi-cehoi"]').first();
-    await atKeyboard(page, trigger);
+    // Keep the real link in view while the chapter table reflows.
+    await trigger.evaluate(link => { link.style.cssText = 'position:fixed;top:25px;left:16px'; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await keyboardFocus(page, trigger);
+    await dialog(page).waitFor({timeout: 8000}).catch(async cause => {
+      const layout = await trigger.evaluate(link => ({
+        fontStatus: document.fonts.status,
+        wordsLoaded: Boolean(window.CLL_WORDS),
+        active: document.activeElement === link,
+        card: document.getElementById('cll-word-card')?.outerHTML.slice(0, 600),
+        viewport: [visualViewport.width, visualViewport.height],
+      }));
+      throw new Error(`The delayed-font card did not open. ${JSON.stringify(layout)}`, {cause});
+    });
     const sameCard = await dialog(page).elementHandle();
     await toggle.waitFor();
     const fallback = await stateOfNotes();

@@ -1245,6 +1245,8 @@ async function notesRelayout(browser, url) {
   try {
     await page.goto(new URL('section-dialects-connectives.html', url).href, {waitUntil: 'domcontentloaded'});
     const trigger = page.locator('a.glossterm[href$="#valsi-cehoi"]').first();
+    // Use a wider fallback regardless of which serif fonts the host ships.
+    await page.addStyleTag({content: 'body { font-family: "Linux Libertine", monospace !important; }'});
     // Keep the real link in view while the chapter table reflows.
     await trigger.evaluate(link => { link.style.cssText = 'position:fixed;top:25px;left:16px'; });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -1260,7 +1262,9 @@ async function notesRelayout(browser, url) {
       throw new Error(`The delayed-font card did not open. ${JSON.stringify(layout)}`, {cause});
     });
     const sameCard = await dialog(page).elementHandle();
-    await toggle.waitFor();
+    await toggle.waitFor({timeout: 8000}).catch(async cause => {
+      throw new Error(`The held fonts did not clip the note. ${JSON.stringify(await stateOfNotes())}`, {cause});
+    });
     const fallback = await stateOfNotes();
     const hidden = fallback.links.filter(link => !link.href).map(link => link.word);
     assert(fallback.clamped && hidden.includes("me'au") && requests > 0, JSON.stringify(fallback));

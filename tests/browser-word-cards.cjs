@@ -757,7 +757,15 @@ async function pendingTransitions(browser, url) {
       window.addEventListener('scroll', resolve, {once: true});
       window.scrollBy(0, 60);
     })),
-    resize: page => page.setViewportSize({width: 1400, height: 880}),
+    resize: async page => {
+      // Wait for the browser event before releasing the held response.
+      await page.evaluate(() => {
+        window.cardResize = new Promise(resolve =>
+          window.addEventListener('resize', () => resolve(), {once: true}));
+      });
+      await page.setViewportSize({width: 1400, height: 880});
+      await page.evaluate(() => window.cardResize);
+    },
     outside: async page => {
       await page.touchscreen.tap(2, 2);
       // The outside release fallback needs time for compatibility click dispatch.

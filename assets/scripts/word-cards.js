@@ -1,8 +1,10 @@
 (() => {
   'use strict';
 
-  const dataUrl = document.currentScript?.getAttribute('data-words-src');
-  if (!dataUrl || !window.PointerEvent || !window.matchMedia || !window.requestAnimationFrame ||
+  const script = document.currentScript;
+  const scriptUrl = script?.src;
+  const dataPath = script?.getAttribute('data-words-src');
+  if (!scriptUrl || !dataPath || !window.PointerEvent || !window.matchMedia || !window.requestAnimationFrame ||
       !window.cancelAnimationFrame || !document.elementFromPoint || !Element.prototype.closest ||
       !Element.prototype.after || !Element.prototype.remove || !Element.prototype.scrollIntoView) return;
 
@@ -24,7 +26,7 @@
   function loadWords() {
     if (dataScript || words) return;
     dataScript = document.createElement('script');
-    dataScript.src = dataUrl;
+    dataScript.src = new URL(dataPath, scriptUrl).href;
     dataScript.onload = () => dispatch('data-loaded');
     dataScript.onerror = () => dispatch('data-failed');
     window.addEventListener('error', dataExecutionError);

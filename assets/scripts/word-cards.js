@@ -616,7 +616,7 @@
         break;
       }
       case 'mouseup':
-        if (!event.buttons) endPress(pointer?.type === 'touch' || Boolean(pointer?.release));
+        if (!event.buttons) endPress(Boolean(pointer?.release));
         break;
       case 'selectstart':
         if (state.card?.contains(event.target)) clearLeave();
@@ -646,6 +646,7 @@
         press.release = {action: activationTarget(target), inside: state.card?.contains(target), target};
         const selection = state;
         setTimeout(() => dispatch('click-expired', {press, selection, target}), clickDelay);
+        if (press.type === 'mouse') trackMouse(target);
         endPress(true);
         break;
       }

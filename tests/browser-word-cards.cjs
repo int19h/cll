@@ -1229,7 +1229,7 @@ async function notesRelayout(browser, url) {
   await page.route(/LinLibertine_\w+\.otf$/, async route => {
     requests++;
     await heldFonts;
-    await route.continue();
+    await route.continue().catch(() => {});
   });
   const notes = dialog(page).locator('.word-card-note-text');
   const stateOfNotes = () => notes.evaluate(node => ({
@@ -1384,6 +1384,7 @@ if (require.main === module) {
     if (output) fs.mkdirSync(output, {recursive: true});
     const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
     const browser = await playwright[engine].launch();
+    console.log(engine, browser.version());
     try {
       if (single === '--layout-only') {
         await layoutChecks(browser, sections);

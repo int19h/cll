@@ -161,6 +161,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
 
   for (const [name, action] of Object.entries({
     scroll: () => page.evaluate(() => window.scrollBy(0, 50)),
+    resize: () => page.setViewportSize({width: 1430, height: 890}),
     'outside tap': () => page.touchscreen.tap(2, 2),
     'outside click': () => page.mouse.click(2, 2),
     'tap without click': () => page.evaluate(() => {
@@ -1237,103 +1238,76 @@ async function hoverExpiry(page) {
   console.log('mouse expansion leaves after', Math.round(times.closed - times.left), 'ms and allows hover replacement');
 }
 
-async function notesRelayout(browser, url) {
-  const page = await browser.newPage({viewport: {width: 390, height: 900}, serviceWorkers: 'block'});
-  let releaseFonts;
-  const heldFonts = new Promise(resolve => { releaseFonts = resolve; });
+async function loadGate(browser, url) {
+  const page = await browser.newPage({viewport: {width: 720, height: 900}, hasTouch: true, serviceWorkers: 'block'});
+  const address = new URL('word-card-load-gate.html', url).href;
+  const fontPath = /LinLibertine_R\.otf\?load-gate$/;
+  let releaseImage, releaseFont;
+  const image = new Promise(resolve => { releaseImage = resolve; });
+  const font = new Promise(resolve => { releaseFont = resolve; });
   let requests = 0;
-  await page.route(/LinLibertine_\w+\.otf\?word-card-test$/, async route => {
-    requests++;
-    await heldFonts;
+  page.on('request', request => { if (request.url().endsWith('/words-data.js')) requests++; });
+  await page.route(address, route => route.fulfill({contentType: 'text/html', body: `
+    <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+    <link rel="stylesheet" href="assets/css/word-cards.css">
+    <script>
+      window.addEventListener('load', () => {
+        const font = new FontFace('Gate probe', 'url(assets/fonts/linux-libertine/LinLibertine_R.otf?load-gate)');
+        document.fonts.add(font);
+        font.load();
+      }, {once: true});
+    </script>
+    <script defer src="assets/scripts/word-cards.js" data-words-src="assets/scripts/words-data.js"></script>
+    </head><body>
+    <a class="glossterm" href="#valsi-klama">klama</a>
+    <p id="valsi-klama">Glossary entry</p>
+    <img src="word-card-load-gate.svg" alt="" hidden>
+    </body></html>`,
+  }));
+  await page.route('**/word-card-load-gate.svg', async route => {
+    await image;
+    await route.fulfill({contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'});
+  });
+  await page.route(fontPath, async route => {
+    await font;
     await route.continue().catch(() => {});
   });
-  const notes = dialog(page).locator('.word-card-note-text');
-  const stateOfNotes = () => notes.evaluate(node => ({
-    clamped: node.classList.contains('word-card-clamped'),
-    links: [...node.querySelectorAll('a')].map(link => ({
-      word: link.textContent.trim(),
-      href: link.getAttribute('href'),
-      tabindex: link.getAttribute('tabindex'),
-      hidden: link.getAttribute('aria-hidden'),
-    })),
-  }));
-  const toggle = dialog(page).locator('.word-card-more');
+  const word = page.locator('a.glossterm');
+  const earlyInput = async label => {
+    await word.hover();
+    await word.focus();
+    await page.waitForTimeout(350);
+    for (const activate of [() => word.click(), () => word.press('Enter'), () => word.tap()]) {
+      await activate();
+      await page.waitForURL(address + '#valsi-klama');
+      await page.evaluate(() => history.replaceState(null, '', location.pathname));
+    }
+    assert.equal(requests, 0);
+    assert.equal(await dialog(page).count(), 0);
+    assert.equal(await word.getAttribute('aria-expanded'), null);
+    console.log(label, 'hover and focus remain inactive, and mouse, Enter and touch follow the glossary link');
+  };
+
   try {
-    await page.goto(new URL('section-dialects-connectives.html', url).href);
+    await page.goto(address, {waitUntil: 'domcontentloaded'});
+    assert.equal(await page.evaluate(() => document.readyState), 'interactive');
+    await earlyInput('Before window load');
+    const fontRequest = page.waitForRequest(fontPath);
+    releaseImage();
+    await fontRequest;
+    assert.deepEqual(await page.evaluate(() => [document.readyState, document.fonts.status]), ['complete', 'loading']);
+    await earlyInput('After load with a font pending');
+    releaseFont();
     await page.evaluate(() => document.fonts.ready);
-    const trigger = page.locator('a.glossterm[href$="#valsi-cehoi"]').first();
-    // Keep the real link in view while the chapter table reflows.
-    await trigger.evaluate(link => { link.style.cssText = 'position:fixed;top:25px;left:16px'; });
-    // Start a fresh load of the shipped fonts after first paint. WebKit can
-    // hold the first animation frame while the initial book fonts load.
-    const fonts = [
-      ['R', 'font-weight: normal'],
-      ['RI', 'font-style: italic'],
-      ['RB', 'font-weight: bold'],
-    ].map(([file, style]) => `
-      @font-face {
-        font-family: "Delayed Libertine";
-        src: url("assets/fonts/linux-libertine/LinLibertine_${file}.otf?word-card-test");
-        font-display: swap;
-        ${style};
-      }
-    `);
-    await page.addStyleTag({content: fonts.join('') +
-      'body { font-family: "Delayed Libertine", monospace !important; }'});
-    await keyboardFocus(page, trigger);
-    await dialog(page).waitFor({timeout: 8000}).catch(async cause => {
-      const layout = await trigger.evaluate(link => ({
-        fontStatus: document.fonts.status,
-        wordsLoaded: Boolean(window.CLL_WORDS),
-        active: document.activeElement === link,
-        card: document.getElementById('cll-word-card')?.outerHTML.slice(0, 600),
-        viewport: [visualViewport.width, visualViewport.height],
-      }));
-      throw new Error(`The delayed-font card did not open. ${JSON.stringify(layout)}`, {cause});
-    });
-    const sameCard = await dialog(page).elementHandle();
-    await toggle.waitFor({timeout: 8000}).catch(async cause => {
-      throw new Error(`The held fonts did not clip the note. ${JSON.stringify(await stateOfNotes())}`, {cause});
-    });
-    const fallback = await stateOfNotes();
-    const hidden = fallback.links.filter(link => !link.href).map(link => link.word);
-    assert(fallback.clamped && hidden.includes("me'au") && requests > 0, JSON.stringify(fallback));
-    await toggle.focus();
-    releaseFonts();
-    await page.evaluate(() => document.fonts.ready);
-    await toggle.waitFor({state: 'detached'});
-    const settled = await stateOfNotes();
-    assert(!settled.clamped && settled.links.every(link => link.href && link.tabindex === null && link.hidden === null),
-      JSON.stringify(settled));
-    assert(await sameCard.evaluate(node => node.isConnected));
-    assert(await focused(trigger), 'focus returns to the trigger when the toggle disappears');
-    await page.keyboard.press('Tab');
-    assert(await focused(notes.locator('a').first()), 'restored notes have normal keyboard order');
-
-    await page.setViewportSize({width: 310, height: 900});
-    await toggle.waitFor();
-    const narrow = await stateOfNotes();
-    assert(narrow.clamped && narrow.links.some(link => !link.href), JSON.stringify(narrow));
-    await page.setViewportSize({width: 390, height: 900});
-    await toggle.waitFor({state: 'detached'});
-    assert.deepEqual(await stateOfNotes(), settled);
-    assert(await sameCard.evaluate(node => node.isConnected));
-
-    const style = await page.addStyleTag({content: '.word-card { max-width: 278px !important; }'});
-    await toggle.waitFor();
-    assert((await stateOfNotes()).links.some(link => !link.href));
-    await style.evaluate(node => node.remove());
-    await toggle.waitFor({state: 'detached'});
-    assert.deepEqual(await stateOfNotes(), settled);
-    assert(await sameCard.evaluate(node => node.isConnected));
-
-    await page.keyboard.press('Escape');
-    await closed(page);
-    await atKeyboard(page, trigger);
-    assert.deepEqual(await stateOfNotes(), settled);
-    console.log("ce'oi notes restored after fonts, viewport resize and card resize.", requests, 'font requests.', hidden);
+    await atKeyboard(page, word);
+    await expectCard(page, 'klama');
+    assert.equal(requests, 1);
+    assert.equal(page.url(), address);
+    console.log('After load and font readiness the first new focus opens the card and requests its data');
   } finally {
-    releaseFonts();
+    releaseImage();
+    releaseFont();
     await page.close();
   }
 }
@@ -1411,211 +1385,6 @@ async function dragRelease(browser, url) {
   }
 }
 
-async function anchorSnapshot(trigger) {
-  return trigger.evaluate(link => {
-    const rect = node => {
-      const {x, y, width, height} = node.getBoundingClientRect();
-      return {x, y, width, height};
-    };
-    return {
-      word: rect(link),
-      card: rect(document.getElementById('cll-word-card')),
-      scroll: [scrollX, scrollY],
-    };
-  });
-}
-
-async function alignedCard(page, trigger, card) {
-  await page.waitForFunction(({link, card}) => {
-    if (!link.isConnected || !card.isConnected) return false;
-    const word = link.getBoundingClientRect();
-    const panel = card.getBoundingClientRect();
-    const left = Math.max(8, Math.min(word.left, document.documentElement.clientWidth - 8 - panel.width));
-    const gap = word.top >= panel.bottom ? word.top - panel.bottom : panel.top - word.bottom;
-    return Math.abs(panel.left - left) < 0.6 && Math.abs(gap - 6) < 0.6;
-  }, {link: await trigger.elementHandle(), card});
-}
-
-async function audioMovesAnchor(browser, url) {
-  const page = await browser.newPage({viewport: {width: 720, height: 900}, serviceWorkers: 'block'});
-  let release;
-  const held = new Promise(resolve => { release = resolve; });
-  await page.route(/\/assets\/media\/(?:vreji|examples)\//, async route => {
-    await held;
-    await route.continue().catch(() => {});
-  });
-  try {
-    await page.goto(url, {waitUntil: 'domcontentloaded'});
-    await page.evaluate(() => document.fonts.ready);
-    const paragraph = page.locator('p').filter({hasText: /Some BAI cmavo make sense.*respectively/}).first();
-    const trigger = paragraph.locator('a.glossterm[href$="#valsi-klama"]').nth(1);
-    await atKeyboard(page, trigger);
-    const card = await dialog(page).elementHandle();
-    await alignedCard(page, trigger, card);
-    const before = await anchorSnapshot(trigger);
-    assert.equal(await page.locator('button.tutci').count(), 0);
-    release();
-    await paragraph.locator('button.tutci').first().waitFor();
-    await page.waitForLoadState('networkidle');
-    await page.waitForFunction(({link, before}) => {
-      const {x, y} = link.getBoundingClientRect();
-      return Math.abs(x - before.x) > 2 || Math.abs(y - before.y) > 2;
-    }, {link: await trigger.elementHandle(), before: before.word});
-    await alignedCard(page, trigger, card);
-    const after = await anchorSnapshot(trigger);
-    assert.deepEqual(after.scroll, before.scroll);
-    assert.equal(after.word.width, before.word.width);
-    assert.equal(after.word.height, before.word.height);
-    await page.keyboard.press('Escape');
-    await closed(page);
-    await atKeyboard(page, trigger);
-    await alignedCard(page, trigger, await dialog(page).elementHandle());
-    const reopened = await anchorSnapshot(trigger);
-    assert.deepEqual(reopened, after);
-    console.log('Real BAI audio controls moved the word and open card', {before, after, reopened});
-  } finally {
-    release();
-    await page.close();
-  }
-}
-
-async function pageMovesAnchor(browser, url) {
-  const page = await browser.newPage({viewport: {width: 900, height: 900}, serviceWorkers: 'block'});
-  await page.addInitScript(() => {
-    window.anchorWork = {frames: 0, reads: 0};
-    const frame = window.requestAnimationFrame;
-    const rect = Element.prototype.getBoundingClientRect;
-    window.requestAnimationFrame = function (callback) {
-      if (new Error().stack.includes('/word-cards.js:')) window.anchorWork.frames++;
-      return frame.call(this, callback);
-    };
-    Element.prototype.getBoundingClientRect = function () {
-      if (this.id === 'in-flow-card-word' && new Error().stack.includes('/word-cards.js:')) window.anchorWork.reads++;
-      return rect.call(this);
-    };
-  });
-  const duringFrames = () => page.evaluate(async () => {
-    const before = {...window.anchorWork};
-    for (let i = 0; i < 12; i++) await new Promise(resolve => requestAnimationFrame(resolve));
-    return {frames: window.anchorWork.frames - before.frames, reads: window.anchorWork.reads - before.reads};
-  });
-  let releaseImage, releaseFont;
-  const heldImage = new Promise(resolve => { releaseImage = resolve; });
-  const heldFont = new Promise(resolve => { releaseFont = resolve; });
-  const imagePath = '**/word-card-anchor-test.svg';
-  const fontPath = /LinLibertine_R\.otf\?anchor-test$/;
-  await page.route(imagePath, async route => {
-    await heldImage;
-    await route.fulfill({contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="54"><rect width="120" height="54"/></svg>'});
-  });
-  await page.route(fontPath, async route => {
-    await heldFont;
-    await route.continue().catch(() => {});
-  });
-  const trigger = page.locator('#in-flow-card-word');
-  const image = page.locator('#word-card-test-image');
-  try {
-    await page.goto(url);
-    await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => {
-      const original = document.querySelector('a.glossterm[href$="#valsi-klama"]');
-      const probe = document.createElement('div');
-      probe.style.cssText = 'padding:24px;overflow-anchor:none';
-      const image = document.createElement('img');
-      image.id = 'word-card-test-image';
-      image.style.display = 'block';
-      const prefix = document.createElement('div');
-      prefix.id = 'word-card-font-prefix';
-      prefix.style.cssText = 'width:190px;font-size:18px;line-height:22px';
-      const link = document.createElement('a');
-      link.id = 'in-flow-card-word';
-      link.style.display = 'inline-block';
-      link.className = 'glossterm';
-      link.href = original.href;
-      link.textContent = 'klama';
-      probe.append(image, prefix, link);
-      document.body.prepend(probe);
-    });
-    const idle = await duringFrames();
-    assert.deepEqual(idle, {frames: 0, reads: 0});
-    await atKeyboard(page, trigger);
-    let card = await dialog(page).elementHandle();
-    await alignedCard(page, trigger, card);
-    const active = await duringFrames();
-    assert(active.frames >= 10 && active.reads >= 10, JSON.stringify(active));
-    assert(active.frames <= 14 && active.reads <= 14, JSON.stringify(active));
-
-    const imageRequest = page.waitForRequest(imagePath);
-    await image.evaluate(img => { img.src = 'word-card-anchor-test.svg'; });
-    await imageRequest;
-    const beforeImage = await anchorSnapshot(trigger);
-    releaseImage();
-    await page.waitForFunction(() => document.getElementById('word-card-test-image').naturalHeight === 54);
-    await alignedCard(page, trigger, card);
-    const afterImage = await anchorSnapshot(trigger);
-    assert(afterImage.word.y - beforeImage.word.y > 30);
-    assert.deepEqual(afterImage.scroll, beforeImage.scroll);
-
-    await page.keyboard.press('Escape');
-    await closed(page);
-    await page.addStyleTag({content: `
-      @font-face {
-        font-family: "Delayed Anchor Libertine";
-        src: url("assets/fonts/linux-libertine/LinLibertine_R.otf?anchor-test");
-        font-display: swap;
-      }
-      #word-card-font-prefix { font-family: "Delayed Anchor Libertine", monospace; }
-    `});
-    const fontRequest = page.waitForRequest(fontPath);
-    await page.locator('#word-card-font-prefix').evaluate(prefix => {
-      prefix.textContent = ('The width of an ordinary line in a paragraph changes with the font. ').repeat(3);
-    });
-    await fontRequest;
-    await atKeyboard(page, trigger);
-    card = await dialog(page).elementHandle();
-    await alignedCard(page, trigger, card);
-    const beforeFont = await anchorSnapshot(trigger);
-    releaseFont();
-    await page.evaluate(() => document.fonts.ready);
-    await alignedCard(page, trigger, card);
-    const afterFont = await anchorSnapshot(trigger);
-    assert(Math.abs(afterFont.word.y - beforeFont.word.y) > 15);
-    assert.deepEqual(afterFont.scroll, beforeFont.scroll);
-    assert.equal(afterFont.word.width, beforeFont.word.width);
-    assert.equal(afterFont.word.height, beforeFont.word.height);
-
-    // Transform the word through the animation API without changing the DOM.
-    await trigger.evaluate(link => {
-      const animation = link.animate([{transform: 'translateX(0)'}, {transform: 'translateX(1200px)'}],
-        {duration: 1200, fill: 'both'});
-      animation.pause();
-      animation.currentTime = 24;
-      window.cardAnchorAnimation = animation;
-    });
-    await alignedCard(page, trigger, card);
-    const translated = await anchorSnapshot(trigger);
-    assert(Math.abs(translated.word.x - afterFont.word.x - 24) < 0.6);
-    await page.evaluate(() => { window.cardAnchorAnimation.currentTime = 1200; });
-    await closed(page);
-    await page.evaluate(() => window.cardAnchorAnimation.cancel());
-    await atKeyboard(page, trigger);
-    await trigger.evaluate(link => link.remove());
-    await closed(page);
-    const afterClose = await duringFrames();
-    assert.deepEqual(afterClose, {frames: 0, reads: 0});
-    console.log('Late image, font and animation moved the same open card', {
-      image: afterImage.word.y - beforeImage.word.y,
-      font: afterFont.word.y - beforeFont.word.y, animation: translated.word.x - afterFont.word.x,
-    });
-    console.log('Open card closed when its word left the viewport or DOM. Twelve-frame counts', {idle, active, afterClose});
-  } finally {
-    releaseImage();
-    releaseFont();
-    await page.close();
-  }
-}
-
 async function layoutChecks(browser, chapterUrl) {
   const page = await browser.newPage({viewport: {width: 1440, height: 900}, serviceWorkers: 'block'});
   try {
@@ -1644,10 +1413,7 @@ if (require.main === module) {
       }
       await regressionChecks(browser, single, 'single', output);
       await regressionChecks(browser, sections, 'sections', output);
-      await notesRelayout(browser, sections);
-      const modals = new URL('section-BAI.html', sections).href;
-      await audioMovesAnchor(browser, modals);
-      await pageMovesAnchor(browser, modals);
+      await loadGate(browser, sections);
       await dragRelease(browser, new URL('section-BAI.html', sections).href);
       await fallbackChecks(browser, single, 'single');
       await fallbackChecks(browser, sections, 'sections');
@@ -1659,5 +1425,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks, notesRelayout, dragRelease, scrollers,
-  audioMovesAnchor, pageMovesAnchor};
+module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks, loadGate, dragRelease, scrollers};

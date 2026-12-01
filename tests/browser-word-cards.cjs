@@ -877,7 +877,10 @@ async function scrollers(browser, url) {
     for (const [kind, file] of Object.entries(samples)) {
       const address = new URL(url);
       if (!address.pathname.endsWith('/index.html')) address.pathname += file;
-      if (page.url() !== address.href) await page.goto(address.href);
+      if (page.url() !== address.href) {
+        await page.goto(address.href);
+        await page.evaluate(() => document.fonts.ready);
+      }
       const anchor = await page.evaluate(kind => {
         const containers = [...document.querySelectorAll('div.' + kind)]
           .filter(node => getComputedStyle(node).overflowX === 'auto');
@@ -913,7 +916,11 @@ async function scrollers(browser, url) {
       const trigger = page.locator('[data-card-scroll-word]');
       await trigger.evaluate(node => node.scrollIntoView({block: 'center', inline: 'center'}));
       await atKeyboard(page, trigger);
-      await dialog(page).getByRole('link', {name: 'Open in the glossary'}).focus();
+      // Start the scroll probe with stable fonts and no pending focus reveal.
+      await dialog(page).getByRole('link', {name: 'Open in the glossary'}).evaluate(link => {
+        link.focus({preventScroll: true});
+      });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const movement = await page.locator('[data-card-scroll-probe]').evaluate(container => {
         const old = container.scrollLeft;
         const windowBefore = [scrollX, scrollY];
@@ -934,7 +941,8 @@ async function scrollers(browser, url) {
       assert.deepEqual(movement.windowBefore, movement.windowAfter);
       await closed(page);
       assert(await focused(trigger));
-      assert.equal(await page.locator('[data-card-scroll-probe]').evaluate(node => node.scrollLeft), movement.current);
+      assert.equal(await page.locator('[data-card-scroll-probe]').evaluate(node => node.scrollLeft), movement.current,
+        `${kind} changed scroll position while restoring focus on ${address.href}`);
       assert.deepEqual(await page.evaluate(() => [scrollX, scrollY]), movement.windowAfter);
       console.log(kind, anchor, 'scroll positions', movement);
       await page.locator('[data-card-scroll-probe]').evaluate(container => {
@@ -1435,4 +1443,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
-module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks, notesRelayout, dragRelease};
+module.exports = {regressionChecks, pendingTransitions, insideInteractions, retargetedTaps, fallbackChecks, layoutChecks, notesRelayout, dragRelease, scrollers};

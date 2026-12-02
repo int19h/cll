@@ -86,6 +86,14 @@ async function placement(page, save) {
   }
 }
 
+async function assertFieldLabels(card) {
+  for (const field of ['glosses', 'notes']) {
+    const label = card.locator(`.word-card-${field} > .word-card-label`);
+    assert.equal(await label.count(), 1, field);
+    assert.equal((await label.ariaSnapshot()).trim(), `- text: ${field}`);
+  }
+}
+
 async function keyboardAndLanguage(page, save, snapshots) {
   const trigger = await fixture(page, 'card-first', 'klama', 'top:25px;left:8px');
   const other = await fixture(page, 'card-other', 'kihu', 'top:25px;right:8px', "ki'u");
@@ -122,6 +130,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
   const footer = card.getByRole('link', {name: 'Open in the glossary'});
   await page.keyboard.press('Tab');
   assert(await focused(toggle));
+  await assertFieldLabels(card);
   const original = await card.ariaSnapshot();
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
   let cursor = -1;
@@ -134,6 +143,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
   assert(available > 0 && references > available);
   assert.equal(await card.locator('[aria-hidden]').count(), 0);
   await page.keyboard.press('Space');
+  await assertFieldLabels(card);
   const expanded = await card.ariaSnapshot();
   assert.equal(await card.locator('.word-card-note-text a[href]').count(), references);
   assert(expanded.includes('Show fewer notes') && expanded.includes('vitke'));
@@ -1197,7 +1207,7 @@ async function notesLayout(page) {
   const card = dialog(page);
   const word = await fixture(page, 'notes-layout-word', 'klama', 'top:25px;left:16px');
   const samples = ['bapli', 'gismu', 'gunma', 'lerfu', 'cmevla', 'xampo', 'smela',
-    'gadri', 'klama', 'lijda', 'vecnu', 'kihu'];
+    'gadri', 'klama', 'lijda', 'vecnu', 'kihu', 'mulno', 'lo'];
   for (const width of [1440, 390]) {
     await page.setViewportSize({width, height: 900});
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -1206,27 +1216,80 @@ async function notesLayout(page) {
       await word.evaluate((link, slug) => { link.hash = '#valsi-' + slug; }, slug);
       await atKeyboard(page, word);
       const result = await card.evaluate(root => {
+        const fields = [...root.querySelectorAll('.word-card-glosses, .word-card-notes')].map(row => {
+          const [label, text] = row.children;
+          const left = label.getBoundingClientRect();
+          const start = text.getBoundingClientRect().left;
+          const em = parseFloat(getComputedStyle(row).fontSize);
+          return {
+            label: label.textContent, start, inset: (start - left.left) / em,
+            size: parseFloat(getComputedStyle(label).fontSize) / em, width: left.width / em,
+          };
+        });
         const notes = root.querySelector('.word-card-note-text');
         const button = root.querySelector('.word-card-more');
-        if (!notes) return {button: Boolean(button), clamped: false, hidden: false};
+        if (!notes) return {fields, button: Boolean(button), clamped: false, hidden: false};
         const clamped = notes.classList.contains('word-card-clamped');
         notes.classList.add('word-card-clamped');
         const {scrollHeight, clientHeight} = notes;
         // Integer scroll metrics can report one extra pixel on an unclipped line.
         const hidden = scrollHeight > clientHeight + 1;
         notes.classList.toggle('word-card-clamped', clamped);
-        return {button: Boolean(button), clamped, hidden, scrollHeight, clientHeight};
+        return {fields, button: Boolean(button), clamped, hidden, scrollHeight, clientHeight,
+          labelOutside: !notes.querySelector('.word-card-label'), lines: getComputedStyle(notes).webkitLineClamp};
       });
+      for (const field of result.fields) {
+        assert(['glosses', 'notes'].includes(field.label));
+        assert(Math.abs(field.width - 3.6) < 0.02, JSON.stringify(field));
+        assert(Math.abs(field.inset - 4.2) < 0.02, JSON.stringify(field));
+        assert(Math.abs(field.size - 0.94) < 0.02, JSON.stringify(field));
+        assert(Math.abs(field.start - result.fields[0].start) < 0.5, JSON.stringify(result.fields));
+      }
+      if (result.lines) assert(result.labelOutside);
+      if (result.clamped) assert.equal(result.lines, '4');
       assert.equal(result.button, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
       assert.equal(result.clamped, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
       if (result.hidden) overflow.push(slug);
       await page.keyboard.press('Escape');
       await closed(page);
     }
-    assert(overflow.includes('gadri') && !overflow.includes('gismu'));
     console.log('measured notes at', width, 'px:', overflow.join(', '), 'overflow among', samples.length, 'cards');
+    assert(overflow.includes('gadri') && !overflow.includes('lo'));
   }
   await word.evaluate(node => node.parentElement.remove());
+}
+
+async function narrowNotes(page) {
+  await page.setViewportSize({width: 320, height: 800});
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const trigger = await fixture(page, 'narrow-notes-word', 'ckaji', 'top:25px;left:16px');
+  const card = dialog(page);
+  const notes = card.locator('.word-card-note-text');
+  const toggle = card.getByRole('button', {name: 'Show all notes'});
+  await atKeyboard(page, trigger);
+  assert.match(await notes.textContent(), /Manifested\/property\/quality/);
+
+  const checkWidth = async state => {
+    const bounds = await card.boundingBox();
+    assert(bounds.x >= 15.5 && bounds.x + bounds.width <= 304.5, `ckaji ${state} card placement`);
+    for (const [name, element] of [['card', card], ['notes', notes]]) {
+      const {scrollWidth, clientWidth} = await element.evaluate(node => ({
+        scrollWidth: node.scrollWidth, clientWidth: node.clientWidth,
+      }));
+      assert(scrollWidth <= clientWidth + 1, `ckaji ${state} ${name}: ${scrollWidth}px in ${clientWidth}px`);
+    }
+  };
+  const collapsedLines = await notes.evaluate(node =>
+    node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight));
+  assert(Math.abs(collapsedLines - 4) < 0.1, `ckaji note excerpt: ${collapsedLines} lines`);
+  await checkWidth('collapsed');
+  await toggle.press('Space');
+  assert.equal(await card.getByRole('button', {name: 'Show fewer notes'}).getAttribute('aria-expanded'), 'true');
+  await checkWidth('expanded');
+  await page.keyboard.press('Escape');
+  await closed(page);
+  await trigger.evaluate(node => node.parentElement.remove());
+  console.log('ckaji notes fit at 320 px before and after expansion');
 }
 
 async function hoverExpiry(page) {
@@ -1424,6 +1487,7 @@ async function layoutChecks(browser, chapterUrl) {
     await page.goto(chapterUrl);
     await page.evaluate(() => document.fonts.ready);
     await notesLayout(page);
+    await narrowNotes(page);
     await hoverExpiry(page);
   } finally {
     await page.close();

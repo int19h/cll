@@ -38,6 +38,7 @@
     text-align: left;
     text-indent: 0;
     white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .word-card-header, .word-card-footer {
@@ -61,12 +62,23 @@
     letter-spacing: 0.03em;
   }
 
-  .word-card-definition, .word-card-glosses, .word-card-note-text {
+  .word-card-definition, .word-card-note-text {
     display: block;
   }
 
   .word-card-definition {
     margin-top: 6px;
+  }
+
+  .word-card-glosses, .word-card-notes {
+    display: grid;
+    grid-template-columns: 3.6em minmax(0, 1fr);
+    column-gap: 0.6em;
+    align-items: baseline;
+  }
+
+  .word-card-glosses > .word-card-label, .word-card-notes > .word-card-label {
+    font-size: 0.94em;
   }
 
   .word-card-glosses {
@@ -78,13 +90,15 @@
     margin-top: 8px;
     padding-top: 6px;
     border-top: 1px dotted var(--word-card-rule);
+  }
+
+  .word-card-note-body, .word-card-footer {
     font-size: 0.94em;
   }
 
-  .word-card-notes {
+  .word-card-note-body {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     color: var(--word-card-notes);
   }
 
@@ -107,6 +121,7 @@
   }
 
   .word-card-more {
+    align-self: flex-start;
     order: 1;
     font: inherit;
     background: none;

@@ -1270,6 +1270,8 @@ async function narrowNotes(page) {
   assert.match(await notes.textContent(), /Manifested\/property\/quality/);
 
   const checkWidth = async state => {
+    const bounds = await card.boundingBox();
+    assert(bounds.x >= 15.5 && bounds.x + bounds.width <= 304.5, `ckaji ${state} card placement`);
     for (const [name, element] of [['card', card], ['notes', notes]]) {
       const {scrollWidth, clientWidth} = await element.evaluate(node => ({
         scrollWidth: node.scrollWidth, clientWidth: node.clientWidth,
@@ -1277,7 +1279,9 @@ async function narrowNotes(page) {
       assert(scrollWidth <= clientWidth + 1, `ckaji ${state} ${name}: ${scrollWidth}px in ${clientWidth}px`);
     }
   };
-  assert.equal(await notes.evaluate(node => getComputedStyle(node).webkitLineClamp), '4');
+  const collapsedLines = await notes.evaluate(node =>
+    node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight));
+  assert(Math.abs(collapsedLines - 4) < 0.1, `ckaji note excerpt: ${collapsedLines} lines`);
   await checkWidth('collapsed');
   await toggle.press('Space');
   assert.equal(await card.getByRole('button', {name: 'Show fewer notes'}).getAttribute('aria-expanded'), 'true');

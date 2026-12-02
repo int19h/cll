@@ -95217,7 +95217,7 @@
       <definition>$x_{1}$ has/is characterized by property/feature/trait/aspect/dimension $x_{2}$ (ka); $x_{2}$ is manifest in $x_{1}$.</definition>
       <definitionid>169</definitionid>
       <notes>Manifested/property/quality/trait/feature/aspect (= {selkai}).  See also: cmavo list {kai}, {ka}; {tcaci}, {tcini}. Need not be a defining property (which is what "characterize" means in English).</notes>
-      <glossword word="has a property"/>
+      <glossword word="have a property"/>
     </valsi>
     <valsi word="ckajrdinti" type="fu'ivla">
       <user>
@@ -117542,7 +117542,7 @@
       <definition>honorific modifier: the referent is of lower rank than the speaker. The cu'i form means equal rank. The nai form means higher rank.</definition>
       <definitionid>1567</definitionid>
       <notes>See also {gapru}, {cnita}.</notes>
-      <glossword word="lower rank"/>
+      <glossword word="referent ranks below the speaker"/>
     </valsi>
     <valsi word="gai" type="cmavo">
       <selmaho>PA2</selmaho>
@@ -117563,7 +117563,7 @@
       </user>
       <definition>honorific modifier: the referent is of the same rank as the speaker.</definition>
       <definitionid>1568</definitionid>
-      <glossword word="equal rank"/>
+      <glossword word="referent and speaker have equal rank"/>
     </valsi>
     <valsi unofficial="true" word="gai'i" type="experimental cmavo">
       <selmaho>BAI</selmaho>
@@ -117595,7 +117595,7 @@
       </user>
       <definition>honorific modifier: the referent is of higher rank than the speaker.</definition>
       <definitionid>1569</definitionid>
-      <glossword word="higher rank"/>
+      <glossword word="referent ranks above the speaker"/>
     </valsi>
     <valsi unofficial="true" word="gai'o" type="experimental cmavo">
       <selmaho>GOhA</selmaho>

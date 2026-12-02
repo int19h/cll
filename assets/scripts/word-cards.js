@@ -125,19 +125,19 @@
     part(card, 'span', 'word-card-definition').innerHTML = entry.definition;
     if (entry.glosses) {
       const glosses = part(card, 'span', 'word-card-glosses');
-      label(glosses, 'glosses ');
+      label(glosses, 'glosses');
       part(glosses, 'span', null, entry.glosses);
     }
     let noteText;
     const references = new Map();
     if (entry.notes) {
       const notes = part(card, 'span', 'word-card-notes');
-      noteText = part(notes, 'span', 'word-card-note-text word-card-clamped');
+      label(notes, 'notes');
+      const body = part(notes, 'span', 'word-card-note-body');
+      noteText = part(body, 'span', 'word-card-note-text word-card-clamped');
       noteText.id = 'cll-word-card-notes';
-      label(noteText, 'notes ');
-      const text = part(noteText, 'span');
-      text.innerHTML = entry.notes;
-      for (const reference of text.querySelectorAll('a[href^="#valsi-"]')) {
+      noteText.innerHTML = entry.notes;
+      for (const reference of noteText.querySelectorAll('a[href^="#valsi-"]')) {
         const destination = new URL(link.href);
         destination.hash = reference.hash;
         reference.href = destination.href;

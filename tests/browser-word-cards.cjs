@@ -137,6 +137,12 @@ async function keyboardAndLanguage(page, save, snapshots) {
   const expanded = await card.ariaSnapshot();
   assert.equal(await card.locator('.word-card-note-text a[href]').count(), references);
   assert(expanded.includes('Show fewer notes') && expanded.includes('vitke'));
+  for (const snapshot of [original, expanded]) {
+    const contents = snapshot.replace(/Show (?:all|fewer) notes/g, '');
+    for (const label of ['glosses', 'notes']) {
+      assert.equal(contents.match(new RegExp(`\\b${label}\\b`, 'g'))?.length, 1, contents);
+    }
+  }
   snapshots(original, expanded);
   const languages = await card.evaluate(root => [...root.querySelectorAll('*')].map(node => ({
     own: node.getAttribute('lang'), effective: node.closest('[lang]')?.lang,
@@ -1197,7 +1203,7 @@ async function notesLayout(page) {
   const card = dialog(page);
   const word = await fixture(page, 'notes-layout-word', 'klama', 'top:25px;left:16px');
   const samples = ['bapli', 'gismu', 'gunma', 'lerfu', 'cmevla', 'xampo', 'smela',
-    'gadri', 'klama', 'lijda', 'vecnu', 'kihu'];
+    'gadri', 'klama', 'lijda', 'vecnu', 'kihu', 'mulno', 'lo'];
   for (const width of [1440, 390]) {
     await page.setViewportSize({width, height: 900});
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -1206,25 +1212,45 @@ async function notesLayout(page) {
       await word.evaluate((link, slug) => { link.hash = '#valsi-' + slug; }, slug);
       await atKeyboard(page, word);
       const result = await card.evaluate(root => {
+        const fields = [...root.querySelectorAll('.word-card-glosses, .word-card-notes')].map(row => {
+          const [label, text] = row.children;
+          const left = label.getBoundingClientRect();
+          const start = text.getBoundingClientRect().left;
+          const em = parseFloat(getComputedStyle(row).fontSize);
+          return {
+            label: label.textContent, start, inset: (start - left.left) / em,
+            size: parseFloat(getComputedStyle(label).fontSize) / em, width: left.width / em,
+          };
+        });
         const notes = root.querySelector('.word-card-note-text');
         const button = root.querySelector('.word-card-more');
-        if (!notes) return {button: Boolean(button), clamped: false, hidden: false};
+        if (!notes) return {fields, button: Boolean(button), clamped: false, hidden: false};
         const clamped = notes.classList.contains('word-card-clamped');
         notes.classList.add('word-card-clamped');
         const {scrollHeight, clientHeight} = notes;
         // Integer scroll metrics can report one extra pixel on an unclipped line.
         const hidden = scrollHeight > clientHeight + 1;
         notes.classList.toggle('word-card-clamped', clamped);
-        return {button: Boolean(button), clamped, hidden, scrollHeight, clientHeight};
+        return {fields, button: Boolean(button), clamped, hidden, scrollHeight, clientHeight,
+          labelOutside: !notes.querySelector('.word-card-label'), lines: getComputedStyle(notes).webkitLineClamp};
       });
+      for (const field of result.fields) {
+        assert(['glosses', 'notes'].includes(field.label));
+        assert(Math.abs(field.width - 3.6) < 0.02, JSON.stringify(field));
+        assert(Math.abs(field.inset - 4.2) < 0.02, JSON.stringify(field));
+        assert(Math.abs(field.size - 0.94) < 0.02, JSON.stringify(field));
+        assert(Math.abs(field.start - result.fields[0].start) < 0.5, JSON.stringify(result.fields));
+      }
+      if (result.lines) assert(result.labelOutside);
+      if (result.clamped) assert.equal(result.lines, '4');
       assert.equal(result.button, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
       assert.equal(result.clamped, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
       if (result.hidden) overflow.push(slug);
       await page.keyboard.press('Escape');
       await closed(page);
     }
-    assert(overflow.includes('gadri') && !overflow.includes('gismu'));
     console.log('measured notes at', width, 'px:', overflow.join(', '), 'overflow among', samples.length, 'cards');
+    assert(overflow.includes('gadri') && !overflow.includes('lo'));
   }
   await word.evaluate(node => node.parentElement.remove());
 }

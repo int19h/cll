@@ -73423,7 +73423,7 @@
       <definition>$x_{1}$ [force] (ka) forces/compels event $x_{2}$ to occur; $x_{1}$ determines property $x_{2}$ to manifest.</definition>
       <definitionid>21</definitionid>
       <notes>Also constrains; requires success, unlike the physics term (better expressed by {danre}).  See also {fanta}, {rinju}, {jimte}, {jitro}, {rinka}, {krinu}, {zukte}, {randa}, {danre}, cmavo list {bai}, {marxa}, {tinsa}, {xarnu}.</notes>
-      <glossword word="effective" sense="having the power to produce effects"/>
+      <glossword word="compel" sense="cause an event to occur"/>
       <glossword word="force"/>
       <keyword word="effect" place="1" sense="result"/>
     </valsi>
@@ -85772,7 +85772,7 @@
       </user>
       <definition>elidable terminator: terminate numeral or letteral string.</definition>
       <definitionid>1398</definitionid>
-      <glossword word="end number or lerfu"/>
+      <glossword word="end numeral or letteral"/>
     </valsi>
     <valsi unofficial="true" word="boi'ai" type="experimental cmavo">
       <selmaho>VUhU</selmaho>
@@ -86671,8 +86671,8 @@
       <definition>$z_1$ is bigger than $z_2$ in dimension $b_2$ by margin $z_4$.</definition>
       <definitionid>14423</definitionid>
       <notes>Compare {barda}, {zmadu}, {brarai}, {mecybrarai}, {brame'a}, {clamau}.</notes>
-      <glossword word="bigger" sense="by the standard og bigness"/>
-      <glossword word="larger" sense="by the standard of being large"/>
+      <glossword word="bigger" sense="in a given dimension"/>
+      <glossword word="larger" sense="in a given dimension"/>
     </valsi>
     <valsi word="brame'a" type="lujvo">
       <user>
@@ -87095,7 +87095,7 @@
       <definition>$x_{1}$ (du'u) is a predicate relationship with relation $x_{2}$ among arguments (sequence/set) $x_{3}$.</definition>
       <definitionid>72</definitionid>
       <notes>Also: $x_3$ are related by relation $x_2$ (= {terbri} for reordered places).  ($x_3$ is a set completely specified); See also {sumti}, {fancu}.</notes>
-      <glossword word="predicate"/>
+      <glossword word="predicate relationship"/>
       <keyword word="predicate relationship" place="1"/>
       <keyword word="relation" place="2" sense="predicate"/>
       <keyword word="arguments" place="3" sense="predicate relationship"/>
@@ -87591,7 +87591,7 @@
       <definition>forms a letteral from the preceding single word or unit. In this edition, earlier word-level operators act first.</definition>
       <notes>In the 2005 BPFK Magic Words checkpoint, the BU definition excludes combining {bu} with {ba'e}, {za'e}, or {le'u}. The BAhE section includes me'o ba'e bu. This edition follows the later account, which allows these combinations. Their status remains disputed.</notes>
       <definitionid>1399</definitionid>
-      <glossword word="word to lerfu"/>
+      <glossword word="word or unit to letteral"/>
     </valsi>
     <valsi word="bu'a" type="cmavo">
       <rafsi>bul</rafsi>
@@ -88936,7 +88936,7 @@
       </user>
       <definition>indicates maximal intensity on an attitude scale.</definition>
       <definitionid>1418</definitionid>
-      <glossword word="intense emotion"/>
+      <glossword word="maximal intensity"/>
     </valsi>
     <valsi word="caibra" type="lujvo">
       <user>
@@ -99831,7 +99831,7 @@
       <definition>$c_1=b_1$ becomes expert at $c_2=b_2$ under conditions $b_3$ by standard $c_3$.</definition>
       <definitionid>15982</definitionid>
       <notes>Compare {cilre} for learning about a subject. See also {ckule}, {saske}, {ctuca}.</notes>
-      <glossword word="learn"/>
+      <glossword word="become expert"/>
       <glossword word="master" sense="learn to a high degree of proficiency"/>
       <keyword word="learner" place="1" sense="expertise"/>
       <keyword word="subject learned [about]" place="2"/>
@@ -100996,7 +100996,7 @@
       </user>
       <definition>selects the neutral point of an attitude scale.</definition>
       <definitionid>1452</definitionid>
-      <glossword word="neutral emotion"/>
+      <glossword word="neutral point"/>
     </valsi>
     <valsi word="cukcartu" type="lujvo">
       <user>
@@ -103552,7 +103552,7 @@
       <definitionid>17477</definitionid>
       <notes>Whereas {dai} simply marks an attitudinal as applying to someone other than the speaker, da'oi explicitly attributes the preceding attitudinal.  With this experimental marker, dai is equivalent to da'oi na'e bo mi.</notes>
       <glossword word="attitudinal attribution"/>
-      <glossword word="empathy"/>
+      <glossword word="felt by"/>
     </valsi>
     <valsi word="daplu" type="gismu">
       <rafsi>plu</rafsi>
@@ -106082,7 +106082,7 @@
       </user>
       <definition>event contour: the situation is resuming after a pause. As a tag, the situation resumes at the tagged event.</definition>
       <definitionid>1477</definitionid>
-      <glossword word="resumptitive"/>
+      <glossword word="resumptive"/>
     </valsi>
     <valsi unofficial="true" word="di'a'ai" type="experimental cmavo">
       <selmaho>COI</selmaho>
@@ -110019,7 +110019,7 @@
       <definition>attitudinal. In this edition, it expresses exhortation. The nai form means discouragement.</definition>
       <definitionid>1504</definitionid>
       <notes>The official word lists give competence and incompetence. This edition uses the BPFK draft senses. See also {.e'ende}, {.e'i}, {.e'o}, {.e'u}.</notes>
-      <glossword word="competence"/>
+      <glossword word="exhortation"/>
     </valsi>
     <valsi unofficial="true" word="e'e'e" type="experimental cmavo">
       <selmaho>UI1b</selmaho>
@@ -110143,7 +110143,7 @@
       <definition>attitudinal. In this edition, it expresses command. The nai form means release from command.</definition>
       <definitionid>1506</definitionid>
       <notes>The official word lists give constraint, with independence at cu'i and resistance to constraint at nai. This edition uses the BPFK draft senses. See also {.e'inde}, {minde}, {.e'e}, {.ei}.</notes>
-      <glossword word="constraint" sense="attitudinal"/>
+      <glossword word="command" sense="attitudinal"/>
     </valsi>
     <valsi word=".ei" type="cmavo">
       <selmaho>UI1</selmaho>
@@ -111336,7 +111336,7 @@
       </user>
       <definition>location tense relation/direction; arriving at/directly towards ...</definition>
       <definitionid>1519</definitionid>
-      <glossword word="against" sense="pressed to"/>
+      <glossword word="directly toward"/>
       <glossword word="at" sense="in the direction of"/>
       <glossword word="towards point"/>
     </valsi>
@@ -112756,7 +112756,7 @@
       </user>
       <definition>fasnu modal, first place (non-causal)               in the event of ...</definition>
       <definitionid>1525</definitionid>
-      <glossword word="as" sense="varying through time to the same proportion that"/>
+      <glossword word="when" sense="in the event that"/>
       <glossword word="in the event of"/>
     </valsi>
     <valsi unofficial="true" word="fau'a" type="experimental cmavo">
@@ -116085,7 +116085,7 @@
       </user>
       <definition>terminator: end composite lerfu; never elidable.</definition>
       <definitionid>1555</definitionid>
-      <glossword word="end composite lerfu"/>
+      <glossword word="end composite letteral"/>
     </valsi>
     <valsi unofficial="true" word="foi'e" type="experimental cmavo">
       <selmaho>FOIhE</selmaho>
@@ -117552,7 +117552,7 @@
       <definition>honorific modifier: the referent is of lower rank than the speaker. The cu'i form means equal rank. The nai form means higher rank.</definition>
       <definitionid>1567</definitionid>
       <notes>See also {gapru}, {cnita}.</notes>
-      <glossword word="hauteur"/>
+      <glossword word="lower rank"/>
     </valsi>
     <valsi word="gai" type="cmavo">
       <selmaho>PA2</selmaho>
@@ -117605,7 +117605,7 @@
       </user>
       <definition>honorific modifier: the referent is of higher rank than the speaker.</definition>
       <definitionid>1569</definitionid>
-      <glossword word="meekness"/>
+      <glossword word="higher rank"/>
     </valsi>
     <valsi unofficial="true" word="gai'o" type="experimental cmavo">
       <selmaho>GOhA</selmaho>
@@ -119136,7 +119136,7 @@
       </user>
       <definition>forethought connective marker. It introduces the second part. After a tense, modal, or non-logical connective, it also marks the start of the first part.</definition>
       <definitionid>1582</definitionid>
-      <glossword word="connective medial"/>
+      <glossword word="forethought connective marker"/>
       <examples>
         <example>
           <source>ge do gi mi nelci le'e perli</source>
@@ -119154,7 +119154,7 @@
       </user>
       <definition>logical connective: bridi-tail afterthought or.</definition>
       <definitionid>1583</definitionid>
-      <glossword word="bridi or"/>
+      <glossword word="bridi-tail or"/>
     </valsi>
     <valsi unofficial="true" word="gi'a'a" type="experimental cmavo">
       <selmaho>GA</selmaho>
@@ -119200,7 +119200,7 @@
       </user>
       <definition>logical connective: bridi-tail afterthought and.</definition>
       <definitionid>1584</definitionid>
-      <glossword word="bridi and"/>
+      <glossword word="bridi-tail and"/>
       <examples>
         <example>
           <source>.ai mi lumci le kumfa gi'e jukpa le nanba</source>
@@ -119281,7 +119281,7 @@
       </user>
       <definition>logical connective: bridi-tail afterthought conn question.</definition>
       <definitionid>1586</definitionid>
-      <glossword word="bridi conn ?"/>
+      <glossword word="bridi-tail connective question"/>
     </valsi>
     <valsi unofficial="true" word="gi'i'a'a" type="experimental cmavo">
       <selmaho>GIhA</selmaho>
@@ -119577,7 +119577,7 @@
       </user>
       <definition>logical connective: bridi-tail afterthought biconditional/iff/if-and-only-if.</definition>
       <definitionid>1587</definitionid>
-      <glossword word="bridi iff"/>
+      <glossword word="bridi-tail if and only if"/>
     </valsi>
     <valsi word="gi'onai" type="cmavo-compound">
       <selmaho>GIhA*</selmaho>
@@ -119642,7 +119642,7 @@
       </user>
       <definition>logical connective: bridi-tail afterthought whether-or-not.</definition>
       <definitionid>1589</definitionid>
-      <glossword word="bridi whether"/>
+      <glossword word="bridi-tail whether or not"/>
     </valsi>
     <valsi word="glabi'a" type="lujvo">
       <user>
@@ -124447,7 +124447,7 @@
       <definitionid>421</definitionid>
       <notes>A group can have properties that its members lack. Its members can also have properties that the group lacks. See also {bende}, {girzu}, {pagbu}, cmavo list {loi}, {lei}, {lai}, {ciste}, {cmima}, {kansa}, {tinci}, {mulgunma}.</notes>
       <glossword word="jointly" sense="partially specified"/>
-      <glossword word="mass" sense="aggregate"/>
+      <glossword word="group" sense="aggregate"/>
     </valsi>
     <valsi word="gunmace" type="fu'ivla">
       <user>
@@ -133074,7 +133074,7 @@
       </user>
       <definition>non-logical connective: union of sets.</definition>
       <definitionid>1673</definitionid>
-      <glossword word="union" sense="mekso operator"/>
+      <glossword word="union" sense="sets"/>
     </valsi>
     <valsi unofficial="true" word="jo'ei" type="experimental cmavo">
       <selmaho>JOI</selmaho>
@@ -133117,7 +133117,7 @@
       </user>
       <definition>non-logical connective: “in a group with”. Joins sumti into a group.</definition>
       <definitionid>1677</definitionid>
-      <glossword word="in a mass with"/>
+      <glossword word="in a group with"/>
     </valsi>
     <valsi unofficial="true" word="joi'au'a" type="experimental cmavo">
       <selmaho>JOI</selmaho>
@@ -143041,7 +143041,7 @@
       </user>
       <definition>elidable terminator: ends a description, a tag without a sumti, or a negation term. After a tag, it separates the tag from a following selbri.</definition>
       <definitionid>1726</definitionid>
-      <glossword word="end sumti"/>
+      <glossword word="end description, bare tag, or negation term"/>
     </valsi>
     <valsi word="ku'a" type="cmavo">
       <rafsi>kuz</rafsi>
@@ -145344,7 +145344,7 @@
       </user>
       <definition>name set article: a set whose members the speaker has in mind and names with a predicate or a string of cmevla.</definition>
       <definitionid>1738</definitionid>
-      <glossword word="the set of named"/>
+      <glossword word="the set of those named"/>
     </valsi>
     <valsi word="lai" type="cmavo">
       <selmaho>LA</selmaho>
@@ -145354,7 +145354,7 @@
       </user>
       <definition>name group article: a group whose members the speaker has in mind and names with a predicate or a string of cmevla.</definition>
       <definitionid>1742</definitionid>
-      <glossword word="the mass of named"/>
+      <glossword word="the group of those named"/>
     </valsi>
     <valsi unofficial="true" word="lai'e" type="experimental cmavo">
       <selmaho>LAhE</selmaho>
@@ -146624,7 +146624,7 @@
       <glossword word="end mistake quote"/>
       <glossword word="end replacement quote"/>
       <glossword word="mistake indicator"/>
-      <glossword word="sic"/>
+      <glossword word="I made a mistake"/>
       <glossword word="sorry" sense="after saying something wrong"/>
     </valsi>
     <valsi unofficial="true" word="le'au" type="experimental cmavo">
@@ -146766,7 +146766,7 @@
       </user>
       <definition>specific set article: a set whose members the speaker has in mind and describes as fitting the predicate.</definition>
       <definitionid>1755</definitionid>
-      <glossword word="the set described"/>
+      <glossword word="the set of those described"/>
     </valsi>
     <valsi word="lei" type="cmavo">
       <selmaho>LE</selmaho>
@@ -146776,7 +146776,7 @@
       </user>
       <definition>specific group article: a group whose members the speaker has in mind and describes as fitting the predicate.</definition>
       <definitionid>1761</definitionid>
-      <glossword word="the mass described"/>
+      <glossword word="the group of those described"/>
     </valsi>
     <valsi word="leicmi" type="lujvo">
       <user>
@@ -146798,7 +146798,7 @@
       <definition>anaphoric group article: refers to a previously mentioned group viewed as a whole.</definition>
       <definitionid>67139</definitionid>
       <notes>Part of the "gadganzu proposal" for the article system.</notes>
-      <glossword word="anaphoric mass descriptor"/>
+      <glossword word="anaphoric group article"/>
     </valsi>
     <valsi word="leigos" type="cmevla">
       <user>
@@ -146818,7 +146818,7 @@
       <definition>demonstrative group article: refers to a group in the shared frame of reference, viewed as a whole.</definition>
       <definitionid>66346</definitionid>
       <notes>Part of the "gadganzu proposal" for the article system.</notes>
-      <glossword word="demonstrative mass descriptor"/>
+      <glossword word="demonstrative group article"/>
     </valsi>
     <valsi word="le'ipli" type="lujvo">
       <user>
@@ -148334,7 +148334,7 @@
       </user>
       <definition>discursive: omitted text (quoted material).</definition>
       <definitionid>1775</definitionid>
-      <glossword word="et cetera" sense="etc."/>
+      <glossword word="ellipsis" sense="omission in a quotation"/>
       <glossword word="omitted text"/>
     </valsi>
     <valsi unofficial="true" word="li'oi" type="experimental cmavo">
@@ -148740,7 +148740,7 @@
       <definition>generic article: one or more things that fit the predicate, as supplied by context.</definition>
       <definitionid>1777</definitionid>
       <notes>Terminated with {ku}. {lo broda} means the same as {zo'e noi ke'a broda}. It has no default inner or outer quantifier.</notes>
-      <glossword word="that, which"/>
+      <glossword word="one or more that fit"/>
     </valsi>
     <valsi word="lo'a" type="cmavo">
       <selmaho>BY1</selmaho>
@@ -148823,7 +148823,7 @@
       </user>
       <definition>generic set article: a context-supplied set whose members fit the predicate.</definition>
       <definitionid>1780</definitionid>
-      <glossword word="the set really is"/>
+      <glossword word="a set of"/>
     </valsi>
     <valsi word="loi" type="cmavo">
       <selmaho>LE</selmaho>
@@ -148833,7 +148833,7 @@
       </user>
       <definition>generic group article: a group whose members fit the predicate. Context supplies the group.</definition>
       <definitionid>1783</definitionid>
-      <glossword word="the mass really is"/>
+      <glossword word="a group of"/>
     </valsi>
     <valsi word="loibru" type="lujvo">
       <user>
@@ -148858,7 +148858,7 @@
       <definition>generalizing group article: describes a group in general, viewed as a whole.</definition>
       <definitionid>67138</definitionid>
       <notes>Part of the gadganzu proposal for the article system.</notes>
-      <glossword word="generalized mass descriptor"/>
+      <glossword word="generalizing group article"/>
     </valsi>
     <valsi unofficial="true" word="loi'i" type="experimental cmavo">
       <selmaho>LE</selmaho>
@@ -148869,7 +148869,7 @@
       <definition>essentialist group article: describes the ideal model of a group viewed as a whole.</definition>
       <definitionid>66345</definitionid>
       <notes>Part of the "gadganzu proposal" for the article system.</notes>
-      <glossword word="essentialist mass descriptor"/>
+      <glossword word="essentialist group article"/>
     </valsi>
     <valsi word="loisli" type="lujvo">
       <user>
@@ -149634,7 +149634,7 @@
       </user>
       <definition>sumti qualifier: forms a group from the members or individuals that the following sumti supplies.</definition>
       <definitionid>1788</definitionid>
-      <glossword word="the mass composed of"/>
+      <glossword word="the group made up of"/>
     </valsi>
     <valsi word="lu'odna" type="fu'ivla">
       <user>
@@ -149904,7 +149904,7 @@
       </user>
       <definition>pro-sumti: me/we the speaker(s)/author(s) &amp; you the listener(s) &amp; others unspecified.</definition>
       <definitionid>1792</definitionid>
-      <glossword word="we with you"/>
+      <glossword word="we, you and others"/>
     </valsi>
     <valsi word="ma'agni" type="fu'ivla">
       <user>
@@ -160204,7 +160204,7 @@
       </user>
       <definition>negation suffix. In afterthought logical connections, it negates the right operand. In forethought logical connections, it negates the part introduced by the marker it follows. With an indicator, it selects the opposite pole. Under the BPFK checkpoint, after a BAI tag it denies the tagged relation and leaves the main claim in place. After a non-logical connective, nai calls for a different connection. Tense and frequency markers also take nai.</definition>
       <definitionid>1873</definitionid>
-      <glossword word="negate last word"/>
+      <glossword word="negation suffix"/>
       <examples>
         <example>
           <source>.ui .i .ui nai</source>
@@ -165613,7 +165613,7 @@
       </user>
       <definition>opens a termset. It also introduces the first connective of a forethought termset connection.</definition>
       <definitionid>1905</definitionid>
-      <glossword word="start fore termset"/>
+      <glossword word="start termset"/>
     </valsi>
     <valsi word="nu,IORK" type="cmevla">
       <user>
@@ -166815,7 +166815,7 @@
       </user>
       <definition>elidable terminator: closes a termset opened by nu'i or either half of a forethought termset connection.</definition>
       <definitionid>1907</definitionid>
-      <glossword word="end fore termset"/>
+      <glossword word="end termset"/>
     </valsi>
     <valsi word="nuzba" type="gismu">
       <rafsi>nuz</rafsi>
@@ -170540,7 +170540,7 @@
       </user>
       <definition>asks which attitude applies. After an indicator, it can ask about intensity. Before an indicator, it asks whether the listener feels the stated attitude.</definition>
       <definitionid>1971</definitionid>
-      <glossword word="emotion ?"/>
+      <glossword word="attitude question"/>
       <examples>
         <example>
           <source>.au pei mi kansa do</source>
@@ -175879,7 +175879,7 @@
       <definition>$x_{1}$ is a police officer/[enforcer/vigilante] enforcing law(s)/rule(s)/order $x_{2}$.</definition>
       <definitionid>892</definitionid>
       <notes>Police officer, as an agent of authority (= {ca'irpulji}, {ka'irpulji}), as part of a police force (= {puljysoi}, as part of {puljyselsoi}); military police (= {jempulji}, {bilpulji}).  See also {catni}, {sonci}, {bilni}, {flalu}, {bandu}, {jemna}, {zekri}, {krati}.</notes>
-      <glossword word="police"/>
+      <glossword word="police officer"/>
     </valsi>
     <valsi word="pulmeduza" type="fu'ivla">
       <user>
@@ -182422,7 +182422,7 @@
       </user>
       <definition>indicates weak intensity on an attitude scale.</definition>
       <definitionid>2072</definitionid>
-      <glossword word="weak emotion"/>
+      <glossword word="weak intensity"/>
       <examples>
         <example>
           <source>.ui ru'e do snada</source>
@@ -184904,7 +184904,7 @@
       </user>
       <definition>restart marker for part of an utterance. The following word indicates the kind of construct to replace. The exact erasure rule is unsettled.</definition>
       <definitionid>2078</definitionid>
-      <glossword word="erase utterance"/>
+      <glossword word="restart a construct"/>
     </valsi>
     <valsi word="sa'a" type="cmavo">
       <selmaho>UI3a</selmaho>
@@ -185162,7 +185162,7 @@
       </user>
       <definition>indicates strong intensity on an attitude scale.</definition>
       <definitionid>2086</definitionid>
-      <glossword word="strong emotion"/>
+      <glossword word="strong intensity"/>
       <examples>
         <example>
           <source>.ui sai do snada</source>
@@ -189780,7 +189780,7 @@
       <definitionid>15307</definitionid>
       <notes>See also {cmima}.</notes>
       <glossword word="set" sense="mathematical"/>
-      <glossword word="union" sense="that which is united"/>
+      <glossword word="set of members"/>
     </valsi>
     <valsi word="selcmimau" type="lujvo">
       <user>
@@ -205464,7 +205464,7 @@
       <notes>The first two places of {tamsmi} are the things that resemble one another. $x_3$ is their shared ideal form and $x_4$ is the property in which they are similar. See {setai}.</notes>
       <glossword word="as" sense="in the same way that"/>
       <glossword word="in form"/>
-      <glossword word="such" sense="so much of"/>
+      <glossword word="such" sense="of that form"/>
     </valsi>
     <valsi word="taibeis" type="cmevla">
       <user>
@@ -206732,7 +206732,7 @@
       </user>
       <definition>2-word letteral/shift: change case for next letteral only.</definition>
       <definitionid>2214</definitionid>
-      <glossword word="shift next lerfu"/>
+      <glossword word="shift case of next letteral"/>
     </valsi>
     <valsi unofficial="true" word="tau'e" type="experimental cmavo">
       <selmaho>LAhE</selmaho>
@@ -206775,7 +206775,7 @@
       </user>
       <definition>discursive: compressing a fuller expression into a tanru.</definition>
       <definitionid>2212</definitionid>
-      <glossword word="expanding the tanru"/>
+      <glossword word="compressing into a tanru"/>
     </valsi>
     <valsi unofficial="true" word="tau'o" type="experimental cmavo">
       <selmaho>TAUhO</selmaho>
@@ -208621,7 +208621,7 @@
       </user>
       <definition>composite letteral follows; used for multi-character letterals.</definition>
       <definitionid>2232</definitionid>
-      <glossword word="composite lerfu"/>
+      <glossword word="start composite letteral"/>
     </valsi>
     <valsi unofficial="true" word="te'i'ai" type="experimental cmavo">
       <selmaho>VUhU</selmaho>
@@ -210250,7 +210250,7 @@
       <definition>$x_{1}$ is the Earth/the home planet of race $x_{2}$; (adjective:) $x_{1}$ is terrestrial/earthbound.</definition>
       <definitionid>1163</definitionid>
       <notes>Use {dertu} for soil or dirt. {terdi} names the Earth or a home planet. It can also refer to the ground as a frame of reference, as in “the ground beneath us”. Compare {lunra}, {plini}, {solri}, {kensa}, and {tsani}.</notes>
-      <glossword word="earth"/>
+      <glossword word="home planet"/>
       <keyword word="terrestrial" place="1"/>
     </valsi>
     <valsi word="terdji" type="lujvo">
@@ -211378,7 +211378,7 @@
       </user>
       <definition>elidable terminator: ends a mathematical conversion or a vector opened by jo'i.</definition>
       <definitionid>2219</definitionid>
-      <glossword word="end mex converters"/>
+      <glossword word="end mathematical conversion or vector"/>
     </valsi>
     <valsi word="teva'u" type="cmavo-compound">
       <selmaho>BAI*</selmaho>
@@ -212140,7 +212140,7 @@
       <definition>$x_{1}$ (object) fills/becomes stuffed [up]/inflates/blows up with material $x_{2}$; $x_{2}$ pours into $x_{1}$.</definition>
       <definitionid>1175</definitionid>
       <notes>Implies some relative degree of fullness will result; agentive filling (= {tisyse'a}, {tisygau}, {tisyzu'e}); inflate/become inflated/blow up (= {gacytisna}, agentive {gacyse'a}); pour into (= {liktisna}, agentive {likse'a}).  See also {culno}, {kunti}, {rinci}, {setca}.</notes>
-      <glossword word="fill"/>
+      <glossword word="fill up"/>
     </valsi>
     <valsi word="tisycanti" type="lujvo">
       <user>
@@ -217766,7 +217766,7 @@
       <definitionid>2307</definitionid>
       <notes>See also {gleki}.</notes>
       <glossword word="happiness"/>
-      <glossword word="sadness"/>
+      <glossword word="joy"/>
     </valsi>
     <valsi unofficial="true" word="ui'a" type="experimental cmavo">
       <selmaho>UI</selmaho>
@@ -218991,7 +218991,7 @@
       <definitionid>1212</definitionid>
       <notes>Also: $x_2$ is worth $x_1$ to $x_3$; (for $x_2$ person:) $x_2$ merits (one sense), (adjective:) $x_2$ is worthy (= selva'i for reordered places); merit reward (= {nemselva'i}); receive merited reward (= {vamselne'u}); $x_2$ may be a specific object, a commodity (mass), an event, or a property; pedantically, for objects/commodities, this is sumti-raising from ownership of the object/commodity (= {posyva'i}, {posyselva'i} for unambiguous semantics).  (compare {jdima}, {jerna}, {vecnu}, {dirba}, {janta}, {kargu}, {pleji}; see note at jdima on cost/price/value distinction, {vajni})</notes>
       <glossword word="value" sense="monetary worth"/>
-      <glossword word="worth" sense="equal in value to"/>
+      <glossword word="worth" sense="equivalent value"/>
     </valsi>
     <valsi word="vampire" type="fu'ivla">
       <user>
@@ -219059,7 +219059,7 @@
       <definition>$x_{1}$ (individual/group) is part of an environment/surroundings/context/ambience of $x_{2}$.</definition>
       <definitionid>1214</definitionid>
       <notes>(adjective:) $x_1$ is ambient.  See also cmavo list {va'o}, {sruri}, {jibni}, {jbini}, {ferti}, {tcini}.</notes>
-      <glossword word="environment"/>
+      <glossword word="part of the environment"/>
     </valsi>
     <valsi word="vanbi zei uidje" type="zei-lujvo">
       <user>
@@ -219570,7 +219570,7 @@
       </user>
       <definition>spatial interval: over a medium-sized region.</definition>
       <definitionid>2324</definitionid>
-      <glossword word="small space interval"/>
+      <glossword word="medium spatial interval"/>
     </valsi>
     <valsi unofficial="true" word="ve'ai" type="experimental cmavo">
       <selmaho>DOI</selmaho>
@@ -220085,7 +220085,7 @@
       <definitionid>10187</definitionid>
       <notes>x4 is a compound word that is composed of various morphological/lexical "parts" that represents the underlying tanru/construct x1. Since this word is language-independent, the metaphor construct need not be successively-binary, as it is in Lojban. x1 is the tanru construct that underlies/is used to interpret/analyze/"break apart" lujvo x4.</notes>
       <glossword word="metaphor [of affix compound]"/>
-      <glossword word="morpholexical part of a compound word"/>
+      <glossword word="source tanru of a compound word"/>
       <glossword word="tanru construct of lujvo" sense="underlying metaphor of lujvo"/>
       <glossword word="underlying metaphor" sense="of affix compound/lujvo"/>
     </valsi>
@@ -222846,7 +222846,7 @@
       <definition>$x_{1}$ is a doorway/gateway/access way between $x_{2}$ and $x_{3}$ of structure $x_{4}$.</definition>
       <definitionid>1244</definitionid>
       <notes>Note: emphasis on route nature; solid door (= {vrogai}/{vrobi'u}/{vrozu'itci}).  See also {canko}, {ganlo}, {kalri}, {murta}, {pagre}, {bitmu}, {kuspe}.</notes>
-      <glossword word="door"/>
+      <glossword word="doorway"/>
     </valsi>
     <valsi word="votcan" type="cmevla">
       <user>
@@ -225320,7 +225320,7 @@
       <definition>$cu_1$ is a shellfish of species $cu_2$.</definition>
       <definitionid>70668</definitionid>
       <notes>This is for aquatic {cakcurnu}. Implication of food is not given. Compare {xaskemcakydja}, {cakcurnu}, {curnu}.</notes>
-      <glossword word="shellfish" sense="aquatic invertibrate"/>
+      <glossword word="shellfish" sense="aquatic invertebrate"/>
       <keyword word="shellfish" place="1" sense="aquatic invertibrate"/>
     </valsi>
     <valsi word="xaskoi" type="lujvo">
@@ -227408,7 +227408,7 @@
       <definition>Extracts selbri from a tag, inverse of fi'o</definition>
       <definitionid>20726</definitionid>
       <notes>With the experimental tag conversion, xo'i bau is equivalent to bangu, xo'i fi'o broda is equivalent to broda</notes>
-      <glossword word="xo'i"/>
+      <glossword word="extract selbri from tag"/>
     </valsi>
     <valsi unofficial="true" word="xoi" type="experimental cmavo">
       <selmaho>XOI</selmaho>
@@ -228925,7 +228925,7 @@
       <definitionid>2389</definitionid>
       <notes>Compare {zi'a}, {pe'a}, {xo'o}</notes>
       <glossword word="nonce-word next"/>
-      <glossword word="slang word next"/>
+      <glossword word="coined word follows"/>
     </valsi>
     <valsi unofficial="true" word="za'ei" type="experimental cmavo">
       <selmaho>VUhU</selmaho>
@@ -229503,7 +229503,7 @@
       </user>
       <definition>event contour: the situation continues past its natural end. As a tag, its sumti names the natural ending point that the main situation passes.</definition>
       <definitionid>2391</definitionid>
-      <glossword word="still" sense="at the present time, as in the past"/>
+      <glossword word="still" sense="beyond the natural end"/>
       <glossword word="superfective"/>
     </valsi>
     <valsi unofficial="true" word="za'oi" type="experimental cmavo">
@@ -231862,7 +231862,7 @@
       <definitionid>37966</definitionid>
       <notes>Equivalent to {za'e} but in selma'o UI. See also {za'e}, {pe'a}, {xo'o}</notes>
       <glossword word="nonce-word previous"/>
-      <glossword word="slang word previous"/>
+      <glossword word="coined word precedes"/>
     </valsi>
     <valsi unofficial="true" word="zi'ai" type="experimental cmavo">
       <selmaho>UI3a</selmaho>
@@ -233057,7 +233057,7 @@
       </user>
       <definition>delimited quotation of arbitrary text. A single Lojban word other than the hesitation sound .y. serves as the delimiter. Its first repetition closes the quotation.</definition>
       <definitionid>2421</definitionid>
-      <glossword word="non-Lojban quote"/>
+      <glossword word="arbitrary text quotation"/>
     </valsi>
     <valsi unofficial="true" word="zoi'ai" type="experimental cmavo">
       <selmaho>ZOIhAI</selmaho>

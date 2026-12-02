@@ -2860,7 +2860,7 @@
       </user>
       <definition>forethought emphasis indicator; indicates next word is especially emphasized.</definition>
       <definitionid>1364</definitionid>
-      <glossword word="emphasize next"/>
+      <glossword word="emphasize the next word"/>
       <examples>
         <example>
           <source>mi djuno le du'u ma kau darxi ba'e la .alis.</source>
@@ -87589,7 +87589,7 @@
       <definition>forms a letteral from the preceding single word or unit. In this edition, earlier word-level operators act first.</definition>
       <notes>In the 2005 BPFK Magic Words checkpoint, the BU definition excludes combining {bu} with {ba'e}, {za'e}, or {le'u}. The BAhE section includes me'o ba'e bu. This edition follows the later account, which allows these combinations. Their status remains disputed.</notes>
       <definitionid>1399</definitionid>
-      <glossword word="word or unit to letteral"/>
+      <glossword word="make the preceding word or unit a letteral"/>
     </valsi>
     <valsi word="bu'a" type="cmavo">
       <rafsi>bul</rafsi>
@@ -90721,7 +90721,7 @@
       <definition>letteral shift: the following letteral names the font. In this edition, the shift lasts through the current letteral string unless another font shift or na'a ends it.</definition>
       <notes>The 2004 BPFK checkpoint lets the shift carry across letteral strings. A shift of the same kind or {na'a} ends it.</notes>
       <definitionid>1423</definitionid>
-      <glossword word="font shift"/>
+      <glossword word="select the font named by the next letteral"/>
     </valsi>
     <valsi unofficial="true" word="ce'ai" type="experimental cmavo">
       <selmaho>ZOhU</selmaho>
@@ -93856,7 +93856,7 @@
       <definition>Converts following cmevla or zoi-quote into psychomime. </definition>
       <definitionid>36772</definitionid>
       <notes>Narrower term than {tai'i}. See also {ci'o}, {cinmo}, {sa'ei}, {ki'ai}. Examples in some languages. jpn: そわそわ (sowasowa): restlessly. nep: सुखदुख (sukhadukha): lit. happiness-sorrow; the human condition. eng: "zing", "yoink"</notes>
-      <glossword word="interpret the next name or quote as a psychomime"/>
+      <glossword word="turn a cmevla or zoi quote into a psychomime"/>
     </valsi>
     <valsi word="ci'omle" type="lujvo">
       <user>
@@ -113198,7 +113198,7 @@
       </user>
       <definition>mark space interval distributive aspects; labels interval tense modifiers as location-oriented.</definition>
       <definitionid>1528</definitionid>
-      <glossword word="mark a spatial interval modifier"/>
+      <glossword word="make the following interval modifier spatial"/>
     </valsi>
     <valsi word="fe'eba'o" type="cmavo-compound">
       <selmaho>ZAhO*</selmaho>
@@ -139195,7 +139195,7 @@
       <definition>Converts following selbri, cmevla, or zoi-quote into a nonce interjection/attitudinal.</definition>
       <definitionid>16213</definitionid>
       <notes>See {sa'ei}, {ci'oi}, {tai'i}. From {krixa}</notes>
-      <glossword word="make the following expression an exclamation"/>
+      <glossword word="exclaim with a selbri, cmevla or zoi quote"/>
     </valsi>
     <valsi word="ki'anai" type="cmavo-compound">
       <selmaho>UI*6</selmaho>
@@ -144882,7 +144882,7 @@
       <definition>opens a name quotation whose text must be grammatical on its own. li'u closes it. The quotation refers to what the text names.</definition>
       <definitionid>38146</definitionid>
       <notes>Some book and song titles need a name that simple {la} cannot form. Use {zoi} to quote arbitrary foreign text. Use {la'o} to refer to the bearer of a foreign name. Use {zo} to mention one Lojban word. See also the experimental forms {lai'e} of LAhE and {la'ai} of LOhU.</notes>
-      <glossword word="start name quotation" sense="grammatical Lojban text"/>
+      <glossword word="start grammatical name quotation" sense="Lojban text"/>
     </valsi>
     <valsi word="labdjasluni" type="lujvo">
       <user>
@@ -145868,7 +145868,7 @@
       </user>
       <definition>delimited non-Lojban name. Uses the same delimiters as zoi and refers to what the quoted text names.</definition>
       <definitionid>1739</definitionid>
-      <glossword word="bearer of a delimited name"/>
+      <glossword word="bearer of a delimited non-Lojban name"/>
     </valsi>
     <valsi unofficial="true" word="la'oi" type="experimental cmavo">
       <selmaho>ZOhOI</selmaho>
@@ -146314,7 +146314,7 @@
       </user>
       <definition>2-word letteral/shift: punctuation mark or special symbol follows.</definition>
       <definitionid>1743</definitionid>
-      <glossword word="punctuation or symbol follows"/>
+      <glossword word="read the next letteral as punctuation or a symbol"/>
     </valsi>
     <valsi word="lauble" type="lujvo">
       <user>
@@ -151501,7 +151501,7 @@
       <definition>selma'o quote; quotes a word (a cmavo) and uses it to name a selma'o.</definition>
       <definitionid>19223</definitionid>
       <notes>In this experimental syntax, a quoted cmavo names its selma'o in the grammar in use. For example, “ma'oi coi” and “ma'oi co'o” both name COI. The result usually ignores subdivisions, such as VUhU1 and VUhU2, which both give VUhU. See also {ra'oi}.</notes>
-      <glossword word="selma'o quote"/>
+      <glossword word="name the next cmavo's selma'o"/>
     </valsi>
     <valsi unofficial="true" word="ma'oi'e" type="experimental cmavo">
       <selmaho>ZO</selmaho>
@@ -153862,8 +153862,6 @@
       <definitionid>719</definitionid>
       <notes>See also {brito}, {bemro}, {ketco}, {xispo}, {glico}.</notes>
       <glossword word="American" sense="U.S."/>
-      <glossword word="U.S."/>
-      <glossword word="USA"/>
     </valsi>
     <valsi word="merlanu" type="fu'ivla">
       <user>
@@ -154938,7 +154936,7 @@
       <definition>$x_{1}$ is $x_{2}$ (default 1) long local distance unit(s) [non-metric], $x_{3}$ subunits, standard $x_{4}$.</definition>
       <definitionid>730</definitionid>
       <notes>(additional subunit places may be added as $x_5$, $x_6$, ...); See also {mitre}, {kilto}, {clani}, {ganra}, {condi}, {rotsu}, {rupnu}, {fepni}, {dekpu}, {gutci}, {minli}, {merli}, {bunda}, {kramu}.</notes>
-      <glossword word="local non-metric distance unit"/>
+      <glossword word="distance in miles or other long non-metric units"/>
     </valsi>
     <valsi word="minra" type="gismu">
       <rafsi>mir</rafsi>
@@ -164414,7 +164412,7 @@
       <definition>incidental adverbial: the event of the main bridi fills the first place of the modifying predicate. The sentence asserts the main bridi. It adds a separate assertion that the event satisfies the modifying predicate. The elidable terminator is fe'u. For example, broda noi'a brode means lo nu broda ku goi ko'a cu fasnu .i ko'a brode.</definition>
       <definitionid>68607</definitionid>
       <notes>The example in the definition uses experimental adverbial syntax. Has rightward scope. Terminator {fe'u}. See also {poi'a}, {poi'o'a}, {noi'o'a}, {soi'a}, {soi}.</notes>
-      <glossword word="incidental bridi adverbial"/>
+      <glossword word="incidental adverbial from a selbri"/>
     </valsi>
     <valsi unofficial="true" word="noi'a'u" type="experimental cmavo">
       <selmaho>NOIhAhU</selmaho>
@@ -171675,7 +171673,7 @@
       </user>
       <definition>number word: separates the components of a compound base, such as hours, minutes, and seconds. It also separates digits in a base with more than sixteen digits.</definition>
       <definitionid>1974</definitionid>
-      <glossword word="separate radix components or digits"/>
+      <glossword word="separate compound-base parts or digits in bases above 16"/>
     </valsi>
     <valsi word="pi'egre" type="lujvo">
       <user>
@@ -173870,7 +173868,7 @@
       <definition>restrictive adverbial: the event of the main bridi fills the first place of the modifying predicate. The sentence asserts both that the event occurs and that it satisfies the modifying predicate. The elidable terminator is fe'u. For example, broda poi'a brode means lo nu broda cu fasnu gi'e brode.</definition>
       <definitionid>68606</definitionid>
       <notes>The example in the definition uses experimental adverbial syntax. Has rightward scope. Terminator {fe'u}. See also {noi'a}, {poi'o'a}, {noi'o'a}, {soi'a}, {soi}.</notes>
-      <glossword word="restrictive bridi adverbial"/>
+      <glossword word="restrictive adverbial from a selbri"/>
     </valsi>
     <valsi unofficial="true" word="poi'a'u" type="experimental cmavo">
       <selmaho>NOIhAhU</selmaho>
@@ -185056,7 +185054,7 @@
       <definition>Converts following cmevla or zoi-quote into onomatopoeia. (bam! crash! kapow! etc.)</definition>
       <definitionid>16214</definitionid>
       <notes>Narrower term than {tai'i}. See also {sance}, {ci'oi}, {ki'ai}.</notes>
-      <glossword word="interpret the next name or quote as a sound effect"/>
+      <glossword word="turn a cmevla or zoi quote into a sound effect"/>
     </valsi>
     <valsi word="sa'ei zei gerna" type="zei-lujvo">
       <user>
@@ -187959,7 +187957,7 @@
       </user>
       <definition>following digits code a character (in ASCII, Unicode, etc.).</definition>
       <definitionid>2091</definitionid>
-      <glossword word="character code follows"/>
+      <glossword word="read following digits as a character code"/>
     </valsi>
     <valsi unofficial="true" word="se'e'i" type="experimental cmavo">
       <selmaho>SEhEhI</selmaho>
@@ -189906,7 +189904,7 @@
       <definition>$x_2=d_1$ is $x_1=d_2$ full days in duration by standard $x_3=d_3$.</definition>
       <definitionid>15118</definitionid>
       <notes>{se} {djedi}</notes>
-      <glossword word="number of days"/>
+      <glossword word="number of full days"/>
       <keyword word="duration" place="1" sense="quantity in days"/>
     </valsi>
     <valsi word="seldejni" type="lujvo">
@@ -192095,7 +192093,7 @@
       <definition>$k_1=x_2$ pretends $x_1$ (concept)</definition>
       <definitionid>16480</definitionid>
       <notes>See also {xanri}, {kelci}.</notes>
-      <glossword word="pretended scenario"/>
+      <glossword word="play at pretending"/>
     </valsi>
     <valsi word="selxarpau" type="lujvo">
       <user>
@@ -193648,7 +193646,7 @@
       </user>
       <definition>erases the preceding word. A completed word-level quotation, zei compound, or bu letteral counts as one word.</definition>
       <definitionid>2169</definitionid>
-      <glossword word="erase the preceding word"/>
+      <glossword word="erase the preceding word or unit"/>
       <examples>
         <example>
           <source>.au mi citka le pa plise si perli</source>
@@ -212679,7 +212677,7 @@
       <definition>start UI-applicative metalinguistic UI-parenthetical</definition>
       <definitionid>56614</definitionid>
       <notes>The indicators inside the parenthesis apply to the indicator immediately before it. If either the preceding indicator or the contents are omitted, {ge'e} supplies the missing part. The whole parenthesis acts as an indicator, so a nested or following parenthesis can apply to it in the same way. See also {koi'e} for grouping and {toi'o} for the terminator.</notes>
-      <glossword word="start modifiers of the preceding indicator"/>
+      <glossword word="start indicators modifying the preceding indicator"/>
     </valsi>
     <valsi unofficial="true" word="toi'o" type="experimental cmavo">
       <selmaho>TOIhO</selmaho>
@@ -223387,7 +223385,7 @@
       </user>
       <definition>joins relative clause/phrase to complete complex or logically connected sumti in afterthought.</definition>
       <definitionid>2368</definitionid>
-      <glossword word="attach relative to the whole sumti"/>
+      <glossword word="attach a relative clause or phrase to the whole sumti"/>
     </valsi>
     <valsi unofficial="true" word="vu'oi" type="experimental cmavo">
       <selmaho>VUhOI</selmaho>
@@ -227405,7 +227403,7 @@
       <definition>auto-terminating adverbial: takes a brivla and any preceding terms, then forms a free phrase that modifies the main predicate.</definition>
       <definitionid>56726</definitionid>
       <notes>In the obsolete whole-bridi sense, {se'u} closes the clause.</notes>
-      <glossword word="auto-terminating adverbial"/>
+      <glossword word="auto-terminating adverbial from a brivla with optional preceding terms"/>
     </valsi>
     <valsi unofficial="true" word="xoi'u" type="experimental cmavo">
       <selmaho>JOI</selmaho>
@@ -228996,7 +228994,7 @@
       <definition>letteral shift: the following letteral names the alphabet. In this edition, the shift lasts through the current letteral string unless another alphabet shift or na'a ends it.</definition>
       <notes>The 2004 BPFK checkpoint lets the shift carry across letteral strings. A shift of the same kind or {na'a} ends it.</notes>
       <definitionid>2393</definitionid>
-      <glossword word="select alphabet"/>
+      <glossword word="select the alphabet named by the next letteral"/>
     </valsi>
     <valsi unofficial="true" word="zai'a" type="experimental cmavo">
       <selmaho>UI5</selmaho>
@@ -230682,8 +230680,7 @@
       <definition>nonce word with existing grammar</definition>
       <definitionid>17478</definitionid>
       <notes>Binds two arbitrary words together to form a nonce word whose semantics are indicated by the left word and whose grammar is the same as that of the right word. Useful for creating function words without having to allocate experimental cmavo forms.</notes>
-      <glossword word="nonce cmavo"/>
-      <glossword word="nonce word"/>
+      <glossword word="join two words into a nonce word"/>
     </valsi>
     <valsi unofficial="true" word="ze'e'o" type="experimental cmavo">
       <selmaho>SEhEhI</selmaho>
@@ -230735,7 +230732,7 @@
       <definition>joins the word or unit on each side into a single brivla, in left-to-right order.</definition>
       <definitionid>2404</definitionid>
       <notes>The result is a brivla and can serve as a component of a tanru, even when the input words are cmavo.</notes>
-      <glossword word="join words or units into a brivla"/>
+      <glossword word="join two words or units into a brivla"/>
     </valsi>
     <valsi unofficial="true" word="zei'a" type="experimental cmavo">
       <selmaho>TAhE</selmaho>
@@ -232925,7 +232922,7 @@
       </user>
       <definition>quotes the next single Lojban word. It skips the hesitation word .y. when choosing what to quote.</definition>
       <definitionid>2412</definitionid>
-      <glossword word="quote one Lojban word"/>
+      <glossword word="quote the next Lojban word, skipping .y."/>
       <examples>
         <example>
           <source>zo rozgu cmene mi</source>

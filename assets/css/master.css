@@ -1073,6 +1073,7 @@ screen display
   .book > .titlepage h2.othercredit {
     font-size: 110%;
     margin: 1em auto 0.5em auto;
+    text-align: center;
   }
 
   .indexdiv > h2 {

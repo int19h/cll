@@ -130,10 +130,10 @@ CAPTION_DIRECT_INLINE = {'anchor', 'indexterm', 'remark', 'annotation'}
 # Inline elements diffed as one token (never descended into): their text is
 # used by the build, they have no text, their destination is meaningful, or
 # their DTD content model forbids <phrase> children.
-ATOM = {'xref', 'link', 'valsi', 'glossterm', 'footnoteref', 'inlinemediaobject',
+ATOM = {'xref', 'link', 'valsi', 'place', 'glossterm', 'footnoteref', 'inlinemediaobject',
         'mmlinlinemath', 'inlineequation', 'imageobject', 'math', 'svg'} | NO_PHRASE
 LIVE_ATOMS = {'xref', 'footnoteref', 'inlinemediaobject', 'mmlinlinemath',
-              'inlineequation', 'math', 'mmlmath', 'svg'}
+              'inlineequation', 'math', 'mmlmath', 'svg', 'place'}
 # Structural elements whose own text is only indentation: no phrase may be
 # put directly in them.
 STRUCT = {'tr', 'row', 'thead', 'tbody', 'tfoot', 'tgroup', 'table',
@@ -164,7 +164,7 @@ FLAGGABLE = {
     'simplelist',
     # inlines
     'member', 'phrase', 'emphasis', 'quote', 'foreignphrase', 'jbophrase',
-    'valsi', 'cmevla', 'letteral', 'diphthong', 'morphology', 'veljvo',
+    'valsi', 'place', 'cmevla', 'letteral', 'diphthong', 'morphology', 'veljvo',
     'citetitle', 'subscript', 'superscript', 'xref', 'link', 'glossterm',
     'filename', 'literal', 'dbinlinemath', 'comment', 'rafsi',
     'inlineequation', 'inlinemediaobject', 'mathphrase',

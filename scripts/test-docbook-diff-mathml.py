@@ -157,6 +157,23 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
         stats = json.loads(stats_path.read_text(encoding='utf-8'))
         return out_xml, stats
 
+    def test_place_is_one_inline_atom(self):
+        def body(index):
+            return ('<para>Uses <place>x%d</place> here.</para>'
+                    '<interlinear-gloss><jbo>mi klama</jbo>'
+                    '<gloss>I [<place>x%d</place>=] go</gloss>'
+                    '</interlinear-gloss>') % (index, index)
+
+        xml, _ = self.run_diff(body(1), body(2))
+        root = ET.fromstring(xml)
+        for container in (root.find('.//para'), root.find('.//gloss')):
+            places = container.findall('.//place')
+            self.assertEqual([p.text for p in places], ['x1', 'x2'])
+            self.assertEqual(container.find('.//phrase[@revisionflag="deleted"]/place'),
+                             places[0])
+            self.assertEqual(places[1].get('revisionflag'), 'added')
+            self.assertTrue(all(len(p) == 0 for p in places))
+
     def assert_no_docbook_inside_foreign(self, xml_text):
         """No <phrase>, <anchor>, or revisionflag anywhere inside MathML/SVG."""
         root = ET.fromstring(xml_text)

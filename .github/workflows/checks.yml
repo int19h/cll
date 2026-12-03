@@ -98,6 +98,8 @@ jobs:
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-tools" regenerator@0.14.12 playwright-core@1.64.1
           printf '%s\n' "$RUNNER_TEMP/cll-tools/node_modules/.bin" >> "$GITHUB_PATH"
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium
+      - name: Test legacy title wrapping in Chromium
+        run: PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" node tests/browser-legacy-diff.cjs
       - name: Build the word card fixture and test layout and hover
         run: |
           ./cll_build -n -s -T xhtml_sections tests/fixtures/word-card-chapter.xml
@@ -108,8 +110,6 @@ jobs:
           curl --fail --silent --retry 10 --retry-connrefused "$fixture" -o /dev/null
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-word-cards.cjs chromium --layout-only "$fixture"
-      - name: Test legacy title wrapping in Chromium
-        run: PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" node tests/browser-legacy-diff.cjs
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest

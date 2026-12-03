@@ -16,6 +16,8 @@ test('legacy titles wrap within their heading at phone and desktop widths', asyn
     const book = path.join(folder, `diff_${side}_xhtml_no_chunks`);
     fs.mkdirSync(book);
     fs.copyFileSync(path.join(root, 'assets/css/master.css'), path.join(book, 'final.css'));
+    fs.cpSync(path.join(root, 'assets/fonts/linux-libertine'),
+      path.join(book, 'assets/fonts/linux-libertine'), { recursive: true });
     fs.writeFileSync(path.join(book, 'index.html'), `<!doctype html>
 <html><head><title>Book</title><link rel="stylesheet" href="final.css"></head>
 <body><div class="book"><div class="titlepage">
@@ -50,10 +52,12 @@ test('legacy titles wrap within their heading at phone and desktop widths', asyn
             text.left >= box.left - 1 && text.right <= box.right + 1,
           joined,
           breaks: title.querySelectorAll('wbr').length,
+          bounds: [title.clientWidth, title.scrollWidth, text.left, text.right],
+          markup: title.innerHTML,
         };
       });
       assert.ok(Math.abs(result.fontSize - (width === 390 ? 32 : 52) * 4 / 3) < 0.1, 'book stylesheet loaded');
-      assert.ok(result.fits, `${file} at ${width}px`);
+      assert.ok(result.fits, `${file} at ${width}px: ${JSON.stringify(result)}`);
       assert.ok(result.joined, `${file} labels at ${width}px`);
       assert.equal(result.breaks, 1, `${file} at ${width}px`);
     }

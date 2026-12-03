@@ -89,7 +89,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-tools" playwright-core@1.64.1
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
-          node "$PLAYWRIGHT_CORE/cli.js" install --with-deps chromium
+          node "$PLAYWRIGHT_CORE/cli.js" install chromium --only-shell
           node tests/browser-legacy-diff.cjs
 
   word-cards-browser:

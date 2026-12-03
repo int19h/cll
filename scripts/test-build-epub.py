@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the real ePub packager with a small book and print-only assets."""
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,7 +21,7 @@ class EpubAssets(unittest.TestCase):
             for relative in (
                 '.env', 'scripts/build_epub.sh', 'scripts/safe-rm-tree.sh',
                 'scripts/epub_branding.rb',
-                'scripts/epub_pages.rb', 'scripts/util.rb',
+                'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/util.rb',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html',
@@ -75,12 +76,31 @@ class EpubAssets(unittest.TestCase):
 <body>
 <h1 class="title"><a id="chapter"></a>Chapter <a id="c1"></a></h1>
 <p summary="drop"><a id="indexterm"></a>Reader text.</p>
-<p>Reader content.</p>
+<p>Reader content.
+<a class="glossterm" href="glossary.html#valsi-klama">klama</a>
+<a class="glossterm" href="glossary.html#valsi-klama">klama</a>
+<a class="glossterm" href="chapter.html#valsi-bridi">bridi</a>
+<a href="glossary.html#valsi-klama">Read the glossary</a>
+</p>
 <dl><dt id="valsi-bridi">First</dt><dd></dd></dl>
 <dl><dt>Second</dt><dd>Two</dd></dl>
 </body>
 </html>
 ''')
+            (xhtml / 'glossary.html').write_text('''<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Glossary</title></head>
+<body><section class="glossary"><h1>Glossary</h1>
+<p id="valsi-klama">klama</p><p id="valsi-cadzu">cadzu</p>
+<p><a class="glossterm" href="#valsi-klama">klama</a></p>
+</section></body></html>
+''')
+            math = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
+            cards = {'valsi-klama': {
+                'word': 'klama', 'type': 'gismu', 'rafsi': ['kla'],
+                'definition': math + ' comes/goes', 'glosses': 'come & go',
+                'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.',
+            }}
+            (build / 'words-data.js').write_text(f'window.CLL_WORDS = {json.dumps(cards)};\n')
             (build / 'cll.xml').write_text('''<book xmlns="http://docbook.org/ns/docbook">
 <info><releaseinfo>fixture-version</releaseinfo></info></book>''')
             # The stylesheets write these. The packager copies the navigation
@@ -98,11 +118,11 @@ class EpubAssets(unittest.TestCase):
 </html>
 '''
             (nav / 'toc.xhtml').write_bytes(toc_bytes)
-            (nav / 'spine.txt').write_text('index.html\nchapter.html\n')
+            (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\n')
 
-            def package():
+            def package(*options):
                 return subprocess.run(
-                    ['bash', str(root / 'scripts/build_epub.sh'), str(root)],
+                    ['bash', str(root / 'scripts/build_epub.sh'), str(root), *options],
                     cwd=root, text=True, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                 )
@@ -139,7 +159,7 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(archive.read('toc.xhtml'), toc_bytes)
                 manifest = ET.fromstring(archive.read('content.opf'))
                 refs = [item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')]
-                self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml'])
+                self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml'])
                 names = set(archive.namelist())
                 self.assertIn('chapter.html', names)
                 self.assertIn('assets/media/logo.png', names)
@@ -180,6 +200,33 @@ class EpubAssets(unittest.TestCase):
                                      or name == 'offline.js' or name.endswith('/offline.js')
                                      for name in names))
 
+            basic = (build / 'cll.epub').read_bytes()
+            result = package('--word-cards')
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual((build / 'cll.epub').read_bytes(), basic)
+            with zipfile.ZipFile(build / 'cll-rich.epub') as rich, zipfile.ZipFile(build / 'cll.epub') as plain:
+                self.assertEqual(rich.read('glossary.html'), plain.read('glossary.html'))
+                self.assertEqual(rich.read('toc.xhtml'), plain.read('toc.xhtml'))
+                self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
+                chapter = ET.fromstring(rich.read('chapter.html'))
+                epub_type = '{http://www.idpf.org/2007/ops}type'
+                note_id = 'word-card-valsi-klama'
+                refs = [link for link in chapter.findall('.//{*}a') if link.get(epub_type) == 'noteref']
+                self.assertEqual([link.get('href') for link in refs], [f'#{note_id}'] * 2)
+                self.assertEqual(len(chapter.findall('.//{*}a[@href="chapter.html#valsi-bridi"]')), 1)
+                self.assertEqual(len(chapter.findall('.//{*}aside')), 1)
+                note = chapter.find(f'.//{{*}}aside[@id="{note_id}"]')
+                self.assertEqual(note.get(epub_type), 'footnote')
+                self.assertIn('rafsi kla', ''.join(note.itertext()))
+                self.assertIn('come & go', ''.join(note.itertext()))
+                self.assertIsNotNone(note.find('.//{http://www.w3.org/1998/Math/MathML}math'))
+                self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-cadzu"]'))
+                self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-klama"]'))
+                manifest = ET.fromstring(rich.read('content.opf'))
+                self.assertEqual(manifest.find('.//{*}item[@href="chapter.html"]').get('properties'), 'mathml')
+                self.assertEqual([item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')],
+                                 ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml'])
+
             # A page named by the stylesheet list must be in the package.
             (nav / 'spine.txt').write_text('index.html\nchapter.html\nmissing.html\n')
             result = package()
@@ -205,7 +252,7 @@ class EpubAssets(unittest.TestCase):
             result = package()
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('spine.txt is missing', result.stdout)
-            (nav / 'spine.txt').write_text('index.html\nchapter.html\n')
+            (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\n')
 
             # Unknown reader assets must still fail instead of disappearing.
             (xhtml / 'assets/media/unknown.bin').write_bytes(b'unknown')

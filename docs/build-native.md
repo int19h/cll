@@ -55,6 +55,10 @@ It runs beside the Prince pipeline and writes `build/cll-context.pdf`.
   If the stamp matches the pin, the installer keeps the existing copy.
   See [build-pins.md](build-pins.md).
 
+  `./cll_build -n -T epub` writes `build/cll.epub` with direct glossary links.
+  `./cll_build -n -T epub_rich` writes `build/cll-rich.epub` with word notes for readers that support EPUB pop-ups.
+  If a reader follows the note link inline, choose **Open in the glossary** to go to the full entry.
+
 A single-chapter test build that exercises most of the toolchain:
 
 ```

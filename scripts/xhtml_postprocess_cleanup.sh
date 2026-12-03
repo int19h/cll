@@ -8,6 +8,12 @@ cufile="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/xhtml_postprocess_cleanup_
 [[ -f "$cufile" ]] || { echo "Can't find $cufile" >&2; exit 1; }
 cd "${1:?Give the HTML directory as the sole argument}"
 
+book_title=""
+if [[ "${CLL_LINK_PREVIEWS:-}" == yes ]]; then
+  book_title=$(xmllint --nonet --xpath 'normalize-space(/*/*[local-name()="head"]/*[local-name()="title"])' index.html)
+  [[ -n "$book_title" ]] || { echo "No book title in index.html" >&2; exit 1; }
+fi
+
 tmp=""
 list=""
 trap '[[ -z "$list" ]] || rm -f -- "$list"; [[ -z "$tmp" ]] || rm -f -- "$tmp" "$tmp.tmp" "$tmp.ruby"' EXIT
@@ -30,7 +36,7 @@ while IFS= read -r -d '' file; do
   # The stylesheet writes lang and xml:lang. There is no XHTML DTD to rewrite.
   original=$file
   tmp=$(mktemp "${file}.XXXXXX")
-  ruby "$cufile" "$original" "$original" > "$tmp.ruby"
+  ruby "$cufile" "$original" "$original" "$book_title" > "$tmp.ruby"
   mv -- "$tmp.ruby" "$tmp"
   chmod --reference="$original" "$tmp"
   mv -- "$tmp" "$original"

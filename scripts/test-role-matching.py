@@ -28,6 +28,7 @@ BOOK = '''<?xml version="1.0" encoding="UTF-8"?>
       <phrase role=" release-separator extra "> | </phrase>
       <phrase role="release-date  extra">2026-11-25</phrase>
     </releaseinfo>
+    <othercredit role=" extra reviser-credit "><orgname>Reviser text</orgname></othercredit>
     <othercredit>
       <orgname role=" publication-notice extra ">Notice text<phrase role=" extra publication-disclaimer ">Disclaimer text</phrase></orgname>
     </othercredit>
@@ -319,6 +320,10 @@ class RoleMatchingTests(unittest.TestCase):
         self.assertEqual(spans.get('release-date extra'), '2026-11-25')
         self.assertIn('Notice text', spans.get('orgname publication-notice extra', ''))
         self.assertEqual(spans.get('extra publication-disclaimer'), 'Disclaimer text')
+        credits = {el.get('class'): ' '.join(''.join(el.itertext()).split())
+                   for el in self.doc.iter(XHTML + 'h2') if el.get('class')}
+        self.assertEqual(credits.get('othercredit extra reviser-credit'), 'Reviser text')
+        self.assertEqual(credits.get('othercredit'), 'Notice textDisclaimer text')
 
 
 if __name__ == '__main__':

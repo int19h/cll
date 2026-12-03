@@ -24,6 +24,11 @@
     </xsl:call-template>
   </xsl:template>
 
+  <xsl:template match="othercredit[contains(concat(' ', normalize-space(@role), ' '), ' reviser-credit ')]" mode="class.value">
+    <xsl:param name="class" select="local-name(.)"/>
+    <xsl:value-of select="concat($class, ' ', normalize-space(@role))"/>
+  </xsl:template>
+
   <!-- Copied from xhtml/titlepage.xsl. The heading parameter defaults to
        h3, which is what editor uses. -->
   <xsl:template name="credits.div">

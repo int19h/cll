@@ -1,6 +1,7 @@
 const fs = require("fs"),
   path = require("path");
 const HtmlDiff = require(path.join(__dirname, "./htmldiff/dist/htmldiff.min.js")).default;
+const { addEditBreaks, prefixStyle } = require("./legacy-diff-breaks");
 
 const folderName = process.argv[2] || './build/cll_diffs1'
 
@@ -36,15 +37,39 @@ function stripPreviewMetadata(head) {
   });
 }
 
-function rebaseAssets(page, sourceFile, outputFile) {
+function rebaseAssets(page, sourceFile, outputFile, otherImageDirectory) {
   const prefix = path.relative(path.dirname(outputFile), path.dirname(sourceFile)).split(path.sep).join("/");
-  const url = (value) => {
+  const imageMatches = new Map();
+  const url = (value, image = false) => {
     const local = value.trim();
     if (!local || /^(?:[a-z][a-z\d+.-]*:|[\\/#?])/i.test(local)) return value;
-    return value.replace(local, () => `${prefix}/${local}`);
+    const useNewImage = image && otherImageDirectory && sameImage(local);
+    const folder = useNewImage ? path.basename(otherImageDirectory) : prefix;
+    return value.replace(local, () => `${folder}/${local}`);
   };
 
-  function srcset(value) {
+  function sameImage(url) {
+    const encoded = url.split(/[?#]/, 1)[0];
+    if (!imageMatches.has(encoded)) {
+      let equal = false;
+      try {
+        const filename = decodeURIComponent(encoded);
+        const roots = [path.dirname(sourceFile), otherImageDirectory];
+        const files = roots.map(root => path.resolve(root, filename));
+        if (files.every((file, i) => file.startsWith(roots[i] + path.sep))) {
+          const stats = files.map(file => fs.statSync(file, { throwIfNoEntry: false }));
+          equal = stats.every(stat => stat?.isFile()) && stats[0].size === stats[1].size &&
+            fs.readFileSync(files[0]).equals(fs.readFileSync(files[1]));
+        }
+      } catch (error) {
+        if (!(error instanceof URIError)) throw error;
+      }
+      imageMatches.set(encoded, equal);
+    }
+    return imageMatches.get(encoded);
+  }
+
+  function srcset(value, image) {
     // A URL token can contain commas, such as a data URL. A trailing comma
     // ends the candidate. Otherwise its descriptors run to the next comma.
     const candidate = /[\s,]*(\S+)/gy;
@@ -55,7 +80,7 @@ function rebaseAssets(page, sourceFile, outputFile) {
       const [, token] = match;
       const start = candidate.lastIndex - token.length;
       const asset = token.replace(/,+$/, "");
-      result += value.slice(end, start) + url(asset);
+      result += value.slice(end, start) + url(asset, image);
       end = start + asset.length;
       if (asset === token) {
         descriptors.lastIndex = end;
@@ -91,14 +116,14 @@ function rebaseAssets(page, sourceFile, outputFile) {
       const value = quote ? rawValue.slice(1, -1) : rawValue;
       let rebased;
       if (name === "srcset" || name === "imagesrcset") {
-        rebased = srcset(value);
+        rebased = srcset(value, element === "img" || element === "source");
       } else if (name === "style") {
         rebased = cssAssets(value);
       } else if (name === "src" || name === "poster" || name === "background" ||
                  (name === "manifest" && element === "html") ||
                  (name === "data" && element === "object") ||
                  (/^(?:xlink:)?href$/.test(name) && /^(?:link|image|use|feimage|script|font-face-uri)$/.test(element))) {
-        rebased = url(value);
+        rebased = url(value, element === "img" && name === "src");
       } else {
         // In particular, anchors stay local and data-words-src is relative
         // to the word-card script, whose src already moves with the book.
@@ -117,7 +142,8 @@ function rebaseAssets(page, sourceFile, outputFile) {
 
 try {
   const output = path.resolve(__dirname, diffFileName);
-  const oldPage = rebaseAssets(getFileContent(oldFileName), path.resolve(__dirname, oldFileName), output);
+  const newImageDirectory = path.dirname(path.resolve(__dirname, newFileName));
+  const oldPage = rebaseAssets(getFileContent(oldFileName), path.resolve(__dirname, oldFileName), output, newImageDirectory);
   const newPage = rebaseAssets(getFileContent(newFileName), path.resolve(__dirname, newFileName), output);
   // Compare the book text. The new page's head supplies assets and a title,
   // so head changes cannot introduce visible edit labels before the banner.
@@ -138,6 +164,7 @@ try {
   .diff_pre{
     font-size:50%;
   }
+  ${prefixStyle}
   </style>
   `
   );
@@ -178,12 +205,12 @@ try {
     ;
 
   console.log(`writing ${path.resolve(__dirname, diffFileName)} and ${path.resolve(__dirname, diffPrefixedFileName)}`);
-  fs.writeFileSync(path.resolve(__dirname, diffFileName), result.replace(emptyHead, () => head), {
+  fs.writeFileSync(path.resolve(__dirname, diffFileName), addEditBreaks(result).replace(emptyHead, () => head), {
     encoding: "utf8"
   });
   fs.writeFileSync(
     path.resolve(__dirname, diffPrefixedFileName),
-    result_with_prefixes.replace(emptyHead, () => head),
+    addEditBreaks(result_with_prefixes).replace(emptyHead, () => head),
     {
       encoding: "utf8"
     }

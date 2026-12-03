@@ -108,6 +108,8 @@ jobs:
           curl --fail --silent --retry 10 --retry-connrefused "$fixture" -o /dev/null
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-word-cards.cjs chromium --layout-only "$fixture"
+      - name: Test legacy title wrapping in Chromium
+        run: PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" node tests/browser-legacy-diff.cjs
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest
@@ -351,7 +353,7 @@ jobs:
       - name: Test audio loading failures
         run: node tests/test-audio-loading.js
       - name: Test legacy HTML comparisons
-        run: node tests/test-legacy-html-diff.js
+        run: node --test tests/test-legacy-html-diff.js tests/test-legacy-diff-breaks.js
       - name: Test the offline worker and its registration
         run: |
           node tests/test-offline-worker.js

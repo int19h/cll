@@ -1,0 +1,19 @@
+const protectedText = /<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>/.source;
+const prefix = '<span class="diff_pre">(?:del|ins)`</span>';
+const adjacent = new RegExp(`${protectedText}|<\\/(del|ins)>(?=(?:${prefix})?<(del|ins)(?=[\\s>]))`, "gi");
+const leadingSpace = new RegExp(`${protectedText}|(${prefix}<(?:del|ins)(?=[\\s>])[^>]*>)([ \\t\\r\\n\\f]+)`, "gi");
+const prefixStyle = '.diff_pre::after { content: "\\2060"; }';
+
+function addEditBreaks(html) {
+  return html
+    .replace(adjacent, (token, _raw, first, second) => {
+      // Put the break before the next edit's label, if there is one.
+      return first && first.toLowerCase() !== second.toLowerCase() ? `${token}<wbr />` : token;
+    })
+    .replace(leadingSpace, (token, _raw, start, space) => {
+      // The prefix's word joiner must touch the start of the edited text.
+      return space ? space + start : token;
+    });
+}
+
+module.exports = { addEditBreaks, prefixStyle };

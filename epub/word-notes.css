@@ -66,8 +66,9 @@
   margin-top: 0.3em;
 }
 
+/* Scale the note text without changing the shared column widths. */
 .epub-word-note-glosses > .epub-word-note-label,
-.epub-word-note-notes,
+.epub-word-note-notes > *,
 .epub-word-note-footer {
   font-size: 0.94em;
 }
@@ -84,6 +85,7 @@
   color: inherit;
   text-decoration: underline dashed;
   text-underline-offset: 0.16em;
+  border-bottom: 0;
 }
 
 .epub-word-note-notes a[lang="jbo"] {

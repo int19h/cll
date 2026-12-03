@@ -326,6 +326,7 @@ class DocBookTypst
     when 'foreignphrase', 'phrase' then styled(node, children(node))
     when 'emphasis' then has_role?(node, 'bold') ? "#strong[#{children(node)}]" : "#emph[#{children(node)}]"
     when 'quote' then "#text(\"“\")#{children(node)}#text(\"”\")"
+    when 'place' then "#box[x#sub[#{node.text[1..]}]]"
     when 'subscript' then "#sub[#{children(node)}]"
     when 'superscript' then "#super[#{children(node)}]"
     when 'anchor' then ''

@@ -48,6 +48,11 @@ class GlossColumnsTest < Minitest::Test
     assert_empty lint_failures('mi cu klama', 'I -- go')
   end
 
+  def test_place_cells
+    doc = Nokogiri::XML('<root><gloss>- <place>x1</place>= [swap--<place>x2</place>/<place>x3</place>] go</gloss></root>')
+    assert_equal ['', 'x1=', "[swap\u00a0x2/x3]", 'go'], GlossColumns.cells(doc.at('gloss'))
+  end
+
   def test_chapter_entities_and_errors
     Tempfile.create(['chapter', '.xml']) do |file|
       file.write('<chapter><interlinear-gloss><jbo>mi cu</jbo><gloss>I &ndash;</gloss></interlinear-gloss></chapter>')

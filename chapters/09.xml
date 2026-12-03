@@ -41,7 +41,7 @@
     <para>
 
 
-      <indexterm type="general"><primary>x<subscript>1</subscript></primary><secondary>in place structure notation</secondary>
+      <indexterm type="general"><primary><place>x1</place></primary><secondary>in place structure notation</secondary>
       </indexterm>
       <indexterm type="general"><primary>place structure</primary><secondary>notation conventions</secondary>
       </indexterm>
@@ -53,11 +53,11 @@
     </para>
     <definition>
       <valsi>klama</valsi>
-      <content>x<subscript>1</subscript> comes/goes to destination x<subscript>2</subscript> from origin x<subscript>3</subscript> via route x<subscript>4</subscript> employing means of transport x<subscript>5</subscript>.</content>
+      <content><place>x1</place> comes/goes to destination <place>x2</place> from origin <place>x3</place> via route <place>x4</place> employing means of transport <place>x5</place>.</content>
     </definition>
     <para>
       The
-      <quote>x<subscript>1</subscript> ... x<subscript>5</subscript></quote>
+      <quote><place>x1</place> ... <place>x5</place></quote>
       indicates that
       <valsi>klama</valsi>
       is a five-place predicate, and show the natural order (as assigned by the language engineers) of those places: agent, destination, origin, route, means.
@@ -84,7 +84,7 @@
       </indexterm>
       The basic way of constructing a bridi from a selbri such as
       <valsi>klama</valsi>
-      and an appropriate number of sumti is to place the sumti intended for the x<subscript>1</subscript> place before the selbri, and all the other sumti in order after the selbri, thus:
+      and an appropriate number of sumti is to place the sumti intended for the <place>x1</place> place before the selbri, and all the other sumti in order after the selbri, thus:
     </para>
 
 
@@ -109,35 +109,35 @@
     <informaltable>
       <colgroup />
       <tr>
-        <td>x<subscript>1</subscript></td>
+        <td><place>x1</place></td>
         <td>agent</td>
         <td>
           <valsi>mi</valsi>
         </td>
       </tr>
       <tr>
-        <td>x<subscript>2</subscript></td>
+        <td><place>x2</place></td>
         <td>destination</td>
         <td>
           <jbophrase>la .bastn.</jbophrase>
         </td>
       </tr>
       <tr>
-        <td>x<subscript>3</subscript></td>
+        <td><place>x3</place></td>
         <td>origin</td>
         <td>
           <jbophrase>la .atlantas.</jbophrase>
         </td>
       </tr>
       <tr>
-        <td>x<subscript>4</subscript></td>
+        <td><place>x4</place></td>
         <td>route</td>
         <td>
           <jbophrase>lo dargu</jbophrase>
         </td>
       </tr>
       <tr>
-        <td>x<subscript>5</subscript></td>
+        <td><place>x5</place></td>
         <td>means</td>
         <td>
           <jbophrase>lo karce</jbophrase>
@@ -156,7 +156,7 @@
       </indexterm>
       <indexterm type="general"><primary>bridi</primary><secondary>standard form of</secondary>
       </indexterm>
-      This ordering, with the x<subscript>1</subscript> place before the selbri and all other places in natural order after the selbri, is called
+      This ordering, with the <place>x1</place> place before the selbri and all other places in natural order after the selbri, is called
       <quote>standard bridi form</quote>
       , and it serves equally in main sentences and in subordinate clauses. However, many other forms are possible, such as:
     </para>
@@ -231,7 +231,7 @@
       </indexterm>
       <indexterm type="general"><primary>sumti</primary><secondary>order in selbri</secondary>
       </indexterm>
-      The general rule, then, is that the selbri may occur anywhere in the bridi as long as the sumti maintain their order. The only exception (and it is an important one) is that if the selbri appears first, the x<subscript>1</subscript> sumti is taken to have been omitted:
+      The general rule, then, is that the selbri may occur anywhere in the bridi as long as the sumti maintain their order. The only exception (and it is an important one) is that if the selbri appears first, the <place>x1</place> sumti is taken to have been omitted:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-aQtM">
       <title><anchor xml:id="c9e2d4" /></title>
@@ -269,7 +269,7 @@
       </indexterm>
       <indexterm type="general"><primary>bridi</primary><secondary>omitting the first sumti place</secondary>
       </indexterm>
-      Here the x<subscript>1</subscript> place is empty: the listener must guess from context who is going to Boston. In
+      Here the <place>x1</place> place is empty: the listener must guess from context who is going to Boston. In
       <xref linkend="example-random-id-aQtM" />
       ,
       <valsi>klama</valsi>
@@ -282,14 +282,14 @@
       at the beginning of an English sentence would suggest a command:
       <quote>Go to Boston!</quote>.
       <xref linkend="example-random-id-aQtM" />
-      is not a command, simply a normal statement with the x<subscript>1</subscript> place unspecified, causing the emphasis to fall on the selbri
-      <valsi>klama</valsi>. Such a bridi, with empty x<subscript>1</subscript>, is called an
+      is not a command, simply a normal statement with the <place>x1</place> place unspecified, causing the emphasis to fall on the selbri
+      <valsi>klama</valsi>. Such a bridi, with empty <place>x1</place>, is called an
       <quote>observative</quote>
-      , because it is suited to calling on the listener to observe something in the environment which would belong in the x<subscript>1</subscript> place. The third translation above shows this observative nature. Sometimes it is the relationship itself which the listener is asked to observe.
+      , because it is suited to calling on the listener to observe something in the environment which would belong in the <place>x1</place> place. The third translation above shows this observative nature. Sometimes it is the relationship itself which the listener is asked to observe.
     </para>
 
     <para>
-      (There is a way to both provide a sumti for the x<subscript>1</subscript> place and put the selbri first in the bridi: see
+      (There is a way to both provide a sumti for the <place>x1</place> place and put the selbri first in the bridi: see
       <xref linkend="example-random-id-oDES" />.)
     </para>
     <para>
@@ -299,7 +299,7 @@
       </indexterm>
       <indexterm type="general"><primary>unspecified trailing sumti</primary><secondary>dropping</secondary>
       </indexterm>
-      Suppose the speaker desires to omit a place other than the x<subscript>1</subscript> place? (Presumably it is obvious or, for one reason or another, not worth saying.) Places at the end may simply be dropped:
+      Suppose the speaker desires to omit a place other than the <place>x1</place> place? (Presumably it is obvious or, for one reason or another, not worth saying.) Places at the end may simply be dropped:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-5Eqa">
       <title><anchor xml:id="c9e2d5" /></title>
@@ -314,7 +314,7 @@
       <indexterm type="general"><primary>unspecified sumti</primary><secondary>non-trailing</secondary>
       </indexterm>
       <xref linkend="example-random-id-5Eqa" />
-      has empty x<subscript>4</subscript> and x<subscript>5</subscript> places: the speaker does not specify the route or the means of transport. However, simple omission will not work for a place when the places around it are to be specified: in
+      has empty <place>x4</place> and <place>x5</place> places: the speaker does not specify the route or the means of transport. However, simple omission will not work for a place when the places around it are to be specified: in
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-jh7T">
       <title><anchor xml:id="c9e2d6" /></title>
@@ -326,7 +326,7 @@
     </example>
     <para role="noindent">
       <jbophrase>lo karce</jbophrase>
-      occupies the x<subscript>4</subscript> place, and therefore
+      occupies the <place>x4</place> place, and therefore
       <xref linkend="example-random-id-jh7T" />
       means:
     </para>
@@ -359,7 +359,7 @@
       </indexterm>
       Here the sumti cmavo
       <valsi>zo'e</valsi>
-      is used to explicitly fill the x<subscript>4</subscript> place;
+      is used to explicitly fill the <place>x4</place> place;
       <valsi>zo'e</valsi>
       means
       <quote>the unspecified thing</quote>
@@ -372,27 +372,27 @@
       <cmavo-entry>
         <cmavo>fa</cmavo>
         <selmaho>FA</selmaho>
-        <description>tags x<subscript>1</subscript> place</description>
+        <description>tags <place>x1</place> place</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fe</cmavo>
         <selmaho>FA</selmaho>
-        <description>tags x<subscript>2</subscript> place</description>
+        <description>tags <place>x2</place> place</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fi</cmavo>
         <selmaho>FA</selmaho>
-        <description>tags x<subscript>3</subscript> place</description>
+        <description>tags <place>x3</place> place</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo</cmavo>
         <selmaho>FA</selmaho>
-        <description>tags x<subscript>4</subscript> place</description>
+        <description>tags <place>x4</place> place</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fu</cmavo>
         <selmaho>FA</selmaho>
-        <description>tags x<subscript>5</subscript> place</description>
+        <description>tags <place>x5</place> place</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fi'a</cmavo>
@@ -416,18 +416,18 @@
       <valsi>fo</valsi>
       , and
       <valsi>fu</valsi>
-      may be inserted just before the sumti in the x<subscript>1</subscript> to x<subscript>5</subscript> places respectively:
+      may be inserted just before the sumti in the <place>x1</place> to <place>x5</place> places respectively:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-yLop">
       <title><anchor xml:id="c9e3d1" /></title>
 
       <interlinear-gloss>
         <jbo>fa mi cu klama fe la .bastn. fi la .atlantas.</jbo>
-        <gloss>x<subscript>1</subscript>= I - go x<subscript>2</subscript>= that-named Boston x<subscript>3</subscript>= that-named Atlanta</gloss>
+        <gloss><place>x1</place>= I - go <place>x2</place>= that-named Boston <place>x3</place>= that-named Atlanta</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… fo lo dargu fu lo karce</jbo>
-        <gloss>… x<subscript>4</subscript>= the road x<subscript>5</subscript>= the car.</gloss>
+        <gloss>… <place>x4</place>= the road <place>x5</place>= the car.</gloss>
         <natlang>I go to Boston from Atlanta via the road using the car.</natlang>
       </interlinear-gloss>
     </example>
@@ -450,10 +450,10 @@
       <jbophrase>lo karce</jbophrase>
       clarifies that
       <jbophrase>lo karce</jbophrase>
-      occupies the x<subscript>5</subscript> place of
+      occupies the <place>x5</place> place of
       <valsi>klama</valsi>. The use of
       <valsi>fu</valsi>
-      tells us nothing about the purpose or meaning of the x<subscript>5</subscript> place; it simply says that
+      tells us nothing about the purpose or meaning of the <place>x5</place> place; it simply says that
       <jbophrase>lo karce</jbophrase>
       occupies it.
     </para>
@@ -469,11 +469,11 @@
 
       <interlinear-gloss>
         <jbo>fa mi klama fe lo zdani be mi be'o poi</jbo>
-        <gloss>x<subscript>1</subscript>= I go x<subscript>2</subscript>= (the house of me) - which</gloss>
+        <gloss><place>x1</place>= I go <place>x2</place>= (the house of me) - which</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… nurma vau fi la .nu,IORK.</jbo>
-        <gloss>… is-rural - x<subscript>3</subscript>= that-named New-York.</gloss>
+        <gloss>… is-rural - <place>x3</place>= that-named New-York.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -486,33 +486,33 @@
     <informaltable>
       <colgroup />
       <tr>
-        <td>x<subscript>1</subscript></td>
+        <td><place>x1</place></td>
         <td>agent</td>
         <td>
           <valsi>mi</valsi>
         </td>
       </tr>
       <tr>
-        <td>x<subscript>2</subscript></td>
+        <td><place>x2</place></td>
         <td>destination</td>
         <td>
           <jbophrase>lo zdani be mi be'o poi nurma vau</jbophrase>
         </td>
       </tr>
       <tr>
-        <td>x<subscript>3</subscript></td>
+        <td><place>x3</place></td>
         <td>origin</td>
         <td>
           <jbophrase>la .nu,IORK.</jbophrase>
         </td>
       </tr>
       <tr>
-        <td>x<subscript>4</subscript></td>
+        <td><place>x4</place></td>
         <td>route</td>
         <td>(empty)</td>
       </tr>
       <tr>
-        <td>x<subscript>5</subscript></td>
+        <td><place>x5</place></td>
         <td>means</td>
         <td>(empty)</td>
       </tr>
@@ -522,9 +522,9 @@
       </indexterm>
       The
       <valsi>fi</valsi>
-      tag serves to remind the hearer that what follows is in the x<subscript>3</subscript> place of
+      tag serves to remind the hearer that what follows is in the <place>x3</place> place of
       <valsi>klama</valsi>
-      ; after listening to the complex sumti occupying the x<subscript>2</subscript> place, it's easy to get lost.
+      ; after listening to the complex sumti occupying the <place>x2</place> place, it's easy to get lost.
     </para>
     <para>
       <indexterm type="general"><primary>sumti</primary><secondary>re-ordering with FA</secondary>
@@ -542,11 +542,11 @@
 
       <interlinear-gloss>
         <jbo>klama fa mi fi la .atlantas. fu lo karce</jbo>
-        <gloss>go x<subscript>1</subscript>= I x<subscript>3</subscript>= that-named Atlanta x<subscript>5</subscript>= the car</gloss>
+        <gloss>go <place>x1</place>= I <place>x3</place>= that-named Atlanta <place>x5</place>= the car</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… fe la .bastn. fo lo dargu</jbo>
-        <gloss>… x<subscript>2</subscript>= that-named Boston x<subscript>4</subscript>= the road.</gloss>
+        <gloss>… <place>x2</place>= that-named Boston <place>x4</place>= the road.</gloss>
         <natlang>Go I from Atlanta using the car to Boston via the road.</natlang>
       </interlinear-gloss>
     </example>
@@ -570,11 +570,11 @@
 
       <interlinear-gloss>
         <jbo>fu lo karce fo lo dargu fi la .atlantas.</jbo>
-        <gloss>x<subscript>5</subscript>= the car x<subscript>4</subscript>= the road x<subscript>3</subscript>= that-named Atlanta</gloss>
+        <gloss><place>x5</place>= the car <place>x4</place>= the road <place>x3</place>= that-named Atlanta</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… fe la .bastn. cu klama fa mi</jbo>
-        <gloss>… x<subscript>2</subscript>= that-named Boston - go x<subscript>1</subscript>= I</gloss>
+        <gloss>… <place>x2</place>= that-named Boston - go <place>x1</place>= I</gloss>
         <natlang>Using the car, via the road, from Atlanta to Boston go I.</natlang>
       </interlinear-gloss>
     </example>
@@ -609,27 +609,27 @@
       </indexterm>
       Tagging places with FA cmavo makes it easy not only to reorder the places but also to omit undesirable ones, without any need for
       <valsi>zo'e</valsi>
-      or special rules about the x<subscript>1</subscript> place:
+      or special rules about the <place>x1</place> place:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-brGX">
       <title><anchor xml:id="c9e3d6" /></title>
 
       <interlinear-gloss>
         <jbo>klama fi la .atlantas. fe la .bastn.</jbo>
-        <gloss>A-goer x<subscript>3</subscript>= that-named Atlanta x<subscript>2</subscript>= that-named Boston</gloss>
+        <gloss>A-goer <place>x3</place>= that-named Atlanta <place>x2</place>= that-named Boston</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… fu lo karce</jbo>
-        <gloss>… x<subscript>5</subscript>= the car.</gloss>
+        <gloss>… <place>x5</place>= the car.</gloss>
         <natlang>A goer from Atlanta to Boston using the car.</natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
-      Here the x<subscript>1</subscript> and x<subscript>4</subscript> places are empty, and so no sumti are tagged with
+      Here the <place>x1</place> and <place>x4</place> places are empty, and so no sumti are tagged with
       <valsi>fa</valsi>
       or
       <valsi>fo</valsi>
-      ; in addition, the x<subscript>2</subscript> and x<subscript>3</subscript> places appear in reverse order.
+      ; in addition, the <place>x2</place> and <place>x3</place> places appear in reverse order.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>effect on subsequent non-tagged places</secondary>
@@ -641,11 +641,11 @@
 
       <interlinear-gloss>
         <jbo>klama fa mi la .bastn. la .atlantas.</jbo>
-        <gloss>Go x<subscript>1</subscript>= I x<subscript>2</subscript>=that-named Boston x<subscript>3</subscript>=that-named Atlanta</gloss>
+        <gloss>Go <place>x1</place>= I <place>x2</place>=that-named Boston <place>x3</place>=that-named Atlanta</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… lo dargu lo karce</jbo>
-        <gloss>… x<subscript>4</subscript>=the road x<subscript>5</subscript>=the car.</gloss>
+        <gloss>… <place>x4</place>=the road <place>x5</place>=the car.</gloss>
         <natlang>Go I to Boston from Atlanta via the road using the car.</natlang>
       </interlinear-gloss>
     </example>
@@ -656,7 +656,7 @@
       <valsi>fa</valsi>
       causes
       <valsi>mi</valsi>
-      to occupy the x<subscript>1</subscript> place, and then the following untagged sumti occupy in order the x<subscript>2</subscript> through x<subscript>5</subscript> places. This is the mechanism by which Lojban allows placing the selbri first while specifying a sumti for the x<subscript>1</subscript> place.
+      to occupy the <place>x1</place> place, and then the following untagged sumti occupy in order the <place>x2</place> through <place>x5</place> places. This is the mechanism by which Lojban allows placing the selbri first while specifying a sumti for the <place>x1</place> place.
     </para>
     <para>Here is a more complex (and more confusing) example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-q8is">
@@ -664,11 +664,11 @@
 
       <interlinear-gloss>
         <jbo>mi klama fi la .atlantas. lo dargu</jbo>
-        <gloss>I go x<subscript>3</subscript>= that-named Atlanta, the road</gloss>
+        <gloss>I go <place>x3</place>= that-named Atlanta, the road</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… fe la .bastn. lo karce</jbo>
-        <gloss>… x<subscript>2</subscript>= that-named Boston, the car.</gloss>
+        <gloss>… <place>x2</place>= that-named Boston, the car.</gloss>
         <natlang>I go from Atlanta via the road to Boston using the car.</natlang>
       </interlinear-gloss>
     </example>
@@ -677,20 +677,20 @@
       <xref linkend="example-random-id-q8is" />
       ,
       <valsi>mi</valsi>
-      occupies the x<subscript>1</subscript> place because it is the first sumti in the sentence (and is before the selbri). The second sumti,
+      occupies the <place>x1</place> place because it is the first sumti in the sentence (and is before the selbri). The second sumti,
       <jbophrase>la .atlantas.</jbophrase>
-      , occupies the x<subscript>3</subscript> place by virtue of the tag
+      , occupies the <place>x3</place> place by virtue of the tag
       <valsi>fi</valsi>
       , and
       <jbophrase>lo dargu</jbophrase>
-      occupies the x<subscript>4</subscript> place as a result of following
+      occupies the <place>x4</place> place as a result of following
       <jbophrase>la .atlantas.</jbophrase>. Finally,
       <jbophrase>la .bastn.</jbophrase>
-      occupies the x<subscript>2</subscript> place because of its tag
+      occupies the <place>x2</place> place because of its tag
       <valsi>fe</valsi>
       , and
       <jbophrase>lo karce</jbophrase>
-      skips over the already-occupied x<subscript>3</subscript> and x<subscript>4</subscript> places to land in the x<subscript>5</subscript> place.
+      skips over the already-occupied <place>x3</place> and <place>x4</place> places to land in the <place>x5</place> place.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>avoidance of complex usage of</secondary>
@@ -716,11 +716,11 @@
 
       <interlinear-gloss>
         <jbo>[fa] la .rik. fa la .djein. klama</jbo>
-        <gloss>[x<subscript>1</subscript>=] that-named Rick x<subscript>1</subscript>= that-named Jane goes-to</gloss>
+        <gloss>[<place>x1</place>=] that-named Rick <place>x1</place>= that-named Jane goes-to</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… [fe] lo kindi'u fe lo zdani fe lo zarci</jbo>
-        <gloss>… [x<subscript>2</subscript>=] the movie-theater x<subscript>2</subscript>= the house x<subscript>2</subscript>= the store</gloss>
+        <gloss>… [<place>x2</place>=] the movie-theater <place>x2</place>= the house <place>x2</place>= the store</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -750,7 +750,7 @@
 
       <interlinear-gloss>
         <jbo>fi'a do dunda [fe] lo vi rozgu</jbo>
-        <gloss>[what-place]? you give x<subscript>2</subscript>= the nearby rose</gloss>
+        <gloss>[what-place]? you give <place>x2</place>= the nearby rose</gloss>
         <natlang>In what way are you involved in the giving of this rose?</natlang>
         <natlang>Are you the giver or the receiver of this rose?</natlang>
       </interlinear-gloss>
@@ -764,7 +764,7 @@
     </para>
     <definition>
       <valsi>dunda</valsi>
-      <content>x<subscript>1</subscript> gives x<subscript>2</subscript> to x<subscript>3</subscript></content>
+      <content><place>x1</place> gives <place>x2</place> to <place>x3</place></content>
     </definition>
     <para>
       <indexterm type="general"><primary>answers</primary><secondary>to place structure questions</secondary>
@@ -773,7 +773,7 @@
       <jbophrase>fi'a do</jbophrase>
       indicates that the speaker wishes to know whether the sumti
       <valsi>do</valsi>
-      falls in the x<subscript>1</subscript> or the x<subscript>3</subscript> place (the x<subscript>2</subscript> place is already occupied by
+      falls in the <place>x1</place> or the <place>x3</place> place (the <place>x2</place> place is already occupied by
       <jbophrase>lo rozgu</jbophrase>). The listener can reply with a sentence consisting solely of a FA cmavo:
       <valsi>fa</valsi>
       if the listener is the giver,
@@ -791,7 +791,7 @@
       <valsi>fi'a</valsi>
       does not count as a numeric tag; therefore,
       <jbophrase>lo vi rozgu</jbophrase>
-      would necessarily be in the x<subscript>2</subscript> place even if no tag were present, because it immediately follows the selbri.
+      would necessarily be in the <place>x2</place> place even if no tag were present, because it immediately follows the selbri.
     </para>
     <para>
       There is also another member of FA, namely
@@ -833,9 +833,9 @@
       </indexterm>
       <indexterm type="general"><primary>converted selbri</primary><secondary>definition</secondary>
       </indexterm>
-      So far we have seen ways to move sumti around within a bridi, but the actual place structure of the selbri has always remained untouched. The conversion cmavo of selma'o SE are incorporated within the selbri itself, and produce a new selbri (called a converted selbri) with a different place structure. In particular, after the application of any SE cmavo, the number and purposes of the places remain the same, but two of them have been exchanged, the x<subscript>1</subscript> place and another. Which place has been exchanged with x<subscript>1</subscript> depends on the cmavo chosen. Thus, for example, when
+      So far we have seen ways to move sumti around within a bridi, but the actual place structure of the selbri has always remained untouched. The conversion cmavo of selma'o SE are incorporated within the selbri itself, and produce a new selbri (called a converted selbri) with a different place structure. In particular, after the application of any SE cmavo, the number and purposes of the places remain the same, but two of them have been exchanged, the <place>x1</place> place and another. Which place has been exchanged with <place>x1</place> depends on the cmavo chosen. Thus, for example, when
       <valsi>se</valsi>
-      is used, the x<subscript>1</subscript> place is swapped with the x<subscript>2</subscript> place.
+      is used, the <place>x1</place> place is swapped with the <place>x2</place> place.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>word formation of cmavo in</secondary>
@@ -844,7 +844,7 @@
       </indexterm>
       Note that the cmavo of SE begin with consecutive consonants in alphabetical order. There is no
       <quote>1st place conversion</quote>
-      cmavo, because exchanging the x<subscript>1</subscript> place with itself is a pointless maneuver.
+      cmavo, because exchanging the <place>x1</place> place with itself is a pointless maneuver.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>se klama</primary><secondary>place structure of</secondary>
@@ -856,7 +856,7 @@
       :
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is the destination of x<subscript>2</subscript>'s going from x<subscript>3</subscript> via x<subscript>4</subscript> using x<subscript>5</subscript></content>
+      <content><place>x1</place> is the destination of <place>x2</place>'s going from <place>x3</place> via <place>x4</place> using <place>x5</place></content>
     </definition>
     <para>
       and
@@ -864,7 +864,7 @@
       :
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is the origin and x<subscript>2</subscript> the destination of x<subscript>3</subscript> going via x<subscript>4</subscript> using x<subscript>5</subscript></content>
+      <content><place>x1</place> is the origin and <place>x2</place> the destination of <place>x3</place> going via <place>x4</place> using <place>x5</place></content>
     </definition>
     <para>
       and
@@ -873,7 +873,7 @@
     </para>
 
     <definition>
-      <content>x<subscript>1</subscript> is the route to x<subscript>2</subscript> from x<subscript>3</subscript> used by x<subscript>4</subscript> going via x<subscript>5</subscript></content>
+      <content><place>x1</place> is the route to <place>x2</place> from <place>x3</place> used by <place>x4</place> going via <place>x5</place></content>
     </definition>
     <para>
       and
@@ -881,12 +881,12 @@
       :
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is the means in going to x<subscript>2</subscript> from x<subscript>3</subscript> via x<subscript>4</subscript> employed by x<subscript>5</subscript></content>
+      <content><place>x1</place> is the means in going to <place>x2</place> from <place>x3</place> via <place>x4</place> employed by <place>x5</place></content>
     </definition>
     <para>
       <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>effect on place structure numbering</secondary>
       </indexterm>
-      Note that the place structure numbers in each case continue to be listed in the usual order, x<subscript>1</subscript> to x<subscript>5</subscript>.
+      Note that the place structure numbers in each case continue to be listed in the usual order, <place>x1</place> to <place>x5</place>.
     </para>
     <para>Consider the following pair of examples:</para>
     <example xml:id="example-random-id-qmHh" role="interlinear-gloss-example">
@@ -904,7 +904,7 @@
 
       <interlinear-gloss>
         <jbo>fe la .bastn. cu klama fa mi</jbo>
-        <gloss>x<subscript>2</subscript>= that-named Boston - go x<subscript>1</subscript>= I.</gloss>
+        <gloss><place>x2</place>= that-named Boston - go <place>x1</place>= I.</gloss>
         <natlang>To Boston go I.</natlang>
       </interlinear-gloss>
     </example>
@@ -926,17 +926,17 @@
       <xref linkend="example-random-id-qmHh" />
       has
       <jbophrase>la .bastn.</jbophrase>
-      in the x<subscript>1</subscript> place and
+      in the <place>x1</place> place and
       <valsi>mi</valsi>
-      in the x<subscript>2</subscript> place of the selbri
+      in the <place>x2</place> place of the selbri
       <jbophrase>se klama</jbophrase>
       , and uses standard bridi order;
       <xref linkend="example-random-id-qMHH" />
       has
       <valsi>mi</valsi>
-      in the x<subscript>1</subscript> place and
+      in the <place>x1</place> place and
       <jbophrase>la .bastn.</jbophrase>
-      in the x<subscript>2</subscript> place of the selbri
+      in the <place>x2</place> place of the selbri
       <valsi>klama</valsi>
       , and uses a non-standard order.
     </para>
@@ -972,10 +972,10 @@
       </indexterm>
       <indexterm type="general"><primary>descriptions</primary><secondary>as based on first place of following selbri</secondary>
       </indexterm>
-      In every case, the description is about something which fits into the x<subscript>1</subscript> place of the selbri. In order to get a description of a destination (that is, something fitting the x<subscript>2</subscript> place of
+      In every case, the description is about something which fits into the <place>x1</place> place of the selbri. In order to get a description of a destination (that is, something fitting the <place>x2</place> place of
       <valsi>klama</valsi>), we must convert the selbri to
       <jbophrase>se klama</jbophrase>
-      , whose x<subscript>1</subscript> place is a destination. The result is
+      , whose <place>x1</place> place is a destination. The result is
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-brDN">
       <title>
@@ -1084,7 +1084,7 @@
     </para>
     <definition>
       <valsi>zdani</valsi>
-      <content>x<subscript>1</subscript> is a house/nest/lair/den for inhabitant x<subscript>2</subscript></content>
+      <content><place>x1</place> is a house/nest/lair/den for inhabitant <place>x2</place></content>
     </definition>
     <para>
       The place structure of
@@ -1092,7 +1092,7 @@
       is therefore:
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is the inhabitant of the blue house (etc.) x<subscript>2</subscript></content>
+      <content><place>x1</place> is the inhabitant of the blue house (etc.) <place>x2</place></content>
     </definition>
     <para>
       Consequently,
@@ -1115,23 +1115,23 @@
       </indexterm>
       It is grammatical to convert a selbri more than once with SE; later (inner) conversions are applied before earlier (outer) ones. For example, the place structure of
       <jbophrase>se te klama</jbophrase>
-      is achieved by exchanging the x<subscript>1</subscript> and x<subscript>2</subscript> place of
+      is achieved by exchanging the <place>x1</place> and <place>x2</place> place of
       <jbophrase>te klama</jbophrase>
       , producing:
       <indexterm type="lojban-word"><primary>se te</primary></indexterm>
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is the destination and x<subscript>2</subscript> is the origin of x<subscript>3</subscript> going via x<subscript>4</subscript> using x<subscript>5</subscript></content>
+      <content><place>x1</place> is the destination and <place>x2</place> is the origin of <place>x3</place> going via <place>x4</place> using <place>x5</place></content>
     </definition>
     <para>
       On the other hand,
       <jbophrase>te se klama</jbophrase>
-      has a place structure derived from swapping the x<subscript>1</subscript> and x<subscript>3</subscript> places of
+      has a place structure derived from swapping the <place>x1</place> and <place>x3</place> places of
       <jbophrase>se klama</jbophrase>
       :
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is the origin of x<subscript>2</subscript>'s going to x<subscript>3</subscript> via x<subscript>4</subscript> using x<subscript>5</subscript></content>
+      <content><place>x1</place> is the origin of <place>x2</place>'s going to <place>x3</place> via <place>x4</place> using <place>x5</place></content>
     </definition>
     <para>
       <indexterm type="general"><primary>multiple conversion</primary><secondary>avoiding</secondary>
@@ -1143,13 +1143,13 @@
       </indexterm>
       (It is perhaps worth noting that compound conversions of the form
       <valsi>setese</valsi>
-      , where the first and third cmavo are the same, effectively swap the two given places while leaving the others, including x<subscript>1</subscript>, alone:
+      , where the first and third cmavo are the same, effectively swap the two given places while leaving the others, including <place>x1</place>, alone:
       <valsi>setese</valsi>
       (or equivalently
-      <valsi>tesete</valsi>) swap the x<subscript>2</subscript> and x<subscript>3</subscript> places, whereas
+      <valsi>tesete</valsi>) swap the <place>x2</place> and <place>x3</place> places, whereas
       <jbophrase>texete</jbophrase>
       (or
-      <jbophrase>xetexe</jbophrase>) swap the x<subscript>3</subscript> and x<subscript>5</subscript> places.)
+      <jbophrase>xetexe</jbophrase>) swap the <place>x3</place> and <place>x5</place> places.)
     </para>
   </section>
   <section xml:id="section-selbri-modals">
@@ -1165,13 +1165,13 @@
     <para role="indent">Sometimes the place structures engineered into Lojban turn out to be inadequate for the needs of actual speech. Consider the gismu <valsi>viska</valsi>, whose place structure is:</para>
     <definition>
       <valsi>viska</valsi>
-      <content>x<subscript>1</subscript> sees x<subscript>2</subscript> under conditions x<subscript>3</subscript></content>
+      <content><place>x1</place> sees <place>x2</place> under conditions <place>x3</place></content>
     </definition>
-    <para>Seeing is a threefold relationship, involving an agent (<jbophrase>lo viska</jbophrase>), an object of sight (<jbophrase>lo se viska</jbophrase>), and an environment that makes seeing possible (<jbophrase>lo te viska</jbophrase>). Seeing is done with one or more eyes, of course; in general, the eyes belong to the entity in the x<subscript>1</subscript> place.</para>
+    <para>Seeing is a threefold relationship, involving an agent (<jbophrase>lo viska</jbophrase>), an object of sight (<jbophrase>lo se viska</jbophrase>), and an environment that makes seeing possible (<jbophrase>lo te viska</jbophrase>). Seeing is done with one or more eyes, of course; in general, the eyes belong to the entity in the <place>x1</place> place.</para>
     <para><indexterm type="lojban-word"><primary>fi'o</primary><secondary>use in adding places to place structure</secondary>
       </indexterm><indexterm type="general"><primary>place structure</primary><secondary>adding new places to with modal sumti</secondary>
       </indexterm><indexterm type="lojban-word"><primary>fi'o</primary><secondary>as modal tag</secondary>
-      </indexterm>Suppose, however, that you are blind in one eye and are talking to someone who doesn't know that. You might want to say, <quote>I see you with the left eye.</quote> There is no place in the place structure of <valsi>viska</valsi> such as <quote>with eye x<subscript>4</subscript></quote> or the like. Lojban lets you solve the problem by adding a new place, thereby changing the relationship:</para>
+      </indexterm>Suppose, however, that you are blind in one eye and are talking to someone who doesn't know that. You might want to say, <quote>I see you with the left eye.</quote> There is no place in the place structure of <valsi>viska</valsi> such as <quote>with eye <place>x4</place></quote> or the like. Lojban lets you solve the problem by adding a new place, thereby changing the relationship:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-BSAc">
       <title>
         <indexterm type="general"><primary>see with left eye</primary></indexterm>
@@ -1201,13 +1201,13 @@
       <jbophrase>fi'o kanla lo zunle</jbophrase>
       is that
       <jbophrase>lo zunle</jbophrase>
-      fills the x<subscript>1</subscript> place of
+      fills the <place>x1</place> place of
       <valsi>kanla</valsi>
       , whose place structure is
     </para>
     <definition>
       <valsi>kanla</valsi>
-      <content>x<subscript>1</subscript> is an/the eye of body x<subscript>2</subscript></content>
+      <content><place>x1</place> is an/the eye of body <place>x2</place></content>
     </definition>
     <para>
       <indexterm type="general"><primary>modal sumti</primary><secondary>as first place of modal tag selbri</secondary>
@@ -1220,13 +1220,13 @@
       </indexterm>
       Thus
       <jbophrase>lo zunle</jbophrase>
-      is an eye. The x<subscript>2</subscript> place of
+      is an eye. The <place>x2</place> place of
       <valsi>kanla</valsi>
       is unspecified and must be inferred from the context. It is important to remember that even though
       <jbophrase>lo zunle</jbophrase>
       is placed following
       <jbophrase>fi'o kanla</jbophrase>
-      , semantically it belongs in the x<subscript>1</subscript> place of
+      , semantically it belongs in the <place>x1</place> place of
       <valsi>kanla</valsi>.
     </para>
     <para>You can end the selbri of the tag with <valsi>fe'u</valsi> (of selma'o FEhU), an elidable terminator. When a sumti follows, as in <xref linkend="example-random-id-BSAc" />, you can leave it out. Sometimes, though, a listener can read the material that follows as a tanru continuing <emphasis>the modal's selbri</emphasis>, and in exactly that case you should use <valsi>fe'u</valsi>.</para>
@@ -1281,7 +1281,7 @@
     </para>
     <definition>
       <valsi>pilno</valsi>
-      <content>x<subscript>1</subscript> uses x<subscript>2</subscript> as a tool for purpose x<subscript>3</subscript></content>
+      <content><place>x1</place> uses <place>x2</place> as a tool for purpose <place>x3</place></content>
     </definition>
     <para>
       and we can rewrite
@@ -1303,11 +1303,11 @@
       <valsi>pilno</valsi>
       is necessary in order to get the
       <quote>tool</quote>
-      place into x<subscript>1</subscript>, since only x<subscript>1</subscript> can be the modal sumti. The
+      place into <place>x1</place>, since only <place>x1</place> can be the modal sumti. The
       <quote>tool user</quote>
-      place is the x<subscript>2</subscript> of
+      place is the <place>x2</place> of
       <jbophrase>se pilno</jbophrase>
-      (because it is the x<subscript>1</subscript> of
+      (because it is the <place>x1</place> of
       <valsi>pilno</valsi>) and remains unspecified. The tag
       <jbophrase>fi'o pilno</jbophrase>
       would mean
@@ -1320,7 +1320,7 @@
     <para>Certain<indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>introduction</secondary>      </indexterm> selbri seem particularly useful for constructing modal tags, and <valsi>pilno</valsi> is one of them. The place structure of <valsi>pilno</valsi> is:</para>
     <definition>
       <valsi>pilno</valsi>
-      <content>x<subscript>1</subscript> uses x<subscript>2</subscript> as a tool for purpose x<subscript>3</subscript></content>
+      <content><place>x1</place> uses <place>x2</place> as a tool for purpose <place>x3</place></content>
     </definition>
     <para><indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>rationale for modal tags</secondary>
       </indexterm>and almost any selbri which represents an action may need to specify a tool. Having to say <jbophrase>fi'o se pilno</jbophrase> over and over would make many Lojban sentences unnecessarily verbose and clunky, so the language design provides an abbreviation: the compound cmavo <valsi>sepi'o</valsi>.</para>
@@ -1604,7 +1604,7 @@
         </td>
         <td>
           <definition>
-            <content>event x<subscript>1</subscript> physically causes event x<subscript>2</subscript></content>
+            <content>event <place>x1</place> physically causes event <place>x2</place></content>
           </definition>
         </td>
       </tr>
@@ -1614,7 +1614,7 @@
         </td>
         <td>
           <definition>
-            <content>event x<subscript>1</subscript> is the justification for event x<subscript>2</subscript></content>
+            <content>event <place>x1</place> is the justification for event <place>x2</place></content>
           </definition>
         </td>
       </tr>
@@ -1624,7 +1624,7 @@
         </td>
         <td>
           <definition>
-            <content>event x<subscript>1</subscript> is the (human) motive for event x<subscript>2</subscript></content>
+            <content>event <place>x1</place> is the (human) motive for event <place>x2</place></content>
           </definition>
         </td>
       </tr>
@@ -1634,7 +1634,7 @@
         </td>
         <td>
           <definition>
-            <content>event x<subscript>1</subscript> logically entails event x<subscript>2</subscript></content>
+            <content>event <place>x1</place> logically entails event <place>x2</place></content>
           </definition>
         </td>
       </tr>
@@ -1863,7 +1863,7 @@
       <jbophrase>ri'a do</jbophrase>
       is a modal sumti in
       <xref linkend="example-random-id-Wo6K" />
-      , there is no longer an explicit sumti in the x<subscript>1</subscript> place of
+      , there is no longer an explicit sumti in the <place>x1</place> place of
       <jbophrase>djacu dunda</jbophrase>
       , and the translation must be changed.
     </para>
@@ -1880,7 +1880,7 @@
       <xref linkend="example-random-id-qMPn" />
       is that the modal,
       <valsi>ri'a</valsi>
-      in this example, no longer modifies an explicit sumti. Instead, the sumti is implicit, the event given by a full bridi. Furthermore, there is a second implication: that the first bridi fills the x<subscript>2</subscript> place of the gismu
+      in this example, no longer modifies an explicit sumti. Instead, the sumti is implicit, the event given by a full bridi. Furthermore, there is a second implication: that the first bridi fills the <place>x2</place> place of the gismu
       <valsi>rinka</valsi>
       ; it specifies an event which is the effect. I am therefore claiming three things: that the plant grows, that you have watered it, and that there is a cause-and-effect relationship between the two.
     </para>
@@ -1964,7 +1964,7 @@
     <para role="indent"><indexterm type="general"><primary>forethought modal sentence connection</primary><secondary>relation to modal of second bridi in</secondary>
       </indexterm><indexterm type="general"><primary>forethought modal sentence connection</primary><secondary>relation to modal of first bridi in</secondary>
       </indexterm><indexterm type="general"><primary>forethought modal sentence connection for causals</primary><secondary>order of cause and effect</secondary>
-      </indexterm>Note that the cause, the x<subscript>1</subscript> of <valsi>rinka</valsi>, is now placed first. To keep the two bridi in the original order of <xref linkend="example-random-id-2D4c" />, we could say:</para>
+      </indexterm>Note that the cause, the <place>x1</place> of <valsi>rinka</valsi>, is now placed first. To keep the two bridi in the original order of <xref linkend="example-random-id-2D4c" />, we could say:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-rQ77">
       <title><anchor xml:id="c9e8d3" /></title>
 
@@ -2577,7 +2577,7 @@
         </td>
         <td>
           <definition>
-            <content>x<subscript>1</subscript> is more than x<subscript>2</subscript> in property/quantity x<subscript>3</subscript> by amount x<subscript>4</subscript></content>
+            <content><place>x1</place> is more than <place>x2</place> in property/quantity <place>x3</place> by amount <place>x4</place></content>
           </definition>
         </td>
       </tr>
@@ -2587,7 +2587,7 @@
         </td>
         <td>
           <definition>
-            <content>x<subscript>1</subscript> is less than x<subscript>2</subscript> in property/quantity x<subscript>3</subscript> by amount x<subscript>4</subscript></content>
+            <content><place>x1</place> is less than <place>x2</place> in property/quantity <place>x3</place> by amount <place>x4</place></content>
           </definition>
         </td>
       </tr>
@@ -2615,7 +2615,7 @@
       <xref linkend="example-random-id-Jr4V" />
       requires that Frank likes Betty, but adds the information that his liking for Betty exceeds his liking for Mary. The modal appears in the form
       <valsi>semau</valsi>
-      because the x<subscript>2</subscript> place of
+      because the <place>x2</place> place of
       <valsi>zmadu</valsi>
       is the basis for comparison: in this case, Frank's liking for Mary.
     </para>
@@ -2985,7 +2985,7 @@
       </indexterm>
       <indexterm type="general"><primary>modal conversion</primary><secondary>grammar of</secondary>
       </indexterm>
-      has an explicit x<subscript>1</subscript> place occupied by
+      has an explicit <place>x1</place> place occupied by
       <valsi>mi</valsi>
       and an explicit
       <valsi>bau</valsi>
@@ -3014,8 +3014,8 @@
       <xref linkend="example-random-id-KjyW" />
       , the modal place
       <jbophrase>la .lojban.</jbophrase>
-      has become the x<subscript>1</subscript> place of the new selbri
-      <jbophrase>jai bau cusku</jbophrase>. What has happened to the old x<subscript>1</subscript> place? There is no numbered place for it to move to, so it moves to a special
+      has become the <place>x1</place> place of the new selbri
+      <jbophrase>jai bau cusku</jbophrase>. What has happened to the old <place>x1</place> place? There is no numbered place for it to move to, so it moves to a special
       <quote>unnumbered place</quote>
       marked by the tag
       <valsi>fai</valsi>
@@ -3049,9 +3049,9 @@
       <valsi>jai</valsi>
       without a following modal. This usage is not related to modals, but is explained here for completeness. The effect of
       <valsi>jai</valsi>
-      by itself is to send the x<subscript>1</subscript> place, which should be an abstraction, into the
+      by itself is to send the <place>x1</place> place, which should be an abstraction, into the
       <valsi>fai</valsi>
-      position, and to raise one of the sumti from the abstract sub-bridi into the x<subscript>1</subscript> place of the main bridi. This feature is discussed in more detail in
+      position, and to raise one of the sumti from the abstract sub-bridi into the <place>x1</place> place of the main bridi. This feature is discussed in more detail in
       <xref linkend="section-sumti-raising" />. The following two examples mean the same thing:
     </para>
     <example xml:id="example-random-id-qMsd" role="interlinear-gloss-example">
@@ -4157,8 +4157,8 @@
     </para>
     <definition>
       <valsi valid="maybe">tamsmi</valsi>
-      <content>x<subscript>1</subscript> resembles x<subscript>2</subscript>, sharing ideal form x<subscript>3</subscript>, in property/quality x<subscript>4</subscript></content>
+      <content><place>x1</place> resembles <place>x2</place>, sharing ideal form <place>x3</place>, in property/quality <place>x4</place></content>
     </definition>
-    <para>This lujvo is employed because <valsi>tarmi</valsi> does not have a place structure useful for the modal's purpose. A word of caution for those who use the dictionary: the place structure shown here is the checkpointed one, and the conversion glosses in this chapter follow it. The community dictionary's stand-alone <valsi>tamsmi</valsi> entry still carries an older ordering, with the form in the x<subscript>2</subscript> place.</para>
+    <para>This lujvo is employed because <valsi>tarmi</valsi> does not have a place structure useful for the modal's purpose. A word of caution for those who use the dictionary: the place structure shown here is the checkpointed one, and the conversion glosses in this chapter follow it. The community dictionary's stand-alone <valsi>tamsmi</valsi> entry still carries an older ordering, with the form in the <place>x2</place> place.</para>
   </section>
 </chapter>

@@ -426,7 +426,7 @@
     <para role="indent">
       In
       <xref linkend="example-random-id-R3GU" />
-      , the negation is clearly confined to the event abstraction in the x<subscript>1</subscript> sumti, and does not extend to the whole sentence. The English could also have been expressed by two separate sentences joined by a causal connective (which we'll not go into here).
+      , the negation is clearly confined to the event abstraction in the <place>x1</place> sumti, and does not extend to the whole sentence. The English could also have been expressed by two separate sentences joined by a causal connective (which we'll not go into here).
     </para>
 
     <para>The problem is not confined to obvious causals. In the English:</para>
@@ -787,7 +787,7 @@
         <gloss>I other-than ( quickly walk on my arms ).</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent">The translations show that the negation in <xref linkend="example-random-id-qh7T" /> has the more restricted scope; i.e. less of the sentence is negated with respect to x<subscript>1</subscript> (<valsi>mi</valsi>).</para>
+    <para role="indent">The translations show that the negation in <xref linkend="example-random-id-qh7T" /> has the more restricted scope; i.e. less of the sentence is negated with respect to <place>x1</place> (<valsi>mi</valsi>).</para>
     <para>Logical scope is an important factor in Lojban's claim to be unambiguous, so let us indicate the relative precedence of <valsi>na'e</valsi> as an operator. Grouping with <valsi>ke</valsi> and <valsi>ke'e</valsi>, of course, has an overt scope, which is its advantage. <valsi>na'e</valsi> is very close binding to its brivla. Internal binding of tanru with <valsi>bo</valsi> is not as tightly bound as <valsi>na'e</valsi>. <valsi>co</valsi>, the tanru inversion operator, has a scope that is longer than all other tanru constructs.</para>
 
     <para>In short, <valsi>na'e</valsi> and <jbophrase>na'eke</jbophrase> define a type of negation which is shorter in scope than bridi negation, and which affects all or part of a selbri. The result of <valsi>na'e</valsi> negation remains an assertion of some specific truth, and not merely a denial of another claim.</para>

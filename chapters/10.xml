@@ -1196,7 +1196,7 @@
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… ma'i vo'a</jbo>
-        <gloss>… in-reference-frame the-x<subscript>1</subscript>-place.</gloss>
+        <gloss>… in-reference-frame the-<place>x1</place>-place.</gloss>
         <natlang>The child walks toward her right on the ice.</natlang>
       </interlinear-gloss>
     </example>
@@ -1387,7 +1387,7 @@
       <valsi>na'o</valsi>
       covers part of the interval, but exactly which part is determined by context;
       <valsi>ta'e</valsi>
-      covers part of the interval, selected with reference to the behavior of the actor (who often, but not always, appears in the x<subscript>1</subscript> place of the bridi).
+      covers part of the interval, selected with reference to the behavior of the actor (who often, but not always, appears in the <place>x1</place> place of the bridi).
     </para>
 
     <para>
@@ -4403,7 +4403,7 @@
         <natlang>I like you because you like me.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="noindent">places the <jbophrase>lo nu</jbophrase> sumti in the x<subscript>1</subscript> place of the gismu <valsi>mukti</valsi> (which underlies the modal <valsi>mu'i</valsi>), namely the motivating event, whereas the tensed bridi</para>
+    <para role="noindent">places the <jbophrase>lo nu</jbophrase> sumti in the <place>x1</place> place of the gismu <valsi>mukti</valsi> (which underlies the modal <valsi>mu'i</valsi>), namely the motivating event, whereas the tensed bridi</para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-zXi8">
       <title><anchor xml:id="c10e23d2" /></title>
@@ -4415,7 +4415,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent"><indexterm type="general"><primary>tenses</primary><secondary>importance of 2nd sumti place for sumtcita use</secondary>
-      </indexterm>places the <jbophrase>lo nu</jbophrase> sumti in the x<subscript>2</subscript> place of the gismu <valsi>balvi</valsi> (which underlies the tense <valsi>ba</valsi>), namely the point of reference for the future tense. Paraphrases of <xref linkend="example-random-id-YLmV" /> and <xref linkend="example-random-id-zXi8" /> that employ the brivla <valsi>mukti</valsi> and <valsi>balvi</valsi> explicitly would be:</para>
+      </indexterm>places the <jbophrase>lo nu</jbophrase> sumti in the <place>x2</place> place of the gismu <valsi>balvi</valsi> (which underlies the tense <valsi>ba</valsi>), namely the point of reference for the future tense. Paraphrases of <xref linkend="example-random-id-YLmV" /> and <xref linkend="example-random-id-zXi8" /> that employ the brivla <valsi>mukti</valsi> and <valsi>balvi</valsi> explicitly would be:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-JbEU">
       <title><anchor xml:id="c10e23d3" /></title>
 
@@ -4469,7 +4469,7 @@
         <gloss>You like me. Afterward, I like you.</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent">In <xref linkend="example-random-id-qewe" />, the two bridi <jbophrase>mi nelci do</jbophrase> and <jbophrase>do nelci mi</jbophrase> come in the same order as in <xref linkend="example-random-id-YLmV" />. In <xref linkend="example-random-id-qEWp" />, though, the order is reversed: the origin point <jbophrase>do nelci mi</jbophrase> physically appears before the future-time event <jbophrase>mi nelci do</jbophrase>. In both cases, the bridi characterizing the event in the x<subscript>2</subscript> place of <valsi>mukti</valsi> or <valsi>balvi</valsi> appears before the bridi characterizing the event in the x<subscript>1</subscript> place.</para>
+    <para role="indent">In <xref linkend="example-random-id-qewe" />, the two bridi <jbophrase>mi nelci do</jbophrase> and <jbophrase>do nelci mi</jbophrase> come in the same order as in <xref linkend="example-random-id-YLmV" />. In <xref linkend="example-random-id-qEWp" />, though, the order is reversed: the origin point <jbophrase>do nelci mi</jbophrase> physically appears before the future-time event <jbophrase>mi nelci do</jbophrase>. In both cases, the bridi characterizing the event in the <place>x2</place> place of <valsi>mukti</valsi> or <valsi>balvi</valsi> appears before the bridi characterizing the event in the <place>x1</place> place.</para>
     <para>
       <indexterm type="general"><primary>afterthought tense connection</primary><secondary>contrasted with forethought in likeness to modal connection</secondary>
       </indexterm>
@@ -4545,7 +4545,7 @@
       </grammar-template>
       </member>
     </simplelist>
-    <para>neglecting the question of what is claimed. (ZAhO tenses are again the exception. Because their sumtcita interpretation is reversed, the subordinate mate of the two connective schemata is <grammar-template>X ZAhO lo nu Y</grammar-template>, with the sentences in the same order: see <xref linkend="section-tense-connection" />.) In the modal sentence schemata, the modal tag is always followed by Y, the sentence representing the event in the x<subscript>1</subscript> place of the gismu that underlies the BAI. In the tensed sentences, no such simple rule exists.</para>
+    <para>neglecting the question of what is claimed. (ZAhO tenses are again the exception. Because their sumtcita interpretation is reversed, the subordinate mate of the two connective schemata is <grammar-template>X ZAhO lo nu Y</grammar-template>, with the sentences in the same order: see <xref linkend="section-tense-connection" />.) In the modal sentence schemata, the modal tag is always followed by Y, the sentence representing the event in the <place>x1</place> place of the gismu that underlies the BAI. In the tensed sentences, no such simple rule exists.</para>
   </section>
   <section xml:id="section-tense-questions">
     <title><anchor xml:id="c10s24" />Tense questions: <valsi>cu'e</valsi></title>

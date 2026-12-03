@@ -325,7 +325,7 @@
       <valsi>ko</valsi>
       must be used. However,
       <valsi>ko</valsi>
-      does not have to appear in the x<subscript>1</subscript> place:
+      does not have to appear in the <place>x1</place> place:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-5Jbi">
       <title><anchor xml:id="c7e2d5" /></title>
@@ -348,7 +348,7 @@
       <xref linkend="example-random-id-5Jbi" />,
       it is necessary to make the verb passive in English in order to convey the effect of
       <valsi>ko</valsi>
-      in the x<subscript>2</subscript> place. Indeed,
+      in the <place>x2</place> place. Indeed,
       <valsi>ko</valsi>
       does not even have to be a sumti of the main bridi:
     </para>
@@ -1047,9 +1047,9 @@
       <jbophrase>do klama lo zarci</jbophrase>,
       because
       <valsi>brode</valsi>
-      carries the x<subscript>2</subscript> sumti of
+      carries the <place>x2</place> sumti of
       <jbophrase>mi klama lo zarci</jbophrase>
-      along with it. It also potentially carries the x<subscript>1</subscript> sumti as well, but the explicit x<subscript>1</subscript> sumti
+      along with it. It also potentially carries the <place>x1</place> sumti as well, but the explicit <place>x1</place> sumti
       <valsi>do</valsi>
       overrides the
       <valsi>mi</valsi>
@@ -1591,7 +1591,7 @@
       means
       <jbophrase>lo si'o mi klama lo zarci</jbophrase>. Why must B use the word
       <valsi>mi</valsi>
-      explicitly to replace the x<subscript>1</subscript> of
+      explicitly to replace the <place>x1</place> of
       <jbophrase>mi klama lo zarci</jbophrase>,
       even though it looks like
       <valsi>mi</valsi>
@@ -1615,7 +1615,7 @@
     <para>
       The repetition signalled by
       <valsi>go'i</valsi>
-      is not literally of words, but of concepts. Finally, A repeats her own sentence, but with the x<subscript>1</subscript> changed to
+      is not literally of words, but of concepts. Finally, A repeats her own sentence, but with the <place>x1</place> changed to
       <valsi>do</valsi>,
       meaning B. Note that in
       <xref linkend="example-random-id-9hf5" />,
@@ -1633,7 +1633,7 @@
 
       <interlinear-gloss>
         <jbo>lo xekri mlatu cu klama lo zarci .i lo</jbo>
-        <gloss>The black cat - goes-to the store. - The-x<subscript>1</subscript>-place-of</gloss>
+        <gloss>The black cat - goes-to the store. - The-<place>x1</place>-place-of</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… go'i cu cadzu lo bisli</jbo>
@@ -1649,7 +1649,7 @@
       <jbophrase>lo xekri mlatu cu klama lo zarci</jbophrase>,
       and since
       <valsi>lo</valsi>
-      makes the x<subscript>1</subscript> place into a description, and the x<subscript>1</subscript> place of this bridi is
+      makes the <place>x1</place> place into a description, and the <place>x1</place> place of this bridi is
       <jbophrase>lo xekri mlatu</jbophrase>,
       <jbophrase>lo go'i</jbophrase>
       means
@@ -1931,7 +1931,7 @@
       is:
     </para>
     <definition>
-      <content>actor x<subscript>1</subscript> makes x<subscript>2</subscript> from materials x<subscript>3</subscript></content>
+      <content>actor <place>x1</place> makes <place>x2</place> from materials <place>x3</place></content>
     </definition>
     <para>
 
@@ -2084,31 +2084,31 @@
     <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>vo'a</cmavo>
         <selmaho>KOhA</selmaho>
         <series>vo'a-series</series>
-        <description>x<subscript>1</subscript> of this bridi </description>
+        <description><place>x1</place> of this bridi </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'e</cmavo>
         <selmaho>KOhA</selmaho>
         <series>vo'a-series</series>
-        <description>x<subscript>2</subscript> of this bridi</description>
+        <description><place>x2</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'i</cmavo>
         <selmaho>KOhA</selmaho>
         <series>vo'a-series</series>
-        <description>x<subscript>3</subscript> of this bridi</description>
+        <description><place>x3</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'o</cmavo>
         <selmaho>KOhA</selmaho>
         <series>vo'a-series</series>
-        <description>x<subscript>4</subscript> of this bridi</description>
+        <description><place>x4</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'u</cmavo>
         <selmaho>KOhA</selmaho>
         <series>vo'a-series</series>
-        <description>x<subscript>5</subscript> of this bridi</description>
+        <description><place>x5</place> of this bridi</description>
       </cmavo-entry>
 
       <cmavo-entry>
@@ -2195,7 +2195,7 @@
 
       <interlinear-gloss>
         <jbo>mi prami do soi vo'a vo'e</jbo>
-        <gloss>I love you [reciprocity] [x<subscript>1</subscript>--of--this--bridi] [x<subscript>2</subscript>--of--this--bridi].</gloss>
+        <gloss>I love you [reciprocity] [<place>x1</place>--of--this--bridi] [<place>x2</place>--of--this--bridi].</gloss>
 
 
         <natlang>
@@ -2211,8 +2211,8 @@
       </indexterm>
       The significance of
       <jbophrase>soi vo'a vo'e</jbophrase>
-      is that the bridi is still true even if the x<subscript>1</subscript> (specified by
-      <valsi>vo'a</valsi>) and the x<subscript>2</subscript> (specified by
+      is that the bridi is still true even if the <place>x1</place> (specified by
+      <valsi>vo'a</valsi>) and the <place>x2</place> (specified by
       <valsi>vo'e</valsi>) places are interchanged. If only a single sumti follows
       <valsi>soi</valsi>,
       then the sumti immediately preceding
@@ -2224,10 +2224,10 @@
 
       <interlinear-gloss>
         <jbo>mi prami do soi vo'a</jbo>
-        <gloss>I love you [reciprocity] [x<subscript>1</subscript>--of--this--bridi].</gloss>
+        <gloss>I love you [reciprocity] [<place>x1</place>--of--this--bridi].</gloss>
       </interlinear-gloss>
     </example>
-    <para role="noindent">again involves the x<subscript>1</subscript> and x<subscript>2</subscript> places.</para>
+    <para role="noindent">again involves the <place>x1</place> and <place>x2</place> places.</para>
     <para>
       <indexterm type="lojban-word"><primary>soi</primary><secondary>use in expressing reciprocity</secondary>
       </indexterm>
@@ -2271,7 +2271,7 @@
 
       <interlinear-gloss>
         <jbo>mi bajykla ti soi vo'i se'u - ta</jbo>
-        <gloss>I runningly-go-to this [reciprocity] [x<subscript>3</subscript>--of--this--bridi] -- from that</gloss>
+        <gloss>I runningly-go-to this [reciprocity] [<place>x3</place>--of--this--bridi] -- from that</gloss>
         <natlang>I runningly-go to this from that and vice versa.</natlang>
       </interlinear-gloss>
     </example>
@@ -2708,7 +2708,7 @@
       has the place structure:
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is identical with x<subscript>2</subscript>, x<subscript>3</subscript>, ...</content>
+      <content><place>x1</place> is identical with <place>x2</place>, <place>x3</place>, ...</content>
     </definition>
     <para>
       <indexterm type="lojban-word"><primary>du</primary><secondary>rationale for selection of selma'o for</secondary>
@@ -2866,7 +2866,7 @@
 
       <interlinear-gloss>
         <jbo>fo'a goi lo kulnrsu'omi .i lo fo'arselsanga</jbo>
-        <gloss>x<subscript>6</subscript> stands-for the Finnish-culture . An x<subscript>6</subscript>-song.</gloss>
+        <gloss><place>x6</place> stands-for the Finnish-culture . An <place>x6</place>-song.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -2887,7 +2887,7 @@
       the lujvo corresponding to this is
       <valsi valid="maybe">zilrelselpinxe</valsi>
       (deleting the second place of
-      <jbophrase>se pinxe</jbophrase>). Deleting the x<subscript>1</subscript> place in this fashion would move all remaining places up by one. This would mean that
+      <jbophrase>se pinxe</jbophrase>). Deleting the <place>x1</place> place in this fashion would move all remaining places up by one. This would mean that
       <valsi valid="maybe">zilpavypinxe</valsi>
       has the same place structure as
       <valsi valid="maybe">zilrelselpinxe</valsi>,
@@ -3101,23 +3101,23 @@
     <cmavo-list>
       <cmavo-entry>
         <cmavo>vo'a</cmavo>
-        <description>x<subscript>1</subscript> of this bridi</description>
+        <description><place>x1</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'e</cmavo>
-        <description>x<subscript>2</subscript> of this bridi</description>
+        <description><place>x2</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'i</cmavo>
-        <description>x<subscript>3</subscript> of this bridi</description>
+        <description><place>x3</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'o</cmavo>
-        <description>x<subscript>4</subscript> of this bridi</description>
+        <description><place>x4</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'u</cmavo>
-        <description>x<subscript>5</subscript> of this bridi</description>
+        <description><place>x5</place> of this bridi</description>
       </cmavo-entry>
     </cmavo-list>
 
@@ -3254,7 +3254,7 @@
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>du</cmavo>
-        <description>identity: x<subscript>1</subscript> is identical to x<subscript>2</subscript>, x<subscript>3</subscript> ...</description>
+        <description>identity: <place>x1</place> is identical to <place>x2</place>, <place>x3</place> ...</description>
         <rafsi>dub</rafsi>
         <rafsi>du'o</rafsi>
       </cmavo-entry>

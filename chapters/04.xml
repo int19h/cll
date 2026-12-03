@@ -2250,7 +2250,7 @@
     <para role="noindent">
       <indexterm type="general"><primary>spaghetti</primary></indexterm>
       is a predicate with the place structure
-      <quote>x<subscript>1</subscript> is a quantity of spaghetti</quote>.
+      <quote><place>x1</place> is a quantity of spaghetti</quote>.
     </para>
 
     <para>

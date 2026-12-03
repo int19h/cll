@@ -61,9 +61,15 @@ do
 done
 cp -p "$navdir/toc.xhtml" "$epubbuilddir/toc.xhtml"
 
+nav_properties=nav
+if grep -q '<math' "$navdir/toc.xhtml"
+then
+  nav_properties="nav mathml"
+fi
 version="$(xmllint --nonet --loaddtd --xpath 'normalize-space(/*[local-name()="book"]/*[local-name()="info"]/*[local-name()="releaseinfo"])' "$builddir/cll.xml")"
 RELEASEINFO="$version" $brand fill <$srcdir/content.opf.s1 | \
-  sed "s/REPLACEDATE/$(date -u +%Y-%m-%dT%H:%M:%SZ)/" >$epubbuilddir/content.opf
+  sed -e "s/REPLACEDATE/$(date -u +%Y-%m-%dT%H:%M:%SZ)/" \
+      -e "s/properties=\"nav\"/properties=\"$nav_properties\"/" >$epubbuilddir/content.opf
 
 cd $epubbuilddir/
 

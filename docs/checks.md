@@ -100,6 +100,7 @@ node tests/test-prince-index.js
 | Recursive deletes | `scripts/safe-rm-tree.sh` refuses an empty or glob path, `/`, the home folder, a repository root, and any path outside its `--root`; a symbolic link path is unlinked and its target kept | `python3 scripts/test-safe-rm-tree.py` |
 | Chapter artwork | Chapters 1 to 21 each use one chapter picture. Each picture is a large RGBA PNG in `assets/media/`. No unreferenced chapter picture is shipped. The chapter 2 diagram keeps its size and padding. `orig/` holds the diagram source `chapter-2-diagram.svg` and no other `chapter-*.svg`. | `python3 scripts/test-chapter-pictures.py` |
 | MathML glyphs | Chapter math uses explicit glyphs for minus signs, primes, and multiplication stars. | `ruby scripts/lint-mathml-tokens.rb chapters/*.xml` |
+| Place names | Chapter place names use `<place>x1</place>`. | `ruby scripts/lint-place-names.rb chapters/*.xml` |
 | Guarded recursive delete | `scripts/safe_rmtree.py` refuses an empty root or path, a root or path with a control character, `/`, the home folder, a repository root, a glob, a path outside the root, and a path that escapes through `..` or a symbolic link. A symbolic-link path is unlinked without touching its target. | `python3 scripts/test-safe-rmtree.py` |
 | Well-formed book | The book header and all chapters together are well-formed XML, with no undefined entity and no duplicate ID | See [Quick run](#quick-run) |
 

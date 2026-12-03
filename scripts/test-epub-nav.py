@@ -16,6 +16,7 @@ from safe_rmtree import safe_rmtree
 
 SOURCE = Path(__file__).resolve().parent.parent
 XHTML = '{http://www.w3.org/1999/xhtml}'
+MATHML = '{http://www.w3.org/1998/Math/MathML}'
 XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 LISTS = {XHTML + 'dl', XHTML + 'ul', XHTML + 'ol'}
 
@@ -24,7 +25,14 @@ BOOK = '''<?xml version="1.0" encoding="UTF-8"?>
   <info><title>Fixture &amp; Book</title></info>
   <chapter xml:id="chapter-one">
     <title>First chapter <indexterm><primary>alpha</primary></indexterm></title>
-    <section xml:id="section-first"><title>First section</title><para>Text.</para></section>
+    <section xml:id="section-first">
+      <title>First section</title>
+      <para>Text with <place>x1</place>.</para>
+      <blockquote><para><place>x2</place> is a place name.</para></blockquote>
+      <informaltable><tgroup cols="1"><tbody>
+        <row><entry><place>x3</place></entry></row>
+      </tbody></tgroup></informaltable>
+    </section>
     <section xml:id="section-second">
       <title>The word <foreignphrase xml:lang="jbo">di'u</foreignphrase> and more</title>
       <para>Text.</para>
@@ -139,6 +147,18 @@ class EpubNav(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         return result
+
+    def test_place_math_keeps_its_namespace(self):
+        out = self.root / 'place-math'
+        self.transform(out)
+        page = load_xml(out / 'chapter-one.html')
+        for number, container in [('1', 'p'), ('2', 'blockquote'), ('3', 'td')]:
+            with self.subTest(container=container):
+                expected = f'.//{XHTML}{container}//{MATHML}math/{MATHML}msub'
+                subscripts = page.findall(expected)
+                self.assertTrue(any(node.findtext(MATHML + 'mi') == 'x'
+                                    and node.findtext(MATHML + 'mn') == number
+                                    for node in subscripts))
 
     def test_navigation_matches_the_visible_table_of_contents(self):
         out = self.root / 'with-nav' / 'pages'

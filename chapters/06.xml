@@ -229,9 +229,9 @@
     <para>All the English translations above are correct. Unlike English, Lojban does not force a choice between <quote>a market</quote>, <quote>the market</quote>, and <quote>markets</quote>: only the context tells which one the speaker means. (Lojban does have a way to give the number of markets, as <xref linkend="section-quantified-descriptions" /> explains.)</para>
     <para>The general purpose of all<indexterm type="general"><primary>descriptions</primary><secondary>importance of selbri first place in</secondary>
       </indexterm><indexterm type="general"><primary>descriptors</primary><secondary>purpose of</secondary>
-      </indexterm> descriptors is the same. Each one creates a sumti that refers to something which can occur in the x<subscript>1</subscript> place of the selbri in the description. So <jbophrase>lo zarci</jbophrase> refers to something that can fit the x<subscript>1</subscript> place of <valsi>zarci</valsi>: a market, or several markets.</para>
+      </indexterm> descriptors is the same. Each one creates a sumti that refers to something which can occur in the <place>x1</place> place of the selbri in the description. So <jbophrase>lo zarci</jbophrase> refers to something that can fit the <place>x1</place> place of <valsi>zarci</valsi>: a market, or several markets.</para>
     <para><indexterm type="lojban-word"><primary>lo</primary><secondary>and truth of selbri</secondary>
-      </indexterm><indexterm type="general"><primary>veridicality</primary></indexterm>The central property of <valsi>lo</valsi> is that it is <quote>veridical</quote>. That is, whatever <jbophrase>lo zarci</jbophrase> refers to must really be a market: it must be something which can appear in the x<subscript>1</subscript> place of a truthful bridi whose selbri is <valsi>zarci</valsi>. For this reason, the sentence</para>
+      </indexterm><indexterm type="general"><primary>veridicality</primary></indexterm>The central property of <valsi>lo</valsi> is that it is <quote>veridical</quote>. That is, whatever <jbophrase>lo zarci</jbophrase> refers to must really be a market: it must be something which can appear in the <place>x1</place> place of a truthful bridi whose selbri is <valsi>zarci</valsi>. For this reason, the sentence</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-fSxN">
       <title><anchor xml:id="c6e2d5" /></title>
 
@@ -581,7 +581,7 @@
     <para><indexterm type="general"><primary>distributivity</primary><secondary>contrasted with collective action</secondary>
       </indexterm>What exactly does this sentence claim? <xref linkend="example-random-id-mwhq" /> can describe two rather different situations. In the first, each of the three carried the piano alone, one after another: three separate feats of strength. Philosophers call this the <quote>distributive</quote> reading, because the carrying is distributed over the individuals, and each of them satisfies the selbri alone.</para>
     <para>Or perhaps, since pianos are heavy, person 1 lifted one end, person 2 the other, and person 3 supported the middle. Then none of them carried the piano alone; only all three together did. This is the <quote>collective</quote> reading.</para>
-    <para><xref linkend="example-random-id-mwhq" /> is neutral between the two readings. A plain description leaves this choice open, just as it leaves number open, and the context usually settles it. (For a piano, the collective reading is the likely guess. If the x<subscript>2</subscript> is a suitcase, the distributive reading is more likely.)</para>
+    <para><xref linkend="example-random-id-mwhq" /> is neutral between the two readings. A plain description leaves this choice open, just as it leaves number open, and the context usually settles it. (For a piano, the collective reading is the likely guess. If the <place>x2</place> is a suitcase, the distributive reading is more likely.)</para>
     <para><indexterm type="general"><primary>groups</primary></indexterm><indexterm type="general"><primary>groups</primary><secondary>traditionally called masses</secondary>
       </indexterm><indexterm type="general"><primary>masses</primary><see>groups</see></indexterm>But Lojban can also make the collective reading explicit. That is the job of the descriptors <valsi>loi</valsi>, <valsi>lei</valsi>, and <valsi>lai</valsi>, which refer to <quote>groups</quote> (in Lojban, <valsi>gunma</valsi>). (Older texts say <quote>masses</quote>, and they mean something rather different by it: see <xref linkend="appendix-changes" />.)</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-x6Ba">
@@ -686,7 +686,7 @@
       <xref linkend="chapter-connectives" />). You can convert groups to and from other kinds of reference with the qualifiers of
       <xref linkend="section-sumti-qualifiers" />. The underlying selbri for groups is
       <valsi>gunma</valsi>:
-      <quote>x<subscript>1</subscript> is a group with members x<subscript>2</subscript></quote>. A sumti like
+      <quote><place>x1</place> is a group with members <place>x2</place></quote>. A sumti like
       <jbophrase>loi ci prenu</jbophrase>
       means exactly the same as
       <jbophrase>lo gunma be lo ci prenu</jbophrase>, a group whose members are three people.
@@ -765,14 +765,14 @@
       is:
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is ordinary/common/typical/usual in property x<subscript>2</subscript> among the members of set x<subscript>3</subscript></content>
+      <content><place>x1</place> is ordinary/common/typical/usual in property <place>x2</place> among the members of set <place>x3</place></content>
     </definition>
     <para role="indent">
-      Why is it necessary for the x<subscript>3</subscript> place of
+      Why is it necessary for the <place>x3</place> place of
       <valsi>fadni</valsi>
       to be a set? Because it makes no sense for an individual to be typical of another individual: an individual is typical relative to a whole population. In order to make sure that the bridi containing
       <valsi>fadni</valsi>
-      is about an entire population, its x<subscript>3</subscript> place must be filled with a set:
+      is about an entire population, its <place>x3</place> place must be filled with a set:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-xIXo">
       <title><anchor xml:id="c6e4d4" /></title>
@@ -784,14 +784,14 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      Note that the x<subscript>2</subscript> place has been omitted; I am not specifying in exactly which way I am typical &ndash; whether in language knowledge, or age, or interests, or something else. If you change
+      Note that the <place>x2</place> place has been omitted; I am not specifying in exactly which way I am typical &ndash; whether in language knowledge, or age, or interests, or something else. If you change
       <valsi>lo'i</valsi>
       to
       <valsi>lo</valsi>
       in
       <xref linkend="example-random-id-xIXo" />, the sentence loses its whole point. The sumti
       <jbophrase>lo lobypli</jbophrase>
-      supplies a person or persons, and nobody can be typical <emphasis>of a person</emphasis>. The x<subscript>3</subscript> place of
+      supplies a person or persons, and nobody can be typical <emphasis>of a person</emphasis>. The <place>x3</place> place of
       <valsi>fadni</valsi>
       wants the population as a set, not its members.
     </para>
@@ -1506,7 +1506,7 @@
         <gloss>… - [quote] the red small-horse [unquote].</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent">The x<subscript>2</subscript> place of <valsi valid="maybe">selsinxa</valsi> (the x<subscript>1</subscript> place of <valsi>sinxa</valsi>) is a sign or symbol, and the x<subscript>1</subscript> place of <valsi valid="maybe">selsinxa</valsi> (the x<subscript>2</subscript> place of <valsi>sinxa</valsi>) is the thing represented by the sign. <xref linkend="example-random-id-MSVK" /> lets us use a symbol (namely the title of a book) to stand for the thing it is a symbol of (namely the book itself).</para>
+    <para role="indent">The <place>x2</place> place of <valsi valid="maybe">selsinxa</valsi> (the <place>x1</place> place of <valsi>sinxa</valsi>) is a sign or symbol, and the <place>x1</place> place of <valsi valid="maybe">selsinxa</valsi> (the <place>x2</place> place of <valsi>sinxa</valsi>) is the thing represented by the sign. <xref linkend="example-random-id-MSVK" /> lets us use a symbol (namely the title of a book) to stand for the thing it is a symbol of (namely the book itself).</para>
     <para>It is handy to have a shorter way of saying this:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Ajty">
       <title><anchor xml:id="c6e10d3" /></title>
@@ -2128,7 +2128,7 @@
 
       <interlinear-gloss>
         <jbo>lo cribe cu batci vo'a</jbo>
-        <gloss>The bear - bites what-is-in-the-x<subscript>1</subscript>-place.</gloss>
+        <gloss>The bear - bites what-is-in-the-<place>x1</place>-place.</gloss>
         <natlang>The bear bites itself.</natlang>
       </interlinear-gloss>
     </example>

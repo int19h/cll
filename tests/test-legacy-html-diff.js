@@ -110,12 +110,13 @@ test("legacy assets resolve against the book that supplied each tag", (t) => {
       '<object data="media/diagram.svg"></object>',
       '<span style="background-image: url(&quot;media/paper.png&quot;)">New text.</span>',
     ].join(" "),
-  });
+  }).replace('<html>', '<html manifest="cll.appcache">');
 
   const outputs = compare(folder, oldPage, newPage);
   for (const output of outputs) {
     for (const target of [
       'src="diff_old_xhtml_no_chunks/media/old.gif"',
+      'manifest="diff_new_xhtml_no_chunks/cll.appcache"',
       'href="diff_new_xhtml_no_chunks/final.css?build=2"',
       'href="diff_new_xhtml_no_chunks/fonts/book.woff2"',
       'src="diff_new_xhtml_no_chunks/assets/scripts/word-cards.js" data-words-src="words-data.js"',

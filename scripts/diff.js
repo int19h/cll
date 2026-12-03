@@ -95,6 +95,7 @@ function rebaseAssets(page, sourceFile, outputFile) {
       } else if (name === "style") {
         rebased = cssAssets(value);
       } else if (name === "src" || name === "poster" || name === "background" ||
+                 (name === "manifest" && element === "html") ||
                  (name === "data" && element === "object") ||
                  (/^(?:xlink:)?href$/.test(name) && /^(?:link|image|use|feimage|script|font-face-uri)$/.test(element))) {
         rebased = url(value);

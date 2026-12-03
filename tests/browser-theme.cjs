@@ -201,7 +201,7 @@ async function checkPersistence(context, [chapter, single], scheme) {
   await checkColors(page, scheme);
 }
 
-async function checkLightFallback(context, url, mode, scheme) {
+async function checkStylesheetFallback(context, url, mode, scheme, forced) {
   await context.route('**/assets/css/theme.css', async route => {
     if (mode === 'missing stylesheet') return route.abort();
     const response = await route.fetch();
@@ -211,27 +211,35 @@ async function checkLightFallback(context, url, mode, scheme) {
   });
   const page = await context.newPage();
   await page.goto(url);
-  await checkColors(page, 'light');
   assert.equal(await page.locator(switchMarkup).isVisible(), false);
-  const word = page.locator('a.glossterm:visible').first();
-  assert.equal(await word.evaluate(element => getComputedStyle(element).color), 'rgb(11, 72, 107)');
-  await page.keyboard.press('Shift');
-  await word.focus();
+  if (forced) {
+    await page.waitForFunction(() => matchMedia('(forced-colors: active)').matches);
+    await checkInk(page.locator('img[src$="/chapter-tour.png"]'));
+    await checkCardHighlight(page);
+  } else {
+    await checkColors(page, 'light');
+    const word = page.locator('a.glossterm:visible').first();
+    assert.equal(await word.evaluate(element => getComputedStyle(element).color), 'rgb(11, 72, 107)');
+    await page.keyboard.press('Shift');
+    await word.focus();
+  }
   const card = page.locator('.word-card');
   await card.waitFor();
-  assert.deepEqual(await card.evaluate(element => {
-    const style = getComputedStyle(element);
-    return [style.backgroundColor, style.color];
-  }), palette.light);
+  if (!forced) {
+    assert.deepEqual(await card.evaluate(element => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.color];
+    }), palette.light);
+  }
   if (screenshots) {
-    await page.screenshot({path: path.join(screenshots, `${mode.replaceAll(' ', '-')}-${scheme}.png`)});
+    const label = [mode.replaceAll(' ', '-'), forced ? 'forced' : 'normal', scheme].join('-');
+    await page.screenshot({path: path.join(screenshots, `${label}.png`)});
   }
 }
 
 async function checkDegradedModes(browser, urls) {
   for (const scheme of ['light', 'dark']) {
-    for (const mode of ['persistence', 'storage blocked', 'no script', 'script blocked',
-      'unsupported function', 'missing stylesheet']) {
+    for (const mode of ['persistence', 'storage blocked', 'no script', 'script blocked']) {
       const context = await browser.newContext({
         colorScheme: scheme,
         javaScriptEnabled: mode !== 'no script',
@@ -240,8 +248,6 @@ async function checkDegradedModes(browser, urls) {
       try {
         if (mode === 'persistence') {
           await checkPersistence(context, urls, scheme);
-        } else if (mode === 'unsupported function' || mode === 'missing stylesheet') {
-          await checkLightFallback(context, urls[0], mode, scheme);
         } else {
           if (mode === 'storage blocked') {
             await context.addInitScript(() => {
@@ -272,6 +278,22 @@ async function checkDegradedModes(browser, urls) {
         await context.close();
       }
       console.log(`chromium ${mode}, system ${scheme} passed`);
+    }
+    for (const mode of ['unsupported function', 'missing stylesheet']) {
+      for (const forced of [false, true]) {
+        const label = `${mode}, ${forced ? 'forced' : 'system'} ${scheme}`;
+        const context = await browser.newContext({
+          colorScheme: scheme, forcedColors: forced ? 'active' : 'none', serviceWorkers: 'block',
+        });
+        try {
+          await checkStylesheetFallback(context, urls[0], mode, scheme, forced);
+        } catch (error) {
+          throw new Error(label, {cause: error});
+        } finally {
+          await context.close();
+        }
+        console.log(`chromium ${label} passed`);
+      }
     }
   }
 }

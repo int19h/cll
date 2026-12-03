@@ -72,25 +72,6 @@
       filter: var(--cll-image-filter, none);
     }
 
-    /* Forced colours set prefers-color-scheme from the canvas. The browser
-       substitutes the book's colours, but it leaves image filters in place. */
-    @media (forced-colors: active) {
-      img {
-        filter: none;
-      }
-
-      .word-card-active {
-        background-color: Highlight;
-        color: HighlightText;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        img {
-          filter: invert(1);
-        }
-      }
-    }
-
     .tutci {
       background-color: light-dark(#eee, #2c2c2a);
       border-color: light-dark(#333, var(--cll-strong-rule));

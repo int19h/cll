@@ -23,6 +23,7 @@ const themeTags = [
   '<style>:root { color-scheme: light; }</style>',
   '<script src="assets/scripts/theme.js"></script>',
   '<link rel="stylesheet" href="assets/css/theme.css" media="screen" />',
+  '<link rel="stylesheet" href="assets/css/forced-colors.css" media="screen" />',
 ];
 const themeSwitch = [
   '<div class="theme-switch" role="group" aria-label="Colour theme" hidden="hidden">',

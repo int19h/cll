@@ -13,6 +13,7 @@
       <style>:root { color-scheme: light; }</style>
       <script src="assets/scripts/theme.js"></script>
       <link rel="stylesheet" href="assets/css/theme.css" media="screen" />
+      <link rel="stylesheet" href="assets/css/forced-colors.css" media="screen" />
     </xsl:if>
   </xsl:template>
 

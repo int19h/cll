@@ -4,9 +4,14 @@ module HtmlLinkPreviews
   MAX_DESCRIPTION_LENGTH = 200
   OMIT_INLINE = '.status-label, .status-label-inline, .footnote, .footnoteref, .display-none, .indexterm, script'
   LIST_INTRO = /\AThe following (?:experimental )?(?:cmavo|gismu)\b.*? discussed in this section[:.]/
-  EXAMPLE_INTRO = /\A(?:Consider (?:the |this )|Let us (?:now )?consider\b|Suppose we say\b|Using the facilities\b|What (?:does it mean|happens if)\b|We cannot express this\b|There are two plausible Lojban translations\b)/
+  EXAMPLE_INTROS = [
+    'Consider the ', 'Consider this ', 'Let us consider', 'Let us now consider',
+    "Let's look at", 'Suppose we say', 'Using the facilities', 'What does it mean',
+    'What happens if', 'We cannot express this', 'There are two plausible Lojban translations',
+    'The following brief dialogue is from', 'The Lojban bridi corresponding to Example'
+  ].freeze
   CROSS_REFERENCE_INTRO = /\A(?:This section is a logical continuation\b|\(The complete list of\b)/
-  CONTINUATION = /\A(?:and|or|which|when)\b/
+  CONTINUATION = /\A(?:and|or|which|when|where|has|is|that|we)\b/
   PLACE_NUMBER = /(?<![[:alnum:]_])x[0-9]+(?![[:alnum:]_])/
   SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉'
 
@@ -51,8 +56,11 @@ module HtmlLinkPreviews
       text = plain_text(paragraph)
       # DocBook can split a sentence around an example or a definition.
       if text.match?(CONTINUATION)
-        text = text.sub(/\A.*?[.!?] (?=[[:alpha:]])/, '')
-        next if text.match?(CONTINUATION)
+        next if paragraph.matches?('.noindent')
+        if paragraph.previous_element&.matches?('.blockquote')
+          text = text.sub(/\A[^.!?]*[.!?] /, '')
+          next if text.match?(CONTINUATION)
+        end
       end
       next if text.empty? || lead_in?(text, paragraph.next_element)
 
@@ -70,9 +78,8 @@ module HtmlLinkPreviews
     # A label for a table is often marked up as a paragraph.
     return true if following.matches?('.informaltable, .table') && text.length < 45
     return true if following.matches?('.blockquote') && text.end_with?(' has the place structure:')
-    return true if following.matches?('.blockquote') && text.start_with?('The following brief dialogue is from ')
 
-    following.matches?('.example') && text.length < 100 && text.match?(EXAMPLE_INTRO)
+    following.matches?('.example') && text.length < 100 && text.start_with?(*EXAMPLE_INTROS)
   end
 
   def self.plain_text(node)

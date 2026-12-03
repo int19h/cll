@@ -34,6 +34,7 @@ class HtmlLinkPreviewsTest < Minitest::Test
         <div class="informaltable"><table class="cmavo-list"><tr><td><p>A word list.</p></td></tr></table></div>
         <p>Consider the sentence:</p>
         <div class="interlinear-gloss-example example"><p>An example.</p></div>
+        <p class="noindent">which continues the sentence from before the example.</p>
         <p>  <em>zo'oi</em> quotes &quot;text&quot; &amp; keeps &lt;marks&gt;.
         The places are x1, x<sub>2</sub>, and <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>3</mn></msub></math>.
         <span class="status-label-inline">Established usage</span></p>

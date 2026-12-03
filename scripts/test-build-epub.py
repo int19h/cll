@@ -24,7 +24,7 @@ class EpubAssets(unittest.TestCase):
                 'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/util.rb',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
-                'epub/content.opf.s3', 'epub/cover.html',
+                'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
             ):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -35,7 +35,7 @@ class EpubAssets(unittest.TestCase):
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
-            (xhtml / 'final.css').write_text('body { color: black; }')
+            (xhtml / 'final.css').write_text('body { color: black; }\n')
             extra_types = {
                 'sample.ttf': 'font/ttf', 'sample.woff': 'font/woff',
                 'sample.woff2': 'font/woff2', 'sample.gif': 'image/gif',
@@ -222,6 +222,9 @@ class EpubAssets(unittest.TestCase):
             with zipfile.ZipFile(build / 'cll-rich.epub') as rich, zipfile.ZipFile(build / 'cll.epub') as plain:
                 self.assertEqual(rich.read('glossary.html'), plain.read('glossary.html'))
                 self.assertEqual(rich.read('toc.xhtml'), plain.read('toc.xhtml'))
+                self.assertEqual(plain.read('final.css'), b'body { color: black; }\n')
+                self.assertEqual(rich.read('final.css'), plain.read('final.css') +
+                                 (SOURCE / 'epub/word-notes.css').read_bytes())
                 self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
                 chapter = ET.fromstring(rich.read('chapter.html'))
                 epub_type = '{http://www.idpf.org/2007/ops}type'
@@ -239,6 +242,13 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(len(chapter.findall('.//{*}aside')), 1)
                 note = chapter.find(f'.//{{*}}aside[@id="{note_id}"]')
                 self.assertEqual(note.get(epub_type), 'footnote')
+                self.assertEqual(note.findtext('.//{*}strong[@class="epub-word-note-headword"]'), 'klama')
+                self.assertEqual(note.findtext('.//{*}span[@class="epub-word-note-label epub-word-note-type"]'), 'gismu')
+                self.assertEqual(note.findtext('.//{*}em[@class="epub-word-note-value"]'), 'kla')
+                self.assertEqual([label.text for label in note.findall('.//{*}strong[@class="epub-word-note-label"]')],
+                                 ['Glosses', 'Notes'])
+                self.assertIn('ibooks-dark-theme-use-custom-text-color',
+                              note.find('.//{*}span[@class="epub-word-note-meta ibooks-dark-theme-use-custom-text-color"]').get('class'))
                 self.assertIn('rafsi kla', ''.join(note.itertext()))
                 self.assertIn('come & go', ''.join(note.itertext()))
                 self.assertIsNotNone(note.find('.//{http://www.w3.org/1998/Math/MathML}math'))

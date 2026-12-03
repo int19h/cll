@@ -52,36 +52,48 @@ module EpubWordCards
     node['xml:lang'] = lang
   end
 
-  def self.paragraph(note, label)
-    p = part(note, 'p')
-    part(p, 'strong', label)
-    p.add_child(Nokogiri::XML::Text.new(' ', p.document))
-    p
+  def self.separate(parent, text = ' ')
+    parent.add_child(Nokogiri::XML::Text.new(text, parent.document))
+  end
+
+  def self.field(note, name, label)
+    paragraph = part(note, 'p', class: "epub-word-note-#{name}")
+    part(paragraph, 'strong', label, class: 'epub-word-note-label')
+    separate(paragraph)
+    part(paragraph, 'span')
+  end
+
+  def self.metadata(header, entry)
+    meta = part(header, 'span', class: 'epub-word-note-meta ibooks-dark-theme-use-custom-text-color')
+    type = entry['type']
+    if type && !type.empty?
+      part(meta, 'span', type, class: 'epub-word-note-label epub-word-note-type')
+    end
+    rafsi = entry.fetch('rafsi').join(' ')
+    [[entry['selmaho'], "selma'o", 'span'], [rafsi, 'rafsi', 'em']].each do |value, label, tag|
+      next if value.to_s.empty?
+      separate(meta, ' · ') if meta.children.any?
+      language(part(meta, 'span', label, class: 'epub-word-note-label'), 'jbo')
+      separate(meta)
+      language(part(meta, tag, value, class: 'epub-word-note-value'), 'jbo')
+    end
+    meta.remove if meta.children.empty?
   end
 
   def self.write_note(body, id, entry, glossary_href, glossary_links)
-    note = part(body, 'aside', id: id, 'epub:type': 'footnote', role: 'doc-footnote')
-    header = part(note, 'p')
-    language(part(header, 'strong', entry.fetch('word')), 'jbo')
-    metadata = part(header, 'small')
-    fields = [entry['type'], entry['selmaho'], entry.fetch('rafsi').join(' ')]
-    fields.zip([nil, "selma'o", 'rafsi']).each do |value, label|
-      next if value.to_s.empty?
-      metadata.add_child(Nokogiri::XML::Text.new(' · ', note.document))
-      if label
-        language(part(metadata, 'span', "#{label} #{value}"), 'jbo')
-      else
-        part(metadata, 'span', value)
-      end
-    end
-    metadata.remove if metadata.children.empty?
+    note = part(body, 'aside', id: id, 'epub:type': 'footnote', role: 'doc-footnote', class: 'epub-word-note')
+    header = part(note, 'p', class: 'epub-word-note-header')
+    language(part(header, 'strong', entry.fetch('word'), class: 'epub-word-note-headword'), 'jbo')
+    separate(header)
+    metadata(header, entry)
 
-    part(note, 'p').add_child(entry.fetch('definition'))
+    part(note, 'p', class: 'epub-word-note-definition').add_child(entry.fetch('definition'))
     if entry['glosses']
-      paragraph(note, 'Glosses').add_child(Nokogiri::XML::Text.new(entry.fetch('glosses'), note.document))
+      glosses = field(note, 'glosses', 'Glosses')
+      glosses.content = entry.fetch('glosses')
     end
     if entry['notes']
-      notes = paragraph(note, 'Notes')
+      notes = field(note, 'notes', 'Notes')
       notes.add_child(entry.fetch('notes'))
       notes.xpath('.//h:a[starts-with(@href, "#valsi-")]', NS).each do |link|
         target = link['href'].delete_prefix('#')
@@ -90,11 +102,11 @@ module EpubWordCards
         end
       end
     end
-    footer = part(note, 'p')
+    footer = part(note, 'p', class: 'epub-word-note-footer')
     part(footer, 'a', 'Open in the glossary', href: glossary_href)
     if (count = entry['examples'])
       noun = count == 1 ? 'example' : 'examples'
-      footer.add_child(Nokogiri::XML::Text.new(" · #{count} #{noun} there", note.document))
+      separate(footer, " · #{count} #{noun} there")
     end
   end
 

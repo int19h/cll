@@ -59,6 +59,7 @@ ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
 if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]
 then
   ruby "$basedir/scripts/epub_word_cards.rb" "$builddir/words-data.js" "${html_pages[@]}"
+  cat "$srcdir/word-notes.css" >> "$epubbuilddir/final.css"
 fi
 
 # The stylesheet run wrote the finished navigation document (issue #208).

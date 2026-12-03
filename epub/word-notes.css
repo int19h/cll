@@ -1,0 +1,91 @@
+/* Keep rules on the fields so they also apply when a reader copies the
+   contents of the aside into its own pop-up. */
+.epub-word-note {
+  margin: 0.9em 0;
+}
+
+.epub-word-note-header,
+.epub-word-note-definition,
+.epub-word-note-glosses,
+.epub-word-note-notes,
+.epub-word-note-footer {
+  margin: 0;
+  line-height: 1.35;
+  text-align: left;
+  text-indent: 0;
+  overflow-wrap: anywhere;
+}
+
+.epub-word-note-headword {
+  margin-right: 0.55em;
+  font-size: 1.25em;
+}
+
+.epub-word-note-meta {
+  color-scheme: light dark;
+  font-size: 0.94em;
+}
+
+.epub-word-note-label {
+  font-variant: small-caps;
+  font-weight: normal;
+  letter-spacing: 0.03em;
+}
+
+.epub-word-note-type {
+  color: #0b486b;
+}
+
+.epub-word-note-value {
+  color: #713b0d;
+}
+
+@media (prefers-color-scheme: dark) {
+  .epub-word-note-type {
+    color: #b2ddfa;
+  }
+
+  .epub-word-note-value {
+    color: #ffd396;
+  }
+}
+
+.epub-word-note-definition {
+  margin-top: 0.4em;
+}
+
+.epub-word-note-glosses,
+.epub-word-note-notes {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  column-gap: 0.6em;
+  align-items: baseline;
+}
+
+.epub-word-note-glosses {
+  margin-top: 0.3em;
+}
+
+.epub-word-note-glosses > .epub-word-note-label,
+.epub-word-note-notes,
+.epub-word-note-footer {
+  font-size: 0.94em;
+}
+
+.epub-word-note-notes,
+.epub-word-note-footer {
+  margin-top: 0.55em;
+  padding-top: 0.35em;
+  border-top: 1px dotted;
+}
+
+.epub-word-note-notes a,
+.epub-word-note-footer a {
+  color: inherit;
+  text-decoration: underline dashed;
+  text-underline-offset: 0.16em;
+}
+
+.epub-word-note-notes a[lang="jbo"] {
+  font-style: italic;
+}

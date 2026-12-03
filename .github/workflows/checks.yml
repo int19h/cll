@@ -39,7 +39,9 @@ jobs:
           ruby scripts/lint-mathml-tokens.rb chapters/*.xml
           ruby scripts/test-inline-math.rb
       - name: Chapter place names use semantic markup
-        run: ruby scripts/lint-place-names.rb chapters/*.xml
+        run: |
+          ruby scripts/test-lint-place-names.rb
+          ruby scripts/lint-place-names.rb chapters/*.xml
       - name: Assemble book (build header + chapters) and check well-formedness
         run: |
           { cat scripts/header.xml chapters/*.xml; echo '</book>'; } > book-assembled.xml

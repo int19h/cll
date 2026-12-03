@@ -10,7 +10,10 @@ cd "${1:?Give the HTML directory as the sole argument}"
 
 book_title=""
 if [[ "${CLL_LINK_PREVIEWS:-}" == yes ]]; then
-  book_title=$(xmllint --nonet --xpath 'normalize-space(/*/*[local-name()="head"]/*[local-name()="title"])' index.html)
+  book_title=$(ruby -rnokogiri -e '
+    document = Nokogiri::XML(File.read("index.html")) { |config| config.strict.nonet }
+    print document.at_css("head > title")&.text&.strip
+  ')
   [[ -n "$book_title" ]] || { echo "No book title in index.html" >&2; exit 1; }
 fi
 

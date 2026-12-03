@@ -64,7 +64,7 @@ module EpubWordCards
   end
 
   def self.metadata(header, entry)
-    meta = part(header, 'span', class: 'epub-word-note-meta ibooks-dark-theme-use-custom-text-color')
+    meta = part(header, 'span', class: 'epub-word-note-meta')
     type = entry['type']
     if type && !type.empty?
       part(meta, 'span', type, class: 'epub-word-note-label epub-word-note-type')

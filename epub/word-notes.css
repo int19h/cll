@@ -22,7 +22,6 @@
 }
 
 .epub-word-note-meta {
-  color-scheme: light dark;
   font-size: 0.94em;
 }
 
@@ -32,22 +31,10 @@
   letter-spacing: 0.03em;
 }
 
-.epub-word-note-type {
-  color: #0b486b;
-}
-
+/* The reader can set page colors independently of the system theme. */
+.epub-word-note-type,
 .epub-word-note-value {
-  color: #713b0d;
-}
-
-@media (prefers-color-scheme: dark) {
-  .epub-word-note-type {
-    color: #b2ddfa;
-  }
-
-  .epub-word-note-value {
-    color: #ffd396;
-  }
+  color: inherit;
 }
 
 .epub-word-note-definition {

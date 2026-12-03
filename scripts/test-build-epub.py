@@ -247,8 +247,7 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(note.findtext('.//{*}em[@class="epub-word-note-value"]'), 'kla')
                 self.assertEqual([label.text for label in note.findall('.//{*}strong[@class="epub-word-note-label"]')],
                                  ['Glosses', 'Notes'])
-                self.assertIn('ibooks-dark-theme-use-custom-text-color',
-                              note.find('.//{*}span[@class="epub-word-note-meta ibooks-dark-theme-use-custom-text-color"]').get('class'))
+                self.assertIsNotNone(note.find('.//{*}span[@class="epub-word-note-meta"]'))
                 self.assertIn('rafsi kla', ''.join(note.itertext()))
                 self.assertIn('come & go', ''.join(note.itertext()))
                 self.assertIsNotNone(note.find('.//{http://www.w3.org/1998/Math/MathML}math'))

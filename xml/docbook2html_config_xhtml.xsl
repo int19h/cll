@@ -9,10 +9,10 @@
     <!-- The comparison drivers set show.revisionflag. -->
     <xsl:if test="$show.revisionflag = 0">
       <meta name="color-scheme" content="light dark" />
+      <!-- Keep print light and use light on screen until the theme CSS applies. -->
+      <style>:root { color-scheme: light; }</style>
       <script src="assets/scripts/theme.js"></script>
       <link rel="stylesheet" href="assets/css/theme.css" media="screen" />
-      <!-- The meta element also applies in print. The book prints on white. -->
-      <style media="print">:root { color-scheme: light; }</style>
     </xsl:if>
   </xsl:template>
 

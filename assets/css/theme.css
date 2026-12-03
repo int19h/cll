@@ -1,198 +1,201 @@
 @media screen {
-  :root {
-    color-scheme: light dark;
-    --cll-paper: light-dark(white, #1b1b1a);
-    --cll-text: light-dark(black, #e4e1da);
-    --cll-muted: light-dark(#555, #aaa69e);
-    --cll-link: light-dark(#0b486b, #88bddc);
-    --cll-rule: light-dark(grey, #76746f);
-    --cll-strong-rule: #8f8b84;
-    --cll-status-generic: #b5a574;
-    --cll-ink-filter: invert(1) sepia(0.15) brightness(0.9);
-  }
+  /* Apply the palette and the switch only if the browser can use both colours. */
+  @supports (color: light-dark(white, black)) {
+    :root {
+      color-scheme: light dark;
+      --cll-paper: light-dark(white, #1b1b1a);
+      --cll-text: light-dark(black, #e4e1da);
+      --cll-muted: light-dark(#555, #aaa69e);
+      --cll-link: light-dark(#0b486b, #88bddc);
+      --cll-rule: light-dark(grey, #76746f);
+      --cll-strong-rule: #8f8b84;
+      --cll-status-generic: #b5a574;
+      --cll-ink-filter: invert(1) sepia(0.15) brightness(0.9);
+    }
 
-  :root[data-theme="light"] {
-    color-scheme: light;
-  }
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
 
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --cll-image-filter: var(--cll-ink-filter);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) {
+    :root[data-theme="dark"] {
+      color-scheme: dark;
       --cll-image-filter: var(--cll-ink-filter);
-    }
-  }
-
-  html, body {
-    background-color: var(--cll-paper);
-    color: var(--cll-text);
-  }
-
-  a {
-    color: var(--cll-link);
-  }
-
-  .whole-index a.indexterm {
-    background-color: var(--cll-paper);
-    color: var(--cll-text);
-  }
-
-  hr {
-    border-bottom-color: light-dark(#222, var(--cll-strong-rule));
-  }
-
-  nav.navheader .nav-prev {
-    border-right-color: var(--cll-rule);
-  }
-
-  nav.navheader .nav-next {
-    border-left-color: var(--cll-rule);
-  }
-
-  table td, table th {
-    border-left-color: var(--cll-rule);
-    border-right-color: var(--cll-rule);
-  }
-
-  table.vertsep > tbody > tr {
-    border-bottom-color: var(--cll-rule);
-  }
-
-  .book > .titlepage .release-version,
-  .book > .titlepage .release-date {
-    color: var(--cll-muted);
-  }
-
-  img {
-    filter: var(--cll-image-filter, none);
-  }
-
-  /* Forced colours set prefers-color-scheme from the canvas. The browser
-     substitutes the book's colours, but it leaves image filters in place. */
-  @media (forced-colors: active) {
-    img {
-      filter: none;
-    }
-
-    .word-card-active {
-      background-color: Highlight;
-      color: HighlightText;
     }
 
     @media (prefers-color-scheme: dark) {
-      img {
-        filter: invert(1);
+      :root:not([data-theme]) {
+        --cll-image-filter: var(--cll-ink-filter);
       }
     }
-  }
 
-  .tutci {
-    background-color: light-dark(#eee, #2c2c2a);
-    border-color: light-dark(#333, var(--cll-strong-rule));
-    color: var(--cll-text);
-    text-shadow: 0 1px 0 light-dark(#666, transparent);
-  }
+    html, body {
+      background-color: var(--cll-paper);
+      color: var(--cll-text);
+    }
 
-  .status-note, .status-mark {
-    --cll-status-ink: initial;
-    --cll-status-tint: var(--cll-status-generic);
-  }
+    a {
+      color: var(--cll-link);
+    }
 
-  .status-llg-ratified { --cll-status-ink: #7c2d12; --cll-status-tint: #d19884; }
-  .status-bpfk-approved { --cll-status-ink: #1e4a6b; --cll-status-tint: #7cabcd; }
-  .status-checkpointed { --cll-status-ink: #2e5a34; --cll-status-tint: #6eb577; }
-  .status-de-facto { --cll-status-ink: #5a4a16; --cll-status-tint: #bda451; }
-  .status-proposed { --cll-status-ink: #1f5f5b; --cll-status-tint: #45b6ae; }
-  .status-unsettled { --cll-status-ink: #8a1f1f; --cll-status-tint: #d79494; }
-  .status-editorial { --cll-status-ink: #3d3d3d; --cll-status-tint: #a6a6a6; }
-  .status-historical { --cll-status-ink: #6e5a44; --cll-status-tint: #b7a28a; }
+    .whole-index a.indexterm {
+      background-color: var(--cll-paper);
+      color: var(--cll-text);
+    }
 
-  /* Match the specificity of the status rules in master.css. */
-  p.status-note:is(.status-note) {
-    color: light-dark(#1f1a12, #dcd8d0);
-    border-left-color: light-dark(var(--cll-status-ink, #8a7a4a), var(--cll-status-tint));
-  }
+    hr {
+      border-bottom-color: light-dark(#222, var(--cll-strong-rule));
+    }
 
-  p.status-note:is(.status-note)::before,
-  span.status-mark:is(.status-mark)::after {
-    color: light-dark(var(--cll-status-ink, #5a4a16), var(--cll-status-tint));
-  }
+    nav.navheader .nav-prev {
+      border-right-color: var(--cll-rule);
+    }
 
-  p.status-note:is(.status-note) span.status-label {
-    border-color: light-dark(var(--cll-status-ink, #444), var(--cll-status-tint));
-  }
+    nav.navheader .nav-next {
+      border-left-color: var(--cll-rule);
+    }
 
-  span.status-also {
-    color: light-dark(#444, #aaa69e);
-  }
+    table td, table th {
+      border-left-color: var(--cll-rule);
+      border-right-color: var(--cll-rule);
+    }
 
-  span.status-mark {
-    border-bottom-color: light-dark(#8a7a4a, var(--cll-status-tint));
-  }
+    table.vertsep > tbody > tr {
+      border-bottom-color: var(--cll-rule);
+    }
 
-  .word-card, .word-card-active {
-    --word-card-paper: light-dark(#fff, #262624);
-    --word-card-text: var(--cll-text);
-    --word-card-edge: light-dark(#8c8c8c, #6a6864);
-    --word-card-rule: var(--cll-rule);
-    --word-card-label: light-dark(#444, #b8b4ab);
-    --word-card-glosses: light-dark(#333, #d6d2ca);
-    --word-card-notes: light-dark(#222, #dcd8d0);
-    --word-card-muted: var(--cll-muted);
-    --word-card-link: var(--cll-link);
-    --word-card-tint: light-dark(rgba(11, 72, 107, 0.08), rgba(136, 189, 220, 0.16));
-    --word-card-shadow-near: light-dark(rgba(0, 0, 0, 0.10), rgba(0, 0, 0, 0.45));
-    --word-card-shadow-far: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
-  }
+    .book > .titlepage .release-version,
+    .book > .titlepage .release-date {
+      color: var(--cll-muted);
+    }
 
-  /* The hidden attribute keeps the controls out of print and no-script HTML. */
-  .theme-switch-ready {
-    display: block;
-    text-align: center;
-    font-size: 0.85em;
-    color: var(--cll-muted);
-    margin-top: 8px;
-  }
+    img {
+      filter: var(--cll-image-filter, none);
+    }
 
-  .theme-switch-label {
-    margin-right: 0.3em;
-  }
+    /* Forced colours set prefers-color-scheme from the canvas. The browser
+       substitutes the book's colours, but it leaves image filters in place. */
+    @media (forced-colors: active) {
+      img {
+        filter: none;
+      }
 
-  .theme-switch button {
-    font: inherit;
-    background: none;
-    border: 0;
-    padding: 0 0.4em;
-    min-width: 24px;
-    min-height: 24px;
-    margin: 0;
-    color: var(--cll-link);
-    cursor: pointer;
-  }
+      .word-card-active {
+        background-color: Highlight;
+        color: HighlightText;
+      }
 
-  .theme-switch button + button {
-    border-left: 1px dotted var(--cll-rule);
-  }
+      @media (prefers-color-scheme: dark) {
+        img {
+          filter: invert(1);
+        }
+      }
+    }
 
-  .theme-switch button span {
-    border-bottom: 1px dashed currentColor;
-  }
+    .tutci {
+      background-color: light-dark(#eee, #2c2c2a);
+      border-color: light-dark(#333, var(--cll-strong-rule));
+      color: var(--cll-text);
+      text-shadow: 0 1px 0 light-dark(#666, transparent);
+    }
 
-  .theme-switch button[aria-pressed="true"] {
-    color: var(--cll-text);
-    cursor: default;
-  }
+    .status-note, .status-mark {
+      --cll-status-ink: initial;
+      --cll-status-tint: var(--cll-status-generic);
+    }
 
-  .theme-switch button[aria-pressed="true"] span {
-    border-bottom-style: none;
-  }
+    .status-llg-ratified { --cll-status-ink: #7c2d12; --cll-status-tint: #d19884; }
+    .status-bpfk-approved { --cll-status-ink: #1e4a6b; --cll-status-tint: #7cabcd; }
+    .status-checkpointed { --cll-status-ink: #2e5a34; --cll-status-tint: #6eb577; }
+    .status-de-facto { --cll-status-ink: #5a4a16; --cll-status-tint: #bda451; }
+    .status-proposed { --cll-status-ink: #1f5f5b; --cll-status-tint: #45b6ae; }
+    .status-unsettled { --cll-status-ink: #8a1f1f; --cll-status-tint: #d79494; }
+    .status-editorial { --cll-status-ink: #3d3d3d; --cll-status-tint: #a6a6a6; }
+    .status-historical { --cll-status-ink: #6e5a44; --cll-status-tint: #b7a28a; }
 
-  .theme-switch button:focus-visible {
-    outline: 2px solid var(--cll-link);
-    outline-offset: 2px;
-    border-radius: 2px;
+    /* Match the specificity of the status rules in master.css. */
+    p.status-note:is(.status-note) {
+      color: light-dark(#1f1a12, #dcd8d0);
+      border-left-color: light-dark(var(--cll-status-ink, #8a7a4a), var(--cll-status-tint));
+    }
+
+    p.status-note:is(.status-note)::before,
+    span.status-mark:is(.status-mark)::after {
+      color: light-dark(var(--cll-status-ink, #5a4a16), var(--cll-status-tint));
+    }
+
+    p.status-note:is(.status-note) span.status-label {
+      border-color: light-dark(var(--cll-status-ink, #444), var(--cll-status-tint));
+    }
+
+    span.status-also {
+      color: light-dark(#444, #aaa69e);
+    }
+
+    span.status-mark {
+      border-bottom-color: light-dark(#8a7a4a, var(--cll-status-tint));
+    }
+
+    .word-card, .word-card-active {
+      --word-card-paper: light-dark(#fff, #262624);
+      --word-card-text: var(--cll-text);
+      --word-card-edge: light-dark(#8c8c8c, #6a6864);
+      --word-card-rule: var(--cll-rule);
+      --word-card-label: light-dark(#444, #b8b4ab);
+      --word-card-glosses: light-dark(#333, #d6d2ca);
+      --word-card-notes: light-dark(#222, #dcd8d0);
+      --word-card-muted: var(--cll-muted);
+      --word-card-link: var(--cll-link);
+      --word-card-tint: light-dark(rgba(11, 72, 107, 0.08), rgba(136, 189, 220, 0.16));
+      --word-card-shadow-near: light-dark(rgba(0, 0, 0, 0.10), rgba(0, 0, 0, 0.45));
+      --word-card-shadow-far: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
+    }
+
+    /* The hidden attribute keeps the controls out of print and no-script HTML. */
+    .theme-switch-ready {
+      display: block;
+      text-align: center;
+      font-size: 0.85em;
+      color: var(--cll-muted);
+      margin-top: 8px;
+    }
+
+    .theme-switch-label {
+      margin-right: 0.3em;
+    }
+
+    .theme-switch button {
+      font: inherit;
+      background: none;
+      border: 0;
+      padding: 0 0.4em;
+      min-width: 24px;
+      min-height: 24px;
+      margin: 0;
+      color: var(--cll-link);
+      cursor: pointer;
+    }
+
+    .theme-switch button + button {
+      border-left: 1px dotted var(--cll-rule);
+    }
+
+    .theme-switch button span {
+      border-bottom: 1px dashed currentColor;
+    }
+
+    .theme-switch button[aria-pressed="true"] {
+      color: var(--cll-text);
+      cursor: default;
+    }
+
+    .theme-switch button[aria-pressed="true"] span {
+      border-bottom-style: none;
+    }
+
+    .theme-switch button:focus-visible {
+      outline: 2px solid var(--cll-link);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
   }
 }

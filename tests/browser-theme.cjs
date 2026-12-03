@@ -8,8 +8,23 @@ const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const engine = process.env.PLAYWRIGHT_ENGINE || 'chromium';
 const screenshots = process.env.THEME_SCREENSHOTS;
 const choices = ['Automatic', 'Light', 'Dark'];
+const switchMarkup = '.theme-switch';
+const palette = {
+  light: ['rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
+  dark: ['rgb(27, 27, 26)', 'rgb(228, 225, 218)'],
+};
 const minimumTarget = 24;
 const geometryTolerance = 0.001;
+
+async function checkColors(page, scheme) {
+  const [paper, ink] = palette[scheme];
+  const colors = await page.evaluate(() => [
+    getComputedStyle(document.documentElement).backgroundColor,
+    getComputedStyle(document.body).backgroundColor,
+    getComputedStyle(document.body).color,
+  ]);
+  assert.deepEqual(colors, [paper, paper, ink], `Expected the ${scheme} book palette`);
+}
 
 async function checkSpacing(page, controls) {
   const link = await page.getByRole('link', {name: 'Book Info Page', exact: true}).first().boundingBox();
@@ -105,7 +120,7 @@ async function checkPage(browser, url, width, scheme, forced, folder) {
     const picture = page.locator('img[src$="/chapter-tour.png"]');
     await picture.evaluate(image => image.decode());
     const controls = page.getByRole('group', {name: 'Colour theme'});
-    const button = choice => controls.getByRole('button', {name: choice, exact: true});
+    const button = choice => themeButton(page, choice);
     await checkSpacing(page, controls);
     const infoLink = page.getByRole('link', {name: 'Book Info Page', exact: true}).first();
     await infoLink.focus();
@@ -116,6 +131,7 @@ async function checkPage(browser, url, width, scheme, forced, folder) {
 
     for (const choice of choices) {
       if (choice !== 'Automatic') await button(choice).click();
+      if (!forced) await checkColors(page, choice === 'Automatic' ? scheme : choice.toLowerCase());
       for (const option of choices) {
         assert.equal(await button(option).getAttribute('aria-pressed'), String(option === choice));
         const underline = await button(option).locator('span').evaluate(element =>
@@ -138,6 +154,125 @@ async function checkPage(browser, url, width, scheme, forced, folder) {
     }
   } finally {
     await context.close();
+  }
+}
+
+function themeButton(page, name) {
+  return page.getByRole('group', {name: 'Colour theme'}).getByRole('button', {name, exact: true});
+}
+
+async function checkPersistence(context, [chapter, single], scheme) {
+  // Sample the preference while the parser is still at the start of the body.
+  // A script deferred until after parsing can otherwise pass a paint check.
+  await context.route(single, async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const probe = `<script>
+      window.themeAtBodyStart = document.documentElement.dataset.theme;
+      new PerformanceObserver((list, observer) => {
+        if (!list.getEntries().some(entry => entry.name === 'first-contentful-paint')) return;
+        window.paperAtFirstContentfulPaint = getComputedStyle(document.body).backgroundColor;
+        observer.disconnect();
+      }).observe({ type: 'paint', buffered: true });
+    </script>`;
+    assert.match(html, /<body\b[^>]*>/i);
+    await route.fulfill({response, body: html.replace(/<body\b[^>]*>/i, '$&' + probe)});
+  });
+  const page = await context.newPage();
+  const choice = scheme === 'light' ? 'Dark' : 'Light';
+  const selected = choice.toLowerCase();
+  await page.goto(chapter);
+  await themeButton(page, choice).click();
+  await checkColors(page, selected);
+
+  async function checkRestored() {
+    await page.waitForFunction(() => window.paperAtFirstContentfulPaint !== undefined);
+    assert.deepEqual(await page.evaluate(() => [
+      window.themeAtBodyStart, window.paperAtFirstContentfulPaint,
+    ]), [selected, palette[selected][0]]);
+    await checkColors(page, selected);
+  }
+  await page.goto(single);
+  await checkRestored();
+  await page.reload();
+  await checkRestored();
+  await themeButton(page, 'Automatic').click();
+  assert.equal(await page.evaluate(() => localStorage.getItem('cll-theme')), null);
+  await checkColors(page, scheme);
+}
+
+async function checkLightFallback(context, url, mode, scheme) {
+  await context.route('**/assets/css/theme.css', async route => {
+    if (mode === 'missing stylesheet') return route.abort();
+    const response = await route.fetch();
+    const css = await response.text();
+    assert.ok(css.includes('light-dark('));
+    await route.fulfill({response, body: css.replaceAll('light-dark(', 'unsupported-color(')});
+  });
+  const page = await context.newPage();
+  await page.goto(url);
+  await checkColors(page, 'light');
+  assert.equal(await page.locator(switchMarkup).isVisible(), false);
+  const word = page.locator('a.glossterm:visible').first();
+  assert.equal(await word.evaluate(element => getComputedStyle(element).color), 'rgb(11, 72, 107)');
+  await page.keyboard.press('Shift');
+  await word.focus();
+  const card = page.locator('.word-card');
+  await card.waitFor();
+  assert.deepEqual(await card.evaluate(element => {
+    const style = getComputedStyle(element);
+    return [style.backgroundColor, style.color];
+  }), palette.light);
+  if (screenshots) {
+    await page.screenshot({path: path.join(screenshots, `${mode.replaceAll(' ', '-')}-${scheme}.png`)});
+  }
+}
+
+async function checkDegradedModes(browser, urls) {
+  for (const scheme of ['light', 'dark']) {
+    for (const mode of ['persistence', 'storage blocked', 'no script', 'script blocked',
+      'unsupported function', 'missing stylesheet']) {
+      const context = await browser.newContext({
+        colorScheme: scheme,
+        javaScriptEnabled: mode !== 'no script',
+        serviceWorkers: 'block',
+      });
+      try {
+        if (mode === 'persistence') {
+          await checkPersistence(context, urls, scheme);
+        } else if (mode === 'unsupported function' || mode === 'missing stylesheet') {
+          await checkLightFallback(context, urls[0], mode, scheme);
+        } else {
+          if (mode === 'storage blocked') {
+            await context.addInitScript(() => {
+              Object.defineProperty(window, 'localStorage', {
+                get() { throw new DOMException('Storage is disabled', 'SecurityError'); },
+              });
+            });
+          }
+          if (mode === 'script blocked') {
+            await context.route('**/assets/scripts/theme.js', route => route.abort());
+          }
+          const page = await context.newPage();
+          await page.goto(urls[0]);
+          await checkColors(page, scheme);
+          if (mode === 'storage blocked') {
+            const choice = scheme === 'dark' ? 'Light' : 'Dark';
+            await themeButton(page, choice).click();
+            await checkColors(page, choice.toLowerCase());
+            await page.goto(urls[1]);
+            await checkColors(page, scheme);
+          } else {
+            assert.equal(await page.locator(switchMarkup).isVisible(), false);
+          }
+        }
+      } catch (error) {
+        throw new Error(`${mode}, system ${scheme}`, {cause: error});
+      } finally {
+        await context.close();
+      }
+      console.log(`chromium ${mode}, system ${scheme} passed`);
+    }
   }
 }
 
@@ -166,6 +301,7 @@ async function main() {
         }
       }
     }
+    if (engine === 'chromium') await checkDegradedModes(browser, urls);
   } finally {
     await browser.close();
   }

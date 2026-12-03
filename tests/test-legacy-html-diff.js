@@ -20,9 +20,9 @@ const previewTags = [
 
 const themeTags = [
   '<meta name="color-scheme" content="light dark" />',
+  '<style>:root { color-scheme: light; }</style>',
   '<script src="assets/scripts/theme.js"></script>',
   '<link rel="stylesheet" href="assets/css/theme.css" media="screen" />',
-  '<style media="print">:root { color-scheme: light; }</style>',
 ];
 const themeSwitch = [
   '<div class="theme-switch" role="group" aria-label="Colour theme" hidden="hidden">',
@@ -110,6 +110,8 @@ test("book theme markup stays out of both inputs to the legacy comparison", (t) 
     ["old only", page({ theme: true }), page(newPage)],
     ["new only", oldPage, page({ ...newPage, theme: true })],
     ["both", page({ theme: true }), page({ ...newPage, theme: true })],
+    ["older markup", oldPage, page({ ...newPage, theme: true })
+      .replace("<style>", '<style media="print">')],
   ]) {
     const outputs = compare(path.join(folder, label), oldHtml, newHtml);
     for (const [i, file] of variants.entries()) {

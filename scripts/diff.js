@@ -18,7 +18,7 @@ const bookTheme = new RegExp([
   String.raw`<meta\b(?=[^>]*\sname=["']color-scheme["'])[^>]*>`,
   String.raw`<script\b(?=[^>]*\ssrc=["'](?:\./)?assets/scripts/theme\.js["'])[^>]*>\s*</script>`,
   String.raw`<link\b(?=[^>]*\shref=["'](?:\./)?assets/css/theme\.css["'])[^>]*>`,
-  String.raw`<style\b(?=[^>]*\smedia=["']print["'])[^>]*>\s*:root\s*\{\s*color-scheme:\s*light;\s*\}\s*</style>`,
+  String.raw`<style(?:\s+media=["']print["'])?\s*>\s*:root\s*\{\s*color-scheme:\s*light;\s*\}\s*</style>`,
   String.raw`<div\b(?=[^>]*\sclass=["']theme-switch["'])[^>]*>[\s\S]*?</div>`,
 ].map(pattern => String.raw`\s*${pattern}`).join("|"), "gi");
 

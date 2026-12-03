@@ -75,17 +75,22 @@ class HtmlHeadTest(unittest.TestCase):
                 theme_meta = page.find(f'{XHTML}meta[@name="color-scheme"]')
                 theme_script = page.find(f'{XHTML}script[@src="assets/scripts/theme.js"]')
                 theme_style = page.find(f'{XHTML}link[@href="assets/css/theme.css"]')
-                print_style = page.find(f'{XHTML}style[@media="print"]')
+                fallback = page.find(f'{XHTML}style')
                 switch = page.find(f'{XHTML}div[@class="theme-switch"]')
                 if revisionflag == '1':
-                    self.assertEqual((theme_meta, theme_script, theme_style, print_style, switch), (None,) * 5)
+                    self.assertEqual((theme_meta, theme_script, theme_style, fallback, switch), (None,) * 5)
                 else:
                     self.assertEqual(theme_meta.get('content'), 'light dark')
                     self.assertIsNone(theme_script.get('defer'))
                     self.assertIsNone(theme_script.get('async'))
                     self.assertIsNone(theme_script.get('type'))
                     self.assertEqual(theme_style.get('media'), 'screen')
-                    self.assertEqual(print_style.text, ':root { color-scheme: light; }')
+                    self.assertEqual(fallback.attrib, {})
+                    self.assertEqual(fallback.text, ':root { color-scheme: light; }')
+                    elements = list(page)
+                    self.assertLess(elements.index(theme_meta), elements.index(fallback))
+                    self.assertLess(elements.index(fallback), elements.index(theme_script))
+                    self.assertLess(elements.index(fallback), elements.index(theme_style))
                     self.assertEqual(switch.get('hidden'), 'hidden')
 
     def test_fraction_thickness_preserves_explicit_values(self):

@@ -13,6 +13,7 @@
   <!-- Add in the back to book info link -->
   <xsl:template name="user.header.content">
     <xsl:call-template name="back-to-info-link"/>
+    <xsl:call-template name="theme-switch"/>
     <hr/>
   </xsl:template>
   

@@ -81,7 +81,7 @@ python3 scripts/test-context-assets.py
 python3 scripts/test-build-version.py
 node tests/test-run-probes.js
 node tests/test-audio-loading.js
-node --test tests/test-legacy-html-diff.js tests/test-legacy-diff-breaks.js
+node tests/test-legacy-html-diff.js
 node tests/test-offline-worker.js
 node tests/test-offline-register.js
 node tests/test-prince-index-guard.js
@@ -271,7 +271,7 @@ If the workflow changes the pin, use the commit in `.github/workflows/checks.yml
 | Comma syllables | camxes splits each word in `scripts/reviewed-comma-words.json` into syllables at its commas | `ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js` |
 | Probe runner | `tests/run-probes.js` reports parser failures correctly | `node tests/test-run-probes.js` |
 | Audio loading | `assets/scripts/sance-next.js`, which plays pronunciation audio in the HTML book, handles loading failures | `node tests/test-audio-loading.js` |
-| Legacy HTML comparison | Both output forms resolve assets, omit preview tags, and allow adjacent edits to wrap | `node --test tests/test-legacy-html-diff.js tests/test-legacy-diff-breaks.js` |
+| Legacy HTML comparison | Both output forms omit preview tags and mark changes in the book text | `node tests/test-legacy-html-diff.js` |
 | Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
 | Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver | `node tests/test-offline-register.js` |
 | Prince index | The Prince scripts that check and format the index | `node tests/test-prince-index-guard.js`, `node tests/test-prince-index-prep.js`, and `node tests/test-prince-index.js` |

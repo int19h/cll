@@ -1646,9 +1646,10 @@ class Differ:
             if b.status not in ('chg', 'movechg'):
                 continue
             o = b.partner
-            if (b.el in self.new.row_keys and o.el in self.old.row_keys
-                    and (len(b.el) == len(o.el) or self.row_column_anchors(o.el, b.el))):
-                continue
+            if b.el in self.new.row_keys and o.el in self.old.row_keys:
+                old_parallel, new_parallel = self.parallel_cell_keys(o.el, b.el)
+                if len(b.el) == len(o.el) or (old_parallel and old_parallel == new_parallel):
+                    continue
             fo = Flat(o.el, self.old.parent, o.tag in VERBATIM)
             fn = Flat(b.el, self.new.parent, b.tag in VERBATIM)
             ko = [t.key for t in fo.content()]
@@ -1827,15 +1828,15 @@ class Differ:
             changed = self.diff_inline(o.el, b.el, verb)
         self.count('changed_blocks' if changed else 'changed_blocks_ws_only')
 
-    def row_column_anchors(self, old, new):
-        old_parallel = self.old.row_keys.get(parallel_row(self.old, old), ())
-        new_parallel = self.new.row_keys.get(parallel_row(self.new, new), ())
-        return column_anchors(old_parallel, new_parallel, len(old), len(new))
+    def parallel_cell_keys(self, old, new):
+        return (self.old.row_keys.get(parallel_row(self.old, old), ()),
+                self.new.row_keys.get(parallel_row(self.new, new), ()))
 
     def diff_gloss_cells(self, old, new):
         old_cells, new_cells = list(old), list(new)
         old_keys, new_keys = self.old.row_keys[old], self.new.row_keys[new]
-        anchors = self.row_column_anchors(old, new)
+        old_parallel, new_parallel = self.parallel_cell_keys(old, new)
+        anchors = column_anchors(old_parallel, new_parallel, len(old_cells), len(new_cells))
 
         def compare_cell(oi, ni):
             if old_keys[oi] == new_keys[ni]:

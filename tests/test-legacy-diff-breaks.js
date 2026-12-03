@@ -16,7 +16,7 @@ test("opposite edits can wrap in either order and in any element", () => {
     `<td>${old}<wbr /> ${mark}<ins>new</ins></td>`);
   assert.equal(addEditBreaks(`<h2><span>${old}</span><!-- comment -->${mark}${next}</h2>`),
     `<h2><span>${old}</span><!-- comment --><wbr />${mark}${next}</h2>`);
-  const unchanged = `<p>${old} ${next}${next} ${old}<ins-extra>text</ins-extra></p>` +
+  const unchanged = `<p>${old} ${next}${next} ${old}<ins-extra>text</ins-extra></p><p>${mark}<ins> \n</ins></p>` +
     `<!-- ${old}${next} --><script>"${old}${next}"</script>`;
   assert.equal(addEditBreaks(unchanged), unchanged);
 });

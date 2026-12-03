@@ -9,6 +9,7 @@ const engine = process.env.PLAYWRIGHT_ENGINE || 'chromium';
 const screenshots = process.env.THEME_SCREENSHOTS;
 const choices = ['Automatic', 'Light', 'Dark'];
 const minimumTarget = 24;
+const geometryTolerance = 0.001;
 
 async function checkSpacing(page, controls) {
   const link = await page.getByRole('link', {name: 'Book Info Page', exact: true}).first().boundingBox();
@@ -17,14 +18,17 @@ async function checkSpacing(page, controls) {
   for (const choice of choices) {
     const button = await controls.getByRole('button', {name: choice, exact: true}).boundingBox();
     assert.ok(button);
-    assert.ok(button.width >= minimumTarget && button.height >= minimumTarget,
+    // Browser coordinates can round a 24 px edge just below 24.
+    assert.ok(button.width + geometryTolerance >= minimumTarget &&
+      button.height + geometryTolerance >= minimumTarget,
       `${choice} is smaller than 24 by 24 CSS px: ${JSON.stringify(button)}`);
 
     // The info link is short. Its WCAG spacing circle must clear each button.
     if (link.width < minimumTarget || link.height < minimumTarget) {
       const nearestX = Math.max(button.x, Math.min(linkCenter.x, button.x + button.width));
       const nearestY = Math.max(button.y, Math.min(linkCenter.y, button.y + button.height));
-      assert.ok(Math.hypot(linkCenter.x - nearestX, linkCenter.y - nearestY) >= minimumTarget / 2,
+      const distance = Math.hypot(linkCenter.x - nearestX, linkCenter.y - nearestY);
+      assert.ok(distance + geometryTolerance >= minimumTarget / 2,
         `Book Info Page is too close to ${choice}`);
     }
   }

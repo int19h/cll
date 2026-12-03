@@ -1700,6 +1700,25 @@ class Differ:
             b.status, p.status = 'del', 'ins'
             b.partner = p.partner = None
             self.count('moves_demoted')
+        self.split_glosses_without_shared_grid()
+
+    def split_glosses_without_shared_grid(self):
+        # Enforce this after similarity and move decisions, including exact matches.
+        old_rows = {b.el: b for b in self.old.blocks if b.el in self.old.row_keys}
+        new_rows = {b.el: b for b in self.new.blocks if b.el in self.new.row_keys}
+        for new in new_rows.values():
+            old = new.partner
+            if new.tag != 'gloss' or old is None:
+                continue
+            old_lojban = old_rows.get(parallel_row(self.old, old.el))
+            new_lojban = new_rows.get(parallel_row(self.new, new.el))
+            if old_lojban is None and new_lojban is None:
+                continue
+            if old_lojban is not None and new_lojban is not None and old_lojban.partner is new_lojban:
+                continue
+            old.status, new.status = 'del', 'ins'
+            old.partner = new.partner = None
+            self.count('glosses_split_with_lojban')
 
     def representable(self, O):
         t = local(O.tag)
@@ -1973,6 +1992,14 @@ class Differ:
     def insert_old(self):
         so = Summary(self.old)
         self.so = so
+        self.deleted_lojban_rows = {}
+        self.new_lojban_for_gloss = {}
+        self.last_new_gloss = {}
+        for row in self.new.row_keys:
+            lojban = parallel_row(self.new, row)
+            if lojban is not None:
+                self.new_lojban_for_gloss[row] = lojban
+                self.last_new_gloss[lojban] = row
         deleted_files = []
         todo = []
 
@@ -1997,6 +2024,8 @@ class Differ:
             if not self.place(O, nodes):
                 self.unplaced.append(O)
                 self.count('unplaced')
+            elif O in self.old.row_keys and len(nodes) == 1 and local(nodes[0].tag) == 'jbo':
+                self.deleted_lojban_rows[O] = nodes[0]
         return deleted_files
 
     def old_file_of(self, root):
@@ -2296,6 +2325,11 @@ class Differ:
         """Insert nodes (the reconstruction of old-only O) at O's old place
         in the new book."""
         old, so = self.old, self.so
+        lojban = self.deleted_lojban_rows.get(parallel_row(old, O))
+        if lojban is not None:
+            self.insert_after(lojban, nodes)
+            return True
+        inserting_lojban = local(O.tag) == 'jbo' and O in old.row_keys
         P = old.parent.get(O)
         sibs = [c for c in P if is_el(c)]
         idx = sibs.index(O)
@@ -2304,6 +2338,10 @@ class Differ:
                 S = [b for b in so.blocks_under(X) if b.status in SURV][-1]
                 Xn = self.counterpart(X, S)
                 if Xn is not None:
+                    if inserting_lojban:
+                        # Keep the surrounding new word row and glosses together.
+                        lojban = self.new_lojban_for_gloss.get(Xn, Xn)
+                        Xn = self.last_new_gloss.get(lojban, Xn)
                     anchor = self._anchor_after(Xn)
                     self.insert_after(Xn, self.merge_singletons(self.parent_of[anchor], nodes))
                     return True
@@ -2313,6 +2351,8 @@ class Differ:
                 S = [b for b in so.blocks_under(X) if b.status in SURV][0]
                 Xn = self.counterpart(X, S)
                 if Xn is not None:
+                    if inserting_lojban:
+                        Xn = self.new_lojban_for_gloss.get(Xn, Xn)
                     anchor = self._anchor_before(Xn)
                     self.insert_before(Xn, self.merge_singletons(self.parent_of[anchor], nodes))
                     return True

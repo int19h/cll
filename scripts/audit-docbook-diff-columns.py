@@ -44,10 +44,19 @@ def audit(current, implementation, repo, old_ref, new_ref):
     differ.split_low_similarity()
     differ.plan_moves()
     checks = []
+    mixed_groups = set()
+    old_blocks = {block.el: block for block in old.blocks}
+    new_blocks = {block.el: block for block in new.blocks}
     for before in old.blocks:
         after = before.partner
         if (after is None or before.el not in old.row_keys or after.el not in new.row_keys):
             continue
+        if before.tag == after.tag == 'gloss':
+            old_lojban = old_blocks.get(current.parallel_row(old, before.el))
+            new_lojban = new_blocks.get(current.parallel_row(new, after.el))
+            if ((old_lojban is not None or new_lojban is not None)
+                    and (old_lojban is None or new_lojban is None or old_lojban.partner is not new_lojban)):
+                mixed_groups.add(new.parent[after.el])
         for i, j in row_pairs(current, old, new, before, after):
             old_key, new_key = old.row_keys[before.el][i], new.row_keys[after.el][j]
             if old_key[0] == new_key[0]:
@@ -73,8 +82,9 @@ def audit(current, implementation, repo, old_ref, new_ref):
         print(f'  {block.file} {example} {block.tag} {i + 1}->{j + 1}: {new_key[0]!r}')
     print(f'{old_ref}: {len(checks)} identical-text pairs checked; '
           f'{errors["jbo"]} Lojban and {errors["gloss"]} gloss violations; '
-          f'{same_text_new_meaning} marked semantic changes with the same plain text')
-    return sum(errors.values())
+          f'{same_text_new_meaning} marked semantic changes with the same plain text; '
+          f'{len(mixed_groups)} groups pair glosses without paired Lojban rows')
+    return sum(errors.values()) + len(mixed_groups)
 
 
 def main():

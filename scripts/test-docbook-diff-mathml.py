@@ -190,7 +190,7 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
             self.skipTest('Set CLL_GLOSS_CELLS to the edition’s scripts/gloss-cells.rb')
         return renderer
 
-    def render_gloss_rows(self, xml, renderer):
+    def render_gloss_document(self, xml, renderer):
         command = ['ruby', '-r', renderer, '-e', """
             doc = Nokogiri::XML(STDIN.read) { |config| config.strict.nonet }
             doc.xpath('//interlinear-gloss/jbo | //interlinear-gloss/gloss').each do |row|
@@ -200,7 +200,10 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
         """]
         result = subprocess.run(command, input=xml, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        return ET.fromstring(result.stdout).find('.//interlinear-gloss')
+        return ET.fromstring(result.stdout)
+
+    def render_gloss_rows(self, xml, renderer):
+        return self.render_gloss_document(xml, renderer).find('.//interlinear-gloss')
 
     def test_place_edits_keep_renderer_gloss_cells(self):
         renderer = self.gloss_renderer()
@@ -362,6 +365,51 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
                 for i, word in enumerate(new_jbo.split()):
                     if i not in marked:
                         self.assertEqual(''.join(cells[i].itertext()).strip(), word, xml)
+
+    def test_split_lojban_rows_keep_separate_glosses(self):
+        renderer = self.gloss_renderer()
+        # c10e12d15 against official CLL 1.1.
+        old_lojban = 'mi morsi ba le nu mi jmive'
+        new_lojban = 'la .berger. cu cliva lo kumfa ba lo nu la .klark. cu tavla'
+        old_gloss = 'I am-dead [future] the event-of I live.'
+        new_gloss = '- Berger - leaves the room [future] the event-of - Clark - speaks.'
+
+        def example(prefix, lojban, gloss):
+            return ('<example xml:id="example-random-id-xAb2"><title>Future</title>'
+                    f'<interlinear-gloss>{prefix}<jbo>{lojban}</jbo><gloss>{gloss}</gloss>'
+                    '<natlang>Future example.</natlang></interlinear-gloss></example>')
+
+        def readings(text):
+            return tuple('' if word == '-' else word for word in text.split())
+
+        for old_prefix, new_prefix in (
+            ('', ''),
+            ('<jbo>coi do</jbo><gloss>one one</gloss>',
+             '<jbo>coi mi</jbo><gloss>xyz xyz</gloss>'),
+        ):
+            with self.subTest(old_prefix=old_prefix):
+                xml, stats = self.run_diff(example(old_prefix, old_lojban, old_gloss),
+                                           example(new_prefix, new_lojban, new_gloss),
+                                           renderer=renderer)
+                root = self.render_gloss_document(xml, renderer)
+                pairs, neighboring_glosses = [], []
+                for group in root.findall('.//interlinear-gloss'):
+                    lojban = None
+                    for row in group.findall('tr'):
+                        cells = tuple(''.join(cell.itertext()).strip() for cell in row)
+                        if row.get('class') == 'jbo':
+                            lojban = cells
+                        else:
+                            self.assertIsNotNone(lojban, xml)
+                            if lojban[0] == 'coi':
+                                neighboring_glosses.append(cells)
+                            else:
+                                pairs.append((lojban, cells))
+                self.assertCountEqual(pairs, [(readings(old_lojban), readings(old_gloss)),
+                                              (readings(new_lojban), readings(new_gloss))], xml)
+                expected_neighbors = [('one', 'one'), ('xyz', 'xyz')] if old_prefix else []
+                self.assertCountEqual(neighboring_glosses, expected_neighbors, xml)
+                self.assertEqual(stats['stats'].get('glosses_split_with_lojban'), 1, xml)
 
     def test_swaps_keep_anchors_with_edited_extra_and_multiple_rows(self):
         renderer = self.gloss_renderer()

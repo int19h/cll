@@ -75,7 +75,7 @@ $subtitle_elem
 <surname>Cowan</surname>
 </personname>
 </author>
-<othercredit>
+<othercredit role=\"reviser-credit\">
 <orgname>
 revised by $reviser
 </orgname>

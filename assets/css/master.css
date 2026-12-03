@@ -243,21 +243,8 @@ print display
 
   /* Yes, absolute padding.  If you can think of something better to
    * put this stuff at the bottom of the page... */
-  h2.othercredit {
+  h2.othercredit:not(.reviser-credit) {
     padding-top: 140pt;
-  }
-
-  /* The first othercredit is the reviser credit from .env ("revised by
-   * ..."), which sits directly under the author. Only the publisher line
-   * after it goes to the bottom of the page. The two othercredits are
-   * always followed by the release info, so the reviser credit is the
-   * third wrapper from the end, with or without a subtitle. */
-  .book > .titlepage > div > div:nth-last-child(3) h2.othercredit {
-    padding-top: 0;
-    margin-top: 1em;
-    text-align: center;
-    font-style: italic;
-    font-weight: normal;
   }
 }
 /****
@@ -956,6 +943,13 @@ hr {
   margin: 1em 0;
 }
 
+.book > .titlepage h2.othercredit.reviser-credit {
+  margin-top: 1em;
+  text-align: center;
+  font-style: italic;
+  font-weight: normal;
+}
+
 /* Index letter groups are h2. This matches a browser h3 outside the
    screen. The screen rule below matches the old screen h3. */
 .indexdiv > h2 {
@@ -1070,10 +1064,9 @@ screen display
     margin-right: auto;
   }
 
-  .book > .titlepage h2.othercredit {
+  .book > .titlepage h2.othercredit:not(.reviser-credit) {
     font-size: 110%;
     margin: 1em auto 0.5em auto;
-    text-align: center;
   }
 
   .indexdiv > h2 {

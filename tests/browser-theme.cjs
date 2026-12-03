@@ -69,6 +69,27 @@ async function checkInk(picture, file) {
     `Too little ink contrasts with the canvas: ${JSON.stringify(result)}`);
 }
 
+async function checkCardHighlight(page) {
+  await page.keyboard.press('Shift');
+  await page.locator('a.glossterm:visible').first().focus();
+  const active = page.locator('.word-card-active');
+  await active.waitFor();
+  const [word, system] = await active.evaluate(element => {
+    const sample = document.createElement('span');
+    sample.style.backgroundColor = 'Highlight';
+    sample.style.color = 'HighlightText';
+    document.body.append(sample);
+    const colours = node => {
+      const style = getComputedStyle(node);
+      return [style.backgroundColor, style.color];
+    };
+    const result = [colours(element), colours(sample)];
+    sample.remove();
+    return result;
+  });
+  assert.deepEqual(word, system);
+}
+
 async function checkPage(browser, url, width, scheme, forced, folder) {
   const context = await browser.newContext({
     colorScheme: scheme,
@@ -113,6 +134,7 @@ async function checkPage(browser, url, width, scheme, forced, folder) {
           clip: {x: group.x, y: link.y, width: group.width, height: group.y + group.height - link.y + 4},
         });
       }
+      if (forced) await checkCardHighlight(page);
     }
   } finally {
     await context.close();

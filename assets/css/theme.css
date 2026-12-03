@@ -77,6 +77,11 @@
       filter: none;
     }
 
+    .word-card-active {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
     @media (prefers-color-scheme: dark) {
       img {
         filter: invert(1);

@@ -398,6 +398,9 @@ w=$main_w
 # --- gen-site-index.sh
 s="$t/site"; mkdir -p "$s"/{1.3.5,1.3.6-rc1,1.3.6-rc2,1.3.6,notaversion}
 bash "$here/gen-site-index.sh" "$s" >/dev/null
+eq "landing page includes the text-only preview tags" \
+  $'name="description"\nproperty="og:title"\nproperty="og:description"\nproperty="og:site_name"\nproperty="og:type"\nname="twitter:card"\nname="theme-color"' \
+  "$(grep -oE '(name|property)="(description|og:[^"]+|twitter:[^"]+|theme-color)"' "$s/index.html")"
 eq "landing page lists only final releases" \
   '1.3.6</a> <span class="muted">(latest)</span>|1.3.5</a>' \
   "$(grep -o '[0-9][0-9.rc-]*</a>.*'  "$s/index.html" | sed 's|<div>$||' | paste -sd'|')"

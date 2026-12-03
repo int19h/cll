@@ -47,11 +47,20 @@ HTML
 fi
 
 # top-level landing page
+book_title='The Contemporary Lojban Language'
+description='Browse editions of The Contemporary Lojban Language, a community reference for current Lojban. Read online or find downloads.'
 {
   cat <<HTML
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Contemporary Lojban Language</title>
+<title>$book_title</title>
+<meta name="description" content="$description">
+<meta property="og:title" content="$book_title">
+<meta property="og:description" content="$description">
+<meta property="og:site_name" content="$book_title">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#1f5f5b">
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1rem}
 h1{font-size:1.6rem}a{color:#0b6}li{margin:.5rem 0}.muted{color:#666;font-size:.9rem}
 .latest{font-weight:600}</style>

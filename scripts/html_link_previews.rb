@@ -12,6 +12,11 @@ module HtmlLinkPreviews
   ].freeze
   CROSS_REFERENCE_INTRO = /\A(?:This section is a logical continuation\b|\(The complete list of\b)/
   CONTINUATION = /\A(?:and|or|which|when|where|has|is|that|we)\b/
+  EXCLUDED_BLOCK = '.example, .blockquote, blockquote, .informaltable, .table, table, ' \
+                   '.itemizedlist, .orderedlist, .variablelist, .bullets, ul, ol, dl, ' \
+                   '.figure, .mediaobject, .equation, .informalequation, pre'
+  SENTENCE_END = /[.!?]+(?: ?[”’"')\]])*(?= |\z)/
+  NON_SENTENCE_PERIOD = /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|cf|e\.g|i\.e|[A-Z])|(?:\A| )\.\S+)\z/
   PLACE_NUMBER = /(?<![[:alnum:]_])x[0-9]+(?![[:alnum:]_])/
   SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉'
 
@@ -62,11 +67,34 @@ module HtmlLinkPreviews
           next if text.match?(CONTINUATION)
         end
       end
-      next if text.empty? || lead_in?(text, paragraph.next_element)
+      following = paragraph.next_element
+      following = following.next_element while following&.matches?('p.allowbreaks') && following.text.strip.empty?
+      next if text.empty? || lead_in?(text, following)
 
-      return text
+      text = end_before_block(text) if following&.matches?(EXCLUDED_BLOCK)
+      return text unless text.empty?
     end
     nil
+  end
+
+  def self.end_before_block(text)
+    last_end = nil
+    text.scan(SENTENCE_END) do
+      ending = Regexp.last_match
+      next if ending[0].start_with?('.') && text[0...ending.begin(0)].match?(NON_SENTENCE_PERIOD)
+
+      # Punctuation inside a quote or parentheses can precede more of
+      # the same sentence, as in “What?” he asked.
+      if ending[0].match?(/[”’"')\]]/) && text[ending.end(0)..].match?(/\A [[:lower:]]/)
+        next
+      end
+      last_end = ending.end(0)
+    end
+
+    return text[0...last_end] if last_end
+
+    # A complete introduction can end in a colon before a list or example.
+    text.end_with?(':') ? text : ''
   end
 
   def self.lead_in?(text, following)

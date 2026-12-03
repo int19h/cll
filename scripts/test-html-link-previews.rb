@@ -60,6 +60,27 @@ class HtmlLinkPreviewsTest < Minitest::Test
     assert_equal 300, description.length
   end
 
+  def test_description_stops_at_the_last_sentence_before_an_example
+    metadata = preview(<<~HTML)
+      <section class="section">
+        <p>Dr. Brown asks “What?” and waits for a reply. One possible reply is “Yes.” For example, the sentence</p>
+        <div class="example"><p>Excluded example.</p></div>
+        <p>A later paragraph.</p>
+      </section>
+    HTML
+    assert_equal 'Dr. Brown asks “What?” and waits for a reply. One possible reply is “Yes.”', metadata['description']
+  end
+
+  def test_description_can_use_a_complete_list_introduction
+    metadata = preview(<<~HTML)
+      <section class="section">
+        <p>These are the rules for inserting pauses:</p>
+        <div class="orderedlist"><ol><li>Excluded list item.</li></ol></div>
+      </section>
+    HTML
+    assert_equal 'These are the rules for inserting pauses:', metadata['description']
+  end
+
   def test_description_at_the_limit_stays_complete
     prose = "#{'ninewords ' * 29}last word."
     assert_equal 300, prose.length

@@ -12,9 +12,22 @@ const diffPrefixedFileName =
   `../${folderName}/difference_prefixed.html`;
 
 function getFileContent(pathTo) {
-  return fs.readFileSync(path.resolve(__dirname, pathTo), {
+  const html = fs.readFileSync(path.resolve(__dirname, pathTo), {
     encoding: "utf8"
   });
+  // The legacy diff compares already-rendered books, including their heads.
+  return html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, (head) =>
+    head.replace(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi, (tag) => {
+      const attributes = tag.matchAll(/\s+([^\s="'<>/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g);
+      for (const [, name, doubleQuoted, singleQuoted] of attributes) {
+        if (/^(name|property)$/i.test(name) &&
+            /^(description|og:.+|twitter:card|theme-color)$/i.test(doubleQuoted ?? singleQuoted)) {
+          return "";
+        }
+      }
+      return tag;
+    })
+  );
 }
 try {
   let result0 = HtmlDiff.execute(

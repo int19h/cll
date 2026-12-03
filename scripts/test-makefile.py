@@ -3,6 +3,7 @@
 from pathlib import Path
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -94,17 +95,14 @@ html_check:
         self.assertNotRegex(output, r'-x\s+-o')
         self.assertIn('scripts/run-html-check.sh', output)
 
-    def test_site_comparison_edit_selects_the_diff_driver(self):
+    def test_site_comparison_uses_its_driver_and_omits_book_previews(self):
         # pages commit 86ff2e46, scripts/build-site.sh line 225.
         makefile = self.root / 'Makefile'
-        shutil.copy(SOURCE / 'scripts/Makefile', makefile)
-        sed = subprocess.run(
-            ['sed', '-i',
-             r's|^\(xhtml_nochunks: xsl_file = \).*|\1xml/docbook2html_diff.xsl|',
-             str(makefile)],
-            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        self.assertEqual(sed.returncode, 0, sed.stdout)
-        text = makefile.read_text()
+        text, replacements = re.subn(
+            r'^(xhtml_nochunks: xsl_file = ).*$', r'\1xml/docbook2html_diff.xsl',
+            (SOURCE / 'scripts/Makefile').read_text(), flags=re.M)
+        self.assertEqual(replacements, 1)
+        makefile.write_text(text)
         self.assertIn('xhtml_nochunks: xsl_file = xml/docbook2html_diff.xsl\n', text)
         self.assertIsNotNone(re.search(
             r'^\$\(builddir\)/xhtml_no_chunks\.done: nochunks = -nochunks$',
@@ -112,9 +110,34 @@ html_check:
         self.assertIsNone(re.search(
             r'^\$\(builddir\)/xhtml_no_chunks\.done: xsl_file =',
             text, re.M))
-        output = self.make('-n', 'xhtml_nochunks', makefile=makefile)
-        self.assertIn('-x xml/docbook2html_diff.xsl', output)
-        self.assertNotIn('xhtml5/docbook.xsl', output)
+        book = self.make('-n', 'offline=no', 'xhtml_nochunks')
+        comparison = self.make('-n', 'offline=no', 'xhtml_nochunks', makefile=makefile)
+        self.assertIn('-x xml/docbook2html_diff.xsl', comparison)
+        self.assertNotIn('xhtml5/docbook.xsl', comparison)
+        self.assertIn('-x xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl', book)
+        self.assertIn('CLL_LINK_PREVIEWS=yes scripts/xhtml_postprocess_cleanup.sh', book)
+        self.assertIn('CLL_LINK_PREVIEWS=no scripts/xhtml_postprocess_cleanup.sh', comparison)
+        for output in (book, comparison):
+            self.assertNotIn('xhtml_postprocess_offline.rb', output)
+
+        if not shutil.which('ruby') or subprocess.run(
+                ['ruby', '-rnokogiri', '-e', ''], capture_output=True).returncode != 0:
+            return
+
+        # Run the cleanup selected by each Makefile on the same rendered input.
+        folder = self.build / 'xhtml_no_chunks'
+        folder.mkdir()
+        page = folder / 'index.html'
+        for output, expected in ((book, 7), (comparison, 0)):
+            page.write_text(self.fixture_page('book'))
+            cleanup = next(line for line in output.splitlines()
+                           if 'scripts/xhtml_postprocess_cleanup.sh' in line)
+            result = subprocess.run(['env', *shlex.split(cleanup)], cwd=SOURCE,
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            tags = re.findall(r'(?:name|property)="(?:description|og:[^"]+|twitter:card|theme-color)"',
+                              page.read_text())
+            self.assertEqual(len(tags), expected)
 
     def test_coverage_archive_unchanged(self):
         (self.build / 'cll.pdf').write_text('coverage PDF')

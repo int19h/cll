@@ -18,16 +18,31 @@ const previewTags = [
   '<meta content="#1f5f5b" name="theme-color" />',
 ];
 
-function page({ body = "The old wording.", generator = "Original", assets = [], previews = [] } = {}) {
+const themeTags = [
+  '<meta name="color-scheme" content="light dark" />',
+  '<style>:root { color-scheme: light; }</style>',
+  '<script src="assets/scripts/theme.js"></script>',
+  '<link rel="stylesheet" href="assets/css/theme.css" media="screen" />',
+  '<link rel="stylesheet" href="assets/css/forced-colors.css" media="screen" />',
+];
+const themeSwitch = [
+  '<div class="theme-switch" role="group" aria-label="Colour theme" hidden="hidden">',
+  '  <span class="theme-switch-label">Theme</span>',
+  '  <button type="button" data-theme-choice="automatic" aria-pressed="true"><span>Automatic</span></button>',
+  '</div>',
+];
+
+function page({ body = "The old wording.", generator = "Original", assets = [], previews = [], theme = false } = {}) {
   return [
     "<!DOCTYPE html>",
     "<html>",
     "  <head>",
     "    <title>Book</title>",
     `    <meta name="generator" content="${generator}" />`,
-    ...[...assets, ...previews].map((tag) => `    ${tag}`),
+    ...[...assets, ...previews, ...(theme ? themeTags : [])].map((tag) => `    ${tag}`),
     "  </head>",
     "  <body>",
+    ...(theme ? themeSwitch : []),
     `    <p>${body}</p>`,
     "  </body>",
     "</html>",
@@ -66,24 +81,42 @@ test("the new head supplies rendering assets while the comparison marks body edi
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "cll-legacy-diff-"));
   t.after(() => fs.rmSync(folder, { recursive: true }));
   const assets = [
-    '<meta name="color-scheme" content="light dark" />',
-    '<script src="assets/scripts/theme.js"></script>',
-    '<link rel="stylesheet" href="assets/css/theme.css" media="screen" />',
-    '<style media="print">:root { color-scheme: light; }</style>',
+    '<script src="assets/scripts/word-cards.js"></script>',
+    '<link rel="stylesheet" href="final.css" />',
+    '<style media="print">p { widows: 2; }</style>',
   ];
   const outputs = compare(folder, page(), page({ body: "The new wording.", generator: "Updated", assets }));
   for (const [i, output] of outputs.entries()) {
     const [head, body] = output.split("</head>");
     assert.ok(head.includes('content="Updated"'));
-    assert.ok(head.includes('assets/scripts/theme.js'));
-    assert.ok(head.includes('assets/css/theme.css'));
-    assert.ok(head.includes('color-scheme: light;'));
+    for (const asset of assets) assert.ok(head.replace(/\n(?=<)/g, "").includes(asset));
     assert.doesNotMatch(head, /<(del|ins|span class="diff_pre")\b/);
     assert.match(body, /<del[^>]*>old<\/del>/);
     assert.match(body, /<ins[^>]*>new<\/ins>/);
     if (i === 1) {
       assert.match(body, /<span class="diff_pre">del`<\/span><del[^>]*>old<\/del>/);
       assert.match(body, /<span class="diff_pre">ins`<\/span><ins[^>]*>new<\/ins>/);
+    }
+  }
+});
+
+test("book theme markup stays out of both inputs to the legacy comparison", (t) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "cll-legacy-diff-"));
+  t.after(() => fs.rmSync(folder, { recursive: true }));
+  const oldPage = page();
+  const newPage = { body: "The new wording.", generator: "Updated" };
+  const control = compare(path.join(folder, "control"), oldPage, page(newPage));
+
+  for (const [label, oldHtml, newHtml] of [
+    ["old only", page({ theme: true }), page(newPage)],
+    ["new only", oldPage, page({ ...newPage, theme: true })],
+    ["both", page({ theme: true }), page({ ...newPage, theme: true })],
+    ["older markup", oldPage, page({ ...newPage, theme: true })
+      .replace("<style>", '<style media="print">')],
+  ]) {
+    const outputs = compare(path.join(folder, label), oldHtml, newHtml);
+    for (const [i, file] of variants.entries()) {
+      assert.equal(outputs[i], control[i], `${file}, theme on ${label}`);
     }
   }
 });

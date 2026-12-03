@@ -12,11 +12,20 @@ const diffPrefixedFileName =
   `../${folderName}/difference_prefixed.html`;
 const headPattern = /<head\b[^>]*>[\s\S]*?<\/head>/i;
 const emptyHead = "<head></head>";
+// Match the markup that docbook2html_config_xhtml.xsl adds only to the book.
+// The legacy wrappers put each opening and closing tag on its own line.
+const bookOnly = new RegExp([
+  String.raw`<meta\b(?=[^>]*\sname=["']color-scheme["'])[^>]*>`,
+  String.raw`<script\b(?=[^>]*\ssrc=["'](?:\./)?assets/scripts/theme\.js["'])[^>]*>\s*</script>`,
+  String.raw`<link\b(?=[^>]*\shref=["'](?:\./)?assets/css/(?:theme|forced-colors)\.css["'])[^>]*>`,
+  String.raw`<style(?:\s+media=["']print["'])?\s*>\s*:root\s*\{\s*color-scheme:\s*light;\s*\}\s*</style>`,
+  String.raw`<div\b(?=[^>]*\sclass=["']theme-switch["'])[^>]*>[\s\S]*?</div>`,
+].map(pattern => String.raw`\s*${pattern}`).join("|"), "gi");
 
 function getFileContent(pathTo) {
   return fs.readFileSync(path.resolve(__dirname, pathTo), {
     encoding: "utf8"
-  });
+  }).replace(bookOnly, "");
 }
 
 function stripPreviewMetadata(head) {

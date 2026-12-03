@@ -9,5 +9,9 @@
       <valsi>lijda</valsi>, <valsi>vecnu</valsi>, <valsi>ki'u</valsi>,
       <valsi>ka'a</valsi>, <valsi>mulno</valsi>, <valsi>lo</valsi>, <valsi>ckaji</valsi>.
     </para>
+    <mediaobject>
+      <textobject><phrase>The picture for chapter 2</phrase></textobject>
+      <imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject>
+    </mediaobject>
   </section>
 </chapter>

@@ -779,23 +779,13 @@ def is_packed_row(row):
 
 
 def parallel_row(book, row):
-    """Find the opposite row in this Lojban/gloss pair."""
-    siblings = list(book.parent[row])
-    index = siblings.index(row)
-    if local(row.tag) == 'gloss':
-        for sibling in reversed(siblings[:index]):
-            if local(sibling.tag) in ('jbo', 'jbophrase'):
-                return sibling if sibling in book.row_keys else None
+    """Find the Lojban row that supplies columns for a gloss."""
+    if local(row.tag) != 'gloss':
         return None
-    glosses = []
-    for sibling in siblings[index + 1:]:
+    siblings = list(book.parent[row])
+    for sibling in reversed(siblings[:siblings.index(row)]):
         if local(sibling.tag) in ('jbo', 'jbophrase'):
-            break
-        if sibling in book.row_keys and local(sibling.tag) == 'gloss':
-            glosses.append(sibling)
-    # A short gloss cannot identify every Lojban column.
-    if len(glosses) == 1 and len(book.row_keys[glosses[0]]) >= len(row):
-        return glosses[0]
+            return sibling if sibling in book.row_keys else None
     return None
 
 
@@ -833,6 +823,19 @@ def column_anchors(old_parallel, new_parallel, old_width, new_width):
         else:
             j += 1
     return result
+
+
+def lojban_column_pairs(old, new):
+    """Align Lojban columns, including replacements between unchanged cells."""
+    pairs = []
+    old_start = new_start = 0
+    anchors = column_anchors(old, new, len(old), len(new))
+    for old_end, new_end in anchors:
+        pairs.extend(zip(range(old_start, old_end), range(new_start, new_end)))
+        pairs.append((old_end, new_end))
+        old_start, new_start = old_end + 1, new_end + 1
+    pairs.extend(zip(range(old_start, len(old)), range(new_start, len(new))))
+    return pairs
 
 
 def writable(el, parent=None):
@@ -1832,11 +1835,17 @@ class Differ:
         return (self.old.row_keys.get(parallel_row(self.old, old), ()),
                 self.new.row_keys.get(parallel_row(self.new, new), ()))
 
+    def interlinear_column_pairs(self, old, new):
+        if local(new.tag) == 'jbo':
+            return lojban_column_pairs(self.old.row_keys[old], self.new.row_keys[new])
+        old_lojban, new_lojban = self.parallel_cell_keys(old, new)
+        return [(i, j) for i, j in lojban_column_pairs(old_lojban, new_lojban)
+                if i < len(old) and j < len(new)]
+
     def diff_gloss_cells(self, old, new):
         old_cells, new_cells = list(old), list(new)
         old_keys, new_keys = self.old.row_keys[old], self.new.row_keys[new]
-        old_parallel, new_parallel = self.parallel_cell_keys(old, new)
-        anchors = column_anchors(old_parallel, new_parallel, len(old_cells), len(new_cells))
+        anchors = self.interlinear_column_pairs(old, new)
 
         def compare_cell(oi, ni):
             if old_keys[oi] == new_keys[ni]:

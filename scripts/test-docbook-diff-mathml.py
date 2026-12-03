@@ -326,6 +326,43 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
                     self.assertEqual(''.join(cells[index].itertext()).strip(), text)
                     self.assertIsNone(cells[index].find('.//*[@revisionflag]'), xml)
 
+    def test_shifted_gloss_does_not_move_lojban_marks(self):
+        renderer = self.gloss_renderer()
+        cases = [
+            # Example 19.33 versus official CLL 1.1.
+            ("la djan. xipa cusku lu mi'enai do li'u la djan. xire",
+             "la .djan. xipa cusku lu mi'enai do li'u la .djan. xire",
+             '- John <subscript>1</subscript> expresses [quote] I-am-not you [unquote] '
+             'to - John <subscript>2</subscript>.',
+             '- John <phrase><subscript>1</subscript></phrase> expresses [quote] I-am-not '
+             'you [unquote] to John <phrase><subscript>2</subscript>.</phrase>',
+             (1, 9)),
+            # Example 19.77 versus official CLL 1.1 and unCLL.
+            ('zo .bab. se cmene zo si si si la bab.', 'zo .bab. se cmene zo si si la .bab.',
+             'The-word <quote>Bob</quote> is-the-name-of the word <valsi>si</valsi>, er, er, Bob.',
+             'The-word <quote>Bob</quote> - is-the-name-of the-word- '
+             '<phrase><valsi>si</valsi>,</phrase> er, - Bob.',
+             (8,)),
+        ]
+        for old_jbo, new_jbo, old_gloss, new_gloss, marked in cases:
+            with self.subTest(new_jbo=new_jbo):
+                def row(jbo, gloss):
+                    return f'<interlinear-gloss><jbo>{jbo}</jbo><gloss>{gloss}</gloss></interlinear-gloss>'
+
+                xml, _ = self.run_diff(row(old_jbo, old_gloss), row(new_jbo, new_gloss),
+                                       renderer=renderer)
+                cells = self.render_gloss_rows(xml, renderer).find('tr[@class="jbo"]')
+                self.assertEqual(len(cells), len(new_jbo.split()), xml)
+                marked_cells = tuple(i for i, cell in enumerate(cells)
+                                     if cell.find('.//*[@revisionflag]') is not None)
+                self.assertEqual(marked_cells, marked, xml)
+                for i in marked:
+                    self.assertIsNotNone(cells[i].find('.//*[@revisionflag="deleted"]'), xml)
+                    self.assertIsNotNone(cells[i].find('.//*[@revisionflag="added"]'), xml)
+                for i, word in enumerate(new_jbo.split()):
+                    if i not in marked:
+                        self.assertEqual(''.join(cells[i].itertext()).strip(), word, xml)
+
     def test_swaps_keep_anchors_with_edited_extra_and_multiple_rows(self):
         renderer = self.gloss_renderer()
         variants = [

@@ -480,12 +480,12 @@
       <cmavo-entry>
         <cmavo>poi'i</cmavo>
         <selmaho>NU*</selmaho>
-        <description>x<subscript>1</subscript> is such that [bridi], binding <valsi>ke'a</valsi></description>
+        <description><place>x1</place> is such that [bridi], binding <valsi>ke'a</valsi></description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>kai'u</cmavo>
         <selmaho>NU*</selmaho>
-        <description>x<subscript>1</subscript>, x<subscript>2</subscript>, ... satisfy [bridi], binding the <valsi>ce'u</valsi> slots</description>
+        <description><place>x1</place>, <place>x2</place>, ... satisfy [bridi], binding the <valsi>ce'u</valsi> slots</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>me'ei</cmavo>
@@ -527,7 +527,7 @@
         <natlang>I like whoever gave me the book.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="lojban-word"><primary>kai'u</primary></indexterm>The abstractor <valsi>kai'u</valsi> does the same with several places at once: its x<subscript>1</subscript>, x<subscript>2</subscript> and so on are bound to the <valsi>ce'u</valsi> slots of its bridi, in order, so that <jbophrase valid="iffy">mi do kai'u ce'u ce'u prami</jbophrase> is a roundabout <jbophrase>mi prami do</jbophrase>. Its purpose is to let a sentence state a relation as a relation.</para>
+    <para role="indent"><indexterm type="lojban-word"><primary>kai'u</primary></indexterm>The abstractor <valsi>kai'u</valsi> does the same with several places at once: its <place>x1</place>, <place>x2</place> and so on are bound to the <valsi>ce'u</valsi> slots of its bridi, in order, so that <jbophrase valid="iffy">mi do kai'u ce'u ce'u prami</jbophrase> is a roundabout <jbophrase>mi prami do</jbophrase>. Its purpose is to let a sentence state a relation as a relation.</para>
     <para><indexterm type="lojban-word"><primary>me'ei</primary></indexterm><indexterm type="lojban-word"><primary>me'au</primary></indexterm>The pair <valsi>me'ei</valsi> and <valsi>me'au</valsi> go back and forth between a selbri and the abstract predicate it expresses. <valsi>me'ei</valsi> is an article: <jbophrase valid="iffy">me'ei prami</jbophrase> is the relation of loving, with every place left open, which is to say <jbophrase>lo ka ce'u ce'u prami</jbophrase>. <valsi>me'au</valsi> is its inverse and belongs with <valsi>me</valsi> (<xref linkend="section-me-selbri" />): it takes a sumti that refers to an abstract predicate and uses it as a selbri again, so that <jbophrase valid="iffy">mi me'au lo ka ce'u klama lo zarci</jbophrase> is just <jbophrase>mi klama lo zarci</jbophrase>. Put together, the two let a conversation talk about a predicate and then apply it:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-x22u">
       <title><anchor xml:id="c22e11d2" /></title>

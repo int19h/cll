@@ -93,7 +93,7 @@ class EpubAssets(unittest.TestCase):
 <head><title>Fixture</title></head>
 <body><nav id="toc" epub:type="toc"><ol>
 <li><a href="index.html">Contents</a></li>
-<li><a href="chapter.html">Chapter</a></li>
+<li><a href="chapter.html">Chapter <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>1</mn></msub></math></a></li>
 </ol></nav></body>
 </html>
 '''
@@ -169,6 +169,7 @@ class EpubAssets(unittest.TestCase):
                 for filename, expected_type in core_types.items():
                     self.assertEqual(by_href[filename].get('media-type'), expected_type, filename)
                 self.assertEqual(by_href['math.xhtml'].get('properties'), 'mathml')
+                self.assertEqual(by_href['toc.xhtml'].get('properties'), 'nav mathml')
                 otf_files = [name for name in names if name.endswith('.otf')]
                 self.assertIn('assets/fonts/libertinus-math/LibertinusMath-Regular.otf', otf_files)
                 self.assertNotIn('assets/fonts/libertinus-math/LibertinusMath-Regular.woff2', names)

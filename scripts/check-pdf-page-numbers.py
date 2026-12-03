@@ -49,10 +49,23 @@ def normalize_ws(text):
     return ' '.join(text.replace('\u00a0', ' ').split())
 
 
+def text_with_centres_in_rect(page, rect):
+    """Collect text by vertical centre so glyph overhang does not add adjacent lines."""
+    lines = []
+    raw = page.get_text('rawdict', clip=rect, flags=pymupdf.TEXTFLAGS_TEXT)
+    for block in raw['blocks']:
+        for line in block['lines']:
+            lines.append(''.join(
+                char['c'] for span in line['spans'] for char in span['chars']
+                if rect.y0 <= (char['bbox'][1] + char['bbox'][3]) / 2 <= rect.y1
+            ))
+    return normalize_ws(' '.join(lines))
+
+
 def body_text(page):
     """Return text inside the printable body area (excluding running header/footer)."""
     clip = pymupdf.Rect(0, BODY_TOP, page.rect.width, BODY_BOTTOM)
-    return normalize_ws(page.get_text('text', clip=clip))
+    return text_with_centres_in_rect(page, clip)
 
 
 def is_toc_entry_line(text):
@@ -239,8 +252,8 @@ def group_text(page, rects):
             by_line.append(pymupdf.Rect(r))
     parts = []
     for r in by_line:
-        clip = pymupdf.Rect(r.x0 - 0.5, r.y0 + 0.5, r.x1 + 0.5, r.y1 - 0.5)
-        parts.append(normalize_ws(page.get_text('text', clip=clip)))
+        clip = pymupdf.Rect(r.x0 - 0.5, r.y0, r.x1 + 0.5, r.y1)
+        parts.append(text_with_centres_in_rect(page, clip))
     return normalize_ws(' '.join(parts))
 
 

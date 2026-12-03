@@ -35,9 +35,89 @@ function stripPreviewMetadata(head) {
     return token;
   });
 }
+
+function rebaseAssets(page, sourceFile, outputFile) {
+  const prefix = path.relative(path.dirname(outputFile), path.dirname(sourceFile)).split(path.sep).join("/");
+  const url = (value) => {
+    const local = value.trim();
+    if (!local || /^(?:[a-z][a-z\d+.-]*:|[\\/#?])/i.test(local)) return value;
+    return value.replace(local, () => `${prefix}/${local}`);
+  };
+
+  function srcset(value) {
+    // A URL token can contain commas, such as a data URL. A trailing comma
+    // ends the candidate. Otherwise its descriptors run to the next comma.
+    const candidate = /[\s,]*(\S+)/gy;
+    const descriptors = /(?:[^,(]|\([^)]*\))*/gy;
+    let result = "";
+    let end = 0;
+    for (let match; (match = candidate.exec(value));) {
+      const [, token] = match;
+      const start = candidate.lastIndex - token.length;
+      const asset = token.replace(/,+$/, "");
+      result += value.slice(end, start) + url(asset);
+      end = start + asset.length;
+      if (asset === token) {
+        descriptors.lastIndex = end;
+        descriptors.exec(value);
+        candidate.lastIndex = descriptors.lastIndex;
+      }
+    }
+    return result + value.slice(end);
+  }
+
+  function quotedUrl(value) {
+    const quotes = /^("|'|&quot;|&apos;|&#(?:34|39|x22|x27);)([\s\S]*)\1$/i.exec(value);
+    return quotes ? quotes[1] + url(quotes[2]) + quotes[1] : url(value);
+  }
+
+  function cssAssets(css) {
+    // Match strings and comments as tokens so that their contents stay intact.
+    const tokens = /\/\*[\s\S]*?\*\/|(@import\s+)("[^"]*"|'[^']*')|(\burl\(\s*)("[^"]*"|'[^']*'|[^)]*?)(\s*\))|"[^"]*"|'[^']*'/gi;
+    return css.replace(tokens, (token, importStart, importUrl, urlStart, cssUrl, urlEnd) => {
+      if (importStart) return importStart + quotedUrl(importUrl);
+      if (urlStart) return urlStart + quotedUrl(cssUrl) + urlEnd;
+      return token;
+    });
+  }
+
+  function rebaseTag(tag) {
+    const element = /^<([^\s/>]+)/.exec(tag)[1].toLowerCase();
+    const attributes = /(\s+)([^\s="'<>/]+)(?:([ \t\r\n]*=[ \t\r\n]*)("[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g;
+    return tag.replace(attributes, (attribute, space, originalName, equals, rawValue) => {
+      if (rawValue === undefined) return attribute;
+      const name = originalName.toLowerCase();
+      const quote = /^['"]/.test(rawValue) ? rawValue[0] : "";
+      const value = quote ? rawValue.slice(1, -1) : rawValue;
+      let rebased;
+      if (name === "srcset" || name === "imagesrcset") {
+        rebased = srcset(value);
+      } else if (name === "style") {
+        rebased = cssAssets(value);
+      } else if (name === "src" || name === "poster" || name === "background" ||
+                 (name === "data" && element === "object") ||
+                 (/^(?:xlink:)?href$/.test(name) && /^(?:link|image|use|feimage|script|font-face-uri)$/.test(element))) {
+        rebased = url(value);
+      } else {
+        // In particular, anchors stay local and data-words-src is relative
+        // to the word-card script, whose src already moves with the book.
+        return attribute;
+      }
+      return space + originalName + equals + quote + rebased + quote;
+    });
+  }
+
+  const tags = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|(<(script|style|textarea|title)(?=[\s/>])(?:[^<>"']|"[^"]*"|'[^']*')*>)([\s\S]*?)(<\/\2\s*>)|(<[a-z](?:[^<>"']|"[^"]*"|'[^']*')*>)/gi;
+  return page.replace(tags, (token, opening, element, content, closing, tag) => {
+    if (opening) return rebaseTag(opening) + (element.toLowerCase() === "style" ? cssAssets(content) : content) + closing;
+    return tag ? rebaseTag(tag) : token;
+  });
+}
+
 try {
-  const oldPage = getFileContent(oldFileName);
-  const newPage = getFileContent(newFileName);
+  const output = path.resolve(__dirname, diffFileName);
+  const oldPage = rebaseAssets(getFileContent(oldFileName), path.resolve(__dirname, oldFileName), output);
+  const newPage = rebaseAssets(getFileContent(newFileName), path.resolve(__dirname, newFileName), output);
   // Compare the book text. The new page's head supplies assets and a title,
   // so head changes cannot introduce visible edit labels before the banner.
   const result0 = HtmlDiff.execute(

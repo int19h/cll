@@ -75,8 +75,8 @@ test("the new head supplies rendering assets while the comparison marks body edi
   for (const [i, output] of outputs.entries()) {
     const [head, body] = output.split("</head>");
     assert.ok(head.includes('content="Updated"'));
-    assert.ok(head.includes('assets/scripts/theme.js'));
-    assert.ok(head.includes('assets/css/theme.css'));
+    assert.ok(head.includes('src="diff_new_xhtml_no_chunks/assets/scripts/theme.js"'));
+    assert.ok(head.includes('href="diff_new_xhtml_no_chunks/assets/css/theme.css"'));
     assert.ok(head.includes('color-scheme: light;'));
     assert.doesNotMatch(head, /<(del|ins|span class="diff_pre")\b/);
     assert.match(body, /<del[^>]*>old<\/del>/);
@@ -85,5 +85,55 @@ test("the new head supplies rendering assets while the comparison marks body edi
       assert.match(body, /<span class="diff_pre">del`<\/span><del[^>]*>old<\/del>/);
       assert.match(body, /<span class="diff_pre">ins`<\/span><ins[^>]*>new<\/ins>/);
     }
+  }
+});
+
+test("legacy assets resolve against the book that supplied each tag", (t) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "cll-legacy-diff-"));
+  t.after(() => fs.rmSync(folder, { recursive: true }));
+  const oldPage = page({ body: '<img src="media/old.gif" /> Old illustration.' });
+  const newPage = page({
+    assets: [
+      '<link rel="stylesheet" href="final.css?build=2" />',
+      '<link rel="preload" as="font" href="fonts/book.woff2" />',
+      '<script src="assets/scripts/word-cards.js" data-words-src="words-data.js"></script>',
+      '<script src="https://example.org/remote.js"></script>',
+      '<style>@import "theme.css"; @font-face { src: url(\'fonts/book.woff2\'); }</style>',
+      '<!-- <img src="comment.png"> -->',
+    ],
+    body: [
+      '<a href="#glossary">Glossary</a>',
+      '<img src="media/new.png#figure" srcset="data:image/png;base64,AAAA 1x, media/large.png 2x" />',
+      '<img srcset="media/one.png, media/two.png" src="/site/root.png" />',
+      '<video poster="media/poster.png"><source src="media/clip.mp4" /></video>',
+      '<svg><image href="media/figure.svg" /><use href="#symbol" /></svg>',
+      '<object data="media/diagram.svg"></object>',
+      '<span style="background-image: url(&quot;media/paper.png&quot;)">New text.</span>',
+    ].join(" "),
+  });
+
+  const outputs = compare(folder, oldPage, newPage);
+  for (const output of outputs) {
+    for (const target of [
+      'src="diff_old_xhtml_no_chunks/media/old.gif"',
+      'href="diff_new_xhtml_no_chunks/final.css?build=2"',
+      'href="diff_new_xhtml_no_chunks/fonts/book.woff2"',
+      'src="diff_new_xhtml_no_chunks/assets/scripts/word-cards.js" data-words-src="words-data.js"',
+      'src="https://example.org/remote.js"',
+      '@import "diff_new_xhtml_no_chunks/theme.css"',
+      "url('diff_new_xhtml_no_chunks/fonts/book.woff2')",
+      '<img src="comment.png">',
+      'href="#glossary"',
+      'src="diff_new_xhtml_no_chunks/media/new.png#figure"',
+      'srcset="data:image/png;base64,AAAA 1x, diff_new_xhtml_no_chunks/media/large.png 2x"',
+      'srcset="diff_new_xhtml_no_chunks/media/one.png, diff_new_xhtml_no_chunks/media/two.png"',
+      'src="/site/root.png"',
+      'poster="diff_new_xhtml_no_chunks/media/poster.png"',
+      'src="diff_new_xhtml_no_chunks/media/clip.mp4"',
+      'href="diff_new_xhtml_no_chunks/media/figure.svg"',
+      'href="#symbol"',
+      'data="diff_new_xhtml_no_chunks/media/diagram.svg"',
+      'url(&quot;diff_new_xhtml_no_chunks/media/paper.png&quot;)',
+    ]) assert.ok(output.includes(target), target);
   }
 });

@@ -25,6 +25,11 @@ end
 # Drop stuff we don't want, because display: none makes epub sad
 $document.css('.glossary h3').remove
 $document.css('.whole-index h3').remove
+book_title = ARGV[2].to_s
+unless book_title.empty?
+  require "#{mydir}/html_link_previews.rb"
+  HtmlLinkPreviews.add!($document, book_title)
+end
 
 mode = ENV.fetch('CLL_HTML_FORMAT', 'pretty')
 unless %w[pretty none].include?(mode)

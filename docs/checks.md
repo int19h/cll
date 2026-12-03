@@ -62,6 +62,7 @@ python3 scripts/test-offline-list.py
 python3 scripts/test-nokogiri-spaces.py
 ruby scripts/test-html-format.rb
 ruby scripts/test-html-table-spans.rb
+ruby scripts/test-html-link-previews.rb
 ruby scripts/test-lint-gloss-columns.rb
 ruby scripts/lint-gloss-columns.rb chapters/*.xml
 ruby scripts/test-lint-index-types.rb
@@ -80,6 +81,7 @@ python3 scripts/test-context-assets.py
 python3 scripts/test-build-version.py
 node tests/test-run-probes.js
 node tests/test-audio-loading.js
+node tests/test-legacy-html-diff.js
 node tests/test-offline-worker.js
 node tests/test-offline-register.js
 node tests/test-prince-index-guard.js
@@ -157,6 +159,7 @@ The check needs `xsltproc` as well as Ruby and Nokogiri.
 | Nokogiri spaces | The Ruby build scripts keep the spaces between inline elements | `python3 scripts/test-nokogiri-spaces.py` |
 | HTML formatter | The formatter indents only between visible blocks. The guard rejects every other change. The stylesheet test recomputes the exclusion set and the whitespace-freeze set. If `origin/pages` is missing, that test fails and names `git fetch origin pages` | `ruby scripts/test-html-format.rb` |
 | HTML table spans | The cleanup step drops an empty `colgroup` and replaces the placeholder colspan with the real column count of the table | `ruby scripts/test-html-table-spans.rb` |
+| HTML link previews | The cleanup step makes text-only tags from page prose and adds them to the HTML head | `ruby scripts/test-html-link-previews.rb` |
 | Gloss columns self-test | The lint below, on fixtures | `ruby scripts/test-lint-gloss-columns.rb` |
 | Gloss columns | Each gloss line has a column for every Lojban word, and structural words such as `cu` and terminators have suitable glosses (see [markup-tags.md](markup-tags.md#interlinear-gloss)) | `ruby scripts/lint-gloss-columns.rb chapters/*.xml` |
 | Index types self-test | The lint below, on fixtures | `ruby scripts/test-lint-index-types.rb` |
@@ -267,6 +270,7 @@ If the workflow changes the pin, use the commit in `.github/workflows/checks.yml
 | Comma syllables | camxes splits each word in `scripts/reviewed-comma-words.json` into syllables at its commas | `ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js` |
 | Probe runner | `tests/run-probes.js` reports parser failures correctly | `node tests/test-run-probes.js` |
 | Audio loading | `assets/scripts/sance-next.js`, which plays pronunciation audio in the HTML book, handles loading failures | `node tests/test-audio-loading.js` |
+| Legacy HTML comparison | Both output forms omit preview tags and mark changes in the book text | `node tests/test-legacy-html-diff.js` |
 | Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
 | Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver | `node tests/test-offline-register.js` |
 | Prince index | The Prince scripts that check and format the index | `node tests/test-prince-index-guard.js`, `node tests/test-prince-index-prep.js`, and `node tests/test-prince-index.js` |

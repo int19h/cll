@@ -1019,6 +1019,10 @@ screen display
     padding: 1em;
   }
 
+  .book > .titlepage .releaseinfo {
+    text-align: center;
+  }
+
   /* The old screen rule zeroed .navheader table margins. */
   nav.navheader .nav-title,
   nav.navheader .nav-links {

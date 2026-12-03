@@ -54,10 +54,16 @@ class HtmlLinkPreviewsTest < Minitest::Test
   end
 
   def test_description_ends_at_a_word_boundary
-    prose = 'ninewords ' * 25
+    prose = 'ninewords ' * 35
     description = preview(%(<section class="section"><p>#{prose}</p></section>))['description']
-    assert_equal "#{'ninewords ' * 19}ninewords…", description
-    assert_equal 200, description.length
+    assert_equal "#{'ninewords ' * 29}ninewords…", description
+    assert_equal 300, description.length
+  end
+
+  def test_description_at_the_limit_stays_complete
+    prose = "#{'ninewords ' * 29}last word."
+    assert_equal 300, prose.length
+    assert_equal prose, preview(%(<section class="section"><p>#{prose}</p></section>))['description']
   end
 
   def test_book_uses_a_fixed_description_even_when_it_contains_sections

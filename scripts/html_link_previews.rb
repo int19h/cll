@@ -1,7 +1,7 @@
 module HtmlLinkPreviews
   BOOK_DESCRIPTION = 'A community edition of The Complete Lojban Language. Learn how current Lojban works, from pronunciation and word formation to grammar and usage.'
   THEME_COLOR = '#1f5f5b'
-  MAX_DESCRIPTION_LENGTH = 200
+  MAX_DESCRIPTION_LENGTH = 300
   OMIT_INLINE = '.status-label, .status-label-inline, .footnote, .footnoteref, .display-none, .indexterm, script'
   LIST_INTRO = /\AThe following (?:experimental )?(?:cmavo|gismu)\b.*? discussed in this section[:.]/
   EXAMPLE_INTROS = [

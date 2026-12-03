@@ -1064,9 +1064,12 @@ screen display
     margin-right: auto;
   }
 
+  .book > .titlepage h2.othercredit {
+    margin: 1em auto 0.5em auto;
+  }
+
   .book > .titlepage h2.othercredit:not(.reviser-credit) {
     font-size: 110%;
-    margin: 1em auto 0.5em auto;
   }
 
   .indexdiv > h2 {

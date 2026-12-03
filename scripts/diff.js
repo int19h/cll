@@ -10,32 +10,43 @@ const diffFileName =
   `../${folderName}/difference.html`;
 const diffPrefixedFileName =
   `../${folderName}/difference_prefixed.html`;
+const headPattern = /<head\b[^>]*>[\s\S]*?<\/head>/i;
+const emptyHead = "<head></head>";
 
 function getFileContent(pathTo) {
-  const html = fs.readFileSync(path.resolve(__dirname, pathTo), {
+  return fs.readFileSync(path.resolve(__dirname, pathTo), {
     encoding: "utf8"
   });
-  // The legacy diff compares already-rendered books, including their heads.
-  return html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, (head) =>
-    head.replace(/<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi, (tag) => {
-      const attributes = tag.matchAll(/\s+([^\s="'<>/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g);
-      for (const [, name, doubleQuoted, singleQuoted] of attributes) {
-        if (/^(name|property)$/i.test(name) &&
-            /^(description|og:.+|twitter:card|theme-color)$/i.test(doubleQuoted ?? singleQuoted)) {
-          return "";
-        }
+}
+
+function stripPreviewMetadata(head) {
+  // Keep comments and raw script or style text intact. Remove the
+  // separator before each preview tag along with the tag itself.
+  const tokens = /<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>|\s*(<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>)/gi;
+  return head.replace(tokens, (token, _rawElement, meta) => {
+    if (!meta) return token;
+    const attributes = meta.matchAll(/\s+([^\s="'<>/]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g);
+    for (const [, name, doubleQuoted, singleQuoted] of attributes) {
+      if (/^(name|property)$/i.test(name) &&
+          /^(description|og:.+|twitter:card|theme-color)$/i.test(doubleQuoted ?? singleQuoted)) {
+        return "";
       }
-      return tag;
-    })
-  );
+    }
+    return token;
+  });
 }
 try {
-  let result0 = HtmlDiff.execute(
-    getFileContent(oldFileName),
-    getFileContent(newFileName)
-  ).replace(
-    "<head>",
-    `<head>
+  const oldPage = getFileContent(oldFileName);
+  const newPage = getFileContent(newFileName);
+  // Compare the book text. The new page's head supplies assets and a title,
+  // so head changes cannot introduce visible edit labels before the banner.
+  const result0 = HtmlDiff.execute(
+    oldPage.replace(headPattern, emptyHead),
+    newPage.replace(headPattern, emptyHead)
+  );
+  const head = stripPreviewMetadata(newPage.match(headPattern)?.[0] ?? emptyHead).replace(
+    /<head\b[^>]*>/i,
+    `$&
   <style>
   ins {
     background-color: #97f295;
@@ -86,12 +97,12 @@ try {
     ;
 
   console.log(`writing ${path.resolve(__dirname, diffFileName)} and ${path.resolve(__dirname, diffPrefixedFileName)}`);
-  fs.writeFileSync(path.resolve(__dirname, diffFileName), result, {
+  fs.writeFileSync(path.resolve(__dirname, diffFileName), result.replace(emptyHead, () => head), {
     encoding: "utf8"
   });
   fs.writeFileSync(
     path.resolve(__dirname, diffPrefixedFileName),
-    result_with_prefixes,
+    result_with_prefixes.replace(emptyHead, () => head),
     {
       encoding: "utf8"
     }

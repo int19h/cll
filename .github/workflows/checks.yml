@@ -346,6 +346,8 @@ jobs:
         run: node tests/test-run-probes.js
       - name: Test audio loading failures
         run: node tests/test-audio-loading.js
+      - name: Test legacy HTML comparisons
+        run: node tests/test-legacy-html-diff.js
       - name: Test the offline worker and its registration
         run: |
           node tests/test-offline-worker.js

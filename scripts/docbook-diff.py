@@ -598,6 +598,10 @@ def finalize(old, new):
         return f
     for book in (old, new):
         r = rep(book.groups)
+
+        def idkey(target):
+            return re.sub(r'^(.*)$', r, target).strip('\x01\x02')
+
         for b in book.blocks:
             t = re.sub('\x01([^\x02]*)\x02', r, b.text)
             t = PUNCT_AFTER.sub('', PUNCT_BEFORE.sub('', t))
@@ -607,7 +611,9 @@ def finalize(old, new):
                 for cell in b.el:
                     parts = []
                     inline_text(cell, parts, [])
-                    cells.append(ws(re.sub('\x01([^\x02]*)\x02', r, ''.join(parts))))
+                    text = ws(re.sub('\x01([^\x02]*)\x02', r, ''.join(parts)))
+                    keys = tuple(token.key for token in Flat(cell, book.parent, idkey=idkey).content())
+                    cells.append((text, keys))
                 book.row_keys[b.el] = tuple(cells)
                 b.key = ('interlinear-row', b.tag, book.row_keys[b.el])
             else:
@@ -773,11 +779,60 @@ def is_packed_row(row):
 
 
 def parallel_row(book, row):
-    tag = 'jbo' if local(row.tag) == 'gloss' else 'gloss'
-    siblings = book.parent[row].findall(tag)
-    if len(siblings) == 1 and len(book.row_keys.get(siblings[0], ())) == len(row):
-        return siblings[0]
+    """Find the opposite row in this Lojban/gloss pair."""
+    siblings = list(book.parent[row])
+    index = siblings.index(row)
+    if local(row.tag) == 'gloss':
+        for sibling in reversed(siblings[:index]):
+            if local(sibling.tag) in ('jbo', 'jbophrase'):
+                return sibling if sibling in book.row_keys else None
+        return None
+    glosses = []
+    for sibling in siblings[index + 1:]:
+        if local(sibling.tag) in ('jbo', 'jbophrase'):
+            break
+        if sibling in book.row_keys and local(sibling.tag) == 'gloss':
+            glosses.append(sibling)
+    # A short gloss cannot identify every Lojban column.
+    if len(glosses) == 1 and len(book.row_keys[glosses[0]]) >= len(row):
+        return glosses[0]
     return None
+
+
+def column_anchors(old_parallel, new_parallel, old_width, new_width):
+    """Match equal parallel cells in order, preferring columns that did not move."""
+    old = old_parallel[:old_width]
+    new = new_parallel[:new_width]
+    if old_parallel == new_parallel:
+        return list(zip(range(len(old)), range(len(new))))
+
+    # Prefer the most matches. For repeated readings, prefer the least displacement.
+    n, m = len(old), len(new)
+    scores = [[(0, 0)] * (m + 1) for _ in range(n + 1)]
+    anchors = set()
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            best = max(scores[i + 1][j], scores[i][j + 1])
+            if old[i] == new[j] and old[i][1]:
+                count, distance = scores[i + 1][j + 1]
+                match = count + 1, distance - abs(i - j)
+                if match >= best:
+                    best = match
+                    anchors.add((i, j))
+            scores[i][j] = best
+
+    result = []
+    i = j = 0
+    while i < n and j < m:
+        if (i, j) in anchors:
+            result.append((i, j))
+            i += 1
+            j += 1
+        elif scores[i + 1][j] == scores[i][j]:
+            i += 1
+        else:
+            j += 1
+    return result
 
 
 def writable(el, parent=None):
@@ -1592,7 +1647,7 @@ class Differ:
                 continue
             o = b.partner
             if (b.el in self.new.row_keys and o.el in self.old.row_keys
-                    and len(b.el) == len(o.el)):
+                    and (len(b.el) == len(o.el) or self.row_column_anchors(o.el, b.el))):
                 continue
             fo = Flat(o.el, self.old.parent, o.tag in VERBATIM)
             fn = Flat(b.el, self.new.parent, b.tag in VERBATIM)
@@ -1772,58 +1827,79 @@ class Differ:
             changed = self.diff_inline(o.el, b.el, verb)
         self.count('changed_blocks' if changed else 'changed_blocks_ws_only')
 
+    def row_column_anchors(self, old, new):
+        old_parallel = self.old.row_keys.get(parallel_row(self.old, old), ())
+        new_parallel = self.new.row_keys.get(parallel_row(self.new, new), ())
+        return column_anchors(old_parallel, new_parallel, len(old), len(new))
+
     def diff_gloss_cells(self, old, new):
         old_cells, new_cells = list(old), list(new)
-        old_keys = self.old.row_keys[old]
-        new_keys = self.new.row_keys[new]
-        old_parallel = parallel_row(self.old, old)
-        new_parallel = parallel_row(self.new, new)
-        if (old_parallel is not None and new_parallel is not None
-                and self.old.row_keys[old_parallel] == self.new.row_keys[new_parallel]):
-            ops = [('replace', 0, len(old_cells), 0, len(new_cells))]
-        else:
-            ops = difflib.SequenceMatcher(None, old_keys, new_keys, autojunk=False).get_opcodes()
+        old_keys, new_keys = self.old.row_keys[old], self.new.row_keys[new]
+        anchors = self.row_column_anchors(old, new)
+
+        def compare_cell(oi, ni):
+            if old_keys[oi] == new_keys[ni]:
+                return False
+            if not self.diff_inline(old_cells[oi], new_cells[ni]):
+                new_cells[ni].set('revisionflag', 'changed')
+            return True
+
         changed = False
-        for op, i1, i2, j1, j2 in ops:
-            if op == 'equal':
-                continue
-            pairs = min(i2 - i1, j2 - j1)
-            for offset in range(pairs):
-                oi, ni = i1 + offset, j1 + offset
-                if old_keys[oi] != new_keys[ni]:
-                    if not self.diff_inline(old_cells[oi], new_cells[ni]):
-                        new_cells[ni].set('revisionflag', 'changed')
+        old_start = new_start = 0
+        for old_end, new_end in anchors + [(len(old_cells), len(new_cells))]:
+            matcher = difflib.SequenceMatcher(
+                None, old_keys[old_start:old_end], new_keys[new_start:new_end], autojunk=False)
+            for op, i1, i2, j1, j2 in matcher.get_opcodes():
+                if op == 'equal':
+                    continue
+                pairs = min(i2 - i1, j2 - j1)
+                for offset in range(pairs):
+                    changed |= compare_cell(old_start + i1 + offset, new_start + j1 + offset)
+                for ni in range(new_start + j1 + pairs, new_start + j2):
+                    cell = new_cells[ni]
+                    if not new_keys[ni][1] and not len(cell):
+                        cell.text = '\u00a0'
+                    cell.set('revisionflag', 'added')
                     changed = True
-            for ni in range(j1 + pairs, j2):
-                cell = new_cells[ni]
-                if not new_keys[ni] and not len(cell):
-                    cell.text = '\u00a0'
-                cell.set('revisionflag', 'added')
-                changed = True
-            removed = old_cells[i1 + pairs:i2]
-            if removed:
-                position = j1 + pairs
-                anchor = new_cells[min(position, len(new_cells) - 1)]
-                nodes = []
-                for cell in removed:
-                    if nodes:
-                        nodes.append(' ')
-                    copy_cell = self.sanitize(cell)
-                    nodes.append(copy_cell.text or ('\u00a0' if not len(copy_cell) else ''))
-                    for child in copy_cell:
-                        nodes.extend([child, child.tail or ''])
-                note = make_phrase('deleted', nodes)
-                if position < len(new_cells):
-                    note.tail, anchor.text = ' ' + (anchor.text or ''), None
-                    anchor.insert(0, note)
-                else:
-                    if len(anchor):
-                        anchor[-1].tail = (anchor[-1].tail or '') + ' '
-                    else:
-                        anchor.text = (anchor.text or '') + ' '
-                    anchor.append(note)
-                changed = True
+                removed = old_cells[old_start + i1 + pairs:old_start + i2]
+                if removed:
+                    self.mark_removed_gloss_cells(
+                        new, removed, new_cells[new_start:new_end], j1 + pairs)
+                    changed = True
+            if old_end < len(old_cells):
+                changed |= compare_cell(old_end, new_end)
+            old_start, new_start = old_end + 1, new_end + 1
         return changed
+
+    def mark_removed_gloss_cells(self, row, removed, gap, position):
+        nodes = []
+        for cell in removed:
+            if nodes:
+                nodes.append(' ')
+            copy_cell = self.sanitize(cell)
+            nodes.append(copy_cell.text or ('\u00a0' if not len(copy_cell) else ''))
+            for child in copy_cell:
+                nodes.extend([child, child.tail or ''])
+        note = make_phrase('deleted', nodes)
+        if not gap:
+            # A removed column with no new counterpart belongs outside the grid.
+            group = self.parent_of[row]
+            paragraph = ET.SubElement(group, 'para')
+            paragraph.text = 'Removed gloss cells: ' if local(row.tag) == 'gloss' else 'Removed Lojban cells: '
+            paragraph.append(note)
+            self.parent_of[paragraph] = group
+            self.parent_of[note] = paragraph
+        elif position < len(gap):
+            anchor = gap[position]
+            note.tail, anchor.text = ' ' + (anchor.text or ''), None
+            anchor.insert(0, note)
+        else:
+            anchor = gap[-1]
+            if len(anchor):
+                anchor[-1].tail = (anchor[-1].tail or '') + ' '
+            else:
+                anchor.text = (anchor.text or '') + ' '
+            anchor.append(note)
 
     def diff_inline(self, old, new, verb=False):
         fo = Flat(old, self.old.parent, verb, self._old_key)

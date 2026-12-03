@@ -295,6 +295,112 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
                 self.assertIsNone(cells[2].find('.//*[@revisionflag]'), xml)
                 self.assertEqual(len(cells[1].findall('.//*[@revisionflag="added"]')), 1, xml)
 
+    def test_partial_parallel_rows_anchor_historical_glosses(self):
+        renderer = self.gloss_renderer()
+        examples = [
+            # Example 16.49 compared with 1.3.7.
+            ("ro da zo'u da go klama lo zarci", "ro da zo'u ganai da klama lo zarci",
+             'For-every X : X if-and-only-if it-is-a-goer-to the store',
+             'For-every X : if X goes-to the store,',
+             [(5, 'it-is-a-goer-to', 'goes-to')], [(6, 'the')]),
+            # Example 14.115 compared with official CLL 1.1.
+            ("ti liste mi ce'o do ce'o la djan.", "ti liste do ce'o mi ce'o la .djan.",
+             'This is-a-list-of me and-sequence you and-sequence that-named John.',
+             'This is-a-list-of you and-sequence me and-sequence that-named John.',
+             [(2, 'me', 'you'), (4, 'you', 'me')], [(3, 'and-sequence'), (5, 'and-sequence')]),
+        ]
+        for old_jbo, new_jbo, old_gloss, new_gloss, changes, unmarked in examples:
+            with self.subTest(old_jbo=old_jbo):
+                def row(jbo, gloss):
+                    return f'<interlinear-gloss><jbo>{jbo}</jbo><gloss>{gloss}</gloss></interlinear-gloss>'
+
+                xml, _ = self.run_diff(row(old_jbo, old_gloss), row(new_jbo, new_gloss),
+                                       renderer=renderer)
+                cells = self.render_gloss_rows(xml, renderer).find('tr[@class="gloss"]')
+                for index, before, after in changes:
+                    self.assertEqual(cells[index].findtext('.//*[@revisionflag="deleted"]'),
+                                     before, xml)
+                    self.assertEqual(cells[index].findtext('.//*[@revisionflag="added"]'),
+                                     after, xml)
+                for index, text in unmarked:
+                    self.assertEqual(''.join(cells[index].itertext()).strip(), text)
+                    self.assertIsNone(cells[index].find('.//*[@revisionflag]'), xml)
+
+    def test_swaps_keep_anchors_with_edited_extra_and_multiple_rows(self):
+        renderer = self.gloss_renderer()
+        variants = [
+            ('mi', 'do', '', '', ''),
+            ('mi', 'mi', ' again', ' again', ''),
+            ('mi', 'mi', '', '', '<jbo>do cadzu</jbo><gloss>you walk</gloss>'),
+            ('mi', 'mi', ' again', '', ''),
+        ]
+        for old_first, new_first, old_tail, new_tail, extra_pair in variants:
+            with self.subTest(variant=(old_first, new_first, old_tail, new_tail, extra_pair)):
+                def row(first, x, y, tail):
+                    return ('<interlinear-gloss>'
+                            f'<jbo>{first} klama tavla nelci</jbo>'
+                            f'<gloss>I [<place>x{x}</place>=] [<place>x{y}</place>=] speak{tail}</gloss>'
+                            f'{extra_pair}</interlinear-gloss>')
+
+                xml, _ = self.run_diff(row(old_first, 1, 2, old_tail),
+                                       row(new_first, 2, 1, new_tail), renderer=renderer)
+                table = self.render_gloss_rows(xml, renderer)
+                cells = table.find('tr[@class="gloss"]')
+                self.assertEqual(len(cells), 5 if new_tail else 4, xml)
+                for index, before, after in ((1, 'x1', 'x2'), (2, 'x2', 'x1')):
+                    self.assertEqual(cells[index].findtext('.//*[@revisionflag="deleted"]/place'),
+                                     before, xml)
+                    self.assertEqual(cells[index].findtext('.//place[@revisionflag="added"]'),
+                                     after, xml)
+                self.assertEqual(''.join(cells[3].itertext()).strip(), 'speak')
+                self.assertIsNone(cells[3].find('.//*[@revisionflag]'), xml)
+                if old_tail and not new_tail:
+                    self.assertEqual(table.findtext('para/phrase[@revisionflag="deleted"]'),
+                                     old_tail.strip(), xml)
+
+    def test_cell_keys_keep_inline_meaning(self):
+        renderer = self.gloss_renderer()
+        cases = [
+            ('<place>x1</place>', '<phrase>x<superscript>1</superscript></phrase>',
+             './/place', 'x1', './/superscript/phrase[@revisionflag="added"]', '1'),
+            ('<glossterm linkend="s1">reader</glossterm>',
+             '<glossterm linkend="c1">reader</glossterm>',
+             './/glossterm[@linkend="s1"]', 'reader',
+             './/glossterm[@linkend="c1"]', 'reader'),
+        ]
+        for before, after, old_path, old_text, new_path, new_text in cases:
+            for parallel in (True, False):
+                for other_edit in (True, False):
+                    with self.subTest(before=before, parallel=parallel, other_edit=other_edit):
+                        def row(text, when):
+                            jbo = '<jbo>mi klama tavla nelci</jbo>' if parallel else ''
+                            return (f'<interlinear-gloss>{jbo}<gloss>I {text} speak {when}'
+                                    '</gloss></interlinear-gloss>')
+
+                        xml, stats = self.run_diff(row(before, 'today'),
+                                                   row(after, 'tomorrow' if other_edit else 'today'),
+                                                   renderer=renderer)
+                        self.assertEqual(stats['stats'].get('changed_blocks'), 1, stats)
+                        cells = self.render_gloss_rows(xml, renderer).find('tr[@class="gloss"]')
+                        for flag, path, text in (('deleted', old_path, old_text),
+                                                 ('added', new_path, new_text)):
+                            marks = cells[1].findall(f'.//*[@revisionflag="{flag}"]')
+                            expected = cells[1].find(path)
+                            self.assertIsNotNone(expected, xml)
+                            self.assertEqual(expected.text, text)
+                            self.assertTrue(any(expected in mark.iter() for mark in marks), xml)
+                        self.assertIsNone(cells[2].find('.//*[@revisionflag]'), xml)
+
+    def test_gloss_key_matches_legacy_place_with_semantic_place(self):
+        renderer = self.gloss_renderer()
+        old = '<interlinear-gloss><gloss>[x<subscript>1</subscript>=] today</gloss></interlinear-gloss>'
+        new = old.replace('x<subscript>1</subscript>', '<place>x1</place>').replace('today', 'tomorrow')
+        xml, _ = self.run_diff(old, new, renderer=renderer)
+        cells = self.render_gloss_rows(xml, renderer).find('tr[@class="gloss"]')
+        self.assertEqual(cells[0].findtext('.//place'), 'x1')
+        self.assertIsNone(cells[0].find('.//*[@revisionflag]'), xml)
+        self.assertEqual(cells[1].findtext('.//*[@revisionflag="deleted"]'), 'today')
+
     def assert_no_docbook_inside_foreign(self, xml_text):
         """No <phrase>, <anchor>, or revisionflag anywhere inside MathML/SVG."""
         root = ET.fromstring(xml_text)

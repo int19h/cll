@@ -48,6 +48,7 @@ fi
 
 # top-level landing page
 book_title='The Contemporary Lojban Language'
+# Keep the fixed description within the book's 300-character preview limit.
 description='Browse editions of The Contemporary Lojban Language, a community reference for current Lojban. Read online or find downloads.'
 {
   cat <<HTML

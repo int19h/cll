@@ -401,6 +401,11 @@ bash "$here/gen-site-index.sh" "$s" >/dev/null
 eq "landing page includes the text-only preview tags" \
   $'name="description"\nproperty="og:title"\nproperty="og:description"\nproperty="og:site_name"\nproperty="og:type"\nname="twitter:card"\nname="theme-color"' \
   "$(grep -oE '(name|property)="(description|og:[^"]+|twitter:[^"]+|theme-color)"' "$s/index.html")"
+landing_description=$(sed -n 's/^<meta name="description" content="\([^"]*\)">$/\1/p' "$s/index.html")
+landing_og_description=$(sed -n 's/^<meta property="og:description" content="\([^"]*\)">$/\1/p' "$s/index.html")
+eq "landing page descriptions match" "$landing_description" "$landing_og_description"
+eq "landing page description is within 300 characters" yes \
+  "$([[ -n "$landing_description" && ${#landing_description} -le 300 ]] && echo yes || echo no)"
 eq "landing page lists only final releases" \
   '1.3.6</a> <span class="muted">(latest)</span>|1.3.5</a>' \
   "$(grep -o '[0-9][0-9.rc-]*</a>.*'  "$s/index.html" | sed 's|<div>$||' | paste -sd'|')"

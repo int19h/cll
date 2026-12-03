@@ -770,12 +770,12 @@
       , a mekso sentence, is a regular Lojban bridi that exploits mekso features.
       <valsi>du</valsi>
       is the predicate meaning
-      <quote>x<subscript>1</subscript> is mathematically equal to x<subscript>2</subscript></quote>. It is a cmavo for conciseness, but it has the same grammatical uses as any brivla. Outside mathematical contexts,
+      <quote><place>x1</place> is mathematically equal to <place>x2</place></quote>. It is a cmavo for conciseness, but it has the same grammatical uses as any brivla. Outside mathematical contexts,
       <valsi>du</valsi>
       means
-      <quote>x<subscript>1</subscript> is identical with x<subscript>2</subscript></quote>
+      <quote><place>x1</place> is identical with <place>x2</place></quote>
       or
-      <quote>x<subscript>1</subscript> is the same object as x<subscript>2</subscript></quote>.
+      <quote><place>x1</place> is the same object as <place>x2</place></quote>.
     </para>
     <para>
       <indexterm type="general"><primary>numbers</primary><secondary>using for quantification contrasted with talking about</secondary>
@@ -1366,7 +1366,7 @@
         </td>
         <td>
           <definition>
-            <content>x<subscript>1</subscript> is identical to x<subscript>2</subscript>, x<subscript>3</subscript>, x<subscript>4</subscript>, ...</content>
+            <content><place>x1</place> is identical to <place>x2</place>, <place>x3</place>, <place>x4</place>, ...</content>
           </definition>
         </td>
       </tr>
@@ -1376,7 +1376,7 @@
         </td>
         <td>
           <definition>
-            <content>x<subscript>1</subscript> is equal/congruent to x<subscript>2</subscript> in/on property/quality/dimension/quantity x<subscript>3</subscript></content>
+            <content><place>x1</place> is equal/congruent to <place>x2</place> in/on property/quality/dimension/quantity <place>x3</place></content>
           </definition>
         </td>
       </tr>
@@ -1386,7 +1386,7 @@
         </td>
         <td>
           <definition>
-            <content>x<subscript>1</subscript> is less than x<subscript>2</subscript></content>
+            <content><place>x1</place> is less than <place>x2</place></content>
           </definition>
         </td>
       </tr>
@@ -1396,7 +1396,7 @@
         </td>
         <td>
           <definition>
-            <content>x<subscript>1</subscript> is greater than x<subscript>2</subscript></content>
+            <content><place>x1</place> is greater than <place>x2</place></content>
           </definition>
         </td>
       </tr>
@@ -1407,7 +1407,7 @@
         <td>
           <definition>
             <content>
-              x<subscript>1</subscript> is less than or equal to x<subscript>2</subscript> [
+              <place>x1</place> is less than or equal to <place>x2</place> [
               <valsi>du</valsi>
               <valsi>ja</valsi>
               <valsi>mleca</valsi>
@@ -1423,7 +1423,7 @@
         <td>
           <definition>
             <content>
-              x<subscript>1</subscript> is greater than or equal to x<subscript>2</subscript> [
+              <place>x1</place> is greater than or equal to <place>x2</place> [
               <valsi>du</valsi>
               <valsi>ja</valsi>
               <valsi>zmadu</valsi>
@@ -1439,7 +1439,7 @@
         <td>
           <definition>
             <content>
-              x<subscript>1</subscript> is similar to x<subscript>2</subscript> [
+              <place>x1</place> is similar to <place>x2</place> [
               <valsi>tarmi</valsi>
               <valsi>dunli</valsi>
               , shape-equal]
@@ -1454,7 +1454,7 @@
         <td>
           <definition>
             <content>
-              x<subscript>1</subscript> is isomorphic to x<subscript>2</subscript> [
+              <place>x1</place> is isomorphic to <place>x2</place> [
               <valsi>stura</valsi>
               <valsi>dunli</valsi>
               , structure-equal]
@@ -1468,7 +1468,7 @@
         </td>
         <td>
           <definition>
-            <content>x<subscript>1</subscript> is a member of set x<subscript>2</subscript></content>
+            <content><place>x1</place> is a member of set <place>x2</place></content>
           </definition>
         </td>
       </tr>
@@ -1479,7 +1479,7 @@
         <td>
           <definition>
             <content>
-              x<subscript>1</subscript> is a subset of set x<subscript>2</subscript> [
+              <place>x1</place> is a subset of set <place>x2</place> [
               <valsi>girzu</valsi>
               <valsi>pagbu</valsi>
               , set-part]
@@ -1494,7 +1494,7 @@
         <td>
           <definition>
             <content>
-              x<subscript>1</subscript> is approximately equal to x<subscript>2</subscript> [
+              <place>x1</place> is approximately equal to <place>x2</place> [
               <valsi>namcu</valsi>
               <valsi>jibni</valsi>
               , number-near]
@@ -1508,7 +1508,7 @@
         </td>
         <td>
           <definition>
-            <content>x<subscript>1</subscript> is a component with function x<subscript>2</subscript> of system x<subscript>3</subscript></content>
+            <content><place>x1</place> is a component with function <place>x2</place> of system <place>x3</place></content>
           </definition>
         </td>
       </tr>
@@ -2648,7 +2648,7 @@
     </para>
 
     <definition>
-      <content><indexterm type="general"><primary>groups</primary><secondary>traditionally called masses</secondary></indexterm>x<subscript>1</subscript> is a group (traditionally called mass) formed from the set x<subscript>2</subscript> of n members, one or more of which is/are x<subscript>3</subscript></content>
+      <content><indexterm type="general"><primary>groups</primary><secondary>traditionally called masses</secondary></indexterm><place>x1</place> is a group (traditionally called mass) formed from the set <place>x2</place> of n members, one or more of which is/are <place>x3</place></content>
     </definition>
     <para>
       <indexterm type="general"><primary>groups</primary><secondary>expressing relation with individuals forming</secondary>
@@ -2722,7 +2722,7 @@
       </indexterm>
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is a group formed from a set x<subscript>2</subscript> of n members, one or more of which is/are x<subscript>3</subscript>, measured relative to the set x<subscript>4</subscript>.</content>
+      <content><place>x1</place> is a group formed from a set <place>x2</place> of n members, one or more of which is/are <place>x3</place>, measured relative to the set <place>x4</place>.</content>
     </definition>
     <para>An example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-GJsg">
@@ -2751,7 +2751,7 @@
       </indexterm>
       In
       <xref linkend="example-random-id-GJsg" />
-      , the x<subscript>2</subscript> and x<subscript>3</subscript> places are vacant, and the x<subscript>4</subscript> place is filled by
+      , the <place>x2</place> and <place>x3</place> places are vacant, and the <place>x4</place> place is filled by
       <jbophrase>lo'i ratcu</jbophrase>, a set of rats. Like any unquantified description, it refers to whatever the context supplies. In a comparison like this one, the natural comparison set is
       <quote>the set of all rats</quote>. That is a choice of the context, not something that the missing quantifiers contribute.
     </para>
@@ -2771,7 +2771,7 @@
       <xref linkend="example-random-id-n52D" />
       , the conversion cmavo
       <valsi>se</valsi>
-      swaps the x<subscript>1</subscript> and the x<subscript>2</subscript> places, so that the new x<subscript>1</subscript> is the set. The x<subscript>4</subscript> set is unspecified, so the implication is that the rats are
+      swaps the <place>x1</place> and the <place>x2</place> places, so that the new <place>x1</place> is the set. The <place>x4</place> set is unspecified, so the implication is that the rats are
       <quote>many</quote>
       with respect to some unspecified comparison set.
     </para>
@@ -2791,7 +2791,7 @@
     </para>
 
     <definition>
-      <content>x<subscript>1</subscript> is the (n)th member of set x<subscript>2</subscript> when ordered by rule x<subscript>3</subscript></content>
+      <content><place>x1</place> is the (n)th member of set <place>x2</place> when ordered by rule <place>x3</place></content>
     </definition>
     <para>Some examples:</para>
     <example xml:id="example-random-id-qiHw" role="interlinear-gloss-example">
@@ -2840,7 +2840,7 @@
 
 
     <definition>
-      <content>x<subscript>1</subscript> is an (n)th portion of x<subscript>2</subscript></content>
+      <content><place>x1</place> is an (n)th portion of <place>x2</place></content>
     </definition>
     <para>Some examples:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-i8r4">
@@ -2865,7 +2865,7 @@
 
 
     <definition>
-      <content>event x<subscript>1</subscript> has probability (n) of occurring under conditions x<subscript>2</subscript></content>
+      <content>event <place>x1</place> has probability (n) of occurring under conditions <place>x2</place></content>
     </definition>
     <para>
       <indexterm type="general"><primary>probability selbri</primary><secondary>values</secondary>
@@ -2899,7 +2899,7 @@
 
 
     <definition>
-      <content>x<subscript>1</subscript> is at scale position (n) on the scale x<subscript>2</subscript></content>
+      <content><place>x1</place> is at scale position (n) on the scale <place>x2</place></content>
     </definition>
     <para>
       <indexterm type="general"><primary>unreduced fractions</primary><secondary>use in granular scales</secondary>
@@ -2977,7 +2977,7 @@
       </indexterm>
       The extra place (which for
       -<valsi>mei</valsi>
-      is the x<subscript>4</subscript> place labeled by
+      is the <place>x4</place> place labeled by
       <valsi>fo</valsi>) is provided rather than using a BAI tag such as
       <valsi>ma'i</valsi>
       because a specification of the standard for judgment is essential to the meaning of subjective words like
@@ -4198,7 +4198,7 @@
 
       <valsi>tanjo</valsi>
       is the gismu for
-      <quote>x<subscript>1</subscript> is the tangent of x<subscript>2</subscript></quote>
+      <quote><place>x1</place> is the tangent of <place>x2</place></quote>
       , and the
       <valsi>na'u</valsi>
       here makes it into an operator which is then used in forethought
@@ -4206,7 +4206,7 @@
     <para><indexterm type="general"><primary>formulae</primary><secondary>expressing based on pure dimensions</secondary>
       </indexterm><indexterm type="general"><primary>conversion of selbri into operand</primary></indexterm><indexterm type="general"><primary>operand</primary><secondary>converting selbri into</secondary>
       </indexterm><indexterm type="general"><primary>selbri</primary><secondary>converting into an operand</secondary>
-      </indexterm>The cmavo <valsi>ni'e</valsi> makes a selbri into an operand. The x<subscript>1</subscript> place of the selbri generally represents a number, so a <valsi>ni</valsi> abstraction, whose own x<subscript>1</subscript> is an amount (see <xref linkend="section-amounts" />), makes a suitable selbri. The <valsi>ni'e</valsi> makes that number available as a mekso operand. One application is to make equations relating pure dimensions:</para>
+      </indexterm>The cmavo <valsi>ni'e</valsi> makes a selbri into an operand. The <place>x1</place> place of the selbri generally represents a number, so a <valsi>ni</valsi> abstraction, whose own <place>x1</place> is an amount (see <xref linkend="section-amounts" />), makes a suitable selbri. The <valsi>ni'e</valsi> makes that number available as a mekso operand. One application is to make equations relating pure dimensions:</para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-wCJQ">
       <title><anchor xml:id="c18e18d2" /><indexterm type="general"><primary>Length × Width × Depth = Volume</primary></indexterm></title>
@@ -4384,7 +4384,7 @@
       , and allows a mekso operator to be used as a normal selbri, with the place structure:
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is the result of applying (operator) to x<subscript>2</subscript>, x<subscript>3</subscript>, ...</content>
+      <content><place>x1</place> is the result of applying (operator) to <place>x2</place>, <place>x3</place>, ...</content>
     </definition>
     <para>for as many places as may be required. For example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9idi">
@@ -5543,7 +5543,7 @@
           ,
           <rafsi>mei</rafsi>
         </rafsi-group>
-        <description role="place-structure">x<subscript>1</subscript> is a group formed from a set x<subscript>2</subscript> of n members, one or more of which is/are x<subscript>3</subscript>, [measured relative to the set x<subscript>4</subscript>/by standard x<subscript>4</subscript>]</description>
+        <description role="place-structure"><place>x1</place> is a group formed from a set <place>x2</place> of n members, one or more of which is/are <place>x3</place>, [measured relative to the set <place>x4</place>/by standard <place>x4</place>]</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>moi</cmavo>
@@ -5552,18 +5552,18 @@
           ,
           <rafsi>moi</rafsi>
         </rafsi-group>
-        <description role="place-structure">x<subscript>1</subscript> is the (n)th member of set x<subscript>2</subscript> when ordered by rule x<subscript>3</subscript> [by standard x<subscript>4</subscript>]</description>
+        <description role="place-structure"><place>x1</place> is the (n)th member of set <place>x2</place> when ordered by rule <place>x3</place> [by standard <place>x4</place>]</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>si'e</cmavo>
         <rafsi></rafsi>
-        <description role="place-structure">x<subscript>1</subscript> is an (n)th portion of x<subscript>2</subscript> [by standard x<subscript>3</subscript>]</description>
+        <description role="place-structure"><place>x1</place> is an (n)th portion of <place>x2</place> [by standard <place>x3</place>]</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>cu'o</cmavo>
         <rafsi>cu'o</rafsi>
         <description role="place-structure">
-          event x<subscript>1</subscript> has probability (n) of occurring under conditions x<subscript>2</subscript> [by standard x<subscript>3</subscript>]; the rafsi is borrowed from
+          event <place>x1</place> has probability (n) of occurring under conditions <place>x2</place> [by standard <place>x3</place>]; the rafsi is borrowed from
           <valsi>cunso</valsi>
           ; see
           <xref linkend="section-explicit-operator-precedence" />
@@ -5572,7 +5572,7 @@
       <cmavo-entry>
         <cmavo>va'e</cmavo>
         <rafsi></rafsi>
-        <description role="place-structure">x<subscript>1</subscript> is at scale position (n) on the scale x<subscript>2</subscript> [by standard x<subscript>3</subscript>]</description>
+        <description role="place-structure"><place>x1</place> is at scale position (n) on the scale <place>x2</place> [by standard <place>x3</place>]</description>
       </cmavo-entry>
     </cmavo-list>
   </section>

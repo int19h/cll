@@ -38,7 +38,12 @@ def table_row_by_words node
         if word_index == words.length-1 && word[-1] == "-" && child.next && !(child.next.text?) && child.next.element? && child.next.name == 'quote'
           merge_with_previous = true
         end
-        # Handle word-subscript, i.e.: x<subscript>1</subscript>,
+        # Keep attached text with its subscript or place name.
+        # For a place, whitespace before the element starts a new cell.
+        if word_index == words.length-1 && child.next&.name == 'place' && child.text !~ /\s\z/
+          merge_with_previous = true
+        end
+        # Handle word-subscript, i.e.: a<subscript>1</subscript>,
         # which should stay together
         if word_index == words.length-1 && child.next && !(child.next.text?) && child.next.element? && child.next.name == 'subscript'
           merge_with_previous = true
@@ -52,7 +57,7 @@ def table_row_by_words node
         newchildren << node.document.parse("<td>#{child}</td>").first
       end
 
-      # Handle the text coming right after a subscript, i.e.: x<subscript>1</subscript>--and--x...,
+      # Handle the text coming right after an element, for example <place>x1</place>--and--…,
       # which should be joined if it starts with "=", "-", "/" or "]"
       if child.next && child.next.text? && (child.next.text[0] == "=" || child.next.text[0] == "-" || child.next.text[0] == "/" || child.next.text[0] == "]")
           merge_with_previous = true

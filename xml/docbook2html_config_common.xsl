@@ -7,6 +7,15 @@
   version="1.0">
 
   <xsl:param name="use.id.as.filename" select="'1'"/>
+  <!-- The same MathML as the glossary's x with a numeric subscript. -->
+  <xsl:template match="place">
+    <span>
+      <xsl:call-template name="common.html.attributes">
+        <xsl:with-param name="class" select="normalize-space(concat('math-nobreak math-compact ', @revisionflag))"/>
+      </xsl:call-template>
+      <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn><xsl:value-of select="substring(., 2)"/></mn></msub></math>
+    </span>
+  </xsl:template>
   <xsl:template match="releaseinfo/phrase[contains(concat(' ', normalize-space(@role), ' '), ' release-version ')]">
     <span xmlns="http://www.w3.org/1999/xhtml" class="{normalize-space(@role)}"><xsl:apply-templates/></span>
   </xsl:template>

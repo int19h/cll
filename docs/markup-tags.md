@@ -94,6 +94,12 @@ Do not add more of it:
 - `chapters/02.xml` has one `elidable delineated="false"`. The build removes the attribute, and the word still appears in brackets.
 - `chapters/06.xml` has two `jbophrase role="ungrammatical"`. The build replaces the role with `jbophrase`, so the output does not mark them. To mark an ungrammatical phrase, use `valid="false"`.
 
+## Place names
+
+Use `<place>x1</place>` for a predicate place. Put the full name inside the element.
+The book displays it as a single inline unit with a subscript, including in titles and glosses.
+The index uses the full name as its sort key.
+
 ## Examples
 
 Most of the book's numbered examples use one of these patterns.
@@ -139,7 +145,8 @@ These rules control the columns:
 - Join the words of one gloss column with hyphens: `are-a-mother-of`.
 - `--` joins two words into one column and prints a space between them.
 - A lone `-` makes an empty column. `[-]` makes a column that shows `-`.
-- A word directly before `<subscript>` stays in the same column as the subscript, as in `x<subscript>1</subscript>`.
+- Text attached to `<place>` stays in the same column, as in `[<place>x1</place>=]`.
+- A word directly before `<subscript>` stays in the same column as the subscript.
 - A word that ends in `-` directly before `<quote>` stays in the same column as the quote.
 - The build hides a lone `…`.
 
@@ -325,7 +332,7 @@ Put the place structure in `content`.
 <definition>
   <valsi>mu'e</valsi>
   :
-  <content>x<subscript>1</subscript> is a point event of (the bridi)</content>
+  <content><place>x1</place> is a point event of (the bridi)</content>
 </definition>
 ```
 

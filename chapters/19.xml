@@ -380,7 +380,7 @@
         <natlang>Money: if you have it, you want it.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent">Note: In Lojban, you do not <quote>want money</quote>; you <quote>want to have money</quote> or something of the sort, since the x<subscript>2</subscript> place of <valsi>djica</valsi> demands an event. So the straightforward rendering of <xref linkend="example-random-id-ggMy" /> without a topic is not:</para>
+    <para role="indent">Note: In Lojban, you do not <quote>want money</quote>; you <quote>want to have money</quote> or something of the sort, since the <place>x2</place> place of <valsi>djica</valsi> demands an event. So the straightforward rendering of <xref linkend="example-random-id-ggMy" /> without a topic is not:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Mdjd">
       <title><anchor xml:id="c19e4d10" /></title>
 
@@ -410,14 +410,14 @@
       <xref linkend="example-random-id-mK5Y" />
       are inherently vague, and this difference between
       <valsi>ponse</valsi>
-      (which expects a physical object in x<subscript>2</subscript>) and
+      (which expects a physical object in <place>x2</place>) and
       <valsi>djica</valsi>
       is ignored. See
       <xref linkend="example-random-id-EXeq" />
       for another topic/comment sentence.
     </para>
     <para>
-      The subject of an English sentence is often the topic as well, but in Lojban the sumti in the x<subscript>1</subscript> place is not necessarily the topic, especially if it is the normal (unconverted) x<subscript>1</subscript> for the selbri. Thus Lojban sentences don't necessarily have a
+      The subject of an English sentence is often the topic as well, but in Lojban the sumti in the <place>x1</place> place is not necessarily the topic, especially if it is the normal (unconverted) <place>x1</place> for the selbri. Thus Lojban sentences don't necessarily have a
       <quote>subject</quote>
       in the English sense.
     </para>
@@ -542,7 +542,7 @@
     <para role="indent">
       Of course, the
       <valsi>ma</valsi>
-      need not be in the x<subscript>1</subscript> place:
+      need not be in the <place>x1</place> place:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-oAJT">
       <title><anchor xml:id="c19e5d3" /></title>
@@ -827,7 +827,7 @@
       <xref linkend="example-random-id-GuYz" />
       , using
       <valsi>xe</valsi>
-      to swap the x<subscript>1</subscript> and x<subscript>5</subscript> places, would produce:
+      to swap the <place>x1</place> and <place>x5</place> places, would produce:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-QPGC">
       <title><anchor xml:id="c19e6d2" /></title>
@@ -895,7 +895,7 @@
       <valsi>klama</valsi>
       plus a new one (placed first) for the event itself. Performing transformations similar to that of
       <xref linkend="example-random-id-QPGC" />
-      requires an additional conversion cmavo that exchanges the x<subscript>1</subscript> and x<subscript>6</subscript> places. The solution is to use any cmavo of SE with a subscript "6" (
+      requires an additional conversion cmavo that exchanges the <place>x1</place> and <place>x6</place> places. The solution is to use any cmavo of SE with a subscript "6" (
       <xref linkend="section-subscripts-general" />):
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-zGhw">

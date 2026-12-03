@@ -1355,15 +1355,15 @@
       <jbophrase>blanu zdani</jbophrase>
       is that of
       <valsi>zdani</valsi>:
-      the x<subscript>1</subscript> place is a house or nest, and the x<subscript>2</subscript> place is its occupants.
+      the <place>x1</place> place is a house or nest, and the <place>x2</place> place is its occupants.
     </para>
     <para>
       What about the places of
       <valsi>blanu</valsi>
       ? Is there any way to get them into the act? In fact,
       <valsi>blanu</valsi>
-      has only one place, and this is merged, as it were, with the x<subscript>1</subscript> place of
-      <valsi>zdani</valsi>. It is whatever is in the x<subscript>1</subscript> place that is being characterized as blue-for-a-house. But if we replace
+      has only one place, and this is merged, as it were, with the <place>x1</place> place of
+      <valsi>zdani</valsi>. It is whatever is in the <place>x1</place> place that is being characterized as blue-for-a-house. But if we replace
       <valsi>blanu</valsi>
       with
       <valsi>xamgu</valsi>,
@@ -1389,7 +1389,7 @@
     <para role="indent">
       Since
       <valsi>xamgu</valsi>
-      has three places (x<subscript>1</subscript>, the good thing; x<subscript>2</subscript>, the person for whom it is good; and x<subscript>3</subscript>, the standard of goodness),
+      has three places (<place>x1</place>, the good thing; <place>x2</place>, the person for whom it is good; and <place>x3</place>, the standard of goodness),
       <xref linkend="example-random-id-tffW" />
       necessarily omits information about the last two: there is no room for them. Room can be made, however!
     </para>
@@ -1411,7 +1411,7 @@
       <valsi>xamgu</valsi>
       has been followed by the cmavo
       <valsi>be</valsi>
-      (of selma'o BE), which signals that one or more sumti follows. These sumti are not part of the overall bridi place structure, but fill the places of the brivla they are attached to, starting with x<subscript>2</subscript>. If there is more than one sumti, they are separated by the cmavo
+      (of selma'o BE), which signals that one or more sumti follows. These sumti are not part of the overall bridi place structure, but fill the places of the brivla they are attached to, starting with <place>x2</place>. If there is more than one sumti, they are separated by the cmavo
       <valsi>bei</valsi>
       (of selma'o BEI), and the list of sumti is terminated by the elidable terminator
       <valsi>be'o</valsi>
@@ -1436,7 +1436,7 @@
 
       <interlinear-gloss>
         <jbo>ti cmalu be lo ka se canlu</jbo>
-        <gloss>This is-a-small (in-dimension the property-of [swap--x<subscript>1</subscript>--and--x<subscript>2</subscript>] volume</gloss>
+        <gloss>This is-a-small (in-dimension the property-of [swap--<place>x1</place>--and--<place>x2</place>] volume</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… bei lo'e ckule be'o</jbo>
@@ -1527,9 +1527,9 @@
       and
       <valsi>fu</valsi>
       (of selma'o FA, discussed further in
-      <xref linkend="section-FA" />), which serve to explicitly specify the x<subscript>2</subscript>, x<subscript>3</subscript>, x<subscript>4</subscript>, and x<subscript>5</subscript> places respectively. Normally, the place following the
+      <xref linkend="section-FA" />), which serve to explicitly specify the <place>x2</place>, <place>x3</place>, <place>x4</place>, and <place>x5</place> places respectively. Normally, the place following the
       <valsi>be</valsi>
-      is the x<subscript>2</subscript> place and the other places follow in order. If it seems convenient to change the order, however, it can be accomplished as follows:
+      is the <place>x2</place> place and the other places follow in order. If it seems convenient to change the order, however, it can be accomplished as follows:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-mhS7">
       <title><anchor xml:id="c5e7d7" /></title>
@@ -1550,11 +1550,11 @@
       <valsi>fi</valsi>
       tells us that
       <valsi>mi</valsi>
-      is the x<subscript>3</subscript> place (and correspondingly, the inserted
+      is the <place>x3</place> place (and correspondingly, the inserted
       <valsi>fe</valsi>
       tells us that
       <valsi>do</valsi>
-      is the x<subscript>2</subscript> place). Changing the order of sumti can serve to match the order of another language, or to add emphasis or rhythm.
+      is the <place>x2</place> place). Changing the order of sumti can serve to match the order of another language, or to add emphasis or rhythm.
     </para>
     <para>Of course, using FA cmavo makes it easy to specify one place while omitting a previous place:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9b37">
@@ -1737,7 +1737,7 @@
       The meaning, and more specifically, the place structure, of a tanru is not affected by inversion: the place structure of
       <jbophrase>zdani co blanu</jbophrase>
       is still that of
-      <valsi>zdani</valsi>. However, the existence of inversion in a selbri has a very special effect on any sumti which follow that selbri. Instead of being interpreted as filling places of the selbri, they actually fill the places (starting with x<subscript>2</subscript>) of the seltau. In
+      <valsi>zdani</valsi>. However, the existence of inversion in a selbri has a very special effect on any sumti which follow that selbri. Instead of being interpreted as filling places of the selbri, they actually fill the places (starting with <place>x2</place>) of the seltau. In
       <xref linkend="section-be-sumti" />,
       we saw how to fill interior places with
       <valsi>be</valsi>
@@ -1803,9 +1803,9 @@
       Any sumti which precede a selbri with an inverted tanru fill the places of the selbri (i.e., the places of the tertau) in the ordinary way. In
       <xref linkend="example-random-id-qjVx" />,
       <valsi>mi</valsi>
-      fills the x<subscript>1</subscript> place of
+      fills the <place>x1</place> place of
       <jbophrase>troci co klama</jbophrase>,
-      which is the x<subscript>1</subscript> place of
+      which is the <place>x1</place> place of
       <valsi>troci</valsi>. The other places of the selbri remain unfilled. The trailing sumti
       <jbophrase>lo zarci</jbophrase>
       and
@@ -2070,7 +2070,7 @@
       which represents the relation of identity. Its place structure is:
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is identical with x<subscript>2</subscript>, x<subscript>3</subscript>, ...</content>
+      <content><place>x1</place> is identical with <place>x2</place>, <place>x3</place>, ...</content>
     </definition>
     <para>
       for as many places as are given. More information on selma'o GOhA is available in
@@ -2089,9 +2089,9 @@
       (of selma'o NUhA). The resulting place structure is:
     </para>
     <definition>
-      <content>x<subscript>1</subscript> is the result of applying (the operator) to arguments x<subscript>2</subscript>, x<subscript>3</subscript>, etc.</content>
+      <content><place>x1</place> is the result of applying (the operator) to arguments <place>x2</place>, <place>x3</place>, etc.</content>
     </definition>
-    <para>for as many arguments as are required. (The result goes in the x<subscript>1</subscript> place because the number of following places may be indefinite.) For example:</para>
+    <para>for as many arguments as are required. (The result goes in the <place>x1</place> place because the number of following places may be indefinite.) For example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-pp6j">
       <title><anchor xml:id="c5e9d4" /></title>
 
@@ -2222,7 +2222,7 @@
     </para>
     <definition>
       <content>
-        x<subscript>1</subscript> is/are among the referents of
+        <place>x1</place> is/are among the referents of
         <quote>[the sumti]</quote>
       </content>
     </definition>
@@ -2490,7 +2490,7 @@
 
       <interlinear-gloss>
         <jbo>do se prami mi</jbo>
-        <gloss>You [swap--x<subscript>1</subscript>--and--x<subscript>2</subscript>] love me.</gloss>
+        <gloss>You [swap--<place>x1</place>--and--<place>x2</place>] love me.</gloss>
         <natlang>You are loved by me.</natlang>
       </interlinear-gloss>
     </example>
@@ -2519,14 +2519,14 @@
     <para role="indent">
       To convert this sentence so that
       <jbophrase>lo zarci</jbophrase>
-      is in the x<subscript>1</subscript> place, one correct way is:
+      is in the <place>x1</place> place, one correct way is:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-4mbn">
       <title><anchor xml:id="c5e11d4" /></title>
 
       <interlinear-gloss>
         <jbo>lo zarci cu se</jbo>
-        <gloss>The market - is-a-[swap--x<subscript>1</subscript>/x<subscript>2</subscript>]</gloss>
+        <gloss>The market - is-a-[swap--<place>x1</place>/<place>x2</place>]</gloss>
         <gloss>The market - -</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
@@ -2554,7 +2554,7 @@
 
       <interlinear-gloss>
         <jbo>lo zarci cu se cadzu</jbo>
-        <gloss>The market - (is-a-[swap--x<subscript>1</subscript>/x<subscript>2</subscript>] walker)</gloss>
+        <gloss>The market - (is-a-[swap--<place>x1</place>/<place>x2</place>] walker)</gloss>
         <gloss>The market - - is-a-walking-surface</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
@@ -2585,7 +2585,7 @@
       <xref linkend="example-random-id-mPX8" />;
       in particular, because
       <valsi>cadzu</valsi>
-      is not converted, there is a suggestion that although Alice is the goer, the market is the walker. With a different sumti as x<subscript>1</subscript>, this seemingly odd interpretation might make considerable sense:
+      is not converted, there is a suggestion that although Alice is the goer, the market is the walker. With a different sumti as <place>x1</place>, this seemingly odd interpretation might make considerable sense:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-XEnd">
       <title><anchor xml:id="c5e11d7" /></title>
@@ -2854,11 +2854,11 @@
       <valsi>be</valsi>
       is a linked sumti, so the place structure is that of
       <valsi>cadzu</valsi>,
-      whose x<subscript>2</subscript> place is the surface walked upon. It is less than clear what an
+      whose <place>x2</place> place is the surface walked upon. It is less than clear what an
       <quote>arm-type goer</quote>
-      might be. Furthermore, since the x<subscript>3</subscript> place has been occupied by the linked sumti, the
+      might be. Furthermore, since the <place>x3</place> place has been occupied by the linked sumti, the
       <jbophrase>lo zarci</jbophrase>
-      following the selbri falls into the nonexistent x<subscript>4</subscript> place of
+      following the selbri falls into the nonexistent <place>x4</place> place of
       <valsi>cadzu</valsi>. As a result, the whole example, though grammatical, is complete nonsense. (The bracketed Lojban words appear where a fluent Lojbanist would understand them to be implied.)
     </para>
     <para>

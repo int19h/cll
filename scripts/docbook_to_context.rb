@@ -402,6 +402,7 @@ class ContextBook
     when 'quote' then "“#{children(node)}”"
     when 'emphasis' then "{\\#{has_role?(node, 'bold') ? 'bf' : 'it'} #{children(node)}}"
     when 'foreignphrase', 'phrase' then styled(node, children(node))
+    when 'place' then "\\hbox{x\\low{#{node.text[1..]}}}"
     when 'subscript' then "\\low{#{children(node)}}"
     when 'superscript' then "\\high{#{children(node)}}"
     when 'xref' then reference(node)

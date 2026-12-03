@@ -96,9 +96,14 @@ async function run() {
       for (const [theme, colors] of Object.entries(themes)) {
         // Apply the reader's page style without changing the read-only package
         // or overriding the note's own selectors.
-        const style = colors && await page.addStyleTag({content:
-          `:root, body { background-color: ${colors.background} !important; color: ${colors.foreground} !important; }`,
-        });
+        if (colors) {
+          await page.evaluate(({background, foreground}) => {
+            const style = document.createElement('style');
+            style.id = 'epub-note-test-theme';
+            style.textContent = `:root, body { background-color: ${background} !important; color: ${foreground} !important; }`;
+            document.head.append(style);
+          }, colors);
+        }
         for (const scheme of ['light', 'dark']) {
           await page.emulateMedia({colorScheme: scheme});
           console.log(`${word}, ${theme} page, ${scheme} system preference`);
@@ -108,7 +113,7 @@ async function run() {
             await note.screenshot({path: join(output, `${word}-${theme}-system-${scheme}.png`)});
           }
         }
-        if (style) await style.evaluate(node => node.remove());
+        if (colors) await page.evaluate(() => document.getElementById('epub-note-test-theme').remove());
       }
     }
   } finally {

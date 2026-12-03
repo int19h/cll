@@ -30,11 +30,12 @@ def iter_spans(pdf):
                     yield index, page, span
 
 
-def overlapping_links(page, bbox):
+def links_on_span(page, bbox):
     x0, y0, x1, y1 = bbox
+    centre = (y0 + y1) / 2
     return [link for link in page.get_links()
             if link['from'][0] <= x1 and link['from'][2] >= x0
-            and link['from'][1] <= y1 and link['from'][3] >= y0]
+            and link['from'][1] <= centre <= link['from'][3]]
 
 
 def linked_spans(pdf, text):
@@ -43,7 +44,7 @@ def linked_spans(pdf, text):
     for index, page, span in iter_spans(pdf):
         if span['text'].strip().replace('\u2019', "'") != text:
             continue
-        if overlapping_links(page, span['bbox']):
+        if links_on_span(page, span['bbox']):
             found.append((index, page, span))
     return found
 
@@ -65,7 +66,7 @@ class ContextLinkFontTest(unittest.TestCase):
                 for index, page, span in hits:
                     self.assertTrue(is_italic(span['font']),
                                     f'{word!r} on p.{index + 1} prints {span["font"]}, not italic')
-                    links = overlapping_links(page, span['bbox'])
+                    links = links_on_span(page, span['bbox'])
                     self.assertGreaterEqual(
                         len(links), 2,
                         f'{word!r} on p.{index + 1} has {len(links)} link(s), not one per part')
@@ -89,7 +90,7 @@ class ContextLinkFontTest(unittest.TestCase):
             y0, y1 = span['bbox'][1], span['bbox'][3]
             brackets = [s for _, p, s in iter_spans(self.pdf)
                         if p.number == index and s['text'].strip() in ('[', ']')
-                        and s['bbox'][1] < y1 and s['bbox'][3] > y0]
+                        and y0 <= (s['bbox'][1] + s['bbox'][3]) / 2 <= y1]
             self.assertTrue(brackets, f'no brackets found near galtu on p.{index + 1}')
             for bracket in brackets:
                 self.assertFalse(is_italic(bracket['font']),

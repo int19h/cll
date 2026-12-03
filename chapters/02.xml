@@ -355,94 +355,94 @@
         <td>
           <valsi>vecnu</valsi>
         </td>
-        <td>x<subscript>1</subscript> (seller) sells x<subscript>2</subscript> (goods) to x<subscript>3</subscript> (buyer) for x<subscript>4</subscript> (price)</td>
+        <td><place>x1</place> (seller) sells <place>x2</place> (goods) to <place>x3</place> (buyer) for <place>x4</place> (price)</td>
       </tr>
       <tr>
         <td>
           <valsi>tavla</valsi>
         </td>
-        <td>x<subscript>1</subscript> (talker) talks to x<subscript>2</subscript> (audience) about x<subscript>3</subscript> (topic) in language x<subscript>4</subscript></td>
+        <td><place>x1</place> (talker) talks to <place>x2</place> (audience) about <place>x3</place> (topic) in language <place>x4</place></td>
       </tr>
       <tr>
         <td>
           <valsi>sutra</valsi>
         </td>
-        <td>x<subscript>1</subscript> (agent) is fast at doing x<subscript>2</subscript> (action)</td>
+        <td><place>x1</place> (agent) is fast at doing <place>x2</place> (action)</td>
       </tr>
       <tr>
         <td>
           <valsi>blari'o</valsi>
         </td>
-        <td>x<subscript>1</subscript> (object/light source) is blue-green</td>
+        <td><place>x1</place> (object/light source) is blue-green</td>
       </tr>
       <tr>
         <td>
           <valsi>melbi</valsi>
         </td>
-        <td>x<subscript>1</subscript> (object/idea) is beautiful to x<subscript>2</subscript> (observer) by standard x<subscript>3</subscript></td>
+        <td><place>x1</place> (object/idea) is beautiful to <place>x2</place> (observer) by standard <place>x3</place></td>
       </tr>
       <tr>
         <td>
           <valsi>cutci</valsi>
         </td>
-        <td>x<subscript>1</subscript> is a shoe/boot for x<subscript>2</subscript> (foot) made of x<subscript>3</subscript> (material)</td>
+        <td><place>x1</place> is a shoe/boot for <place>x2</place> (foot) made of <place>x3</place> (material)</td>
       </tr>
       <tr>
         <td>
           <valsi>bajra</valsi>
         </td>
-        <td>x<subscript>1</subscript> runs on x<subscript>2</subscript> (surface) using x<subscript>3</subscript> (limbs) in manner x<subscript>4</subscript> (gait)</td>
+        <td><place>x1</place> runs on <place>x2</place> (surface) using <place>x3</place> (limbs) in manner <place>x4</place> (gait)</td>
       </tr>
       <tr>
         <td>
           <valsi>klama</valsi>
         </td>
-        <td>x<subscript>1</subscript> goes/comes to x<subscript>2</subscript> (destination) from x<subscript>3</subscript> (origin point) via x<subscript>4</subscript> (route) using x<subscript>5</subscript> (means of transportation)</td>
+        <td><place>x1</place> goes/comes to <place>x2</place> (destination) from <place>x3</place> (origin point) via <place>x4</place> (route) using <place>x5</place> (means of transportation)</td>
       </tr>
       <tr>
         <td>
           <valsi>pluka</valsi>
         </td>
-        <td>x<subscript>1</subscript> pleases/is pleasing to x<subscript>2</subscript> (experiencer) under conditions x<subscript>3</subscript></td>
+        <td><place>x1</place> pleases/is pleasing to <place>x2</place> (experiencer) under conditions <place>x3</place></td>
       </tr>
 
       <tr>
         <td>
           <valsi>gerku</valsi>
         </td>
-        <td>x<subscript>1</subscript> is a dog of breed x<subscript>2</subscript></td>
+        <td><place>x1</place> is a dog of breed <place>x2</place></td>
       </tr>
       <tr>
         <td>
           <valsi>kurji</valsi>
         </td>
-        <td>x<subscript>1</subscript> takes care of x<subscript>2</subscript></td>
+        <td><place>x1</place> takes care of <place>x2</place></td>
       </tr>
       <tr>
         <td>
           <valsi>kanro</valsi>
         </td>
-        <td>x<subscript>1</subscript> is healthy by standard x<subscript>2</subscript></td>
+        <td><place>x1</place> is healthy by standard <place>x2</place></td>
       </tr>
 
       <tr>
         <td>
           <valsi>stali</valsi>
         </td>
-        <td>x<subscript>1</subscript> stays/remains with x<subscript>2</subscript></td>
+        <td><place>x1</place> stays/remains with <place>x2</place></td>
       </tr>
       <tr>
         <td>
           <valsi>zarci</valsi>
         </td>
-        <td>x<subscript>1</subscript> is a market/store/shop selling x<subscript>2</subscript> (products) operated by x<subscript>3</subscript> (storekeeper)</td>
+        <td><place>x1</place> is a market/store/shop selling <place>x2</place> (products) operated by <place>x3</place> (storekeeper)</td>
       </tr>
     </informaltable>
     <para>
-      <indexterm type="general"><primary>x<subscript>1</subscript></primary><secondary>notation convention</secondary>
+      <indexterm type="general"><primary><place>x1</place></primary><secondary>notation convention</secondary>
         <tertiary>quick-tour version</tertiary>
       </indexterm>
-      Each selbri (relation) has a specific rule that defines the role of each sumti in the bridi, based on its position. In the table above, that order was expressed by labeling the sumti positions as x<subscript>1</subscript>, x<subscript>2</subscript>, x<subscript>3</subscript>, x<subscript>4</subscript>, and x<subscript>5</subscript>.
+      Each selbri (relation) has a specific rule that defines the role of each sumti in the bridi, based on its position. In the table above, that order was expressed by labeling the sumti positions as <place>x1</place>, <place>x2</place>, <place>x3</place>, <place>x4</place>, and <place>x5</place>.
     </para>
     <para>
       <indexterm type="general"><primary>words not in the dictionary</primary></indexterm>
@@ -469,7 +469,7 @@
     <example xml:id="example-random-id-5Lis">
       <title><anchor xml:id="c2e5d1" /></title>
 
-      <para>x<subscript>1</subscript> talks to x<subscript>2</subscript> about x<subscript>3</subscript> in language x<subscript>4</subscript></para>
+      <para><place>x1</place> talks to <place>x2</place> about <place>x3</place> in language <place>x4</place></para>
     </example>
     <para role="noindent">
       where the
@@ -488,13 +488,13 @@
     <para role="noindent">
       has
       <quote>John</quote>
-      in the x<subscript>1</subscript> place,
+      in the <place>x1</place> place,
       <quote>Sam</quote>
-      in the x<subscript>2</subscript> place,
+      in the <place>x2</place> place,
       <quote>engineering</quote>
-      in the x<subscript>3</subscript> place, and
+      in the <place>x3</place> place, and
       <quote>Lojban</quote>
-      in the x<subscript>4</subscript> place, and could be paraphrased:
+      in the <place>x4</place> place, and could be paraphrased:
     </para>
     <example xml:id="example-random-id-pVMH">
       <title><anchor xml:id="c2e5d3" /></title>
@@ -511,12 +511,12 @@
 
       <interlinear-gloss-itemized>
         <jbo>
-          <sumti glossary="false">x<subscript>1</subscript></sumti>
+          <sumti glossary="false"><place>x1</place></sumti>
           <elidable>cu</elidable>
           <selbri>tavla</selbri>
-          <sumti glossary="false">x<subscript>2</subscript></sumti>
-          <sumti glossary="false">x<subscript>3</subscript></sumti>
-          <sumti glossary="false">x<subscript>4</subscript></sumti>
+          <sumti glossary="false"><place>x2</place></sumti>
+          <sumti glossary="false"><place>x3</place></sumti>
+          <sumti glossary="false"><place>x4</place></sumti>
         </jbo>
       </interlinear-gloss-itemized>
     </example>
@@ -654,12 +654,12 @@
           <sumti>zo'e</sumti>
         </jbo>
         <gloss>
-          <sumti>seller-x<subscript>1</subscript></sumti>
+          <sumti>seller-<place>x1</place></sumti>
           <elidable></elidable>
           <selbri>sells</selbri>
-          <sumti>goods-sold-x<subscript>2</subscript></sumti>
-          <sumti>buyer-x<subscript>3</subscript></sumti>
-          <sumti>price-x<subscript>4</subscript></sumti>
+          <sumti>goods-sold-<place>x2</place></sumti>
+          <sumti>buyer-<place>x3</place></sumti>
+          <sumti>price-<place>x4</place></sumti>
         </gloss>
         <gloss>
           <sumti>I</sumti>
@@ -675,7 +675,7 @@
     </example>
     <para role="indent">
       <xref linkend="example-random-id-k068" />
-      has one sumti (the x<subscript>1</subscript>) before the selbri. It is also possible to put more than one sumti before the selbri, without changing the order of sumti:
+      has one sumti (the <place>x1</place>) before the selbri. It is also possible to put more than one sumti before the selbri, without changing the order of sumti:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k0aR">
       <title><anchor xml:id="c2e6d2" /></title>
@@ -689,11 +689,11 @@
           <sumti>ta</sumti>
         </jbo>
         <gloss>
-          <sumti>seller-x<subscript>1</subscript></sumti>
-          <sumti>goods-sold-x<subscript>2</subscript></sumti>
+          <sumti>seller-<place>x1</place></sumti>
+          <sumti>goods-sold-<place>x2</place></sumti>
           <elidable></elidable>
           <selbri>sells</selbri>
-          <sumti>buyer-x<subscript>3</subscript></sumti>
+          <sumti>buyer-<place>x3</place></sumti>
         </gloss>
         <gloss>
           <sumti>I</sumti>
@@ -718,9 +718,9 @@
           <selbri>vecnu</selbri>
         </jbo>
         <gloss>
-          <sumti>seller-x<subscript>1</subscript></sumti>
-          <sumti>goods-sold-x<subscript>2</subscript></sumti>
-          <sumti>buyer-x<subscript>3</subscript></sumti>
+          <sumti>seller-<place>x1</place></sumti>
+          <sumti>goods-sold-<place>x2</place></sumti>
+          <sumti>buyer-<place>x3</place></sumti>
           <elidable></elidable>
           <selbri>sells</selbri>
         </gloss>
@@ -744,9 +744,9 @@
     <para>
       <indexterm type="general"><primary>observatives</primary><secondary>quick-tour version</secondary>
       </indexterm>
-      If there are no sumti before the selbri, then it is understood that the x<subscript>1</subscript> sumti value is equivalent to
+      If there are no sumti before the selbri, then it is understood that the <place>x1</place> sumti value is equivalent to
       <valsi>zo'e</valsi>;
-      i.e. unimportant or obvious, and therefore not given. Any sumti after the selbri start counting from x<subscript>2</subscript>.
+      i.e. unimportant or obvious, and therefore not given. Any sumti after the selbri start counting from <place>x2</place>.
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k0br">
       <title><anchor xml:id="c2e6d4" /></title>
@@ -759,7 +759,7 @@
           <comment></comment>
         </jbo>
         <gloss>
-          <sumti>object/idea-x<subscript>1</subscript></sumti>
+          <sumti>object/idea-<place>x1</place></sumti>
           <elidable></elidable>
           <selbri>is-beautiful</selbri>
           <comment>(to someone by some standard)</comment>
@@ -774,7 +774,7 @@
         <natlang>Those are beautiful.</natlang>
       </interlinear-gloss-itemized>
     </example>
-    <para role="noindent">when the x<subscript>1</subscript> is omitted, becomes:</para>
+    <para role="noindent">when the <place>x1</place> is omitted, becomes:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k0Ch">
       <title><anchor xml:id="c2e6d5" /></title>
 
@@ -785,7 +785,7 @@
           <comment />
         </jbo>
         <gloss>
-          <sumti>unspecified-x<subscript>1</subscript></sumti>
+          <sumti>unspecified-<place>x1</place></sumti>
           <selbri>is-beautiful</selbri>
           <comment>to someone by some standard</comment>
         </gloss>
@@ -794,7 +794,7 @@
       </interlinear-gloss-itemized>
     </example>
     <para role="indent">
-      Omitting the x<subscript>1</subscript> adds emphasis to the selbri relation, which has become first in the sentence. This kind of sentence is termed an observative, because it suits the moment when someone first observes or takes note of the relationship, and wishes to quickly communicate it to someone else. Commonly understood English observatives include
+      Omitting the <place>x1</place> adds emphasis to the selbri relation, which has become first in the sentence. This kind of sentence is termed an observative, because it suits the moment when someone first observes or takes note of the relationship, and wishes to quickly communicate it to someone else. Commonly understood English observatives include
       <quote>Smoke!</quote>
       upon seeing smoke or smelling the odor, or
       <quote>Car!</quote>
@@ -956,8 +956,8 @@
         <anchor xml:id="c2e9d2" />
       </title>
 
-      <para>x<subscript>1</subscript> is a fast type-of talker to x<subscript>2</subscript> about x<subscript>3</subscript> in language x<subscript>4</subscript></para>
-      <para>x<subscript>1</subscript> talks fast to x<subscript>2</subscript> about x<subscript>3</subscript> in language x<subscript>4</subscript></para>
+      <para><place>x1</place> is a fast type-of talker to <place>x2</place> about <place>x3</place> in language <place>x4</place></para>
+      <para><place>x1</place> talks fast to <place>x2</place> about <place>x3</place> in language <place>x4</place></para>
     </example>
     <para role="indent"><indexterm type="general"><primary>tanru default grouping</primary><secondary>quick-tour version</secondary>
       </indexterm>When three or more gismu are in a row, the first modifies the second, that combined meaning modifies the third, that combined meaning modifies the fourth, and so on. For example</para>
@@ -1051,7 +1051,7 @@
       <jbophrase>se klama</jbophrase>
       as the final component of the tanru, the place structure of the entire selbri is that of
       <jbophrase>se klama</jbophrase>:
-      the x<subscript>1</subscript> place is the destination, and the x<subscript>2</subscript> place is the one who goes:
+      the <place>x1</place> place is the destination, and the <place>x2</place> place is the one who goes:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-k0J1">
@@ -1372,7 +1372,7 @@
         </gloss>
       </interlinear-gloss-itemized>
     </example>
-    <para role="indent">The sumti <jbophrase>lo vecnu</jbophrase> contains the selbri <valsi>vecnu</valsi>, which has the <quote>seller</quote> in the x<subscript>1</subscript> place. In this sentence the sumti uses that place to refer to a seller: someone who really sells. As usual, the context tells which seller the speaker means. Similarly, <jbophrase>lo blari'o</jbophrase> refers to something that really is blue-green.</para>
+    <para role="indent">The sumti <jbophrase>lo vecnu</jbophrase> contains the selbri <valsi>vecnu</valsi>, which has the <quote>seller</quote> in the <place>x1</place> place. In this sentence the sumti uses that place to refer to a seller: someone who really sells. As usual, the context tells which seller the speaker means. Similarly, <jbophrase>lo blari'o</jbophrase> refers to something that really is blue-green.</para>
     <para>
       <indexterm type="lojban-word"><primary>le</primary><secondary>quick-tour version</secondary>
       </indexterm>
@@ -1701,7 +1701,7 @@
     <para role="indent">
       The
       <valsi>ko</valsi>
-      need not be in the x<subscript>1</subscript> place, but rather can occur anywhere a sumti is allowed, leading to possible Lojban commands that are very unlike English commands:
+      need not be in the <place>x1</place> place, but rather can occur anywhere a sumti is allowed, leading to possible Lojban commands that are very unlike English commands:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-k14j">

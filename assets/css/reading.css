@@ -1,5 +1,6 @@
 /* Keep inline equations and attached punctuation on one line. */
 .math-nobreak {
   display: inline-block;
+  text-indent: 0;
   white-space: nowrap;
 }

@@ -499,6 +499,23 @@ class CheckPdfPageNumbersTests(unittest.TestCase):
             if field not in allowed:
                 self.assertFalse(analysis[field], f'unexpected failure in {field}: {analysis[field]}')
 
+    def test_subscript_overhang_does_not_enter_link_text(self):
+        with pymupdf.open() as doc:
+            page = doc.new_page()
+            page.insert_text((67, 133), 'x', fontsize=9, fontname='helv')
+            page.insert_text((72, 136), '1', fontsize=6, fontname='helv')
+            label = 'Example 5.63 (p. 94)'
+            page.insert_text((72, 145), label, fontsize=9, fontname='helv')
+            clip = pymupdf.Rect(71, 135, 170, 148)
+            chars = [char for block in page.get_text('rawdict')['blocks']
+                     for line in block['lines'] for span in line['spans']
+                     for char in span['chars']]
+            digit = next(char for char in chars if char['c'] == '1')
+            _, y0, _, y1 = digit['bbox']
+            self.assertLess((y0 + y1) / 2, clip.y0)
+            self.assertGreater(y1, clip.y0)
+            self.assertEqual(MOD.group_text(page, [clip]), label)
+
     def test_real_section_and_subsection_headings_pass(self):
         with tempfile.TemporaryDirectory(prefix='cll-cpn-') as temp:
             pdf = Path(temp) / 'ok.pdf'

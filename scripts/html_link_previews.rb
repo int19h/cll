@@ -14,7 +14,7 @@ module HtmlLinkPreviews
   CONTINUATION = /\A(?:and|or|which|when|where|has|is|that|we)\b/
   EXCLUDED_BLOCK = '.example, .blockquote, blockquote, .informaltable, .table, table, ' \
                    '.itemizedlist, .orderedlist, .variablelist, .bullets, ul, ol, dl, ' \
-                   '.figure, .mediaobject, .equation, .informalequation, pre'
+                   '.figure, .mediaobject, .equation, .informalequation, pre, .status-note, .display-none'
   SENTENCE_END = /[.!?]+(?: ?[”’"')\]])*(?= |\z)/
   NON_SENTENCE_PERIOD = /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|cf|e\.g|i\.e|[A-Z])|(?:\A| )\.\S+)\z/
   PLACE_NUMBER = /(?<![[:alnum:]_])x[0-9]+(?![[:alnum:]_])/

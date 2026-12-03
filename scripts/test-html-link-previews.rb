@@ -81,6 +81,17 @@ class HtmlLinkPreviewsTest < Minitest::Test
     assert_equal 'These are the rules for inserting pauses:', metadata['description']
   end
 
+  def test_description_stops_before_an_intervening_status_note
+    metadata = preview(<<~HTML)
+      <section class="section">
+        <p>This construction marks tense. For an illustration, consider</p>
+        <p class="status-note">Excluded status note.</p>
+        <div class="example"><p>Excluded example.</p></div>
+      </section>
+    HTML
+    assert_equal 'This construction marks tense.', metadata['description']
+  end
+
   def test_description_at_the_limit_stays_complete
     prose = "#{'ninewords ' * 29}last word."
     assert_equal 300, prose.length

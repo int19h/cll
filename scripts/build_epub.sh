@@ -2,15 +2,15 @@
 
 set -e
 
-if [ ! "$1" ]
-then
-  echo "Usage: build_epub.sh BASE-DIR [--word-cards]"
+usage() {
+  echo "Usage: build_epub.sh BASE-DIR [--word-cards [-t]]" >&2
   exit 1
-fi
-case "${2-}" in
-  '') suffix="" ;;
-  --word-cards) suffix="-rich" ;;
-  *) echo "Usage: build_epub.sh BASE-DIR [--word-cards]" >&2; exit 1 ;;
+}
+[ -n "${1-}" ] && [ "$#" -le 3 ] || usage
+case "${2-}:${3-}" in
+  :) suffix="" ;;
+  --word-cards:|--word-cards:-t) suffix="-rich" ;;
+  *) usage ;;
 esac
 
 basedir="$1"
@@ -55,7 +55,8 @@ then
   exit 1
 fi
 ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
-if [ "$suffix" = "-rich" ]
+# Fast builds use placeholder glossary definitions and an empty card table.
+if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]
 then
   ruby "$basedir/scripts/epub_word_cards.rb" "$builddir/words-data.js" "${html_pages[@]}"
 fi

@@ -78,10 +78,24 @@ class EpubAssets(unittest.TestCase):
 <p summary="drop"><a id="indexterm"></a>Reader text.</p>
 <p>Reader content.
 <a class="glossterm" href="glossary.html#valsi-klama">klama</a>
-<a class="glossterm" href="glossary.html#valsi-klama">klama</a>
+<a class="glossterm" aria-hidden="false" href="glossary.html#valsi-klama">klama</a>
 <a class="glossterm" href="chapter.html#valsi-bridi">bridi</a>
 <a href="glossary.html#valsi-klama">Read the glossary</a>
 </p>
+<div class="display-none supplemental">
+<p><a id="hidden-duplicate" class="glossterm" href="glossary.html#valsi-klama">klama</a></p>
+<p><a id="hidden-only" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+</div>
+<p hidden="hidden"><a id="hidden-attribute" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p><a id="aria-hidden" aria-hidden="true" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<div class="guibutton"><a id="hidden-button" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></div>
+<div class="whole-index"><h3><a id="hidden-index" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></h3></div>
+<p style="color:black; DISPLAY: /* hidden */ none !important"><a id="hidden-display" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p style="visibility: collapse"><a id="hidden-visibility" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p style="content-visibility: hidden"><a id="hidden-content" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p inert="inert"><a id="inert-link" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<template><a id="template-link" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></template>
+<dialog><a id="dialog-link" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></dialog>
 <dl><dt id="valsi-bridi">First</dt><dd></dd></dl>
 <dl><dt>Second</dt><dd>Two</dd></dl>
 </body>
@@ -99,8 +113,9 @@ class EpubAssets(unittest.TestCase):
                 'word': 'klama', 'type': 'gismu', 'rafsi': ['kla'],
                 'definition': math + ' comes/goes', 'glosses': 'come & go',
                 'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.',
-            }}
-            (build / 'words-data.js').write_text(f'window.CLL_WORDS = {json.dumps(cards)};\n')
+            }, 'valsi-cadzu': {'word': 'cadzu', 'definition': 'walks', 'rafsi': ['dzu']}}
+            data_path = build / 'words-data.js'
+            data_path.write_text(f'window.CLL_WORDS = {json.dumps(cards)};\n')
             (build / 'cll.xml').write_text('''<book xmlns="http://docbook.org/ns/docbook">
 <info><releaseinfo>fixture-version</releaseinfo></info></book>''')
             # The stylesheets write these. The packager copies the navigation
@@ -213,6 +228,13 @@ class EpubAssets(unittest.TestCase):
                 note_id = 'word-card-valsi-klama'
                 refs = [link for link in chapter.findall('.//{*}a') if link.get(epub_type) == 'noteref']
                 self.assertEqual([link.get('href') for link in refs], [f'#{note_id}'] * 2)
+                for ident in ('hidden-duplicate', 'hidden-only', 'hidden-attribute', 'aria-hidden',
+                              'hidden-button', 'hidden-index', 'hidden-display', 'hidden-visibility',
+                              'hidden-content', 'inert-link', 'template-link', 'dialog-link'):
+                    with self.subTest(hidden=ident):
+                        original = ET.fromstring(plain.read('chapter.html')).find(f'.//{{*}}a[@id="{ident}"]')
+                        link = chapter.find(f'.//{{*}}a[@id="{ident}"]')
+                        self.assertEqual(link.attrib, original.attrib)
                 self.assertEqual(len(chapter.findall('.//{*}a[@href="chapter.html#valsi-bridi"]')), 1)
                 self.assertEqual(len(chapter.findall('.//{*}aside')), 1)
                 note = chapter.find(f'.//{{*}}aside[@id="{note_id}"]')
@@ -226,6 +248,27 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(manifest.find('.//{*}item[@href="chapter.html"]').get('properties'), 'mathml')
                 self.assertEqual([item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')],
                                  ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml'])
+
+            # Run the same generator and flag as a cll_build -t word-card build.
+            (build / 'cll_preglossary.xml').write_text('''<book xmlns="http://docbook.org/ns/docbook">
+<chapter><para><valsi>klama</valsi></para></chapter></book>''')
+            generated = subprocess.run(
+                ['ruby', str(SOURCE / 'scripts/generate_glossary.rb'), '-b', str(build), '-t', '--word-cards'],
+                cwd=SOURCE, capture_output=True, text=True,
+            )
+            self.assertEqual(generated.returncode, 0, generated.stderr)
+            self.assertEqual(generated.stdout, 'window.CLL_WORDS = {};\n')
+            data_path.write_text(generated.stdout)
+            result = package('--word-cards', '-t')
+            self.assertEqual(result.returncode, 0, result.stdout)
+            with zipfile.ZipFile(build / 'cll-rich.epub') as fast, zipfile.ZipFile(build / 'cll.epub') as plain:
+                self.assertEqual(fast.read('chapter.html'), plain.read('chapter.html'))
+                self.assertEqual(fast.read('glossary.html'), plain.read('glossary.html'))
+
+            # Only fast mode tolerates missing cards for a visible glossary link.
+            result = package('--word-cards')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('chapter.html: no word card for glossary entry valsi-klama', result.stdout)
 
             # A page named by the stylesheet list must be in the package.
             (nav / 'spine.txt').write_text('index.html\nchapter.html\nmissing.html\n')

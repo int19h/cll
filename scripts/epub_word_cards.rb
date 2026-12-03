@@ -4,18 +4,35 @@
 require 'json'
 require 'nokogiri'
 require 'pathname'
+require 'set'
 require_relative 'util'
 
 module EpubWordCards
   XHTML = 'http://www.w3.org/1999/xhtml'
   NS = { 'h' => XHTML }.freeze
+  # The reading stylesheet also hides empty index cells and some br and hr
+  # elements. Those cannot contain a link.
+  HIDDEN_CONTAINERS = '.display-none, .guibutton, .whole-index h3, [hidden], [aria-hidden="true"], [inert], template, dialog:not([open])'
+  HIDDEN_STYLE = /(?:\A|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|
+                              content-visibility\s*:\s*hidden)\s*(?:!\s*important\s*)?(?=;|\z)/ix
+
+  def self.hidden_containers(document)
+    hidden = document.css(HIDDEN_CONTAINERS).to_set
+    document.css('[style]').each do |node|
+      style = node['style'].gsub(%r{/\*.*?\*/}m, ' ')
+      hidden.add(node) if HIDDEN_STYLE.match?(style)
+    end
+    hidden
+  end
 
   def self.load_cards(path)
     # The HTML generator writes one JSON object in a classic script wrapper.
     # Read the data at build time. The script is never added to the ePub.
     match = File.read(path, encoding: 'UTF-8').match(/\Awindow\.CLL_WORDS = (.+);\n\z/)
     abort "#{path}: expected the generated word-card data" unless match
-    JSON.parse(match[1])
+    cards = JSON.parse(match[1])
+    abort "#{path}: expected a word-card table" unless cards.is_a?(Hash)
+    cards
   end
 
   def self.read_page(path)
@@ -67,7 +84,10 @@ module EpubWordCards
       notes = paragraph(note, 'Notes')
       notes.add_child(entry.fetch('notes'))
       notes.xpath('.//h:a[starts-with(@href, "#valsi-")]', NS).each do |link|
-        link['href'] = glossary_links.fetch(link['href'].delete_prefix('#'))
+        target = link['href'].delete_prefix('#')
+        link['href'] = glossary_links.fetch(target) do
+          abort "word note #{id}: no glossary destination for #{target}"
+        end
       end
     end
     footer = part(note, 'p')
@@ -90,6 +110,7 @@ module EpubWordCards
       document = read_page(path)
       anchors = document.css('a.glossterm[href]')
       next if anchors.empty?
+      hidden = hidden_containers(document)
       directory = Pathname.new(File.dirname(path))
       glossary_links = glossary_ids.to_h do |id, target|
         [id, "#{Pathname.new(target).relative_path_from(directory)}##{id}"]
@@ -97,6 +118,7 @@ module EpubWordCards
       body = document.at_xpath('/h:html/h:body', NS)
       notes = {}
       anchors.each do |link|
+        next if hidden.include?(link) || link.ancestors.any? { |ancestor| hidden.include?(ancestor) }
         file, fragment = link['href'].split('#', 2)
         next unless fragment && glossary_ids.key?(fragment)
         target = File.expand_path(file.empty? ? File.basename(path) : file, directory)
@@ -104,7 +126,8 @@ module EpubWordCards
         id = "word-card-#{fragment}"
         unless notes.key?(id)
           abort "#{path}: duplicate word note ID #{id}" if document.at_css("[id='#{id}']")
-          write_note(body, id, cards.fetch(fragment), link['href'], glossary_links)
+          entry = cards.fetch(fragment) { abort "#{path}: no word card for glossary entry #{fragment}" }
+          write_note(body, id, entry, link['href'], glossary_links)
           notes[id] = true
         end
         link['href'] = "##{id}"

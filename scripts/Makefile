@@ -189,8 +189,9 @@ ifdef copydir
 endif
 
 # Solo builds (-s) use the real glossary. Only -t disables its generation.
+fast_glossary_flag := $(filter -t,$(lastword $(test)))
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
-	scripts/generate_glossary.rb -b "$(builddir)" $(filter -t,$(lastword $(test))) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
+	scripts/generate_glossary.rb -b "$(builddir)" $(fast_glossary_flag) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
 
 # Do the actual chunking work.
 # offline=no skips sw.js. Any other value writes it.
@@ -327,7 +328,7 @@ ifdef copydir
 endif
 
 $(builddir)/cll-rich.epub: $(epub_package_inputs) $(builddir)/words-data.js scripts/epub_word_cards.rb
-	scripts/build_epub.sh $(PWD) --word-cards
+	scripts/build_epub.sh $(PWD) --word-cards $(fast_glossary_flag)
 	mv $(builddir)/cll-rich.epub $(builddir)/cll-rich.tmp.epub
 	ruby scripts/check_epub_nav.rb $(builddir)/epub-rich $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
 	scripts/run-epubcheck.sh $(builddir)/cll-rich.tmp.epub

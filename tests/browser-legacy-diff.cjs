@@ -37,7 +37,8 @@ test('legacy titles wrap within their heading at phone and desktop widths', asyn
         const range = document.createRange();
         range.selectNodeContents(title);
         const text = range.getBoundingClientRect();
-        const joined = [...title.querySelectorAll('.diff_pre')].every(marker => {
+        const markers = [...title.querySelectorAll('.diff_pre')];
+        const joined = markers.every(marker => {
           const edit = marker.nextElementSibling;
           const first = document.createRange();
           first.setStart(edit.firstChild, 0);
@@ -51,6 +52,7 @@ test('legacy titles wrap within their heading at phone and desktop widths', asyn
           fits: title.scrollWidth <= title.clientWidth + 1 &&
             text.left >= box.left - 1 && text.right <= box.right + 1,
           joined,
+          markers: markers.length,
           breaks: title.querySelectorAll('wbr').length,
           bounds: [title.clientWidth, title.scrollWidth, text.left, text.right],
           markup: title.innerHTML,
@@ -58,6 +60,7 @@ test('legacy titles wrap within their heading at phone and desktop widths', asyn
       });
       assert.ok(Math.abs(result.fontSize - (width === 390 ? 32 : 52) * 4 / 3) < 0.1, 'book stylesheet loaded');
       assert.ok(result.fits, `${file} at ${width}px: ${JSON.stringify(result)}`);
+      assert.equal(result.markers, file === 'difference_prefixed.html' ? 2 : 0, `${file} at ${width}px`);
       assert.ok(result.joined, `${file} labels at ${width}px`);
       assert.equal(result.breaks, 1, `${file} at ${width}px`);
     }

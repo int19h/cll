@@ -11,6 +11,8 @@
       <meta name="color-scheme" content="light dark" />
       <script src="assets/scripts/theme.js"></script>
       <link rel="stylesheet" href="assets/css/theme.css" media="screen" />
+      <!-- The meta element also applies in print. The book prints on white. -->
+      <style media="print">:root { color-scheme: light; }</style>
     </xsl:if>
   </xsl:template>
 

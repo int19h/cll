@@ -1,0 +1,89 @@
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { test } = require("node:test");
+
+const root = path.resolve(__dirname, "..");
+const variants = ["difference.html", "difference_prefixed.html"];
+
+const previewTags = [
+  '<meta content="Book description" name="description" />',
+  '<meta property="og:title" content="Book title" />',
+  '<meta content="Book description" property="og:description" />',
+  '<meta property="og:site_name" content="Book" />',
+  '<meta content="website" property="og:type" />',
+  '<meta name="twitter:card" content="summary" />',
+  '<meta content="#1f5f5b" name="theme-color" />',
+];
+
+function page({ body = "The old wording.", generator = "Original", assets = [], previews = [] } = {}) {
+  return [
+    "<!DOCTYPE html>",
+    "<html>",
+    "  <head>",
+    "    <title>Book</title>",
+    `    <meta name="generator" content="${generator}" />`,
+    ...[...assets, ...previews].map((tag) => `    ${tag}`),
+    "  </head>",
+    "  <body>",
+    `    <p>${body}</p>`,
+    "  </body>",
+    "</html>",
+  ].join("\n");
+}
+
+function compare(folder, oldPage, newPage) {
+  for (const [side, html] of [["old", oldPage], ["new", newPage]]) {
+    const directory = path.join(folder, `diff_${side}_xhtml_no_chunks`);
+    fs.mkdirSync(directory, { recursive: true });
+    // Match the line normalization used by diff_official and diff_upstream.
+    const normalized = html.replaceAll("<", "\n<").split("\n")
+      .filter((line) => line.trim() !== "").join("\n") + "\n";
+    fs.writeFileSync(path.join(directory, "index.html"), normalized);
+  }
+  execFileSync(process.execPath, [path.join(root, "scripts/diff.js"), path.relative(root, folder)]);
+  return variants.map((file) => fs.readFileSync(path.join(folder, file), "utf8"));
+}
+
+test("ignored preview tags leave both legacy comparison outputs unchanged", (t) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "cll-legacy-diff-"));
+  t.after(() => fs.rmSync(folder, { recursive: true }));
+  const untagged = page();
+  const tagged = page({ previews: previewTags });
+  const control = compare(path.join(folder, "control"), untagged, untagged);
+  const taggedNew = compare(path.join(folder, "tagged-new"), untagged, tagged);
+  const taggedOld = compare(path.join(folder, "tagged-old"), tagged, untagged);
+
+  for (const [i, file] of variants.entries()) {
+    assert.equal(taggedNew[i], control[i], `${file}, preview tags on the new page`);
+    assert.equal(taggedOld[i], control[i], `${file}, preview tags on the old page`);
+  }
+});
+
+test("the new head supplies rendering assets while the comparison marks body edits", (t) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "cll-legacy-diff-"));
+  t.after(() => fs.rmSync(folder, { recursive: true }));
+  const assets = [
+    '<meta name="color-scheme" content="light dark" />',
+    '<script src="assets/scripts/theme.js"></script>',
+    '<link rel="stylesheet" href="assets/css/theme.css" media="screen" />',
+    '<style media="print">:root { color-scheme: light; }</style>',
+  ];
+  const outputs = compare(folder, page(), page({ body: "The new wording.", generator: "Updated", assets }));
+  for (const [i, output] of outputs.entries()) {
+    const [head, body] = output.split("</head>");
+    assert.ok(head.includes('content="Updated"'));
+    assert.ok(head.includes('assets/scripts/theme.js'));
+    assert.ok(head.includes('assets/css/theme.css'));
+    assert.ok(head.includes('color-scheme: light;'));
+    assert.doesNotMatch(head, /<(del|ins|span class="diff_pre")\b/);
+    assert.match(body, /<del[^>]*>old<\/del>/);
+    assert.match(body, /<ins[^>]*>new<\/ins>/);
+    if (i === 1) {
+      assert.match(body, /<span class="diff_pre">del`<\/span><del[^>]*>old<\/del>/);
+      assert.match(body, /<span class="diff_pre">ins`<\/span><ins[^>]*>new<\/ins>/);
+    }
+  }
+});

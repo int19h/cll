@@ -209,6 +209,7 @@ jobs:
           python3 scripts/test-nokogiri-spaces.py
           ruby scripts/test-html-format.rb
           ruby scripts/test-html-table-spans.rb
+          ruby scripts/test-html-link-previews.rb
       - name: Gloss column lint self-test
         run: ruby scripts/test-lint-gloss-columns.rb
       - name: Interlinear gloss columns
@@ -347,6 +348,8 @@ jobs:
         run: node tests/test-run-probes.js
       - name: Test audio loading failures
         run: node tests/test-audio-loading.js
+      - name: Test legacy HTML comparisons
+        run: node tests/test-legacy-html-diff.js
       - name: Test the offline worker and its registration
         run: |
           node tests/test-offline-worker.js

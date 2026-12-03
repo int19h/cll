@@ -184,26 +184,30 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
         self.assertEqual(para.findtext('.//phrase[@revisionflag="deleted"]/place'), 'x1')
         self.assertEqual(para.findtext('.//place[@revisionflag="added"]'), 'x2')
 
-    def test_place_edits_keep_renderer_gloss_cells(self):
+    def gloss_renderer(self):
         renderer = os.environ.get('CLL_GLOSS_CELLS')
         if not renderer:
             self.skipTest('Set CLL_GLOSS_CELLS to the edition’s scripts/gloss-cells.rb')
+        return renderer
+
+    def render_gloss_rows(self, xml, renderer):
+        command = ['ruby', '-r', renderer, '-e', """
+            doc = Nokogiri::XML(STDIN.read) { |config| config.strict.nonet }
+            doc.xpath('//interlinear-gloss/jbo | //interlinear-gloss/gloss').each do |row|
+              table_row_by_words(row)
+            end
+            print doc.to_xml
+        """]
+        result = subprocess.run(command, input=xml, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return ET.fromstring(result.stdout).find('.//interlinear-gloss')
+
+    def test_place_edits_keep_renderer_gloss_cells(self):
+        renderer = self.gloss_renderer()
 
         def row(place_column):
             return ('<interlinear-gloss><jbo>mi klama tavla</jbo>'
                     f'<gloss>I {place_column} speak</gloss></interlinear-gloss>')
-
-        def render_rows(xml):
-            command = ['ruby', '-r', renderer, '-e', """
-                doc = Nokogiri::XML(STDIN.read) { |config| config.strict.nonet }
-                doc.xpath('//interlinear-gloss/jbo | //interlinear-gloss/gloss').each do |row|
-                  table_row_by_words(row)
-                end
-                print doc.to_xml
-            """]
-            result = subprocess.run(command, input=xml, text=True, capture_output=True)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            return ET.fromstring(result.stdout).find('.//interlinear-gloss')
 
         for before, after in (
             ('[x<subscript>1</subscript>=]', '[<place>x2</place>=]'),
@@ -213,7 +217,7 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
         ):
             with self.subTest(before=before, after=after):
                 xml, _ = self.run_diff(row(before), row(after), renderer=renderer)
-                table = render_rows(xml)
+                table = self.render_gloss_rows(xml, renderer)
                 self.assertEqual(len(table.find('tr[@class="jbo"]')), 3)
                 cells = table.find('tr[@class="gloss"]')
                 self.assertEqual(len(cells), 3, xml)
@@ -222,6 +226,74 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
                 self.assertIsNone(cells[2].find('.//*[@revisionflag]'))
                 self.assertEqual(cells[1].findtext('.//phrase[@revisionflag="deleted"]/place'), 'x1')
                 self.assertEqual(cells[1].findtext('.//place[@revisionflag="added"]'), 'x2')
+
+    def test_row_equality_preserves_cell_boundaries(self):
+        renderer = self.gloss_renderer()
+        cases = [
+            ('gloss', 'I - see it', 'I see - it', 4),
+            ('gloss', 'I see--it now', 'I see it now', 4),
+            ('gloss', 'I [<place>x1</place>=] - go', 'I - [<place>x1</place>=] go', 4),
+            ('jbo', 'mi - klama lo', 'mi klama - lo', 4),
+            ('gloss', 'I see it', 'I - see it', 4),
+        ]
+        for tag, before, after, count in cases:
+            with self.subTest(tag=tag, before=before, after=after):
+                def row(text):
+                    if tag == 'jbo':
+                        return f'<interlinear-gloss><jbo>{text}</jbo><gloss>I see - it</gloss></interlinear-gloss>'
+                    return f'<interlinear-gloss><jbo>mi klama lo zdani</jbo><gloss>{text}</gloss></interlinear-gloss>'
+
+                xml, stats = self.run_diff(row(before), row(after), renderer=renderer)
+                self.assertEqual(stats['stats'].get('changed_blocks'), 1, stats)
+                cells = self.render_gloss_rows(xml, renderer).find(f'tr[@class="{tag}"]')
+                self.assertEqual(len(cells), count, xml)
+                self.assertIsNotNone(cells.find('.//*[@revisionflag]'), xml)
+
+    def test_parallel_row_keeps_both_readings_in_each_column(self):
+        renderer = self.gloss_renderer()
+        for before, after in (
+            ('<place>x1</place> <place>x2</place>', '<place>x2</place> <place>x1</place>'),
+            ('[<place>x1</place>=] [<place>x2</place>=]', '[<place>x2</place>=] [<place>x1</place>=]'),
+            ('x1 x2', 'x2 x1'),
+            ('[x1=] [x2=]', '[x2=] [x1=]'),
+            ('onomatopoeic characterization', 'east south'),
+        ):
+            with self.subTest(before=before, after=after):
+                def row(text):
+                    return ('<interlinear-gloss><jbo>mi klama tavla nelci</jbo>'
+                            f'<gloss>I {text} speak</gloss></interlinear-gloss>')
+
+                xml, _ = self.run_diff(row(before), row(after), renderer=renderer)
+                cells = self.render_gloss_rows(xml, renderer).find('tr[@class="gloss"]')
+                self.assertEqual(len(cells), 4, xml)
+                for index, old, new in zip((1, 2), before.split(), after.split()):
+                    for flag, word in (('deleted', old), ('added', new)):
+                        readings = [''.join(el.itertext()).strip()
+                                    for el in cells[index].findall(f'.//*[@revisionflag="{flag}"]')]
+                        self.assertEqual(readings, [re.sub(r'<[^>]*>|[\[=\]]', '', word)], xml)
+                self.assertEqual(''.join(cells[3].itertext()).strip(), 'speak')
+                self.assertIsNone(cells[3].find('.//*[@revisionflag]'), xml)
+
+    def test_row_without_parallel_tokens_tracks_an_inserted_cell(self):
+        renderer = self.gloss_renderer()
+
+        def example(jbo, gloss):
+            return f'<interlinear-gloss>{jbo}<gloss>{gloss}</gloss></interlinear-gloss>'
+
+        for tag, old_jbo, new_jbo, before, after in (
+            ('jbo', '<jbo>mi klama</jbo>', '<jbo>mi cu klama</jbo>',
+             'I go', 'I go'),
+            ('gloss', '<jbophrase>mi klama</jbophrase>', '<jbophrase>mi klama</jbophrase>',
+             'I go', 'I often go'),
+        ):
+            with self.subTest(tag=tag):
+                xml, _ = self.run_diff(example(old_jbo, before), example(new_jbo, after),
+                                       renderer=renderer)
+                cells = self.render_gloss_rows(xml, renderer).find(f'tr[@class="{tag}"]')
+                self.assertEqual(len(cells), 3, xml)
+                self.assertEqual(''.join(cells[2].itertext()).strip(), 'klama' if tag == 'jbo' else 'go')
+                self.assertIsNone(cells[2].find('.//*[@revisionflag]'), xml)
+                self.assertEqual(len(cells[1].findall('.//*[@revisionflag="added"]')), 1, xml)
 
     def assert_no_docbook_inside_foreign(self, xml_text):
         """No <phrase>, <anchor>, or revisionflag anywhere inside MathML/SVG."""

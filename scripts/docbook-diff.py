@@ -501,6 +501,7 @@ class Book:
         self.groups = {}           # id -> alias set
         self.ids = {}              # id -> element
         self.parent = {}
+        self.row_keys = {}         # element -> ordered renderer cell keys
         for name, root in files:
             for p in root.iter():
                 for c in p:
@@ -554,7 +555,7 @@ class Book:
                 text = ''.join(out) if t in VERBATIM else ws(''.join(out))
                 if t in VERBATIM:
                     text = '\n'.join(' '.join(l.split()) for l in text.splitlines() if l.strip())
-                if text:
+                if text or (is_row(el, self.parent.get(el)) and is_packed_row(el)):
                     self.blocks.append(Block(name, t, text, el, path))
                 for n in nested:
                     walk(n, path)
@@ -601,7 +602,16 @@ def finalize(old, new):
             t = re.sub('\x01([^\x02]*)\x02', r, b.text)
             t = PUNCT_AFTER.sub('', PUNCT_BEFORE.sub('', t))
             b.text = t
-            b.key = re.sub(r'\s*([^\w\s])\s*', r'\1', t)
+            if is_row(b.el, book.parent.get(b.el)) and is_packed_row(b.el):
+                cells = []
+                for cell in b.el:
+                    parts = []
+                    inline_text(cell, parts, [])
+                    cells.append(ws(re.sub('\x01([^\x02]*)\x02', r, ''.join(parts))))
+                book.row_keys[b.el] = tuple(cells)
+                b.key = ('interlinear-row', b.tag, book.row_keys[b.el])
+            else:
+                b.key = re.sub(r'\s*([^\w\s])\s*', r'\1', t)
     return rep
 
 
@@ -614,11 +624,13 @@ def sim(a, b):
     return sm.ratio()
 
 
-def pair_region(olds, news, thresh=0.5):
+def pair_region(olds, news, thresh=0.5, score=None):
+    if score is None:
+        score = lambda a, b: sim(a.text, b.text)
     n, m = len(olds), len(news)
     if n * m > 4000:
-        return [(i, i) for i in range(min(n, m)) if sim(olds[i].text, news[i].text) >= thresh]
-    S = [[sim(olds[i].text, news[j].text) for j in range(m)] for i in range(n)]
+        return [(i, i) for i in range(min(n, m)) if score(olds[i], news[i]) >= thresh]
+    S = [[score(a, b) for b in news] for a in olds]
     D = [[0.0] * (m + 1) for _ in range(n + 1)]
     for i in range(n - 1, -1, -1):
         for j in range(m - 1, -1, -1):
@@ -651,13 +663,30 @@ def align(old, new):
     ka = [ids.setdefault(b.key, len(ids)) for b in old.blocks]
     kb = [ids.setdefault(b.key, len(ids)) for b in new.blocks]
     sm = difflib.SequenceMatcher(None, ka, kb, autojunk=False)
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
+    stable_rows = {}
+    for op, i1, i2, j1, _ in sm.get_opcodes():
         if op == 'equal':
             for k in range(i2 - i1):
-                link(old.blocks[i1 + k], new.blocks[j1 + k], 'eq')
+                a, b = old.blocks[i1 + k], new.blocks[j1 + k]
+                link(a, b, 'eq')
+                if a.el in old.row_keys:
+                    stable_rows[a.el] = b.el
+
+    def score(a, b):
+        a_row, b_row = a.el in old.row_keys, b.el in new.row_keys
+        if a_row or b_row:
+            if not (a_row and b_row and a.tag == b.tag):
+                return 0.0
+            a_parallel, b_parallel = parallel_row(old, a.el), parallel_row(new, b.el)
+            if b_parallel is not None and stable_rows.get(a_parallel) is b_parallel:
+                return 1.0
+        return sim(a.text, b.text)
+
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == 'equal':
             continue
         olds, news = old.blocks[i1:i2], new.blocks[j1:j2]
-        pairs = pair_region(olds, news) if olds and news else []
+        pairs = pair_region(olds, news, score=score) if olds and news else []
         for x, y in pairs:
             link(olds[x], news[y], 'chg')
         for b in olds:
@@ -679,7 +708,7 @@ def align(old, new):
                     link(dels[a1 + k], inss[b1 + k], 'move')
         elif (op == 'replace' and 0 < n < len(mops) - 1
               and mops[n - 1][0] == 'equal' and mops[n + 1][0] == 'equal'):
-            for x, y in pair_region(dels[a1:a2], inss[b1:b2], 0.6):
+            for x, y in pair_region(dels[a1:a2], inss[b1:b2], 0.6, score):
                 link(dels[a1 + x], inss[b1 + y], 'movechg')
 
 
@@ -737,6 +766,18 @@ class Tok:
 def is_row(el, parent):
     return local(el.tag) in ('jbo', 'gloss') and parent is not None and \
         local(parent.tag) == 'interlinear-gloss'
+
+
+def is_packed_row(row):
+    return len(row) > 0 and all(cell.get('role') == GLOSS_CELL_ROLE for cell in row)
+
+
+def parallel_row(book, row):
+    tag = 'jbo' if local(row.tag) == 'gloss' else 'gloss'
+    siblings = book.parent[row].findall(tag)
+    if len(siblings) == 1 and len(book.row_keys.get(siblings[0], ())) == len(row):
+        return siblings[0]
+    return None
 
 
 def writable(el, parent=None):
@@ -1550,8 +1591,8 @@ class Differ:
             if b.status not in ('chg', 'movechg'):
                 continue
             o = b.partner
-            if is_row(b.el, self.new.parent.get(b.el)) and len(b.el) == len(o.el) and len(b.el) and all(
-                    cell.get('role') == GLOSS_CELL_ROLE for cell in b.el):
+            if (b.el in self.new.row_keys and o.el in self.old.row_keys
+                    and len(b.el) == len(o.el)):
                 continue
             fo = Flat(o.el, self.old.parent, o.tag in VERBATIM)
             fn = Flat(b.el, self.new.parent, b.tag in VERBATIM)
@@ -1725,8 +1766,7 @@ class Differ:
             self.count('changed_blocks')
             return
         verb = b.tag in VERBATIM
-        if is_row(b.el, self.parent_of.get(b.el)) and len(b.el) and all(
-                cell.get('role') == GLOSS_CELL_ROLE for cell in b.el):
+        if b.el in self.new.row_keys and o.el in self.old.row_keys:
             changed = self.diff_gloss_cells(o.el, b.el)
         else:
             changed = self.diff_inline(o.el, b.el, verb)
@@ -1734,19 +1774,30 @@ class Differ:
 
     def diff_gloss_cells(self, old, new):
         old_cells, new_cells = list(old), list(new)
-        old_keys = [tuple(t.key for t in Flat(cell, self.old.parent, idkey=self._old_key).toks)
-                    for cell in old_cells]
-        new_keys = [tuple(t.key for t in Flat(cell, self.parent_of, idkey=self._new_key).toks)
-                    for cell in new_cells]
-        matcher = difflib.SequenceMatcher(None, old_keys, new_keys, autojunk=False)
+        old_keys = self.old.row_keys[old]
+        new_keys = self.new.row_keys[new]
+        old_parallel = parallel_row(self.old, old)
+        new_parallel = parallel_row(self.new, new)
+        if (old_parallel is not None and new_parallel is not None
+                and self.old.row_keys[old_parallel] == self.new.row_keys[new_parallel]):
+            ops = [('replace', 0, len(old_cells), 0, len(new_cells))]
+        else:
+            ops = difflib.SequenceMatcher(None, old_keys, new_keys, autojunk=False).get_opcodes()
         changed = False
-        for op, i1, i2, j1, j2 in matcher.get_opcodes():
+        for op, i1, i2, j1, j2 in ops:
             if op == 'equal':
                 continue
             pairs = min(i2 - i1, j2 - j1)
             for offset in range(pairs):
-                changed |= self.diff_inline(old_cells[i1 + offset], new_cells[j1 + offset])
-            for cell in new_cells[j1 + pairs:j2]:
+                oi, ni = i1 + offset, j1 + offset
+                if old_keys[oi] != new_keys[ni]:
+                    if not self.diff_inline(old_cells[oi], new_cells[ni]):
+                        new_cells[ni].set('revisionflag', 'changed')
+                    changed = True
+            for ni in range(j1 + pairs, j2):
+                cell = new_cells[ni]
+                if not new_keys[ni] and not len(cell):
+                    cell.text = '\u00a0'
                 cell.set('revisionflag', 'added')
                 changed = True
             removed = old_cells[i1 + pairs:i2]
@@ -1758,7 +1809,7 @@ class Differ:
                     if nodes:
                         nodes.append(' ')
                     copy_cell = self.sanitize(cell)
-                    nodes.append(copy_cell.text or '')
+                    nodes.append(copy_cell.text or ('\u00a0' if not len(copy_cell) else ''))
                     for child in copy_cell:
                         nodes.extend([child, child.tail or ''])
                 note = make_phrase('deleted', nodes)

@@ -1,6 +1,8 @@
 const protectedText = /<!--[\s\S]*?-->|<(script|style|textarea|title)\b[^>]*>[\s\S]*?<\/\1\s*>/.source;
 const prefix = '<span class="diff_pre">(?:del|ins)`</span>';
-const adjacent = new RegExp(`${protectedText}|<\\/(del|ins)>(?=(?:${prefix})?<(del|ins)(?=[\\s>]))`, "gi");
+// The legacy differ can emit unmatched inline closing tags between edits.
+const inlineClosings = /(?:<\/(?:a|abbr|b|bdi|bdo|cite|code|dfn|em|i|kbd|mark|q|s|samp|small|span|strong|sub|sup|time|u|var)\s*>|<!--[\s\S]*?-->)*?/.source;
+const adjacent = new RegExp(`${protectedText}|<\\/(del|ins)>${inlineClosings}(?=(?:${prefix})?<(del|ins)(?=[\\s>]))`, "gi");
 const leadingSpace = new RegExp(`${protectedText}|(${prefix}<(?:del|ins)(?=[\\s>])[^>]*>)([ \\t\\r\\n\\f]+)`, "gi");
 const prefixStyle = '.diff_pre::after { content: "\\2060"; }';
 

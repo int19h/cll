@@ -70,6 +70,20 @@
     filter: var(--cll-image-filter, none);
   }
 
+  /* Forced colours set prefers-color-scheme from the canvas. The browser
+     substitutes the book's colours, but it leaves image filters in place. */
+  @media (forced-colors: active) {
+    img {
+      filter: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      img {
+        filter: invert(1);
+      }
+    }
+  }
+
   .tutci {
     background-color: light-dark(#eee, #2c2c2a);
     border-color: light-dark(#333, var(--cll-strong-rule));
@@ -135,7 +149,7 @@
     text-align: center;
     font-size: 0.85em;
     color: var(--cll-muted);
-    margin-top: 0.15em;
+    margin-top: 8px;
   }
 
   .theme-switch-label {
@@ -147,6 +161,8 @@
     background: none;
     border: 0;
     padding: 0 0.4em;
+    min-width: 24px;
+    min-height: 24px;
     margin: 0;
     color: var(--cll-link);
     cursor: pointer;
@@ -166,7 +182,7 @@
   }
 
   .theme-switch button[aria-pressed="true"] span {
-    border-bottom-color: transparent;
+    border-bottom-style: none;
   }
 
   .theme-switch button:focus-visible {

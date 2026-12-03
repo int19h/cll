@@ -6,6 +6,12 @@
     <link rel="stylesheet" href="assets/css/word-cards.css" />
     <script defer="defer" src="assets/scripts/word-cards.js" data-words-src="words-data.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The comparison drivers set show.revisionflag. -->
+    <xsl:if test="$show.revisionflag = 0">
+      <meta name="color-scheme" content="light dark" />
+      <script src="assets/scripts/theme.js"></script>
+      <link rel="stylesheet" href="assets/css/theme.css" media="screen" />
+    </xsl:if>
   </xsl:template>
 
   <!-- Outer Headers and footers -->
@@ -20,8 +26,21 @@
   <xsl:template name="user.header.content">
     <xsl:call-template name="toc-link" />
     <xsl:call-template name="back-to-info-link" />
+    <xsl:call-template name="theme-switch" />
     <hr />
   </xsl:template>
+
+  <xsl:template name="theme-switch">
+    <xsl:if test="$show.revisionflag = 0">
+      <div class="theme-switch" role="group" aria-label="Colour theme" hidden="hidden">
+        <span class="theme-switch-label">Theme</span>
+        <button type="button" data-theme-choice="automatic" aria-pressed="true"><span>Automatic</span></button>
+        <button type="button" data-theme-choice="light" aria-pressed="false"><span>Light</span></button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false"><span>Dark</span></button>
+      </div>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template name="user.footer.content">
     <hr />
   </xsl:template>

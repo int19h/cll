@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the HTML head for offline reading and native math."""
+"""Check the HTML head for offline reading, themes, and native math."""
 from io import BytesIO
 from pathlib import Path
 import subprocess
@@ -52,6 +52,39 @@ class HtmlHeadTest(unittest.TestCase):
         self.assertEqual(len(offline), 1)
         self.assertEqual(offline[0].get('defer'), 'defer')
         self.assertNotIn('mathjax', ET.tostring(head, encoding='unicode').lower())
+
+    def test_theme_assets_and_switch_skip_comparisons(self):
+        with tempfile.TemporaryDirectory() as directory:
+            wrapper = Path(directory) / 'theme.xsl'
+            wrapper.write_text(f'''<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:include href="{STYLESHEET.as_uri()}"/>
+  <xsl:param name="show.revisionflag" select="0"/>
+  <xsl:template match="/">
+    <page>
+      <xsl:call-template name="user.head.content"/>
+      <xsl:call-template name="theme-switch"/>
+    </page>
+  </xsl:template>
+</xsl:stylesheet>''')
+            for revisionflag in ('0', '1'):
+                result = subprocess.run(
+                    ['xsltproc', '--stringparam', 'show.revisionflag', revisionflag, str(wrapper), '-'],
+                    input='<book/>', text=True, capture_output=True, check=True)
+                page = ET.fromstring(result.stdout)
+                theme_meta = page.find(f'{XHTML}meta[@name="color-scheme"]')
+                theme_script = page.find(f'{XHTML}script[@src="assets/scripts/theme.js"]')
+                theme_style = page.find(f'{XHTML}link[@href="assets/css/theme.css"]')
+                switch = page.find(f'{XHTML}div[@class="theme-switch"]')
+                if revisionflag == '1':
+                    self.assertEqual((theme_meta, theme_script, theme_style, switch), (None,) * 4)
+                else:
+                    self.assertEqual(theme_meta.get('content'), 'light dark')
+                    self.assertIsNone(theme_script.get('defer'))
+                    self.assertIsNone(theme_script.get('async'))
+                    self.assertIsNone(theme_script.get('type'))
+                    self.assertEqual(theme_style.get('media'), 'screen')
+                    self.assertEqual(switch.get('hidden'), 'hidden')
 
     def test_fraction_thickness_preserves_explicit_values(self):
         source = '<math xmlns="http://www.w3.org/1998/Math/MathML">' \

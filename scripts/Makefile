@@ -110,7 +110,7 @@ SHELL=/bin/bash -o pipefail
 # rebuild the same output a clean build would produce.
 dtd_files := $(shell find dtd -type f | LC_ALL=C sort)
 html_copied_files := $(shell find assets -type f | LC_ALL=C sort)
-pdf_copied_files := $(shell find assets/css assets/fonts assets/media -type f ! -path 'assets/css/word-cards.css' ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
+pdf_copied_files := $(shell find assets/css assets/fonts assets/media -type f ! -path 'assets/css/word-cards.css' ! -path 'assets/css/theme.css' ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 epub_copied_files := $(shell find assets/fonts assets/media -type f ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 
 .PHONY: all
@@ -243,7 +243,7 @@ $(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_confi
 	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css assets/css/prince.css > $(builddir)/pdf/final.css
 	
 	cp -pr $(PWD)/assets $(builddir)/pdf/
-	rm -f "$(builddir)/pdf/assets/css/word-cards.css"
+	rm -f "$(builddir)/pdf/assets/css/word-cards.css" "$(builddir)/pdf/assets/css/theme.css"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/scripts"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/media/examples"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/media/vreji"
@@ -275,7 +275,7 @@ $(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_x
 	mkdir -p $(builddir)/weasyprint
 	rm -f $(builddir)/weasyprint/cll-weasyprint.html
 	cp -pr $(PWD)/assets $(builddir)/weasyprint/
-	rm -f "$(builddir)/weasyprint/assets/css/word-cards.css" "$(builddir)/weasyprint/assets/scripts/word-cards.js"
+	rm -f "$(builddir)/weasyprint/assets/css/word-cards.css" "$(builddir)/weasyprint/assets/scripts/word-cards.js" "$(builddir)/weasyprint/assets/css/theme.css" "$(builddir)/weasyprint/assets/scripts/theme.js"
 	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css > $(builddir)/weasyprint/final.css
 	xmlto -m xml/docbook2html_config_prince.xsl -o $(builddir)/weasyprint/ -x $(xsl_base)/xhtml5/docbook.xsl xhtml-nochunks $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 	CLL_HTML_FORMAT=none scripts/xhtml_postprocess_cleanup.sh $(builddir)/weasyprint/

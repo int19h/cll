@@ -38,13 +38,23 @@ jobs:
         run: bash scripts/test-site-versions.sh
       - name: Link destinations in DocBook comparisons
         run: python3 scripts/test-docbook-diff-links.py
-      - name: Install xsltproc and xmllint
+      - name: Check out the book gloss renderer used by the place markup change
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: 786459265431c17013ff133958ee9cfc37b5d338
+          path: test-renderer
+          sparse-checkout: scripts/gloss-cells.rb
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Install xsltproc, xmllint and Nokogiri
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xsltproc libxml2-utils
+          sudo apt-get install -y --no-install-recommends xsltproc libxml2-utils ruby-nokogiri
           xsltproc --version
           xmllint --version
       - name: MathML, SVG and restricted content in DocBook comparisons
+        env:
+          CLL_GLOSS_CELLS: ${{ github.workspace }}/test-renderer/scripts/gloss-cells.rb
         run: |
           command -v xmllint >/dev/null
           command -v xsltproc >/dev/null

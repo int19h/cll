@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for MathML, SVG, and restricted-content handling in docbook-diff.py (issue #368)."""
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -134,7 +135,7 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
         if shutil.which('xmllint') is None:
             self.skipTest('xmllint is required for DTD validation')
 
-    def run_diff(self, old_body, new_body, chapter_attrs=''):
+    def run_diff(self, old_body, new_body, chapter_attrs='', renderer=None):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
@@ -148,31 +149,79 @@ class MathMLAndRestrictedContentTests(unittest.TestCase):
                 encoding='utf-8')
         (root / 'out' / 'chapters').mkdir(parents=True)
         stats_path = root / 'stats.json'
-        res = subprocess.run(
-            [sys.executable, str(SCRIPT), '--stats', str(stats_path),
-             str(root / 'old'), str(root / 'new'), str(root / 'out')],
-            capture_output=True, text=True)
+        command = [sys.executable, str(SCRIPT), '--stats', str(stats_path)]
+        if renderer:
+            command += ['--gloss-cells', renderer]
+        res = subprocess.run(command + [str(root / 'old'), str(root / 'new'), str(root / 'out')],
+                             capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stderr)
         out_xml = (root / 'out' / 'chapters' / '01.xml').read_text(encoding='utf-8')
         stats = json.loads(stats_path.read_text(encoding='utf-8'))
         return out_xml, stats
 
-    def test_place_is_one_inline_atom(self):
-        def body(index):
-            return ('<para>Uses <place>x%d</place> here.</para>'
-                    '<interlinear-gloss><jbo>mi klama</jbo>'
-                    '<gloss>I [<place>x%d</place>=] go</gloss>'
-                    '</interlinear-gloss>') % (index, index)
+    def test_historical_place_name_and_prose_edit(self):
+        # The observative paragraph in edition 1.3.7, chapter 2.
+        old = """<para role="indent">
+      Omitting the x<subscript>1</subscript> adds emphasis to the selbri relation, which has become first in the sentence. This kind of sentence is termed an observative, because it is often used when someone first observes or takes note of the relationship, and wishes to quickly communicate it to someone else. Commonly understood English observatives include
+      <quote>Smoke!</quote>
+      upon seeing smoke or smelling the odor, or
+      <quote>Car!</quote>
+      to a person crossing the street who might be in danger. Any Lojban selbri can be used as an observative if no sumti appear before the selbri.
+    </para>"""
+        new = old.replace('x<subscript>1</subscript>', '<place>x1</place>').replace(
+            'is often used', 'suits the moment')
+        xml, _ = self.run_diff(old, new)
+        para = ET.fromstring(xml).find('.//para')
+        self.assertEqual([(p.text, p.get('revisionflag')) for p in para.findall('.//place')],
+                         [('x1', None)])
+        self.assertEqual([p.text for p in para.findall('.//phrase[@revisionflag="deleted"]')],
+                         ['is often used'])
+        self.assertEqual([p.text for p in para.findall('.//phrase[@revisionflag="added"]')],
+                         ['suits the moment'])
 
-        xml, _ = self.run_diff(body(1), body(2))
-        root = ET.fromstring(xml)
-        for container in (root.find('.//para'), root.find('.//gloss')):
-            places = container.findall('.//place')
-            self.assertEqual([p.text for p in places], ['x1', 'x2'])
-            self.assertEqual(container.find('.//phrase[@revisionflag="deleted"]/place'),
-                             places[0])
-            self.assertEqual(places[1].get('revisionflag'), 'added')
-            self.assertTrue(all(len(p) == 0 for p in places))
+        xml, _ = self.run_diff(old, new.replace('<place>x1</place>', '<place>x2</place>'))
+        para = ET.fromstring(xml).find('.//para')
+        self.assertEqual(para.findtext('.//phrase[@revisionflag="deleted"]/place'), 'x1')
+        self.assertEqual(para.findtext('.//place[@revisionflag="added"]'), 'x2')
+
+    def test_place_edits_keep_renderer_gloss_cells(self):
+        renderer = os.environ.get('CLL_GLOSS_CELLS')
+        if not renderer:
+            self.skipTest('Set CLL_GLOSS_CELLS to the edition’s scripts/gloss-cells.rb')
+
+        def row(place_column):
+            return ('<interlinear-gloss><jbo>mi klama tavla</jbo>'
+                    f'<gloss>I {place_column} speak</gloss></interlinear-gloss>')
+
+        def render_rows(xml):
+            command = ['ruby', '-r', renderer, '-e', """
+                doc = Nokogiri::XML(STDIN.read) { |config| config.strict.nonet }
+                doc.xpath('//interlinear-gloss/jbo | //interlinear-gloss/gloss').each do |row|
+                  table_row_by_words(row)
+                end
+                print doc.to_xml
+            """]
+            result = subprocess.run(command, input=xml, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return ET.fromstring(result.stdout).find('.//interlinear-gloss')
+
+        for before, after in (
+            ('[x<subscript>1</subscript>=]', '[<place>x2</place>=]'),
+            ('[swap--<place>x1</place>/<place>x3</place>]', '[use--<place>x2</place>/<place>x3</place>]'),
+            ('<place>x1</place>=', '<place>x2</place>='),
+            ('The-<place>x1</place>-place', 'Its-<place>x2</place>-slot'),
+        ):
+            with self.subTest(before=before, after=after):
+                xml, _ = self.run_diff(row(before), row(after), renderer=renderer)
+                table = render_rows(xml)
+                self.assertEqual(len(table.find('tr[@class="jbo"]')), 3)
+                cells = table.find('tr[@class="gloss"]')
+                self.assertEqual(len(cells), 3, xml)
+                self.assertEqual(''.join(cells[0].itertext()).strip(), 'I')
+                self.assertEqual(''.join(cells[2].itertext()).strip(), 'speak')
+                self.assertIsNone(cells[2].find('.//*[@revisionflag]'))
+                self.assertEqual(cells[1].findtext('.//phrase[@revisionflag="deleted"]/place'), 'x1')
+                self.assertEqual(cells[1].findtext('.//place[@revisionflag="added"]'), 'x2')
 
     def assert_no_docbook_inside_foreign(self, xml_text):
         """No <phrase>, <anchor>, or revisionflag anywhere inside MathML/SVG."""

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DocBook-level visual diff of the book (issue #127).
 
-    docbook-diff.py [--repo DIR] [--stats FILE] OLD NEW OUT_TREE
+    docbook-diff.py [--repo DIR] [--stats FILE] [--gloss-cells FILE] OLD NEW OUT_TREE
     docbook-diff.py finish BUILT_INDEX OUT_DIR --old-label X --new-label Y
                     [--assets PREFIX] [--stats FILE]
 
@@ -42,7 +42,9 @@ section's number in the table of contents and collapses fully added or
 deleted table rows into one marked row. Per-section visible change kinds
 travel in the stats file under "sections"; see finish().
 
-Standard library only.
+For editions with semantic place names, use the edition's Ruby gloss
+splitter to keep annotation inside the renderer's cells. --gloss-cells can
+supply that splitter for a fixture tree.
 """
 import argparse
 import copy
@@ -51,6 +53,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -424,18 +427,81 @@ def inline_text(el, out, nested):
             out.append(ch.tail)
 
 
+MATH_CONTAINERS = {'dbmath', 'dbinlinemath', 'mmlmath', 'mmlinlinemath', 'math',
+                   'equation', 'informalequation', 'inlineequation', 'mathphrase'}
+GLOSS_CELL_ROLE = 'diff-gloss-cell'
+
+
+def read_chapters(src, other):
+    ents = entity_map([src, other])
+    return [(name, parse(src.read('chapters/' + name), ents))
+            for name in src.files('chapters', {'.xml'})]
+
+
+def normalize_legacy_places(parent, in_math=False):
+    """Use semantic place atoms for legacy labels in prose of older editions."""
+    tag = local(parent.tag)
+    if tag in ('title', 'caption'):
+        in_math = False
+    elif tag in MATH_CONTAINERS or is_foreign(parent):
+        in_math = True
+    preceding, slot = parent, 'text'
+    for child in parent:
+        text = getattr(preceding, slot) or ''
+        if (not in_math and local(child.tag) == 'subscript' and not child.attrib
+                and not len(child) and re.fullmatch(r'[1-9][0-9]*', child.text or '')
+                and text.endswith('x')):
+            setattr(preceding, slot, text[:-1] or None)
+            child.tag = 'place'
+            child.text = 'x' + child.text
+        elif is_el(child):
+            normalize_legacy_places(child, in_math)
+        if is_el(child) or child.tail:
+            preceding, slot = child, 'tail'
+
+
+def pack_gloss_cells(chapters, renderer):
+    """Keep each renderer-defined column together during annotation."""
+    rows = [row for _, root in chapters for element in root.iter()
+            for row in element if is_row(row, element)]
+    if not rows:
+        return {}
+    original = {row: (row.text, list(row)) for row in rows}
+    request = ET.Element('rows')
+    request.extend(rows)
+    script = Path(__file__).with_name('docbook-diff-gloss.rb')
+    with tempfile.NamedTemporaryFile(suffix='.rb', mode='w', encoding='utf-8') as source:
+        source.write(renderer)
+        source.flush()
+        result = subprocess.run(['ruby', str(script), source.name],
+                                input=ET.tostring(request, encoding='utf-8'),
+                                stdout=subprocess.PIPE, check=True)
+    packed = ET.fromstring(result.stdout)
+    if len(packed) != len(rows):
+        raise ValueError('Gloss renderer returned a different number of rows')
+    for row, rendered in zip(rows, packed):
+        row.text = None
+        row[:] = list(rendered)
+        for cell in row:
+            cell.tail = ' '
+    return original
+
+
+def restore_unmarked_gloss_rows(original):
+    for row, (text, children) in original.items():
+        if not any(el.get('revisionflag') in ('added', 'deleted', 'changed') for el in row.iter()):
+            row.text = text
+            row[:] = children
+
+
 class Book:
-    def __init__(self, src, ents):
-        self.src = src
-        self.files = []            # (name, root)
+    def __init__(self, files):
+        self.files = files
         self.blocks = []
         self.groups = {}           # id -> alias set
         self.ids = {}              # id -> element
         self.parent = {}
-        names = src.files('chapters', {'.xml'})
-        for name in names:
-            root = parse(src.read('chapters/' + name), ents)
-            self.files.append((name, root))
+        for name, root in files:
             for p in root.iter():
                 for c in p:
                     self.parent[c] = p
@@ -1484,6 +1550,9 @@ class Differ:
             if b.status not in ('chg', 'movechg'):
                 continue
             o = b.partner
+            if is_row(b.el, self.new.parent.get(b.el)) and len(b.el) == len(o.el) and len(b.el) and all(
+                    cell.get('role') == GLOSS_CELL_ROLE for cell in b.el):
+                continue
             fo = Flat(o.el, self.old.parent, o.tag in VERBATIM)
             fn = Flat(b.el, self.new.parent, b.tag in VERBATIM)
             ko = [t.key for t in fo.content()]
@@ -1656,13 +1725,63 @@ class Differ:
             self.count('changed_blocks')
             return
         verb = b.tag in VERBATIM
-        fo = Flat(o.el, self.old.parent, verb, self._old_key)
-        fn = Flat(b.el, self.parent_of, verb, self._new_key)
+        if is_row(b.el, self.parent_of.get(b.el)) and len(b.el) and all(
+                cell.get('role') == GLOSS_CELL_ROLE for cell in b.el):
+            changed = self.diff_gloss_cells(o.el, b.el)
+        else:
+            changed = self.diff_inline(o.el, b.el, verb)
+        self.count('changed_blocks' if changed else 'changed_blocks_ws_only')
+
+    def diff_gloss_cells(self, old, new):
+        old_cells, new_cells = list(old), list(new)
+        old_keys = [tuple(t.key for t in Flat(cell, self.old.parent, idkey=self._old_key).toks)
+                    for cell in old_cells]
+        new_keys = [tuple(t.key for t in Flat(cell, self.parent_of, idkey=self._new_key).toks)
+                    for cell in new_cells]
+        matcher = difflib.SequenceMatcher(None, old_keys, new_keys, autojunk=False)
+        changed = False
+        for op, i1, i2, j1, j2 in matcher.get_opcodes():
+            if op == 'equal':
+                continue
+            pairs = min(i2 - i1, j2 - j1)
+            for offset in range(pairs):
+                changed |= self.diff_inline(old_cells[i1 + offset], new_cells[j1 + offset])
+            for cell in new_cells[j1 + pairs:j2]:
+                cell.set('revisionflag', 'added')
+                changed = True
+            removed = old_cells[i1 + pairs:i2]
+            if removed:
+                position = j1 + pairs
+                anchor = new_cells[min(position, len(new_cells) - 1)]
+                nodes = []
+                for cell in removed:
+                    if nodes:
+                        nodes.append(' ')
+                    copy_cell = self.sanitize(cell)
+                    nodes.append(copy_cell.text or '')
+                    for child in copy_cell:
+                        nodes.extend([child, child.tail or ''])
+                note = make_phrase('deleted', nodes)
+                if position < len(new_cells):
+                    note.tail, anchor.text = ' ' + (anchor.text or ''), None
+                    anchor.insert(0, note)
+                else:
+                    if len(anchor):
+                        anchor[-1].tail = (anchor[-1].tail or '') + ' '
+                    else:
+                        anchor.text = (anchor.text or '') + ' '
+                    anchor.append(note)
+                changed = True
+        return changed
+
+    def diff_inline(self, old, new, verb=False):
+        fo = Flat(old, self.old.parent, verb, self._old_key)
+        fn = Flat(new, self.parent_of, verb, self._new_key)
         ko = [t.key for t in fo.toks]
         kn = [t.key for t in fn.toks]
         sm = difflib.SequenceMatcher(None, ko, kn, autojunk=False)
         ed = Editor(fn, self.parent_of)
-        whole = local(b.el.tag) in SINGLETON and sm.ratio() < 0.5
+        whole = local(new.tag) in SINGLETON and sm.ratio() < 0.5
         ops = sm.get_opcodes()
         if whole:
             ops = [('replace', 0, len(ko), 0, len(kn))]
@@ -1690,7 +1809,7 @@ class Differ:
                     nodes.append(' ')     # pure deletion before a word
                 if not ed.mark_deleted(nodes, j1):
                     self.count('deleted_words_dropped')
-                    self.dropped_words.append(o.el)
+                    self.dropped_words.append(old)
                 changed = True
         ed.apply(bounds=self.bounds)
         note_after = {}
@@ -1703,9 +1822,9 @@ class Differ:
             parent.insert(list(parent).index(after_el) + 1, note)
             self.parent_of[note] = parent
             note_after[id(anchor_el)] = note
-        if changed and needs_para_for_phrase(b.el, self.parent_of):
-            wrap_caption_inline_runs(b.el, self.parent_of)
-        self.count('changed_blocks' if changed else 'changed_blocks_ws_only')
+        if changed and needs_para_for_phrase(new, self.parent_of):
+            wrap_caption_inline_runs(new, self.parent_of)
+        return changed
 
     def _old_key(self, i):
         return self.id_rep_old(re.match('(.*)', i, re.S)).strip('\x01\x02')
@@ -2550,14 +2669,28 @@ def main():
     ap.add_argument('out')
     ap.add_argument('--repo', default='.')
     ap.add_argument('--stats')
+    ap.add_argument('--gloss-cells', type=Path)
     a = ap.parse_args()
     t0 = time.perf_counter()
     repo = Path(a.repo).resolve()
     so, sn = Source(a.old, repo), Source(a.new, repo)
-    # Each book expands entities with its own definitions, so a changed
-    # definition shows as a change of the text. The other tree only fills
-    # in a name that this tree does not define.
-    old, new = Book(so, entity_map([so, sn])), Book(sn, entity_map([sn, so]))
+    # Each book prefers its own entity definitions.
+    old_chapters, new_chapters = read_chapters(so, sn), read_chapters(sn, so)
+    uses_places = any(local(el.tag) == 'place' for _, root in new_chapters for el in root.iter())
+    if uses_places:
+        for _, root in old_chapters:
+            normalize_legacy_places(root)
+    if a.gloss_cells:
+        renderer = a.gloss_cells.read_text(encoding='utf-8')
+    elif uses_places and 'gloss-cells.rb' in sn.files('scripts', {'.rb'}):
+        renderer = sn.read('scripts/gloss-cells.rb')
+    else:
+        renderer = None
+    original_rows = {}
+    if renderer is not None:
+        pack_gloss_cells(old_chapters, renderer)
+        original_rows = pack_gloss_cells(new_chapters, renderer)
+    old, new = Book(old_chapters), Book(new_chapters)
     rep = finalize(old, new)
     t1 = time.perf_counter()
     align(old, new)
@@ -2568,6 +2701,7 @@ def main():
     d.annotate_new()
     deleted_files = d.insert_old()
     d.require_complete()
+    restore_unmarked_gloss_rows(original_rows)
     outdir = Path(a.out) / 'chapters'
     new_names = {n for n, _ in new.files}
     roots = [r for _, r in new.files]

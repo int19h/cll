@@ -75,7 +75,7 @@ done
 # and makes the files of its formats, and gh and git are stubs that work
 # on a directory of fake releases.
 w="$t/bv"; mkdir -p "$w/scripts" "$w/bin" "$w/rel" "$w/log"
-cp "$here/build-versions.sh" "$here/safe-rm-tree.sh" "$here/site-versions.sh" "$here/docbook-diff.py" "$here/docbook-diff.xsl" "$here/docbook-diff-html5.xsl" "$here/docbook-diff-style.xsl" "$w/scripts/"
+cp "$here/build-versions.sh" "$here/safe-rm-tree.sh" "$here/site-versions.sh" "$here/docbook-diff.py" "$here/docbook-diff-gloss.rb" "$here/docbook-diff.xsl" "$here/docbook-diff-html5.xsl" "$here/docbook-diff-style.xsl" "$w/scripts/"
 cat > "$w/scripts/build-site.sh" <<'EOF'
 #!/bin/bash
 set -euo pipefail

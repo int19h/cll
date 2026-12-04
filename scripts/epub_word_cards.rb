@@ -67,6 +67,9 @@ module EpubWordCards
   # Apple Books can copy the note's markup without the stylesheet.
   # Keep only the styles needed by the copied content.
   def self.style_note(note)
+    note.css('a[lang="jbo"]').each do |link|
+      link['class'] = (link['class'].to_s.split | ['lang-jbo']).join(' ')
+    end
     styles = {
       'p' => 'margin: 0; line-height: 1.35; text-align: start; text-indent: 0; overflow-wrap: anywhere',
       '.epub-word-note-label' =>
@@ -79,7 +82,7 @@ module EpubWordCards
         'font-size: 0.94em',
       '.epub-word-note-notes, .epub-word-note-footer' => 'margin-top: 0.55em; padding-top: 0.35em; border-top: 1px dotted',
       'a' => 'color: inherit',
-      'a[lang="jbo"]' => 'font-style: italic',
+      'a.lang-jbo' => 'font-style: italic',
       '.math-nobreak' => 'display: inline-block; text-indent: 0; white-space: nowrap',
       'img.epub-ink-diagram' =>
         'display: block; margin-inline: auto; max-width: 60%; max-height: 350px; ' \

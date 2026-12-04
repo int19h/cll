@@ -128,3 +128,13 @@ rich EPUB fixture above:
 ```sh
 node tests/browser-epub-diagrams.cjs build/epub-rich build/epub-diagrams-screenshots chapter-word-card-test.html chromium
 ```
+
+### EPUB title page
+
+Set the Playwright variables shown above. Run the test on a packaged EPUB
+directory. It checks wrapping at phone widths and text scaling from both
+reader root and body settings. Pass `chromium` to use the CI browser.
+
+```sh
+node tests/browser-epub-titlepage.cjs build/epub-rich webkit build/epub-titlepage-screenshots
+```

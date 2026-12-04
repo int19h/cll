@@ -294,6 +294,7 @@ class EpubAssets(unittest.TestCase):
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
                 'epub/cover-fonts.conf', 'epub/diagrams.css', 'epub/reading-colors.css',
+                'epub/typography.css',
             ):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -601,7 +602,8 @@ class EpubAssets(unittest.TestCase):
                                               b'img.epub-predication-diagram')
                 self.assertEqual(plain.read('final.css'), expected +
                                  (SOURCE / 'epub/reading-colors.css').read_bytes() +
-                                 (SOURCE / 'epub/diagrams.css').read_bytes())
+                                 (SOURCE / 'epub/diagrams.css').read_bytes() +
+                                 (SOURCE / 'epub/typography.css').read_bytes())
                 self.assertEqual((xhtml / 'final.css').read_bytes(), shared_css)
                 self.assertEqual(rich.read('final.css'), plain.read('final.css') +
                                  (SOURCE / 'epub/word-notes.css').read_bytes())

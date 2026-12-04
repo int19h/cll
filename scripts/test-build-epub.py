@@ -412,9 +412,8 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(rich.read('final.css'), plain.read('final.css') +
                                  (SOURCE / 'epub/word-notes.css').read_bytes())
                 self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
-                with TTFont(BytesIO(rich.read(CJK_FONTS['zh'].as_posix()))) as font:
-                    self.assertIn(ord('龘'), font.getBestCmap())  # Word note only.
                 chapter = ET.fromstring(rich.read('chapter.html'))
+                self.assertNotIn('龘', ''.join(chapter.itertext()))
                 epub_type = '{http://www.idpf.org/2007/ops}type'
                 note_id = 'word-card-valsi-klama'
                 refs = [link for link in chapter.findall('.//{*}a') if link.get(epub_type) == 'noteref']
@@ -431,6 +430,9 @@ class EpubAssets(unittest.TestCase):
                 self.assertNotIn(notes_file, rich.read('toc.xhtml').decode())
                 self.assertNotIn(notes_file, rich.read('index.html').decode())
                 notes_page = ET.fromstring(rich.read(notes_file))
+                self.assertIn('龘', ''.join(notes_page.itertext()))
+                with TTFont(BytesIO(rich.read(CJK_FONTS['zh'].as_posix()))) as font:
+                    self.assertIn(ord('龘'), font.getBestCmap())
                 section = notes_page.find('.//{*}section')
                 self.assertEqual(section.get(epub_type), 'endnotes')
                 self.assertEqual(section.get('role'), 'doc-endnotes')

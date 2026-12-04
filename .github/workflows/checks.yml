@@ -91,8 +91,7 @@ jobs:
       - name: Install the HTML and ePub build tools and Chromium
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends xmlto xsltproc libxml2-utils zip unzip locales fonts-dejavu-core fonts-liberation librsvg2-bin fontconfig python3-venv default-jre-headless
-          bash scripts/install-epub-font-tools.sh build/epub-font-tools
+          sudo apt-get install -y -qq --no-install-recommends xmlto xsltproc libxml2-utils zip unzip locales fonts-dejavu-core fonts-liberation librsvg2-bin fontconfig python3 default-jre-headless
           sudo locale-gen en_US.UTF-8
           sudo ln -sf /bin/bash /bin/sh
           gem install --no-document nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4
@@ -166,7 +165,7 @@ jobs:
       - name: Install ePub packaging tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libxml2-utils zip unzip curl default-jre-headless librsvg2-bin fontconfig python3-venv python3-pil
+          sudo apt-get install -y -qq libxml2-utils zip unzip curl default-jre-headless librsvg2-bin fontconfig python3 python3-pil
           bash scripts/install-epub-font-tools.sh build/epub-font-tools
       - name: Running head and ePub name the edition from .env
         run: scripts/check-edition-branding.sh

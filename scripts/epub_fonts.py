@@ -5,14 +5,37 @@ import argparse
 from collections import defaultdict
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+import sys
 import unicodedata
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
-from fontTools import subset
-from fontTools.ttLib import TTFont, TTLibError
-from fontTools.unicodedata import script
-import tinycss2
+INSTALL_HINT = "Run scripts/install-epub-font-tools.sh build/epub-font-tools."
+
+
+def require_pinned_tools():
+    lock = Path(__file__).with_name("epub-font-requirements.txt")
+    problems = []
+    for line in lock.read_text(encoding="utf-8").splitlines():
+        name, expected = line.split()[0].split("==")
+        try:
+            installed = version(name)
+        except PackageNotFoundError:
+            installed = "missing"
+        if installed != expected:
+            problems.append(f"{name} {expected} is required (found {installed}).")
+    if problems:
+        raise ValueError(" ".join(problems))
+
+
+try:
+    require_pinned_tools()
+    from fontTools import subset
+    from fontTools.ttLib import TTFont, TTLibError
+    from fontTools.unicodedata import script
+    import tinycss2
+except (ImportError, OSError, ValueError) as error:
+    raise SystemExit(f"EPUB fonts: {error} {INSTALL_HINT}") from None
 
 
 FONT_EXTENSIONS = {".otf", ".ttf", ".woff", ".woff2"}
@@ -22,21 +45,6 @@ CJK_FONTS = {
 }
 CRISA = Path("assets/fonts/crisa-regular.otf")
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
-
-
-def require_pinned_tools():
-    lock = Path(__file__).with_name("epub-font-requirements.txt")
-    for line in lock.read_text(encoding="utf-8").splitlines():
-        name, expected = line.split()[0].split("==")
-        try:
-            installed = version(name)
-        except PackageNotFoundError:
-            installed = "missing"
-        if installed != expected:
-            raise ValueError(
-                f"{name} {expected} is required (found {installed}). "
-                "Run scripts/install-epub-font-tools.sh build/epub-font-tools."
-            )
 
 
 def css_declarations(rules, context=""):
@@ -188,7 +196,6 @@ def require_glyphs(path, expected, cmap):
 
 
 def process(package, source, check=False):
-    require_pinned_tools()
     references, by_language = package_inputs(package)
     files = {
         path.relative_to(package) for path in package.rglob("*")
@@ -254,6 +261,8 @@ def process(package, source, check=False):
 
 
 def main():
+    if sys.argv[1:] == ["--check-tools"]:
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path)
     parser.add_argument("source", type=Path, help="source tree with the full fonts")

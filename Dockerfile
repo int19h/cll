@@ -29,7 +29,7 @@ RUN apt-get update -o APT::Update::Error-Mode=any && apt-get install -y --no-ins
       ruby ruby-dev build-essential pkg-config \
       libxml2-dev libxslt1-dev zlib1g-dev \
       nodejs npm \
-      default-jre-headless librsvg2-bin python3-venv \
+      default-jre-headless librsvg2-bin python3 \
       fonts-dejavu fontconfig fonts-dejavu-core fonts-linuxlibertine \
     && rm -rf /var/lib/apt/lists/*
 
@@ -57,7 +57,7 @@ COPY scripts/weasyprint/package.json scripts/weasyprint/package-lock.json /opt/c
 RUN npm ci --prefix /opt/cll-mathjax --ignore-scripts --no-audit --no-fund
 ENV CLL_MATHJAX_DIR=/opt/cll-mathjax
 
-COPY scripts/install-epub-font-tools.sh scripts/epub-font-requirements.txt /usr/local/src/
+COPY scripts/install-epub-font-tools.sh scripts/epub-font-requirements.txt scripts/epub_fonts.py /usr/local/src/
 RUN bash /usr/local/src/install-epub-font-tools.sh /opt/cll-epub-fonts
 ENV CLL_EPUB_FONT_PYTHON=/opt/cll-epub-fonts/bin/python
 

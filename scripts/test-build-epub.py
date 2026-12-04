@@ -75,6 +75,21 @@ class CoverRendering(unittest.TestCase):
 
 
 class FontSubsets(unittest.TestCase):
+    def test_empty_interpreter_reports_pins_before_importing(self):
+        with tempfile.TemporaryDirectory(prefix='cll-epub-empty-') as directory:
+            subprocess.run([sys.executable, '-m', 'venv', '--without-pip', directory], check=True)
+            result = subprocess.run(
+                [Path(directory) / 'bin/python', '-E', '-s', SOURCE / 'scripts/epub_fonts.py',
+                 directory, SOURCE],
+                text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 1, result.stderr)
+            for line in (SOURCE / 'scripts/epub-font-requirements.txt').read_text().splitlines():
+                name, pinned = line.split()[0].split('==')
+                self.assertIn(f'{name} {pinned} is required (found missing)', result.stderr)
+            self.assertIn('scripts/install-epub-font-tools.sh build/epub-font-tools', result.stderr)
+            self.assertNotIn('Traceback', result.stderr)
+
     def test_generated_text_layout_and_subset_hashes(self):
         with tempfile.TemporaryDirectory(prefix='cll-epub-fonts-') as directory:
             package = Path(directory)
@@ -167,6 +182,7 @@ class EpubAssets(unittest.TestCase):
                 'scripts/epub_branding.rb',
                 'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/epub_diagrams.rb',
                 'scripts/util.rb', 'scripts/epub_fonts.py', 'scripts/epub-font-requirements.txt',
+                'scripts/install-epub-font-tools.sh',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
@@ -304,9 +320,12 @@ class EpubAssets(unittest.TestCase):
             (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\nlast-index.html\n')
 
             def package(*options):
+                env = os.environ.copy()
+                env.pop('CLL_EPUB_FONT_PYTHON', None)
+                env['CLL_EPUB_BUILD_DIR'] = str(build)
                 return subprocess.run(
                     ['bash', str(root / 'scripts/build_epub.sh'), str(root), *options],
-                    cwd=root, env={**os.environ, "CLL_EPUB_FONT_PYTHON": sys.executable},
+                    cwd=root, env=env,
                     text=True, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                 )
@@ -347,8 +366,11 @@ class EpubAssets(unittest.TestCase):
 
             result = package('--cover')
             self.assertEqual(result.returncode, 0, result.stdout)
+            tool_stamp = build / 'epub-font-tools/.installed'
+            self.assertFalse(tool_stamp.exists())
             result = package()
             self.assertEqual(result.returncode, 0, result.stdout)
+            prepared_at = tool_stamp.stat().st_mtime_ns
             with zipfile.ZipFile(build / 'cll.epub') as archive:
                 chapter_bytes = archive.read('chapter.html')
                 chapter = ET.fromstring(chapter_bytes)
@@ -463,6 +485,7 @@ class EpubAssets(unittest.TestCase):
             basic = (build / 'cll.epub').read_bytes()
             result = package('--word-cards')
             self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(tool_stamp.stat().st_mtime_ns, prepared_at)
             self.assertEqual((build / 'cll.epub').read_bytes(), basic)
             with zipfile.ZipFile(build / 'cll-rich.epub') as rich, zipfile.ZipFile(build / 'cll.epub') as plain:
                 self.assertEqual(rich.read('glossary.html'), plain.read('glossary.html'))

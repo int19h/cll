@@ -125,10 +125,11 @@ do
 done
 cp -p "$navdir/toc.xhtml" "$epubbuilddir/toc.xhtml"
 $brand fill <"$srcdir/cover.html" >"$epubbuilddir/cover.html"
-font_python=${CLL_EPUB_FONT_PYTHON:-$basedir/build/epub-font-tools/bin/python}
-if [ ! -x "$font_python" ]; then
-  echo "Install the pinned EPUB font tools with scripts/install-epub-font-tools.sh build/epub-font-tools." >&2
-  exit 1
+font_python=${CLL_EPUB_FONT_PYTHON:-}
+if [ -z "$font_python" ]; then
+  font_tools="$builddir/epub-font-tools"
+  bash "$basedir/scripts/install-epub-font-tools.sh" "$font_tools"
+  font_python="$font_tools/bin/python"
 fi
 "$font_python" -E -s "$basedir/scripts/epub_fonts.py" "$epubbuilddir" "$basedir"
 

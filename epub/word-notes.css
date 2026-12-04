@@ -37,6 +37,33 @@
   color: inherit;
 }
 
+/* The Readium Electron navigator paints its footnote dialog white by
+   default, #333333 at night, and --RS__backgroundColor in sepia.
+   Thorium also uses these flags for custom palettes. Match the standard
+   settings before overriding Readium's !important color reset. */
+:root[data-readiumcss="yes"] dialog#r2-popup-dialog .r2-footnote-container .epub-word-note-type {
+  --cll-note-light-accent: #0b486b;
+  --cll-note-dark-accent: #b2ddfa;
+}
+
+:root[data-readiumcss="yes"] dialog#r2-popup-dialog .r2-footnote-container .epub-word-note-value {
+  --cll-note-light-accent: #713b0d;
+  --cll-note-dark-accent: #ffd396;
+}
+
+:root[data-readiumcss="yes"]:not([style*="--USER__backgroundColor"], [style*="--USER__textColor"]):is(
+  [style*="--USER__appearance: readium-default-on;"]:not([style*="--RS__backgroundColor"], [style*="--RS__textColor"]),
+  [style*="--USER__appearance: readium-sepia-on;"][style*="--RS__backgroundColor: #faf4e8;"][style*="--RS__textColor: black;"]
+) dialog#r2-popup-dialog .r2-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
+  color: var(--cll-note-light-accent) !important;
+}
+
+:root[data-readiumcss="yes"]:not([style*="--USER__backgroundColor"], [style*="--USER__textColor"]):is(
+  [style*="--USER__appearance: readium-night-on;"][style*="--RS__backgroundColor: #121212;"][style*="--RS__textColor: #fff;"]
+) dialog#r2-popup-dialog .r2-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
+  color: var(--cll-note-dark-accent) !important;
+}
+
 .epub-word-note-definition {
   margin-top: 0.4em;
 }

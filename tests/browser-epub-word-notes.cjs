@@ -5,9 +5,9 @@ const {join, resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {webkit} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
-const [, , unpacked, output] = process.argv;
+const [, , unpacked, output, baseline] = process.argv;
 if (!unpacked) {
-  console.error('Usage: node tests/browser-epub-word-notes.cjs UNPACKED-EPUB [SCREENSHOT-DIR]');
+  console.error('Usage: node tests/browser-epub-word-notes.cjs UNPACKED-EPUB [SCREENSHOT-DIR] [UNPACKED-ROUND-4-EPUB]');
   process.exit(2);
 }
 
@@ -34,6 +34,20 @@ const fields = {
   'glossary link': '.epub-word-note-footer a',
 };
 
+// Thorium 3.5.1 presets from computeReadiumCssJsonMessage.ts. The popup
+// background can differ from the reading page (notably in Night).
+const readerThemes = {
+  neutral: {appearance: 'default', popup: '#ffffff', colors: ['#0b486b', '#713b0d']},
+  sepia: {appearance: 'sepia', background: '#faf4e8', text: 'black', popup: '#faf4e8', colors: ['#0b486b', '#713b0d']},
+  night: {appearance: 'night', background: '#121212', text: '#fff', popup: '#333333', colors: ['#b2ddfa', '#ffd396']},
+  paper: {appearance: 'sepia', background: '#E9DDC8', text: '#000000', popup: '#e9ddc8'},
+  'high-contrast': {appearance: 'night', background: '#000000', text: '#FFFF00', popup: '#333333'},
+  'custom-background': {appearance: 'night', background: '#121212', text: '#fff', userBackground: '#252546', popup: '#252546'},
+  'custom-foreground': {appearance: 'night', background: '#121212', text: '#fff', userText: '#FFFF00', popup: '#333333'},
+  'no-appearance': {popup: '#ffffff'},
+  'no-reader-marker': {appearance: 'default', identified: false, popup: '#ffffff'},
+};
+
 function luminance([red, green, blue]) {
   const linear = [red, green, blue].map(channel => channel / 255)
     .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
@@ -46,9 +60,8 @@ function contrast(foreground, background) {
   return Math.max(light, dark) / Math.min(light, dark);
 }
 
-async function testNote(page, word, minima) {
-  const note = page.locator(`#word-card-valsi-${word}`);
-  const samples = await note.evaluate((element, selectors) => {
+async function noteColors(note) {
+  return note.evaluate((element, selectors) => {
     function channels(rgb) {
       return rgb.match(/[\d.]+/g).map(Number);
     }
@@ -71,6 +84,19 @@ async function testNote(page, word, minima) {
       })),
     );
   }, fields);
+}
+
+async function noteRendering(note) {
+  return note.evaluate(element => ({
+    markup: element.outerHTML,
+    colors: [element, ...element.querySelectorAll('*')].map(node => {
+      const style = getComputedStyle(node);
+      return [style.color, style.backgroundColor, style.borderTopColor, style.textDecorationColor, style.fill, style.stroke];
+    }),
+  }));
+}
+
+function testContrast(samples, word, minima) {
   assert(samples.some(sample => sample.field === 'word class'), word);
   assert(samples.some(sample => sample.field === 'glossary link'), word);
 
@@ -82,38 +108,126 @@ async function testNote(page, word, minima) {
     assert(ratio >= 4.5, `${word} ${field} has ${ratio.toFixed(2)}:1 contrast`);
   }
   console.log(measurements.join(', '));
-  return note;
+}
+
+async function applyPageTheme(page, colors) {
+  if (!colors) return;
+  await page.evaluate(({background, foreground}) => {
+    const style = document.createElement('style');
+    style.id = 'epub-note-test-theme';
+    style.textContent = `:root, body { background-color: ${background} !important; color: ${foreground} !important; }`;
+    document.head.append(style);
+  }, colors);
+}
+
+// Model the reader's injection, without editing the publisher's XHTML or
+// stylesheet. These rules follow Thorium's styles.ts and ReadiumCSS-after.css.
+async function applyReaderTheme(page, id, theme) {
+  await page.evaluate(({id, theme}) => {
+    const root = document.documentElement;
+    if (theme.identified !== false) root.setAttribute('data-readiumcss', 'yes');
+    if (theme.appearance) root.style.setProperty('--USER__appearance', `readium-${theme.appearance}-on`);
+    if (theme.background) root.style.setProperty('--RS__backgroundColor', theme.background);
+    if (theme.text) root.style.setProperty('--RS__textColor', theme.text);
+    if (theme.userBackground) root.style.setProperty('--USER__backgroundColor', theme.userBackground);
+    if (theme.userText) root.style.setProperty('--USER__textColor', theme.userText);
+    const style = document.createElement('style');
+    style.textContent = `
+      :root dialog#r2-popup-dialog[open] { background: white !important; display: block; width: 90%; }
+      :root[style*="readium-night-on"] dialog#r2-popup-dialog { background: #333333 !important; }
+      :root[style*="readium-sepia-on"] dialog#r2-popup-dialog { background: var(--RS__backgroundColor) !important; }
+      :root[style*="--USER__backgroundColor"] dialog#r2-popup-dialog { background: var(--USER__backgroundColor) !important; }
+      :root[style*="readium-night-on"], :root[style*="readium-sepia-on"] { color: var(--RS__textColor); }
+      :root[style*="--USER__textColor"] { color: var(--USER__textColor) !important; }
+      :root[style*="readium-night-on"] *:not(a), :root[style*="readium-sepia-on"] *:not(a) { color: inherit !important; }
+      .r2-footnote-container { padding: 0.3em; }
+    `;
+    document.head.append(style);
+    const dialog = document.createElement('dialog');
+    dialog.id = 'r2-popup-dialog';
+    const popup = document.createElement('div');
+    popup.className = 'r2-footnote-container';
+    popup.innerHTML = document.getElementById(id).innerHTML;
+    dialog.append(popup);
+    document.body.append(dialog);
+    dialog.showModal();
+  }, {id, theme});
+}
+
+function rgb(hex) {
+  return hex.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16));
 }
 
 async function run() {
   if (output) await mkdir(output, {recursive: true});
   const browser = await webkit.launch();
   const minima = new Map();
+  const readerMinima = new Map();
+  let baselineMatches = 0;
   try {
     const page = await browser.newPage({javaScriptEnabled: false, viewport: {width: 600, height: 760}});
+    const oldPage = baseline ? await page.context().newPage() : null;
     for (const [word, file] of Object.entries(samples)) {
+      const id = `word-card-valsi-${word}`;
       await page.goto(pathToFileURL(resolve(unpacked, file)).href);
+      if (oldPage) await oldPage.goto(pathToFileURL(resolve(baseline, file)).href);
+      const note = page.locator(`#${id}`);
       for (const [theme, colors] of Object.entries(themes)) {
-        // Apply the reader's page style without changing the read-only package
-        // or overriding the note's own selectors.
-        if (colors) {
-          await page.evaluate(({background, foreground}) => {
-            const style = document.createElement('style');
-            style.id = 'epub-note-test-theme';
-            style.textContent = `:root, body { background-color: ${background} !important; color: ${foreground} !important; }`;
-            document.head.append(style);
-          }, colors);
-        }
+        await applyPageTheme(page, colors);
+        if (oldPage) await applyPageTheme(oldPage, colors);
         for (const scheme of ['light', 'dark']) {
           await page.emulateMedia({colorScheme: scheme});
           console.log(`${word}, ${theme} page, ${scheme} system preference`);
-          const note = await testNote(page, word, minima);
+          testContrast(await noteColors(note), word, minima);
+          if (oldPage) {
+            await oldPage.emulateMedia({colorScheme: scheme});
+            assert.deepEqual(await noteRendering(note), await noteRendering(oldPage.locator(`#${id}`)),
+              `${word}, ${theme}, ${scheme} differs from round 4 without a hook`);
+            baselineMatches += 1;
+          }
           if (output && ((theme === 'packaged' && scheme === 'dark') ||
                          (theme === 'night' && scheme === 'light'))) {
             await note.screenshot({path: join(output, `${word}-${theme}-system-${scheme}.png`)});
           }
         }
-        if (colors) await page.evaluate(() => document.getElementById('epub-note-test-theme').remove());
+        if (colors) {
+          await page.evaluate(() => document.getElementById('epub-note-test-theme').remove());
+          if (oldPage) await oldPage.evaluate(() => document.getElementById('epub-note-test-theme').remove());
+        }
+      }
+      for (const [themeName, theme] of Object.entries(readerThemes)) {
+        await page.goto(pathToFileURL(resolve(unpacked, file)).href);
+        await applyReaderTheme(page, id, theme);
+        const popup = page.locator('.r2-footnote-container');
+        for (const scheme of ['light', 'dark']) {
+          await page.emulateMedia({colorScheme: scheme});
+          const rendered = await noteColors(popup);
+          assert(rendered.some(sample => sample.field === 'word class'), word);
+          assert(rendered.some(sample => sample.field === 'glossary link'), word);
+          for (const sample of rendered) {
+            assert.deepEqual(sample.background, rgb(theme.popup), `${themeName} popup background`);
+            const {field, foreground, background} = sample;
+            const ratio = contrast(foreground, background);
+            assert(ratio >= 4.5, `${word} ${themeName} ${field} has ${ratio.toFixed(2)}:1 contrast`);
+            if (field.endsWith('link')) continue;
+            const parent = await popup.locator('.epub-word-note-meta').evaluate(element =>
+              getComputedStyle(element).color.match(/\d+/g).map(Number));
+            const expected = theme.colors ? rgb(theme.colors[field === 'word class' ? 0 : 1]) : parent;
+            assert.deepEqual(foreground, expected, `${word} ${themeName} ${scheme} ${field}`);
+            const key = `${themeName} ${field}`;
+            readerMinima.set(key, Math.min(readerMinima.get(key) ?? Infinity, ratio));
+          }
+          const inline = await noteColors(note);
+          const inlineParent = await note.locator('.epub-word-note-meta').evaluate(element =>
+            getComputedStyle(element).color.match(/\d+/g).map(Number));
+          for (const sample of inline.filter(sample => !sample.field.endsWith('link'))) {
+            assert.deepEqual(sample.foreground, inlineParent, `${word} ${themeName} inline ${sample.field}`);
+          }
+          if (output && theme.colors && scheme === (themeName === 'night' ? 'light' : 'dark')) {
+            await popup.screenshot({path: join(output, `${word}-readium-${themeName}-system-${scheme}.png`)});
+          }
+          console.log(`${word}, Readium ${themeName} popup, ${scheme} system preference: passed`);
+        }
       }
     }
   } finally {
@@ -123,6 +237,10 @@ async function run() {
   for (const field of Object.keys(fields)) {
     assert(minima.has(field), `No sample for ${field}`);
     console.log(`Minimum ${field} contrast: ${minima.get(field).toFixed(2)}:1`);
+  }
+  if (baseline) console.log(`No-hook cases matching round 4: ${baselineMatches}`);
+  for (const [field, minimum] of readerMinima) {
+    console.log(`Minimum Readium ${field} contrast: ${minimum.toFixed(2)}:1`);
   }
 }
 

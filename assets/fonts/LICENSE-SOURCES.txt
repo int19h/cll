@@ -1,0 +1,19 @@
+Crisa Regular
+The vendored Crisa file matches the upstream download byte for byte.
+https://jackhumbert.github.io/zbalermorna/fonts/crisa-regular.otf
+The copyright field records the 2011-2015 tyPoland Lukasz Dziedzic notice
+and Jack Humbert's 2019 adaptation. It reserves the name Lato. The OFL 1.1
+text comes from the Lato archive.
+https://www.latofonts.com/files/Lato2OFL.zip
+
+Linux Libertine and Linux Biolinum
+The vendored fonts name Philipp H. Poll and identify the OFL and GPL with
+a font exception. The license texts come from the upstream OTF release.
+https://downloads.sourceforge.net/project/linuxlibertine/linuxlibertine/5.3.0/LinLibertineOTF_5.3.0_2012_07_02.tgz
+
+Noto Serif KR and Noto Serif SC
+The vendored OTF files match these Google Fonts files byte for byte.
+https://github.com/google/fonts/tree/beff1d8226e598dfaf06f9f8312c01021f70e9d2/ofl/notoserifkr
+https://github.com/google/fonts/tree/beff1d8226e598dfaf06f9f8312c01021f70e9d2/ofl/notoserifsc
+Both directories supply the same OFL 1.1 text. Both binaries also carry
+the Adobe copyright notice.

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Exercise the real ePub packager with a small book and print-only assets."""
+from io import BytesIO
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -10,9 +12,61 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 
+from PIL import Image, ImageChops
+
 from safe_rmtree import safe_rmtree
 
 SOURCE = Path(__file__).resolve().parent.parent
+
+
+class CoverRendering(unittest.TestCase):
+    def cover_svg(self, english):
+        key = 'ZBALERMORNA_TITLE='
+        title = next(line.removeprefix(key).strip('"') for line in
+                     (SOURCE / '.env').read_text().splitlines() if line.startswith(key))
+        env = {**os.environ, 'TITLE': english, 'ZBALERMORNA_TITLE': title,
+               'AUTHOR': 'John Woldemar Cowan', 'REVISER': 'the Lojban community',
+               'FONTCONFIG_FILE': str(SOURCE / 'epub/cover-fonts.conf')}
+        svg = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
+        return svg, env
+
+    def cover_png(self, svg, env):
+        png = subprocess.check_output(
+            ['rsvg-convert', '--width', '1920', '--height', '3000'], input=svg, env=env)
+        return Image.open(BytesIO(png)).convert('RGB')
+
+    def ink_bounds(self, image):
+        background = Image.new('RGB', image.size, image.getpixel((0, 0)))
+        return ImageChops.difference(image, background)
+
+    def gaps(self, image):
+        bounds = self.ink_bounds(image)
+        rows = [y for y in range(image.height) if bounds.crop((0, y, image.width, y+1)).getbbox()]
+        inside = sorted((b-a-1 for a, b in zip(rows, rows[1:]) if b > a+1), reverse=True)
+        return [rows[0], *inside[:3], image.height - 1 - rows[-1]]
+
+    def test_cover_spaces_its_four_ink_blocks_evenly(self):
+        for english in ('The Contemporary Lojban Language',
+                        'The Contemporary Lojban Language in the Modern World'):
+            with self.subTest(english=english):
+                svg, env = self.cover_svg(english)
+                gaps = self.gaps(self.cover_png(svg, env))
+                self.assertEqual(len(gaps), 5)
+                self.assertGreater(min(gaps), 180, gaps)
+                self.assertLessEqual(max(gaps)-min(gaps), 3, gaps)
+
+    def test_cover_renders_dedicated_au_pixels(self):
+        # Compare the actual title with an explicit reference for its last word.
+        svg, env = self.cover_svg('The Contemporary Lojban Language')
+        actual = self.cover_png(svg, env)
+        tree = ET.fromstring(svg)
+        title, = tree.findall('.//{*}text[@font-family="Vrude"]')
+        prefix, space, _ = title.text.rpartition(' ')
+        title.text = prefix + space + '\uED96\uED90\uEDA3\uED90\uEDA9'
+        reference = self.cover_png(ET.tostring(tree), env)
+        self.assertIsNotNone(self.ink_bounds(reference.crop((0, 0, 1920, 510))).getbbox())
+        self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
 
 
 class EpubAssets(unittest.TestCase):
@@ -35,6 +89,7 @@ class EpubAssets(unittest.TestCase):
         self.assertEqual(data[12:16], b'IHDR')
         self.assertEqual(struct.unpack('>II', data[16:24]), (1920, 3000))
         self.assertNotIn('assets/media/cover.svg', archive.namelist())
+        self.assertFalse(any(name.startswith('assets/fonts/vrude/') for name in archive.namelist()))
         identifier = package.find(f'{{*}}metadata/{{*}}identifier[@id="{package.get("unique-identifier")}"]')
         self.assertEqual(identifier.text, 'urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218')
 
@@ -59,6 +114,9 @@ class EpubAssets(unittest.TestCase):
             shutil.copytree(SOURCE / 'assets', xhtml / 'assets')
             bundled_fonts = root / 'assets/fonts/linux-libertine'
             shutil.copytree(SOURCE / 'assets/fonts/linux-libertine', bundled_fonts)
+            cover_font = root / 'assets/fonts/vrude/vrude-regular.otf'
+            cover_font.parent.mkdir()
+            shutil.copy2(SOURCE / 'assets/fonts/vrude/vrude-regular.otf', cover_font)
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
@@ -192,6 +250,21 @@ class EpubAssets(unittest.TestCase):
                 self.assertIn(f'The EPUB cover needs the bundled font {font}.', result.stdout)
                 self.assertFalse((build / 'epub-cover.png').exists())
                 shutil.copy2(SOURCE / 'assets/fonts/linux-libertine' / font.name, font)
+
+            config.write_text(original_config.replace('../assets/fonts/vrude',
+                                                       '../build/epub-xhtml/assets/fonts/vrude'))
+            result = package('--cover')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('The EPUB cover expected Vrude Regular', result.stdout)
+            self.assertFalse((build / 'epub-cover.png').exists())
+            config.write_text(original_config)
+
+            cover_font.unlink()
+            result = package('--cover')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(f'The EPUB cover needs the bundled font {cover_font}.', result.stdout)
+            self.assertFalse((build / 'epub-cover.png').exists())
+            shutil.copy2(SOURCE / 'assets/fonts/vrude/vrude-regular.otf', cover_font)
 
             result = package('--cover')
             self.assertEqual(result.returncode, 0, result.stdout)

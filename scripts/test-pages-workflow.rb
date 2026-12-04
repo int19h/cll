@@ -42,6 +42,15 @@ errors << 'build-versions.sh must pin a toolchain="ubuntu-NN.NN" cache field.' i
   end
 end
 
+# Draft EPUBs need the validator, the cover renderer and its font check.
+epub_tools = workflow.fetch('jobs').fetch('build').fetch('steps').find do |step|
+  step['name'] == 'Install EPUB cover and validation tools'
+end
+unless epub_tools && epub_tools['if'] == "steps.formats.outputs.java == 'true'" &&
+       (%w[default-jre-headless librsvg2-bin fontconfig] - epub_tools.fetch('run', '').split).empty?
+  errors << 'Pages EPUB builds must install Java, librsvg2-bin and fontconfig.'
+end
+
 # Prince must be the Ubuntu 26.04 build, hash-checked before install.
 # The hash is the amd64 one from Dockerfile on main (issue #312).
 prince = workflow.fetch('jobs').fetch('build').fetch('steps').find { |step| step['name'] == 'Install Prince (PDF renderer)' }

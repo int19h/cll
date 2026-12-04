@@ -58,9 +58,10 @@
 # scripts/docbook-diff-html5.xsl (issue #209). The diff pages load their
 # images and CSS from the version's own xhtml_no_chunks/.
 #
-# Toolchain: the base XML/HTML build tools, Prince for pdf, and Java for
-# epub. WeasyPrint and Typst use their native cll_build targets and the
-# version's pinned installers. ConTeXt uses its isolated container launcher.
+# Toolchain: the base XML/HTML build tools, Prince for pdf, and Java,
+# rsvg-convert and fc-match for epub. WeasyPrint and Typst use their native
+# cll_build targets and the version's pinned installers. ConTeXt uses its
+# isolated container launcher.
 
 # The source of "the official CLL 1.1" for diff_from_official: the tag
 # v1.1-2016-08-26-html (commit 6c0556c7), the sources of "Version 1.1,
@@ -171,7 +172,10 @@ need_launcher() { # <format> <launcher>
 for toolchain in $(site_toolchains "$formats"); do
   case "$toolchain" in
     prince) need_tool pdf prince ;;
-    java) need_tool epub java ;;
+    java)
+      need_tool epub java
+      need_tool epub rsvg-convert
+      need_tool epub fc-match ;;
     weasyprint)
       need_launcher pdf-weasyprint scripts/install-weasyprint.sh
       ./scripts/install-weasyprint.sh ;;

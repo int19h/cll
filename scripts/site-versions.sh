@@ -41,7 +41,6 @@ done
 unset site_entry
 SITE_ALL_FORMATS="$(IFS=,; echo "${SITE_FORMATS[*]}")"
 SITE_DEFAULT_FORMATS="html,epub,pdf"
-SITE_BOOK_TITLE='The Contemporary Lojban Language'
 
 site_edition_version() { # <version> <ref> <commit>
   local version="$1" ref="$2" commit="$3" value
@@ -145,19 +144,6 @@ site_download_files() { # <formats> <version>
 
 # The label of a format on a landing page.
 site_download_label() { site_format_field "$1" 3; }
-
-# Use fixed text and validated version labels in preview attributes.
-site_preview_tags() { # <title> <description>
-  cat <<HTML
-<meta name="description" content="$2">
-<meta property="og:title" content="$1">
-<meta property="og:description" content="$2">
-<meta property="og:site_name" content="$SITE_BOOK_TITLE">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#1f5f5b">
-HTML
-}
 
 # Print links only for the formats present on disk. Both landing pages
 # use this function. The prefix is relative to the page being written.

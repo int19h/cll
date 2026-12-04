@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Tests of the site scripts that need no build tools and no GitHub access:
+# Tests of the site scripts that need Nokogiri and no GitHub access:
 # the formats and versions helpers (site-versions.sh), the version order,
 # the previous-final-release choice, the release files of
 # build-versions.sh (with stub gh, git and build-site.sh), and the landing
@@ -20,6 +20,40 @@ eq() { # <what> <expected> <actual>
 fails_with() { # <what> <command...>
   local what="$1"; shift
   if "$@" >/dev/null 2>&1; then echo "FAIL $what: no error"; fails=$((fails + 1)); else echo "ok   $what"; fi
+}
+
+expect_preview() { # <page> <expected-title> <expected-description>
+  if ruby -rnokogiri - "$1" "$2" "$3" <<'RUBY'
+page, title, description = ARGV
+document = Nokogiri::HTML5(File.read(page))
+expected = {
+  ['name', 'description'] => description,
+  ['property', 'og:title'] => title,
+  ['property', 'og:description'] => description,
+  ['property', 'og:site_name'] => 'The Contemporary Lojban Language',
+  ['property', 'og:type'] => 'website',
+  ['name', 'twitter:card'] => 'summary',
+  ['name', 'theme-color'] => '#1f5f5b'
+}
+
+tags = document.css('meta').flat_map do |meta|
+  %w[name property].filter_map do |attribute|
+    key = meta[attribute]
+    next unless key&.match?(/\A(?:description|og:.*|twitter:.*|theme-color)\z/)
+
+    abort "Preview tag outside the parsed head: #{key}" unless meta.parent == document.at_css('head')
+    [[attribute, key], meta['content']]
+  end
+end
+abort "Incorrect preview tags: #{tags.inspect}" unless tags.length == expected.size && tags.to_h == expected
+abort 'Description must contain 1 to 300 characters' unless description.length.between?(1, 300)
+RUBY
+  then
+    echo "ok   $1 has the expected preview tags in its head"
+  else
+    echo "FAIL $1 preview tags"
+    fails=$((fails + 1))
+  fi
 }
 
 # --- formats
@@ -89,7 +123,10 @@ if [ -z "${DIFFS_ONLY:-}" ]; then
   if site_has_format "$formats" html; then mkdir -p "$d/xhtml_no_chunks" "$d/xhtml_section_chunks"; echo "built $CLL_BUILD_VERSION" > "$d/xhtml_no_chunks/index.html"; echo "built $CLL_BUILD_VERSION" > "$d/xhtml_section_chunks/index.html"; fi
   for f in $(site_download_files "$formats" "$ver"); do echo "built $ver $CLL_BUILD_VERSION" > "$d/$f"; done
 fi
-echo index > "$d/index.html"
+cat > "$d/index.html" <<HTML
+<!doctype html><html lang="en"><head><title>Version $ver</title>
+</head><body>Version $ver</body></html>
+HTML
 # Simulate another actor publishing a release while the build runs.
 if [ -n "${PUBLISH_DURING_BUILD:-}" ]; then
   jq '.draft = false' "$REL/$PUBLISH_DURING_BUILD.json" > "$REL/next.json"
@@ -222,10 +259,38 @@ for file in xhtml_no_chunks/index.html xhtml_section_chunks/index.html cll.pdf c
 done
 eq "HTML archive carries the declared version" 'built colojban-1.3.6' \
   "$(tar -xOzf "$w/rel/v1.3.6/cll-1.3.6-html.tar.gz" 1.3.6/xhtml_no_chunks/index.html)"
+# Seed the published version's cache before assembly. A fresh build
+# cannot recreate this comparison body.
+warm="$t/warm-cache"
+archive="$w/rel/site-build-cache/cll-1.3.5-html.tar.gz"
+comparison=diff_from_official/difference.html
+mkdir -p "$warm"
+tar -xzf "$archive" -C "$warm"
+mkdir -p "$warm/1.3.5/diff_from_official"
+printf '<html><head><title>Comparison</title></head><body>Cached on 2001-02-03.</body></html>\n' \
+  > "$warm/1.3.5/$comparison"
+tar -C "$warm" -czf "$archive" 1.3.5
 # A second run restores every version from the cache.
 : > "$w/log/build-site"
 run_bv
 eq "second run restores everything from the cache" "" "$(cat "$w/log/build-site")"
+assembled="$t/assembled"
+mkdir -p "$assembled"
+cp -pr "$w/out/." "$assembled/"
+bash "$here/gen-site-index.sh" "$assembled" >/dev/null
+expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
+  'Read or download version 1.3.5.'
+expect_preview "$assembled/1.3.6-rc1/index.html" 'The Contemporary Lojban Language, version 1.3.6-rc1' \
+  'Read or download version 1.3.6-rc1.'
+eq "assembly preserves the cached comparison bytes" yes \
+  "$(cmp -s "$warm/1.3.5/$comparison" "$assembled/1.3.5/$comparison" && echo yes || echo no)"
+eq "assembly preserves the unassembled version page" yes \
+  "$(cmp -s "$warm/1.3.5/index.html" "$w/out/1.3.5/index.html" && echo yes || echo no)"
+eq "assembly changes only the version page head" yes \
+  "$(sed '/^<meta /d' "$assembled/1.3.5/index.html" | cmp -s "$warm/1.3.5/index.html" - && echo yes || echo no)"
+bash "$here/gen-site-index.sh" "$assembled" >/dev/null
+expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
+  'Read or download version 1.3.5.'
 # Edition labels do not depend on publication tags. Reject bad metadata
 # even when a cache entry exists, before any release or cache write.
 eq "edition rows pass their exact versions to every build" \
@@ -396,26 +461,6 @@ eq "a missing tag writes no release" "" "$(cat "$w/log/gh" 2>/dev/null || true)"
 w=$main_w
 
 # --- gen-site-index.sh
-expect_preview() { # <page> <expected-title> <expected-description>
-  local description og_description title
-  eq "$1 includes the text-only preview tags" \
-    $'name="description"\nproperty="og:title"\nproperty="og:description"\nproperty="og:site_name"\nproperty="og:type"\nname="twitter:card"\nname="theme-color"' \
-    "$(grep -oE '(name|property)="(description|og:[^"]+|twitter:[^"]+|theme-color)"' "$1")"
-  description=$(sed -n 's/^<meta name="description" content="\([^"]*\)">$/\1/p' "$1")
-  og_description=$(sed -n 's/^<meta property="og:description" content="\([^"]*\)">$/\1/p' "$1")
-  title=$(sed -n 's/^<meta property="og:title" content="\([^"]*\)">$/\1/p' "$1")
-  eq "$1 preview title" "$2" "$title"
-  eq "$1 preview description" "$3" "$description"
-  eq "$1 descriptions match" "$description" "$og_description"
-  eq "$1 description is within 300 characters" yes \
-    "$([[ -n "$description" && ${#description} -le 300 ]] && echo yes || echo no)"
-  eq "$1 identifies the book, website, and summary card" \
-    $'<meta property="og:site_name" content="The Contemporary Lojban Language">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary">' \
-    "$(grep -E '^<meta (property="og:(site_name|type)"|name="twitter:card")' "$1")"
-  eq "$1 uses the book theme color" 1 \
-    "$(grep -Fc '<meta name="theme-color" content="#1f5f5b">' "$1" || true)"
-}
-
 s="$t/site"; mkdir -p "$s"/{1.3.5,1.3.6-rc1,1.3.6-rc2,1.3.6,notaversion}
 bash "$here/gen-site-index.sh" "$s" >/dev/null
 expect_preview "$s/index.html" 'The Contemporary Lojban Language' \
@@ -553,11 +598,12 @@ for selection in html epub pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_F
   done
   eq "RC label for '$selection'" 1 "$(grep -c 'version 1.4-rc1 (release candidate)' "$b/out/1.4-rc1/index.html")"
 done
-expect_preview "$b/out/1.4-rc1/index.html" 'The Contemporary Lojban Language, version 1.4-rc1' \
-  'Read or download version 1.4-rc1.'
-bs pdf-weasyprint 1.4
-expect_preview "$b/out/1.4/index.html" 'The Contemporary Lojban Language, version 1.4' \
-  'Read or download version 1.4.'
+bs html main
+eq "direct build accepts the main label" 1 "$(grep -c 'version main' "$b/out/main/index.html")"
+eq "direct build with main writes the official comparison" 'diff' \
+  "$(cat "$b/out/main/diff_from_official/difference.html")"
+eq "direct build leaves preview generation to assembly" 0 \
+  "$(grep -c 'property="og:title"' "$b/out/main/index.html" || true)"
 # Comparison builds skip the offline worker; the version's own HTML keeps it.
 : > "$b/log"; : > "$b/log.offline"
 bs html

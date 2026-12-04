@@ -85,7 +85,6 @@ prevlabel="${6-}"
 tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=site-versions.sh
 . "$tools/site-versions.sh"
-site_is_version "$version" || { echo "build-site.sh: invalid version '$version'" >&2; exit 1; }
 formats="$(site_formats "${FORMATS:-}")"
 has() { site_has_format "$formats" "$1"; }
 
@@ -276,10 +275,7 @@ site_is_prerelease "$version" && prerelease=" ($(site_prerelease_label "$version
 cat <<HTML
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$SITE_BOOK_TITLE &mdash; $version</title>
-HTML
-site_preview_tags "$SITE_BOOK_TITLE, version $version" "Read or download version $version."
-cat <<HTML
+<title>The Contemporary Lojban Language &mdash; $version</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1rem}
 h1{font-size:1.5rem}a{color:#0b6}li{margin:.4rem 0}.muted{color:#666;font-size:.9rem}</style>
 </head><body>

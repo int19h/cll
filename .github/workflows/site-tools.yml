@@ -1,8 +1,7 @@
 name: site-tools
 
 # Tests of the site scripts. They need no GitHub access and change
-# nothing; only xsltproc is installed for the end-to-end DocBook
-# comparison render test. See scripts/test-site-versions.sh.
+# nothing. The HTML tests use Nokogiri. See scripts/test-site-versions.sh.
 
 on:
   pull_request:
@@ -34,8 +33,6 @@ jobs:
         run: bash -n scripts/site-versions.sh scripts/build-versions.sh scripts/build-site.sh scripts/gen-site-index.sh scripts/test-site-versions.sh scripts/safe-rm-tree.sh scripts/build_epub.sh scripts/diff_official
       - name: Pages action pins and job permissions
         run: ruby scripts/test-pages-workflow.rb
-      - name: Formats, version order, releases and landing pages
-        run: bash scripts/test-site-versions.sh
       - name: Link destinations in DocBook comparisons
         run: python3 scripts/test-docbook-diff-links.py
       - name: Check out the book gloss renderer used by the place markup change
@@ -52,6 +49,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends xsltproc libxml2-utils ruby-nokogiri
           xsltproc --version
           xmllint --version
+      - name: Formats, version order, releases and landing pages
+        run: bash scripts/test-site-versions.sh
       - name: MathML, SVG and restricted content in DocBook comparisons
         env:
           CLL_GLOSS_CELLS: ${{ github.workspace }}/test-renderer/scripts/gloss-cells.rb

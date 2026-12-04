@@ -7,6 +7,7 @@ const {chromium, webkit} = require(process.env.PLAYWRIGHT_CORE || 'playwright-co
 
 const [, , publication, output, fixture, engine = 'webkit'] = process.argv;
 const browserType = {chromium, webkit}[engine];
+const viewport = {width: 900, height: 1000};
 if (!publication || !output || !browserType) {
   console.error('Usage: node tests/browser-epub-diagrams.cjs EPUB-DIR SCREENSHOT-DIR [FIXTURE-CHAPTER.html [chromium|webkit]]');
   process.exit(2);
@@ -33,7 +34,7 @@ const themes = {
 };
 
 async function setTheme(page, theme) {
-  await page.evaluate(({background, appearance, custom, calibre, apple}) => {
+  const applied = await page.evaluate(({background, appearance, custom, calibre, apple}) => {
     const root = document.documentElement;
     if (appearance) {
       root.setAttribute('data-readiumcss', 'yes');
@@ -65,7 +66,50 @@ async function setTheme(page, theme) {
       body.calibre-viewer-dark-colors img { background-color: transparent !important; }
     `;
     document.head.append(style);
+    // Probe the reader rule on an image outside the publisher's diagram rules.
+    const probe = document.createElement('img');
+    probe.hidden = true;
+    probe.style.backgroundColor = 'rgb(1, 2, 3)';
+    document.body.append(probe);
+    const documentStyle = getComputedStyle(root);
+    const probeStyle = getComputedStyle(probe);
+    const state = {
+      viewport: {width: innerWidth, height: innerHeight},
+      background: documentStyle.backgroundColor,
+      bodyBackground: getComputedStyle(document.body).backgroundColor,
+      reader: root.getAttribute('data-readiumcss'),
+      appearance: documentStyle.getPropertyValue('--USER__appearance').trim(),
+      readerBackground: documentStyle.getPropertyValue('--RS__backgroundColor').trim(),
+      userBackground: documentStyle.getPropertyValue('--USER__backgroundColor').trim(),
+      calibre: root.classList.contains('is-calibre-viewer'),
+      calibreBackground: documentStyle.getPropertyValue('--calibre-viewer-background-color').trim(),
+      resetBackground: probeStyle.backgroundColor,
+      blend: probeStyle.mixBlendMode,
+    };
+    probe.remove();
+    return state;
   }, theme);
+  const {background, appearance, custom, calibre, apple} = theme;
+  const transparent = 'rgba(0, 0, 0, 0)';
+  assert.deepEqual(applied, {
+    viewport,
+    background: `rgb(${background.match(/[a-f\d]{2}/gi).map(pair => parseInt(pair, 16)).join(', ')})`,
+    bodyBackground: transparent,
+    reader: appearance ? 'yes' : null,
+    appearance: appearance ? `readium-${appearance}-on` : '',
+    readerBackground: appearance ? (custom ? '#121212' : background) : '',
+    userBackground: custom ? background : '',
+    calibre: Boolean(calibre),
+    calibreBackground: calibre ? background : '',
+    resetBackground: appearance || apple || calibre ? transparent : 'rgb(1, 2, 3)',
+    blend: appearance === 'sepia' ? 'multiply' : 'normal',
+  }, `diagram reader setup ${JSON.stringify(theme)}`);
+}
+
+async function setScheme(page, scheme) {
+  await page.emulateMedia({colorScheme: scheme});
+  assert(await page.evaluate(scheme => matchMedia(`(prefers-color-scheme: ${scheme})`).matches, scheme),
+    `diagram system preference setup: ${scheme}`);
 }
 
 function luminance(color) {
@@ -117,7 +161,7 @@ async function run() {
   const url = name => pathToFileURL(resolve(publication, name)).href;
   const browser = await browserType.launch();
   try {
-    const page = await browser.newPage({javaScriptEnabled: false, viewport: {width: 900, height: 1000}});
+    const page = await browser.newPage({javaScriptEnabled: false, viewport});
     const diagrams = fixture ? {fixture: [fixture, 'chapter-tour.png']} : samples;
     for (const [sample, [chapter, name]] of Object.entries(diagrams)) {
       let minimum = Infinity;
@@ -127,7 +171,7 @@ async function run() {
         await setTheme(page, theme);
         const diagram = page.locator(`img.epub-ink-diagram[src="assets/media/${name}"]`);
         for (const scheme of ['light', 'dark']) {
-          await page.emulateMedia({colorScheme: scheme});
+          await setScheme(page, scheme);
           const style = await diagram.evaluate(image => {
             const {backgroundColor, backgroundImage, filter, paddingTop, mixBlendMode} = getComputedStyle(image);
             return {backgroundColor, backgroundImage, filter, paddingTop, mixBlendMode};
@@ -172,7 +216,7 @@ async function run() {
       }, original.toString('base64'));
       assert.match(await diagram.getAttribute('src'), /^blob:/);
       for (const scheme of ['light', 'dark']) {
-        await page.emulateMedia({colorScheme: scheme});
+        await setScheme(page, scheme);
         const rewritten = await style();
         assert.deepEqual(rewritten, packaged);
         assert.equal(rewritten.backgroundColor, 'rgb(255, 255, 255)');

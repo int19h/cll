@@ -6,6 +6,7 @@ const {pathToFileURL} = require('node:url');
 const {webkit} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 const [, , unpacked, output, baseline] = process.argv;
+const viewport = {width: 600, height: 760};
 if (!unpacked) {
   console.error('Usage: node tests/browser-epub-word-notes.cjs UNPACKED-EPUB [SCREENSHOT-DIR] [UNPACKED-ROUND-4-EPUB]');
   process.exit(2);
@@ -78,6 +79,14 @@ async function noteColors(note) {
       return rgb.match(/[\d.]+/g).map(Number);
     }
 
+    // A transparent publication page is painted on the browser canvas.
+    const canvas = document.createElement('span');
+    canvas.hidden = true;
+    canvas.style.backgroundColor = 'Canvas';
+    document.body.append(canvas);
+    const canvasBackground = channels(getComputedStyle(canvas).backgroundColor);
+    canvas.remove();
+
     function backgroundOf(node) {
       for (let ancestor = node; ancestor; ancestor = ancestor.parentElement) {
         const background = channels(getComputedStyle(ancestor).backgroundColor);
@@ -85,7 +94,7 @@ async function noteColors(note) {
         if (background.length === 3 || background[3] === 1) return background;
         throw new Error('Expected an opaque page background');
       }
-      throw new Error('No page background found');
+      return canvasBackground;
     }
 
     return Object.entries(selectors).flatMap(([field, selector]) =>
@@ -124,19 +133,35 @@ function testContrast(samples, word, minima) {
 }
 
 async function applyPageTheme(page, colors) {
-  if (!colors) return;
-  await page.evaluate(({background, foreground}) => {
-    const style = document.createElement('style');
-    style.id = 'epub-note-test-theme';
-    style.textContent = `:root, body { background-color: ${background} !important; color: ${foreground} !important; }`;
-    document.head.append(style);
+  const applied = await page.evaluate(colors => {
+    if (colors) {
+      const {background, foreground} = colors;
+      const style = document.createElement('style');
+      style.id = 'epub-note-test-theme';
+      style.textContent = `:root, body { background-color: ${background} !important; color: ${foreground} !important; }`;
+      document.head.append(style);
+    }
+    return {
+      viewport: {width: innerWidth, height: innerHeight},
+      theme: Boolean(document.getElementById('epub-note-test-theme')),
+      colors: [document.documentElement, document.body].map(node => {
+        const {backgroundColor, color} = getComputedStyle(node);
+        return [backgroundColor, color];
+      }),
+    };
   }, colors);
+  assert.deepEqual(applied.viewport, viewport, 'word note viewport setup');
+  assert.equal(applied.theme, Boolean(colors), 'word note page theme setup');
+  if (colors) {
+    const pair = [cssRgb(colors.background), cssRgb(colors.foreground)];
+    assert.deepEqual(applied.colors, [pair, pair], 'word note page colors setup');
+  }
 }
 
 // Model the reader's injection, without editing the publisher's XHTML or
 // stylesheet. These rules follow Thorium's styles.ts and ReadiumCSS-after.css.
 async function applyReaderTheme(page, id, theme) {
-  await page.evaluate(({id, theme}) => {
+  const applied = await page.evaluate(({id, theme}) => {
     const root = document.documentElement;
     if (theme.identified !== false) root.setAttribute('data-readiumcss', 'yes');
     if (theme.appearance) root.style.setProperty('--USER__appearance', `readium-${theme.appearance}-on`);
@@ -164,11 +189,39 @@ async function applyReaderTheme(page, id, theme) {
     dialog.append(popup);
     document.body.append(dialog);
     dialog.showModal();
+    const probe = document.createElement('span');
+    probe.style.color = 'rgb(1, 2, 3)';
+    popup.append(probe);
+    const rootStyle = getComputedStyle(root);
+    const dialogStyle = getComputedStyle(dialog);
+    const state = {
+      marker: root.getAttribute('data-readiumcss'),
+      variables: ['--USER__appearance', '--RS__backgroundColor', '--RS__textColor',
+        '--USER__backgroundColor', '--USER__textColor'].map(name => rootStyle.getPropertyValue(name).trim()),
+      modal: dialog.matches(':modal'),
+      display: dialogStyle.display,
+      width: dialogStyle.width,
+      background: dialogStyle.backgroundColor,
+      probeColor: getComputedStyle(probe).color,
+    };
+    probe.remove();
+    return state;
   }, {id, theme});
+  const reset = theme.appearance === 'night' || theme.appearance === 'sepia';
+  assert.deepEqual(applied, {
+    marker: theme.identified === false ? null : 'yes',
+    variables: [theme.appearance ? `readium-${theme.appearance}-on` : '',
+      theme.background ?? '', theme.text ?? '', theme.userBackground ?? '', theme.userText ?? ''],
+    modal: true,
+    display: 'block',
+    width: `${viewport.width * 0.9}px`,
+    background: cssRgb(theme.popup),
+    probeColor: reset ? cssRgb(theme.userText ?? (theme.text === 'black' ? '#000000' : theme.text)) : 'rgb(1, 2, 3)',
+  }, `Readium popup setup ${JSON.stringify(theme)}`);
 }
 
 async function applyCalibreTheme(page, theme) {
-  await page.evaluate(theme => {
+  const applied = await page.evaluate(theme => {
     const root = document.documentElement;
     if (theme.palette !== false) {
       root.style.setProperty('--calibre-viewer-background-color', theme.popup);
@@ -184,11 +237,46 @@ async function applyCalibreTheme(page, theme) {
       ${theme.override ? `body * { color: ${theme.text} !important; }` : ''}
     `;
     document.head.append(style);
+    const probe = document.createElement('span');
+    probe.style.color = 'rgb(1, 2, 3)';
+    document.body.append(probe);
+    const rootStyle = getComputedStyle(root);
+    const bodyStyle = getComputedStyle(document.body);
+    const state = {
+      container: document.body.classList.contains('calibre-footnote-container'),
+      variables: ['--calibre-viewer-background-color', '--calibre-viewer-foreground-color']
+        .map(name => rootStyle.getPropertyValue(name).trim()),
+      background: rootStyle.backgroundColor,
+      bodyBackground: bodyStyle.backgroundColor,
+      color: bodyStyle.color,
+      probeColor: getComputedStyle(probe).color,
+    };
+    probe.remove();
+    return state;
   }, theme);
+  assert.deepEqual(applied, {
+    container: true,
+    variables: theme.palette === false ? ['', ''] : [theme.popup, theme.text],
+    background: cssRgb(theme.popup),
+    bodyBackground: 'rgba(0, 0, 0, 0)',
+    color: cssRgb(theme.text),
+    probeColor: theme.override ? cssRgb(theme.text) : 'rgb(1, 2, 3)',
+  }, `Calibre popup setup ${JSON.stringify(theme)}`);
 }
 
 function rgb(hex) {
-  return hex.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16));
+  return hex.slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3')
+    .match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16));
+}
+
+function cssRgb(hex) {
+  return `rgb(${rgb(hex).join(', ')})`;
+}
+
+async function setScheme(page, scheme) {
+  await page.emulateMedia({colorScheme: scheme});
+  assert(await page.evaluate(scheme => matchMedia(`(prefers-color-scheme: ${scheme})`).matches, scheme),
+    `word note system preference setup: ${scheme}`);
 }
 
 async function testReaderTheme(popup, theme, label, minima) {
@@ -221,7 +309,7 @@ async function run() {
   const readerMinima = new Map();
   let baselineMatches = 0;
   try {
-    const context = await browser.newContext({javaScriptEnabled: false, viewport: {width: 600, height: 760}});
+    const context = await browser.newContext({javaScriptEnabled: false, viewport});
     const page = await context.newPage();
     const oldPage = baseline ? await context.newPage() : null;
     for (const [word, file] of Object.entries(samples)) {
@@ -233,11 +321,11 @@ async function run() {
         await applyPageTheme(page, colors);
         if (oldPage) await applyPageTheme(oldPage, colors);
         for (const scheme of ['light', 'dark']) {
-          await page.emulateMedia({colorScheme: scheme});
+          await setScheme(page, scheme);
           console.log(`${word}, ${theme} page, ${scheme} system preference`);
           testContrast(await noteColors(note), word, minima);
           if (oldPage) {
-            await oldPage.emulateMedia({colorScheme: scheme});
+            await setScheme(oldPage, scheme);
             assert.deepEqual(await noteRendering(note), await noteRendering(oldPage.locator(`#${id}`)),
               `${word}, ${theme}, ${scheme} differs from round 4 without a hook`);
             baselineMatches += 1;
@@ -257,7 +345,7 @@ async function run() {
         await applyReaderTheme(page, id, theme);
         const popup = page.locator('.r2-footnote-container');
         for (const scheme of ['light', 'dark']) {
-          await page.emulateMedia({colorScheme: scheme});
+          await setScheme(page, scheme);
           const label = `Readium ${themeName}, ${word}, ${scheme} system preference`;
           await testReaderTheme(popup, theme, label, readerMinima);
           await assertInherited(note, label);
@@ -271,7 +359,7 @@ async function run() {
         await page.goto(pathToFileURL(resolve(unpacked, file)).href);
         await applyCalibreTheme(page, theme);
         for (const scheme of ['light', 'dark']) {
-          await page.emulateMedia({colorScheme: scheme});
+          await setScheme(page, scheme);
           const label = `Calibre ${themeName}, ${word}, ${scheme} system preference`;
           await testReaderTheme(note, theme, label, readerMinima);
           if (output && theme.colors && scheme === (themeName === 'black' || themeName === 'sepia-dark' ? 'light' : 'dark')) {

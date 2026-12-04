@@ -97,7 +97,8 @@ node tests/browser-epub-word-notes.cjs build/epub-word-notes-test build/epub-wor
 `browser-epub-word-notes.cjs` opens the packaged pages in WebKit with JavaScript disabled. It varies the page colors and the Thorium and Calibre footnote themes separately from the system preference. To compare with round 4 of PR #388, add the path to an unpacked rich EPUB from commit `f0e50135` as the third argument.
 
 Test notes copied without the publication stylesheet with a full rich ePub or
-with the same small fixture CI builds:
+with the same small fixture CI builds. Install Liberation Serif and DejaVu
+Sans (packages `fonts-liberation` and `fonts-dejavu-core` on Ubuntu):
 
 ```sh
 node tests/browser-epub-stripped-notes.cjs chromium build/epub-word-notes-test

@@ -24,6 +24,7 @@ async function checkNavigation(page, url) {
     const link = document.querySelector('nav a');
     return {
       stylesheetLoaded: Array.from(document.styleSheets).some(sheet => sheet.href?.endsWith('/final.css')),
+      readerColor: getComputedStyle(document.documentElement).color,
       hasClass: document.body.classList.contains('epub'),
       background: [document.documentElement, document.body].map(node => getComputedStyle(node).backgroundColor),
       linkColor: getComputedStyle(link).color,
@@ -31,6 +32,7 @@ async function checkNavigation(page, url) {
   });
   assert.deepEqual(state, {
     stylesheetLoaded: true,
+    readerColor: 'rgb(231, 231, 231)',
     hasClass: true,
     background: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'],
     linkColor: 'rgb(231, 231, 231)',
@@ -50,13 +52,41 @@ async function checkNotes(page, url) {
       [240, 22, 'DejaVu Sans'], [320, 24, 'DejaVu Sans'],
     ]) {
       for (const [word, note] of markup) {
+        const label = `${word} ${dir} ${width}px/${fontSize}px (${font})`;
         // Give the copied note a wide reader font and default paragraph styles.
         await page.setContent(`<!doctype html><html dir="${dir}"><head>
           <style>p { margin: 1em 0; text-indent: 1.5em; text-align: justify; }</style>
           </head><body>
-          <main style="width:${width}px; box-sizing:border-box; padding:5px; border:1px solid; margin:auto; font-size:${fontSize}px; font-family:"${font}",serif">
+          <main style="width:${width}px; box-sizing:border-box; padding:5px; border:1px solid; margin:auto; font-size:${fontSize}px">
+            <p id="reader-paragraph" hidden></p>
             ${note}
           </main></body></html>`);
+        const setup = await page.evaluate(font => {
+          const popup = document.querySelector('main');
+          popup.style.fontFamily = `"${font}", serif`;
+          const computed = getComputedStyle(popup);
+          const paragraph = getComputedStyle(document.getElementById('reader-paragraph'));
+          const canvas = document.createElement('canvas').getContext('2d');
+          const measure = family => {
+            canvas.font = `${computed.fontSize} ${family}`;
+            return canvas.measureText('Glosses perpendicularity').width;
+          };
+          return {
+            font: computed.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+            fontAvailable: measure(`"${font}", monospace`) !== measure('monospace'),
+            size: computed.fontSize,
+            width: popup.getBoundingClientRect().width,
+            direction: computed.direction,
+            margin: paragraph.marginTop,
+            indent: paragraph.textIndent,
+            align: paragraph.textAlign,
+            hasLinkedStylesheet: [...document.styleSheets].some(sheet => sheet.href),
+          };
+        }, font);
+        assert.deepEqual(setup, {
+          font, fontAvailable: true, size: `${fontSize}px`, width, direction: dir,
+          margin: `${fontSize}px`, indent: `${1.5 * fontSize}px`, align: 'justify', hasLinkedStylesheet: false,
+        }, `${label}: copied-note setup`);
         const geometry = await page.evaluate(() => {
           const popup = document.querySelector('main');
           const notes = popup.querySelector('.epub-word-note-notes');
@@ -96,11 +126,14 @@ async function checkNotes(page, url) {
             text.selectNode(math.lastChild);
             const suffix = Array.from(text.getClientRects());
             const formula = math.querySelector('math').getBoundingClientRect();
+            const bounds = [math.getBoundingClientRect(), formula, ...suffix];
             expression = {
               display: getComputedStyle(math).display,
               whiteSpace: getComputedStyle(math).whiteSpace,
               suffixLines: new Set(suffix.map(rect => rect.top)).size,
               sameLine: suffix.every(rect => rect.top < formula.bottom && rect.bottom > formula.top),
+              leftOverhang: Math.max(0, ...bounds.map(rect => box.left - rect.left)),
+              rightOverhang: Math.max(0, ...bounds.map(rect => rect.right - box.right)),
             };
           }
           const labels = Array.from(popup.querySelectorAll('.epub-word-note-label')).map(label => {
@@ -149,7 +182,6 @@ async function checkNotes(page, url) {
               .map(link => [link.textContent, getComputedStyle(link).fontStyle]),
           };
         });
-        const label = `${word} ${dir} ${width}px/${fontSize}px (${font})`;
         assert.equal(geometry.grid, 'grid', label);
         assert.equal(geometry.wrap, 'anywhere', label);
         assert(geometry.ordered, label);
@@ -176,9 +208,15 @@ async function checkNotes(page, url) {
           assert(geometry.longWordFits, `${label} long word spills past the pop-up edge`);
         }
         if (word === 'traji') {
-          assert.deepEqual(geometry.expression, {
+          assert(geometry.expression, `${label}: missing formula`);
+          const {leftOverhang, rightOverhang, ...layout} = geometry.expression;
+          assert.deepEqual(layout, {
             display: 'inline-block', whiteSpace: 'nowrap', suffixLines: 1, sameLine: true,
           }, label);
+          // At 240px WebKit can extend the intact group 3.19px past the pop-up.
+          const tolerance = width === 240 ? 4 : 1;
+          assert(leftOverhang <= tolerance && rightOverhang <= tolerance,
+            `${label}: intact formula overhangs by ${leftOverhang.toFixed(2)}px left and ${rightOverhang.toFixed(2)}px right (limit ${tolerance}px)`);
           assert(geometry.links.some(([text, style]) => text === 'rai' && style === 'italic'), label);
         }
         if (word === 'bridi') {

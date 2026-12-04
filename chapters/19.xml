@@ -264,7 +264,7 @@
           <para xml:lang="zh">这消息我知道了。</para>
         </listitem>
         <listitem>
-          <para xml:lang="zh">Zhè xiāoxī wǒ zhīdàole.</para>
+          <para xml:lang="cmn-Latn">Zhè xiāoxī wǒ zhīdàole.</para>
         </listitem>
         <listitem>
           <para>this news : I know [perfective]</para>
@@ -324,7 +324,7 @@
           </para>
         </listitem>
         <listitem>
-          <para xml:lang="zh">
+          <para xml:lang="cmn-Latn">
             yú chī
           </para>
         </listitem>
@@ -1533,7 +1533,7 @@
       <title><anchor xml:id="c19e10d2" /></title>
 
       <interlinear-gloss>
-        <jbophrase>zoi gy. John is a man .gy. cu glico jufra</jbophrase>
+        <jbophrase>zoi gy. <phrase xml:lang="en">John is a man</phrase> .gy. cu glico jufra</jbophrase>
         <natlang>
           <quote>John is a man</quote>
           is an English sentence.
@@ -1563,7 +1563,7 @@
       <title><anchor xml:id="c19e10d3" /></title>
 
       <interlinear-gloss>
-        <jbophrase>mi djuno fi lo valsi po'u zoi gy. gyrations .gy.</jbophrase>
+        <jbophrase>mi djuno fi lo valsi po'u zoi gy. <phrase xml:lang="en">gyrations</phrase> .gy.</jbophrase>
         <natlang>
           I know about the word which-is
           <quote>gyrations</quote>.
@@ -1574,7 +1574,7 @@
       <title><anchor xml:id="c19e10d4" /></title>
 
       <interlinear-gloss>
-        <jbophrase>mi djuno fi lo valsi po'u zoi jai. gyrations .jai</jbophrase>
+        <jbophrase>mi djuno fi lo valsi po'u zoi jai. <phrase xml:lang="en">gyrations</phrase> .jai</jbophrase>
         <natlang>
           I know about the word which-is
           <quote>gyrations</quote>.
@@ -1697,8 +1697,8 @@
       also belongs to selma'o ZOI, and is mentioned here for completeness, although it does not signal the beginning of a quotation. Instead,
       <valsi>la'o</valsi>
       serves to mark non-Lojban names, especially the Linnaean binomial names (such as
-      <quote>Homo sapiens</quote>) which are the internationally standardized names for species of animals and plants. Internationally known names which can more easily be recognized by spelling rather than pronunciation, such as
-      <quote>Goethe</quote>
+      <quote><phrase xml:lang="la">Homo sapiens</phrase></quote>) which are the internationally standardized names for species of animals and plants. Internationally known names which can more easily be recognized by spelling rather than pronunciation, such as
+      <quote><phrase xml:lang="de">Goethe</phrase></quote>
       , can also appear in Lojban text with
       <valsi>la'o</valsi>
       :
@@ -1707,7 +1707,7 @@
       <title><anchor xml:id="c19e10d10" /></title>
 
       <interlinear-gloss>
-        <jbophrase>la'o dy. Goethe .dy. cu me la'o ly. Homo sapiens .ly.</jbophrase>
+        <jbophrase>la'o dy. <phrase xml:lang="de">Goethe</phrase> .dy. cu me la'o ly. <phrase xml:lang="la">Homo sapiens</phrase> .ly.</jbophrase>
 
         <natlang>Goethe is a Homo sapiens.</natlang>
 
@@ -2448,7 +2448,7 @@
     <para>
       <indexterm type="general"><primary>hesitation sound</primary></indexterm>
       Since the hesitation sound in English is outside the formal language, English-speakers may question the need for a formal cmavo. Speakers of other languages, however, often hesitate by saying (or, if necessary, repeating) a word (
-      <quote>este</quote>
+      <quote><phrase xml:lang="es">este</phrase></quote>
       in some dialects of Spanish, roughly meaning
       <quote>that is</quote>), and Lojban's audio-visual isomorphism requires a written representation of all meaningful spoken behavior. Of course,
       <valsi>.y.</valsi>

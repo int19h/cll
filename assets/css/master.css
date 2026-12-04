@@ -292,9 +292,7 @@ math {
   font-family: "Libertinus Math", math;
 }
 
-.p[lang="zlm"],
-em[lang="zlm"],
-span[lang="zlm"] {
+.zbalermorna {
   font-family: "crisa-regular1";
   font-style: normal;
   font-size: 110%;
@@ -304,20 +302,13 @@ span[lang="zlm"] {
 
 /* Specifically for Prince PDF export */
 @media print {
-  .p[lang="zlm"],
-  em[lang="zlm"],
-  span[lang="zlm"],
-  foreignphrase[lang="zlm"] {
+  .zbalermorna {
     /* Force Prince to use OpenType features */
     -prince-text-replace: prince-force-ligatures;
   }
 }
 
-/* p[lang="math"] {
-  font-family: "Linux Biolinum", "Biolinum", "DejaVu Sans";
-} */
-
-p[lang="ko"] {
+.hangul {
   font-family: "noto-cjk-korean-serif";
 }
 

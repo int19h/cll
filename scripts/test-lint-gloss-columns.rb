@@ -48,6 +48,16 @@ class GlossColumnsTest < Minitest::Test
     assert_empty lint_failures('mi cu klama', 'I -- go')
   end
 
+  def test_gloss_cells_preserve_whitespace_around_nested_inline_elements
+    doc = Nokogiri::XML(<<~XML)
+      <root><gloss><quote><phrase xml:lang="de">Bach</phrase></quote>
+      <quote><emphasis>two</emphasis> <phrase>words</phrase></quote></gloss></root>
+    XML
+    table_row_by_words(doc.at('gloss'))
+    output = Nokogiri::XML(doc.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML))
+    assert_equal ['Bach', 'two words'], output.css('tr.gloss td').map(&:text)
+  end
+
   def test_place_cells
     doc = Nokogiri::XML('<root><gloss>- <place>x1</place>= [swap--<place>x2</place>/<place>x3</place>] go</gloss></root>')
     assert_equal ['', 'x1=', "[swap\u00a0x2/x3]", 'go'], GlossColumns.cells(doc.at('gloss'))

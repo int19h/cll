@@ -413,11 +413,23 @@ class ContextBookTest < Minitest::Test
   end
 
   def test_status_and_special_fonts_and_missing_reference_report
-    input = book('<para role="status-note">Status <phrase xml:lang="zlm">glyph</phrase><phrase xml:lang="ko">한국</phrase><phrase xml:lang="zh">中文</phrase><xref linkend="outside"/></para>')
+    input = book(<<~XML)
+      <para role="status-note">Status <foreignphrase role="extra zbalermorna" xml:lang="jbo">&#xEDB0;&#xEDB2;</foreignphrase>
+      <foreignphrase xml:lang="jbo">mi</foreignphrase>
+      <phrase xml:lang="ko">한국</phrase><phrase xml:lang="zh">中文</phrase><xref linkend="outside"/></para>
+    XML
     output = input.to_tex
     assert_includes output, '\\startCLLstatus'
-    %w[CLLcrisa CLLkorean CLLchinese].each { |font| assert_includes output, "\\#{font}" }
+    assert_includes output, "{\\CLLcrisa \uEDB0\uEDB2}"
+    assert_includes output, '{\\it mi}'
+    %w[CLLkorean CLLchinese].each { |font| assert_includes output, "\\#{font}" }
     assert_equal ['outside'], input.report['missing_references']
+  end
+
+  def test_crisa_font_enables_ligatures
+    layout = File.read(File.join(__dir__, '../assets/context/cll-layout.tex'))
+    assert_match(/\\definefontfeature\[cllcrisa\]\[default\]\[liga=yes\]/, layout)
+    assert_match(/\\definefont\[CLLcrisa\]\[file:crisa-regular\.otf\*cllcrisa /, layout)
   end
 
   def test_glossterm_in_table_cell_links_to_glossary_entry

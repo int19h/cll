@@ -42,6 +42,17 @@ class DocBookTypstTest < Minitest::Test
     assert_includes source, '#text("Literal #eval(\\"bad\\") [x] $a$ &'
   end
 
+  def test_zbalermorna_uses_crisa_with_ligatures
+    source = convert(<<~XML)
+      <chapter><title>Orthography</title>
+      <para><foreignphrase role="extra zbalermorna" xml:lang="jbo">&#xEDB0;&#xEDB2;</foreignphrase>
+      <foreignphrase xml:lang="jbo">mi</foreignphrase></para>
+      </chapter>
+    XML
+    assert_includes source, '#text(font: "Crisa", size: 1.1em, weight: "regular", style: "normal", ligatures: true)[#text("' + "\uEDB0\uEDB2" + '")]'
+    assert_includes source, '#emph[#text("mi")]'
+  end
+
   def test_ids_numbering_and_custom_reference_labels
     source = convert('<chapter id="c"><title><anchor id="alias"/>First</title><section id="s"><title>Section</title><example id="e"><title/><para>Text</para></example><para><xref linkend="e"/> <xref linkend="rule"/></para><bridgehead><anchor id="rule" xreflabel="BNF rule #42"/>Rule</bridgehead></section></chapter>')
     assert_includes source, '#cll-ref("e", "Example 1.1")'

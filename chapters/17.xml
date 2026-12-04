@@ -1168,7 +1168,7 @@
       </indexterm>
       <indexterm type="general"><primary>diacritical marks</primary><secondary>as lerfu</secondary>
       </indexterm>
-      Many languages that make use of the Latin alphabet add special marks to some of the lerfu they use. The diacritics used in French orthography are the acute accent (<quote>é</quote>; accent aigu), the grave accent (<quote>è</quote>; accent grave), the circumflex (<quote>ê</quote>; accent circonflexe), the diaeresis (<quote>ë</quote>; tréma), and the cedilla (<quote>ç</quote>; cédille). Diacritics have no effect on the primary alphabetical order. Likewise, German uses a mark called <quote>umlaut</quote> (e.g. <quote>ä</quote>); a mark which looks the same is also used in French, but with a different name and meaning.
+      Many languages that make use of the Latin alphabet add special marks to some of the lerfu they use. The diacritics used in French orthography are the acute accent (<quote><phrase xml:lang="fr">é</phrase></quote>; accent aigu), the grave accent (<quote><phrase xml:lang="fr">è</phrase></quote>; accent grave), the circumflex (<quote><phrase xml:lang="fr">ê</phrase></quote>; accent circonflexe), the diaeresis (<quote><phrase xml:lang="fr">ë</phrase></quote>; tréma), and the cedilla (<quote><phrase xml:lang="fr">ç</phrase></quote>; cédille). Diacritics have no effect on the primary alphabetical order. Likewise, German uses a mark called <quote>umlaut</quote> (e.g. <quote><phrase xml:lang="de">ä</phrase></quote>); a mark which looks the same is also used in French, but with a different name and meaning.
     </para>
 
     <para>
@@ -1186,7 +1186,7 @@
       (of selma'o TEI) and
       <valsi>foi</valsi>
       (of selma'o FOI) must be used. These cmavo are always used in pairs; any number of lerfu words may appear between them, and the whole is treated as a single compound lerfu word. The French word
-      <quote>été</quote>
+      <quote><phrase xml:lang="fr">été</phrase></quote>
       , with acute accent marks on both
       <quote>e</quote>
       lerfu, could be spelled as:
@@ -1317,9 +1317,9 @@
       <indexterm type="general"><primary>Chinese characters</primary><secondary>contrasted with alphabets and syllabaries</secondary>
       </indexterm>
       Chinese characters (
-      <quote>hànzì</quote>
+      <quote><phrase xml:lang="cmn-Latn">hànzì</phrase></quote>
       in Chinese,
-      <valsi>kanji</valsi>
+      <emphasis><phrase xml:lang="ja-Latn">kanji</phrase></emphasis>
       in Japanese) represent an entirely different approach to writing from alphabets or syllabaries. (A syllabary, such as Japanese hiragana or Amharic writing, has one lerfu for each syllable of the spoken language.) Very roughly, Chinese characters represent single elements of meaning; also very roughly, they represent single syllables of spoken Chinese. There is in principle no limit to the number of Chinese characters that can exist, and many thousands are in regular use.
     </para>
     <para>It is hopeless for Lojban, with its limited lerfu and shift words, to create an alphabet which will match this diversity. However, there are various possible ways around the problem.</para>
@@ -1333,18 +1333,18 @@
       <indexterm type="general"><primary>Chinese characters</primary><secondary>representing based on pinyin spelling</secondary>
       </indexterm>
       First, both Chinese and Japanese have standard Latin-alphabet representations, known as
-      <quote>pinyin</quote>
+      <quote><phrase xml:lang="cmn-Latn">pinyin</phrase></quote>
       for Chinese and
-      <quote>romaji</quote>
+      <quote><phrase xml:lang="ja-Latn">romaji</phrase></quote>
       for Japanese, and these can be used. Thus, the word
-      <quote>
+      <quote><phrase xml:lang="cmn-Latn">
         han
         <superscript>4</superscript>
         zi
         <superscript>4</superscript>
-      </quote>
+      </phrase></quote>
       (
-      <quote>hànzì</quote>) is conventionally written with two characters, but it may be spelled out as:
+      <quote><phrase xml:lang="cmn-Latn">hànzì</phrase></quote>) is conventionally written with two characters, but it may be spelled out as:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-fBfe">
@@ -3109,9 +3109,9 @@
       <indexterm type="general"><primary>lerfu words</primary><secondary>proposed for accent marks</secondary>
       </indexterm>
       This list is intended to be suggestive, not complete: there are lerfu such as Polish
-      <quote>ł</quote>
+      <quote><phrase xml:lang="pl">ł</phrase></quote>
       and Maltese
-      <quote>ħ</quote>
+      <quote><phrase xml:lang="mt">ħ</phrase></quote>
       that do not yet have symbols.
     </para>
     <para role="allowbreaks" />

@@ -144,8 +144,8 @@ class DocBookTypst
   def styled(node, body)
     roles = node['role'].to_s.split
     lang = node['lang'].to_s
-    if lang == 'zlm'
-      body = "#text(font: \"Crisa\", size: 1.1em, weight: \"regular\", style: \"normal\")[#{body}]"
+    if roles.include?('zbalermorna')
+      body = "#text(font: \"Crisa\", size: 1.1em, weight: \"regular\", style: \"normal\", ligatures: true)[#{body}]"
     elsif lang == 'ko'
       body = "#text(font: \"Noto Serif KR\")[#{body}]"
     elsif lang.start_with?('zh')

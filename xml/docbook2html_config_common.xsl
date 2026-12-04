@@ -8,6 +8,15 @@
   version="1.0">
 
   <xsl:param name="use.id.as.filename" select="'1'"/>
+  <xsl:template match="foreignphrase[contains(concat(' ', normalize-space(@role), ' '), ' zbalermorna ')]" mode="class.value">
+    <xsl:param name="class" select="local-name(.)"/>
+    <xsl:value-of select="concat($class, ' zbalermorna')"/>
+  </xsl:template>
+  <xsl:template match="foreignphrase[contains(concat(' ', normalize-space(@role), ' '), ' hangul ')]" mode="class.value">
+    <xsl:param name="class" select="local-name(.)"/>
+    <xsl:value-of select="concat($class, ' hangul')"/>
+  </xsl:template>
+
   <!-- The same MathML as the glossary's x with a numeric subscript. -->
   <xsl:template match="place">
     <span>

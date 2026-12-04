@@ -54,7 +54,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-x22a">
       <title><anchor xml:id="c22e2d1" /></title>
       <interlinear-gloss>
-        <jbo valid="iffy">zo'oi small cu glico valsi</jbo>
+        <jbo valid="iffy">zo'oi <phrase xml:lang="en">small</phrase> cu glico valsi</jbo>
         <gloss>[quote-one] <quote>small</quote> - is-an-English word.</gloss>
         <natlang><quote>Small</quote> is an English word.</natlang>
       </interlinear-gloss>
@@ -63,8 +63,8 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-x22b">
       <title><anchor xml:id="c22e2d2" /></title>
       <interlinear-gloss>
-        <jbo valid="iffy">mi nelci la'oi Bach</jbo>
-        <gloss>I like that-named <quote>Bach</quote></gloss>
+        <jbo valid="iffy">mi nelci la'oi <phrase xml:lang="de">Bach</phrase></jbo>
+        <gloss>I like that-named <quote><phrase xml:lang="de">Bach</phrase></quote></gloss>
         <natlang>I like Bach.</natlang>
       </interlinear-gloss>
     </example>
@@ -80,7 +80,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-x22c">
       <title><anchor xml:id="c22e2d3" /></title>
       <interlinear-gloss>
-        <jbo valid="iffy">lo xirma ca me'oi gallop</jbo>
+        <jbo valid="iffy">lo xirma ca me'oi <phrase xml:lang="en">gallop</phrase></jbo>
         <gloss>The horse [present] is-a <quote>gallop</quote>-er.</gloss>
         <natlang>The horse is galloping.</natlang>
       </interlinear-gloss>
@@ -90,8 +90,8 @@
       <title><anchor xml:id="c22e2d4" /></title>
       <interlinear-gloss>
         <jbo valid="iffy">ra'oi bra cu rafsi zo barda</jbo>
-        <gloss>[quote-rafsi] <quote>bra</quote> - is-a-rafsi-of the-word <quote>barda</quote></gloss>
-        <natlang>The rafsi <quote>bra</quote> belongs to <quote>barda</quote>.</natlang>
+        <gloss>[quote-rafsi] <quote xml:lang="jbo">bra</quote> - is-a-rafsi-of the-word <quote xml:lang="jbo">barda</quote></gloss>
+        <natlang>The rafsi <quote xml:lang="jbo">bra</quote> belongs to <quote xml:lang="jbo">barda</quote>.</natlang>
       </interlinear-gloss>
     </example>
     <para role="indent"><indexterm type="lojban-word"><primary>la'au</primary></indexterm>Names made of Lojban words are a different problem. The article <valsi>la</valsi> takes a cmevla or a selbri, but a title like <quote>The Horse and the Cat</quote> is neither; it is a whole sumti, and standard Lojban can refer to the work only indirectly: by rebuilding the title as a cmevla, by quoting the title with <valsi>la'o</valsi> as if it were foreign, or by a description such as <jbophrase>lo se cmene be lu ... li'u</jbophrase>. The word <valsi>la'au</valsi> opens a quotation of grammatical Lojban text, closed by the ordinary <valsi>li'u</valsi>, and, like <valsi>la</valsi>, makes a sumti that refers to whatever bears that name. The quoted text must be grammatical on its own, as with <valsi>lu</valsi> (see <xref linkend="section-quotations" />):</para>

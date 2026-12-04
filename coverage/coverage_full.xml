@@ -279,10 +279,10 @@
         <anchor xml:id="c4e7d8"/>
       </title>
       <lojbanization>
-        <natlang role="korean" xml:lang="ko">자모 <comment>from Korean</comment></natlang>
-        <jbo>djamo <comment>Lojbanize</comment></jbo>
-        <jbo>lerf,r,djamo <comment>prefix rafsi</comment></jbo>
-        <jbo>ler,l,djamo <comment>prefix rafsi</comment></jbo>
+        <natlang><phrase role="hangul" xml:lang="ko">자모</phrase> <comment xml:lang="en">from Korean</comment></natlang>
+        <jbo>djamo <comment xml:lang="en">Lojbanize</comment></jbo>
+        <jbo>lerf,r,djamo <comment xml:lang="en">prefix rafsi</comment></jbo>
+        <jbo>ler,l,djamo <comment xml:lang="en">prefix rafsi</comment></jbo>
       </lojbanization>
     </example>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k32m">
@@ -294,14 +294,14 @@
       <interlinear-gloss>
         <jbo>ci'i no</jbo>
         <natlang>infinity zero</natlang>
-        <natlang xml:lang="math"><dbinlinemath>&#x2135;<subscript>0</subscript></dbinlinemath> <comment>(a transfinite cardinal)</comment> </natlang>
+        <natlang><dbinlinemath>&#x2135;<subscript>0</subscript></dbinlinemath> <comment>(a transfinite cardinal)</comment> </natlang>
       </interlinear-gloss>
 
     </example>
     <variablelist>
       <varlistentry>
         <term><valsi>jungo</valsi></term>
-        <listitem><para>Chinese (from <quote xml:lang="zh">Zhong <superscript>1</superscript> guo <superscript>2</superscript></quote>)</para></listitem>
+        <listitem><para>Chinese (from <quote xml:lang="cmn-Latn">Zhong <superscript>1</superscript> guo <superscript>2</superscript></quote>)</para></listitem>
       </varlistentry>
     </variablelist>
     <variablelist>
@@ -481,7 +481,7 @@
         <anchor xml:id="c14e13d15"/>
       </title>
       <para>
-        <foreignphrase xml:lang="zh">ni<superscript>3</superscript> zou<superscript>3</superscript> hai<superscript>2</superscript>shi pao<superscript>3</superscript></foreignphrase>
+        <foreignphrase xml:lang="cmn-Latn">ni<superscript>3</superscript> zou<superscript>3</superscript> hai<superscript>2</superscript>shi pao<superscript>3</superscript></foreignphrase>
       </para>
     </example>
     <para> 

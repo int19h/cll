@@ -4918,7 +4918,7 @@
       Another approach is to think of
       <quote>score</quote>
       as setting a representation base. There are remnants of base-20 arithmetic in some languages, notably French, in which 87 is
-      <quote>quatre-vingt-sept</quote>
+      <quote><phrase xml:lang="fr">quatre-vingt-sept</phrase></quote>
       , literally
       <quote>four-twenties-seven</quote>. (This fact makes the Gettysburg Address hard to translate into French!) If
       <quote>score</quote>

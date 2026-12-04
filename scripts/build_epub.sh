@@ -19,6 +19,12 @@ epubbuilddir="$builddir/epub$suffix"
 archive="$builddir/cll$suffix.epub"
 srcdir="$basedir/epub"
 
+if ! command -v rsvg-convert >/dev/null
+then
+  echo 'The EPUB cover needs rsvg-convert (librsvg2-bin on Debian and Ubuntu).' >&2
+  exit 1
+fi
+
 # The title and the publisher come from .env, like the title page that
 # scripts/merge.sh makes. No template names the book.
 read_var() {
@@ -55,6 +61,7 @@ then
   exit 1
 fi
 ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
+cat "$srcdir/diagrams.css" >> "$epubbuilddir/final.css"
 # Fast builds use placeholder glossary definitions and an empty card table.
 if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]
 then
@@ -138,7 +145,11 @@ done <"$navdir/spine.txt"
 
 cat $srcdir/content.opf.s3 >>$epubbuilddir/content.opf
 
-$brand cover >$epubbuilddir/assets/media/cover.svg
+(
+  set -o pipefail
+  $brand cover | FONTCONFIG_FILE="$srcdir/cover-fonts.conf" XDG_CACHE_HOME="$builddir/epub-cover-cache" \
+    rsvg-convert --width 1920 --height 3000 --output "$epubbuilddir/assets/media/cover.png"
+)
 $brand fill <$srcdir/cover.html >$epubbuilddir/cover.html
 
 rm -f -- "$archive"

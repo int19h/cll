@@ -1,0 +1,159 @@
+// Render the EPUB's unmodified pages with the styles a reader would inject.
+const assert = require('node:assert/strict');
+const {mkdir} = require('node:fs/promises');
+const {join, resolve} = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {webkit} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+
+const [, , publication, output] = process.argv;
+if (!publication || !output) {
+  console.error('Usage: node tests/browser-epub-diagrams.cjs UNPACKED-EPUB SCREENSHOT-DIR');
+  process.exit(2);
+}
+
+const samples = {
+  dense: ['chapter-lujvo.html', 'chapter-lujvo.png'],
+  sparse: ['chapter-tour.html', 'chapter-2-diagram.svg.png'],
+};
+
+const themes = {
+  white: {background: '#ffffff'},
+  sepia: {background: '#faf4e8'},
+  gray: {background: '#47474a'},
+  night: {background: '#121212'},
+  'readium-sepia': {background: '#faf4e8', appearance: 'sepia'},
+  'readium-night': {background: '#121212', appearance: 'night', inverted: true},
+  'readium-contrast-black': {background: '#000000', appearance: 'night', inverted: true},
+  'readium-contrast-blue': {background: '#181842', appearance: 'night', inverted: true},
+  'readium-other-night': {background: '#47474a', appearance: 'night'},
+  'readium-custom-background': {background: '#faf4e8', appearance: 'night', custom: true},
+  'calibre-night': {background: '#39322B', calibre: true},
+  'apple-night': {background: '#1b1b1d', apple: true},
+};
+
+async function setTheme(page, theme) {
+  await page.evaluate(({background, appearance, custom, calibre, apple}) => {
+    const root = document.documentElement;
+    if (appearance) {
+      root.setAttribute('data-readiumcss', 'yes');
+      root.style.setProperty('--USER__appearance', `readium-${appearance}-on`);
+      root.style.setProperty('--RS__backgroundColor', custom ? '#121212' : background);
+      if (custom) root.style.setProperty('--USER__backgroundColor', background);
+    }
+    if (calibre) {
+      root.classList.add('is-calibre-viewer');
+      root.style.setProperty('--calibre-viewer-background-color', background);
+      document.body.classList.add('calibre-viewer-dark-colors');
+    }
+    if (apple) root.setAttribute('__ibooks_internal_theme', 'BKNightStyling');
+    const style = document.createElement('style');
+    style.textContent = `
+      :root { background-color: ${background} !important; }
+      :root body { background-color: transparent !important; }
+      :root[style*="readium-night-on"] *:not(a),
+      :root[style*="readium-sepia-on"] *:not(a),
+      :root[style*="--USER__backgroundColor"] * {
+        background-color: transparent !important;
+      }
+      :root[style*="readium-sepia-on"] img { mix-blend-mode: multiply; }
+      body.calibre-viewer-dark-colors img { background-color: transparent !important; }
+    `;
+    document.head.append(style);
+  }, theme);
+}
+
+function luminance(color) {
+  const linear = color.map(channel => channel / 255)
+    .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+async function screenshotContrast(page, screenshot, background, inverted) {
+  const pixels = await page.evaluate(async data => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const context = canvas.getContext('2d');
+    context.drawImage(img, 0, 0);
+    const {data: rgba} = context.getImageData(0, 0, canvas.width, canvas.height);
+    const histogram = new Map();
+    for (let offset = 0; offset < rgba.length; offset += 4) {
+      const rgb = rgba.slice(offset, offset + 3).join(',');
+      histogram.set(rgb, (histogram.get(rgb) || 0) + 1);
+    }
+    return [...histogram.entries()];
+  }, screenshot.toString('base64'));
+  const behind = background.match(/[a-f0-9]{2}/gi).map(pair => parseInt(pair, 16));
+  const behindLight = luminance(behind);
+  const [mostFrequent] = pixels.sort((a, b) => b[1] - a[1]);
+  assert.equal(mostFrequent[0], behind.join(','), 'measured backing color');
+
+  // Sample the solid strokes. Intermediate antialiasing pixels are blends
+  // with the backing, so even ideal antialiasing approaches 1:1 at edges.
+  const ink = pixels.filter(([rgb]) => rgb !== mostFrequent[0])
+    .map(([rgb, count]) => [luminance(rgb.split(',').map(Number)), count])
+    .sort(([first], [second]) => inverted ? second - first : first - second);
+  const sampleSize = ink.reduce((sum, [, count]) => sum + count, 0);
+  assert(sampleSize > 100, 'diagram must include ink');
+  let seen = 0;
+  const [inkLight] = ink.find(([, count]) => {
+    seen += count;
+    return seen >= sampleSize * 0.1;
+  });
+  return (Math.max(inkLight, behindLight) + 0.05) / (Math.min(inkLight, behindLight) + 0.05);
+}
+
+async function run() {
+  await mkdir(output, {recursive: true});
+  const url = name => pathToFileURL(resolve(publication, name)).href;
+  const browser = await webkit.launch();
+  try {
+    const page = await browser.newPage({javaScriptEnabled: false, viewport: {width: 900, height: 1000}});
+    for (const [sample, [chapter, name]] of Object.entries(samples)) {
+      let minimum = Infinity;
+      for (const [label, theme] of Object.entries(themes)) {
+        await page.goto(url(chapter));
+        await setTheme(page, theme);
+        const diagram = page.locator(`img[src="assets/media/${name}"]`);
+        for (const scheme of ['light', 'dark']) {
+          await page.emulateMedia({colorScheme: scheme});
+          const style = await diagram.evaluate(image => {
+            const {backgroundColor, filter, paddingTop, mixBlendMode} = getComputedStyle(image);
+            return {backgroundColor, filter, paddingTop, mixBlendMode};
+          });
+          const context = `${sample} ${label}, ${scheme} system preference`;
+          assert.equal(style.backgroundColor, theme.inverted ? 'rgba(0, 0, 0, 0)' : 'rgb(255, 255, 255)', context);
+          assert.equal(style.filter, theme.inverted ? 'invert(1) sepia(0.15) brightness(0.9)' : 'none', context);
+          assert.equal(style.mixBlendMode, 'normal', context);
+          assert(parseFloat(style.paddingTop) > 0, context);
+          const screenshot = await diagram.screenshot({
+            path: scheme === 'dark' ? join(output, `${sample}-${label}.png`) : undefined,
+          });
+          const ratio = await screenshotContrast(page, screenshot, theme.inverted ? theme.background : '#ffffff', theme.inverted);
+          assert(ratio >= 4.5, `${context}: ${ratio.toFixed(2)}:1`);
+          minimum = Math.min(minimum, ratio);
+          console.log(`${context}: ${ratio.toFixed(2)}:1`);
+        }
+      }
+      console.log(`Minimum ${sample} contrast: ${minimum.toFixed(2)}:1`);
+    }
+    await page.goto(url('cover.html'));
+    const cover = page.locator('img');
+    const data = await cover.evaluate(image => {
+      const {filter, backgroundColor} = getComputedStyle(image);
+      return [image.naturalWidth, image.naturalHeight, image.getAttribute('src'), filter, backgroundColor];
+    });
+    assert.deepEqual(data, [1920, 3000, 'assets/media/cover.png', 'none', 'rgba(0, 0, 0, 0)']);
+    await page.screenshot({path: join(output, 'cover-page.png')});
+  } finally {
+    await browser.close();
+  }
+}
+
+run().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

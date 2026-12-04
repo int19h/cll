@@ -95,3 +95,15 @@ node tests/browser-epub-word-notes.cjs build/epub-word-notes-test build/epub-wor
 ```
 
 The test opens the packaged pages in WebKit with JavaScript disabled. It varies the page colors and the Thorium and Calibre footnote themes separately from the system preference. To compare with round 4 of PR #388, add the path to an unpacked rich EPUB from commit `f0e50135` as the third argument.
+
+### EPUB diagrams and raster cover
+
+Set the Playwright variables shown above. Run these commands from the repository root. Use a new directory for each unpacked book.
+
+```sh
+./cll_build -n -T 'epub epub_rich'
+unzip -q build/cll-rich.epub -d build/epub-diagrams-test
+node tests/browser-epub-diagrams.cjs build/epub-diagrams-test build/epub-diagrams-screenshots
+```
+
+WebKit opens the packaged pages with JavaScript disabled. The test varies the reader palette and the system preference independently. It measures contrast from screenshot pixels and checks that the cover page loads the packaged PNG.

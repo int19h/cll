@@ -68,11 +68,16 @@ module EpubWordCards
   # Keep only the styles needed by the copied content.
   def self.style_note(note)
     styles = {
-      'p' => 'overflow-wrap: anywhere',
-      '.epub-word-note-label' => 'font-variant: small-caps; font-weight: normal; letter-spacing: 0.03em',
+      'p' => 'margin: 0; line-height: 1.35; text-align: start; text-indent: 0; overflow-wrap: anywhere',
+      '.epub-word-note-label' =>
+        'font-variant: small-caps; font-weight: normal; letter-spacing: 0.03em; overflow-wrap: normal; white-space: nowrap',
+      '.epub-word-note-definition' => 'margin-top: 0.4em',
+      '.epub-word-note-glosses' => 'margin-top: 0.3em',
       '.epub-word-note-glosses, .epub-word-note-notes' =>
         'display: grid; grid-template-columns: 3.6em minmax(0, 1fr); column-gap: 0.6em; align-items: baseline',
-      '.epub-word-note-notes, .epub-word-note-footer' => 'padding-top: 0.35em; border-top: 1px dotted',
+      '.epub-word-note-glosses > .epub-word-note-label, .epub-word-note-notes > *, .epub-word-note-footer' =>
+        'font-size: 0.94em',
+      '.epub-word-note-notes, .epub-word-note-footer' => 'margin-top: 0.55em; padding-top: 0.35em; border-top: 1px dotted',
       'a' => 'color: inherit',
       'a[lang="jbo"]' => 'font-style: italic',
       '.math-nobreak' => 'display: inline-block; text-indent: 0; white-space: nowrap',

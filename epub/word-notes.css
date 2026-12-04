@@ -11,7 +11,7 @@
 .epub-word-note-footer {
   margin: 0;
   line-height: 1.35;
-  text-align: left;
+  text-align: start;
   text-indent: 0;
   overflow-wrap: anywhere;
 }
@@ -29,6 +29,8 @@
   font-variant: small-caps;
   font-weight: normal;
   letter-spacing: 0.03em;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 /* The reader can set page colors independently of the system theme. */

@@ -3,11 +3,12 @@ const assert = require('node:assert/strict');
 const {mkdir, readFile} = require('node:fs/promises');
 const {join, resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
-const {webkit} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const {chromium, webkit} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
-const [, , publication, output] = process.argv;
-if (!publication || !output) {
-  console.error('Usage: node tests/browser-epub-diagrams.cjs UNPACKED-EPUB SCREENSHOT-DIR');
+const [, , publication, output, fixture, engine = 'webkit'] = process.argv;
+const browserType = {chromium, webkit}[engine];
+if (!publication || !output || !browserType) {
+  console.error('Usage: node tests/browser-epub-diagrams.cjs EPUB-DIR SCREENSHOT-DIR [FIXTURE-CHAPTER.html [chromium|webkit]]');
   process.exit(2);
 }
 
@@ -114,12 +115,14 @@ async function screenshotContrast(page, screenshot, background, inverted) {
 async function run() {
   await mkdir(output, {recursive: true});
   const url = name => pathToFileURL(resolve(publication, name)).href;
-  const browser = await webkit.launch();
+  const browser = await browserType.launch();
   try {
     const page = await browser.newPage({javaScriptEnabled: false, viewport: {width: 900, height: 1000}});
-    for (const [sample, [chapter, name]] of Object.entries(samples)) {
+    const diagrams = fixture ? {fixture: [fixture, 'chapter-tour.png']} : samples;
+    for (const [sample, [chapter, name]] of Object.entries(diagrams)) {
       let minimum = Infinity;
       for (const [label, theme] of Object.entries(themes)) {
+        if (fixture && !theme.apple && !theme.inverted) continue;
         await page.goto(url(chapter));
         await setTheme(page, theme);
         const diagram = page.locator(`img.epub-ink-diagram[src="assets/media/${name}"]`);
@@ -146,6 +149,8 @@ async function run() {
       }
       console.log(`Minimum ${sample} contrast: ${minimum.toFixed(2)}:1`);
     }
+
+    if (fixture) return;
 
     // Calibre's browser reader replaces the original PNG URL and clears
     // image backgrounds in dark palettes. It keeps the image's classes.

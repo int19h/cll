@@ -47,9 +47,11 @@ async function checkNotes(page, url) {
   for (const dir of ['ltr', 'rtl']) {
     for (const [width, fontSize] of [[240, 22], [320, 24]]) {
       for (const [word, note] of markup) {
-        // Set only the reader's viewport, font size and writing direction.
-        await page.setContent(`<!doctype html><html dir="${dir}"><body>
-          <main style="width:${width}px; box-sizing:border-box; padding:5px; border:1px solid; margin:auto; font-size:${fontSize}px">
+        // Give the copied note a wide reader font and default paragraph styles.
+        await page.setContent(`<!doctype html><html dir="${dir}"><head>
+          <style>p { margin: 1em 0; text-indent: 1.5em; text-align: justify; }</style>
+          </head><body>
+          <main style="width:${width}px; box-sizing:border-box; padding:5px; border:1px solid; margin:auto; font-size:${fontSize}px; font-family:DejaVu Sans,sans-serif">
             ${note}
           </main></body></html>`);
         const geometry = await page.evaluate(() => {
@@ -88,7 +90,27 @@ async function checkNotes(page, url) {
               sameLine: suffix.every(rect => rect.top < formula.bottom && rect.bottom > formula.top),
             };
           }
+          const labels = Array.from(popup.querySelectorAll('.epub-word-note-label')).map(label => {
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            return {
+              text: label.textContent,
+              lines: new Set(Array.from(range.getClientRects(), rect => rect.top)).size,
+              size: parseFloat(getComputedStyle(label).fontSize),
+            };
+          });
+          const paragraphs = Array.from(popup.querySelectorAll('aside > p')).map(field => {
+            const style = getComputedStyle(field);
+            return {
+              name: field.className,
+              indent: style.textIndent,
+              bottom: style.marginBottom,
+              topEm: parseFloat(style.marginTop) / parseFloat(style.fontSize),
+            };
+          });
           return {
+            labels,
+            paragraphs,
             grid: getComputedStyle(notes).display,
             wrap: getComputedStyle(value).overflowWrap,
             ordered: document.dir === 'rtl' ? labelBox.left > valueBox.right : labelBox.right < valueBox.left,
@@ -104,6 +126,21 @@ async function checkNotes(page, url) {
         assert.equal(geometry.grid, 'grid', label);
         assert.equal(geometry.wrap, 'anywhere', label);
         assert(geometry.ordered, label);
+        assert(geometry.labels.some(field => field.text === 'Glosses'), label);
+        assert(geometry.labels.some(field => field.text === 'Notes'), label);
+        for (const field of geometry.labels) {
+          assert.equal(field.lines, 1, `${label}: ${field.text} must stay on one line`);
+          if (field.text === 'Glosses' || field.text === 'Notes') {
+            assert(Math.abs(field.size - 0.94 * fontSize) < 0.01, `${label}: ${field.text} font size`);
+          }
+        }
+        const paragraphMargins = {header: 0, definition: 0.4, glosses: 0.3, notes: 0.55, footer: 0.55};
+        for (const field of geometry.paragraphs) {
+          const name = field.name.replace('epub-word-note-', '');
+          assert.equal(field.indent, '0px', `${label}: ${name} indent`);
+          assert.equal(field.bottom, '0px', `${label}: ${name} bottom margin`);
+          assert(Math.abs(field.topEm - paragraphMargins[name]) < 0.01, `${label}: ${name} top margin`);
+        }
         assert(geometry.fits, `${label} overflows the pop-up`);
         if (word === 'sanli') {
           assert(geometry.longWordLines >= (width === 240 ? 2 : 1), label);

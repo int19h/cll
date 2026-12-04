@@ -91,7 +91,7 @@ jobs:
       - name: Install the HTML and ePub build tools and Chromium
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xmlto xsltproc libxml2-utils zip unzip locales librsvg2-bin fontconfig default-jre-headless
+          sudo apt-get install -y -qq xmlto xsltproc libxml2-utils zip unzip locales fonts-dejavu-core librsvg2-bin fontconfig default-jre-headless
           sudo locale-gen en_US.UTF-8
           sudo ln -sf /bin/bash /bin/sh
           gem install --no-document nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4
@@ -114,6 +114,10 @@ jobs:
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich chapter-word-card-test.html
+      - name: Check ePub ink diagram backing and Thorium inversion
+        run: |
+          PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+            node tests/browser-epub-diagrams.cjs build/epub-rich "$RUNNER_TEMP/epub-diagrams" chapter-word-card-test.html chromium
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest

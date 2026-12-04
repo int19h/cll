@@ -128,6 +128,12 @@ async function checkNotes(page, url) {
               topEm: parseFloat(style.marginTop) / parseFloat(style.fontSize),
             };
           });
+          // Measure prose overflow separately from the deliberately unbreakable formula.
+          // Its layout has already been recorded above.
+          if (math && math.getBoundingClientRect().width > valueBox.width) {
+            math.style.maxWidth = '100%';
+            math.style.overflow = 'hidden';
+          }
           return {
             labels,
             paragraphs,
@@ -163,9 +169,7 @@ async function checkNotes(page, url) {
           assert.equal(field.bottom, '0px', `${label}: ${name} bottom margin`);
           assert(Math.abs(field.topEm - paragraphMargins[name]) < 0.01, `${label}: ${name} top margin`);
         }
-        // The wide-font cases stress label sizing. An unbreakable
-        // MathML expression can itself be wider than the value column.
-        if (font === 'Liberation Serif') assert(geometry.fits, `${label} overflows the pop-up`);
+        assert(geometry.fits, `${label} overflows the pop-up outside the unbreakable formula`);
         if (word === 'sanli') {
           const expectedLines = geometry.wordNeedsWrap ? 2 : 1;
           assert(geometry.longWordLines >= expectedLines, `${label}: long-word wrapping`);

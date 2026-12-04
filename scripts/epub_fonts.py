@@ -121,7 +121,7 @@ def process(package, source, check=False):
         if path not in references:
             raise ValueError(f"{path}: text needs this font, but CSS does not reference it")
         output = package / path
-        with TTFont(source / path) as original:
+        with TTFont(source / path, recalcTimestamp=False) as original:
             cmap = original.getBestCmap()
             expected = (points & cmap.keys()) | required[path]
             require_glyphs(path, expected, cmap)

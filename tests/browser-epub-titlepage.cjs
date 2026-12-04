@@ -23,14 +23,18 @@ async function dejavuFaces() {
   }));
 }
 
-async function measure(page, setting, size, faces) {
-  return page.evaluate(async ({setting, size, faces}) => {
+async function measure(page, setting, size, faces, gutter) {
+  return page.evaluate(async ({setting, size, faces, gutter}) => {
     const root = document.documentElement;
     const body = document.body;
     if (setting === 'root') root.style.fontSize = `${size}px`;
     if (setting === 'body') body.style.fontSize = `${size}px`;
     const style = document.createElement('style');
     style.textContent = 'h1, h2, p { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; }';
+    if (gutter === 'readium') {
+      // Model the horizontal padding override in ReadiumCSS pagination.
+      style.textContent += ':root { --RS__pageGutter: 0; } body { padding-inline: var(--RS__pageGutter) !important; }';
+    }
     if (faces) {
       for (const {weight, bytes} of faces) {
         const face = new FontFace('Reader DejaVu Serif', `url(data:font/ttf;base64,${bytes})`, {weight});
@@ -71,6 +75,7 @@ async function measure(page, setting, size, faces) {
           hyphens,
           split: rects.some(rect => rect.top >= first.bottom || rect.bottom <= first.top),
           overflow: Math.max(0, ...rects.map(rect => Math.max(line.left - rect.left, rect.right - line.right))),
+          screenOverflow: Math.max(0, ...rects.map(rect => Math.max(-rect.left, rect.right - innerWidth))),
         });
       }
     }
@@ -104,13 +109,14 @@ async function measure(page, setting, size, faces) {
         (faces ? 'Reader DejaVu Serif' : 'Linux Libertine') &&
         ['700', 'bold'].includes(face.weight) && face.style === 'normal' && face.status === 'loaded'),
       titleWidth: titleBounds.width,
-      linesOnScreen: [titleBounds, releaseBounds].every(rect => rect.left >= 0 && rect.right <= innerWidth),
+      bodyPadding: [getComputedStyle(body).paddingLeft, getComputedStyle(body).paddingRight],
+      boxesInside: [titleBounds, releaseBounds].every(rect => rect.left >= bounds.left && rect.right <= bounds.right),
       readerHyphens,
       titleSizes,
       probeSizes,
       words,
     };
-  }, {setting, size, faces});
+  }, {setting, size, faces, gutter});
 }
 
 async function run() {
@@ -120,58 +126,70 @@ async function run() {
   try {
     const page = await browser.newPage({javaScriptEnabled: false});
     const url = pathToFileURL(resolve(publication, 'index.html')).href;
-    for (const width of [320, 390, 2000, 3700]) {
-      await page.setViewportSize({width, height: 1400});
-      const phone = width <= 390;
-      const settings = [['default', 16], ['root', 24], ['body', 24]];
-      if (phone) settings.push(['root', 32], ['body', 32]);
-      for (const [name, faces] of phone ? [['dejavu', widerFaces], ['libertine', null]] : [['libertine', null]]) {
-        let titleScale;
-        for (const [setting, size] of settings) {
-          await page.goto(url);
-          const result = await measure(page, setting, size, faces);
-          const label = `${engine}, ${name}, ${width}px, ${setting} ${size}px`;
-          assert.equal(result.width, width, label);
-          assert(result.stylesheetLoaded, `${label}: EPUB stylesheet did not load`);
-          assert.equal(result.readerHyphens, 'auto', `${label}: reader hyphenation was not applied`);
-          assert.equal(result.rootSize, setting === 'root' ? size : 16, `${label}: root size`);
-          assert.equal(result.bodySize, size, `${label}: body size`);
-          assert.equal(result.titleFont, faces ? 'Reader DejaVu Serif' : 'Linux Libertine', `${label}: title font`);
-          assert.equal(result.titleWeight, '700', `${label}: title weight`);
-          assert(result.boldFontLoaded, `${label}: the title bold face did not load`);
-          assert(result.linesOnScreen, `${label}: title or release box exceeds the viewport`);
-          const [titleSize, ...credits] = result.titleSizes;
-          titleScale ??= titleSize / size;
-          const expected = [titleScale, 1.2, 1.1, 1, 0.875, 0.875, 0.875, 1.15, 1.5, 1.35, 0.75, 0.667];
-          const sizes = [...result.titleSizes, ...result.probeSizes];
-          sizes.forEach((computed, index) => {
-            assert(Math.abs(computed - size * expected[index]) < 0.05,
-              `${label}: text size ${index} was ${computed}px, expected ${size * expected[index]}px`);
-          });
-          assert(titleSize > Math.max(...credits), `${label}: the title must be the largest text`);
-          const longest = result.words.find(word => word.inTitle && word.text === 'Contemporary');
-          assert(longest, `${label}: title text missing`);
-          let limit = '';
-          for (const word of result.words) {
-            assert.equal(word.hyphens, 'none', `${label}: hyphenation enabled for ${word.text}`);
-            assert(!word.split, `${label}: ${word.text} split across lines`);
-            if (word.overflow <= 1) continue;
-            const message = `${word.text} overflows by ${word.overflow.toFixed(2)}px`;
-            // At 200% on the smallest phone, this word can exceed the line in the wide face.
-            if (width === 320 && size === 32 && faces && word === longest && word.overflow <= 60) {
-              limit = `, limit: ${message}`;
-            } else {
-              assert.fail(`${label}: ${message}`);
+    for (const gutter of ['readium', 'book']) {
+      const widths = gutter === 'readium' ? [360, 320, 390] : [320, 360, 390, 2000, 3700];
+      for (const width of widths) {
+        await page.setViewportSize({width, height: 1400});
+        const phone = width <= 390;
+        const settings = [['default', 16], ['root', 24], ['body', 24]];
+        const fonts = [['libertine', null]];
+        if (phone) {
+          settings.push(['root', 32], ['body', 32]);
+          fonts.push(['dejavu', widerFaces]);
+        }
+        for (const [name, faces] of fonts) {
+          let titleScale;
+          for (const [setting, size] of settings) {
+            await page.goto(url);
+            const result = await measure(page, setting, size, faces, gutter);
+            const label = `${engine}, ${gutter} gutter, ${name}, ${width}px, ${setting} ${size}px`;
+            assert.equal(result.width, width, label);
+            assert(result.stylesheetLoaded, `${label}: EPUB stylesheet did not load`);
+            assert.equal(result.readerHyphens, 'auto', `${label}: reader hyphenation was not applied`);
+            assert.equal(result.rootSize, setting === 'root' ? size : 16, `${label}: root size`);
+            assert.equal(result.bodySize, size, `${label}: body size`);
+            const padding = gutter === 'readium' ? '0px' : `${size}px`;
+            assert.deepEqual(result.bodyPadding, [padding, padding], `${label}: horizontal padding`);
+            assert.equal(result.titleFont, faces ? 'Reader DejaVu Serif' : 'Linux Libertine', `${label}: title font`);
+            assert.equal(result.titleWeight, '700', `${label}: title weight`);
+            assert(result.boldFontLoaded, `${label}: the title bold face did not load`);
+
+            const longest = result.words.find(word => word.inTitle && word.text === 'Contemporary');
+            assert(longest, `${label}: title text missing`);
+            let limit = '';
+            for (const word of result.words) {
+              assert.equal(word.hyphens, 'none', `${label}: hyphenation enabled for ${word.text}`);
+              assert(!word.split, `${label}: ${word.text} split across lines`);
+              const extreme = width === 320 && size === 32 && faces && word === longest;
+              if (extreme && word.overflow > 1 && word.overflow <= 60) {
+                limit = `, limit: ${word.text} exceeds the line by ${word.overflow.toFixed(2)}px`;
+                continue;
+              }
+              assert(word.screenOverflow <= 1,
+                `${label}: ${word.text} crosses the screen edge by ${word.screenOverflow.toFixed(2)}px`);
+              assert(word.overflow <= 1, `${label}: ${word.text} exceeds the line by ${word.overflow.toFixed(2)}px`);
             }
-          }
-          if (output && phone && setting !== 'body') {
-            const box = await page.locator('.book > .titlepage').boundingBox();
-            await page.screenshot({
-              path: join(output, `title-${name}-${width}-${size}.png`),
-              clip: {x: 0, y: Math.floor(box.y), width, height: Math.ceil(box.height) + 1},
+            assert(result.boxesInside, `${label}: title or release box extends into the gutter`);
+            const [titleSize, ...credits] = result.titleSizes;
+            titleScale ??= titleSize / size;
+            const author = phone ? 1.075 : 1.2;
+            const release = phone ? 0.825 : 0.875;
+            const expected = [titleScale, author, 1.1, 1, release, release, release, 1.15, 1.5, 1.35, 0.75, 0.667];
+            const sizes = [...result.titleSizes, ...result.probeSizes];
+            sizes.forEach((computed, index) => {
+              assert(Math.abs(computed - size * expected[index]) < 0.05,
+                `${label}: text size ${index} was ${computed}px, expected ${size * expected[index]}px`);
             });
+            assert(titleSize > Math.max(...credits), `${label}: the title must be the largest text`);
+            if (output && phone && setting !== 'body') {
+              const box = await page.locator('.book > .titlepage').boundingBox();
+              await page.screenshot({
+                path: join(output, `title-${gutter}-${name}-${width}-${size}.png`),
+                clip: {x: 0, y: Math.floor(box.y), width, height: Math.ceil(box.height) + 1},
+              });
+            }
+            console.log(`${label}: title ${titleSize.toFixed(2)}px, Contemporary ${longest.width.toFixed(2)}/${result.titleWidth.toFixed(2)}px${limit}`);
           }
-          console.log(`${label}: title ${titleSize.toFixed(2)}px, Contemporary ${longest.width.toFixed(2)}/${result.titleWidth.toFixed(2)}px${limit}`);
         }
       }
     }

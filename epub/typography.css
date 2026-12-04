@@ -38,18 +38,6 @@ span.comment {
   font-size: 2.5em;
 }
 
-@media (max-width: 512px) {
-  .book > .titlepage .title {
-    font-size: 1.4em;
-    margin-inline: -0.55em;
-    width: auto;
-  }
-
-  .book > .titlepage .releaseinfo {
-    margin-inline: -0.5em;
-  }
-}
-
 .book > .titlepage .subtitle {
   font-size: 1.15em;
 }
@@ -76,6 +64,21 @@ body.epub .book > .titlepage h2.reviser-credit {
 
 .book > .titlepage .releaseinfo {
   font-size: 0.875em;
+}
+
+@media (max-width: 512px) {
+  .book > .titlepage .title {
+    font-size: 1.2em;
+    letter-spacing: -0.03em;
+  }
+
+  .book > .titlepage h2.author {
+    font-size: 1.075em;
+  }
+
+  .book > .titlepage .releaseinfo {
+    font-size: 0.825em;
+  }
 }
 
 .book > .titlepage .release-version,

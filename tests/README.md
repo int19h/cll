@@ -134,7 +134,8 @@ node tests/browser-epub-diagrams.cjs build/epub-rich build/epub-diagrams-screens
 Set the Playwright variables shown above. Run the test on a packaged EPUB
 directory. Install Fontconfig and DejaVu Serif (`fontconfig` and
 `fonts-dejavu-core` on Ubuntu). The test checks wrapping in bundled Libertine
-and a wider reader font at 100%, 150%, and 200%. It tests both reader root
+and DejaVu Serif at 320px, 360px, and 390px, with both the book's padding
+and Readium's zero gutter. It tests 100%, 150%, and 200% through reader root
 and body settings. Pass `chromium` to use the CI browser.
 
 ```sh

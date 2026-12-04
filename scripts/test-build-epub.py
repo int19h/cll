@@ -12,7 +12,10 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 
+from fontTools.ttLib import TTFont
 from PIL import Image, ImageChops
+
+from epub_fonts import CJK_FONTS, CRISA, process as process_fonts
 
 from safe_rmtree import safe_rmtree
 
@@ -100,7 +103,7 @@ class EpubAssets(unittest.TestCase):
                 '.env', 'scripts/build_epub.sh', 'scripts/safe-rm-tree.sh',
                 'scripts/epub_branding.rb',
                 'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/epub_diagrams.rb',
-                'scripts/util.rb',
+                'scripts/util.rb', 'scripts/epub_fonts.py',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
@@ -112,11 +115,9 @@ class EpubAssets(unittest.TestCase):
             build = root / 'build'
             xhtml = build / 'epub-xhtml'
             shutil.copytree(SOURCE / 'assets', xhtml / 'assets')
+            shutil.copytree(SOURCE / 'assets/fonts', root / 'assets/fonts')
             bundled_fonts = root / 'assets/fonts/linux-libertine'
-            shutil.copytree(SOURCE / 'assets/fonts/linux-libertine', bundled_fonts)
             cover_font = root / 'assets/fonts/vrude/vrude-regular.otf'
-            cover_font.parent.mkdir()
-            shutil.copy2(SOURCE / 'assets/fonts/vrude/vrude-regular.otf', cover_font)
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
@@ -125,14 +126,14 @@ class EpubAssets(unittest.TestCase):
             ))
             (xhtml / 'final.css').write_bytes(shared_css)
             extra_types = {
-                'sample.ttf': 'font/ttf', 'sample.woff': 'font/woff',
-                'sample.woff2': 'font/woff2', 'sample.gif': 'image/gif',
+                'sample.gif': 'image/gif',
                 'sample.jpg': 'image/jpeg', 'sample.jpeg': 'image/jpeg',
                 'sample.webp': 'image/webp', 'sample.js': 'text/javascript',
                 'sample.avif': 'image/avif', 'sample.jxl': 'image/jxl',
                 'sample.ncx': 'application/x-dtbncx+xml',
             }
-            for filename in extra_types:
+            unused_fonts = ('sample.ttf', 'sample.woff', 'sample.woff2')
+            for filename in (*extra_types, *unused_fonts):
                 (xhtml / filename).touch()
             (xhtml / 'math.xhtml').write_text('''<html xmlns="http://www.w3.org/1999/xhtml">
 <head><title>Math fixture</title></head>
@@ -164,6 +165,9 @@ class EpubAssets(unittest.TestCase):
 <body>
 <h1 class="title"><a id="chapter"></a>Chapter <a id="c1"></a></h1>
 <p summary="drop"><a id="indexterm"></a>Reader text.</p>
+<p xml:lang="zh"><span>龟。</span></p>
+<p lang="ko">한</p>
+<p lang="zlm">&#xED90;&#xEDA0;&#xEDA4;</p>
 <p>Reader content.
 <a class="glossterm" href="glossary.html#valsi-klama">klama</a>
 <a class="glossterm" aria-hidden="false" href="glossary.html#valsi-klama">klama</a>
@@ -212,6 +216,7 @@ class EpubAssets(unittest.TestCase):
                 'definition': '<span class="math-nobreak">' + math + '-way</span> comes/goes',
                 'glosses': 'come & go',
                 'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.'
+                         '<span lang="zh">龘</span>'
                          '<img src="./assets/media/chapter-tour.png" alt="Diagram"/>',
             }}
             data_path = build / 'words-data.js'
@@ -227,7 +232,7 @@ class EpubAssets(unittest.TestCase):
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
 <head><title>Fixture</title></head>
 <body class="epub"><nav id="toc" epub:type="toc"><ol>
-<li><a href="index.html">Contents</a></li>
+<li><a href="index.html">Contents <span lang="zh">&#x9EA4;</span></a></li>
 <li><a href="chapter.html">Chapter <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>1</mn></msub></math></a></li>
 </ol></nav></body>
 </html>
@@ -346,8 +351,27 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(by_href['math.xhtml'].get('properties'), 'mathml')
                 self.assertEqual(by_href['toc.xhtml'].get('properties'), 'nav mathml')
                 otf_files = [name for name in names if name.endswith('.otf')]
-                self.assertIn('assets/fonts/libertinus-math/LibertinusMath-Regular.otf', otf_files)
+                math_font = Path('assets/fonts/libertinus-math/LibertinusMath-Regular.otf')
+                self.assertIn(math_font.as_posix(), otf_files)
                 self.assertNotIn('assets/fonts/libertinus-math/LibertinusMath-Regular.woff2', names)
+                self.assertTrue(set(unused_fonts).isdisjoint(names))
+                fonts = build / 'epub'
+                process_fonts(fonts, root, check=True)
+                for language, glyph in (('zh', '龟'), ('ko', '한')):
+                    path = CJK_FONTS[language]
+                    data = archive.read(path.as_posix())
+                    self.assertLess(len(data), (root / path).stat().st_size // 10)
+                    with TTFont(BytesIO(data)) as font, TTFont(root / path) as original:
+                        self.assertIn(ord(glyph), font.getBestCmap())
+                        if language == 'zh':
+                            self.assertIn(0x9EA4, font.getBestCmap())  # Navigation only.
+                            self.assertNotIn(ord('龘'), font.getBestCmap())
+                        self.assertEqual(font['name'].compile(font), original['name'].compile(original))
+                for path, table in ((CRISA, 'GSUB'), (math_font, 'MATH')):
+                    data = archive.read(path.as_posix())
+                    self.assertEqual(data, (root / path).read_bytes())
+                    with TTFont(BytesIO(data)) as font:
+                        self.assertIn(table, font)
                 for filename in otf_files:
                     self.assertEqual(by_href[filename].get('media-type'), 'font/otf', filename)
                 self.assertTrue(any(i.get('href') == 'assets/media/logo.png' for i in items))
@@ -357,6 +381,20 @@ class EpubAssets(unittest.TestCase):
                                      for name in names))
                 self.check_cover(archive)
                 self.assertEqual(archive.read('assets/media/cover.png'), (build / 'epub-cover.png').read_bytes())
+
+            unused = fonts / unused_fonts[0]
+            unused.touch()
+            with self.assertRaisesRegex(ValueError, 'Fonts without a CSS reference: sample.ttf'):
+                process_fonts(fonts, root, check=True)
+            unused.unlink()
+            chinese = fonts / CJK_FONTS['zh']
+            with TTFont(chinese) as font:
+                for table in font['cmap'].tables:
+                    if table.isUnicode() and hasattr(table, 'cmap'):
+                        table.cmap.pop(ord('龟'), None)
+                font.save(chinese)
+            with self.assertRaisesRegex(ValueError, r'missing glyphs for U\+9F9F'):
+                process_fonts(fonts, root, check=True)
 
             basic = (build / 'cll.epub').read_bytes()
             result = package('--word-cards')
@@ -374,6 +412,8 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(rich.read('final.css'), plain.read('final.css') +
                                  (SOURCE / 'epub/word-notes.css').read_bytes())
                 self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
+                with TTFont(BytesIO(rich.read(CJK_FONTS['zh'].as_posix()))) as font:
+                    self.assertIn(ord('龘'), font.getBestCmap())  # Word note only.
                 chapter = ET.fromstring(rich.read('chapter.html'))
                 epub_type = '{http://www.idpf.org/2007/ops}type'
                 note_id = 'word-card-valsi-klama'

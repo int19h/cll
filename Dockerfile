@@ -29,7 +29,7 @@ RUN apt-get update -o APT::Update::Error-Mode=any && apt-get install -y --no-ins
       ruby ruby-dev build-essential pkg-config \
       libxml2-dev libxslt1-dev zlib1g-dev \
       nodejs npm \
-      default-jre-headless librsvg2-bin \
+      default-jre-headless librsvg2-bin python3-fonttools python3-tinycss2 \
       fonts-dejavu fontconfig fonts-dejavu-core fonts-linuxlibertine \
     && rm -rf /var/lib/apt/lists/*
 

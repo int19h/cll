@@ -50,12 +50,10 @@ def table_row_by_words node
         end
       end
     elsif child.element?
-      if merge_with_previous
-        newchildren.last << child.dup
-        merge_with_previous = false
-      else
-        newchildren << node.document.parse("<td>#{child}</td>").first
-      end
+      # Copy the inline node directly to preserve its text and whitespace.
+      newchildren << node.document.create_element('td') unless merge_with_previous
+      newchildren.last << child.dup
+      merge_with_previous = false
 
       # Handle the text coming right after an element, for example <place>x1</place>--and--…,
       # which should be joined if it starts with "=", "-", "/" or "]"

@@ -91,7 +91,7 @@ jobs:
       - name: Install the HTML and ePub build tools and Chromium
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xmlto xsltproc libxml2-utils zip unzip locales fonts-dejavu-core fonts-liberation librsvg2-bin fontconfig python3-venv default-jre-headless
+          sudo apt-get install -y -qq --no-install-recommends xmlto xsltproc libxml2-utils zip unzip locales fonts-dejavu-core fonts-liberation librsvg2-bin fontconfig python3-venv default-jre-headless
           bash scripts/install-epub-font-tools.sh build/epub-font-tools
           sudo locale-gen en_US.UTF-8
           sudo ln -sf /bin/bash /bin/sh

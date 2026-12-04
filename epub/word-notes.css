@@ -69,15 +69,15 @@
 /* Calibre paints the background outside the footnote iframe and exposes its
    exact palette inside. Its option to override book colors can still win. */
 :root:is(
-  [style*="--calibre-viewer-background-color: #ffffff;" i][style*="--calibre-viewer-foreground-color: #000000;" i],
-  [style*="--calibre-viewer-background-color: #f6f3e9;" i][style*="--calibre-viewer-foreground-color: #39322b;" i]
+  [style*="--calibre-viewer-background-color: #ffffff;"][style*="--calibre-viewer-foreground-color: #000000;"],
+  [style*="--calibre-viewer-background-color: #F6F3E9;"][style*="--calibre-viewer-foreground-color: #39322B;"]
 ) body.calibre-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
   color: var(--cll-note-light-accent);
 }
 
 :root:is(
-  [style*="--calibre-viewer-background-color: #000000;" i][style*="--calibre-viewer-foreground-color: #ffffff;" i],
-  [style*="--calibre-viewer-background-color: #39322b;" i][style*="--calibre-viewer-foreground-color: #f6f3e9;" i]
+  [style*="--calibre-viewer-background-color: #000000;"][style*="--calibre-viewer-foreground-color: #ffffff;"],
+  [style*="--calibre-viewer-background-color: #39322B;"][style*="--calibre-viewer-foreground-color: #F6F3E9;"]
 ) body.calibre-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
   color: var(--cll-note-dark-accent);
 }

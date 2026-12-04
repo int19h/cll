@@ -462,6 +462,8 @@ cat > "$b/bin/prince" <<'EOF'
 exit 0
 EOF
 cp "$b/bin/prince" "$b/bin/java"
+cp "$b/bin/prince" "$b/bin/rsvg-convert"
+cp "$b/bin/prince" "$b/bin/fc-match"
 cat > "$b/src/cll_build" <<'EOF'
 #!/bin/bash
 set -euo pipefail
@@ -514,6 +516,19 @@ chmod +x "$b/bin/"* "$b/src/cll_build" "$b/src/scripts/"*.sh "$b/src/run_context
 bs() {
   PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" bash "$b/tools/build-site.sh" "$b/src" 1.4-rc1 '' "$b/out" > "$b/run.log" 2>&1
 }
+cat > "$b/hide-tool.sh" <<'EOF'
+command() {
+  if [ "${1-}" = -v ] && [ "${2-}" = "$BS_MISSING_TOOL" ]; then return 1; fi
+  builtin command "$@"
+}
+EOF
+for tool in java rsvg-convert fc-match; do
+  : > "$b/log"
+  BASH_ENV="$b/hide-tool.sh" BS_MISSING_TOOL="$tool" fails_with "EPUB needs $tool" bs epub
+  eq "missing $tool names the preflight dependency" yes \
+    "$(grep -Fq "build-site.sh: epub needs $tool, which is missing" "$b/run.log" && echo yes || echo no)"
+  eq "missing $tool stops before the edition build" "" "$(cat "$b/log")"
+done
 for selection in html epub pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_FORMATS" ''; do
   : > "$b/log"
   if bs "$selection"; then echo "ok   build-site dispatch '$selection'"; else

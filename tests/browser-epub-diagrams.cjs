@@ -45,11 +45,16 @@ async function setTheme(page, theme) {
       root.style.setProperty('--calibre-viewer-background-color', background);
       document.body.classList.add('calibre-viewer-dark-colors');
     }
-    if (apple) root.setAttribute('__ibooks_internal_theme', 'BKNightStyling');
+    if (apple) root.id = 'test-clear-background-color';
+    // Model the reader clearing background-color at a higher priority
+    // than the book. The page itself is still painted by the reader.
     const style = document.createElement('style');
     style.textContent = `
       :root { background-color: ${background} !important; }
       :root body { background-color: transparent !important; }
+      :root#test-clear-background-color * {
+        background-color: transparent !important;
+      }
       :root[style*="readium-night-on"] *:not(a),
       :root[style*="readium-sepia-on"] *:not(a),
       :root[style*="--USER__backgroundColor"] * {
@@ -121,11 +126,12 @@ async function run() {
         for (const scheme of ['light', 'dark']) {
           await page.emulateMedia({colorScheme: scheme});
           const style = await diagram.evaluate(image => {
-            const {backgroundColor, filter, paddingTop, mixBlendMode} = getComputedStyle(image);
-            return {backgroundColor, filter, paddingTop, mixBlendMode};
+            const {backgroundColor, backgroundImage, filter, paddingTop, mixBlendMode} = getComputedStyle(image);
+            return {backgroundColor, backgroundImage, filter, paddingTop, mixBlendMode};
           });
           const context = `${sample} ${label}, ${scheme} system preference`;
-          assert.equal(style.backgroundColor, theme.inverted ? 'rgba(0, 0, 0, 0)' : 'rgb(255, 255, 255)', context);
+          assert.equal(style.backgroundColor, theme.inverted || theme.apple ? 'rgba(0, 0, 0, 0)' : 'rgb(255, 255, 255)', context);
+          assert.equal(style.backgroundImage, theme.inverted ? 'none' : 'linear-gradient(rgb(255, 255, 255), rgb(255, 255, 255))', context);
           assert.equal(style.filter, theme.inverted ? 'invert(1) sepia(0.15) brightness(0.9)' : 'none', context);
           assert.equal(style.mixBlendMode, 'normal', context);
           assert(parseFloat(style.paddingTop) > 0, context);
@@ -150,8 +156,8 @@ async function run() {
       await setTheme(page, {...themes[background], calibre: true});
       const diagram = page.locator('img.epub-predication-diagram');
       const style = () => diagram.evaluate(image => {
-        const {backgroundColor, paddingTop, width, filter} = getComputedStyle(image);
-        return {backgroundColor, paddingTop, width, filter};
+        const {backgroundColor, backgroundImage, paddingTop, width, filter} = getComputedStyle(image);
+        return {backgroundColor, backgroundImage, paddingTop, width, filter};
       });
       const packaged = await style();
       await diagram.evaluate(async (image, png) => {

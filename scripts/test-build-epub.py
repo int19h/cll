@@ -49,7 +49,7 @@ class EpubAssets(unittest.TestCase):
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
-                'epub/cover-fonts.conf', 'epub/diagrams.css',
+                'epub/cover-fonts.conf', 'epub/diagrams.css', 'epub/reading-colors.css',
             ):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -63,6 +63,7 @@ class EpubAssets(unittest.TestCase):
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
             (xhtml / 'final.css').write_text(
+                'body, html { background-color: white }\n'
                 'body { color: black; }\n'
                 'img[src$="/chapter-2-diagram.svg.png"] { width: 299.625px; }\n')
             extra_types = {
@@ -283,6 +284,7 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(rich.read('toc.xhtml'), plain.read('toc.xhtml'))
                 self.assertEqual(plain.read('final.css'), b'body { color: black; }\n'
                                  b'img.epub-predication-diagram { width: 299.625px; }\n' +
+                                 (SOURCE / 'epub/reading-colors.css').read_bytes() +
                                  (SOURCE / 'epub/diagrams.css').read_bytes())
                 self.assertEqual(rich.read('final.css'), plain.read('final.css') +
                                  (SOURCE / 'epub/word-notes.css').read_bytes())
@@ -308,6 +310,21 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(note.findtext('.//{*}em[@class="epub-word-note-value"]'), 'kla')
                 self.assertEqual([label.text for label in note.findall('.//{*}strong[@class="epub-word-note-label"]')],
                                  ['Glosses', 'Notes'])
+                labels = [node for node in note.iter()
+                          if 'epub-word-note-label' in node.get('class', '').split()]
+                self.assertEqual(len(labels), 4)
+                for label in labels:
+                    self.assertIn('font-variant: small-caps', label.get('style', ''))
+                    self.assertIn('font-weight: normal', label.get('style', ''))
+                for name in ('glosses', 'notes'):
+                    field = note.find(f'./{{*}}p[@class="epub-word-note-{name}"]')
+                    self.assertIn('grid-template-columns: 3.6em minmax(0, 1fr)', field.get('style', ''))
+                    self.assertIn('column-gap: 0.6em', field.get('style', ''))
+                for name in ('notes', 'footer'):
+                    field = note.find(f'./{{*}}p[@class="epub-word-note-{name}"]')
+                    self.assertIn('border-top: 1px dotted', field.get('style', ''))
+                for link in note.findall('.//{*}a'):
+                    self.assertEqual(link.get('style'), 'color: inherit')
                 self.assertIsNotNone(note.find('.//{*}span[@class="epub-word-note-meta"]'))
                 self.assertIn('rafsi kla', ''.join(note.itertext()))
                 self.assertIn('come & go', ''.join(note.itertext()))

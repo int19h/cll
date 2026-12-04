@@ -64,6 +64,22 @@ module EpubWordCards
     part(paragraph, 'span')
   end
 
+  # Apple Books can copy the note's markup without the stylesheet.
+  # Mirror the essential declarations in epub/word-notes.css here.
+  def self.style_note(note)
+    note.css('.epub-word-note-label').each do |label|
+      label['style'] = 'font-variant: small-caps; font-weight: normal; letter-spacing: 0.03em'
+    end
+    note.css('.epub-word-note-glosses, .epub-word-note-notes').each do |row|
+      row['style'] = 'display: grid; grid-template-columns: 3.6em minmax(0, 1fr); ' \
+                     'column-gap: 0.6em; align-items: baseline'
+    end
+    note.css('.epub-word-note-notes, .epub-word-note-footer').each do |row|
+      row['style'] = [row['style'], 'padding-top: 0.35em; border-top: 1px dotted'].compact.join('; ')
+    end
+    note.css('a').each { |link| link['style'] = 'color: inherit' }
+  end
+
   def self.metadata(header, entry)
     meta = part(header, 'span', class: 'epub-word-note-meta')
     type = entry['type']
@@ -109,6 +125,7 @@ module EpubWordCards
       noun = count == 1 ? 'example' : 'examples'
       separate(footer, " · #{count} #{noun} there")
     end
+    style_note(note)
     EpubDiagrams.mark(note)
   end
 

@@ -190,10 +190,13 @@ class ContextBook
   def styled(node, text)
     roles = node['role'].to_s.split
     language = node['lang']
-    text = "{\\it #{text}}" if (roles & %w[jbo jbophrase pronunciation-jbo compound-cmavo-jbo]).any? || language == 'jbo'
+    if roles.include?('zbalermorna')
+      text = "{\\CLLcrisa #{text}}"
+    elsif language == 'jbo' || (roles & %w[jbo jbophrase pronunciation-jbo compound-cmavo-jbo]).any?
+      text = "{\\it #{text}}"
+    end
     text = "{\\bf #{text}}" if (roles & %w[gloss selbri]).any?
     text = "{\\tt #{text}}" if roles.include?('X-SAMPA')
-    text = "{\\CLLcrisa #{text}}" if language == 'zlm'
     text = "{\\CLLkorean #{text}}" if language == 'ko'
     text = "{\\CLLchinese #{text}}" if language == 'zh'
     if roles.include?('status-mark')

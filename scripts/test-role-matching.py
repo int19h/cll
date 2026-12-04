@@ -56,6 +56,8 @@ BOOK = '''<?xml version="1.0" encoding="UTF-8"?>
       <emphasis xml:id="em-strong" role="strong extra">MultiStrong</emphasis>
       <emphasis xml:id="em-sub" role="not-bold">NotBold</emphasis>
       <emphasis xml:id="em-default">DefaultEm</emphasis>
+      <foreignphrase xml:lang="jbo" role=" extra zbalermorna ">&#xEDB0;&#xEDB2;</foreignphrase>
+      <foreignphrase xml:lang="jbo" role="not-zbalermorna">mi</foreignphrase>
     </para>
     <example xml:id="ex-formal-em">
       <title>Formal <emphasis xml:id="em-in-title" role="extra bold">TitleBold</emphasis></title>
@@ -279,6 +281,39 @@ class RoleMatchingTests(unittest.TestCase):
             self.by_id['ex-padded'].get('class'),
             'interlinear-gloss-example extra example',
         )
+
+    def test_zbalermorna_has_the_crisa_class_and_keeps_lojban_language(self):
+        for glyphs, expected_class in (('\uEDB0\uEDB2', 'foreignphrase zbalermorna'),
+                                       ('mi', 'foreignphrase')):
+            with self.subTest(text=glyphs):
+                inner, = [el for el in self.doc.iter(XHTML + 'em') if el.text == glyphs]
+                outer, = [el for el in self.doc.iter(XHTML + 'span') if inner in el]
+                for el in (outer, inner):
+                    self.assertEqual(el.get('class'), expected_class)
+                    self.assertEqual(el.get('lang'), 'jbo')
+                    self.assertEqual(el.get('{http://www.w3.org/XML/1998/namespace}lang'), 'jbo')
+
+    def test_chapter_zbalermorna_text_has_language_and_role(self):
+        chapter = (SOURCE / 'chapters/03.xml').read_text(encoding='utf-8')
+        glyph = r'[\uED80-\uEDBF]'
+        fragments = re.findall(r'<foreignphrase\b[^>]*>[^<]*' + glyph + r'[^<]*</foreignphrase>', chapter)
+        self.assertTrue(fragments)
+        self.assertEqual(re.findall(glyph, ''.join(fragments)), re.findall(glyph, chapter))
+        for fragment in fragments:
+            phrase = ET.fromstring(fragment)
+            self.assertEqual(phrase.get('{http://www.w3.org/XML/1998/namespace}lang'), 'jbo')
+            self.assertIn('zbalermorna', phrase.get('role', '').split())
+
+    def test_zbalermorna_font_and_features_in_shared_stylesheet(self):
+        css = (SOURCE / 'assets/css/master.css').read_text(encoding='utf-8')
+        rules = re.findall(r'(?m)^ *\.zbalermorna\s*\{([^}]+)\}', css)
+        self.assertEqual(len(rules), 2)
+        screen, print_rule = rules
+        self.assertIn('font-family: "crisa-regular1"', screen)
+        self.assertIn('font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "hlig" 1', screen)
+        self.assertIn('-prince-text-replace: prince-force-ligatures', print_rule)
+        self.assertRegex(css, r'@font-face\s*\{\s*font-family: "crisa-regular1";\s*'
+                              r'src: url\("\./assets/fonts/crisa-regular\.otf"\)')
 
     def test_emphasis_bold_and_strong_match_by_token_and_preserve_formal_titles(self):
         for eid, expected_class, expected_text in (

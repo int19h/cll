@@ -4083,7 +4083,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>p</letteral>
@@ -4093,7 +4093,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>t</letteral>
@@ -4103,7 +4103,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>k</letteral>
@@ -4113,7 +4113,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>f</letteral>
@@ -4125,7 +4125,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>b</letteral>
@@ -4135,7 +4135,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>d</letteral>
@@ -4145,7 +4145,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>g</letteral>
@@ -4155,7 +4155,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>v</letteral>
@@ -4167,7 +4167,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>l</letteral>
@@ -4177,7 +4177,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>s</letteral>
@@ -4187,7 +4187,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>c</letteral>
@@ -4197,7 +4197,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>m</letteral>
@@ -4209,7 +4209,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>r</letteral>
@@ -4219,7 +4219,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>z</letteral>
@@ -4229,7 +4229,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>j</letteral>
@@ -4239,7 +4239,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>n</letteral>
@@ -4251,7 +4251,7 @@
           <td colspan="4">
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>x</letteral>
@@ -4263,7 +4263,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>.</letteral>
@@ -4273,7 +4273,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>'</letteral>
@@ -4283,7 +4283,7 @@
           <td colspan="2">
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>combining .y'y.bu</letteral>
@@ -4295,7 +4295,7 @@
           <td colspan="2">
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>i</letteral>
@@ -4306,7 +4306,7 @@
           <td colspan="2">
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>u</letteral>
@@ -4325,7 +4325,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>a</letteral>
@@ -4335,7 +4335,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>e</letteral>
@@ -4345,7 +4345,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>i</letteral>
@@ -4355,7 +4355,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>o</letteral>
@@ -4365,7 +4365,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>u</letteral>
@@ -4377,7 +4377,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>y</letteral>
@@ -4387,7 +4387,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>au</letteral>
@@ -4397,7 +4397,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>ai</letteral>
@@ -4407,7 +4407,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>ei</letteral>
@@ -4417,7 +4417,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>oi</letteral>
@@ -4428,35 +4428,35 @@
       </informaltable>
     </para>
     <para>
-      Diacritic elements are written above radical elements, e.g. <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote> (<quote xml:lang="jbo">drani</quote>),
-      <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote>
+      Diacritic elements are written above radical elements, e.g. <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">drani</quote>),
+      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
       (<quote xml:lang="jbo">roda</quote>),
-      <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote>
+      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
       (<quote xml:lang="jbo">rode</quote>),
-      <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote>
+      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
       (<quote xml:lang="jbo">rodi</quote>).
     </para>
     <para>
 Words in zbalermorna are separated with spaces.
     </para>
     <para>
-    The radical element for the Lojban letter <quote xml:lang="jbo">i</quote> (<quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote>) is only used in front of vowels; it is not interchangeable with <quote xml:lang="jbo"><foreignphrase xml:lang="zlm">    </foreignphrase></quote>. Similarly, the element for <quote xml:lang="jbo">u</quote> (<quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote>) is only used in front of vowels and is not interchangeable with <quote xml:lang="jbo"><foreignphrase xml:lang="zlm">    </foreignphrase></quote>).
+    The radical element for the Lojban letter <quote xml:lang="jbo">i</quote> (<quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels; it is not interchangeable with <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo">    </foreignphrase></quote>. Similarly, the element for <quote xml:lang="jbo">u</quote> (<quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels and is not interchangeable with <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo">    </foreignphrase></quote>).
     </para>
     <para>When a fu'ivla or a cmavo starts with <quote xml:lang="jbo">i</quote> or <quote xml:lang="jbo">u</quote> and a vowel follows it, then in zbalermorna the radical for the initial period is not used.</para>
     <para>
       An example would be
-      <quote xml:lang="jbo"><foreignphrase xml:lang="zlm">  </foreignphrase></quote>
+      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo">  </foreignphrase></quote>
       (<quote xml:lang="jbo">do .io .ui</quote> with no initial periods).
     </para>
     <para>The symbol for the period after a word can also optionally be omitted, for a word of any class, when that word is the last word of the text or when the current and the next word are separated with a space. Periods in front of and after cmevla are not required, and are discouraged when they would fall at text borders or next to a space separating them from other words.</para>
     <para>In zbalermorna there is an alternate form of the apostrophe, called the <quote>combining .y'y.bu</quote> or <quote>attitudinal shorthand</quote>. It exists to make it more natural to write a period and an apostrophe in two consecutive syllables (a sequence that accounts for the majority of the set of attitudinals). The <quote>combining .y'y.bu</quote> spans both syllables and replaces the radical elements in them.</para>
     <para>
       Examples would be
-      <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote>
+      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
       (<quote xml:lang="jbo">.i'i</quote>),
-      <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote>
+      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
       (<quote xml:lang="jbo">.a'e</quote>),
-      <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote>
+      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
       (<quote xml:lang="jbo">.y'y.bu</quote>).
     </para>
     <para>
@@ -4467,7 +4467,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>a</letteral>
@@ -4477,7 +4477,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>e</letteral>
@@ -4487,7 +4487,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>i</letteral>
@@ -4497,7 +4497,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>o</letteral>
@@ -4507,7 +4507,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>u</letteral>
@@ -4519,7 +4519,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>y</letteral>
@@ -4529,7 +4529,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>au</letteral>
@@ -4539,7 +4539,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>ai</letteral>
@@ -4549,7 +4549,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>ei</letteral>
@@ -4559,7 +4559,7 @@ Words in zbalermorna are separated with spaces.
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase xml:lang="zlm"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
                 <letteral>oi</letteral>
@@ -4571,16 +4571,16 @@ Words in zbalermorna are separated with spaces.
     </para>
     <para>
       These full vowel elements are to be used in cmevla and fu'ivla instead of diacritic elements.
-      Symbols <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote> (for <letteral>i</letteral> before vowels) and
-      <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote> (for <letteral>u</letteral> before vowels) are used as previously explained. Examples of cmevla would be
+      Symbols <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (for <letteral>i</letteral> before vowels) and
+      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (for <letteral>u</letteral> before vowels) are used as previously explained. Examples of cmevla would be
       <simplelist type="horiz">
         <member>
-          <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote> (<quote xml:lang="jbo">.katrinas.</quote> with no periods)
+          <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">.katrinas.</quote> with no periods)
         </member>
       </simplelist>
       <simplelist type="horiz">
         <member>
-          <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote> (<quote xml:lang="jbo">.djein.</quote> with no periods)
+          <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">.djein.</quote> with no periods)
         </member>
       </simplelist>
     </para>
@@ -4598,13 +4598,13 @@ There are two reasons for using full vowel elements.
       <xref linkend="section-lojban-characters" />). An example would be
       <simplelist type="horiz">
         <member>
-          <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote> (<quote xml:lang="jbo">.uein.</quote>)
+          <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">.uein.</quote>)
         </member>
       </simplelist>
        as opposed to
       <simplelist type="horiz">
         <member>
-          <quote xml:lang="jbo"><foreignphrase xml:lang="zlm"></foreignphrase></quote> (<quote xml:lang="jbo">.ue,in.</quote>)
+          <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">.ue,in.</quote>)
         </member>
       </simplelist>
     </para>

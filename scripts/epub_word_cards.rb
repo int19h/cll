@@ -142,49 +142,75 @@ module EpubWordCards
     style_note(note)
   end
 
-  def self.apply(pages, cards)
+  def self.relative_href(path, directory, id)
+    "#{Pathname.new(path).relative_path_from(directory)}##{id}"
+  end
+
+  def self.write_notes_page(path, used, cards, glossary_ids)
+    document = Nokogiri::XML(<<~XHTML)
+      <html xmlns="#{XHTML}" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en">
+        <head>
+          <title>Word notes</title>
+          <link rel="stylesheet" type="text/css" href="final.css"/>
+        </head>
+        <body class="epub">
+          <section epub:type="endnotes" role="doc-endnotes">
+            <h1>Word notes</h1>
+          </section>
+        </body>
+      </html>
+    XHTML
+    section = document.at_xpath('/h:html/h:body/h:section', NS)
+    directory = Pathname.new(File.dirname(path))
+    glossary_links = glossary_ids.to_h { |id, target| [id, relative_href(target, directory, id)] }
+    # WordCards emits the table in glossary order. Filter it to the
+    # entries that have at least one visible reference in the book.
+    cards.each do |fragment, entry|
+      next unless used.include?(fragment)
+      write_note(section, "word-card-#{fragment}", entry, glossary_links.fetch(fragment), glossary_links)
+    end
+    File.write(path, serialize_page(document, mode: :epub))
+  end
+
+  def self.apply(path, pages, cards)
+    abort "#{path}: reserved filename for word notes" if File.exist?(path)
     glossary_ids = {}
-    glossary_pages = pages.select do |path|
-      glossary = read_page(path).css('section.glossary')
-      glossary.css('[id^="valsi-"]').each { |entry| glossary_ids[entry['id']] = path }
+    glossary_pages = pages.select do |page|
+      glossary = read_page(page).css('section.glossary')
+      glossary.css('[id^="valsi-"]').each { |entry| glossary_ids[entry['id']] = page }
       !glossary.empty?
     end
 
-    (pages - glossary_pages).each do |path|
-      document = read_page(path)
+    used = Set.new
+    (pages - glossary_pages).each do |page|
+      document = read_page(page)
       anchors = document.css('a.glossterm[href]')
       next if anchors.empty?
       hidden = hidden_containers(document)
-      directory = Pathname.new(File.dirname(path))
-      glossary_links = glossary_ids.to_h do |id, target|
-        [id, "#{Pathname.new(target).relative_path_from(directory)}##{id}"]
-      end
-      body = document.at_xpath('/h:html/h:body', NS)
-      notes = {}
+      directory = Pathname.new(File.dirname(page))
+      changed = false
       anchors.each do |link|
         next if hidden.include?(link) || link.ancestors.any? { |ancestor| hidden.include?(ancestor) }
         file, fragment = link['href'].split('#', 2)
         next unless fragment && glossary_ids.key?(fragment)
-        target = File.expand_path(file.empty? ? File.basename(path) : file, directory)
+        target = File.expand_path(file.empty? ? File.basename(page) : file, directory)
         next unless target == glossary_ids.fetch(fragment)
-        id = "word-card-#{fragment}"
-        unless notes.key?(id)
-          abort "#{path}: duplicate word note ID #{id}" if document.at_css("[id='#{id}']")
-          entry = cards.fetch(fragment) { abort "#{path}: no word card for glossary entry #{fragment}" }
-          write_note(body, id, entry, link['href'], glossary_links)
-          notes[id] = true
-        end
-        link['href'] = "##{id}"
+        abort "#{page}: no word card for glossary entry #{fragment}" unless cards.key?(fragment)
+
+        used.add(fragment)
+        link['href'] = relative_href(path, directory, "word-card-#{fragment}")
         link['epub:type'] = 'noteref'
         link['role'] = 'doc-noteref'
+        changed = true
       end
-      File.write(path, serialize_page(document, mode: :epub)) unless notes.empty?
+      File.write(page, serialize_page(document, mode: :epub)) if changed
     end
+    write_notes_page(path, used, cards, glossary_ids) unless used.empty?
   end
 end
 
 if $PROGRAM_NAME == __FILE__
-  data, *pages = ARGV
-  abort 'usage: ruby scripts/epub_word_cards.rb WORDS-DATA.js PAGE.html ...' if pages.empty?
-  EpubWordCards.apply(pages.map { |path| File.expand_path(path) }, EpubWordCards.load_cards(data))
+  data, notes, *pages = ARGV
+  abort 'usage: ruby scripts/epub_word_cards.rb WORDS-DATA.js NOTES.xhtml PAGE.html ...' if pages.empty?
+  EpubWordCards.apply(File.expand_path(notes), pages.map { |page| File.expand_path(page) }, EpubWordCards.load_cards(data))
 end

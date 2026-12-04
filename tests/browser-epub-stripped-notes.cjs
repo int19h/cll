@@ -43,7 +43,14 @@ async function checkNotes(page, url) {
   const markup = new Map();
   for (const [word, file] of Object.entries(samples)) {
     await page.goto(url(chapter || file));
-    markup.set(word, await page.locator(`#word-card-valsi-${word}`).evaluate(note => note.outerHTML));
+    const id = `word-card-valsi-${word}`;
+    const reference = page.locator(`a[href="word-notes.xhtml#${id}"]`).first();
+    assert.equal(await reference.getAttribute('epub:type'), 'noteref');
+    assert.equal(await reference.getAttribute('role'), 'doc-noteref');
+    await page.goto(new URL(await reference.getAttribute('href'), page.url()).href);
+    const note = page.locator(`#${id}`);
+    assert.equal(await note.getAttribute('epub:type'), 'footnote');
+    markup.set(word, await note.evaluate(element => element.outerHTML));
   }
   await page.goto('about:blank');
   for (const dir of ['ltr', 'rtl']) {

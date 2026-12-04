@@ -305,6 +305,7 @@ async function assertInherited(note, label) {
 async function run() {
   if (output) await mkdir(output, {recursive: true});
   const browser = await webkit.launch();
+  const notesPage = pathToFileURL(resolve(unpacked, 'word-notes.xhtml')).href;
   const minima = new Map();
   const readerMinima = new Map();
   let baselineMatches = 0;
@@ -314,7 +315,7 @@ async function run() {
     const oldPage = baseline ? await context.newPage() : null;
     for (const [word, file] of Object.entries(samples)) {
       const id = `word-card-valsi-${word}`;
-      await page.goto(pathToFileURL(resolve(unpacked, file)).href);
+      await page.goto(notesPage);
       if (oldPage) await oldPage.goto(pathToFileURL(resolve(baseline, file)).href);
       const note = page.locator(`#${id}`);
       for (const [theme, colors] of Object.entries(themes)) {
@@ -341,7 +342,7 @@ async function run() {
         }
       }
       for (const [themeName, theme] of Object.entries(readerThemes)) {
-        await page.goto(pathToFileURL(resolve(unpacked, file)).href);
+        await page.goto(notesPage);
         await applyReaderTheme(page, id, theme);
         const popup = page.locator('.r2-footnote-container');
         for (const scheme of ['light', 'dark']) {
@@ -356,7 +357,7 @@ async function run() {
         }
       }
       for (const [themeName, theme] of Object.entries(calibreThemes)) {
-        await page.goto(pathToFileURL(resolve(unpacked, file)).href);
+        await page.goto(notesPage);
         await applyCalibreTheme(page, theme);
         for (const scheme of ['light', 'dark']) {
           await setScheme(page, scheme);

@@ -172,7 +172,9 @@ jobs:
       - name: Install the production Nokogiri version
         run: gem install --no-document nokogiri:1.18.8
       - name: Package ePub assets without renderer sources
-        run: build/epub-font-tools/bin/python scripts/test-build-epub.py
+        run: |
+          python3 scripts/test-build-epub.py CoverRendering FontToolInstaller
+          build/epub-font-tools/bin/python scripts/test-build-epub.py FontSubsets EpubAssets
       - name: Install pinned EPUBCheck
         run: ./scripts/install-epubcheck.sh build/tools/epubcheck
       - name: EPUBCheck pin and error status

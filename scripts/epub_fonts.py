@@ -3,7 +3,7 @@
 
 import argparse
 from collections import defaultdict
-from importlib.metadata import PackageNotFoundError, version
+from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path
 import sys
 import unicodedata
@@ -15,25 +15,49 @@ INSTALL_HINT = "Run scripts/install-epub-font-tools.sh build/epub-font-tools."
 
 def require_pinned_tools():
     lock = Path(__file__).with_name("epub-font-requirements.txt")
+    prefix = Path(sys.prefix).resolve()
+    pins = {}
     problems = []
     for line in lock.read_text(encoding="utf-8").splitlines():
         name, expected = line.split()[0].split("==")
         try:
-            installed = version(name)
+            package = distribution(name)
+            installed = package.version
+            if not Path(package.locate_file("")).resolve().is_relative_to(prefix):
+                problems.append(f"{name} metadata is outside {prefix}.")
         except PackageNotFoundError:
             installed = "missing"
         if installed != expected:
             problems.append(f"{name} {expected} is required (found {installed}).")
+        pins[name] = expected
     if problems:
         raise ValueError(" ".join(problems))
+    if sys.prefix == sys.base_prefix:
+        raise ValueError("Use a virtual environment for the pinned EPUB font tools.")
+    return pins
 
 
 try:
-    require_pinned_tools()
+    pins = require_pinned_tools()
+    import fontTools
     from fontTools import subset
-    from fontTools.ttLib import TTFont, TTLibError
+    from fontTools.ttLib import TTFont, TTLibError, getTableClass
+    from fontTools.ttLib.tables.DefaultTable import DefaultTable
     from fontTools.unicodedata import script
     import tinycss2
+    import webencodings
+
+    for module in (fontTools, tinycss2, webencodings):
+        if not Path(module.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()):
+            raise ValueError(f"{module.__name__} loads outside {sys.prefix}: {module.__file__}")
+        expected = pins[module.__name__.lower()]
+        if getattr(module, "__version__", expected) != expected:
+            raise ValueError(f"{module.__name__} {expected} is required (imported {module.__version__}).")
+
+    # FontTools loads table readers lazily. Check the ones the Noto subsets use.
+    for tag in ("BASE", "CFF ", "GPOS", "GSUB", "VORG"):
+        if getTableClass(tag) is DefaultTable:
+            raise ImportError(f"FontTools cannot load the {tag.strip()} table.")
 except (ImportError, OSError, ValueError) as error:
     raise SystemExit(f"EPUB fonts: {error} {INSTALL_HINT}") from None
 

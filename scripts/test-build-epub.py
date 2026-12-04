@@ -14,11 +14,6 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 
-from fontTools.ttLib import TTFont
-from PIL import Image, ImageChops
-
-from epub_fonts import CJK_FONTS, CRISA, process as process_fonts
-
 from safe_rmtree import safe_rmtree
 
 SOURCE = Path(__file__).resolve().parent.parent
@@ -37,11 +32,15 @@ class CoverRendering(unittest.TestCase):
         return svg, env
 
     def cover_png(self, svg, env):
+        from PIL import Image
+
         png = subprocess.check_output(
             ['rsvg-convert', '--width', '1920', '--height', '3000'], input=svg, env=env)
         return Image.open(BytesIO(png)).convert('RGB')
 
     def ink_bounds(self, image):
+        from PIL import Image, ImageChops
+
         background = Image.new('RGB', image.size, image.getpixel((0, 0)))
         return ImageChops.difference(image, background)
 
@@ -62,6 +61,8 @@ class CoverRendering(unittest.TestCase):
                 self.assertLessEqual(max(gaps)-min(gaps), 3, gaps)
 
     def test_cover_renders_dedicated_au_pixels(self):
+        from PIL import ImageChops
+
         # Compare the actual title with an explicit reference for its last word.
         svg, env = self.cover_svg('The Contemporary Lojban Language')
         actual = self.cover_png(svg, env)
@@ -72,6 +73,106 @@ class CoverRendering(unittest.TestCase):
         reference = self.cover_png(ET.tostring(tree), env)
         self.assertIsNotNone(self.ink_bounds(reference.crop((0, 0, 1920, 510))).getbbox())
         self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
+
+
+class FontToolInstaller(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='cll-epub-installer-')
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.destination = self.root / 'build/epub-font-tools'
+        self.env = {name: value for name, value in os.environ.items() if not name.startswith('PIP_')}
+
+    def install(self, destination=None, **settings):
+        return subprocess.run(
+            ['bash', SOURCE / 'scripts/install-epub-font-tools.sh', destination or self.destination],
+            env={**self.env, **settings}, text=True, capture_output=True,
+        )
+
+    def check_tools(self):
+        return subprocess.run(
+            [self.destination / 'bin/python', '-E', '-s', SOURCE / 'scripts/epub_fonts.py',
+             '--check-tools'],
+            text=True, capture_output=True,
+        )
+
+    def install_successfully(self):
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.check_tools().returncode, 0)
+
+    def test_ignores_pip_target_settings(self):
+        for setting in ('PIP_CONFIG_FILE', 'PIP_TARGET'):
+            with self.subTest(setting=setting):
+                target = self.root / f'{setting}-outside'
+                config = self.root / 'pip.conf'
+                config.write_text(f'[install]\ntarget = {target}\n')
+                value = config if setting == 'PIP_CONFIG_FILE' else target
+                actual_build = self.root / f'{setting}-build'
+                actual_build.mkdir()
+                build = self.root / setting
+                build.symlink_to(actual_build, target_is_directory=True)
+                result = self.install(build / 'epub-font-tools', **{setting: str(value)})
+                self.assertFalse(target.exists(), f'pip wrote outside the build folder: {target}')
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertTrue((actual_build / 'epub-font-tools/.installed').is_file())
+
+    def test_rejects_symlinked_tools_folder(self):
+        outside = self.root / 'outside'
+        outside.mkdir()
+        self.destination.parent.mkdir()
+        self.destination.symlink_to(outside, target_is_directory=True)
+
+        result = self.install()
+        self.assertEqual(list(outside.iterdir()), [], 'installer wrote through the tools symlink')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('EPUB font tools must stay in', result.stderr)
+
+    def test_rejects_external_fallback_with_stale_metadata(self):
+        self.install_successfully()
+        site_packages = Path(subprocess.check_output(
+            [self.destination / 'bin/python', '-c', 'import sysconfig; print(sysconfig.get_path("purelib"))'],
+            text=True,
+        ).strip())
+        fallback = self.root / 'fallback'
+        fallback.mkdir()
+        (site_packages / 'fontTools').rename(fallback / 'fontTools')
+        # Make the fallback reproducible on hosts without a distro FontTools.
+        (site_packages / 'external-fonttools.pth').write_text(f'{fallback}\n')
+        self.assertTrue(list(site_packages.glob('fonttools-*.dist-info')))
+
+        result = self.check_tools()
+        self.assertNotEqual(result.returncode, 0, 'accepted an external fontTools import')
+        self.assertIn('fontTools loads outside', result.stderr)
+        self.install_successfully()
+        self.assertTrue((site_packages / 'fontTools/__init__.py').is_file())
+        self.assertFalse((site_packages / 'external-fonttools.pth').exists())
+
+    def test_repairs_missing_base_reader(self):
+        self.install_successfully()
+        reader = Path(subprocess.check_output(
+            [self.destination / 'bin/python', '-c',
+             'from fontTools.ttLib.tables import B_A_S_E_; print(B_A_S_E_.__file__)'],
+            text=True,
+        ).strip())
+        reader.unlink()
+
+        result = self.check_tools()
+        self.assertNotEqual(result.returncode, 0, 'accepted a missing BASE table reader')
+        self.assertIn('cannot load the BASE table', result.stderr)
+        self.install_successfully()
+        self.assertTrue(reader.is_file())
+
+    def test_repairs_dead_interpreter_link(self):
+        self.install_successfully()
+        entry = self.destination / 'bin/python'
+        while entry.is_symlink() and entry.readlink().parent == Path('.'):
+            entry = entry.parent / entry.readlink()
+        entry.unlink()
+        entry.symlink_to(self.root / 'missing-python')
+        self.assertFalse((self.destination / 'bin/python').exists())
+
+        self.install_successfully()
 
 
 class FontSubsets(unittest.TestCase):
@@ -91,6 +192,9 @@ class FontSubsets(unittest.TestCase):
             self.assertNotIn('Traceback', result.stderr)
 
     def test_generated_text_layout_and_subset_hashes(self):
+        from fontTools.ttLib import TTFont
+        from epub_fonts import CJK_FONTS, process as process_fonts
+
         with tempfile.TemporaryDirectory(prefix='cll-epub-fonts-') as directory:
             package = Path(directory)
             for path in CJK_FONTS.values():
@@ -175,6 +279,9 @@ class EpubAssets(unittest.TestCase):
         self.assertEqual(identifier.text, 'urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218')
 
     def test_reader_assets_survive_and_renderer_sources_do_not(self):
+        from fontTools.ttLib import TTFont
+        from epub_fonts import CJK_FONTS, CRISA, process as process_fonts
+
         with tempfile.TemporaryDirectory(prefix='cll-epub-') as temporary:
             root = Path(temporary)
             for relative in (

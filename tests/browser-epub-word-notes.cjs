@@ -221,8 +221,9 @@ async function run() {
   const readerMinima = new Map();
   let baselineMatches = 0;
   try {
-    const page = await browser.newPage({javaScriptEnabled: false, viewport: {width: 600, height: 760}});
-    const oldPage = baseline ? await page.context().newPage() : null;
+    const context = await browser.newContext({javaScriptEnabled: false, viewport: {width: 600, height: 760}});
+    const page = await context.newPage();
+    const oldPage = baseline ? await context.newPage() : null;
     for (const [word, file] of Object.entries(samples)) {
       const id = `word-card-valsi-${word}`;
       await page.goto(pathToFileURL(resolve(unpacked, file)).href);

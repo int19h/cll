@@ -147,7 +147,7 @@ async function run() {
       return [image.naturalWidth, image.naturalHeight, image.getAttribute('src'), filter, backgroundColor];
     });
     assert.deepEqual(data, [1920, 3000, 'assets/media/cover.png', 'none', 'rgba(0, 0, 0, 0)']);
-    await page.screenshot({path: join(output, 'cover-page.png')});
+    await page.screenshot({path: join(output, 'cover-page.png'), fullPage: true});
   } finally {
     await browser.close();
   }

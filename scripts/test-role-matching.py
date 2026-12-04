@@ -18,6 +18,7 @@ import zipfile
 
 SOURCE = Path(__file__).resolve().parent.parent
 XHTML = '{http://www.w3.org/1999/xhtml}'
+XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 
 BOOK = '''<?xml version="1.0" encoding="UTF-8"?>
 <book xmlns="http://docbook.org/ns/docbook" xml:lang="en">
@@ -59,6 +60,10 @@ BOOK = '''<?xml version="1.0" encoding="UTF-8"?>
       <foreignphrase xml:lang="jbo" role=" extra zbalermorna ">&#xEDB0;&#xEDB2;</foreignphrase>
       <foreignphrase xml:lang="jbo" role="not-zbalermorna">mi</foreignphrase>
     </para>
+    <para xml:id="mixed-korean"> <phrase role="hangul" xml:lang="ko">자모</phrase>
+      <emphasis role="comment" xml:lang="en">(from Korean)</emphasis>
+    </para>
+    <para xml:id="foreign-quote"><quote><phrase xml:lang="fr">été</phrase></quote></para>
     <example xml:id="ex-formal-em">
       <title>Formal <emphasis xml:id="em-in-title" role="extra bold">TitleBold</emphasis></title>
       <para>Example body.</para>
@@ -291,7 +296,7 @@ class RoleMatchingTests(unittest.TestCase):
                 for el in (outer, inner):
                     self.assertEqual(el.get('class'), expected_class)
                     self.assertEqual(el.get('lang'), 'jbo')
-                    self.assertEqual(el.get('{http://www.w3.org/XML/1998/namespace}lang'), 'jbo')
+                    self.assertEqual(el.get(XML_LANG), 'jbo')
 
     def test_chapter_zbalermorna_text_has_language_and_role(self):
         chapter = (SOURCE / 'chapters/03.xml').read_text(encoding='utf-8')
@@ -301,7 +306,7 @@ class RoleMatchingTests(unittest.TestCase):
         self.assertEqual(re.findall(glyph, ''.join(fragments)), re.findall(glyph, chapter))
         for fragment in fragments:
             phrase = ET.fromstring(fragment)
-            self.assertEqual(phrase.get('{http://www.w3.org/XML/1998/namespace}lang'), 'jbo')
+            self.assertEqual(phrase.get(XML_LANG), 'jbo')
             self.assertIn('zbalermorna', phrase.get('role', '').split())
 
     def test_zbalermorna_font_and_features_in_shared_stylesheet(self):
@@ -314,6 +319,27 @@ class RoleMatchingTests(unittest.TestCase):
         self.assertIn('-prince-text-replace: prince-force-ligatures', print_rule)
         self.assertRegex(css, r'@font-face\s*\{\s*font-family: "crisa-regular1";\s*'
                               r'src: url\("\./assets/fonts/crisa-regular\.otf"\)')
+
+    def test_korean_font_and_language_stay_on_letters(self):
+        paragraph = self.by_id['mixed-korean']
+        self.assertIsNone(paragraph.get('lang'))
+        letters, comment = paragraph.findall(XHTML + 'span')
+        for element, expected_class, language in ((letters, 'hangul', 'ko'),
+                                                  (comment, 'comment', 'en')):
+            self.assertIn(expected_class, element.get('class').split())
+            self.assertEqual(element.get('lang'), language)
+            self.assertEqual(element.get(XML_LANG), language)
+        css = (SOURCE / 'assets/css/master.css').read_text(encoding='utf-8')
+        self.assertRegex(css, r'(?m)^\.hangul\s*\{\s*font-family: "noto-cjk-korean-serif";')
+
+    def test_foreign_quote_marks_only_the_quoted_words(self):
+        paragraph = self.by_id['foreign-quote']
+        outer = paragraph.find(XHTML + 'span')
+        self.assertIsNone(outer.get('lang'))
+        self.assertEqual(''.join(outer.itertext()), '“été”')
+        french, = [node for node in outer.iter() if node.get('lang') == 'fr']
+        self.assertEqual(french.get(XML_LANG), 'fr')
+        self.assertEqual(french.text, 'été')
 
     def test_emphasis_bold_and_strong_match_by_token_and_preserve_formal_titles(self):
         for eid, expected_class, expected_text in (

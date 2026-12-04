@@ -279,10 +279,10 @@
         <anchor xml:id="c4e7d8"/>
       </title>
       <lojbanization>
-        <natlang role="korean" xml:lang="ko">자모 <comment>from Korean</comment></natlang>
-        <jbo>djamo <comment>Lojbanize</comment></jbo>
-        <jbo>lerf,r,djamo <comment>prefix rafsi</comment></jbo>
-        <jbo>ler,l,djamo <comment>prefix rafsi</comment></jbo>
+        <natlang><phrase role="hangul" xml:lang="ko">자모</phrase> <comment xml:lang="en">from Korean</comment></natlang>
+        <jbo>djamo <comment xml:lang="en">Lojbanize</comment></jbo>
+        <jbo>lerf,r,djamo <comment xml:lang="en">prefix rafsi</comment></jbo>
+        <jbo>ler,l,djamo <comment xml:lang="en">prefix rafsi</comment></jbo>
       </lojbanization>
     </example>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k32m">

@@ -2502,16 +2502,16 @@
 
         <jbo>
           spageti
-          <comment>(Lojbanize)</comment>
+          <comment xml:lang="en">(Lojbanize)</comment>
         </jbo>
         <jbo>
           cid,jr,spageti
-          <comment>(prefix long rafsi)</comment>
+          <comment xml:lang="en">(prefix long rafsi)</comment>
         </jbo>
 
         <jbo>
           djar,spageti
-          <comment>(prefix short rafsi)</comment>
+          <comment xml:lang="en">(prefix short rafsi)</comment>
         </jbo>
       </lojbanization>
     </example>
@@ -2555,19 +2555,19 @@
 
         <jbo>
           acer
-          <comment>(Lojbanize)</comment>
+          <comment xml:lang="en">(Lojbanize)</comment>
         </jbo>
         <jbo>
           xaceru
-          <comment>(add initial consonant and final vowel)</comment>
+          <comment xml:lang="en">(add initial consonant and final vowel)</comment>
         </jbo>
         <jbo>
           tri,cr,xaceru
-          <comment>(prefix rafsi)</comment>
+          <comment xml:lang="en">(prefix rafsi)</comment>
         </jbo>
         <jbo>
           ri,cr,xaceru
-          <comment>(prefix short rafsi)</comment>
+          <comment xml:lang="en">(prefix short rafsi)</comment>
         </jbo>
       </lojbanization>
     </example>
@@ -2612,11 +2612,11 @@
 
         <jbo>
           bri
-          <comment>(Lojbanize)</comment>
+          <comment xml:lang="en">(Lojbanize)</comment>
         </jbo>
         <jbo>
           cir,lr,bri
-          <comment>(prefix rafsi)</comment>
+          <comment xml:lang="en">(prefix rafsi)</comment>
         </jbo>
       </lojbanization>
     </example>
@@ -2647,11 +2647,11 @@
 
         <jbo>
           kobra
-          <comment>(Lojbanize)</comment>
+          <comment xml:lang="en">(Lojbanize)</comment>
         </jbo>
         <jbo>
           sin,cr,kobra
-          <comment>(prefix rafsi)</comment>
+          <comment xml:lang="en">(prefix rafsi)</comment>
         </jbo>
       </lojbanization>
     </example>
@@ -2682,15 +2682,15 @@
 
         <jbo>
           ku'ark
-          <comment>(Lojbanize: the glide becomes the full vowel u, and the apostrophe begins the next syllable)</comment>
+          <comment xml:lang="en">(Lojbanize: the glide becomes the full vowel u, and the apostrophe begins the next syllable)</comment>
         </jbo>
         <jbo>
           ku'arka
-          <comment>(add final vowel)</comment>
+          <comment xml:lang="en">(add final vowel)</comment>
         </jbo>
         <jbo>
           sas,kr,ku'arka
-          <comment>(prefix rafsi)</comment>
+          <comment xml:lang="en">(prefix rafsi)</comment>
         </jbo>
       </lojbanization>
     </example>
@@ -2729,21 +2729,21 @@
       </title>
 
       <lojbanization>
-        <natlang xml:lang="ko">
-          자모
-          <comment>(from Korean)</comment>
+        <natlang>
+          <phrase role="hangul" xml:lang="ko">자모</phrase>
+          <comment xml:lang="en">(from Korean)</comment>
         </natlang>
         <jbo>
           djamo
-          <comment>(Lojbanize)</comment>
+          <comment xml:lang="en">(Lojbanize)</comment>
         </jbo>
         <jbo>
           ler,fr,djamo
-          <comment>(prefix rafsi)</comment>
+          <comment xml:lang="en">(prefix rafsi)</comment>
         </jbo>
         <jbo>
           le,rl,djamo
-          <comment>(prefix rafsi)</comment>
+          <comment xml:lang="en">(prefix rafsi)</comment>
         </jbo>
       </lojbanization>
     </example>
@@ -2948,13 +2948,13 @@
       <quote>ea</quote>
       is not a valid diphthong in Lojban, and a brivla cannot run the two vowels together directly. (A comma cannot help here. It is only an aid to pronunciation, and it cannot make an invalid word valid: see
       <xref linkend="chapter-phonology" />.) Arguably, some form of the native name
-      <quote>Chosen</quote>
+      <quote><phrase xml:lang="ko-Latn">Chosen</phrase></quote>
       should have been used instead of the internationally known
       <quote>Korea</quote>
       ; this is a recurring problem in all borrowings. In general, it is better to use the native name unless using it will severely impede understanding:
       <quote>Navajo</quote>
       is far more widely known than
-      <quote>Dine'e</quote>.
+      <quote><phrase xml:lang="nv">Dine'e</phrase></quote>.
     </para>
   </section>
   <section xml:id="section-cmevla">
@@ -3644,7 +3644,7 @@
       <tr>
         <td>French</td>
         <td>
-          <quote>Charles</quote>
+          <quote><phrase xml:lang="fr">Charles</phrase></quote>
         </td>
         <td>
           <cmevla>.carl.</cmevla>
@@ -3653,7 +3653,7 @@
       <tr>
         <td>French</td>
         <td>
-          <quote>De Gaulle</quote>
+          <quote><phrase xml:lang="fr">De Gaulle</phrase></quote>
         </td>
         <td>
           <cmevla>.dyGOL.</cmevla>
@@ -3662,7 +3662,7 @@
       <tr>
         <td>German</td>
         <td>
-          <quote>Heinrich</quote>
+          <quote><phrase xml:lang="de">Heinrich</phrase></quote>
         </td>
         <td>
           <cmevla>.xainrix.</cmevla>
@@ -3671,7 +3671,7 @@
       <tr>
         <td>Spanish</td>
         <td>
-          <quote>Joaquin</quote>
+          <quote><phrase xml:lang="es">Joaquin</phrase></quote>
         </td>
         <td>
           <cmevla>.xu'aKIN.</cmevla>
@@ -3680,7 +3680,7 @@
       <tr>
         <td>Russian</td>
         <td>
-          <quote>Svetlana</quote>
+          <quote><phrase xml:lang="ru-Latn">Svetlana</phrase></quote>
         </td>
         <td>
           <cmevla>.sfi'etlanys.</cmevla>
@@ -3689,7 +3689,7 @@
       <tr>
         <td>Russian</td>
         <td>
-          <quote>Khrushchev</quote>
+          <quote><phrase xml:lang="ru-Latn">Khrushchev</phrase></quote>
         </td>
         <td>
           <cmevla>.xrucTCOF.</cmevla>
@@ -3698,7 +3698,7 @@
       <tr>
         <td>Hindi</td>
         <td>
-          <quote>Krishna</quote>
+          <quote><phrase xml:lang="hi-Latn">Krishna</phrase></quote>
         </td>
         <td>
           <cmevla>.kricnas.</cmevla>
@@ -3707,7 +3707,7 @@
       <tr>
         <td>Polish</td>
         <td>
-          <quote>Lech Walesa</quote>
+          <quote><phrase xml:lang="pl">Lech Walesa</phrase></quote>
         </td>
         <td>
           <cmevla>.lex. .va,uensas.</cmevla>
@@ -3716,7 +3716,7 @@
       <tr>
         <td>Spanish</td>
         <td>
-          <quote>Don Quixote</quote>
+          <quote><phrase xml:lang="es">Don Quixote</phrase></quote>
         </td>
         <td>
           <cmevla>.don. .kicotes.</cmevla>
@@ -3729,7 +3729,7 @@
       <tr>
         <td>Chinese</td>
         <td>
-          <quote>Mao Zedong</quote>
+          <quote><phrase xml:lang="cmn-Latn">Mao Zedong</phrase></quote>
         </td>
         <td>
           <cmevla>.maudzydyn.</cmevla>
@@ -3738,7 +3738,7 @@
       <tr>
         <td>Japanese</td>
         <td>
-          <quote>Fujiko</quote>
+          <quote><phrase xml:lang="ja-Latn">Fujiko</phrase></quote>
         </td>
         <td>
           <cmevla>.fudjikos.</cmevla>
@@ -5469,7 +5469,7 @@
         <td>
           <para>
             Japanese (from
-            <quote>Nippon</quote>)
+            <quote><phrase xml:lang="ja-Latn">Nippon</phrase></quote>)
           </para>
         </td>
       </tr>

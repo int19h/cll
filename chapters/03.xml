@@ -2615,7 +2615,7 @@
           <letteral>f</letteral>. Not an English sound; the Japanese
           <!-- if you put xml:lang="ja" here, it tries to render f
                as a japanese character; this does not work well -->
-          <quote>f</quote>          sound.
+          <quote><phrase xml:lang="ja-Latn">f</phrase></quote>          sound.
         </td>
       </tr>
       <tr>
@@ -2847,7 +2847,7 @@
           One version of Lojban
           <letteral>r</letteral>. Not an English sound. The Spanish
           <quote xml:lang="es">rr</quote>          and the Scots
-          <quote>r</quote>          , a tongue-tip trill.
+          <quote><phrase xml:lang="sco">r</phrase></quote>          , a tongue-tip trill.
         </td>
       </tr>
       <tr>
@@ -3014,10 +3014,10 @@
           The preferred pronunciation of Lojban
           <letteral>x</letteral>. Not normally an English sound, but used in some pronunciations of
           <quote>loch</quote>          and
-          <quote>Bach</quote>          ;
-          <quote>gh</quote>          in Scots
-          <quote>might</quote>          and
-          <quote>night</quote>. The German
+          <quote><phrase xml:lang="de">Bach</phrase></quote>          ;
+          <quote><phrase xml:lang="sco">gh</phrase></quote>          in Scots
+          <quote><phrase xml:lang="sco">might</phrase></quote>          and
+          <quote><phrase xml:lang="sco">night</phrase></quote>. The German
           <quote xml:lang="de">Ach-Laut</quote>. To pronounce
           <phrase role="IPA">[x]</phrase>
           , force air through your throat without vibrating your vocal chords; there should be lots of scrape.
@@ -3207,7 +3207,7 @@
       <tr>
         <td><phrase role="IPA">[x]</phrase></td>
         <td>
-          The Lojban <letteral>x</letteral>. Similar to the <quote>ch</quote> in the German <quote>Bach</quote> or Scottish <quote>loch</quote>. Pronounce like a strong <quote>h</quote> with friction in your throat.
+          The Lojban <letteral>x</letteral>. Similar to the <quote>ch</quote> in the German <quote><phrase xml:lang="de">Bach</phrase></quote> or Scottish <quote>loch</quote>. Pronounce like a strong <quote>h</quote> with friction in your throat.
         </td>
       </tr>
       <tr>
@@ -3273,7 +3273,7 @@
       <tr>
         <td><phrase role="IPA">[x]</phrase></td>
         <td>
-          The preferred pronunciation of Lojban <letteral>x</letteral>. This sound is not common in RP but occurs in Scottish <quote>loch</quote> or German <quote>Bach</quote>. Produce it by forcing air through your throat without vibrating your vocal cords.
+          The preferred pronunciation of Lojban <letteral>x</letteral>. This sound is not common in RP but occurs in Scottish <quote>loch</quote> or German <quote><phrase xml:lang="de">Bach</phrase></quote>. Produce it by forcing air through your throat without vibrating your vocal cords.
         </td>
       </tr>
       <tr>
@@ -3820,7 +3820,7 @@
         <td></td>
       </tr>
     </informaltable>
-    <para>The Lojban letter <quote>y</quote> is mapped onto the hard sign <quote>ъ</quote>, as in Bulgarian. The apostrophe, comma, and period are unchanged. Diphthongs are written as vowel pairs, as in the Roman representation. Capital Lojban letters are written using the corresponding capital Cyrillic letters.</para>
+    <para>The Lojban letter <quote>y</quote> is mapped onto the hard sign <quote><phrase xml:lang="bg">ъ</phrase></quote>, as in Bulgarian. The apostrophe, comma, and period are unchanged. Diphthongs are written as vowel pairs, as in the Roman representation. Capital Lojban letters are written using the corresponding capital Cyrillic letters.</para>
     <para><indexterm type="general"><primary>Tolkien</primary><secondary>and non-standard Lojban orthography</secondary>
       </indexterm><indexterm type="general"><primary>non-standard orthographies</primary><secondary>Tengwar</secondary>
       </indexterm>An orthography using the Tengwar of Féanor has also been devised for Lojban. The Tengwar is a fictional orthography invented by J. R. R. Tolkien and described in the Appendixes to <citetitle pubwork="book">The Lord Of The Rings</citetitle>. The following mapping, which closely resembles that used for Westron, will be meaningful only to those who have read those appendixes. In brief, the tincotéma and parmatéma are used in the conventional ways; the calmatéma represents palatal consonants, and the quessetéma represents velar consonants.</para>

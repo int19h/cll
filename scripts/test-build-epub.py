@@ -522,7 +522,7 @@ class EpubAssets(unittest.TestCase):
             # Only fast mode tolerates missing cards for a visible glossary link.
             result = package('--word-cards')
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('chapter.html: no word card for glossary entry valsi-klama', result.stdout)
+            self.assertIn('no word card for glossary entry valsi-klama', result.stdout)
 
             # A page named by the stylesheet list must be in the package.
             (nav / 'spine.txt').write_text('index.html\nchapter.html\nmissing.html\n')

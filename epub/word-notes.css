@@ -122,6 +122,6 @@
   border-bottom: 0;
 }
 
-.epub-word-note-notes a[lang="jbo"] {
+.epub-word-note-notes a.lang-jbo {
   font-style: italic;
 }

@@ -255,6 +255,51 @@ p[lang="zh"]::after { content: var(--marker, "\300F") leader("\3010"); }
 
 
 class EpubAssets(unittest.TestCase):
+    def check_stylesheets(self, archive):
+        from epub_css import check_css
+
+        for name in archive.namelist():
+            with self.subTest(member=name):
+                if name.endswith('.css'):
+                    check_css(archive.read(name).decode(), name)
+                elif name.endswith(('.html', '.xhtml', '.svg')):
+                    document = ET.fromstring(archive.read(name))
+                    for style in document.iterfind('.//{*}style'):
+                        check_css(style.text or '', f'{name}: <style>')
+                    for node in document.iter():
+                        if 'style' in node.attrib:
+                            check_css(node.get('style'), f'{name}: style attribute', inline=True)
+
+    def test_css_guard_rejects_comments_and_unknown_attribute_selectors(self):
+        from epub_css import check_css
+
+        for css in ('/* stylesheet */ p {}', '@media print { p { /* declaration */ color: black } }'):
+            with self.subTest(css=css), self.assertRaisesRegex(ValueError, 'CSS comment'):
+                check_css(css, 'fixture')
+        for css in (
+            'p[lang="zh"] { font-family: noto }',
+            '.epub-word-note-notes a[lang="jbo"] { font-style: italic }',
+            '@media screen { p:is([hidden], .private) { color: red } }',
+            ':root[data-readiumcss="yes"] [unreviewed] { color: red }',
+            '@supports selector(p[data-extra]) { p { color: red } }',
+        ):
+            with self.subTest(css=css), self.assertRaisesRegex(ValueError, 'unsupported attribute selector'):
+                check_css(css, 'fixture')
+        check_css('p { grid-template-columns: [first] 1fr; content: "[lang=zh] /*literal*/"; }', 'fixture')
+
+    def test_comments_inside_chinese_font_selectors(self):
+        from epub_css import edit_css
+
+        selectors = ['p[lang="zh"]', 'em[lang="zh"]', 'span[lang="zh"]']
+        declaration = ' { font-family: "noto-cjk-simplified-chinese-serif"; } '
+        expected = 'p.lang-zh, em.lang-zh, span.lang-zh' + declaration
+        for index, selector in enumerate(selectors):
+            with self.subTest(selector=selector):
+                stylesheet = selectors.copy()
+                stylesheet[index] = selector.replace('lang=', 'lang/**/=')
+                self.assertEqual(edit_css(', '.join(stylesheet) + declaration, chinese_font=True),
+                                 expected)
+
     def check_cover(self, archive):
         package = ET.fromstring(archive.read('content.opf'))
         cover_items = [item for item in package.findall('{*}manifest/{*}item')
@@ -280,6 +325,7 @@ class EpubAssets(unittest.TestCase):
 
     def test_reader_assets_survive_and_renderer_sources_do_not(self):
         from fontTools.ttLib import TTFont
+        from epub_css import edit_css
         from epub_fonts import CJK_FONTS, CRISA, process as process_fonts
 
         with tempfile.TemporaryDirectory(prefix='cll-epub-') as temporary:
@@ -288,7 +334,8 @@ class EpubAssets(unittest.TestCase):
                 '.env', 'scripts/build_epub.sh', 'scripts/safe-rm-tree.sh',
                 'scripts/epub_branding.rb',
                 'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/epub_diagrams.rb',
-                'scripts/util.rb', 'scripts/epub_fonts.py', 'scripts/epub-font-requirements.txt',
+                'scripts/util.rb', 'scripts/epub_css.py', 'scripts/epub_fonts.py',
+                'scripts/epub-font-requirements.txt',
                 'scripts/install-epub-font-tools.sh',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
@@ -299,6 +346,9 @@ class EpubAssets(unittest.TestCase):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(SOURCE / relative, target)
+            typography = root / 'epub/typography.css'
+            typography_input = b'/* typography fixture comment */\n' + typography.read_bytes()
+            typography.write_bytes(typography_input)
             build = root / 'build'
             xhtml = build / 'epub-xhtml'
             shutil.copytree(SOURCE / 'assets', xhtml / 'assets')
@@ -312,6 +362,10 @@ class EpubAssets(unittest.TestCase):
                 'master.css', 'reading.css', 'print-epub-math-font.css',
             ))
             (xhtml / 'final.css').write_bytes(shared_css)
+            extra_css = ('/* extra stylesheet */\n'
+                         '.fixture/**/.extra { content: "/*string*/"; '
+                         'background-image: url(resource/*url*/.png); --swatch: red/**/blue; }\n')
+            (xhtml / 'extra.css').write_text(extra_css)
             extra_types = {
                 'sample.gif': 'image/gif',
                 'sample.jpg': 'image/jpeg', 'sample.jpeg': 'image/jpeg',
@@ -347,12 +401,14 @@ class EpubAssets(unittest.TestCase):
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>Chapter</title>
 <link rel="stylesheet" href="final.css" type="text/css" />
+<link rel="stylesheet" href="extra.css" type="text/css" />
+<style>/* embedded */ .fixture { content: "/*embedded literal*/"; }</style>
 <script src="gone.js"></script>
 </head>
 <body>
 <h1 class="title"><a id="chapter"></a>Chapter <a id="c1"></a></h1>
 <p summary="drop"><a id="indexterm"></a>Reader text.</p>
-<p xml:lang="zh"><span>龟。</span></p>
+<p class="fixture" xml:lang="zh"><span>龟。</span></p>
 <p lang="ko">한</p>
 <p lang="zlm">&#xED90;&#xEDA0;&#xEDA4;</p>
 <p>Reader content.
@@ -480,10 +536,19 @@ class EpubAssets(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout)
             prepared_at = tool_stamp.stat().st_mtime_ns
             with zipfile.ZipFile(build / 'cll.epub') as archive:
+                self.check_stylesheets(archive)
+                self.assertEqual(archive.read('extra.css').decode(),
+                                 '\n.fixture.extra { content: "/*string*/"; '
+                                 'background-image: url(resource/*url*/.png); --swatch: red blue; }\n')
                 chapter_bytes = archive.read('chapter.html')
                 chapter = ET.fromstring(chapter_bytes)
                 self.assertEqual(len(chapter.findall('.//{*}ul')), 2)
                 self.assertEqual(chapter.findtext('.//{*}title'), 'Chapter')
+                self.assertEqual(chapter.findtext('.//{*}style'),
+                                 ' .fixture { content: "/*embedded literal*/"; }')
+                self.assertEqual(chapter.find('.//{*}p[@{http://www.w3.org/XML/1998/namespace}lang="zh"]').get('class'),
+                                 'fixture lang-zh')
+                self.assertIn('p.lang-zh,\nem.lang-zh,\nspan.lang-zh', archive.read('final.css').decode())
                 self.assertEqual(chapter.find('.//{*}table//{*}img').get('class').split(),
                                  ['in-table', 'epub-ink-diagram', 'epub-predication-diagram'])
                 self.assertIsNone(chapter.find('.//{*}img[@src="assets/media/logo.png"]').get('class'))
@@ -509,7 +574,9 @@ class EpubAssets(unittest.TestCase):
                 self.assertIn('<ul class="dl toc">', index_text)
                 self.assertIn('<li class="dt">', index_text)
                 self.assertNotIn('<dl', index_text)
-                self.assertEqual(archive.read('toc.xhtml'), toc_bytes)
+                toc = ET.fromstring(archive.read('toc.xhtml'))
+                self.assertEqual(toc.find('.//{*}span[@lang="zh"]').get('class'), 'lang-zh')
+                self.assertEqual(toc.findtext('.//{*}span[@lang="zh"]'), '麤')
                 manifest = ET.fromstring(archive.read('content.opf'))
                 refs = [item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')]
                 self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml', 'lastindexhtml'])
@@ -600,13 +667,16 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(rich.read('toc.xhtml'), plain.read('toc.xhtml'))
                 expected = shared_css.replace(b'img[src$="/chapter-2-diagram.svg.png"]',
                                               b'img.epub-predication-diagram')
-                self.assertEqual(plain.read('final.css'), expected +
-                                 (SOURCE / 'epub/reading-colors.css').read_bytes() +
-                                 (SOURCE / 'epub/diagrams.css').read_bytes() +
-                                 (SOURCE / 'epub/typography.css').read_bytes())
+                self.check_stylesheets(rich)
+                self.assertEqual(plain.read('final.css'), edit_css(
+                    (expected + (SOURCE / 'epub/reading-colors.css').read_bytes() +
+                     (SOURCE / 'epub/diagrams.css').read_bytes() +
+                     typography_input).decode(), chinese_font=True).encode())
+                self.assertNotIn(b'typography fixture comment', plain.read('final.css'))
                 self.assertEqual((xhtml / 'final.css').read_bytes(), shared_css)
                 self.assertEqual(rich.read('final.css'), plain.read('final.css') +
-                                 (SOURCE / 'epub/word-notes.css').read_bytes())
+                                 edit_css((SOURCE / 'epub/word-notes.css').read_text()).encode())
+                self.assertIn(b'.epub-word-note-notes a.lang-jbo', rich.read('final.css'))
                 self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
                 chapter = ET.fromstring(rich.read('chapter.html'))
                 self.assertNotIn('龘', ''.join(chapter.itertext()))
@@ -681,6 +751,7 @@ class EpubAssets(unittest.TestCase):
                 for link in note.findall('.//{*}a'):
                     expected_style = 'color: inherit; font-style: italic' if link.get('lang') == 'jbo' else 'color: inherit'
                     self.assertEqual(link.get('style'), expected_style)
+                    self.assertEqual('lang-jbo' in link.get('class', '').split(), link.get('lang') == 'jbo')
                 wrapper = note.find('.//{*}span[@class="math-nobreak"]')
                 self.assertEqual(wrapper.get('style'), 'display: inline-block; text-indent: 0; white-space: nowrap')
                 self.assertIsNotNone(note.find('.//{*}span[@class="epub-word-note-meta"]'))

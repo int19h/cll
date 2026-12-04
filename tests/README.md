@@ -94,6 +94,18 @@ unzip -q build/cll-rich.epub -d build/epub-word-notes-test
 node tests/browser-epub-word-notes.cjs build/epub-word-notes-test build/epub-word-notes-screenshots
 ```
 
+Test notes copied without the publication stylesheet with a full rich ePub or
+with the same small fixture CI builds:
+
+```sh
+node tests/browser-epub-stripped-notes.cjs chromium build/epub-word-notes-test
+
+./cll_build -n -s -T epub_rich tests/fixtures/word-card-chapter.xml
+node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich section-word-card-test.html
+```
+
+Use `webkit` in place of `chromium` to run the same checks in WebKit.
+
 The test opens the packaged pages in WebKit with JavaScript disabled. It varies the page colors and the Thorium and Calibre footnote themes separately from the system preference. To compare with round 4 of PR #388, add the path to an unpacked rich EPUB from commit `f0e50135` as the third argument.
 
 ### EPUB diagrams and raster cover

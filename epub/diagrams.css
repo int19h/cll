@@ -18,6 +18,7 @@
   [style*="--RS__backgroundColor: #181842;"]
 ) img.epub-ink-diagram {
   background-color: transparent !important;
-  background-image: none;
+  /* Copied word notes also carry the backing inline. */
+  background-image: none !important;
   filter: invert(1) sepia(0.15) brightness(0.9);
 }

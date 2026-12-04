@@ -58,7 +58,7 @@
             <meta charset="utf-8"/>
           </head>
           <xsl:text>&#10;</xsl:text>
-          <body>
+          <body class="epub">
             <section class="frontmatter TableOfContents">
               <header>Table Of Contents</header>
               <xsl:text>&#10;</xsl:text>

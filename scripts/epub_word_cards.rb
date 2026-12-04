@@ -65,19 +65,27 @@ module EpubWordCards
   end
 
   # Apple Books can copy the note's markup without the stylesheet.
-  # Mirror the essential declarations in epub/word-notes.css here.
+  # Keep only the styles needed by the copied content.
   def self.style_note(note)
-    note.css('.epub-word-note-label').each do |label|
-      label['style'] = 'font-variant: small-caps; font-weight: normal; letter-spacing: 0.03em'
+    styles = {
+      'p' => 'overflow-wrap: anywhere',
+      '.epub-word-note-label' => 'font-variant: small-caps; font-weight: normal; letter-spacing: 0.03em',
+      '.epub-word-note-glosses, .epub-word-note-notes' =>
+        'display: grid; grid-template-columns: 3.6em minmax(0, 1fr); column-gap: 0.6em; align-items: baseline',
+      '.epub-word-note-notes, .epub-word-note-footer' => 'padding-top: 0.35em; border-top: 1px dotted',
+      'a' => 'color: inherit',
+      'a[lang="jbo"]' => 'font-style: italic',
+      '.math-nobreak' => 'display: inline-block; text-indent: 0; white-space: nowrap',
+      'img.epub-ink-diagram' =>
+        'display: block; margin-inline: auto; max-width: 60%; max-height: 350px; ' \
+        'box-sizing: border-box; padding: 0.2em; background-color: #fff; ' \
+        'background-image: linear-gradient(#fff, #fff); mix-blend-mode: normal'
+    }
+    styles.each do |selector, declarations|
+      note.css(selector).each do |node|
+        node['style'] = [node['style'], declarations].compact.join('; ')
+      end
     end
-    note.css('.epub-word-note-glosses, .epub-word-note-notes').each do |row|
-      row['style'] = 'display: grid; grid-template-columns: 3.6em minmax(0, 1fr); ' \
-                     'column-gap: 0.6em; align-items: baseline'
-    end
-    note.css('.epub-word-note-notes, .epub-word-note-footer').each do |row|
-      row['style'] = [row['style'], 'padding-top: 0.35em; border-top: 1px dotted'].compact.join('; ')
-    end
-    note.css('a').each { |link| link['style'] = 'color: inherit' }
   end
 
   def self.metadata(header, entry)
@@ -125,8 +133,8 @@ module EpubWordCards
       noun = count == 1 ? 'example' : 'examples'
       separate(footer, " · #{count} #{noun} there")
     end
-    style_note(note)
     EpubDiagrams.mark(note)
+    style_note(note)
   end
 
   def self.apply(pages, cards)

@@ -95,10 +95,8 @@ then
   exit 1
 fi
 ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
-# Leave the page background to the reader. Keep the shared diagram sizing
-# when a reader rewrites src. Only the staged EPUB stylesheet is edited.
-sed -i -e '/^body, html { background-color: white }$/d' \
-  -e 's@img\[src\$="/chapter-2-diagram\.svg\.png"\]@img.epub-predication-diagram@' "$epubbuilddir/final.css"
+# Keep the shared diagram sizing when a reader rewrites src.
+sed -i 's@img\[src\$="/chapter-2-diagram\.svg\.png"\]@img.epub-predication-diagram@' "$epubbuilddir/final.css"
 cat "$srcdir/reading-colors.css" "$srcdir/diagrams.css" >> "$epubbuilddir/final.css"
 # Fast builds use placeholder glossary definitions and an empty card table.
 if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]

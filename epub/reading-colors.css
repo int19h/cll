@@ -1,3 +1,9 @@
+/* Override the shared white page in this edition only. */
+html,
+body {
+  background: transparent;
+}
+
 /* Use the reader's text colour. Link decoration and the status glyphs,
    labels and border patterns still distinguish the book's roles. */
 body.epub a,

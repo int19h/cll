@@ -59,6 +59,7 @@ def font_urls(tokens):
 
 
 COUNTER_STRINGS = {"symbols", "additive-symbols", "prefix", "suffix", "negative", "pad"}
+LIST_MARKS = {"disc": "•", "circle": "◦", "square": "▪", "decimal": "0123456789."}
 
 
 def collect_css_text(tokens, text, attrs, counter_symbols=False):
@@ -124,6 +125,11 @@ def package_inputs(root):
                         references.add(path.relative_to(root))
             elif name in {"content", "quotes", "string-set"} or name.startswith("--"):
                 collect_css_text(declaration.value, generated, attrs)
+            elif name in {"list-style", "list-style-type"}:
+                collect_css_text(declaration.value, generated, attrs)
+                for token in declaration.value:
+                    if token.type == "ident":
+                        generated.update(LIST_MARKS.get(token.lower_value, ""))
             elif context == "counter-style" and name in COUNTER_STRINGS:
                 collect_css_text(declaration.value, generated, attrs, counter_symbols=True)
 

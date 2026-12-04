@@ -101,7 +101,7 @@ when "cover"
     <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1600" height="2500" viewBox="0 0 1600 2500">
       <title>#{xml_escape(need("TITLE"))}</title>
       <rect width="1600" height="2500" fill="#{BACKGROUND}"/>
-      <g fill="#ffffff" font-family="serif" text-anchor="middle">
+      <g fill="#ffffff" font-family="Linux Libertine O" text-anchor="middle">
     #{body.join("\n")}
       </g>
     #{logo(800, 2050, 1.5)}

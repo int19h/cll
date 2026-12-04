@@ -6,6 +6,7 @@
 
 require 'nokogiri'
 require_relative 'util'
+require_relative 'epub_diagrams'
 
 XHTML = 'http://www.w3.org/1999/xhtml'
 EPUB_NS = 'http://www.idpf.org/2007/ops'
@@ -52,5 +53,6 @@ ARGV.each do |path|
     current = node['class']
     node['class'] = current.nil? || current.empty? ? old_name : "#{old_name} #{current}"
   end
+  EpubDiagrams.mark(body)
   File.write(path, serialize_page(document, mode: :epub))
 end

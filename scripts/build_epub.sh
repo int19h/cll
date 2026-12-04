@@ -3,21 +3,22 @@
 set -e
 
 usage() {
-  echo "Usage: build_epub.sh BASE-DIR [--word-cards [-t]]" >&2
+  echo "Usage: build_epub.sh BASE-DIR [--cover | --word-cards [-t]]" >&2
   exit 1
 }
 [ -n "${1-}" ] && [ "$#" -le 3 ] || usage
 case "${2-}:${3-}" in
-  :) suffix="" ;;
+  :|--cover:) suffix="" ;;
   --word-cards:|--word-cards:-t) suffix="-rich" ;;
   *) usage ;;
 esac
 
 basedir="$1"
-builddir="$basedir/build"
+builddir="${CLL_EPUB_BUILD_DIR:-$basedir/build}"
 epubbuilddir="$builddir/epub$suffix"
 archive="$builddir/cll$suffix.epub"
 srcdir="$basedir/epub"
+cover="$builddir/epub-cover.png"
 
 # The title and the publisher come from .env, like the title page that
 # scripts/merge.sh makes. No template names the book.
@@ -31,6 +32,45 @@ export REVISER="$(read_var REVISER)"
 export AUTHOR="John Woldemar Cowan"
 brand="ruby $basedir/scripts/epub_branding.rb"
 safe_rm_tree="$basedir/scripts/safe-rm-tree.sh"
+
+if [ "${2-}" = "--cover" ]
+then
+  for tool in rsvg-convert fc-match
+  do
+    if ! command -v "$tool" >/dev/null
+    then
+      echo "The EPUB cover needs $tool (install librsvg2-bin and fontconfig on Debian and Ubuntu)." >&2
+      exit 1
+    fi
+  done
+  set -o pipefail
+  mkdir -p -- "$builddir"
+  export FONTCONFIG_FILE="$(realpath -- "$srcdir/cover-fonts.conf")"
+  export XDG_CACHE_HOME="$(realpath -- "$builddir")/epub-cover-cache"
+  for face in 'R:Regular' 'RB:Bold' 'RI:Italic' 'RBI:Bold Italic'
+  do
+    font="$basedir/assets/fonts/linux-libertine/LinLibertine_${face%%:*}.otf"
+    if [ ! -f "$font" ] || [ ! -r "$font" ]
+    then
+      echo "The EPUB cover needs the bundled font $font." >&2
+      exit 1
+    fi
+    style="${face#*:}"
+    expected=$(printf '%s\nLinux Libertine O\n%s' "$(realpath -- "$font")" "$style")
+    matched=$(fc-match -f '%{file}\n%{family}\n%{style}' "Linux Libertine O:style=$style")
+    if [ "$matched" != "$expected" ]
+    then
+      echo "The EPUB cover expected Linux Libertine O $style from $font, but Fontconfig resolved: ${matched:-no font}." >&2
+      exit 1
+    fi
+  done
+  cover_tmp=$(mktemp "$builddir/epub-cover.XXXXXX")
+  trap 'rm -f -- "$cover_tmp"' EXIT
+  $brand cover | rsvg-convert --width 1920 --height 3000 --output "$cover_tmp"
+  chmod 644 -- "$cover_tmp"
+  mv -- "$cover_tmp" "$cover"
+  exit 0
+fi
 
 "$safe_rm_tree" --root "$builddir" "$epubbuilddir"
 mkdir $epubbuilddir/
@@ -55,6 +95,9 @@ then
   exit 1
 fi
 ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
+# Keep the shared stylesheet's diagram sizing when a reader rewrites src.
+sed -i 's@img\[src\$="/chapter-2-diagram\.svg\.png"\]@img.epub-predication-diagram@' "$epubbuilddir/final.css"
+cat "$srcdir/diagrams.css" >> "$epubbuilddir/final.css"
 # Fast builds use placeholder glossary definitions and an empty card table.
 if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]
 then
@@ -138,7 +181,7 @@ done <"$navdir/spine.txt"
 
 cat $srcdir/content.opf.s3 >>$epubbuilddir/content.opf
 
-$brand cover >$epubbuilddir/assets/media/cover.svg
+cp -- "$cover" "$epubbuilddir/assets/media/cover.png"
 $brand fill <$srcdir/cover.html >$epubbuilddir/cover.html
 
 rm -f -- "$archive"

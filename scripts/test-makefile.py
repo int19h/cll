@@ -60,6 +60,8 @@ class MakefileTests(unittest.TestCase):
 	touch $@
 {self.build}/cll.epub:
 	printf 'EPUB fixture' > $@
+{self.build}/epub-cover.png:
+	printf 'Cover fixture' > $@
 '''+''.join(f'''{self.build}/xhtml_{kind}_chunks.done:
 	mkdir -p {self.build}/xhtml_{kind}_chunks
 	printf '%s' '{self.fixture_page(kind)}' > {self.build}/xhtml_{kind}_chunks/index.html
@@ -408,6 +410,7 @@ html_check:
         epub = self.build / 'cll.epub'
         html = self.build / 'epub-xhtml/index.html'
         self.touch_output(html)
+        self.touch_output(self.build / 'epub-cover.png')
         self.touch_output(epub)
         current = self.make('-n', epub)
         self.assertTrue(
@@ -417,6 +420,20 @@ html_check:
                 output = self.make('-n', f'-W{script}', epub)
                 self.assertIn('scripts/run-epubcheck.sh', output)
                 self.assertNotIn('is up to date', output)
+
+    def test_both_epub_formats_share_one_cover_render(self):
+        output = self.make('-n', '-j2', 'epub', 'epub_rich')
+        commands = [line for line in output.splitlines() if line.endswith(' --cover')]
+        self.assertEqual(len(commands), 1, output)
+        self.assertIn(f'CLL_EPUB_BUILD_DIR="{self.build}"', commands[0])
+
+    def test_epub_cover_depends_on_each_libertine_face(self):
+        cover = self.build / 'epub-cover.png'
+        self.touch_output(cover)
+        for face in ('R', 'RB', 'RI', 'RBI'):
+            with self.subTest(face=face):
+                output = self.make('-n', f'-Wassets/fonts/linux-libertine/LinLibertine_{face}.otf', cover)
+                self.assertIn(' --cover', output)
 
     def test_clean_keeps_the_epubcheck_install(self):
         # The checkout is make's working folder (CURDIR). Run in the

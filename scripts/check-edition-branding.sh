@@ -110,7 +110,7 @@ title, = ET.parse(sys.argv[1]).findall('.//{*}text[@font-family="Vrude"]')
 expected = (
     0xED84, 0xEDA1, 0x0020,
     0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
-    0xED96, 0xED90, 0xEDA3, 0xED90, 0xEDA9,
+    0xED96, 0xED90, 0xEDA3, 0xED90, 0xEDA0, 0xEDA4,
 )
 assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
 assert tuple(map(ord, title.text)) == expected

@@ -49,18 +49,20 @@ end
 
 # The cover accepts consonant-led words with vowel marks after their bases.
 # Use the book's encoding (chapters/03.xml, section-oddball-orthographies).
-# The script's write-up specifies dedicated diphthong marks and word spaces:
-# https://jackhumbert.github.io/zbalermorna/write-up/
+# Use two vowel signs for a diphthong, as the book and the upstream IME do.
+# https://jackhumbert.github.io/zbalermorna/unicode/
 ZLM_BASES = "ptkflscmxbdgvrzjn".chars.zip(
   (0xED80..0xED88).to_a + (0xED90..0xED97).to_a
 ).to_h.freeze
-ZLM_MARKS = %w[a e i o u y ai ei oi au].zip(0xEDA0..0xEDA9).to_h.freeze
+ZLM_MARKS = "aeiouy".chars.zip(0xEDA0..0xEDA5).to_h.freeze
 
 def zbalermorna(title)
   title.split.map do |word|
     syllables = word.scan(/[ptkflscmxbdgvrzjn](?:ai|ei|oi|au|[aeiouy])?/)
     abort "epub_branding.rb: unsupported Zbalermorna cover word: #{word}" unless syllables.join == word
-    syllables.flat_map { |part| [ZLM_BASES.fetch(part[0]), ZLM_MARKS[part[1..]]].compact }.pack("U*")
+    syllables.flat_map do |part|
+      [ZLM_BASES.fetch(part[0]), *part[1..].chars.map { |vowel| ZLM_MARKS.fetch(vowel) }]
+    end.pack("U*")
   end.join(" ")
 end
 

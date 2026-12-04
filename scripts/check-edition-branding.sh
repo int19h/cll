@@ -103,6 +103,8 @@ done
 
 # The private-use code points match the table in chapters/03.xml.
 python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not show the expected Zbalermorna title in Vrude"
+import os
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -110,10 +112,34 @@ title, = ET.parse(sys.argv[1]).findall('.//{*}text[@font-family="Vrude"]')
 expected = (
     0xED84, 0xEDA1, 0x0020,
     0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
-    0xED96, 0xED90, 0xEDA3, 0xED90, 0xEDA0, 0xEDA4,
+    0xED96, 0xED90, 0xEDA3, 0xED90, 0xEDA9,
 )
 assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
 assert tuple(map(ord, title.text)) == expected
+
+def cover(lojban_title):
+    return subprocess.run(['ruby', 'scripts/epub_branding.rb', 'cover'],
+                          env={**os.environ, 'LOJBAN_TITLE': lojban_title},
+                          text=True, capture_output=True)
+
+# Chapter 3 prints the first two examples. The others use its radical,
+# glide and full-vowel rules.
+for spelling, encoded in (
+    ('do .io .ui', '  '),
+    (".i'i", ''),
+    ("fu'ivla", ''),
+    ('bio buo', ' '),
+    ('a e i o u y ai ei oi au', '         '),
+    ('bau.', ''),
+):
+    rendered = cover(spelling)
+    assert rendered.returncode == 0, rendered.stderr
+    line, = ET.fromstring(rendered.stdout).findall('.//{*}text[@font-family="Vrude"]')
+    assert line.text == encoded, (spelling, line.text, encoded)
+
+bad = cover('bq')
+assert bad.returncode != 0
+assert 'unsupported Zbalermorna cover word: bq' in bad.stderr
 PYTHON
 
 if [ "$fail" = 0 ]; then

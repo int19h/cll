@@ -10,6 +10,9 @@
 # and AUTHOR. scripts/build_epub.sh reads all but AUTHOR from .env, like
 # scripts/merge.sh does for the title page.
 
+require "open3"
+require "strscan"
+
 def xml_escape(s)
   s.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub('"', "&quot;")
 end
@@ -43,31 +46,86 @@ end
 
 def text_lines(lines, y, step, size, extra = "")
   lines.each_with_index.map do |line, i|
-    %(  <text x="800" y="#{y + i * step}" font-size="#{size}"#{extra}>#{xml_escape(line)}</text>)
+    %(  <text x="#{COVER_WIDTH / 2}" y="#{y + i * step}" font-size="#{size}"#{extra}>#{xml_escape(line)}</text>)
   end
 end
 
-# The cover accepts consonant-led words with vowel marks after their bases.
-# Use the book's encoding (chapters/03.xml, section-oddball-orthographies).
-# Use two vowel signs for a diphthong, as the book and the upstream IME do.
+# Radical and vowel forms follow chapters/03.xml, section-oddball-orthographies.
+# Use dedicated diphthong glyphs because librsvg disables standard ligatures.
 # https://jackhumbert.github.io/zbalermorna/unicode/
 ZLM_BASES = "ptkflscmxbdgvrzjn".chars.zip(
   (0xED80..0xED88).to_a + (0xED90..0xED97).to_a
-).to_h.freeze
-ZLM_MARKS = "aeiouy".chars.zip(0xEDA0..0xEDA5).to_h.freeze
+).to_h.merge("." => 0xED89, "'" => 0xED8A, "i" => 0xEDAA, "u" => 0xEDAB).freeze
+ZLM_MARKS = %w[a e i o u y ai ei oi au].zip(0xEDA0..0xEDA9).to_h.freeze
 
 def zbalermorna(title)
   title.split.map do |word|
-    syllables = word.scan(/[ptkflscmxbdgvrzjn](?:ai|ei|oi|au|[aeiouy])?/)
-    abort "epub_branding.rb: unsupported Zbalermorna cover word: #{word}" unless syllables.join == word
-    syllables.flat_map do |part|
-      [ZLM_BASES.fetch(part[0]), *part[1..].chars.map { |vowel| ZLM_MARKS.fetch(vowel) }]
-    end.pack("U*")
+    # The initial pause drops before a leading glide. An explicit period
+    # before an ordinary vowel, as in .i'i, still serves as its radical.
+    letters = StringScanner.new(word.sub(/\A\.(?=[iu][aeiouy])/, ""))
+    codepoints = []
+    until letters.eos?
+      radical = letters.scan(/[ptkflscmxbdgvrzjn.']|[iu](?=[aeiouy])/)
+      codepoints << ZLM_BASES.fetch(radical) if radical
+      vowel = letters.scan(/ai|ei|oi|au|[aeoy]|[iu](?![aeiouy])/)
+      codepoints << ZLM_MARKS.fetch(vowel) + (radical ? 0 : 0x10) if vowel
+      abort "epub_branding.rb: unsupported Zbalermorna cover word: #{word}" unless radical || vowel
+    end
+    codepoints.pack("U*")
   end.join(" ")
 end
 
+COVER_WIDTH = 1600
+COVER_HEIGHT = 2500
+TITLE_LINE_STEP = 180
 BACKGROUND = "#3f9b0b"   # grass green
 OUTLINE = "#1f4d06"      # separates the white shapes of the logo
+
+def cover_svg(title, body)
+  <<~SVG
+    <?xml version="1.0" encoding="UTF-8"?>
+    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="#{COVER_WIDTH}" height="#{COVER_HEIGHT}" viewBox="0 0 #{COVER_WIDTH} #{COVER_HEIGHT}">
+      <title>#{xml_escape(title)}</title>
+      #{body}
+    </svg>
+  SVG
+end
+
+def cover_ink(block, below)
+  fonts = ENV.fetch("FONTCONFIG_FILE") { File.expand_path("../epub/cover-fonts.conf", __dir__) }
+  above = -COVER_HEIGHT
+  dimensions = [above, below].map do |anchor|
+    # Export the ink of the block plus a reference square. A square above
+    # the ink makes the height give its bottom, and one below gives its top.
+    probe = %(<g id="measure">#{block}<rect x="#{COVER_WIDTH / 2}" y="#{anchor}" width="1" height="1"/></g>)
+    output, error, status = Open3.capture3({"FONTCONFIG_FILE" => fonts},
+      "rsvg-convert", "--format", "svg", "--export-id", "measure", stdin_data: cover_svg("", probe))
+    box = output[/viewBox="([^"]+)"/, 1]
+    abort "epub_branding.rb: could not measure cover ink: #{error}" unless status.success? && box
+    box.split.map(&:to_f).last(2)
+  end
+  upper, lower = dimensions
+  [below + 1 - lower[1], above + upper[1], [upper[0], lower[0]].max]
+rescue Errno::ENOENT
+  abort "epub_branding.rb: the cover needs rsvg-convert to measure its blocks"
+end
+
+def arrange_cover(blocks, title_lines)
+  extents = blocks.map { |block| cover_ink(block, COVER_HEIGHT + title_lines * TITLE_LINE_STEP) }
+  ink_height = extents.sum { |top, bottom, _| bottom - top }
+  max_width = extents.map(&:last).max
+  minimum_gap = COVER_HEIGHT * 0.075
+  gap_count = blocks.length + 1
+  scale = [1.0, COVER_WIDTH * 0.9 / max_width, (COVER_HEIGHT - gap_count * minimum_gap) / ink_height].min
+  gap = (COVER_HEIGHT - scale * ink_height) / gap_count
+  y = gap
+  x = COVER_WIDTH / 2.0 * (1 - scale)
+  blocks.zip(extents).map do |block, (top, bottom, _)|
+    translated_y = y - scale * top
+    y += scale * (bottom - top) + gap
+    %(<g transform="translate(#{x} #{translated_y}) scale(#{scale})">#{block}</g>)
+  end.join("\n")
+end
 
 # The Lojban logo, as on the cover of the first edition: two linked rings over
 # a cross of four arrows, in white. The drawing is centered on (cx, cy), and
@@ -107,26 +165,22 @@ when "fill"
            .gsub("REPLACEVERSION") { xml_escape(need("RELEASEINFO")) }
   print out
 when "cover"
-  title = wrap(need("TITLE"), 12)
-  author = need("AUTHOR")
+  title = need("TITLE")
+  lines = wrap(title, 12)
   lojban_title = zbalermorna(need("LOJBAN_TITLE"))
-  body = text_lines([lojban_title], 205, 0, 147, ' font-family="Vrude" xml:lang="jbo"')
-  body += text_lines(title, 420, 180, 150, ' font-weight="bold"')
-  by_y = 420 + title.length * 180 + 200
-  body += text_lines(["by"], by_y, 0, 80, ' font-style="italic" font-weight="bold"')
-  body += text_lines([author], by_y + 110, 0, 90, ' font-style="italic" font-weight="bold"')
-  body += text_lines(["revised by #{need("REVISER")}"], by_y + 230, 0, 70, ' font-style="italic"')
-  puts <<~SVG
-    <?xml version="1.0" encoding="UTF-8"?>
-    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1600" height="2500" viewBox="0 0 1600 2500">
-      <title>#{xml_escape(need("TITLE"))}</title>
-      <rect width="1600" height="2500" fill="#{BACKGROUND}"/>
-      <g fill="#ffffff" font-family="Linux Libertine O" text-anchor="middle">
-    #{body.join("\n")}
-      </g>
-    #{logo(800, 2050, 1.5)}
-    </svg>
-  SVG
+  credits = text_lines(["by"], 0, 0, 80, ' font-style="italic" font-weight="bold"')
+  credits += text_lines([need("AUTHOR")], 110, 0, 90, ' font-style="italic" font-weight="bold"')
+  credits += text_lines(["revised by #{need("REVISER")}"], 230, 0, 70, ' font-style="italic"')
+  text_blocks = [
+    text_lines([lojban_title], 0, 0, 147, ' font-family="Vrude" xml:lang="jbo"'),
+    text_lines(lines, 0, TITLE_LINE_STEP, 150, ' font-weight="bold"'),
+    credits,
+  ].map do |block|
+    %(<g fill="#ffffff" font-family="Linux Libertine O" text-anchor="middle">#{block.join("\n")}</g>)
+  end
+  blocks = text_blocks << logo(COVER_WIDTH / 2, 0, 1.5)
+  background = %(<rect width="#{COVER_WIDTH}" height="#{COVER_HEIGHT}" fill="#{BACKGROUND}"/>)
+  puts cover_svg(title, background + "\n" + arrange_cover(blocks, lines.length))
 else
   abort "usage: epub_branding.rb fill|cover"
 end

@@ -1,8 +1,9 @@
 Crisa Regular
 The vendored Crisa file matches the upstream download byte for byte.
 https://jackhumbert.github.io/zbalermorna/fonts/crisa-regular.otf
-The font names Jack Humbert as the author of the 2019 Lato adaptation.
-It identifies the SIL Open Font License 1.1. The text comes from Lato's archive.
+The copyright field records the 2011-2015 tyPoland Lukasz Dziedzic notice
+and Jack Humbert's 2019 adaptation. It reserves the name Lato. The OFL 1.1
+text comes from the Lato archive.
 https://www.latofonts.com/files/Lato2OFL.zip
 
 Linux Libertine and Linux Biolinum

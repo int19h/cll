@@ -4,6 +4,9 @@ Copyright 2017 The Playfair Display Project Authors
 
 Modified into Vrude for Lojban/Zbalermorna in 2020 by Jack Humbert.
 
+Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/)
+with Reserved Font Name "Lato".
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

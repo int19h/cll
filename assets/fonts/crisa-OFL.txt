@@ -1,5 +1,5 @@
-Copyright (c) 2010-2015, Łukasz Dziedzic (dziedzic@typoland.com),
-with Reserved Font Name Lato.
+Copyright (c) 2011-2015 by tyPoland Lukasz Dziedzic (http://www.typoland.com/)
+with Reserved Font Name "Lato".
 
 Modified into Crisa for Lojban/Zbalermorna in 2019 by Jack Humbert.
 

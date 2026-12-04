@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Exercise the real ePub packager with a small book and print-only assets."""
+from io import BytesIO
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -10,9 +12,60 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 
+from PIL import Image, ImageChops
+
 from safe_rmtree import safe_rmtree
 
 SOURCE = Path(__file__).resolve().parent.parent
+
+
+class CoverRendering(unittest.TestCase):
+    def cover_svg(self, english, lojban):
+        env = {**os.environ, 'TITLE': english, 'LOJBAN_TITLE': lojban,
+               'AUTHOR': 'John Woldemar Cowan', 'REVISER': 'the Lojban community',
+               'FONTCONFIG_FILE': str(SOURCE / 'epub/cover-fonts.conf')}
+        svg = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
+        return svg, env
+
+    def cover_png(self, svg, env):
+        png = subprocess.check_output(
+            ['rsvg-convert', '--width', '1920', '--height', '3000'], input=svg, env=env)
+        return Image.open(BytesIO(png)).convert('RGB')
+
+    def ink_bounds(self, image):
+        background = Image.new('RGB', image.size, image.getpixel((0, 0)))
+        return ImageChops.difference(image, background)
+
+    def gaps(self, image):
+        bounds = self.ink_bounds(image)
+        rows = [y for y in range(image.height) if bounds.crop((0, y, image.width, y+1)).getbbox()]
+        inside = sorted((b-a-1 for a, b in zip(rows, rows[1:]) if b > a+1), reverse=True)
+        return [rows[0], *inside[:3], image.height - 1 - rows[-1]]
+
+    def test_cover_spaces_its_four_ink_blocks_evenly(self):
+        for english in ('The Contemporary Lojban Language',
+                        'The Contemporary Lojban Language in the Modern World'):
+            with self.subTest(english=english):
+                svg, env = self.cover_svg(english, 'le cabna jbobau')
+                gaps = self.gaps(self.cover_png(svg, env))
+                self.assertEqual(len(gaps), 5)
+                self.assertGreater(min(gaps), 180, gaps)
+                self.assertLessEqual(max(gaps)-min(gaps), 3, gaps)
+
+    def test_cover_renders_dedicated_diphthong_pixels(self):
+        # Compare each word with the raster of its dedicated mark in Vrude,
+        # at the same place. Comparing only character codes missed the bug.
+        for vowel, codepoint in zip(('ai', 'ei', 'oi', 'au'), range(0xEDA6, 0xEDAA)):
+            with self.subTest(vowel=vowel):
+                svg, env = self.cover_svg('The Contemporary Lojban Language', 'b' + vowel)
+                actual = self.cover_png(svg, env)
+                tree = ET.fromstring(svg)
+                word, = tree.findall('.//{*}text[@font-family="Vrude"]')
+                word.text = '\uED90' + chr(codepoint)
+                reference = self.cover_png(ET.tostring(tree), env)
+                self.assertIsNotNone(self.ink_bounds(reference.crop((0, 0, 1920, 510))).getbbox())
+                self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
 
 
 class EpubAssets(unittest.TestCase):

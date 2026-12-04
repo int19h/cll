@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the real ePub packager with a small book and print-only assets."""
+from hashlib import sha256
 from io import BytesIO
 import json
 import os
@@ -7,6 +8,7 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -72,6 +74,67 @@ class CoverRendering(unittest.TestCase):
         self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
 
 
+class FontSubsets(unittest.TestCase):
+    def test_generated_text_layout_and_subset_hashes(self):
+        with tempfile.TemporaryDirectory(prefix='cll-epub-fonts-') as directory:
+            package = Path(directory)
+            for path in CJK_FONTS.values():
+                output = package / path
+                output.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(SOURCE / path, output)
+            (package / 'final.css').write_text(r"""
+@font-face { font-family: ko; src: url(assets/fonts/noto-cjk-korean-serif.otf); }
+@font-face { font-family: zh; src: url("assets/fonts/noto-cjk-simplified-chinese-serif.otf"); }
+@media screen { p[lang="zh"]::before { content: "\300C" attr(data-label); } }
+""", encoding='utf-8')
+            (package / 'index.xhtml').write_text(r"""
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><style>p[lang="zh"] { quotes: "\300D" "\300E"; }
+p[lang="zh"]::after { content: var(--marker, "\300F") leader("\3010"); }
+</style></head>
+<body><p lang="zh" data-label="&#x3011;" style="--marker: '\3014'">礼&#xFE00;</p>
+<p lang="ko">자모</p></body></html>
+""", encoding='utf-8')
+
+            process_fonts(package, SOURCE)
+            expected_hashes = {
+                'ko': '47042ce03c546d572246677b5d46b16355b94b3cae58affa38ca29d3194b41e4',
+                'zh': '14ff1fa96b16e0c6945308b2601b231a7f5616df7e95da799b956456009209a1',
+            }
+            digests = {language: sha256((package / path).read_bytes()).hexdigest()
+                       for language, path in CJK_FONTS.items()}
+            chinese = package / CJK_FONTS['zh']
+            pristine = chinese.read_bytes()
+            with TTFont(chinese) as font:
+                for point in (0x300C, 0x300D, 0x300E, 0x300F, 0x3010, 0x3011, 0x3014):
+                    self.assertIn(point, font.getBestCmap(), f'CSS-only U+{point:04X}')
+                uvs, = [table for table in font['cmap'].tables if table.format == 14]
+                self.assertIn((0x793C, 'cid59789'), uvs.uvsDict[0xFE00])
+
+            # Each edit leaves the other checks able to pass.
+            for tag in ('BASE', 'GSUB', 'cmap', 'coordinate', 'variation'):
+                with self.subTest(tag=tag), TTFont(BytesIO(pristine)) as font:
+                    if tag == 'coordinate':
+                        base = font['BASE'].table.HorizAxis.BaseScriptList.BaseScriptRecord[0]
+                        base.BaseScript.BaseValues.BaseCoord[2].Coordinate += 1
+                        message = 'changed baseline coordinates'
+                    elif tag == 'variation':
+                        font['cmap'].tables = [t for t in font['cmap'].tables if t.format != 14]
+                        message = 'changed Unicode variation mappings'
+                    elif tag == 'cmap':
+                        for table in font['cmap'].tables:
+                            if table.isUnicode():
+                                table.cmap.pop(0x300C, None)
+                        message = r'missing glyphs for U\+300C'
+                    else:
+                        del font[tag]
+                        message = f'missing layout tables: {tag}'
+                    font.save(chinese)
+                    with self.assertRaisesRegex(ValueError, message):
+                        process_fonts(package, SOURCE, check=True)
+            self.assertEqual(digests, expected_hashes)
+
+
 class EpubAssets(unittest.TestCase):
     def check_cover(self, archive):
         package = ET.fromstring(archive.read('content.opf'))
@@ -103,7 +166,7 @@ class EpubAssets(unittest.TestCase):
                 '.env', 'scripts/build_epub.sh', 'scripts/safe-rm-tree.sh',
                 'scripts/epub_branding.rb',
                 'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/epub_diagrams.rb',
-                'scripts/util.rb', 'scripts/epub_fonts.py',
+                'scripts/util.rb', 'scripts/epub_fonts.py', 'scripts/epub-font-requirements.txt',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
@@ -243,7 +306,8 @@ class EpubAssets(unittest.TestCase):
             def package(*options):
                 return subprocess.run(
                     ['bash', str(root / 'scripts/build_epub.sh'), str(root), *options],
-                    cwd=root, text=True, stdout=subprocess.PIPE,
+                    cwd=root, env={**os.environ, "CLL_EPUB_FONT_PYTHON": sys.executable},
+                    text=True, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                 )
 

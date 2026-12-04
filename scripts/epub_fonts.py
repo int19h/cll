@@ -3,6 +3,7 @@
 
 import argparse
 from collections import defaultdict
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 import unicodedata
 from urllib.parse import unquote, urlsplit
@@ -23,23 +24,70 @@ CRISA = Path("assets/fonts/crisa-regular.otf")
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 
-def font_urls(rules):
+def require_pinned_tools():
+    lock = Path(__file__).with_name("epub-font-requirements.txt")
+    for line in lock.read_text(encoding="utf-8").splitlines():
+        name, expected = line.split()[0].split("==")
+        try:
+            installed = version(name)
+        except PackageNotFoundError:
+            installed = "missing"
+        if installed != expected:
+            raise ValueError(
+                f"{name} {expected} is required (found {installed}). "
+                "Run scripts/install-epub-font-tools.sh build/epub-font-tools."
+            )
+
+
+def css_declarations(rules, context=""):
     for rule in rules:
-        if rule.type != "at-rule" or rule.content is None:
-            continue
-        if rule.lower_at_keyword != "font-face":
-            yield from font_urls(tinycss2.parse_rule_list(rule.content))
-            continue
-        for declaration in tinycss2.parse_declaration_list(rule.content):
-            if declaration.type != "declaration" or declaration.lower_name != "src":
-                continue
-            for token in declaration.value:
-                if token.type == "url":
-                    yield token.value
-                elif token.type == "function" and token.lower_name == "url":
-                    arguments = [arg for arg in token.arguments if arg.type != "whitespace"]
-                    if len(arguments) == 1 and arguments[0].type == "string":
-                        yield arguments[0].value
+        if rule.type == "declaration":
+            yield context, rule
+        elif rule.type in {"at-rule", "qualified-rule"} and rule.content is not None:
+            child_context = rule.lower_at_keyword if rule.type == "at-rule" else ""
+            yield from css_declarations(tinycss2.parse_blocks_contents(rule.content), child_context)
+
+
+def font_urls(tokens):
+    for token in tokens:
+        if token.type == "url":
+            yield token.value
+        elif token.type == "function" and token.lower_name == "url":
+            arguments = [arg for arg in token.arguments if arg.type not in {"whitespace", "comment"}]
+            if len(arguments) == 1 and arguments[0].type == "string":
+                yield arguments[0].value
+
+
+COUNTER_STRINGS = {"symbols", "additive-symbols", "prefix", "suffix", "negative", "pad"}
+
+
+def collect_css_text(tokens, text, attrs, counter_symbols=False):
+    for token in tokens:
+        if token.type == "string" or (counter_symbols and token.type == "ident"):
+            add_text(text, token.value)
+        elif token.type == "ident" and token.lower_value in {"open-quote", "close-quote"}:
+            text.update("\"'«»‹›‘’‚‛“”„‟「」『』《》〈〉")
+        elif token.type == "function":
+            name = token.lower_name
+            if name == "attr":
+                attr = next((arg for arg in token.arguments if arg.type not in {"whitespace", "comment"}), None)
+                if attr is not None and attr.type == "ident":
+                    attrs.add(attr.value)
+            if name in {"counter", "counters", "target-counter", "target-counters"}:
+                text.update("0123456789")
+            # Target URLs do not render. Separators and fallback symbols can.
+            if name not in {"url", "target-counter", "target-counters", "target-text"}:
+                collect_css_text(token.arguments, text, attrs, name == "symbols")
+            elif name == "target-counters":
+                for arg in token.arguments:
+                    if arg.type == "string":
+                        add_text(text, arg.value)
+
+
+def add_text(text, value):
+    text.update(value)
+    text.update(unicodedata.normalize("NFC", value))
+    text.update(unicodedata.normalize("NFD", value))
 
 
 def collect_text(element, by_language, language=""):
@@ -53,33 +101,77 @@ def collect_text(element, by_language, language=""):
         collect_text(child, by_language, language)
         values.append(child.tail)
     for value in filter(None, values):
-        text.update(value)
-        text.update(unicodedata.normalize("NFC", value))
-        text.update(unicodedata.normalize("NFD", value))
+        add_text(text, value)
 
 
 def package_inputs(root):
     references = set()
     by_language = defaultdict(set)
+    generated = by_language[""]
+    attrs = set()
+    documents = []
 
-    def read_stylesheet(css, location):
-        for url in font_urls(tinycss2.parse_stylesheet(css)):
-            parts = urlsplit(url)
-            if not parts.path or parts.scheme or parts.netloc:
-                continue
-            path = (location.parent / unquote(parts.path)).resolve()
-            if path.is_relative_to(root):
-                references.add(path.relative_to(root))
+    def read_css(css, location):
+        for context, declaration in css_declarations(tinycss2.parse_blocks_contents(css)):
+            name = declaration.lower_name
+            if context == "font-face" and name == "src":
+                for url in font_urls(declaration.value):
+                    parts = urlsplit(url)
+                    if not parts.path or parts.scheme or parts.netloc:
+                        continue
+                    path = (location.parent / unquote(parts.path)).resolve()
+                    if path.is_relative_to(root):
+                        references.add(path.relative_to(root))
+            elif name in {"content", "quotes"} or name.startswith("--"):
+                collect_css_text(declaration.value, generated, attrs)
+            elif context == "counter-style" and name in COUNTER_STRINGS:
+                collect_css_text(declaration.value, generated, attrs, counter_symbols=True)
 
     for path in sorted(root.rglob("*")):
         if path.suffix == ".css":
-            read_stylesheet(path.read_text(encoding="utf-8"), path)
+            read_css(path.read_text(encoding="utf-8"), path)
         elif path.suffix in (".html", ".xhtml"):
             document = ET.parse(path).getroot()
+            documents.append(document)
             collect_text(document, by_language)
-            for style in document.findall(".//{*}style"):
-                read_stylesheet(style.text or "", path)
+            for element in document.iter():
+                if element.tag.rsplit("}", 1)[-1] == "style":
+                    read_css(element.text or "", path)
+                if css := element.get("style"):
+                    read_css(css, path)
+    if attrs:
+        for document in documents:
+            for element in document.iter():
+                for name in attrs & element.attrib.keys():
+                    add_text(generated, element.attrib[name])
     return references, by_language
+
+
+def baseline_coordinates(font):
+    if "BASE" not in font:
+        return ()
+    table = font["BASE"].table
+    return tuple(
+        (axis_name, tuple(axis.BaseTagList.BaselineTag), tuple(
+            (row.BaseScriptTag, row.BaseScript.BaseValues.DefaultIndex,
+             tuple(coord.Coordinate for coord in row.BaseScript.BaseValues.BaseCoord))
+            for row in axis.BaseScriptList.BaseScriptRecord if row.BaseScript.BaseValues
+        ))
+        for axis_name in ("HorizAxis", "VertAxis")
+        if (axis := getattr(table, axis_name)) is not None and axis.BaseTagList is not None
+    )
+
+
+def variation_mappings(font, points):
+    return {
+        (base, selector): glyph
+        for table in font["cmap"].tables if table.format == 14
+        for selector, mappings in table.uvsDict.items() if selector in points
+        for base, glyph in mappings if base in points
+    }
+
+
+LAYOUT_TABLES = {"BASE", "GDEF", "GPOS", "GSUB", "VORG", "hhea", "hmtx", "vhea", "vmtx"}
 
 
 def require_glyphs(path, expected, cmap):
@@ -90,6 +182,7 @@ def require_glyphs(path, expected, cmap):
 
 
 def process(package, source, check=False):
+    require_pinned_tools()
     references, by_language = package_inputs(package)
     files = {
         path.relative_to(package) for path in package.rglob("*")
@@ -125,18 +218,33 @@ def process(package, source, check=False):
             cmap = original.getBestCmap()
             expected = (points & cmap.keys()) | required[path]
             require_glyphs(path, expected, cmap)
-            if not check and path in CJK_FONTS.values():
+            cjk = path in CJK_FONTS.values()
+            if cjk:
+                tables = LAYOUT_TABLES.intersection(original.keys())
+                baselines = baseline_coordinates(original)
+                variations = variation_mappings(original, points)
+            if cjk and not check:
                 options = subset.Options()
                 options.layout_features = ["*"]
                 options.name_IDs = ["*"]
                 options.name_languages = ["*"]
                 options.name_legacy = True
                 cutter = subset.Subsetter(options=options)
-                cutter.populate(unicodes=expected)
+                # FontTools keeps format 14 mappings when it receives both
+                # the base characters and the requested selectors.
+                selectors = {selector for _, selector in variations}
+                cutter.populate(unicodes=expected | selectors)
                 cutter.subset(original)
                 original.save(output)
         with TTFont(output) as packaged:
             require_glyphs(path, expected, packaged.getBestCmap())
+            if cjk:
+                if missing := tables.difference(packaged.keys()):
+                    raise ValueError(f"{path}: missing layout tables: {', '.join(sorted(missing))}")
+                if baseline_coordinates(packaged) != baselines:
+                    raise ValueError(f"{path}: changed baseline coordinates")
+                if variation_mappings(packaged, points) != variations:
+                    raise ValueError(f"{path}: changed Unicode variation mappings")
 
 
 def main():

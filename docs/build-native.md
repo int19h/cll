@@ -46,7 +46,10 @@ It runs beside the Prince pipeline and writes `build/cll-context.pdf`.
 - **EPUB**: `zip` (the package is assembled by `scripts/build_epub.sh`).
   The installer needs `curl` and `unzip`.
   The cover needs `rsvg-convert` and `fc-match` (`librsvg2-bin` and `fontconfig` on Debian and Ubuntu).
-  Font packaging needs FontTools and tinycss2 (`python3-fonttools` and `python3-tinycss2` on Debian and Ubuntu).
+  Font packaging needs Python with `venv` support (`python3-venv` on Debian and Ubuntu).
+  Run `scripts/install-epub-font-tools.sh build/epub-font-tools` before building the ePub.
+  The installer uses the same wheel versions and hashes as Docker and CI.
+  If you install the tools elsewhere, set `CLL_EPUB_FONT_PYTHON` to that environment's `bin/python`.
   Fontconfig must resolve the four Linux Libertine faces from the checkout.
   The check needs a Java runtime (`default-jre-headless` or `default-jre`).
   The ePub target runs EPUBCheck 5.4.0.

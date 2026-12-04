@@ -133,21 +133,29 @@ class EpubAssets(unittest.TestCase):
 </body>
 </html>
 ''')
+            (xhtml / 'last-index.html').write_text('''<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Index</title></head>
+<body>
+<p><a class="glossterm" href="glossary.html#valsi-klama">klama</a>
+<a class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p hidden="hidden"><a class="glossterm" href="glossary.html#valsi-zasti">zasti</a></p>
+</body></html>
+''')
             (xhtml / 'glossary.html').write_text('''<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"><head><title>Glossary</title></head>
 <body><section class="glossary"><h1>Glossary</h1>
-<p id="valsi-klama">klama</p><p id="valsi-cadzu">cadzu</p>
+<p id="valsi-cadzu">cadzu</p><p id="valsi-klama">klama</p><p id="valsi-zasti">zasti</p>
 <p><a class="glossterm" href="#valsi-klama">klama</a></p>
 </section></body></html>
 ''')
             math = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
-            cards = {'valsi-klama': {
+            cards = {'valsi-cadzu': {'word': 'cadzu', 'definition': 'walks', 'rafsi': ['dzu']}, 'valsi-klama': {
                 'word': 'klama', 'type': 'gismu', 'rafsi': ['kla'],
                 'definition': '<span class="math-nobreak">' + math + '-way</span> comes/goes',
                 'glosses': 'come & go',
                 'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.'
                          '<img src="./assets/media/chapter-tour.png" alt="Diagram"/>',
-            }, 'valsi-cadzu': {'word': 'cadzu', 'definition': 'walks', 'rafsi': ['dzu']}}
+            }}
             data_path = build / 'words-data.js'
             data_path.write_text(f'window.CLL_WORDS = {json.dumps(cards)};\n')
             (build / 'cll.xml').write_text('''<book xmlns="http://docbook.org/ns/docbook">
@@ -167,7 +175,7 @@ class EpubAssets(unittest.TestCase):
 </html>
 '''
             (nav / 'toc.xhtml').write_bytes(toc_bytes)
-            (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\n')
+            (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\nlast-index.html\n')
 
             def package(*options):
                 return subprocess.run(
@@ -232,7 +240,8 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(archive.read('toc.xhtml'), toc_bytes)
                 manifest = ET.fromstring(archive.read('content.opf'))
                 refs = [item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')]
-                self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml'])
+                self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml', 'lastindexhtml'])
+                self.assertNotIn('word-notes.xhtml', archive.namelist())
                 names = set(archive.namelist())
                 self.assertIn('chapter.html', names)
                 self.assertIn('assets/media/logo.png', names)
@@ -296,7 +305,7 @@ class EpubAssets(unittest.TestCase):
                 epub_type = '{http://www.idpf.org/2007/ops}type'
                 note_id = 'word-card-valsi-klama'
                 refs = [link for link in chapter.findall('.//{*}a') if link.get(epub_type) == 'noteref']
-                self.assertEqual([link.get('href') for link in refs], [f'#{note_id}'] * 2)
+                self.assertEqual([link.get('href') for link in refs], [f'word-notes.xhtml#{note_id}'] * 2)
                 for ident in ('hidden-duplicate', 'hidden-only', 'hidden-attribute', 'aria-hidden',
                               'hidden-button', 'hidden-index', 'hidden-display', 'hidden-visibility',
                               'hidden-content', 'inert-link', 'template-link', 'dialog-link'):
@@ -305,8 +314,34 @@ class EpubAssets(unittest.TestCase):
                         link = chapter.find(f'.//{{*}}a[@id="{ident}"]')
                         self.assertEqual(link.attrib, original.attrib)
                 self.assertEqual(len(chapter.findall('.//{*}a[@href="chapter.html#valsi-bridi"]')), 1)
-                self.assertEqual(len(chapter.findall('.//{*}aside')), 1)
-                note = chapter.find(f'.//{{*}}aside[@id="{note_id}"]')
+                notes_file = 'word-notes.xhtml'
+                self.assertNotIn(notes_file, rich.read('toc.xhtml').decode())
+                self.assertNotIn(notes_file, rich.read('index.html').decode())
+                notes_page = ET.fromstring(rich.read(notes_file))
+                section = notes_page.find('.//{*}section')
+                self.assertEqual(section.get(epub_type), 'endnotes')
+                self.assertEqual(section.get('role'), 'doc-endnotes')
+                self.assertEqual(section.findtext('{*}h1'), 'Word notes')
+                notes = section.findall('{*}aside')
+                self.assertEqual([note.get('id') for note in notes],
+                                 ['word-card-valsi-cadzu', note_id])
+                self.assertTrue(all(note.get(epub_type) == 'footnote' for note in notes))
+
+                destinations = {f"{notes_file}#{note.get('id')}" for note in notes}
+                incoming = []
+                for file in rich.namelist():
+                    if not file.endswith(('.html', '.xhtml')) or file == notes_file:
+                        continue
+                    page = ET.fromstring(rich.read(file))
+                    self.assertFalse(page.findall('.//{*}aside[@class="epub-word-note"]'), file)
+                    incoming.extend(link.get('href') for link in page.findall('.//{*}a')
+                                    if link.get(epub_type) == 'noteref')
+                self.assertEqual(set(incoming), destinations)
+                self.assertEqual(incoming.count(f'{notes_file}#{note_id}'), 3)
+                self.assertEqual(incoming.count(f'{notes_file}#word-card-valsi-cadzu'), 1)
+                last_index = ET.fromstring(rich.read('last-index.html'))
+                self.assertIsNotNone(last_index.find('.//{*}a[@href="glossary.html#valsi-zasti"]'))
+                note = section.find(f'{{*}}aside[@id="{note_id}"]')
                 self.assertEqual(note.get(epub_type), 'footnote')
                 self.assertEqual(note.findtext('.//{*}strong[@class="epub-word-note-headword"]'), 'klama')
                 self.assertEqual(note.findtext('.//{*}span[@class="epub-word-note-label epub-word-note-type"]'), 'gismu')
@@ -348,9 +383,13 @@ class EpubAssets(unittest.TestCase):
                 self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-cadzu"]'))
                 self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-klama"]'))
                 manifest = ET.fromstring(rich.read('content.opf'))
-                self.assertEqual(manifest.find('.//{*}item[@href="chapter.html"]').get('properties'), 'mathml')
-                self.assertEqual([item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')],
-                                 ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml'])
+                item = manifest.find('.//{*}item[@href="word-notes.xhtml"]')
+                self.assertEqual(item.get('media-type'), 'application/xhtml+xml')
+                self.assertEqual(item.get('properties'), 'mathml')
+                itemrefs = manifest.findall('{*}spine/{*}itemref')
+                self.assertEqual([ref.get('idref') for ref in itemrefs],
+                                 ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml', 'lastindexhtml', item.get('id')])
+                self.assertEqual(itemrefs[-1].get('linear'), 'no')
                 self.check_cover(rich)
                 self.assertEqual(rich.read('assets/media/cover.png'), plain.read('assets/media/cover.png'))
 
@@ -362,6 +401,7 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(fast.read('chapter.html'), plain.read('chapter.html'))
                 self.assertEqual(fast.read('glossary.html'), plain.read('glossary.html'))
                 self.assertEqual(fast.read('final.css'), plain.read('final.css'))
+                self.assertNotIn('word-notes.xhtml', fast.namelist())
                 self.check_cover(fast)
 
             # Only fast mode tolerates missing cards for a visible glossary link.
@@ -394,7 +434,7 @@ class EpubAssets(unittest.TestCase):
             result = package()
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('spine.txt is missing', result.stdout)
-            (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\n')
+            (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\nlast-index.html\n')
 
             # Unknown reader assets must still fail instead of disappearing.
             (xhtml / 'assets/media/unknown.bin').write_bytes(b'unknown')

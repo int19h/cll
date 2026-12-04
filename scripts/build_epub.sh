@@ -98,11 +98,14 @@ ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
 # Keep the shared diagram sizing when a reader rewrites src.
 sed -i 's@img\[src\$="/chapter-2-diagram\.svg\.png"\]@img.epub-predication-diagram@' "$epubbuilddir/final.css"
 cat "$srcdir/reading-colors.css" "$srcdir/diagrams.css" >> "$epubbuilddir/final.css"
+notes_file=word-notes.xhtml
 # Fast builds use placeholder glossary definitions and an empty card table.
 if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]
 then
-  ruby "$basedir/scripts/epub_word_cards.rb" "$builddir/words-data.js" "${html_pages[@]}"
-  cat "$srcdir/word-notes.css" >> "$epubbuilddir/final.css"
+  ruby "$basedir/scripts/epub_word_cards.rb" "$builddir/words-data.js" "$epubbuilddir/$notes_file" "${html_pages[@]}"
+  if [ -f "$epubbuilddir/$notes_file" ]; then
+    cat "$srcdir/word-notes.css" >> "$epubbuilddir/final.css"
+  fi
 fi
 
 # The stylesheet run wrote the finished navigation document (issue #208).
@@ -178,6 +181,10 @@ do
   id="$(echo $ref | tr -d '_./-')"
   echo "<itemref linear=\"yes\" idref=\"$id\"/>" >>$epubbuilddir/content.opf
 done <"$navdir/spine.txt"
+if [ -f "$notes_file" ]; then
+  id="$(echo "$notes_file" | tr -d '_./-')"
+  echo "<itemref linear=\"no\" idref=\"$id\"/>" >>"$epubbuilddir/content.opf"
+fi
 
 cat $srcdir/content.opf.s3 >>$epubbuilddir/content.opf
 

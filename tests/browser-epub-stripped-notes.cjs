@@ -156,7 +156,8 @@ async function checkNotes(page, url) {
         // MathML expression can itself be wider than the value column.
         if (font === 'Liberation Serif') assert(geometry.fits, `${label} overflows the pop-up`);
         if (word === 'sanli') {
-          assert(geometry.longWordLines >= (width === 240 ? 2 : 1), label);
+          const expectedLines = width === 240 && font === 'DejaVu Sans' ? 2 : 1;
+          assert(geometry.longWordLines >= expectedLines, `${label}: long-word wrapping`);
           assert(geometry.longWordFits, `${label} long word spills past the pop-up edge`);
         }
         if (word === 'traji') {

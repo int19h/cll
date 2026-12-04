@@ -40,7 +40,9 @@ span.comment {
 
 @media (max-width: 512px) {
   .book > .titlepage .title {
-    font-size: 1.65em;
+    font-size: 1.4em;
+    margin-inline: -0.55em;
+    width: auto;
   }
 }
 

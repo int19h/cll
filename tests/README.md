@@ -132,8 +132,10 @@ node tests/browser-epub-diagrams.cjs build/epub-rich build/epub-diagrams-screens
 ### EPUB title page
 
 Set the Playwright variables shown above. Run the test on a packaged EPUB
-directory. It checks wrapping at phone widths and text scaling from both
-reader root and body settings. Pass `chromium` to use the CI browser.
+directory. Install Fontconfig and DejaVu Serif (`fontconfig` and
+`fonts-dejavu-core` on Ubuntu). The test checks wrapping in bundled Libertine
+and a wider reader font at 100%, 150%, and 200%. It tests both reader root
+and body settings. Pass `chromium` to use the CI browser.
 
 ```sh
 node tests/browser-epub-titlepage.cjs build/epub-rich webkit build/epub-titlepage-screenshots

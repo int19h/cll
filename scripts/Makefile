@@ -189,8 +189,9 @@ ifdef copydir
 endif
 
 # Solo builds (-s) use the real glossary. Only -t disables its generation.
+fast_glossary_flag := $(filter -t,$(lastword $(test)))
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
-	scripts/generate_glossary.rb -b "$(builddir)" $(filter -t,$(lastword $(test))) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
+	scripts/generate_glossary.rb -b "$(builddir)" $(fast_glossary_flag) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
 
 # Do the actual chunking work.
 # offline=no skips sw.js. Any other value writes it.
@@ -306,20 +307,36 @@ $(builddir)/cll-typst.pdf: $(builddir)/cll_processed_xhtml.xml scripts/docbook_t
 #*******
 # EPUB
 #*******
-.PHONY: epub
+.PHONY: epub epub_rich
 epub: $(builddir)/cll.epub
 ifdef copydir
 	mkdir -p $(copydir)
 	cp $(builddir)/cll.epub $(copydir)/cll.epub
 endif
 
-$(builddir)/cll.epub: $(builddir)/epub-xhtml/index.html scripts/build_epub.sh scripts/epub_pages.rb scripts/check_epub_nav.rb scripts/epub_branding.rb scripts/run-epubcheck.sh scripts/install-epubcheck.sh .env epub/mimetype epub/* epub/META-INF/container.xml
+epub_package_inputs := $(builddir)/epub-xhtml/index.html scripts/build_epub.sh scripts/epub_pages.rb scripts/check_epub_nav.rb scripts/epub_branding.rb scripts/run-epubcheck.sh scripts/install-epubcheck.sh .env epub/mimetype epub/* epub/META-INF/container.xml
+
+$(builddir)/cll.epub: $(epub_package_inputs)
 	scripts/build_epub.sh $(PWD)
 	mv $(builddir)/cll.epub $(builddir)/cll.tmp.epub
 	ruby scripts/check_epub_nav.rb $(builddir)/epub $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
 	scripts/run-epubcheck.sh $(builddir)/cll.tmp.epub
 # Warnings stay in the log. An error stops the build before this move.
 	mv $(builddir)/cll.tmp.epub $(builddir)/cll.epub
+
+epub_rich: $(builddir)/cll-rich.epub
+ifdef copydir
+	mkdir -p $(copydir)
+	cp $(builddir)/cll-rich.epub $(copydir)/cll-rich.epub
+endif
+
+$(builddir)/cll-rich.epub: $(epub_package_inputs) $(builddir)/words-data.js scripts/epub_word_cards.rb
+	scripts/build_epub.sh $(PWD) --word-cards $(fast_glossary_flag)
+	mv $(builddir)/cll-rich.epub $(builddir)/cll-rich.tmp.epub
+	ruby scripts/check_epub_nav.rb $(builddir)/epub-rich $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
+	scripts/run-epubcheck.sh $(builddir)/cll-rich.tmp.epub
+# Warnings stay in the log. An error stops the build before this move.
+	mv $(builddir)/cll-rich.tmp.epub $(builddir)/cll-rich.epub
 
 # Note that the epub doesn't rely on the PDF, but rather on the HTML
 # that is used to build the PDF, but it amounts to the same thing

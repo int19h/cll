@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the real ePub packager with a small book and print-only assets."""
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,10 +21,10 @@ class EpubAssets(unittest.TestCase):
             for relative in (
                 '.env', 'scripts/build_epub.sh', 'scripts/safe-rm-tree.sh',
                 'scripts/epub_branding.rb',
-                'scripts/epub_pages.rb', 'scripts/util.rb',
+                'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/util.rb',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
-                'epub/content.opf.s3', 'epub/cover.html',
+                'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
             ):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -34,7 +35,7 @@ class EpubAssets(unittest.TestCase):
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
-            (xhtml / 'final.css').write_text('body { color: black; }')
+            (xhtml / 'final.css').write_text('body { color: black; }\n')
             extra_types = {
                 'sample.ttf': 'font/ttf', 'sample.woff': 'font/woff',
                 'sample.woff2': 'font/woff2', 'sample.gif': 'image/gif',
@@ -75,12 +76,46 @@ class EpubAssets(unittest.TestCase):
 <body>
 <h1 class="title"><a id="chapter"></a>Chapter <a id="c1"></a></h1>
 <p summary="drop"><a id="indexterm"></a>Reader text.</p>
-<p>Reader content.</p>
+<p>Reader content.
+<a class="glossterm" href="glossary.html#valsi-klama">klama</a>
+<a class="glossterm" aria-hidden="false" href="glossary.html#valsi-klama">klama</a>
+<a class="glossterm" href="chapter.html#valsi-bridi">bridi</a>
+<a href="glossary.html#valsi-klama">Read the glossary</a>
+</p>
+<div class="display-none supplemental">
+<p><a id="hidden-duplicate" class="glossterm" href="glossary.html#valsi-klama">klama</a></p>
+<p><a id="hidden-only" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+</div>
+<p hidden="hidden"><a id="hidden-attribute" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p><a id="aria-hidden" aria-hidden="true" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<div class="guibutton"><a id="hidden-button" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></div>
+<div class="whole-index"><h3><a id="hidden-index" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></h3></div>
+<p style="color:black; DISPLAY: /* hidden */ none !important"><a id="hidden-display" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p style="visibility: collapse"><a id="hidden-visibility" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p style="content-visibility: hidden"><a id="hidden-content" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<p inert="inert"><a id="inert-link" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></p>
+<template><a id="template-link" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></template>
+<dialog><a id="dialog-link" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></dialog>
 <dl><dt id="valsi-bridi">First</dt><dd></dd></dl>
 <dl><dt>Second</dt><dd>Two</dd></dl>
 </body>
 </html>
 ''')
+            (xhtml / 'glossary.html').write_text('''<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Glossary</title></head>
+<body><section class="glossary"><h1>Glossary</h1>
+<p id="valsi-klama">klama</p><p id="valsi-cadzu">cadzu</p>
+<p><a class="glossterm" href="#valsi-klama">klama</a></p>
+</section></body></html>
+''')
+            math = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
+            cards = {'valsi-klama': {
+                'word': 'klama', 'type': 'gismu', 'rafsi': ['kla'],
+                'definition': math + ' comes/goes', 'glosses': 'come & go',
+                'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.',
+            }, 'valsi-cadzu': {'word': 'cadzu', 'definition': 'walks', 'rafsi': ['dzu']}}
+            data_path = build / 'words-data.js'
+            data_path.write_text(f'window.CLL_WORDS = {json.dumps(cards)};\n')
             (build / 'cll.xml').write_text('''<book xmlns="http://docbook.org/ns/docbook">
 <info><releaseinfo>fixture-version</releaseinfo></info></book>''')
             # The stylesheets write these. The packager copies the navigation
@@ -98,11 +133,11 @@ class EpubAssets(unittest.TestCase):
 </html>
 '''
             (nav / 'toc.xhtml').write_bytes(toc_bytes)
-            (nav / 'spine.txt').write_text('index.html\nchapter.html\n')
+            (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\n')
 
-            def package():
+            def package(*options):
                 return subprocess.run(
-                    ['bash', str(root / 'scripts/build_epub.sh'), str(root)],
+                    ['bash', str(root / 'scripts/build_epub.sh'), str(root), *options],
                     cwd=root, text=True, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                 )
@@ -139,7 +174,7 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(archive.read('toc.xhtml'), toc_bytes)
                 manifest = ET.fromstring(archive.read('content.opf'))
                 refs = [item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')]
-                self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml'])
+                self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml'])
                 names = set(archive.namelist())
                 self.assertIn('chapter.html', names)
                 self.assertIn('assets/media/logo.png', names)
@@ -181,6 +216,62 @@ class EpubAssets(unittest.TestCase):
                                      or name == 'offline.js' or name.endswith('/offline.js')
                                      for name in names))
 
+            basic = (build / 'cll.epub').read_bytes()
+            result = package('--word-cards')
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual((build / 'cll.epub').read_bytes(), basic)
+            with zipfile.ZipFile(build / 'cll-rich.epub') as rich, zipfile.ZipFile(build / 'cll.epub') as plain:
+                self.assertEqual(rich.read('glossary.html'), plain.read('glossary.html'))
+                self.assertEqual(rich.read('toc.xhtml'), plain.read('toc.xhtml'))
+                self.assertEqual(plain.read('final.css'), b'body { color: black; }\n')
+                self.assertEqual(rich.read('final.css'), plain.read('final.css') +
+                                 (SOURCE / 'epub/word-notes.css').read_bytes())
+                self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
+                chapter = ET.fromstring(rich.read('chapter.html'))
+                epub_type = '{http://www.idpf.org/2007/ops}type'
+                note_id = 'word-card-valsi-klama'
+                refs = [link for link in chapter.findall('.//{*}a') if link.get(epub_type) == 'noteref']
+                self.assertEqual([link.get('href') for link in refs], [f'#{note_id}'] * 2)
+                for ident in ('hidden-duplicate', 'hidden-only', 'hidden-attribute', 'aria-hidden',
+                              'hidden-button', 'hidden-index', 'hidden-display', 'hidden-visibility',
+                              'hidden-content', 'inert-link', 'template-link', 'dialog-link'):
+                    with self.subTest(hidden=ident):
+                        original = ET.fromstring(plain.read('chapter.html')).find(f'.//{{*}}a[@id="{ident}"]')
+                        link = chapter.find(f'.//{{*}}a[@id="{ident}"]')
+                        self.assertEqual(link.attrib, original.attrib)
+                self.assertEqual(len(chapter.findall('.//{*}a[@href="chapter.html#valsi-bridi"]')), 1)
+                self.assertEqual(len(chapter.findall('.//{*}aside')), 1)
+                note = chapter.find(f'.//{{*}}aside[@id="{note_id}"]')
+                self.assertEqual(note.get(epub_type), 'footnote')
+                self.assertEqual(note.findtext('.//{*}strong[@class="epub-word-note-headword"]'), 'klama')
+                self.assertEqual(note.findtext('.//{*}span[@class="epub-word-note-label epub-word-note-type"]'), 'gismu')
+                self.assertEqual(note.findtext('.//{*}em[@class="epub-word-note-value"]'), 'kla')
+                self.assertEqual([label.text for label in note.findall('.//{*}strong[@class="epub-word-note-label"]')],
+                                 ['Glosses', 'Notes'])
+                self.assertIsNotNone(note.find('.//{*}span[@class="epub-word-note-meta"]'))
+                self.assertIn('rafsi kla', ''.join(note.itertext()))
+                self.assertIn('come & go', ''.join(note.itertext()))
+                self.assertIsNotNone(note.find('.//{http://www.w3.org/1998/Math/MathML}math'))
+                self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-cadzu"]'))
+                self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-klama"]'))
+                manifest = ET.fromstring(rich.read('content.opf'))
+                self.assertEqual(manifest.find('.//{*}item[@href="chapter.html"]').get('properties'), 'mathml')
+                self.assertEqual([item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')],
+                                 ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml'])
+
+            # This is the exact table generate_glossary.rb -t --word-cards emits.
+            data_path.write_text('window.CLL_WORDS = {};\n')
+            result = package('--word-cards', '-t')
+            self.assertEqual(result.returncode, 0, result.stdout)
+            with zipfile.ZipFile(build / 'cll-rich.epub') as fast, zipfile.ZipFile(build / 'cll.epub') as plain:
+                self.assertEqual(fast.read('chapter.html'), plain.read('chapter.html'))
+                self.assertEqual(fast.read('glossary.html'), plain.read('glossary.html'))
+
+            # Only fast mode tolerates missing cards for a visible glossary link.
+            result = package('--word-cards')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('chapter.html: no word card for glossary entry valsi-klama', result.stdout)
+
             # A page named by the stylesheet list must be in the package.
             (nav / 'spine.txt').write_text('index.html\nchapter.html\nmissing.html\n')
             result = package()
@@ -206,7 +297,7 @@ class EpubAssets(unittest.TestCase):
             result = package()
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('spine.txt is missing', result.stdout)
-            (nav / 'spine.txt').write_text('index.html\nchapter.html\n')
+            (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\n')
 
             # Unknown reader assets must still fail instead of disappearing.
             (xhtml / 'assets/media/unknown.bin').write_bytes(b'unknown')

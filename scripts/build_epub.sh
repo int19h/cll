@@ -2,14 +2,21 @@
 
 set -e
 
-if [ ! "$1" ]
-then
-  echo "Give base dir as sole argument."
+usage() {
+  echo "Usage: build_epub.sh BASE-DIR [--word-cards [-t]]" >&2
   exit 1
-fi
+}
+[ -n "${1-}" ] && [ "$#" -le 3 ] || usage
+case "${2-}:${3-}" in
+  :) suffix="" ;;
+  --word-cards:|--word-cards:-t) suffix="-rich" ;;
+  *) usage ;;
+esac
+
 basedir="$1"
 builddir="$basedir/build"
-epubbuilddir="$builddir/epub"
+epubbuilddir="$builddir/epub$suffix"
+archive="$builddir/cll$suffix.epub"
 srcdir="$basedir/epub"
 
 # The title and the publisher come from .env, like the title page that
@@ -48,6 +55,12 @@ then
   exit 1
 fi
 ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
+# Fast builds use placeholder glossary definitions and an empty card table.
+if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]
+then
+  ruby "$basedir/scripts/epub_word_cards.rb" "$builddir/words-data.js" "${html_pages[@]}"
+  cat "$srcdir/word-notes.css" >> "$epubbuilddir/final.css"
+fi
 
 # The stylesheet run wrote the finished navigation document (issue #208).
 navdir="$builddir/epub-nav"
@@ -128,6 +141,6 @@ cat $srcdir/content.opf.s3 >>$epubbuilddir/content.opf
 $brand cover >$epubbuilddir/assets/media/cover.svg
 $brand fill <$srcdir/cover.html >$epubbuilddir/cover.html
 
-rm -f $basedir/build/cll.epub
+rm -f -- "$archive"
 
-zip -q -X -r $basedir/build/cll.epub mimetype *
+zip -q -X -r "$archive" mimetype *

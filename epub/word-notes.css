@@ -1,0 +1,125 @@
+/* Keep rules on the fields so they also apply when a reader copies the
+   contents of the aside into its own pop-up. */
+.epub-word-note {
+  margin: 0.9em 0;
+}
+
+.epub-word-note-header,
+.epub-word-note-definition,
+.epub-word-note-glosses,
+.epub-word-note-notes,
+.epub-word-note-footer {
+  margin: 0;
+  line-height: 1.35;
+  text-align: left;
+  text-indent: 0;
+  overflow-wrap: anywhere;
+}
+
+.epub-word-note-headword {
+  margin-right: 0.55em;
+  font-size: 1.25em;
+}
+
+.epub-word-note-meta {
+  font-size: 0.94em;
+}
+
+.epub-word-note-label {
+  font-variant: small-caps;
+  font-weight: normal;
+  letter-spacing: 0.03em;
+}
+
+/* The reader can set page colors independently of the system theme. */
+.epub-word-note-type,
+.epub-word-note-value {
+  color: inherit;
+}
+
+/* The Readium Electron navigator paints its footnote dialog white by
+   default, #333333 at night, and --RS__backgroundColor in sepia.
+   Thorium also uses these flags for custom palettes. Match the standard
+   settings before overriding Readium's !important color reset. */
+:is(:root[data-readiumcss="yes"] dialog#r2-popup-dialog .r2-footnote-container,
+    :root[style*="--calibre-viewer-background-color:"] body.calibre-footnote-container) .epub-word-note-type {
+  --cll-note-light-accent: #0b486b;
+  --cll-note-dark-accent: #b2ddfa;
+}
+
+:is(:root[data-readiumcss="yes"] dialog#r2-popup-dialog .r2-footnote-container,
+    :root[style*="--calibre-viewer-background-color:"] body.calibre-footnote-container) .epub-word-note-value {
+  --cll-note-light-accent: #713b0d;
+  --cll-note-dark-accent: #ffd396;
+}
+
+:root[data-readiumcss="yes"]:not([style*="--USER__backgroundColor"], [style*="--USER__textColor"]):is(
+  [style*="--USER__appearance: readium-default-on;"]:not([style*="--RS__backgroundColor"], [style*="--RS__textColor"]),
+  [style*="--USER__appearance: readium-sepia-on;"][style*="--RS__backgroundColor: #faf4e8;"][style*="--RS__textColor: black;"]
+) dialog#r2-popup-dialog .r2-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
+  color: var(--cll-note-light-accent) !important;
+}
+
+:root[data-readiumcss="yes"]:not([style*="--USER__backgroundColor"], [style*="--USER__textColor"]):is(
+  [style*="--USER__appearance: readium-night-on;"][style*="--RS__backgroundColor: #121212;"][style*="--RS__textColor: #fff;"]
+) dialog#r2-popup-dialog .r2-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
+  color: var(--cll-note-dark-accent) !important;
+}
+
+/* Calibre paints the background outside the footnote iframe and exposes its
+   exact palette inside. Its option to override book colors can still win. */
+:root:is(
+  [style*="--calibre-viewer-background-color: #ffffff;"][style*="--calibre-viewer-foreground-color: #000000;"],
+  [style*="--calibre-viewer-background-color: #F6F3E9;"][style*="--calibre-viewer-foreground-color: #39322B;"]
+) body.calibre-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
+  color: var(--cll-note-light-accent);
+}
+
+:root:is(
+  [style*="--calibre-viewer-background-color: #000000;"][style*="--calibre-viewer-foreground-color: #ffffff;"],
+  [style*="--calibre-viewer-background-color: #39322B;"][style*="--calibre-viewer-foreground-color: #F6F3E9;"]
+) body.calibre-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
+  color: var(--cll-note-dark-accent);
+}
+
+.epub-word-note-definition {
+  margin-top: 0.4em;
+}
+
+.epub-word-note-glosses,
+.epub-word-note-notes {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  column-gap: 0.6em;
+  align-items: baseline;
+}
+
+.epub-word-note-glosses {
+  margin-top: 0.3em;
+}
+
+/* Scale the note text without changing the shared column widths. */
+.epub-word-note-glosses > .epub-word-note-label,
+.epub-word-note-notes > *,
+.epub-word-note-footer {
+  font-size: 0.94em;
+}
+
+.epub-word-note-notes,
+.epub-word-note-footer {
+  margin-top: 0.55em;
+  padding-top: 0.35em;
+  border-top: 1px dotted;
+}
+
+.epub-word-note-notes a,
+.epub-word-note-footer a {
+  color: inherit;
+  text-decoration: underline dashed;
+  text-underline-offset: 0.16em;
+  border-bottom: 0;
+}
+
+.epub-word-note-notes a[lang="jbo"] {
+  font-style: italic;
+}

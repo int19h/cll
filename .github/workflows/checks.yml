@@ -113,7 +113,7 @@ jobs:
       - name: Check ePub word notes copied without their stylesheet
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
-            node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich section-word-card-test.html
+            node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich chapter-word-card-test.html
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest

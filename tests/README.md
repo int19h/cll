@@ -101,7 +101,7 @@ with the same small fixture CI builds:
 node tests/browser-epub-stripped-notes.cjs chromium build/epub-word-notes-test
 
 ./cll_build -n -s -T epub_rich tests/fixtures/word-card-chapter.xml
-node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich section-word-card-test.html
+node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich chapter-word-card-test.html
 ```
 
 Use `webkit` in place of `chromium` to run the same checks in WebKit.

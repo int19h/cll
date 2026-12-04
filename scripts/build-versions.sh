@@ -92,7 +92,7 @@ baseline_commit="${BASELINE_COMMIT:?}"
 # shellcheck source=site-versions.sh
 . scripts/site-versions.sh
 rows="$(site_rows "$tsv")"
-bs_sha="$(cat scripts/build-site.sh scripts/site-versions.sh scripts/docbook-diff.py scripts/docbook-diff.xsl scripts/docbook-diff-html5.xsl scripts/docbook-diff-style.xsl | sha256sum | cut -c1-64)"
+bs_sha="$(cat scripts/build-site.sh scripts/site-versions.sh scripts/docbook-diff.py scripts/docbook-diff-gloss.rb scripts/docbook-diff.xsl scripts/docbook-diff-html5.xsl scripts/docbook-diff-style.xsl | sha256sum | cut -c1-64)"
 # Must match runs-on in .github/workflows/pages.yml (issue #312).
 toolchain="ubuntu-26.04"
 cache_tag="site-build-cache"

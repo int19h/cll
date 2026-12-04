@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DocBook-level visual diff of the book (issue #127).
 
-    docbook-diff.py [--repo DIR] [--stats FILE] OLD NEW OUT_TREE
+    docbook-diff.py [--repo DIR] [--stats FILE] [--gloss-cells FILE] OLD NEW OUT_TREE
     docbook-diff.py finish BUILT_INDEX OUT_DIR --old-label X --new-label Y
                     [--assets PREFIX] [--stats FILE]
 
@@ -42,7 +42,9 @@ section's number in the table of contents and collapses fully added or
 deleted table rows into one marked row. Per-section visible change kinds
 travel in the stats file under "sections"; see finish().
 
-Standard library only.
+For editions with semantic place names, use the edition's Ruby gloss
+splitter to keep annotation inside the renderer's cells. --gloss-cells can
+supply that splitter for a fixture tree.
 """
 import argparse
 import copy
@@ -51,6 +53,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
@@ -130,10 +133,10 @@ CAPTION_DIRECT_INLINE = {'anchor', 'indexterm', 'remark', 'annotation'}
 # Inline elements diffed as one token (never descended into): their text is
 # used by the build, they have no text, their destination is meaningful, or
 # their DTD content model forbids <phrase> children.
-ATOM = {'xref', 'link', 'valsi', 'glossterm', 'footnoteref', 'inlinemediaobject',
+ATOM = {'xref', 'link', 'valsi', 'place', 'glossterm', 'footnoteref', 'inlinemediaobject',
         'mmlinlinemath', 'inlineequation', 'imageobject', 'math', 'svg'} | NO_PHRASE
 LIVE_ATOMS = {'xref', 'footnoteref', 'inlinemediaobject', 'mmlinlinemath',
-              'inlineequation', 'math', 'mmlmath', 'svg'}
+              'inlineequation', 'math', 'mmlmath', 'svg', 'place'}
 # Structural elements whose own text is only indentation: no phrase may be
 # put directly in them.
 STRUCT = {'tr', 'row', 'thead', 'tbody', 'tfoot', 'tgroup', 'table',
@@ -164,7 +167,7 @@ FLAGGABLE = {
     'simplelist',
     # inlines
     'member', 'phrase', 'emphasis', 'quote', 'foreignphrase', 'jbophrase',
-    'valsi', 'cmevla', 'letteral', 'diphthong', 'morphology', 'veljvo',
+    'valsi', 'place', 'cmevla', 'letteral', 'diphthong', 'morphology', 'veljvo',
     'citetitle', 'subscript', 'superscript', 'xref', 'link', 'glossterm',
     'filename', 'literal', 'dbinlinemath', 'comment', 'rafsi',
     'inlineequation', 'inlinemediaobject', 'mathphrase',
@@ -424,18 +427,82 @@ def inline_text(el, out, nested):
             out.append(ch.tail)
 
 
+MATH_CONTAINERS = {'dbmath', 'dbinlinemath', 'mmlmath', 'mmlinlinemath', 'math',
+                   'equation', 'informalequation', 'inlineequation', 'mathphrase'}
+GLOSS_CELL_ROLE = 'diff-gloss-cell'
+
+
+def read_chapters(src, other):
+    ents = entity_map([src, other])
+    return [(name, parse(src.read('chapters/' + name), ents))
+            for name in src.files('chapters', {'.xml'})]
+
+
+def normalize_legacy_places(parent, in_math=False):
+    """Use semantic place atoms for legacy labels in prose of older editions."""
+    tag = local(parent.tag)
+    if tag in ('title', 'caption'):
+        in_math = False
+    elif tag in MATH_CONTAINERS or is_foreign(parent):
+        in_math = True
+    preceding, slot = parent, 'text'
+    for child in parent:
+        text = getattr(preceding, slot) or ''
+        if (not in_math and local(child.tag) == 'subscript' and not child.attrib
+                and not len(child) and re.fullmatch(r'[1-9][0-9]*', child.text or '')
+                and text.endswith('x')):
+            setattr(preceding, slot, text[:-1] or None)
+            child.tag = 'place'
+            child.text = 'x' + child.text
+        elif is_el(child):
+            normalize_legacy_places(child, in_math)
+        if is_el(child) or child.tail:
+            preceding, slot = child, 'tail'
+
+
+def pack_gloss_cells(chapters, renderer):
+    """Keep each renderer-defined column together during annotation."""
+    rows = [row for _, root in chapters for element in root.iter()
+            for row in element if is_row(row, element)]
+    if not rows:
+        return {}
+    original = {row: (row.text, list(row)) for row in rows}
+    request = ET.Element('rows')
+    request.extend(rows)
+    script = Path(__file__).with_name('docbook-diff-gloss.rb')
+    with tempfile.NamedTemporaryFile(suffix='.rb', mode='w', encoding='utf-8') as source:
+        source.write(renderer)
+        source.flush()
+        result = subprocess.run(['ruby', str(script), source.name],
+                                input=ET.tostring(request, encoding='utf-8'),
+                                stdout=subprocess.PIPE, check=True)
+    packed = ET.fromstring(result.stdout)
+    if len(packed) != len(rows):
+        raise ValueError('Gloss renderer returned a different number of rows')
+    for row, rendered in zip(rows, packed):
+        row.text = None
+        row[:] = list(rendered)
+        for cell in row:
+            cell.tail = ' '
+    return original
+
+
+def restore_unmarked_gloss_rows(original):
+    for row, (text, children) in original.items():
+        if not any(el.get('revisionflag') in ('added', 'deleted', 'changed') for el in row.iter()):
+            row.text = text
+            row[:] = children
+
+
 class Book:
-    def __init__(self, src, ents):
-        self.src = src
-        self.files = []            # (name, root)
+    def __init__(self, files):
+        self.files = files
         self.blocks = []
         self.groups = {}           # id -> alias set
         self.ids = {}              # id -> element
         self.parent = {}
-        names = src.files('chapters', {'.xml'})
-        for name in names:
-            root = parse(src.read('chapters/' + name), ents)
-            self.files.append((name, root))
+        self.row_keys = {}         # element -> ordered renderer cell keys
+        for name, root in files:
             for p in root.iter():
                 for c in p:
                     self.parent[c] = p
@@ -488,7 +555,7 @@ class Book:
                 text = ''.join(out) if t in VERBATIM else ws(''.join(out))
                 if t in VERBATIM:
                     text = '\n'.join(' '.join(l.split()) for l in text.splitlines() if l.strip())
-                if text:
+                if text or (is_row(el, self.parent.get(el)) and is_packed_row(el)):
                     self.blocks.append(Block(name, t, text, el, path))
                 for n in nested:
                     walk(n, path)
@@ -531,11 +598,26 @@ def finalize(old, new):
         return f
     for book in (old, new):
         r = rep(book.groups)
+
+        def idkey(target):
+            return re.sub(r'^(.*)$', r, target).strip('\x01\x02')
+
         for b in book.blocks:
             t = re.sub('\x01([^\x02]*)\x02', r, b.text)
             t = PUNCT_AFTER.sub('', PUNCT_BEFORE.sub('', t))
             b.text = t
-            b.key = re.sub(r'\s*([^\w\s])\s*', r'\1', t)
+            if is_row(b.el, book.parent.get(b.el)) and is_packed_row(b.el):
+                cells = []
+                for cell in b.el:
+                    parts = []
+                    inline_text(cell, parts, [])
+                    text = ws(re.sub('\x01([^\x02]*)\x02', r, ''.join(parts)))
+                    keys = tuple(token.key for token in Flat(cell, book.parent, idkey=idkey).content())
+                    cells.append((text, keys))
+                book.row_keys[b.el] = tuple(cells)
+                b.key = ('interlinear-row', b.tag, book.row_keys[b.el])
+            else:
+                b.key = re.sub(r'\s*([^\w\s])\s*', r'\1', t)
     return rep
 
 
@@ -548,11 +630,13 @@ def sim(a, b):
     return sm.ratio()
 
 
-def pair_region(olds, news, thresh=0.5):
+def pair_region(olds, news, thresh=0.5, score=None):
+    if score is None:
+        score = lambda a, b: sim(a.text, b.text)
     n, m = len(olds), len(news)
     if n * m > 4000:
-        return [(i, i) for i in range(min(n, m)) if sim(olds[i].text, news[i].text) >= thresh]
-    S = [[sim(olds[i].text, news[j].text) for j in range(m)] for i in range(n)]
+        return [(i, i) for i in range(min(n, m)) if score(olds[i], news[i]) >= thresh]
+    S = [[score(a, b) for b in news] for a in olds]
     D = [[0.0] * (m + 1) for _ in range(n + 1)]
     for i in range(n - 1, -1, -1):
         for j in range(m - 1, -1, -1):
@@ -585,13 +669,30 @@ def align(old, new):
     ka = [ids.setdefault(b.key, len(ids)) for b in old.blocks]
     kb = [ids.setdefault(b.key, len(ids)) for b in new.blocks]
     sm = difflib.SequenceMatcher(None, ka, kb, autojunk=False)
-    for op, i1, i2, j1, j2 in sm.get_opcodes():
+    stable_rows = {}
+    for op, i1, i2, j1, _ in sm.get_opcodes():
         if op == 'equal':
             for k in range(i2 - i1):
-                link(old.blocks[i1 + k], new.blocks[j1 + k], 'eq')
+                a, b = old.blocks[i1 + k], new.blocks[j1 + k]
+                link(a, b, 'eq')
+                if a.el in old.row_keys:
+                    stable_rows[a.el] = b.el
+
+    def score(a, b):
+        a_row, b_row = a.el in old.row_keys, b.el in new.row_keys
+        if a_row or b_row:
+            if not (a_row and b_row and a.tag == b.tag):
+                return 0.0
+            a_parallel, b_parallel = parallel_row(old, a.el), parallel_row(new, b.el)
+            if b_parallel is not None and stable_rows.get(a_parallel) is b_parallel:
+                return 1.0
+        return sim(a.text, b.text)
+
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == 'equal':
             continue
         olds, news = old.blocks[i1:i2], new.blocks[j1:j2]
-        pairs = pair_region(olds, news) if olds and news else []
+        pairs = pair_region(olds, news, score=score) if olds and news else []
         for x, y in pairs:
             link(olds[x], news[y], 'chg')
         for b in olds:
@@ -613,7 +714,7 @@ def align(old, new):
                     link(dels[a1 + k], inss[b1 + k], 'move')
         elif (op == 'replace' and 0 < n < len(mops) - 1
               and mops[n - 1][0] == 'equal' and mops[n + 1][0] == 'equal'):
-            for x, y in pair_region(dels[a1:a2], inss[b1:b2], 0.6):
+            for x, y in pair_region(dels[a1:a2], inss[b1:b2], 0.6, score):
                 link(dels[a1 + x], inss[b1 + y], 'movechg')
 
 
@@ -671,6 +772,70 @@ class Tok:
 def is_row(el, parent):
     return local(el.tag) in ('jbo', 'gloss') and parent is not None and \
         local(parent.tag) == 'interlinear-gloss'
+
+
+def is_packed_row(row):
+    return len(row) > 0 and all(cell.get('role') == GLOSS_CELL_ROLE for cell in row)
+
+
+def parallel_row(book, row):
+    """Find the Lojban row that supplies columns for a gloss."""
+    if local(row.tag) != 'gloss':
+        return None
+    siblings = list(book.parent[row])
+    for sibling in reversed(siblings[:siblings.index(row)]):
+        if local(sibling.tag) in ('jbo', 'jbophrase'):
+            return sibling if sibling in book.row_keys else None
+    return None
+
+
+def column_anchors(old_parallel, new_parallel, old_width, new_width):
+    """Match equal parallel cells in order, preferring columns that did not move."""
+    old = old_parallel[:old_width]
+    new = new_parallel[:new_width]
+    if old_parallel == new_parallel:
+        return list(zip(range(len(old)), range(len(new))))
+
+    # Prefer the most matches. For repeated readings, prefer the least displacement.
+    n, m = len(old), len(new)
+    scores = [[(0, 0)] * (m + 1) for _ in range(n + 1)]
+    anchors = set()
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            best = max(scores[i + 1][j], scores[i][j + 1])
+            if old[i] == new[j] and old[i][1]:
+                count, distance = scores[i + 1][j + 1]
+                match = count + 1, distance - abs(i - j)
+                if match >= best:
+                    best = match
+                    anchors.add((i, j))
+            scores[i][j] = best
+
+    result = []
+    i = j = 0
+    while i < n and j < m:
+        if (i, j) in anchors:
+            result.append((i, j))
+            i += 1
+            j += 1
+        elif scores[i + 1][j] == scores[i][j]:
+            i += 1
+        else:
+            j += 1
+    return result
+
+
+def lojban_column_pairs(old, new):
+    """Align Lojban columns, including replacements between unchanged cells."""
+    pairs = []
+    old_start = new_start = 0
+    anchors = column_anchors(old, new, len(old), len(new))
+    for old_end, new_end in anchors:
+        pairs.extend(zip(range(old_start, old_end), range(new_start, new_end)))
+        pairs.append((old_end, new_end))
+        old_start, new_start = old_end + 1, new_end + 1
+    pairs.extend(zip(range(old_start, len(old)), range(new_start, len(new))))
+    return pairs
 
 
 def writable(el, parent=None):
@@ -1484,6 +1649,10 @@ class Differ:
             if b.status not in ('chg', 'movechg'):
                 continue
             o = b.partner
+            if b.el in self.new.row_keys and o.el in self.old.row_keys:
+                old_parallel, new_parallel = self.parallel_cell_keys(o.el, b.el)
+                if len(b.el) == len(o.el) or (old_parallel and old_parallel == new_parallel):
+                    continue
             fo = Flat(o.el, self.old.parent, o.tag in VERBATIM)
             fn = Flat(b.el, self.new.parent, b.tag in VERBATIM)
             ko = [t.key for t in fo.content()]
@@ -1531,6 +1700,25 @@ class Differ:
             b.status, p.status = 'del', 'ins'
             b.partner = p.partner = None
             self.count('moves_demoted')
+        self.split_glosses_without_shared_grid()
+
+    def split_glosses_without_shared_grid(self):
+        # Enforce this after similarity and move decisions, including exact matches.
+        old_rows = {b.el: b for b in self.old.blocks if b.el in self.old.row_keys}
+        new_rows = {b.el: b for b in self.new.blocks if b.el in self.new.row_keys}
+        for new in new_rows.values():
+            old = new.partner
+            if new.tag != 'gloss' or old is None:
+                continue
+            old_lojban = old_rows.get(parallel_row(self.old, old.el))
+            new_lojban = new_rows.get(parallel_row(self.new, new.el))
+            if old_lojban is None and new_lojban is None:
+                continue
+            if old_lojban is not None and new_lojban is not None and old_lojban.partner is new_lojban:
+                continue
+            old.status, new.status = 'del', 'ins'
+            old.partner = new.partner = None
+            self.count('glosses_split_with_lojban')
 
     def representable(self, O):
         t = local(O.tag)
@@ -1656,13 +1844,100 @@ class Differ:
             self.count('changed_blocks')
             return
         verb = b.tag in VERBATIM
-        fo = Flat(o.el, self.old.parent, verb, self._old_key)
-        fn = Flat(b.el, self.parent_of, verb, self._new_key)
+        if b.el in self.new.row_keys and o.el in self.old.row_keys:
+            changed = self.diff_gloss_cells(o.el, b.el)
+        else:
+            changed = self.diff_inline(o.el, b.el, verb)
+        self.count('changed_blocks' if changed else 'changed_blocks_ws_only')
+
+    def parallel_cell_keys(self, old, new):
+        return (self.old.row_keys.get(parallel_row(self.old, old), ()),
+                self.new.row_keys.get(parallel_row(self.new, new), ()))
+
+    def interlinear_column_pairs(self, old, new):
+        if local(new.tag) == 'jbo':
+            return lojban_column_pairs(self.old.row_keys[old], self.new.row_keys[new])
+        old_lojban, new_lojban = self.parallel_cell_keys(old, new)
+        return [(i, j) for i, j in lojban_column_pairs(old_lojban, new_lojban)
+                if i < len(old) and j < len(new)]
+
+    def diff_gloss_cells(self, old, new):
+        old_cells, new_cells = list(old), list(new)
+        old_keys, new_keys = self.old.row_keys[old], self.new.row_keys[new]
+        anchors = self.interlinear_column_pairs(old, new)
+
+        def compare_cell(oi, ni):
+            if old_keys[oi] == new_keys[ni]:
+                return False
+            if not self.diff_inline(old_cells[oi], new_cells[ni]):
+                new_cells[ni].set('revisionflag', 'changed')
+            return True
+
+        changed = False
+        old_start = new_start = 0
+        for old_end, new_end in anchors + [(len(old_cells), len(new_cells))]:
+            matcher = difflib.SequenceMatcher(
+                None, old_keys[old_start:old_end], new_keys[new_start:new_end], autojunk=False)
+            for op, i1, i2, j1, j2 in matcher.get_opcodes():
+                if op == 'equal':
+                    continue
+                pairs = min(i2 - i1, j2 - j1)
+                for offset in range(pairs):
+                    changed |= compare_cell(old_start + i1 + offset, new_start + j1 + offset)
+                for ni in range(new_start + j1 + pairs, new_start + j2):
+                    cell = new_cells[ni]
+                    if not new_keys[ni][1] and not len(cell):
+                        cell.text = '\u00a0'
+                    cell.set('revisionflag', 'added')
+                    changed = True
+                removed = old_cells[old_start + i1 + pairs:old_start + i2]
+                if removed:
+                    self.mark_removed_gloss_cells(
+                        new, removed, new_cells[new_start:new_end], j1 + pairs)
+                    changed = True
+            if old_end < len(old_cells):
+                changed |= compare_cell(old_end, new_end)
+            old_start, new_start = old_end + 1, new_end + 1
+        return changed
+
+    def mark_removed_gloss_cells(self, row, removed, gap, position):
+        nodes = []
+        for cell in removed:
+            if nodes:
+                nodes.append(' ')
+            copy_cell = self.sanitize(cell)
+            nodes.append(copy_cell.text or ('\u00a0' if not len(copy_cell) else ''))
+            for child in copy_cell:
+                nodes.extend([child, child.tail or ''])
+        note = make_phrase('deleted', nodes)
+        if not gap:
+            # A removed column with no new counterpart belongs outside the grid.
+            group = self.parent_of[row]
+            paragraph = ET.SubElement(group, 'para')
+            paragraph.text = 'Removed gloss cells: ' if local(row.tag) == 'gloss' else 'Removed Lojban cells: '
+            paragraph.append(note)
+            self.parent_of[paragraph] = group
+            self.parent_of[note] = paragraph
+        elif position < len(gap):
+            anchor = gap[position]
+            note.tail, anchor.text = ' ' + (anchor.text or ''), None
+            anchor.insert(0, note)
+        else:
+            anchor = gap[-1]
+            if len(anchor):
+                anchor[-1].tail = (anchor[-1].tail or '') + ' '
+            else:
+                anchor.text = (anchor.text or '') + ' '
+            anchor.append(note)
+
+    def diff_inline(self, old, new, verb=False):
+        fo = Flat(old, self.old.parent, verb, self._old_key)
+        fn = Flat(new, self.parent_of, verb, self._new_key)
         ko = [t.key for t in fo.toks]
         kn = [t.key for t in fn.toks]
         sm = difflib.SequenceMatcher(None, ko, kn, autojunk=False)
         ed = Editor(fn, self.parent_of)
-        whole = local(b.el.tag) in SINGLETON and sm.ratio() < 0.5
+        whole = local(new.tag) in SINGLETON and sm.ratio() < 0.5
         ops = sm.get_opcodes()
         if whole:
             ops = [('replace', 0, len(ko), 0, len(kn))]
@@ -1690,7 +1965,7 @@ class Differ:
                     nodes.append(' ')     # pure deletion before a word
                 if not ed.mark_deleted(nodes, j1):
                     self.count('deleted_words_dropped')
-                    self.dropped_words.append(o.el)
+                    self.dropped_words.append(old)
                 changed = True
         ed.apply(bounds=self.bounds)
         note_after = {}
@@ -1703,9 +1978,9 @@ class Differ:
             parent.insert(list(parent).index(after_el) + 1, note)
             self.parent_of[note] = parent
             note_after[id(anchor_el)] = note
-        if changed and needs_para_for_phrase(b.el, self.parent_of):
-            wrap_caption_inline_runs(b.el, self.parent_of)
-        self.count('changed_blocks' if changed else 'changed_blocks_ws_only')
+        if changed and needs_para_for_phrase(new, self.parent_of):
+            wrap_caption_inline_runs(new, self.parent_of)
+        return changed
 
     def _old_key(self, i):
         return self.id_rep_old(re.match('(.*)', i, re.S)).strip('\x01\x02')
@@ -1717,6 +1992,14 @@ class Differ:
     def insert_old(self):
         so = Summary(self.old)
         self.so = so
+        self.deleted_lojban_rows = {}
+        self.new_lojban_for_gloss = {}
+        self.last_new_gloss = {}
+        for row in self.new.row_keys:
+            lojban = parallel_row(self.new, row)
+            if lojban is not None:
+                self.new_lojban_for_gloss[row] = lojban
+                self.last_new_gloss[lojban] = row
         deleted_files = []
         todo = []
 
@@ -1741,6 +2024,8 @@ class Differ:
             if not self.place(O, nodes):
                 self.unplaced.append(O)
                 self.count('unplaced')
+            elif O in self.old.row_keys and len(nodes) == 1 and local(nodes[0].tag) == 'jbo':
+                self.deleted_lojban_rows[O] = nodes[0]
         return deleted_files
 
     def old_file_of(self, root):
@@ -2040,6 +2325,11 @@ class Differ:
         """Insert nodes (the reconstruction of old-only O) at O's old place
         in the new book."""
         old, so = self.old, self.so
+        lojban = self.deleted_lojban_rows.get(parallel_row(old, O))
+        if lojban is not None:
+            self.insert_after(lojban, nodes)
+            return True
+        inserting_lojban = local(O.tag) == 'jbo' and O in old.row_keys
         P = old.parent.get(O)
         sibs = [c for c in P if is_el(c)]
         idx = sibs.index(O)
@@ -2048,6 +2338,10 @@ class Differ:
                 S = [b for b in so.blocks_under(X) if b.status in SURV][-1]
                 Xn = self.counterpart(X, S)
                 if Xn is not None:
+                    if inserting_lojban:
+                        # Keep the surrounding new word row and glosses together.
+                        lojban = self.new_lojban_for_gloss.get(Xn, Xn)
+                        Xn = self.last_new_gloss.get(lojban, Xn)
                     anchor = self._anchor_after(Xn)
                     self.insert_after(Xn, self.merge_singletons(self.parent_of[anchor], nodes))
                     return True
@@ -2057,6 +2351,8 @@ class Differ:
                 S = [b for b in so.blocks_under(X) if b.status in SURV][0]
                 Xn = self.counterpart(X, S)
                 if Xn is not None:
+                    if inserting_lojban:
+                        Xn = self.new_lojban_for_gloss.get(Xn, Xn)
                     anchor = self._anchor_before(Xn)
                     self.insert_before(Xn, self.merge_singletons(self.parent_of[anchor], nodes))
                     return True
@@ -2550,14 +2846,28 @@ def main():
     ap.add_argument('out')
     ap.add_argument('--repo', default='.')
     ap.add_argument('--stats')
+    ap.add_argument('--gloss-cells', type=Path)
     a = ap.parse_args()
     t0 = time.perf_counter()
     repo = Path(a.repo).resolve()
     so, sn = Source(a.old, repo), Source(a.new, repo)
-    # Each book expands entities with its own definitions, so a changed
-    # definition shows as a change of the text. The other tree only fills
-    # in a name that this tree does not define.
-    old, new = Book(so, entity_map([so, sn])), Book(sn, entity_map([sn, so]))
+    # Each book prefers its own entity definitions.
+    old_chapters, new_chapters = read_chapters(so, sn), read_chapters(sn, so)
+    uses_places = any(local(el.tag) == 'place' for _, root in new_chapters for el in root.iter())
+    if uses_places:
+        for _, root in old_chapters:
+            normalize_legacy_places(root)
+    if a.gloss_cells:
+        renderer = a.gloss_cells.read_text(encoding='utf-8')
+    elif uses_places and 'gloss-cells.rb' in sn.files('scripts', {'.rb'}):
+        renderer = sn.read('scripts/gloss-cells.rb')
+    else:
+        renderer = None
+    original_rows = {}
+    if renderer is not None:
+        pack_gloss_cells(old_chapters, renderer)
+        original_rows = pack_gloss_cells(new_chapters, renderer)
+    old, new = Book(old_chapters), Book(new_chapters)
     rep = finalize(old, new)
     t1 = time.perf_counter()
     align(old, new)
@@ -2568,6 +2878,7 @@ def main():
     d.annotate_new()
     deleted_files = d.insert_old()
     d.require_complete()
+    restore_unmarked_gloss_rows(original_rows)
     outdir = Path(a.out) / 'chapters'
     new_names = {n for n, _ in new.files}
     roots = [r for _, r in new.files]

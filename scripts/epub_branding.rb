@@ -68,6 +68,12 @@ end
 def zbalermorna(title)
   title.split.map do |word|
     unsupported_zbalermorna_word(word, "written commas are unsupported") if word.include?(",")
+    if word.match?(/[^.]\.+[^.]/)
+      unsupported_zbalermorna_word(word, "put a space between words separated by a period")
+    end
+    if word.match?(/(?<![aeiouy])'|'(?![aeiouy])/)
+      unsupported_zbalermorna_word(word, "an apostrophe must be between vowels")
+    end
     if word.match?(/[#{ZLM_CONSONANTS}]\.*\z/)
       unsupported_zbalermorna_word(word, "words ending in a consonant are unsupported")
     end

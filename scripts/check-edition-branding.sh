@@ -132,6 +132,7 @@ for spelling, encoded in (
     ('i .i', ' '),
     ('a e u au', '   '),
     ('bau.', ''),
+    ("ki'e .u'e", ' '),
 ):
     rendered = cover(spelling)
     assert rendered.returncode == 0, rendered.stderr
@@ -142,6 +143,14 @@ for spelling, reason in (
     ('katrinas', 'ending in a consonant'),
     ('.katrinas.', 'ending in a consonant'),
     ('.meiin.', 'ending in a consonant'),
+    ('.akut. bu', 'ending in a consonant'),
+    ('.akut.bu', 'space between words'),
+    ("ki'e.u'e", 'space between words'),
+    ("ki'e..u'e", 'space between words'),
+    ("akut'", 'apostrophe must be between vowels'),
+    (".akut'bu", 'apostrophe must be between vowels'),
+    ("'iba", 'apostrophe must be between vowels'),
+    ('bau\u200bdo', 'expected a radical'),
     ('kla,ma', 'written commas'),
     ('.ue,in.', 'written commas'),
     ('bio', 'a glide cannot follow'),
@@ -151,7 +160,7 @@ for spelling, reason in (
 ):
     rejected = cover(spelling)
     assert rejected.returncode != 0, spelling
-    assert f'unsupported Zbalermorna cover word: {spelling}' in rejected.stderr
+    assert f'unsupported Zbalermorna cover word: {spelling.split()[0]}' in rejected.stderr
     assert reason in rejected.stderr
     assert 'supports only native words (cmavo, gismu and lujvo)' in rejected.stderr
     assert 'does not detect borrowings' in rejected.stderr

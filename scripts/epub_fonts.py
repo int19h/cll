@@ -122,7 +122,7 @@ def package_inputs(root):
                     path = (location.parent / unquote(parts.path)).resolve()
                     if path.is_relative_to(root):
                         references.add(path.relative_to(root))
-            elif name in {"content", "quotes"} or name.startswith("--"):
+            elif name in {"content", "quotes", "string-set"} or name.startswith("--"):
                 collect_css_text(declaration.value, generated, attrs)
             elif context == "counter-style" and name in COUNTER_STRINGS:
                 collect_css_text(declaration.value, generated, attrs, counter_symbols=True)
@@ -232,8 +232,8 @@ def process(package, source, check=False):
                 cutter = subset.Subsetter(options=options)
                 # FontTools keeps format 14 mappings when it receives both
                 # the base characters and the requested selectors.
-                selectors = {selector for _, selector in variations}
-                cutter.populate(unicodes=expected | selectors)
+                variation_points = {point for pair in variations for point in pair}
+                cutter.populate(unicodes=expected | variation_points)
                 cutter.subset(original)
                 original.save(output)
         with TTFont(output) as packaged:

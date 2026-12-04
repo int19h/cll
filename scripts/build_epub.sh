@@ -26,7 +26,7 @@ read_var() {
   grep "^$1=" "$basedir/.env" | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'
 }
 export TITLE="$(read_var TITLE)"
-export LOJBAN_TITLE="$(read_var LOJBAN_TITLE)"
+export ZBALERMORNA_TITLE="$(read_var ZBALERMORNA_TITLE)"
 export PUBLISHER="$(read_var PUBLISHER)"
 export PUBLISHER_DISCLAIMER="$(read_var PUBLISHER_DISCLAIMER)"
 export REVISER="$(read_var REVISER)"

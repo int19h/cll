@@ -20,8 +20,11 @@ SOURCE = Path(__file__).resolve().parent.parent
 
 
 class CoverRendering(unittest.TestCase):
-    def cover_svg(self, english, lojban):
-        env = {**os.environ, 'TITLE': english, 'LOJBAN_TITLE': lojban,
+    def cover_svg(self, english):
+        key = 'ZBALERMORNA_TITLE='
+        title = next(line.removeprefix(key).strip('"') for line in
+                     (SOURCE / '.env').read_text().splitlines() if line.startswith(key))
+        env = {**os.environ, 'TITLE': english, 'ZBALERMORNA_TITLE': title,
                'AUTHOR': 'John Woldemar Cowan', 'REVISER': 'the Lojban community',
                'FONTCONFIG_FILE': str(SOURCE / 'epub/cover-fonts.conf')}
         svg = subprocess.check_output(
@@ -47,25 +50,23 @@ class CoverRendering(unittest.TestCase):
         for english in ('The Contemporary Lojban Language',
                         'The Contemporary Lojban Language in the Modern World'):
             with self.subTest(english=english):
-                svg, env = self.cover_svg(english, 'le cabna jbobau')
+                svg, env = self.cover_svg(english)
                 gaps = self.gaps(self.cover_png(svg, env))
                 self.assertEqual(len(gaps), 5)
                 self.assertGreater(min(gaps), 180, gaps)
                 self.assertLessEqual(max(gaps)-min(gaps), 3, gaps)
 
-    def test_cover_renders_dedicated_diphthong_pixels(self):
-        # Compare each word with the raster of its dedicated mark in Vrude,
-        # at the same place. Comparing only character codes missed the bug.
-        for vowel, codepoint in zip(('ai', 'ei', 'oi', 'au'), range(0xEDA6, 0xEDAA)):
-            with self.subTest(vowel=vowel):
-                svg, env = self.cover_svg('The Contemporary Lojban Language', 'b' + vowel)
-                actual = self.cover_png(svg, env)
-                tree = ET.fromstring(svg)
-                word, = tree.findall('.//{*}text[@font-family="Vrude"]')
-                word.text = '\uED90' + chr(codepoint)
-                reference = self.cover_png(ET.tostring(tree), env)
-                self.assertIsNotNone(self.ink_bounds(reference.crop((0, 0, 1920, 510))).getbbox())
-                self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
+    def test_cover_renders_dedicated_au_pixels(self):
+        # Compare the actual title with an explicit reference for its last word.
+        svg, env = self.cover_svg('The Contemporary Lojban Language')
+        actual = self.cover_png(svg, env)
+        tree = ET.fromstring(svg)
+        title, = tree.findall('.//{*}text[@font-family="Vrude"]')
+        prefix, space, _ = title.text.rpartition(' ')
+        title.text = prefix + space + '\uED96\uED90\uEDA3\uED90\uEDA9'
+        reference = self.cover_png(ET.tostring(tree), env)
+        self.assertIsNotNone(self.ink_bounds(reference.crop((0, 0, 1920, 510))).getbbox())
+        self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
 
 
 class EpubAssets(unittest.TestCase):

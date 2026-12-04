@@ -27,7 +27,7 @@ read_var() {
   grep "^$1=" .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'
 }
 export TITLE="$(read_var TITLE)"
-export LOJBAN_TITLE="$(read_var LOJBAN_TITLE)"
+export ZBALERMORNA_TITLE="$(read_var ZBALERMORNA_TITLE)"
 export PUBLISHER="$(read_var PUBLISHER)"
 export PUBLISHER_DISCLAIMER="$(read_var PUBLISHER_DISCLAIMER)"
 export RELEASEINFO='colojban-test+1234567 | 2000-01-01'
@@ -101,10 +101,8 @@ for word in $TITLE; do
     grep -qF ">$word " "$tmp/cover.svg" || bad "the cover does not show the word $word of the title"
 done
 
-# The private-use code points match the table in chapters/03.xml.
+# Pin the code points of the fixed Zbalermorna cover title.
 python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not show the expected Zbalermorna title in Vrude"
-import os
-import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -116,54 +114,6 @@ expected = (
 )
 assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
 assert tuple(map(ord, title.text)) == expected
-
-def cover(lojban_title):
-    return subprocess.run(['ruby', 'scripts/epub_branding.rb', 'cover'],
-                          env={**os.environ, 'LOJBAN_TITLE': lojban_title},
-                          text=True, capture_output=True)
-
-# Chapter 3 gives these pause and glide rules in its diphthong and
-# Zbalermorna sections.
-for spelling, encoded in (
-    ('do .io .ui', '  '),
-    (".i'i", ''),
-    ('do io ui', '  '),
-    ('ia', ''),
-    ('i .i', ' '),
-    ('a e u au', '   '),
-    ('bau.', ''),
-    ("ki'e .u'e", ' '),
-):
-    rendered = cover(spelling)
-    assert rendered.returncode == 0, rendered.stderr
-    line, = ET.fromstring(rendered.stdout).findall('.//{*}text[@font-family="Vrude"]')
-    assert line.text == encoded, (spelling, line.text, encoded)
-
-for spelling, reason in (
-    ('katrinas', 'ending in a consonant'),
-    ('.katrinas.', 'ending in a consonant'),
-    ('.meiin.', 'ending in a consonant'),
-    ('.akut. bu', 'ending in a consonant'),
-    ('.akut.bu', 'space between words'),
-    ("ki'e.u'e", 'space between words'),
-    ("ki'e..u'e", 'space between words'),
-    ("akut'", 'apostrophe must be between vowels'),
-    (".akut'bu", 'apostrophe must be between vowels'),
-    ("'iba", 'apostrophe must be between vowels'),
-    ('bau\u200bdo', 'expected a radical'),
-    ('kla,ma', 'written commas'),
-    ('.ue,in.', 'written commas'),
-    ('bio', 'a glide cannot follow'),
-    ('buo', 'a glide cannot follow'),
-    ("a'ia", 'a glide cannot follow'),
-    ('bq', 'expected a radical'),
-):
-    rejected = cover(spelling)
-    assert rejected.returncode != 0, spelling
-    assert f'unsupported Zbalermorna cover word: {spelling.split()[0]}' in rejected.stderr
-    assert reason in rejected.stderr
-    assert 'supports only native words (cmavo, gismu and lujvo)' in rejected.stderr
-    assert 'does not detect borrowings' in rejected.stderr
 PYTHON
 
 if [ "$fail" = 0 ]; then

@@ -6,12 +6,11 @@
 #                                              REPLACEREVISER
 #   epub_branding.rb cover > cover.svg         writes a plain cover image
 #
-# The values come from the environment variables TITLE, LOJBAN_TITLE, PUBLISHER, REVISER,
-# and AUTHOR. scripts/build_epub.sh reads all but AUTHOR from .env, like
+# The values come from TITLE, ZBALERMORNA_TITLE, PUBLISHER, REVISER and AUTHOR.
+# scripts/build_epub.sh reads all but AUTHOR from .env, like
 # scripts/merge.sh does for the title page.
 
 require "open3"
-require "strscan"
 
 def xml_escape(s)
   s.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub('"', "&quot;")
@@ -48,54 +47,6 @@ def text_lines(lines, y, step, size, extra = "")
   lines.each_with_index.map do |line, i|
     %(  <text x="#{COVER_WIDTH / 2}" y="#{y + i * step}" font-size="#{size}"#{extra}>#{xml_escape(line)}</text>)
   end
-end
-
-# Cover branding supports only native words (cmavo, gismu and lujvo).
-# It does not detect borrowings. See chapters/03.xml for radicals and glides.
-# Use dedicated diphthong glyphs because librsvg disables standard ligatures.
-# https://jackhumbert.github.io/zbalermorna/unicode/
-ZLM_CONSONANTS = "ptkflscmxbdgvrzjn"
-ZLM_BASES = ZLM_CONSONANTS.chars.zip(
-  (0xED80..0xED88).to_a + (0xED90..0xED97).to_a
-).to_h.merge("." => 0xED89, "'" => 0xED8A, "i" => 0xEDAA, "u" => 0xEDAB).freeze
-ZLM_MARKS = %w[a e i o u y ai ei oi au].zip(0xEDA0..0xEDA9).to_h.freeze
-
-def unsupported_zbalermorna_word(word, reason)
-  abort "epub_branding.rb: unsupported Zbalermorna cover word: #{word} (#{reason}). " \
-    "The cover encoder supports only native words (cmavo, gismu and lujvo) and does not detect borrowings."
-end
-
-def zbalermorna(title)
-  title.split.map do |word|
-    unsupported_zbalermorna_word(word, "written commas are unsupported") if word.include?(",")
-    if word.match?(/[^.]\.+[^.]/)
-      unsupported_zbalermorna_word(word, "put a space between words separated by a period")
-    end
-    if word.match?(/(?<![aeiouy])'|'(?![aeiouy])/)
-      unsupported_zbalermorna_word(word, "an apostrophe must be between vowels")
-    end
-    if word.match?(/[#{ZLM_CONSONANTS}]\.*\z/)
-      unsupported_zbalermorna_word(word, "words ending in a consonant are unsupported")
-    end
-    if word.match?(/[#{ZLM_CONSONANTS}'][iu][aeiouy]/)
-      unsupported_zbalermorna_word(word, "a glide cannot follow a consonant or apostrophe")
-    end
-
-    # A leading glide needs no pause radical. Other vowel onsets use one
-    # whether or not the Latin spelling includes the period.
-    spelling = word.sub(/\A\.(?=[iu][aeiouy])/, "")
-    spelling = ".#{spelling}" if spelling.match?(/\A(?![iu][aeiouy])[aeiouy]/)
-    letters = StringScanner.new(spelling)
-    codepoints = []
-    until letters.eos?
-      radical = letters.scan(/[#{ZLM_CONSONANTS}.']|[iu](?=[aeiouy])/)
-      unsupported_zbalermorna_word(word, "expected a radical") unless radical
-      codepoints << ZLM_BASES.fetch(radical)
-      vowel = letters.scan(/ai|ei|oi|au|[aeoy]|[iu](?![aeiouy])/)
-      codepoints << ZLM_MARKS.fetch(vowel) if vowel
-    end
-    codepoints.pack("U*")
-  end.join(" ")
 end
 
 COVER_WIDTH = 1600
@@ -190,7 +141,7 @@ when "fill"
 when "cover"
   title = need("TITLE")
   lines = wrap(title, 12)
-  lojban_title = zbalermorna(need("LOJBAN_TITLE"))
+  lojban_title = need("ZBALERMORNA_TITLE").split.map { |codepoint| Integer(codepoint, 16) }.pack("U*")
   credits = text_lines(["by"], 0, 0, 80, ' font-style="italic" font-weight="bold"')
   credits += text_lines([need("AUTHOR")], 110, 0, 90, ' font-style="italic" font-weight="bold"')
   credits += text_lines(["revised by #{need("REVISER")}"], 230, 0, 70, ' font-style="italic"')

@@ -165,6 +165,8 @@ class EpubAssets(unittest.TestCase):
                     stderr=subprocess.STDOUT,
                 )
 
+            result = package('--cover')
+            self.assertEqual(result.returncode, 0, result.stdout)
             result = package()
             self.assertEqual(result.returncode, 0, result.stdout)
             with zipfile.ZipFile(build / 'cll.epub') as archive:
@@ -239,6 +241,7 @@ class EpubAssets(unittest.TestCase):
                                      or name == 'offline.js' or name.endswith('/offline.js')
                                      for name in names))
                 self.check_cover(archive)
+                self.assertEqual(archive.read('assets/media/cover.png'), (build / 'epub-cover.png').read_bytes())
 
             basic = (build / 'cll.epub').read_bytes()
             result = package('--word-cards')

@@ -3,27 +3,22 @@
 set -e
 
 usage() {
-  echo "Usage: build_epub.sh BASE-DIR [--word-cards [-t]]" >&2
+  echo "Usage: build_epub.sh BASE-DIR [--cover | --word-cards [-t]]" >&2
   exit 1
 }
 [ -n "${1-}" ] && [ "$#" -le 3 ] || usage
 case "${2-}:${3-}" in
-  :) suffix="" ;;
+  :|--cover:) suffix="" ;;
   --word-cards:|--word-cards:-t) suffix="-rich" ;;
   *) usage ;;
 esac
 
 basedir="$1"
-builddir="$basedir/build"
+builddir="${CLL_EPUB_BUILD_DIR:-$basedir/build}"
 epubbuilddir="$builddir/epub$suffix"
 archive="$builddir/cll$suffix.epub"
 srcdir="$basedir/epub"
-
-if ! command -v rsvg-convert >/dev/null
-then
-  echo 'The EPUB cover needs rsvg-convert (librsvg2-bin on Debian and Ubuntu).' >&2
-  exit 1
-fi
+cover="$builddir/epub-cover.png"
 
 # The title and the publisher come from .env, like the title page that
 # scripts/merge.sh makes. No template names the book.
@@ -37,6 +32,24 @@ export REVISER="$(read_var REVISER)"
 export AUTHOR="John Woldemar Cowan"
 brand="ruby $basedir/scripts/epub_branding.rb"
 safe_rm_tree="$basedir/scripts/safe-rm-tree.sh"
+
+if [ "${2-}" = "--cover" ]
+then
+  if ! command -v rsvg-convert >/dev/null
+  then
+    echo 'The EPUB cover needs rsvg-convert (librsvg2-bin on Debian and Ubuntu).' >&2
+    exit 1
+  fi
+  set -o pipefail
+  mkdir -p -- "$builddir"
+  cover_tmp=$(mktemp "$builddir/epub-cover.XXXXXX")
+  trap 'rm -f -- "$cover_tmp"' EXIT
+  $brand cover | FONTCONFIG_FILE="$srcdir/cover-fonts.conf" XDG_CACHE_HOME="$builddir/epub-cover-cache" \
+    rsvg-convert --width 1920 --height 3000 --output "$cover_tmp"
+  chmod 644 -- "$cover_tmp"
+  mv -- "$cover_tmp" "$cover"
+  exit 0
+fi
 
 "$safe_rm_tree" --root "$builddir" "$epubbuilddir"
 mkdir $epubbuilddir/
@@ -145,11 +158,7 @@ done <"$navdir/spine.txt"
 
 cat $srcdir/content.opf.s3 >>$epubbuilddir/content.opf
 
-(
-  set -o pipefail
-  $brand cover | FONTCONFIG_FILE="$srcdir/cover-fonts.conf" XDG_CACHE_HOME="$builddir/epub-cover-cache" \
-    rsvg-convert --width 1920 --height 3000 --output "$epubbuilddir/assets/media/cover.png"
-)
+cp -- "$cover" "$epubbuilddir/assets/media/cover.png"
 $brand fill <$srcdir/cover.html >$epubbuilddir/cover.html
 
 rm -f -- "$archive"

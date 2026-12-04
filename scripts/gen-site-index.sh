@@ -38,30 +38,32 @@ fi
 if [ -n "$latest" ]; then
   # GitHub Pages has no symlinks, so use a meta-refresh redirect.
   mkdir -p "$site/latest"
-  cat > "$site/latest/index.html" <<HTML
+  {
+    cat <<HTML
 <!doctype html><meta charset="utf-8">
+<title>$SITE_BOOK_TITLE &mdash; latest release</title>
 <meta http-equiv="refresh" content="0; url=../$latest/">
 <link rel="canonical" href="../$latest/">
+HTML
+    site_preview_tags "$SITE_BOOK_TITLE, latest release" \
+      "Read or download the latest release ($latest)."
+    cat <<HTML
 <p>Redirecting to <a href="../$latest/">version $latest</a>&hellip;</p>
 HTML
+  } > "$site/latest/index.html"
 fi
 
 # top-level landing page
-book_title='The Contemporary Lojban Language'
 # Keep the fixed description within the book's 300-character preview limit.
 description='Browse editions of The Contemporary Lojban Language, a community reference for current Lojban. Read online or find downloads.'
 {
   cat <<HTML
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$book_title</title>
-<meta name="description" content="$description">
-<meta property="og:title" content="$book_title">
-<meta property="og:description" content="$description">
-<meta property="og:site_name" content="$book_title">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#1f5f5b">
+<title>$SITE_BOOK_TITLE</title>
+HTML
+  site_preview_tags "$SITE_BOOK_TITLE" "$description"
+  cat <<HTML
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1rem}
 h1{font-size:1.6rem}a{color:#0b6}li{margin:.5rem 0}.muted{color:#666;font-size:.9rem}
 .latest{font-weight:600}</style>

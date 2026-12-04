@@ -396,23 +396,46 @@ eq "a missing tag writes no release" "" "$(cat "$w/log/gh" 2>/dev/null || true)"
 w=$main_w
 
 # --- gen-site-index.sh
+expect_preview() { # <page> <expected-title> <expected-description>
+  local description og_description title
+  eq "$1 includes the text-only preview tags" \
+    $'name="description"\nproperty="og:title"\nproperty="og:description"\nproperty="og:site_name"\nproperty="og:type"\nname="twitter:card"\nname="theme-color"' \
+    "$(grep -oE '(name|property)="(description|og:[^"]+|twitter:[^"]+|theme-color)"' "$1")"
+  description=$(sed -n 's/^<meta name="description" content="\([^"]*\)">$/\1/p' "$1")
+  og_description=$(sed -n 's/^<meta property="og:description" content="\([^"]*\)">$/\1/p' "$1")
+  title=$(sed -n 's/^<meta property="og:title" content="\([^"]*\)">$/\1/p' "$1")
+  eq "$1 preview title" "$2" "$title"
+  eq "$1 preview description" "$3" "$description"
+  eq "$1 descriptions match" "$description" "$og_description"
+  eq "$1 description is within 300 characters" yes \
+    "$([[ -n "$description" && ${#description} -le 300 ]] && echo yes || echo no)"
+  eq "$1 identifies the book, website, and summary card" \
+    $'<meta property="og:site_name" content="The Contemporary Lojban Language">\n<meta property="og:type" content="website">\n<meta name="twitter:card" content="summary">' \
+    "$(grep -E '^<meta (property="og:(site_name|type)"|name="twitter:card")' "$1")"
+  eq "$1 uses the book theme color" 1 \
+    "$(grep -Fc '<meta name="theme-color" content="#1f5f5b">' "$1" || true)"
+}
+
 s="$t/site"; mkdir -p "$s"/{1.3.5,1.3.6-rc1,1.3.6-rc2,1.3.6,notaversion}
 bash "$here/gen-site-index.sh" "$s" >/dev/null
-eq "landing page includes the text-only preview tags" \
-  $'name="description"\nproperty="og:title"\nproperty="og:description"\nproperty="og:site_name"\nproperty="og:type"\nname="twitter:card"\nname="theme-color"' \
-  "$(grep -oE '(name|property)="(description|og:[^"]+|twitter:[^"]+|theme-color)"' "$s/index.html")"
-landing_description=$(sed -n 's/^<meta name="description" content="\([^"]*\)">$/\1/p' "$s/index.html")
-landing_og_description=$(sed -n 's/^<meta property="og:description" content="\([^"]*\)">$/\1/p' "$s/index.html")
-eq "landing page descriptions match" "$landing_description" "$landing_og_description"
-eq "landing page description is within 300 characters" yes \
-  "$([[ -n "$landing_description" && ${#landing_description} -le 300 ]] && echo yes || echo no)"
+expect_preview "$s/index.html" 'The Contemporary Lojban Language' \
+  'Browse editions of The Contemporary Lojban Language, a community reference for current Lojban. Read online or find downloads.'
 eq "landing page lists only final releases" \
   '1.3.6</a> <span class="muted">(latest)</span>|1.3.5</a>' \
   "$(grep -o '[0-9][0-9.rc-]*</a>.*'  "$s/index.html" | sed 's|<div>$||' | paste -sd'|')"
-eq "latest is the final release" 'url=../1.3.6/' "$(grep -o 'url=[^"]*' "$s/latest/index.html")"
+expect_preview "$s/latest/index.html" 'The Contemporary Lojban Language, latest release' \
+  'Read or download the latest release (1.3.6).'
+eq "latest refresh points to the final release" 1 \
+  "$(grep -Fxc '<meta http-equiv="refresh" content="0; url=../1.3.6/">' "$s/latest/index.html" || true)"
+eq "latest canonical link points to the final release" 1 \
+  "$(grep -Fxc '<link rel="canonical" href="../1.3.6/">' "$s/latest/index.html" || true)"
+eq "latest fallback link points to the final release" 1 \
+  "$(grep -Fc '<a href="../1.3.6/">version 1.3.6</a>' "$s/latest/index.html" || true)"
 "$here/safe-rm-tree.sh" --root "$s" "$s/1.3.6"
 bash "$here/gen-site-index.sh" "$s" >/dev/null
 eq "latest skips prereleases" 'url=../1.3.5/' "$(grep -o 'url=[^"]*' "$s/latest/index.html")"
+expect_preview "$s/latest/index.html" 'The Contemporary Lojban Language, latest release' \
+  'Read or download the latest release (1.3.5).'
 "$here/safe-rm-tree.sh" --root "$s" "$s/1.3.5"
 bash "$here/gen-site-index.sh" "$s" >/dev/null
 eq "no latest redirect when no final exists" no "$([ -e "$s/latest" ] && echo yes || echo no)"
@@ -512,7 +535,7 @@ echo style > "$b/tools/docbook-diff-style.xsl"
 echo 'xhtml_nochunks: xsl_file = original' > "$b/src/scripts/Makefile"
 chmod +x "$b/bin/"* "$b/src/cll_build" "$b/src/scripts/"*.sh "$b/src/run_context_container.sh"
 bs() {
-  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" bash "$b/tools/build-site.sh" "$b/src" 1.4-rc1 '' "$b/out" > "$b/run.log" 2>&1
+  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" bash "$b/tools/build-site.sh" "$b/src" "${2:-1.4-rc1}" '' "$b/out" > "$b/run.log" 2>&1
 }
 for selection in html epub pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_FORMATS" ''; do
   : > "$b/log"
@@ -530,6 +553,11 @@ for selection in html epub pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_F
   done
   eq "RC label for '$selection'" 1 "$(grep -c 'version 1.4-rc1 (release candidate)' "$b/out/1.4-rc1/index.html")"
 done
+expect_preview "$b/out/1.4-rc1/index.html" 'The Contemporary Lojban Language, version 1.4-rc1' \
+  'Read or download version 1.4-rc1.'
+bs pdf-weasyprint 1.4
+expect_preview "$b/out/1.4/index.html" 'The Contemporary Lojban Language, version 1.4' \
+  'Read or download version 1.4.'
 # Comparison builds skip the offline worker; the version's own HTML keeps it.
 : > "$b/log"; : > "$b/log.offline"
 bs html

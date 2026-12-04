@@ -94,4 +94,4 @@ unzip -q build/cll-rich.epub -d build/epub-word-notes-test
 node tests/browser-epub-word-notes.cjs build/epub-word-notes-test build/epub-word-notes-screenshots
 ```
 
-The test opens the packaged pages in WebKit with JavaScript disabled. It varies the page colors and Thorium's footnote dialog themes separately from the system preference. To compare with round 4 of PR #388, add the path to an unpacked rich EPUB from commit `f0e50135` as the third argument.
+The test opens the packaged pages in WebKit with JavaScript disabled. It varies the page colors and the Thorium and Calibre footnote themes separately from the system preference. To compare with round 4 of PR #388, add the path to an unpacked rich EPUB from commit `f0e50135` as the third argument.

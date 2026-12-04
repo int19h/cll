@@ -48,6 +48,18 @@ const readerThemes = {
   'no-reader-marker': {appearance: 'default', identified: false, popup: '#ffffff'},
 };
 
+// Calibre's built-in color pairs from read_book/globals.pyj.
+const calibreThemes = {
+  white: {popup: '#ffffff', text: '#000000', colors: ['#0b486b', '#713b0d']},
+  black: {popup: '#000000', text: '#ffffff', colors: ['#b2ddfa', '#ffd396']},
+  'sepia-light': {popup: '#F6F3E9', text: '#39322B', colors: ['#0b486b', '#713b0d']},
+  'sepia-dark': {popup: '#39322B', text: '#F6F3E9', colors: ['#b2ddfa', '#ffd396']},
+  'book-colors-overridden': {popup: '#000000', text: '#ffffff', override: true},
+  'custom-background': {popup: '#2e3851', text: '#ffffff'},
+  'custom-foreground': {popup: '#000000', text: '#FFFF00'},
+  'no-palette': {popup: '#ffffff', text: '#000000', palette: false},
+};
+
 function luminance([red, green, blue]) {
   const linear = [red, green, blue].map(channel => channel / 255)
     .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
@@ -80,6 +92,7 @@ async function noteColors(note) {
       [...element.querySelectorAll(selector)].map(node => ({
         field,
         foreground: channels(getComputedStyle(node).color),
+        inherited: channels(getComputedStyle(node.parentElement).color),
         background: backgroundOf(node),
       })),
     );
@@ -154,8 +167,51 @@ async function applyReaderTheme(page, id, theme) {
   }, {id, theme});
 }
 
+async function applyCalibreTheme(page, theme) {
+  await page.evaluate(theme => {
+    const root = document.documentElement;
+    if (theme.palette !== false) {
+      root.style.setProperty('--calibre-viewer-background-color', theme.popup);
+      root.style.setProperty('--calibre-viewer-foreground-color', theme.text);
+    }
+    document.body.classList.add('calibre-footnote-container');
+    const style = document.createElement('style');
+    // Calibre paints the popup behind a transparent iframe. Simulate that
+    // outer surface on the root while keeping the book's own styles intact.
+    style.textContent = `
+      :root { background-color: ${theme.popup} !important; }
+      body { background-color: transparent !important; color: ${theme.text}; }
+      ${theme.override ? `body * { color: ${theme.text} !important; }` : ''}
+    `;
+    document.head.append(style);
+  }, theme);
+}
+
 function rgb(hex) {
   return hex.match(/[a-f\d]{2}/gi).map(channel => parseInt(channel, 16));
+}
+
+async function testReaderTheme(popup, theme, label, minima) {
+  const rendered = await noteColors(popup);
+  assert(rendered.some(sample => sample.field === 'word class'), label);
+  assert(rendered.some(sample => sample.field === 'glossary link'), label);
+  for (const {field, foreground, background, inherited} of rendered) {
+    assert.deepEqual(background, rgb(theme.popup), `${label} popup background`);
+    if (field.endsWith('link')) continue;
+    const expected = theme.colors ? rgb(theme.colors[field === 'word class' ? 0 : 1]) : inherited;
+    assert.deepEqual(foreground, expected, `${label} ${field}`);
+    const ratio = contrast(foreground, background);
+    assert(ratio >= 4.5, `${label} ${field} has ${ratio.toFixed(2)}:1 contrast`);
+    const key = `${label.split(',')[0]} ${field}`;
+    minima.set(key, Math.min(minima.get(key) ?? Infinity, ratio));
+  }
+}
+
+async function assertInherited(note, label) {
+  for (const {field, foreground, inherited} of await noteColors(note)) {
+    if (field.endsWith('link')) continue;
+    assert.deepEqual(foreground, inherited, `${label} inline ${field}`);
+  }
 }
 
 async function run() {
@@ -201,32 +257,29 @@ async function run() {
         const popup = page.locator('.r2-footnote-container');
         for (const scheme of ['light', 'dark']) {
           await page.emulateMedia({colorScheme: scheme});
-          const rendered = await noteColors(popup);
-          assert(rendered.some(sample => sample.field === 'word class'), word);
-          assert(rendered.some(sample => sample.field === 'glossary link'), word);
-          for (const sample of rendered) {
-            assert.deepEqual(sample.background, rgb(theme.popup), `${themeName} popup background`);
-            const {field, foreground, background} = sample;
-            const ratio = contrast(foreground, background);
-            assert(ratio >= 4.5, `${word} ${themeName} ${field} has ${ratio.toFixed(2)}:1 contrast`);
-            if (field.endsWith('link')) continue;
-            const parent = await popup.locator('.epub-word-note-meta').evaluate(element =>
-              getComputedStyle(element).color.match(/\d+/g).map(Number));
-            const expected = theme.colors ? rgb(theme.colors[field === 'word class' ? 0 : 1]) : parent;
-            assert.deepEqual(foreground, expected, `${word} ${themeName} ${scheme} ${field}`);
-            const key = `${themeName} ${field}`;
-            readerMinima.set(key, Math.min(readerMinima.get(key) ?? Infinity, ratio));
-          }
-          const inline = await noteColors(note);
-          const inlineParent = await note.locator('.epub-word-note-meta').evaluate(element =>
-            getComputedStyle(element).color.match(/\d+/g).map(Number));
-          for (const sample of inline.filter(sample => !sample.field.endsWith('link'))) {
-            assert.deepEqual(sample.foreground, inlineParent, `${word} ${themeName} inline ${sample.field}`);
-          }
+          const label = `Readium ${themeName}, ${word}, ${scheme} system preference`;
+          await testReaderTheme(popup, theme, label, readerMinima);
+          await assertInherited(note, label);
           if (output && theme.colors && scheme === (themeName === 'night' ? 'light' : 'dark')) {
             await popup.screenshot({path: join(output, `${word}-readium-${themeName}-system-${scheme}.png`)});
           }
-          console.log(`${word}, Readium ${themeName} popup, ${scheme} system preference: passed`);
+          console.log(`${label}: passed`);
+        }
+      }
+      for (const [themeName, theme] of Object.entries(calibreThemes)) {
+        await page.goto(pathToFileURL(resolve(unpacked, file)).href);
+        await applyCalibreTheme(page, theme);
+        for (const scheme of ['light', 'dark']) {
+          await page.emulateMedia({colorScheme: scheme});
+          const label = `Calibre ${themeName}, ${word}, ${scheme} system preference`;
+          await testReaderTheme(note, theme, label, readerMinima);
+          if (output && theme.colors && scheme === (themeName === 'black' || themeName === 'sepia-dark' ? 'light' : 'dark')) {
+            await note.screenshot({path: join(output, `${word}-calibre-${themeName}-system-${scheme}.png`)});
+          }
+          await page.evaluate(() => document.body.classList.remove('calibre-footnote-container'));
+          await assertInherited(note, label);
+          await page.evaluate(() => document.body.classList.add('calibre-footnote-container'));
+          console.log(`${label}: passed`);
         }
       }
     }
@@ -240,7 +293,7 @@ async function run() {
   }
   if (baseline) console.log(`No-hook cases matching round 4: ${baselineMatches}`);
   for (const [field, minimum] of readerMinima) {
-    console.log(`Minimum Readium ${field} contrast: ${minimum.toFixed(2)}:1`);
+    console.log(`Minimum ${field} contrast: ${minimum.toFixed(2)}:1`);
   }
 }
 

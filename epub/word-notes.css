@@ -41,12 +41,14 @@
    default, #333333 at night, and --RS__backgroundColor in sepia.
    Thorium also uses these flags for custom palettes. Match the standard
    settings before overriding Readium's !important color reset. */
-:root[data-readiumcss="yes"] dialog#r2-popup-dialog .r2-footnote-container .epub-word-note-type {
+:is(:root[data-readiumcss="yes"] dialog#r2-popup-dialog .r2-footnote-container,
+    :root[style*="--calibre-viewer-background-color:"] body.calibre-footnote-container) .epub-word-note-type {
   --cll-note-light-accent: #0b486b;
   --cll-note-dark-accent: #b2ddfa;
 }
 
-:root[data-readiumcss="yes"] dialog#r2-popup-dialog .r2-footnote-container .epub-word-note-value {
+:is(:root[data-readiumcss="yes"] dialog#r2-popup-dialog .r2-footnote-container,
+    :root[style*="--calibre-viewer-background-color:"] body.calibre-footnote-container) .epub-word-note-value {
   --cll-note-light-accent: #713b0d;
   --cll-note-dark-accent: #ffd396;
 }
@@ -62,6 +64,22 @@
   [style*="--USER__appearance: readium-night-on;"][style*="--RS__backgroundColor: #121212;"][style*="--RS__textColor: #fff;"]
 ) dialog#r2-popup-dialog .r2-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
   color: var(--cll-note-dark-accent) !important;
+}
+
+/* Calibre paints the background outside the footnote iframe and exposes its
+   exact palette inside. Its option to override book colors can still win. */
+:root:is(
+  [style*="--calibre-viewer-background-color: #ffffff;" i][style*="--calibre-viewer-foreground-color: #000000;" i],
+  [style*="--calibre-viewer-background-color: #f6f3e9;" i][style*="--calibre-viewer-foreground-color: #39322b;" i]
+) body.calibre-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
+  color: var(--cll-note-light-accent);
+}
+
+:root:is(
+  [style*="--calibre-viewer-background-color: #000000;" i][style*="--calibre-viewer-foreground-color: #ffffff;" i],
+  [style*="--calibre-viewer-background-color: #39322b;" i][style*="--calibre-viewer-foreground-color: #f6f3e9;" i]
+) body.calibre-footnote-container :is(.epub-word-note-type, .epub-word-note-value) {
+  color: var(--cll-note-dark-accent);
 }
 
 .epub-word-note-definition {

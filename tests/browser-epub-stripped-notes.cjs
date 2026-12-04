@@ -78,6 +78,16 @@ async function checkNotes(page, url) {
             wordRects.push(...range.getClientRects());
           }
 
+          let wordNeedsWrap = false;
+          if (wordRects.length) {
+            const unwrapped = document.createElement('span');
+            unwrapped.textContent = word;
+            unwrapped.style.cssText = 'position:absolute; white-space:nowrap';
+            value.append(unwrapped);
+            wordNeedsWrap = unwrapped.getBoundingClientRect().width > valueBox.width + 1;
+            unwrapped.remove();
+          }
+
           const math = Array.from(value.querySelectorAll('.math-nobreak'))
             .find(wrapper => wrapper.textContent.includes('-est/utmost'));
           let expression = null;
@@ -125,7 +135,8 @@ async function checkNotes(page, url) {
             wrap: getComputedStyle(value).overflowWrap,
             ordered: document.dir === 'rtl' ? labelBox.left > valueBox.right : labelBox.right < valueBox.left,
             fits: popup.scrollWidth <= popup.clientWidth + 1,
-            longWordLines: wordRects.length,
+            wordNeedsWrap,
+            longWordLines: new Set(wordRects.map(rect => rect.top)).size,
             longWordFits: wordRects.every(rect => rect.left >= box.left && rect.right <= box.right),
             expression,
             links: Array.from(notes.querySelectorAll('a[lang="jbo"]'))
@@ -156,7 +167,7 @@ async function checkNotes(page, url) {
         // MathML expression can itself be wider than the value column.
         if (font === 'Liberation Serif') assert(geometry.fits, `${label} overflows the pop-up`);
         if (word === 'sanli') {
-          const expectedLines = width === 240 && font === 'DejaVu Sans' ? 2 : 1;
+          const expectedLines = geometry.wordNeedsWrap ? 2 : 1;
           assert(geometry.longWordLines >= expectedLines, `${label}: long-word wrapping`);
           assert(geometry.longWordFits, `${label} long word spills past the pop-up edge`);
         }

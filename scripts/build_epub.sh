@@ -102,7 +102,7 @@ fi
 ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
 # Keep the shared diagram sizing when a reader rewrites src.
 sed -i 's@img\[src\$="/chapter-2-diagram\.svg\.png"\]@img.epub-predication-diagram@' "$epubbuilddir/final.css"
-cat "$srcdir/reading-colors.css" "$srcdir/diagrams.css" >> "$epubbuilddir/final.css"
+cat "$srcdir/reading-colors.css" "$srcdir/diagrams.css" "$srcdir/typography.css" >> "$epubbuilddir/final.css"
 notes_file=word-notes.xhtml
 # Fast builds use placeholder glossary definitions and an empty card table.
 if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]

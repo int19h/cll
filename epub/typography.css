@@ -1,0 +1,87 @@
+html {
+  font-size: 100%;
+}
+
+body {
+  font-size: inherit;
+}
+
+h1 {
+  font-size: 1.5em;
+}
+
+h2 {
+  font-size: 1.35em;
+}
+
+span.comment {
+  font-size: 0.75em;
+}
+
+.varname {
+  font-size: 0.667em;
+}
+
+.book > .titlepage,
+.book > .titlepage * {
+  -webkit-hyphens: none;
+  hyphens: none;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.book > .titlepage {
+  text-wrap: balance;
+}
+
+.book > .titlepage .title {
+  font-size: 2.5em;
+}
+
+.book > .titlepage .subtitle {
+  font-size: 1.15em;
+}
+
+.book > .titlepage div.author {
+  font-size: inherit;
+}
+
+.book > .titlepage h2.author {
+  font-size: 1.2em;
+}
+
+body.epub .book > .titlepage h2.othercredit {
+  font-size: 1em;
+}
+
+body.epub .book > .titlepage h2.reviser-credit {
+  font-size: 1.1em;
+}
+
+.book > .titlepage .publication-notice {
+  font-size: inherit;
+}
+
+.book > .titlepage .releaseinfo {
+  font-size: 0.875em;
+}
+
+@media (max-width: 512px) {
+  .book > .titlepage .title {
+    font-size: 1.2em;
+    letter-spacing: -0.03em;
+  }
+
+  .book > .titlepage h2.author {
+    font-size: 1.075em;
+  }
+
+  .book > .titlepage .releaseinfo {
+    font-size: 0.825em;
+  }
+}
+
+.book > .titlepage .release-version,
+.book > .titlepage .release-date {
+  white-space: nowrap;
+}

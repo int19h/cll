@@ -118,6 +118,10 @@ jobs:
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-epub-diagrams.cjs build/epub-rich "$RUNNER_TEMP/epub-diagrams" chapter-word-card-test.html chromium
+      - name: Check ePub title page wrapping and text size
+        run: |
+          PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+            node tests/browser-epub-titlepage.cjs build/epub-rich chromium
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest

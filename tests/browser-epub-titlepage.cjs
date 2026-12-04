@@ -43,8 +43,10 @@ async function measure(page, setting, size, faces) {
 
     const titlepage = document.querySelector('.book > .titlepage');
     const title = titlepage.querySelector('.title');
+    const release = titlepage.querySelector('.releaseinfo');
     const bounds = titlepage.getBoundingClientRect();
     const titleBounds = title.getBoundingClientRect();
+    const releaseBounds = release.getBoundingClientRect();
     const titleStyle = getComputedStyle(title);
     const nodes = document.createTreeWalker(titlepage, NodeFilter.SHOW_TEXT);
     const words = [];
@@ -59,7 +61,9 @@ async function measure(page, setting, size, faces) {
         const first = rects[0];
         const {hyphens} = getComputedStyle(node.parentElement);
         const inTitle = title.contains(node);
-        const line = inTitle ? titleBounds : bounds;
+        let line = bounds;
+        if (inTitle) line = titleBounds;
+        else if (release.contains(node)) line = releaseBounds;
         words.push({
           text: part[0],
           inTitle,
@@ -100,7 +104,7 @@ async function measure(page, setting, size, faces) {
         (faces ? 'Reader DejaVu Serif' : 'Linux Libertine') &&
         ['700', 'bold'].includes(face.weight) && face.style === 'normal' && face.status === 'loaded'),
       titleWidth: titleBounds.width,
-      titleOnScreen: titleBounds.left >= 0 && titleBounds.right <= innerWidth,
+      linesOnScreen: [titleBounds, releaseBounds].every(rect => rect.left >= 0 && rect.right <= innerWidth),
       readerHyphens,
       titleSizes,
       probeSizes,
@@ -135,7 +139,7 @@ async function run() {
           assert.equal(result.titleFont, faces ? 'Reader DejaVu Serif' : 'Linux Libertine', `${label}: title font`);
           assert.equal(result.titleWeight, '700', `${label}: title weight`);
           assert(result.boldFontLoaded, `${label}: the title bold face did not load`);
-          assert(result.titleOnScreen, `${label}: title box exceeds the viewport`);
+          assert(result.linesOnScreen, `${label}: title or release box exceeds the viewport`);
           const [titleSize, ...credits] = result.titleSizes;
           titleScale ??= titleSize / size;
           const expected = [titleScale, 1.2, 1.1, 1, 0.875, 0.875, 0.875, 1.15, 1.5, 1.35, 0.75, 0.667];

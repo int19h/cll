@@ -44,6 +44,10 @@ span.comment {
     margin-inline: -0.55em;
     width: auto;
   }
+
+  .book > .titlepage .releaseinfo {
+    margin-inline: -0.5em;
+  }
 }
 
 .book > .titlepage .subtitle {

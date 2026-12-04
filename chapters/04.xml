@@ -5386,7 +5386,7 @@
         <td>
           <para>
             Chinese (from
-            <quote xml:lang="zh">Zhōngguó</quote>)
+            <quote xml:lang="cmn-Latn">Zhōngguó</quote>)
           </para>
         </td>
       </tr>
@@ -5802,7 +5802,7 @@
         <td>
           <para>
             Greek (from
-            <quote xml:lang="el">Hellas</quote>)
+            <quote xml:lang="el-Latn">Hellas</quote>)
           </para>
         </td>
       </tr>

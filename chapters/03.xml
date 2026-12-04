@@ -2670,8 +2670,8 @@
           <quote>u</quote>          of
           <quote>just</quote>          in some varieties of GA, those which make the word sound more or less like
           <quote>jist</quote>. Also Russian
-          <quote xml:lang="ru">y</quote>          as in
-          <quote xml:lang="ru">byt'</quote>          (to be); like a schwa
+          <quote xml:lang="ru-Latn">y</quote>          as in
+          <quote xml:lang="ru-Latn">byt'</quote>          (to be); like a schwa
           <phrase role="IPA">[ə]</phrase>
           , but higher in the mouth.
         </td>
@@ -2937,7 +2937,7 @@
         <td>
           An allowed variant of Lojban
           <letteral>c</letteral>. Not an English sound. The Hindi retroflex
-          <quote xml:lang="hi">s</quote>          with dot below, or Klingon
+          <quote xml:lang="hi-Latn">s</quote>          with dot below, or Klingon
           <quote xml:lang="tlh">S</quote>.
         </td>
       </tr>

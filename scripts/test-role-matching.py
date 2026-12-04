@@ -8,6 +8,7 @@ classes), never by exact whole-attribute equality.
 Needs xsltproc. Does not build the book.
 """
 import ast
+from importlib import import_module
 from pathlib import Path
 import re
 import subprocess
@@ -18,7 +19,22 @@ import zipfile
 
 SOURCE = Path(__file__).resolve().parent.parent
 XHTML = '{http://www.w3.org/1999/xhtml}'
-XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
+XML_NS = '{http://www.w3.org/XML/1998/namespace}'
+XML_ID = XML_NS + 'id'
+XML_LANG = XML_NS + 'lang'
+read_chapter = import_module('extract-examples').read_chapter
+
+
+def text_runs(node, language=None, roles=frozenset()):
+    language = node.get(XML_LANG, language)
+    if node.tag in ('phrase', 'foreignphrase'):
+        roles = roles.union(node.get('role', '').split())
+    if node.text:
+        yield node.text, language, roles
+    for child in node:
+        yield from text_runs(child, language, roles)
+        if child.tail:
+            yield child.tail, language, roles
 
 BOOK = '''<?xml version="1.0" encoding="UTF-8"?>
 <book xmlns="http://docbook.org/ns/docbook" xml:lang="en">
@@ -60,8 +76,10 @@ BOOK = '''<?xml version="1.0" encoding="UTF-8"?>
       <foreignphrase xml:lang="jbo" role=" extra zbalermorna ">&#xEDB0;&#xEDB2;</foreignphrase>
       <foreignphrase xml:lang="jbo" role="not-zbalermorna">mi</foreignphrase>
     </para>
-    <para xml:id="mixed-korean"> <phrase role="hangul" xml:lang="ko">자모</phrase>
-      <emphasis role="comment" xml:lang="en">(from Korean)</emphasis>
+    <!-- chapter-four-korean -->
+    <para xml:id="korean-foreignphrases">
+      <foreignphrase role=" extra hangul " xml:lang="ko">한</foreignphrase>
+      <foreignphrase role="not-hangul" xml:lang="ko">글</foreignphrase>
     </para>
     <para xml:id="foreign-quote"><quote><phrase xml:lang="fr">été</phrase></quote></para>
     <example xml:id="ex-formal-em">
@@ -112,7 +130,17 @@ class RoleMatchingTests(unittest.TestCase):
             encoding='utf-8',
         )
         book = root / 'book.xml'
-        book.write_text(BOOK, encoding='utf-8')
+        chapter = read_chapter(SOURCE / 'chapters/04.xml')
+        example = chapter.find(f".//example[@{XML_ID}='example-random-id-FTfQ']")
+        korean = example.find('lojbanization/natlang')
+        # Match the element names that xml_preprocess.rb gives to this row.
+        korean.tag = 'para'
+        korean.set(XML_ID, 'mixed-korean')
+        for comment in korean.findall('comment'):
+            comment.tag = 'emphasis'
+            comment.set('role', 'comment')
+        book.write_text(BOOK.replace('<!-- chapter-four-korean -->',
+                                     ET.tostring(korean, encoding='unicode')), encoding='utf-8')
         out = root / 'out.html'
         r = subprocess.run(['xsltproc', '-o', str(out), str(wrapper), str(book)],
                            capture_output=True, text=True)
@@ -298,16 +326,22 @@ class RoleMatchingTests(unittest.TestCase):
                     self.assertEqual(el.get('lang'), 'jbo')
                     self.assertEqual(el.get(XML_LANG), 'jbo')
 
-    def test_chapter_zbalermorna_text_has_language_and_role(self):
-        chapter = (SOURCE / 'chapters/03.xml').read_text(encoding='utf-8')
-        glyph = r'[\uED80-\uEDBF]'
-        fragments = re.findall(r'<foreignphrase\b[^>]*>[^<]*' + glyph + r'[^<]*</foreignphrase>', chapter)
-        self.assertTrue(fragments)
-        self.assertEqual(re.findall(glyph, ''.join(fragments)), re.findall(glyph, chapter))
-        for fragment in fragments:
-            phrase = ET.fromstring(fragment)
-            self.assertEqual(phrase.get(XML_LANG), 'jbo')
-            self.assertIn('zbalermorna', phrase.get('role', '').split())
+    def test_script_text_has_language_and_role_across_the_book(self):
+        scripts = (
+            ('zbalermorna', 'jbo', re.compile(r'[\uED80-\uEDBF]')),
+            ('hangul', 'ko', re.compile(r'[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F'
+                                        r'\uAC00-\uD7FF\uFFA0-\uFFDC]')),
+        )
+        seen = set()
+        for path in sorted(SOURCE.glob('chapters/*.xml')):
+            for text, language, roles in text_runs(read_chapter(path)):
+                for role, expected_language, glyphs in scripts:
+                    if glyphs.search(text):
+                        seen.add(role)
+                        with self.subTest(path=path.relative_to(SOURCE), text=text.strip()):
+                            self.assertEqual(language, expected_language)
+                            self.assertIn(role, roles)
+        self.assertEqual(seen, {'zbalermorna', 'hangul'})
 
     def test_zbalermorna_font_and_features_in_shared_stylesheet(self):
         css = (SOURCE / 'assets/css/master.css').read_text(encoding='utf-8')
@@ -324,6 +358,8 @@ class RoleMatchingTests(unittest.TestCase):
         paragraph = self.by_id['mixed-korean']
         self.assertIsNone(paragraph.get('lang'))
         letters, comment = paragraph.findall(XHTML + 'span')
+        self.assertEqual(''.join(letters.itertext()), '자모')
+        self.assertEqual(''.join(comment.itertext()), '(from Korean)')
         for element, expected_class, language in ((letters, 'hangul', 'ko'),
                                                   (comment, 'comment', 'en')):
             self.assertIn(expected_class, element.get('class').split())
@@ -331,6 +367,16 @@ class RoleMatchingTests(unittest.TestCase):
             self.assertEqual(element.get(XML_LANG), language)
         css = (SOURCE / 'assets/css/master.css').read_text(encoding='utf-8')
         self.assertRegex(css, r'(?m)^\.hangul\s*\{\s*font-family: "noto-cjk-korean-serif";')
+
+    def test_foreignphrase_hangul_class_matches_by_role_token(self):
+        paragraph = self.by_id['korean-foreignphrases']
+        for span, expected in zip(paragraph.findall(XHTML + 'span'),
+                                  ('foreignphrase hangul', 'foreignphrase'), strict=True):
+            italic = span.find(XHTML + 'em')
+            for element in (span, italic):
+                self.assertEqual(element.get('class'), expected)
+                self.assertEqual(element.get('lang'), 'ko')
+                self.assertEqual(element.get(XML_LANG), 'ko')
 
     def test_foreign_quote_marks_only_the_quoted_words(self):
         paragraph = self.by_id['foreign-quote']

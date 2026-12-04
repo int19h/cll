@@ -29,6 +29,7 @@ class EpubAssets(unittest.TestCase):
         self.assertEqual(cover.get('href'), path)
         image = ET.fromstring(archive.read('cover.html')).find('.//{*}img')
         self.assertEqual(image.get('src'), path)
+        self.assertNotIn('epub-ink-diagram', image.get('class', '').split())
         data = archive.read(path)
         self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
         self.assertEqual(data[12:16], b'IHDR')
@@ -43,7 +44,8 @@ class EpubAssets(unittest.TestCase):
             for relative in (
                 '.env', 'scripts/build_epub.sh', 'scripts/safe-rm-tree.sh',
                 'scripts/epub_branding.rb',
-                'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/util.rb',
+                'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/epub_diagrams.rb',
+                'scripts/util.rb',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
@@ -55,10 +57,14 @@ class EpubAssets(unittest.TestCase):
             build = root / 'build'
             xhtml = build / 'epub-xhtml'
             shutil.copytree(SOURCE / 'assets', xhtml / 'assets')
+            bundled_fonts = root / 'assets/fonts/linux-libertine'
+            shutil.copytree(SOURCE / 'assets/fonts/linux-libertine', bundled_fonts)
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
-            (xhtml / 'final.css').write_text('body { color: black; }\n')
+            (xhtml / 'final.css').write_text(
+                'body { color: black; }\n'
+                'img[src$="/chapter-2-diagram.svg.png"] { width: 299.625px; }\n')
             extra_types = {
                 'sample.ttf': 'font/ttf', 'sample.woff': 'font/woff',
                 'sample.woff2': 'font/woff2', 'sample.gif': 'image/gif',
@@ -121,6 +127,8 @@ class EpubAssets(unittest.TestCase):
 <dialog><a id="dialog-link" class="glossterm" href="glossary.html#valsi-cadzu">cadzu</a></dialog>
 <dl><dt id="valsi-bridi">First</dt><dd></dd></dl>
 <dl><dt>Second</dt><dd>Two</dd></dl>
+<table><tr><td><img src="assets/media/chapter-2-diagram.svg.png" class="in-table" alt="Diagram"/></td></tr></table>
+<img src="assets/media/logo.png" alt="Logo"/>
 </body>
 </html>
 ''')
@@ -135,7 +143,8 @@ class EpubAssets(unittest.TestCase):
             cards = {'valsi-klama': {
                 'word': 'klama', 'type': 'gismu', 'rafsi': ['kla'],
                 'definition': math + ' comes/goes', 'glosses': 'come & go',
-                'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.',
+                'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.'
+                         '<img src="./assets/media/chapter-tour.png" alt="Diagram"/>',
             }, 'valsi-cadzu': {'word': 'cadzu', 'definition': 'walks', 'rafsi': ['dzu']}}
             data_path = build / 'words-data.js'
             data_path.write_text(f'window.CLL_WORDS = {json.dumps(cards)};\n')
@@ -165,6 +174,25 @@ class EpubAssets(unittest.TestCase):
                     stderr=subprocess.STDOUT,
                 )
 
+            # A different copy of the same faces is still the wrong font path.
+            config = root / 'epub/cover-fonts.conf'
+            original_config = config.read_text()
+            config.write_text(original_config.replace('../assets/fonts/', '../build/epub-xhtml/assets/fonts/'))
+            result = package('--cover')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('but Fontconfig resolved:', result.stdout)
+            self.assertFalse((build / 'epub-cover.png').exists())
+            config.write_text(original_config)
+
+            for face in ('R', 'RB', 'RI', 'RBI'):
+                font = bundled_fonts / f'LinLibertine_{face}.otf'
+                font.unlink()
+                result = package('--cover')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f'The EPUB cover needs the bundled font {font}.', result.stdout)
+                self.assertFalse((build / 'epub-cover.png').exists())
+                shutil.copy2(SOURCE / 'assets/fonts/linux-libertine' / font.name, font)
+
             result = package('--cover')
             self.assertEqual(result.returncode, 0, result.stdout)
             result = package()
@@ -174,6 +202,9 @@ class EpubAssets(unittest.TestCase):
                 chapter = ET.fromstring(chapter_bytes)
                 self.assertEqual(len(chapter.findall('.//{*}ul')), 2)
                 self.assertEqual(chapter.findtext('.//{*}title'), 'Chapter')
+                self.assertEqual(chapter.find('.//{*}table//{*}img').get('class').split(),
+                                 ['in-table', 'epub-ink-diagram', 'epub-predication-diagram'])
+                self.assertIsNone(chapter.find('.//{*}img[@src="assets/media/logo.png"]').get('class'))
                 link = chapter.find('.//{*}link')
                 self.assertIsNotNone(link)
                 self.assertEqual(link.get('href'), 'final.css')
@@ -250,7 +281,8 @@ class EpubAssets(unittest.TestCase):
             with zipfile.ZipFile(build / 'cll-rich.epub') as rich, zipfile.ZipFile(build / 'cll.epub') as plain:
                 self.assertEqual(rich.read('glossary.html'), plain.read('glossary.html'))
                 self.assertEqual(rich.read('toc.xhtml'), plain.read('toc.xhtml'))
-                self.assertEqual(plain.read('final.css'), b'body { color: black; }\n' +
+                self.assertEqual(plain.read('final.css'), b'body { color: black; }\n'
+                                 b'img.epub-predication-diagram { width: 299.625px; }\n' +
                                  (SOURCE / 'epub/diagrams.css').read_bytes())
                 self.assertEqual(rich.read('final.css'), plain.read('final.css') +
                                  (SOURCE / 'epub/word-notes.css').read_bytes())
@@ -279,6 +311,7 @@ class EpubAssets(unittest.TestCase):
                 self.assertIsNotNone(note.find('.//{*}span[@class="epub-word-note-meta"]'))
                 self.assertIn('rafsi kla', ''.join(note.itertext()))
                 self.assertIn('come & go', ''.join(note.itertext()))
+                self.assertEqual(note.find('.//{*}img').get('class'), 'epub-ink-diagram')
                 self.assertIsNotNone(note.find('.//{http://www.w3.org/1998/Math/MathML}math'))
                 self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-cadzu"]'))
                 self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-klama"]'))

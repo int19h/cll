@@ -427,6 +427,14 @@ html_check:
         self.assertEqual(len(commands), 1, output)
         self.assertIn(f'CLL_EPUB_BUILD_DIR="{self.build}"', commands[0])
 
+    def test_epub_cover_depends_on_each_libertine_face(self):
+        cover = self.build / 'epub-cover.png'
+        self.touch_output(cover)
+        for face in ('R', 'RB', 'RI', 'RBI'):
+            with self.subTest(face=face):
+                output = self.make('-n', f'-Wassets/fonts/linux-libertine/LinLibertine_{face}.otf', cover)
+                self.assertIn(' --cover', output)
+
     def test_clean_keeps_the_epubcheck_install(self):
         # The checkout is make's working folder (CURDIR). Run in the
         # scratch root; the decoy tree outside it is never walked.

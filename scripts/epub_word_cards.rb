@@ -6,6 +6,7 @@ require 'nokogiri'
 require 'pathname'
 require 'set'
 require_relative 'util'
+require_relative 'epub_diagrams'
 
 module EpubWordCards
   XHTML = 'http://www.w3.org/1999/xhtml'
@@ -108,6 +109,7 @@ module EpubWordCards
       noun = count == 1 ? 'example' : 'examples'
       separate(footer, " · #{count} #{noun} there")
     end
+    EpubDiagrams.mark(note)
   end
 
   def self.apply(pages, cards)

@@ -1,6 +1,6 @@
 // Render the EPUB's unmodified pages with the styles a reader would inject.
 const assert = require('node:assert/strict');
-const {mkdir} = require('node:fs/promises');
+const {mkdir, readFile} = require('node:fs/promises');
 const {join, resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {webkit} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
@@ -117,7 +117,7 @@ async function run() {
       for (const [label, theme] of Object.entries(themes)) {
         await page.goto(url(chapter));
         await setTheme(page, theme);
-        const diagram = page.locator(`img[src="assets/media/${name}"]`);
+        const diagram = page.locator(`img.epub-ink-diagram[src="assets/media/${name}"]`);
         for (const scheme of ['light', 'dark']) {
           await page.emulateMedia({colorScheme: scheme});
           const style = await diagram.evaluate(image => {
@@ -140,6 +140,43 @@ async function run() {
       }
       console.log(`Minimum ${sample} contrast: ${minimum.toFixed(2)}:1`);
     }
+
+    // Calibre's browser reader replaces the original PNG URL and clears
+    // image backgrounds in dark palettes. It keeps the image's classes.
+    const [chapter, name] = samples.sparse;
+    const original = await readFile(resolve(publication, 'assets/media', name));
+    for (const background of ['gray', 'night']) {
+      await page.goto(url(chapter));
+      await setTheme(page, {...themes[background], calibre: true});
+      const diagram = page.locator('img.epub-predication-diagram');
+      const style = () => diagram.evaluate(image => {
+        const {backgroundColor, paddingTop, width, filter} = getComputedStyle(image);
+        return {backgroundColor, paddingTop, width, filter};
+      });
+      const packaged = await style();
+      await diagram.evaluate(async (image, png) => {
+        const bytes = Uint8Array.from(atob(png), character => character.charCodeAt(0));
+        image.src = URL.createObjectURL(new Blob([bytes], {type: 'image/png'}));
+        await image.decode();
+      }, original.toString('base64'));
+      assert.match(await diagram.getAttribute('src'), /^blob:/);
+      for (const scheme of ['light', 'dark']) {
+        await page.emulateMedia({colorScheme: scheme});
+        const rewritten = await style();
+        assert.deepEqual(rewritten, packaged);
+        assert.equal(rewritten.backgroundColor, 'rgb(255, 255, 255)');
+        assert(parseFloat(rewritten.paddingTop) > 0);
+        assert.equal(rewritten.width, '299.625px');
+        assert.equal(rewritten.filter, 'none');
+        const screenshot = await diagram.screenshot({
+          path: scheme === 'dark' ? join(output, `sparse-calibre-blob-${background}.png`) : undefined,
+        });
+        const ratio = await screenshotContrast(page, screenshot, '#ffffff', false);
+        assert(ratio >= 4.5);
+        console.log(`Calibre blob ${background}, ${scheme} system preference: ${ratio.toFixed(2)}:1, ${JSON.stringify(rewritten)}`);
+      }
+    }
+
     await page.goto(url('cover.html'));
     const cover = page.locator('img');
     const data = await cover.evaluate(image => {

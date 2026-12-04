@@ -1,6 +1,6 @@
 /* The chapter PNGs are dark ink on transparency. A solid backing keeps
    them readable when the publication cannot identify the reader's page. */
-:root img[src^="assets/media/chapter-"][src$=".png"] {
+:root body img.epub-ink-diagram {
   box-sizing: border-box;
   padding: 0.2em;
   background-color: #fff !important;
@@ -14,7 +14,7 @@
   [style*="--RS__backgroundColor: #121212;"],
   [style*="--RS__backgroundColor: #000000;"],
   [style*="--RS__backgroundColor: #181842;"]
-) img[src^="assets/media/chapter-"][src$=".png"] {
+) img.epub-ink-diagram {
   background-color: transparent !important;
   filter: invert(1) sepia(0.15) brightness(0.9);
 }

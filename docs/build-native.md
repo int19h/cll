@@ -45,7 +45,8 @@ It runs beside the Prince pipeline and writes `build/cll-context.pdf`.
 - **PDF**: `prince` (PrinceXML). Download a package for your platform from princexml.com. For output parity with the container, also install the DejaVu and Linux Libertine packages (`fonts-dejavu` and `fonts-linuxlibertine`). The stylesheet loads its special-purpose faces from the repository's own `assets/`.
 - **EPUB**: `zip` (the package is assembled by `scripts/build_epub.sh`).
   The installer needs `curl` and `unzip`.
-  The cover needs `rsvg-convert` (`librsvg2-bin` on Debian and Ubuntu).
+  The cover needs `rsvg-convert` and `fc-match` (`librsvg2-bin` and `fontconfig` on Debian and Ubuntu).
+  Fontconfig must resolve the four Linux Libertine faces from the checkout.
   The check needs a Java runtime (`default-jre-headless` or `default-jre`).
   The ePub target runs EPUBCheck 5.4.0.
   The container image includes that release.

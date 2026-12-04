@@ -35,17 +35,38 @@ safe_rm_tree="$basedir/scripts/safe-rm-tree.sh"
 
 if [ "${2-}" = "--cover" ]
 then
-  if ! command -v rsvg-convert >/dev/null
-  then
-    echo 'The EPUB cover needs rsvg-convert (librsvg2-bin on Debian and Ubuntu).' >&2
-    exit 1
-  fi
+  for tool in rsvg-convert fc-match
+  do
+    if ! command -v "$tool" >/dev/null
+    then
+      echo "The EPUB cover needs $tool (install librsvg2-bin and fontconfig on Debian and Ubuntu)." >&2
+      exit 1
+    fi
+  done
   set -o pipefail
   mkdir -p -- "$builddir"
+  export FONTCONFIG_FILE="$(realpath -- "$srcdir/cover-fonts.conf")"
+  export XDG_CACHE_HOME="$(realpath -- "$builddir")/epub-cover-cache"
+  for face in 'R:Regular' 'RB:Bold' 'RI:Italic' 'RBI:Bold Italic'
+  do
+    font="$basedir/assets/fonts/linux-libertine/LinLibertine_${face%%:*}.otf"
+    if [ ! -f "$font" ] || [ ! -r "$font" ]
+    then
+      echo "The EPUB cover needs the bundled font $font." >&2
+      exit 1
+    fi
+    style="${face#*:}"
+    expected=$(printf '%s\nLinux Libertine O\n%s' "$(realpath -- "$font")" "$style")
+    matched=$(fc-match -f '%{file}\n%{family}\n%{style}' "Linux Libertine O:style=$style")
+    if [ "$matched" != "$expected" ]
+    then
+      echo "The EPUB cover expected Linux Libertine O $style from $font, but Fontconfig resolved: ${matched:-no font}." >&2
+      exit 1
+    fi
+  done
   cover_tmp=$(mktemp "$builddir/epub-cover.XXXXXX")
   trap 'rm -f -- "$cover_tmp"' EXIT
-  $brand cover | FONTCONFIG_FILE="$srcdir/cover-fonts.conf" XDG_CACHE_HOME="$builddir/epub-cover-cache" \
-    rsvg-convert --width 1920 --height 3000 --output "$cover_tmp"
+  $brand cover | rsvg-convert --width 1920 --height 3000 --output "$cover_tmp"
   chmod 644 -- "$cover_tmp"
   mv -- "$cover_tmp" "$cover"
   exit 0
@@ -74,6 +95,8 @@ then
   exit 1
 fi
 ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
+# Keep the shared stylesheet's diagram sizing when a reader rewrites src.
+sed -i 's@img\[src\$="/chapter-2-diagram\.svg\.png"\]@img.epub-predication-diagram@' "$epubbuilddir/final.css"
 cat "$srcdir/diagrams.css" >> "$epubbuilddir/final.css"
 # Fast builds use placeholder glossary definitions and an empty card table.
 if [ "$suffix" = "-rich" ] && [ "${3-}" != "-t" ]

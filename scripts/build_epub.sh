@@ -26,6 +26,7 @@ read_var() {
   grep "^$1=" "$basedir/.env" | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'
 }
 export TITLE="$(read_var TITLE)"
+export LOJBAN_TITLE="$(read_var LOJBAN_TITLE)"
 export PUBLISHER="$(read_var PUBLISHER)"
 export PUBLISHER_DISCLAIMER="$(read_var PUBLISHER_DISCLAIMER)"
 export REVISER="$(read_var REVISER)"
@@ -47,23 +48,26 @@ then
   mkdir -p -- "$builddir"
   export FONTCONFIG_FILE="$(realpath -- "$srcdir/cover-fonts.conf")"
   export XDG_CACHE_HOME="$(realpath -- "$builddir")/epub-cover-cache"
-  for face in 'R:Regular' 'RB:Bold' 'RI:Italic' 'RBI:Bold Italic'
-  do
-    font="$basedir/assets/fonts/linux-libertine/LinLibertine_${face%%:*}.otf"
+  need_cover_font() {
+    local font="$basedir/assets/fonts/$1" family="$2" style="$3" expected matched
     if [ ! -f "$font" ] || [ ! -r "$font" ]
     then
       echo "The EPUB cover needs the bundled font $font." >&2
       exit 1
     fi
-    style="${face#*:}"
-    expected=$(printf '%s\nLinux Libertine O\n%s' "$(realpath -- "$font")" "$style")
-    matched=$(fc-match -f '%{file}\n%{family}\n%{style}' "Linux Libertine O:style=$style")
+    expected=$(printf '%s\n%s\n%s' "$(realpath -- "$font")" "$family" "$style")
+    matched=$(fc-match -f '%{file}\n%{family}\n%{style}' "$family:style=$style")
     if [ "$matched" != "$expected" ]
     then
-      echo "The EPUB cover expected Linux Libertine O $style from $font, but Fontconfig resolved: ${matched:-no font}." >&2
+      echo "The EPUB cover expected $family $style from $font, but Fontconfig resolved: ${matched:-no font}." >&2
       exit 1
     fi
+  }
+  for face in 'R:Regular' 'RB:Bold' 'RI:Italic' 'RBI:Bold Italic'
+  do
+    need_cover_font "linux-libertine/LinLibertine_${face%%:*}.otf" "Linux Libertine O" "${face#*:}"
   done
+  need_cover_font "vrude/vrude-regular.otf" "Vrude" "Regular"
   cover_tmp=$(mktemp "$builddir/epub-cover.XXXXXX")
   trap 'rm -f -- "$cover_tmp"' EXIT
   $brand cover | rsvg-convert --width 1920 --height 3000 --output "$cover_tmp"
@@ -81,6 +85,8 @@ cp -pr $builddir/epub-xhtml/* $epubbuilddir/
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/dtd"
 # Keep the ConTeXt renderer's source files out of the reader package.
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/context"
+# Vrude is used only to draw the cover PNG.
+"$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/fonts/vrude"
 rm -f -- "$epubbuilddir/assets/fonts/libertinus-math/LibertinusMath-Regular.woff2"
 
 # Each content page: drop scripts, rename lists, and write the ePub contract.

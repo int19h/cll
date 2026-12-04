@@ -35,6 +35,7 @@ class EpubAssets(unittest.TestCase):
         self.assertEqual(data[12:16], b'IHDR')
         self.assertEqual(struct.unpack('>II', data[16:24]), (1920, 3000))
         self.assertNotIn('assets/media/cover.svg', archive.namelist())
+        self.assertFalse(any(name.startswith('assets/fonts/vrude/') for name in archive.namelist()))
         identifier = package.find(f'{{*}}metadata/{{*}}identifier[@id="{package.get("unique-identifier")}"]')
         self.assertEqual(identifier.text, 'urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218')
 
@@ -59,6 +60,9 @@ class EpubAssets(unittest.TestCase):
             shutil.copytree(SOURCE / 'assets', xhtml / 'assets')
             bundled_fonts = root / 'assets/fonts/linux-libertine'
             shutil.copytree(SOURCE / 'assets/fonts/linux-libertine', bundled_fonts)
+            cover_font = root / 'assets/fonts/vrude/vrude-regular.otf'
+            cover_font.parent.mkdir()
+            shutil.copy2(SOURCE / 'assets/fonts/vrude/vrude-regular.otf', cover_font)
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
@@ -192,6 +196,21 @@ class EpubAssets(unittest.TestCase):
                 self.assertIn(f'The EPUB cover needs the bundled font {font}.', result.stdout)
                 self.assertFalse((build / 'epub-cover.png').exists())
                 shutil.copy2(SOURCE / 'assets/fonts/linux-libertine' / font.name, font)
+
+            config.write_text(original_config.replace('../assets/fonts/vrude',
+                                                       '../build/epub-xhtml/assets/fonts/vrude'))
+            result = package('--cover')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('The EPUB cover expected Vrude Regular', result.stdout)
+            self.assertFalse((build / 'epub-cover.png').exists())
+            config.write_text(original_config)
+
+            cover_font.unlink()
+            result = package('--cover')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(f'The EPUB cover needs the bundled font {cover_font}.', result.stdout)
+            self.assertFalse((build / 'epub-cover.png').exists())
+            shutil.copy2(SOURCE / 'assets/fonts/vrude/vrude-regular.otf', cover_font)
 
             result = package('--cover')
             self.assertEqual(result.returncode, 0, result.stdout)

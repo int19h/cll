@@ -6,7 +6,7 @@
 #                                              REPLACEREVISER
 #   epub_branding.rb cover > cover.svg         writes a plain cover image
 #
-# The values come from the environment variables TITLE, PUBLISHER, REVISER,
+# The values come from the environment variables TITLE, LOJBAN_TITLE, PUBLISHER, REVISER,
 # and AUTHOR. scripts/build_epub.sh reads all but AUTHOR from .env, like
 # scripts/merge.sh does for the title page.
 
@@ -45,6 +45,23 @@ def text_lines(lines, y, step, size, extra = "")
   lines.each_with_index.map do |line, i|
     %(  <text x="800" y="#{y + i * step}" font-size="#{size}"#{extra}>#{xml_escape(line)}</text>)
   end
+end
+
+# The cover accepts consonant-led words with vowel marks after their bases.
+# Use the book's encoding (chapters/03.xml, section-oddball-orthographies).
+# The script's write-up specifies dedicated diphthong marks and word spaces:
+# https://jackhumbert.github.io/zbalermorna/write-up/
+ZLM_BASES = "ptkflscmxbdgvrzjn".chars.zip(
+  (0xED80..0xED88).to_a + (0xED90..0xED97).to_a
+).to_h.freeze
+ZLM_MARKS = %w[a e i o u y ai ei oi au].zip(0xEDA0..0xEDA9).to_h.freeze
+
+def zbalermorna(title)
+  title.split.map do |word|
+    syllables = word.scan(/[ptkflscmxbdgvrzjn](?:ai|ei|oi|au|[aeiouy])?/)
+    abort "epub_branding.rb: unsupported Zbalermorna cover word: #{word}" unless syllables.join == word
+    syllables.flat_map { |part| [ZLM_BASES.fetch(part[0]), ZLM_MARKS[part[1..]]].compact }.pack("U*")
+  end.join(" ")
 end
 
 BACKGROUND = "#3f9b0b"   # grass green
@@ -90,7 +107,8 @@ when "fill"
 when "cover"
   title = wrap(need("TITLE"), 12)
   author = need("AUTHOR")
-  body = []
+  lojban_title = zbalermorna(need("LOJBAN_TITLE"))
+  body = text_lines([lojban_title], 205, 0, 147, ' font-family="Vrude" xml:lang="jbo"')
   body += text_lines(title, 420, 180, 150, ' font-weight="bold"')
   by_y = 420 + title.length * 180 + 200
   body += text_lines(["by"], by_y, 0, 80, ' font-style="italic" font-weight="bold"')

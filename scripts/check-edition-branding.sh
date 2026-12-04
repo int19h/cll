@@ -27,6 +27,7 @@ read_var() {
   grep "^$1=" .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'
 }
 export TITLE="$(read_var TITLE)"
+export LOJBAN_TITLE="$(read_var LOJBAN_TITLE)"
 export PUBLISHER="$(read_var PUBLISHER)"
 export PUBLISHER_DISCLAIMER="$(read_var PUBLISHER_DISCLAIMER)"
 export RELEASEINFO='colojban-test+1234567 | 2000-01-01'
@@ -99,6 +100,21 @@ for word in $TITLE; do
   grep -qF ">$word<" "$tmp/cover.svg" || grep -qF " $word<" "$tmp/cover.svg" ||
     grep -qF ">$word " "$tmp/cover.svg" || bad "the cover does not show the word $word of the title"
 done
+
+# The private-use code points match the table in chapters/03.xml.
+python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not show the expected Zbalermorna title in Vrude"
+import sys
+import xml.etree.ElementTree as ET
+
+title, = ET.parse(sys.argv[1]).findall('.//{*}text[@font-family="Vrude"]')
+expected = (
+    0xED84, 0xEDA1, 0x0020,
+    0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
+    0xED96, 0xED90, 0xEDA3, 0xED90, 0xEDA9,
+)
+assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
+assert tuple(map(ord, title.text)) == expected
+PYTHON
 
 if [ "$fail" = 0 ]; then
   echo "check-edition-branding: the running head and the ePub name \"$TITLE\""

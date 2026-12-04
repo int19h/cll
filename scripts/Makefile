@@ -109,7 +109,7 @@ SHELL=/bin/bash -o pipefail
 # Files a recipe reads or copies into the rendered tree. A later edit must
 # rebuild the same output a clean build would produce.
 dtd_files := $(shell find dtd -type f | LC_ALL=C sort)
-html_copied_files := $(shell find assets -type f | LC_ALL=C sort)
+html_copied_files := $(shell find assets -path assets/fonts/vrude -prune -o -type f -print | LC_ALL=C sort)
 pdf_copied_files := $(shell find assets/css assets/fonts assets/media -type f ! -path 'assets/css/word-cards.css' ! -path 'assets/css/theme.css' ! -path 'assets/css/forced-colors.css' ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 epub_copied_files := $(shell find assets/fonts assets/media -type f ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 
@@ -209,6 +209,7 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 	test -f $(builddir)/xhtml_$*_chunks/index.html || mv $(builddir)/xhtml_$*_chunks/cll_processed_xhtml.html $(builddir)/xhtml_$*_chunks/index.html
 	cat assets/css/master.css assets/css/reading.css assets/css/html-math-font.css > $(builddir)/xhtml_$*_chunks/final.css
 	cp -pr $(PWD)/assets $(builddir)/xhtml_$*_chunks/
+	$(SAFE_RM_TREE) --root "$(builddir)/xhtml_$*_chunks" "$(builddir)/xhtml_$*_chunks/assets/fonts/vrude"
 	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 	cp -avr $(builddir)/sance.js $(builddir)/xhtml_$*_chunks/assets/scripts/sance.js
 	cp $(builddir)/words-data.js $(builddir)/xhtml_$*_chunks/assets/scripts/words-data.js
@@ -315,7 +316,7 @@ ifdef copydir
 endif
 
 # Both packages copy this PNG, even when Make builds the formats in parallel.
-epub_cover_fonts := $(addprefix assets/fonts/linux-libertine/,LinLibertine_R.otf LinLibertine_RB.otf LinLibertine_RI.otf LinLibertine_RBI.otf)
+epub_cover_fonts := $(addprefix assets/fonts/linux-libertine/,LinLibertine_R.otf LinLibertine_RB.otf LinLibertine_RI.otf LinLibertine_RBI.otf) assets/fonts/vrude/vrude-regular.otf
 $(builddir)/epub-cover.png: .env scripts/build_epub.sh scripts/epub_branding.rb epub/cover-fonts.conf $(epub_cover_fonts)
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)" --cover
 

@@ -104,7 +104,7 @@ class EpubAssets(unittest.TestCase):
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
-                'epub/cover-fonts.conf', 'epub/diagrams.css',
+                'epub/cover-fonts.conf', 'epub/diagrams.css', 'epub/reading-colors.css',
             ):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -120,9 +120,10 @@ class EpubAssets(unittest.TestCase):
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
-            (xhtml / 'final.css').write_text(
-                'body { color: black; }\n'
-                'img[src$="/chapter-2-diagram.svg.png"] { width: 299.625px; }\n')
+            shared_css = b''.join((SOURCE / 'assets/css' / name).read_bytes() for name in (
+                'master.css', 'reading.css', 'print-epub-math-font.css',
+            ))
+            (xhtml / 'final.css').write_bytes(shared_css)
             extra_types = {
                 'sample.ttf': 'font/ttf', 'sample.woff': 'font/woff',
                 'sample.woff2': 'font/woff2', 'sample.gif': 'image/gif',
@@ -200,7 +201,8 @@ class EpubAssets(unittest.TestCase):
             math = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
             cards = {'valsi-klama': {
                 'word': 'klama', 'type': 'gismu', 'rafsi': ['kla'],
-                'definition': math + ' comes/goes', 'glosses': 'come & go',
+                'definition': '<span class="math-nobreak">' + math + '-way</span> comes/goes',
+                'glosses': 'come & go',
                 'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.'
                          '<img src="./assets/media/chapter-tour.png" alt="Diagram"/>',
             }, 'valsi-cadzu': {'word': 'cadzu', 'definition': 'walks', 'rafsi': ['dzu']}}
@@ -216,7 +218,7 @@ class EpubAssets(unittest.TestCase):
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
 <head><title>Fixture</title></head>
-<body><nav id="toc" epub:type="toc"><ol>
+<body class="epub"><nav id="toc" epub:type="toc"><ol>
 <li><a href="index.html">Contents</a></li>
 <li><a href="chapter.html">Chapter <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>1</mn></msub></math></a></li>
 </ol></nav></body>
@@ -354,9 +356,12 @@ class EpubAssets(unittest.TestCase):
             with zipfile.ZipFile(build / 'cll-rich.epub') as rich, zipfile.ZipFile(build / 'cll.epub') as plain:
                 self.assertEqual(rich.read('glossary.html'), plain.read('glossary.html'))
                 self.assertEqual(rich.read('toc.xhtml'), plain.read('toc.xhtml'))
-                self.assertEqual(plain.read('final.css'), b'body { color: black; }\n'
-                                 b'img.epub-predication-diagram { width: 299.625px; }\n' +
+                expected = shared_css.replace(b'img[src$="/chapter-2-diagram.svg.png"]',
+                                              b'img.epub-predication-diagram')
+                self.assertEqual(plain.read('final.css'), expected +
+                                 (SOURCE / 'epub/reading-colors.css').read_bytes() +
                                  (SOURCE / 'epub/diagrams.css').read_bytes())
+                self.assertEqual((xhtml / 'final.css').read_bytes(), shared_css)
                 self.assertEqual(rich.read('final.css'), plain.read('final.css') +
                                  (SOURCE / 'epub/word-notes.css').read_bytes())
                 self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
@@ -381,10 +386,37 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(note.findtext('.//{*}em[@class="epub-word-note-value"]'), 'kla')
                 self.assertEqual([label.text for label in note.findall('.//{*}strong[@class="epub-word-note-label"]')],
                                  ['Glosses', 'Notes'])
+                labels = [node for node in note.iter()
+                          if 'epub-word-note-label' in node.get('class', '').split()]
+                self.assertEqual(len(labels), 4)
+                for label in labels:
+                    self.assertIn('font-variant: small-caps', label.get('style', ''))
+                    self.assertIn('font-weight: normal', label.get('style', ''))
+                for field in note.findall('./{*}p'):
+                    self.assertIn('overflow-wrap: anywhere', field.get('style', ''))
+                for name in ('glosses', 'notes'):
+                    field = note.find(f'./{{*}}p[@class="epub-word-note-{name}"]')
+                    declarations = field.get('style', '').split('; ')
+                    self.assertIn('display: grid', declarations)
+                    self.assertIn('grid-template-columns: 3.6em minmax(0, 1fr)', declarations)
+                    self.assertIn('column-gap: 0.6em', declarations)
+                    self.assertIn('align-items: baseline', declarations)
+                for name in ('notes', 'footer'):
+                    field = note.find(f'./{{*}}p[@class="epub-word-note-{name}"]')
+                    self.assertIn('padding-top: 0.35em', field.get('style', ''))
+                    self.assertIn('border-top: 1px dotted', field.get('style', ''))
+                for link in note.findall('.//{*}a'):
+                    expected_style = 'color: inherit; font-style: italic' if link.get('lang') == 'jbo' else 'color: inherit'
+                    self.assertEqual(link.get('style'), expected_style)
+                wrapper = note.find('.//{*}span[@class="math-nobreak"]')
+                self.assertEqual(wrapper.get('style'), 'display: inline-block; text-indent: 0; white-space: nowrap')
                 self.assertIsNotNone(note.find('.//{*}span[@class="epub-word-note-meta"]'))
                 self.assertIn('rafsi kla', ''.join(note.itertext()))
                 self.assertIn('come & go', ''.join(note.itertext()))
-                self.assertEqual(note.find('.//{*}img').get('class'), 'epub-ink-diagram')
+                image = note.find('.//{*}img')
+                self.assertEqual(image.get('class'), 'epub-ink-diagram')
+                self.assertIn('background-color: #fff', image.get('style', ''))
+                self.assertIn('background-image: linear-gradient(#fff, #fff)', image.get('style', ''))
                 self.assertIsNotNone(note.find('.//{http://www.w3.org/1998/Math/MathML}math'))
                 self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-cadzu"]'))
                 self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-klama"]'))

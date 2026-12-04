@@ -1,0 +1,57 @@
+/* Override the shared white page in this edition only. */
+html,
+body {
+  background: transparent;
+}
+
+/* Use the reader's text colour. Link decoration and the status glyphs,
+   labels and border patterns still distinguish the book's roles. */
+body.epub a,
+body.epub .whole-index a.indexterm,
+body.epub p.status-note,
+body.epub p.status-note::before,
+body.epub span.status-also,
+body.epub span.status-mark::after {
+  color: inherit;
+}
+
+body.epub .whole-index a.indexterm {
+  background: none;
+}
+
+body.epub p.status-note {
+  border-left-color: currentColor;
+}
+
+body.epub p.status-note span.status-label,
+body.epub span.status-label,
+body.epub table td,
+body.epub table th,
+body.epub table.vertsep > tbody > tr {
+  border-color: currentColor;
+}
+
+body.epub span.status-mark,
+body.epub hr {
+  border-bottom-color: currentColor;
+}
+
+/* Some readers can print the XHTML. Leave the printed page colour to
+   those readers too. The book's PDF stylesheets still use white. */
+@media print {
+  body.epub a {
+    color: inherit !important;
+  }
+
+  body.epub div.toc a,
+  body.epub a.link,
+  body.epub a.xref,
+  body.epub a.glossterm {
+    background: none;
+  }
+
+  body.epub .book > .titlepage .release-version,
+  body.epub .book > .titlepage .release-date {
+    color: inherit;
+  }
+}

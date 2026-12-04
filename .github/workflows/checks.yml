@@ -88,10 +88,10 @@ jobs:
           ruby-version: '3.3'
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with: { node-version: '24.22.1' }
-      - name: Install the HTML build and Chromium tools
+      - name: Install the HTML and ePub build tools and Chromium
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xmlto xsltproc libxml2-utils zip unzip locales
+          sudo apt-get install -y -qq xmlto xsltproc libxml2-utils zip unzip locales fonts-dejavu-core fonts-liberation librsvg2-bin fontconfig default-jre-headless
           sudo locale-gen en_US.UTF-8
           sudo ln -sf /bin/bash /bin/sh
           gem install --no-document nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4
@@ -100,7 +100,7 @@ jobs:
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium
       - name: Test word cards and the theme switch in the HTML editions
         run: |
-          ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks' tests/fixtures/word-card-chapter.xml
+          ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub_rich' tests/fixtures/word-card-chapter.xml
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
@@ -110,6 +110,14 @@ jobs:
             node tests/browser-word-cards.cjs chromium --layout-only "$fixture"
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-theme.cjs "$fixture" http://127.0.0.1:18906/xhtml_no_chunks/index.html
+      - name: Check ePub word notes copied without their stylesheet
+        run: |
+          PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+            node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich chapter-word-card-test.html
+      - name: Check ePub ink diagram backing and Thorium inversion
+        run: |
+          PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+            node tests/browser-epub-diagrams.cjs build/epub-rich "$RUNNER_TEMP/epub-diagrams" chapter-word-card-test.html chromium
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest

@@ -180,6 +180,7 @@ class EpubNav(unittest.TestCase):
         nav_root = load_xml(nav)
         self.assertEqual(nav_root.tag, '{http://www.w3.org/1999/xhtml}html')
         self.assertEqual(nav_root.get('lang'), 'en')
+        self.assertEqual(nav_root.find(XHTML + 'body').get('class'), 'epub')
         self.assertEqual(nav_root.get('{http://www.w3.org/XML/1998/namespace}lang'), 'en')
         entries = nav_entries(nav)
         self.assertEqual(entries, visible_entries(out / 'index.html'))

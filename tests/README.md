@@ -94,7 +94,20 @@ unzip -q build/cll-rich.epub -d build/epub-word-notes-test
 node tests/browser-epub-word-notes.cjs build/epub-word-notes-test build/epub-word-notes-screenshots
 ```
 
-The test opens the packaged pages in WebKit with JavaScript disabled. It varies the page colors and the Thorium and Calibre footnote themes separately from the system preference. To compare with round 4 of PR #388, add the path to an unpacked rich EPUB from commit `f0e50135` as the third argument.
+`browser-epub-word-notes.cjs` opens the packaged pages in WebKit with JavaScript disabled. It varies the page colors and the Thorium and Calibre footnote themes separately from the system preference. To compare with round 4 of PR #388, add the path to an unpacked rich EPUB from commit `f0e50135` as the third argument.
+
+Test notes copied without the publication stylesheet with a full rich ePub or
+with the same small fixture CI builds. Install Liberation Serif and DejaVu
+Sans (packages `fonts-liberation` and `fonts-dejavu-core` on Ubuntu):
+
+```sh
+node tests/browser-epub-stripped-notes.cjs chromium build/epub-word-notes-test
+
+./cll_build -n -s -T epub_rich tests/fixtures/word-card-chapter.xml
+node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich chapter-word-card-test.html
+```
+
+Use `webkit` in place of `chromium` to run the same checks in WebKit.
 
 ### EPUB diagrams and raster cover
 
@@ -107,3 +120,11 @@ node tests/browser-epub-diagrams.cjs build/epub-diagrams-test build/epub-diagram
 ```
 
 WebKit opens the packaged pages with JavaScript disabled. The test varies the reader palette and the system preference independently. It measures contrast from screenshot pixels and checks that the cover page loads the packaged PNG.
+
+
+To check the fixture chapter in Chromium, run this command after building the
+rich EPUB fixture above:
+
+```sh
+node tests/browser-epub-diagrams.cjs build/epub-rich build/epub-diagrams-screenshots chapter-word-card-test.html chromium
+```

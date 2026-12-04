@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise the real ePub packager with a small book and print-only assets."""
+from hashlib import sha256
 from io import BytesIO
 import json
 import os
@@ -7,12 +8,11 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 import zipfile
-
-from PIL import Image, ImageChops
 
 from safe_rmtree import safe_rmtree
 
@@ -32,11 +32,15 @@ class CoverRendering(unittest.TestCase):
         return svg, env
 
     def cover_png(self, svg, env):
+        from PIL import Image
+
         png = subprocess.check_output(
             ['rsvg-convert', '--width', '1920', '--height', '3000'], input=svg, env=env)
         return Image.open(BytesIO(png)).convert('RGB')
 
     def ink_bounds(self, image):
+        from PIL import Image, ImageChops
+
         background = Image.new('RGB', image.size, image.getpixel((0, 0)))
         return ImageChops.difference(image, background)
 
@@ -57,6 +61,8 @@ class CoverRendering(unittest.TestCase):
                 self.assertLessEqual(max(gaps)-min(gaps), 3, gaps)
 
     def test_cover_renders_dedicated_au_pixels(self):
+        from PIL import ImageChops
+
         # Compare the actual title with an explicit reference for its last word.
         svg, env = self.cover_svg('The Contemporary Lojban Language')
         actual = self.cover_png(svg, env)
@@ -67,6 +73,185 @@ class CoverRendering(unittest.TestCase):
         reference = self.cover_png(ET.tostring(tree), env)
         self.assertIsNotNone(self.ink_bounds(reference.crop((0, 0, 1920, 510))).getbbox())
         self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
+
+
+class FontToolInstaller(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='cll-epub-installer-')
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.destination = self.root / 'build/epub-font-tools'
+        self.env = {name: value for name, value in os.environ.items() if not name.startswith('PIP_')}
+
+    def install(self, destination=None, **settings):
+        return subprocess.run(
+            ['bash', SOURCE / 'scripts/install-epub-font-tools.sh', destination or self.destination],
+            env={**self.env, **settings}, text=True, capture_output=True,
+        )
+
+    def check_tools(self):
+        return subprocess.run(
+            [self.destination / 'bin/python', '-E', '-s', SOURCE / 'scripts/epub_fonts.py',
+             '--check-tools'],
+            text=True, capture_output=True,
+        )
+
+    def install_successfully(self):
+        result = self.install()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.check_tools().returncode, 0)
+
+    def test_ignores_pip_target_settings(self):
+        for setting in ('PIP_CONFIG_FILE', 'PIP_TARGET'):
+            with self.subTest(setting=setting):
+                target = self.root / f'{setting}-outside'
+                config = self.root / 'pip.conf'
+                config.write_text(f'[install]\ntarget = {target}\n')
+                value = config if setting == 'PIP_CONFIG_FILE' else target
+                actual_build = self.root / f'{setting}-build'
+                actual_build.mkdir()
+                build = self.root / setting
+                build.symlink_to(actual_build, target_is_directory=True)
+                result = self.install(build / 'epub-font-tools', **{setting: str(value)})
+                self.assertFalse(target.exists(), f'pip wrote outside the build folder: {target}')
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertTrue((actual_build / 'epub-font-tools/.installed').is_file())
+
+    def test_rejects_symlinked_tools_folder(self):
+        outside = self.root / 'outside'
+        outside.mkdir()
+        self.destination.parent.mkdir()
+        self.destination.symlink_to(outside, target_is_directory=True)
+
+        result = self.install()
+        self.assertEqual(list(outside.iterdir()), [], 'installer wrote through the tools symlink')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('EPUB font tools must stay in', result.stderr)
+
+    def test_rejects_external_fallback_with_stale_metadata(self):
+        self.install_successfully()
+        site_packages = Path(subprocess.check_output(
+            [self.destination / 'bin/python', '-c', 'import sysconfig; print(sysconfig.get_path("purelib"))'],
+            text=True,
+        ).strip())
+        fallback = self.root / 'fallback'
+        fallback.mkdir()
+        (site_packages / 'fontTools').rename(fallback / 'fontTools')
+        # Make the fallback reproducible on hosts without a distro FontTools.
+        (site_packages / 'external-fonttools.pth').write_text(f'{fallback}\n')
+        self.assertTrue(list(site_packages.glob('fonttools-*.dist-info')))
+
+        result = self.check_tools()
+        self.assertNotEqual(result.returncode, 0, 'accepted an external fontTools import')
+        self.assertIn('fontTools loads outside', result.stderr)
+        self.install_successfully()
+        self.assertTrue((site_packages / 'fontTools/__init__.py').is_file())
+        self.assertFalse((site_packages / 'external-fonttools.pth').exists())
+
+    def test_repairs_missing_base_reader(self):
+        self.install_successfully()
+        reader = Path(subprocess.check_output(
+            [self.destination / 'bin/python', '-c',
+             'from fontTools.ttLib.tables import B_A_S_E_; print(B_A_S_E_.__file__)'],
+            text=True,
+        ).strip())
+        reader.unlink()
+
+        result = self.check_tools()
+        self.assertNotEqual(result.returncode, 0, 'accepted a missing BASE table reader')
+        self.assertIn('cannot load the BASE table', result.stderr)
+        self.install_successfully()
+        self.assertTrue(reader.is_file())
+
+    def test_repairs_dead_interpreter_link(self):
+        self.install_successfully()
+        entry = self.destination / 'bin/python'
+        while entry.is_symlink() and entry.readlink().parent == Path('.'):
+            entry = entry.parent / entry.readlink()
+        entry.unlink()
+        entry.symlink_to(self.root / 'missing-python')
+        self.assertFalse((self.destination / 'bin/python').exists())
+
+        self.install_successfully()
+
+
+class FontSubsets(unittest.TestCase):
+    def test_empty_interpreter_reports_pins_before_importing(self):
+        with tempfile.TemporaryDirectory(prefix='cll-epub-empty-') as directory:
+            subprocess.run([sys.executable, '-m', 'venv', '--without-pip', directory], check=True)
+            result = subprocess.run(
+                [Path(directory) / 'bin/python', '-E', '-s', SOURCE / 'scripts/epub_fonts.py',
+                 directory, SOURCE],
+                text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 1, result.stderr)
+            for line in (SOURCE / 'scripts/epub-font-requirements.txt').read_text().splitlines():
+                name, pinned = line.split()[0].split('==')
+                self.assertIn(f'{name} {pinned} is required (found missing)', result.stderr)
+            self.assertIn('scripts/install-epub-font-tools.sh build/epub-font-tools', result.stderr)
+            self.assertNotIn('Traceback', result.stderr)
+
+    def test_generated_text_layout_and_subset_hashes(self):
+        from fontTools.ttLib import TTFont
+        from epub_fonts import CJK_FONTS, process as process_fonts
+
+        with tempfile.TemporaryDirectory(prefix='cll-epub-fonts-') as directory:
+            package = Path(directory)
+            for path in CJK_FONTS.values():
+                output = package / path
+                output.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(SOURCE / path, output)
+            (package / 'final.css').write_text(r"""
+@font-face { font-family: ko; src: url(assets/fonts/noto-cjk-korean-serif.otf); }
+@font-face { font-family: zh; src: url("assets/fonts/noto-cjk-simplified-chinese-serif.otf"); }
+@media screen { p[lang="zh"]::before { content: "\300C" attr(data-label); } }
+""", encoding='utf-8')
+            (package / 'index.xhtml').write_text(r"""
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><style>p[lang="zh"] { quotes: "\300D" "\300E"; }
+p[lang="zh"]::after { content: var(--marker, "\300F") leader("\3010"); }
+</style></head>
+<body><p lang="zh" data-label="&#x3011;" style="--marker: '\3014'">礼&#xFE00;</p>
+<p lang="ko">자모</p></body></html>
+""", encoding='utf-8')
+
+            process_fonts(package, SOURCE)
+            expected_hashes = {
+                'ko': '47042ce03c546d572246677b5d46b16355b94b3cae58affa38ca29d3194b41e4',
+                'zh': '14ff1fa96b16e0c6945308b2601b231a7f5616df7e95da799b956456009209a1',
+            }
+            digests = {language: sha256((package / path).read_bytes()).hexdigest()
+                       for language, path in CJK_FONTS.items()}
+            chinese = package / CJK_FONTS['zh']
+            pristine = chinese.read_bytes()
+            with TTFont(chinese) as font:
+                for point in (0x300C, 0x300D, 0x300E, 0x300F, 0x3010, 0x3011, 0x3014):
+                    self.assertIn(point, font.getBestCmap(), f'CSS-only U+{point:04X}')
+                uvs, = [table for table in font['cmap'].tables if table.format == 14]
+                self.assertIn((0x793C, 'cid59789'), uvs.uvsDict[0xFE00])
+
+            # Each edit leaves the other checks able to pass.
+            for tag in ('BASE', 'GSUB', 'cmap', 'coordinate', 'variation'):
+                with self.subTest(tag=tag), TTFont(BytesIO(pristine)) as font:
+                    if tag == 'coordinate':
+                        base = font['BASE'].table.HorizAxis.BaseScriptList.BaseScriptRecord[0]
+                        base.BaseScript.BaseValues.BaseCoord[2].Coordinate += 1
+                        message = 'changed baseline coordinates'
+                    elif tag == 'variation':
+                        font['cmap'].tables = [t for t in font['cmap'].tables if t.format != 14]
+                        message = 'changed Unicode variation mappings'
+                    elif tag == 'cmap':
+                        for table in font['cmap'].tables:
+                            if table.isUnicode():
+                                table.cmap.pop(0x300C, None)
+                        message = r'missing glyphs for U\+300C'
+                    else:
+                        del font[tag]
+                        message = f'missing layout tables: {tag}'
+                    font.save(chinese)
+                    with self.assertRaisesRegex(ValueError, message):
+                        process_fonts(package, SOURCE, check=True)
+            self.assertEqual(digests, expected_hashes)
 
 
 class EpubAssets(unittest.TestCase):
@@ -94,13 +279,17 @@ class EpubAssets(unittest.TestCase):
         self.assertEqual(identifier.text, 'urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218')
 
     def test_reader_assets_survive_and_renderer_sources_do_not(self):
+        from fontTools.ttLib import TTFont
+        from epub_fonts import CJK_FONTS, CRISA, process as process_fonts
+
         with tempfile.TemporaryDirectory(prefix='cll-epub-') as temporary:
             root = Path(temporary)
             for relative in (
                 '.env', 'scripts/build_epub.sh', 'scripts/safe-rm-tree.sh',
                 'scripts/epub_branding.rb',
                 'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/epub_diagrams.rb',
-                'scripts/util.rb',
+                'scripts/util.rb', 'scripts/epub_fonts.py', 'scripts/epub-font-requirements.txt',
+                'scripts/install-epub-font-tools.sh',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
                 'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
@@ -112,11 +301,9 @@ class EpubAssets(unittest.TestCase):
             build = root / 'build'
             xhtml = build / 'epub-xhtml'
             shutil.copytree(SOURCE / 'assets', xhtml / 'assets')
+            shutil.copytree(SOURCE / 'assets/fonts', root / 'assets/fonts')
             bundled_fonts = root / 'assets/fonts/linux-libertine'
-            shutil.copytree(SOURCE / 'assets/fonts/linux-libertine', bundled_fonts)
             cover_font = root / 'assets/fonts/vrude/vrude-regular.otf'
-            cover_font.parent.mkdir()
-            shutil.copy2(SOURCE / 'assets/fonts/vrude/vrude-regular.otf', cover_font)
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
@@ -125,14 +312,14 @@ class EpubAssets(unittest.TestCase):
             ))
             (xhtml / 'final.css').write_bytes(shared_css)
             extra_types = {
-                'sample.ttf': 'font/ttf', 'sample.woff': 'font/woff',
-                'sample.woff2': 'font/woff2', 'sample.gif': 'image/gif',
+                'sample.gif': 'image/gif',
                 'sample.jpg': 'image/jpeg', 'sample.jpeg': 'image/jpeg',
                 'sample.webp': 'image/webp', 'sample.js': 'text/javascript',
                 'sample.avif': 'image/avif', 'sample.jxl': 'image/jxl',
                 'sample.ncx': 'application/x-dtbncx+xml',
             }
-            for filename in extra_types:
+            unused_fonts = ('sample.ttf', 'sample.woff', 'sample.woff2')
+            for filename in (*extra_types, *unused_fonts):
                 (xhtml / filename).touch()
             (xhtml / 'math.xhtml').write_text('''<html xmlns="http://www.w3.org/1999/xhtml">
 <head><title>Math fixture</title></head>
@@ -164,6 +351,9 @@ class EpubAssets(unittest.TestCase):
 <body>
 <h1 class="title"><a id="chapter"></a>Chapter <a id="c1"></a></h1>
 <p summary="drop"><a id="indexterm"></a>Reader text.</p>
+<p xml:lang="zh"><span>龟。</span></p>
+<p lang="ko">한</p>
+<p lang="zlm">&#xED90;&#xEDA0;&#xEDA4;</p>
 <p>Reader content.
 <a class="glossterm" href="glossary.html#valsi-klama">klama</a>
 <a class="glossterm" aria-hidden="false" href="glossary.html#valsi-klama">klama</a>
@@ -212,6 +402,7 @@ class EpubAssets(unittest.TestCase):
                 'definition': '<span class="math-nobreak">' + math + '-way</span> comes/goes',
                 'glosses': 'come & go',
                 'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.'
+                         '<span lang="zh">龘</span>'
                          '<img src="./assets/media/chapter-tour.png" alt="Diagram"/>',
             }}
             data_path = build / 'words-data.js'
@@ -227,7 +418,7 @@ class EpubAssets(unittest.TestCase):
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
 <head><title>Fixture</title></head>
 <body class="epub"><nav id="toc" epub:type="toc"><ol>
-<li><a href="index.html">Contents</a></li>
+<li><a href="index.html">Contents <span lang="zh">&#x9EA4;</span></a></li>
 <li><a href="chapter.html">Chapter <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>1</mn></msub></math></a></li>
 </ol></nav></body>
 </html>
@@ -236,9 +427,13 @@ class EpubAssets(unittest.TestCase):
             (nav / 'spine.txt').write_text('index.html\nchapter.html\nglossary.html\nlast-index.html\n')
 
             def package(*options):
+                env = os.environ.copy()
+                env.pop('CLL_EPUB_FONT_PYTHON', None)
+                env['CLL_EPUB_BUILD_DIR'] = str(build)
                 return subprocess.run(
                     ['bash', str(root / 'scripts/build_epub.sh'), str(root), *options],
-                    cwd=root, text=True, stdout=subprocess.PIPE,
+                    cwd=root, env=env,
+                    text=True, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                 )
 
@@ -278,8 +473,11 @@ class EpubAssets(unittest.TestCase):
 
             result = package('--cover')
             self.assertEqual(result.returncode, 0, result.stdout)
+            tool_stamp = build / 'epub-font-tools/.installed'
+            self.assertFalse(tool_stamp.exists())
             result = package()
             self.assertEqual(result.returncode, 0, result.stdout)
+            prepared_at = tool_stamp.stat().st_mtime_ns
             with zipfile.ZipFile(build / 'cll.epub') as archive:
                 chapter_bytes = archive.read('chapter.html')
                 chapter = ET.fromstring(chapter_bytes)
@@ -346,8 +544,27 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual(by_href['math.xhtml'].get('properties'), 'mathml')
                 self.assertEqual(by_href['toc.xhtml'].get('properties'), 'nav mathml')
                 otf_files = [name for name in names if name.endswith('.otf')]
-                self.assertIn('assets/fonts/libertinus-math/LibertinusMath-Regular.otf', otf_files)
+                math_font = Path('assets/fonts/libertinus-math/LibertinusMath-Regular.otf')
+                self.assertIn(math_font.as_posix(), otf_files)
                 self.assertNotIn('assets/fonts/libertinus-math/LibertinusMath-Regular.woff2', names)
+                self.assertTrue(set(unused_fonts).isdisjoint(names))
+                fonts = build / 'epub'
+                process_fonts(fonts, root, check=True)
+                for language, glyph in (('zh', '龟'), ('ko', '한')):
+                    path = CJK_FONTS[language]
+                    data = archive.read(path.as_posix())
+                    self.assertLess(len(data), (root / path).stat().st_size // 10)
+                    with TTFont(BytesIO(data)) as font, TTFont(root / path) as original:
+                        self.assertIn(ord(glyph), font.getBestCmap())
+                        if language == 'zh':
+                            self.assertIn(0x9EA4, font.getBestCmap())  # Navigation only.
+                            self.assertNotIn(ord('龘'), font.getBestCmap())
+                        self.assertEqual(font['name'].compile(font), original['name'].compile(original))
+                for path, table in ((CRISA, 'GSUB'), (math_font, 'MATH')):
+                    data = archive.read(path.as_posix())
+                    self.assertEqual(data, (root / path).read_bytes())
+                    with TTFont(BytesIO(data)) as font:
+                        self.assertIn(table, font)
                 for filename in otf_files:
                     self.assertEqual(by_href[filename].get('media-type'), 'font/otf', filename)
                 self.assertTrue(any(i.get('href') == 'assets/media/logo.png' for i in items))
@@ -358,9 +575,24 @@ class EpubAssets(unittest.TestCase):
                 self.check_cover(archive)
                 self.assertEqual(archive.read('assets/media/cover.png'), (build / 'epub-cover.png').read_bytes())
 
+            unused = fonts / unused_fonts[0]
+            unused.touch()
+            with self.assertRaisesRegex(ValueError, 'Fonts without a CSS reference: sample.ttf'):
+                process_fonts(fonts, root, check=True)
+            unused.unlink()
+            chinese = fonts / CJK_FONTS['zh']
+            with TTFont(chinese) as font:
+                for table in font['cmap'].tables:
+                    if table.isUnicode() and hasattr(table, 'cmap'):
+                        table.cmap.pop(ord('龟'), None)
+                font.save(chinese)
+            with self.assertRaisesRegex(ValueError, r'missing glyphs for U\+9F9F'):
+                process_fonts(fonts, root, check=True)
+
             basic = (build / 'cll.epub').read_bytes()
             result = package('--word-cards')
             self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(tool_stamp.stat().st_mtime_ns, prepared_at)
             self.assertEqual((build / 'cll.epub').read_bytes(), basic)
             with zipfile.ZipFile(build / 'cll-rich.epub') as rich, zipfile.ZipFile(build / 'cll.epub') as plain:
                 self.assertEqual(rich.read('glossary.html'), plain.read('glossary.html'))
@@ -375,6 +607,7 @@ class EpubAssets(unittest.TestCase):
                                  (SOURCE / 'epub/word-notes.css').read_bytes())
                 self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
                 chapter = ET.fromstring(rich.read('chapter.html'))
+                self.assertNotIn('龘', ''.join(chapter.itertext()))
                 epub_type = '{http://www.idpf.org/2007/ops}type'
                 note_id = 'word-card-valsi-klama'
                 refs = [link for link in chapter.findall('.//{*}a') if link.get(epub_type) == 'noteref']
@@ -391,6 +624,9 @@ class EpubAssets(unittest.TestCase):
                 self.assertNotIn(notes_file, rich.read('toc.xhtml').decode())
                 self.assertNotIn(notes_file, rich.read('index.html').decode())
                 notes_page = ET.fromstring(rich.read(notes_file))
+                self.assertIn('龘', ''.join(notes_page.itertext()))
+                with TTFont(BytesIO(rich.read(CJK_FONTS['zh'].as_posix()))) as font:
+                    self.assertIn(ord('龘'), font.getBestCmap())
                 section = notes_page.find('.//{*}section')
                 self.assertEqual(section.get(epub_type), 'endnotes')
                 self.assertEqual(section.get('role'), 'doc-endnotes')
@@ -480,7 +716,7 @@ class EpubAssets(unittest.TestCase):
             # Only fast mode tolerates missing cards for a visible glossary link.
             result = package('--word-cards')
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('chapter.html: no word card for glossary entry valsi-klama', result.stdout)
+            self.assertIn('no word card for glossary entry valsi-klama', result.stdout)
 
             # A page named by the stylesheet list must be in the package.
             (nav / 'spine.txt').write_text('index.html\nchapter.html\nmissing.html\n')

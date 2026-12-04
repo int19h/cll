@@ -11,6 +11,7 @@ The workflow uses these tools.
 Install the tools for the checks that you want to run.
 
 - Python 3 and Pillow. On Debian and Ubuntu, Pillow is `python3-pil`.
+- Python 3, `curl`, and `flock` for the ePub packaging test. On Debian and Ubuntu, `flock` comes from `util-linux`.
 - `xmllint` and `zip`. On Debian and Ubuntu, `xmllint` is in `libxml2-utils`.
 - Ruby 3.3 with Nokogiri 1.18.8: `gem install --no-document nokogiri:1.18.8`.
 - `xsltproc`, for the ePub navigation check. On Debian and Ubuntu, it is in the `xsltproc` package.
@@ -21,7 +22,7 @@ The WeasyPrint and Typst checks install their own pinned tools, as described in 
 
 ## Quick run
 
-These commands cover the checks that need only Python with Pillow, Ruby with Nokogiri, `xmllint`, `xsltproc`, `zip`, `unzip`, and Node.js.
+These commands cover the checks that need Python with the packages above, Ruby with Nokogiri, `xmllint`, `xsltproc`, `zip`, `unzip`, and Node.js.
 The first two lines join the book into one file and check it with `xmllint`.
 In CI, a problem makes the workflow print the `xmllint` output.
 Locally, read the output for warnings that contain `not defined`, `parser error`, or `already defined`.
@@ -54,7 +55,9 @@ python3 scripts/check-peg-grammar.py
 python3 scripts/test-check-peg-grammar.py
 python3 scripts/test-build-pins.py
 scripts/check-edition-branding.sh
-python3 scripts/test-build-epub.py
+scripts/install-epub-font-tools.sh build/epub-font-tools
+python3 scripts/test-build-epub.py CoverRendering FontToolInstaller
+build/epub-font-tools/bin/python scripts/test-build-epub.py FontSubsets EpubAssets
 python3 scripts/test-epubcheck.py
 python3 scripts/test-epub-nav.py
 python3 scripts/test-xml-prince-postprocess.py
@@ -140,7 +143,7 @@ The status lint reports a `status-note` without `condition` as a warning, and th
 | Check | What it tests | Command |
 | --- | --- | --- |
 | Edition branding | The PDF running head and the ePub name this edition from `.env`, and never the first edition | `scripts/check-edition-branding.sh` |
-| ePub packaging | The cover renders its diphthongs and spaces its blocks evenly. The packager keeps reader assets and leaves out renderer sources | `python3 scripts/test-build-epub.py` |
+| ePub packaging | The cover renders its diphthongs and spaces its blocks evenly. The packager keeps referenced fonts and checks glyph coverage against the final content | See the ePub test commands above |
 | EPUBCheck pin and status | The installer rejects a bad archive before extraction. A warning is printed and the build continues. An error stops the build. CI installs the pinned checker first. If `CI` is set and the jar is missing, the live check fails. A missing spine page fails the real checker | `./scripts/install-epubcheck.sh build/tools/epubcheck` and `python3 scripts/test-epubcheck.py` |
 
 ## epub-nav

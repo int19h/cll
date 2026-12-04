@@ -87,7 +87,6 @@ cp -pr $builddir/epub-xhtml/* $epubbuilddir/
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/context"
 # Vrude is used only to draw the cover PNG.
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/fonts/vrude"
-rm -f -- "$epubbuilddir/assets/fonts/libertinus-math/LibertinusMath-Regular.woff2"
 
 # Each content page: drop scripts, rename lists, and write the ePub contract.
 html_pages=()
@@ -125,6 +124,14 @@ do
   fi
 done
 cp -p "$navdir/toc.xhtml" "$epubbuilddir/toc.xhtml"
+$brand fill <"$srcdir/cover.html" >"$epubbuilddir/cover.html"
+font_python=${CLL_EPUB_FONT_PYTHON:-}
+if [ -z "$font_python" ]; then
+  font_tools="$builddir/epub-font-tools"
+  bash "$basedir/scripts/install-epub-font-tools.sh" "$font_tools"
+  font_python="$font_tools/bin/python"
+fi
+"$font_python" -E -s "$basedir/scripts/epub_fonts.py" "$epubbuilddir" "$basedir"
 
 nav_properties=nav
 if grep -q '<math' "$navdir/toc.xhtml"
@@ -138,7 +145,7 @@ RELEASEINFO="$version" $brand fill <$srcdir/content.opf.s1 | \
 
 cd $epubbuilddir/
 
-for file in $(find -type f | grep -P -v '/(mimetype|toc.xhtml|final.css|content.opf|META-INF.*)$' | sed 's;^.\/;;')
+for file in $(find -type f | grep -P -v '/(mimetype|toc.xhtml|cover.html|final.css|content.opf|META-INF.*)$' | sed 's;^.\/;;')
 do
   case "$file" in
     *.otf) type="font/otf" ;;
@@ -195,7 +202,6 @@ fi
 cat $srcdir/content.opf.s3 >>$epubbuilddir/content.opf
 
 cp -- "$cover" "$epubbuilddir/assets/media/cover.png"
-$brand fill <$srcdir/cover.html >$epubbuilddir/cover.html
 
 rm -f -- "$archive"
 

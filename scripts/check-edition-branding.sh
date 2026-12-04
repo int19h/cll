@@ -122,14 +122,15 @@ def cover(lojban_title):
                           env={**os.environ, 'LOJBAN_TITLE': lojban_title},
                           text=True, capture_output=True)
 
-# Chapter 3 prints the first two examples. The others use its radical,
-# glide and full-vowel rules.
+# Chapter 3 gives these pause and glide rules in its diphthong and
+# Zbalermorna sections.
 for spelling, encoded in (
     ('do .io .ui', '  '),
     (".i'i", ''),
-    ("fu'ivla", ''),
-    ('bio buo', ' '),
-    ('a e i o u y ai ei oi au', '         '),
+    ('do io ui', '  '),
+    ('ia', ''),
+    ('i .i', ' '),
+    ('a e u au', '   '),
     ('bau.', ''),
 ):
     rendered = cover(spelling)
@@ -137,9 +138,23 @@ for spelling, encoded in (
     line, = ET.fromstring(rendered.stdout).findall('.//{*}text[@font-family="Vrude"]')
     assert line.text == encoded, (spelling, line.text, encoded)
 
-bad = cover('bq')
-assert bad.returncode != 0
-assert 'unsupported Zbalermorna cover word: bq' in bad.stderr
+for spelling, reason in (
+    ('katrinas', 'ending in a consonant'),
+    ('.katrinas.', 'ending in a consonant'),
+    ('.meiin.', 'ending in a consonant'),
+    ('kla,ma', 'written commas'),
+    ('.ue,in.', 'written commas'),
+    ('bio', 'a glide cannot follow'),
+    ('buo', 'a glide cannot follow'),
+    ("a'ia", 'a glide cannot follow'),
+    ('bq', 'expected a radical'),
+):
+    rejected = cover(spelling)
+    assert rejected.returncode != 0, spelling
+    assert f'unsupported Zbalermorna cover word: {spelling}' in rejected.stderr
+    assert reason in rejected.stderr
+    assert 'supports only native words (cmavo, gismu and lujvo)' in rejected.stderr
+    assert 'does not detect borrowings' in rejected.stderr
 PYTHON
 
 if [ "$fail" = 0 ]; then

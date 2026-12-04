@@ -50,26 +50,43 @@ def text_lines(lines, y, step, size, extra = "")
   end
 end
 
-# Radical and vowel forms follow chapters/03.xml, section-oddball-orthographies.
+# Cover branding supports only native words (cmavo, gismu and lujvo).
+# It does not detect borrowings. See chapters/03.xml for radicals and glides.
 # Use dedicated diphthong glyphs because librsvg disables standard ligatures.
 # https://jackhumbert.github.io/zbalermorna/unicode/
-ZLM_BASES = "ptkflscmxbdgvrzjn".chars.zip(
+ZLM_CONSONANTS = "ptkflscmxbdgvrzjn"
+ZLM_BASES = ZLM_CONSONANTS.chars.zip(
   (0xED80..0xED88).to_a + (0xED90..0xED97).to_a
 ).to_h.merge("." => 0xED89, "'" => 0xED8A, "i" => 0xEDAA, "u" => 0xEDAB).freeze
 ZLM_MARKS = %w[a e i o u y ai ei oi au].zip(0xEDA0..0xEDA9).to_h.freeze
 
+def unsupported_zbalermorna_word(word, reason)
+  abort "epub_branding.rb: unsupported Zbalermorna cover word: #{word} (#{reason}). " \
+    "The cover encoder supports only native words (cmavo, gismu and lujvo) and does not detect borrowings."
+end
+
 def zbalermorna(title)
   title.split.map do |word|
-    # The initial pause drops before a leading glide. An explicit period
-    # before an ordinary vowel, as in .i'i, still serves as its radical.
-    letters = StringScanner.new(word.sub(/\A\.(?=[iu][aeiouy])/, ""))
+    unsupported_zbalermorna_word(word, "written commas are unsupported") if word.include?(",")
+    if word.match?(/[#{ZLM_CONSONANTS}]\.*\z/)
+      unsupported_zbalermorna_word(word, "words ending in a consonant are unsupported")
+    end
+    if word.match?(/[#{ZLM_CONSONANTS}'][iu][aeiouy]/)
+      unsupported_zbalermorna_word(word, "a glide cannot follow a consonant or apostrophe")
+    end
+
+    # A leading glide needs no pause radical. Other vowel onsets use one
+    # whether or not the Latin spelling includes the period.
+    spelling = word.sub(/\A\.(?=[iu][aeiouy])/, "")
+    spelling = ".#{spelling}" if spelling.match?(/\A(?![iu][aeiouy])[aeiouy]/)
+    letters = StringScanner.new(spelling)
     codepoints = []
     until letters.eos?
-      radical = letters.scan(/[ptkflscmxbdgvrzjn.']|[iu](?=[aeiouy])/)
-      codepoints << ZLM_BASES.fetch(radical) if radical
+      radical = letters.scan(/[#{ZLM_CONSONANTS}.']|[iu](?=[aeiouy])/)
+      unsupported_zbalermorna_word(word, "expected a radical") unless radical
+      codepoints << ZLM_BASES.fetch(radical)
       vowel = letters.scan(/ai|ei|oi|au|[aeoy]|[iu](?![aeiouy])/)
-      codepoints << ZLM_MARKS.fetch(vowel) + (radical ? 0 : 0x10) if vowel
-      abort "epub_branding.rb: unsupported Zbalermorna cover word: #{word}" unless radical || vowel
+      codepoints << ZLM_MARKS.fetch(vowel) if vowel
     end
     codepoints.pack("U*")
   end.join(" ")

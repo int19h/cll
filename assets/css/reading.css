@@ -1,4 +1,9 @@
 /* Keep inline equations and attached punctuation on one line. */
+.math-keep {
+  white-space: nowrap;
+}
+
+/* Keep only the MathML in the atomic box. */
 .math-nobreak {
   display: inline-block;
   text-indent: 0;

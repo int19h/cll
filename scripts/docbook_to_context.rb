@@ -404,7 +404,9 @@ class ContextBook
     when 'table', 'informaltable' then table(node)
     when 'quote' then "“#{children(node)}”"
     when 'emphasis' then "{\\#{has_role?(node, 'bold') ? 'bf' : 'it'} #{children(node)}}"
-    when 'foreignphrase', 'phrase' then styled(node, children(node))
+    when 'foreignphrase', 'phrase'
+      text = styled(node, children(node))
+      has_role?(node, 'math-keep') ? "\\dontleavehmode\\hbox{#{text}}" : text
     when 'place' then "\\dontleavehmode\\hbox{x\\low{#{node.text[1..]}}}"
     when 'subscript' then "\\low{#{children(node)}}"
     when 'superscript' then "\\high{#{children(node)}}"

@@ -5,7 +5,8 @@ require_relative 'inline_math'
 
 class InlineMathTest < Minitest::Test
   MATH = '<inlineequation><math><mi>x</mi></math></inlineequation>'
-  GROUP = '//phrase[contains(concat(" ", @role, " "), " math-nobreak ")]'
+  GROUP = '//phrase[@role="math-keep"]'
+  BOX = '//phrase[contains(concat(" ", @role, " "), " math-nobreak ")]'
 
   def wrap(doc)
     doc.xpath('//inlineequation').each { |equation| InlineMath.keep_together(equation) }
@@ -21,7 +22,7 @@ class InlineMathTest < Minitest::Test
     assert_equal original, doc.root.text
     assert_equal ["[x’,x]-less."], doc.xpath(GROUP).map(&:text)
     assert_equal '[x', doc.at_xpath("#{GROUP}/emphasis").text
-    assert_equal ']-less.', doc.at_xpath("#{GROUP}/phrase").text
+    assert_equal ']-less.', doc.at_xpath("#{GROUP}/phrase[not(@role)]").text
     assert_equal 1, doc.xpath('//para/emphasis[text()="word "]').size
     assert_equal 1, doc.xpath("#{GROUP}/comment()").size
     assert_equal 1, doc.xpath('//para/phrase[text()=" after"]').size
@@ -76,8 +77,8 @@ class InlineMathTest < Minitest::Test
     input << "<para>here #{equation.call(short)}=#{equation.call(numeric_superscript)}.</para>"
     doc = Nokogiri::XML("<root>#{input.join}</root>")
     wrap(doc)
-    assert_equal 3, doc.xpath("#{GROUP}[contains(@role, 'math-compact')]").size
-    assert_equal tall.size + 1, doc.xpath("#{GROUP}[not(contains(@role, 'math-compact'))]").size
+    assert_equal 4, doc.xpath("#{BOX}[contains(@role, 'math-compact')]").size
+    assert_equal tall.size + 1, doc.xpath("#{BOX}[not(contains(@role, 'math-compact'))]").size
   end
 
   def test_whitespace_between_style_elements_is_a_break
@@ -87,11 +88,36 @@ class InlineMathTest < Minitest::Test
     assert_equal 'left x right', doc.root.text
   end
 
+  def test_rendered_marks_join_through_inline_styles
+    math = '<span class="math-keep"><span class="math-nobreak"><math><mi>x</mi></math></span></span>'
+    doc = Nokogiri::XML(<<~XML) { |config| config.strict }
+      <p>Prose <span class="quote">“<span class="quote">#{math} equals <em>#{math}</em></span>”</span>. End.</p>
+    XML
+    original = doc.root.text
+    InlineMath.keep_rendered_edges(doc)
+    assert_equal original, doc.root.text
+    assert_equal ['“x', 'x”.'], doc.css('p > .math-keep, p > span.quote > .math-keep').map(&:text)
+    assert_equal 2, doc.css('.math-nobreak > math').length
+    assert_equal ' equals ', doc.css('span.quote').find { |node| node.text == ' equals ' }.text
+    once = doc.to_xml
+    InlineMath.keep_rendered_edges(doc)
+    assert_equal once, doc.to_xml
+  end
+
+  def test_rendered_edges_do_not_cross_word_spacing
+    doc = Nokogiri::XML('<p>( <span class="math-keep"><span class="math-nobreak"><math/></span></span> )</p>')
+    once = doc.to_xml
+    InlineMath.keep_rendered_edges(doc)
+    assert_equal once, doc.to_xml
+  end
+
   def test_preprocessor_groups_both_spellings
     input = <<~XML
       <book xmlns:xlink="http://www.w3.org/1999/xlink">
         <chapter><title>Math</title>
-          <para><emphasis>(#{MATH}</emphasis>), <mmlinlinemath><mi>y</mi></mmlinlinemath>.</para>
+          <para><emphasis>(#{MATH}</emphasis>), <mmlinlinemath><mi>y</mi><mo>=</mo><mn>2</mn></mmlinlinemath>.</para>
+          <para>(<place>x1</place>), <place>x2</place>-less.</para>
+          <mmlmath><mi>y</mi><mo>=</mo><mn>2</mn></mmlmath>
           <para><dbinlinemath>2 + 2 = 4</dbinlinemath>.</para>
         </chapter>
       </book>
@@ -102,7 +128,9 @@ class InlineMathTest < Minitest::Test
       xml, diagnostics, status = Open3.capture3('ruby', File.join(__dir__, 'xml_preprocess.rb'), file.path)
       assert status.success?, diagnostics
       doc = Nokogiri::XML(xml) { |config| config.strict }
-      assert_equal ['(x),', 'y.'], doc.xpath(GROUP).map(&:text)
+      assert_equal ['(x),', 'y=2.', '(x1),', 'x2-less.'], doc.xpath(GROUP).map(&:text)
+      assert_equal %w[x y=2], doc.xpath(BOX).map(&:text)
+      assert_equal 2, doc.xpath('//math/mrow[mi = "y" and mo = "=" and mn = "2"]').size
       assert_equal 1, doc.xpath('//para/inlineequation[@role="dbinlinemath"]').size
     end
   end

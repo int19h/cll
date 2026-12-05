@@ -1,4 +1,8 @@
-chapters = $(if $(chapters), $(chapters), chapters/01.xml chapters/02.xml chapters/03.xml chapters/04.xml chapters/05.xml chapters/06.xml chapters/07.xml chapters/08.xml chapters/09.xml chapters/10.xml chapters/11.xml chapters/12.xml chapters/13.xml chapters/14.xml chapters/15.xml chapters/16.xml chapters/17.xml chapters/18.xml chapters/19.xml chapters/20.xml chapters/21.xml chapters/a01.xml)
+book_chapters := $(wildcard chapters/*.xml)
+chapters ?= $(book_chapters)
+# Keep the caller's order and report missing files through Make prerequisites.
+selected_chapters := $(foreach chapter,$(chapters),$(or $(wildcard $(chapter)),$(chapter)))
+chapter_args := $(foreach chapter,$(selected_chapters),"$(chapter)")
 ifeq ($(origin builddir),undefined)
 builddir := $(CURDIR)/build
 endif
@@ -109,6 +113,17 @@ SHELL=/bin/bash -o pipefail
 # Files a recipe reads or copies into the rendered tree. A later edit must
 # rebuild the same output a clean build would produce.
 dtd_files := $(shell find dtd -type f | LC_ALL=C sort)
+# Dry runs can refer to stylesheets that have yet to be unpacked.
+resolved_paths = $(foreach path,$(1),$(or $(realpath $(path)),$(abspath $(path))))
+# merge.sh uses the last -s/-t option to select the glossary mode.
+fast_glossary_flag := $(if $(filter %t,$(lastword $(filter -s% -t%,$(test)))),-t)
+# Partial, coverage and fast-glossary builds may lack formulas or card data.
+ifeq ($(fast_glossary_flag),)
+ifeq ($(sort $(call resolved_paths,$(selected_chapters))),$(sort $(call resolved_paths,$(book_chapters))))
+mathml_checker := scripts/check-mathml-output.py
+endif
+endif
+
 html_copied_files := $(shell find assets -path assets/fonts/vrude -prune -o -type f -print | LC_ALL=C sort)
 pdf_copied_files := $(shell find assets/css assets/fonts assets/media -type f ! -path 'assets/css/word-cards.css' ! -path 'assets/css/theme.css' ! -path 'assets/css/forced-colors.css' ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 epub_copied_files := $(shell find assets/fonts assets/media -type f ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
@@ -137,20 +152,28 @@ realclean: clean
 # Basic prep
 #*******
 
-.PHONY: build_metadata_force
-$(builddir)/build-metadata: build_metadata_force
-	@mkdir -p $(builddir)
-	@{ scripts/build-version.sh && date +%Y-%m-%d; } >$@.tmp || { rm -f $@.tmp; exit 1; }
-	@cmp -s $@.tmp $@ && rm $@.tmp || mv $@.tmp $@
+# Track build choices alongside file prerequisites. Keep the input record's
+# timestamp on a repeat build, and invalidate its outputs when a choice changes.
+define record_build_inputs
+@mkdir -p "$(@D)"
+@{ $(1); } > "$@.tmp" || { rm -f "$@.tmp"; exit 1; }
+@cmp -s "$@.tmp" "$@" && rm -f "$@.tmp" || mv "$@.tmp" "$@"
+endef
+
+.PHONY: build_inputs_force
+$(builddir)/build-metadata: build_inputs_force
+	$(call record_build_inputs,scripts/build-version.sh && date +%Y-%m-%d && \
+	  printf 'merge-options=%s\nmathml-check=%s\n' "$(strip $(test))" "$(mathml_checker)" && \
+	  printf 'chapter=%s\n' $(chapter_args))
 
 mathjax_inputs := scripts/mathjax_packages.rb scripts/mathjax_require.cjs scripts/glossary-mathml.cjs scripts/mathml-signs.cjs scripts/weasyprint/mathjax.cjs scripts/weasyprint/package.json scripts/weasyprint/package-lock.json
 glossary_math_inputs := scripts/glossary_mathml.rb scripts/inline_math.rb $(mathjax_inputs) dtd/mathml3.dtd dtd/mathml3-qname.mod dtd/htmlmathml-f.ent
-$(builddir)/cll.xml: $(chapters) xml/iso-pub.ent xml/identity.xsl xml/docbook2html_config_common.xsl scripts/update_jbovlaste_xml.sh scripts/generate_glossary.rb scripts/util.rb scripts/header.xml scripts/merge.sh .env dictionary/all_words.xml assets/scripts/sance-next.js $(glossary_math_inputs) $(builddir)/build-metadata
+$(builddir)/cll.xml: $(selected_chapters) xml/iso-pub.ent xml/identity.xsl xml/docbook2html_config_common.xsl scripts/update_jbovlaste_xml.sh scripts/generate_glossary.rb scripts/util.rb scripts/header.xml scripts/merge.sh .env dictionary/all_words.xml assets/scripts/sance-next.js $(glossary_math_inputs) $(builddir)/build-metadata
 	regenerator --include-runtime $(PWD)/assets/scripts/sance-next.js > $(builddir)/sance.js
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xml" "$(builddir)/dtd"
 	cp -pr $(PWD)/xml $(builddir)/
 	cp -pr $(PWD)/dtd $(builddir)/
-	scripts/merge.sh -b "$(builddir)" $(test) $(chapters)
+	scripts/merge.sh -b "$(builddir)" $(test) $(chapter_args)
 
 $(builddir)/cll_processed_xhtml.xml: $(builddir)/cll.xml scripts/xml_preprocess.rb scripts/gloss-cells.rb scripts/inline_math.rb scripts/util.rb scripts/header.xml xml/iso-pub.ent $(dtd_files)
 	ruby scripts/xml_preprocess.rb $(builddir)/cll.xml >$(builddir)/cll_processed_xhtml.xml 2>$(builddir)/xml_preprocess.out || (tail $(builddir)/xml_preprocess.out && false)
@@ -188,8 +211,6 @@ ifdef copydir
 	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js"
 endif
 
-# Solo builds (-s) use the real glossary. Only -t disables its generation.
-fast_glossary_flag := $(filter -t,$(lastword $(test)))
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
 	scripts/generate_glossary.rb -b "$(builddir)" $(fast_glossary_flag) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
 
@@ -200,7 +221,14 @@ $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
 # The Pages comparison build substitutes its own driver for docbook.xsl.
 # Only the book's normal drivers enable preview tags.
 book_xhtml_drivers = $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml5/docbook.xsl
-$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files)
+comparison_xhtml_driver := xml/docbook2html_diff.xsl
+xhtml_driver = $(call resolved_paths,$(xsl_file))
+xhtml_checker = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),$(xhtml_driver)),,$(mathml_checker))
+$(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
+	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)")
+
+$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver
+	rm -f "$@"
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	mkdir -p $(builddir)/xhtml_$*_chunks
 	xmlto -m xml/docbook2html_config_$*_chunks.xsl -x $(xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
@@ -213,7 +241,9 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 	cp -avr $(builddir)/sance.js $(builddir)/xhtml_$*_chunks/assets/scripts/sance.js
 	cp $(builddir)/words-data.js $(builddir)/xhtml_$*_chunks/assets/scripts/words-data.js
-	CLL_LINK_PREVIEWS=$(if $(filter $(book_xhtml_drivers),$(xsl_file)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
+	CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
+# Comparison pages include annotations and can include deleted text.
+	$(if $(xhtml_checker),python3 $(xhtml_checker) --expect-cards "$(builddir)/xhtml_$*_chunks")
 ifneq ($(offline),no)
 	scripts/xhtml_postprocess_offline.rb $(builddir)/xhtml_$*_chunks/ scripts/sw.template.js
 endif
@@ -242,7 +272,8 @@ ifdef copydir
 	mkdir -p $(copydir)
 	cp $(builddir)/cll.pdf $(copydir)/cll.pdf
 endif
-$(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl assets/css/master.css assets/css/prince.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml scripts/xml_prince_postprocess.rb scripts/prince_check_margins.js scripts/prince_shave_index.js scripts/prince_check_index.js xml/iso-pub.ent $(pdf_copied_files)
+$(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl assets/css/master.css assets/css/prince.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml scripts/xml_prince_postprocess.rb scripts/prince_check_margins.js scripts/prince_shave_index.js scripts/prince_check_index.js xml/iso-pub.ent $(pdf_copied_files) $(mathml_checker)
+	rm -f "$@"
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/pdf"
 	mkdir -p $(builddir)/pdf
 	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css assets/css/prince.css > $(builddir)/pdf/final.css
@@ -257,6 +288,7 @@ $(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_confi
 	CLL_HTML_FORMAT=none scripts/xhtml_postprocess_cleanup.sh $(builddir)/pdf/
 	ruby scripts/xml_prince_postprocess.rb $(builddir)/pdf/cll_processed_xhtml.html >$(builddir)/pdf/cll_processed_xhtml_pdf.html 2>$(builddir)/xml_prince_postprocess.out
 	
+	$(if $(mathml_checker),python3 $(mathml_checker) "$(builddir)/pdf/cll_processed_xhtml_pdf.html")
 	prince -vvv --script=scripts/prince_check_margins.js --script=scripts/prince_shave_index.js --script=scripts/prince_check_index.js $(builddir)/pdf/cll_processed_xhtml_pdf.html -o $(builddir)/cll.pdf
 	touch $(builddir)/pdf.done
 
@@ -276,7 +308,7 @@ endif
 # outside this folder, because the cleanup below parses this folder as XML.
 # Remove a working copy left here by an older renderer so that build
 # folders from before that move rebuild instead of failing in the cleanup.
-$(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl scripts/xml_prince_postprocess.rb scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css xml/iso-pub.ent $(dtd_files) $(WEASYPRINT_ASSETS)
+$(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl scripts/xml_prince_postprocess.rb scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css xml/iso-pub.ent $(dtd_files) $(WEASYPRINT_ASSETS) $(mathml_checker)
 	mkdir -p $(builddir)/weasyprint
 	rm -f $(builddir)/weasyprint/cll-weasyprint.html
 	cp -pr $(PWD)/assets $(builddir)/weasyprint/
@@ -285,6 +317,7 @@ $(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_x
 	xmlto -m xml/docbook2html_config_prince.xsl -o $(builddir)/weasyprint/ -x $(xsl_base)/xhtml5/docbook.xsl xhtml-nochunks $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 	CLL_HTML_FORMAT=none scripts/xhtml_postprocess_cleanup.sh $(builddir)/weasyprint/
 	ruby scripts/xml_prince_postprocess.rb $(builddir)/weasyprint/cll_processed_xhtml.html >$@.tmp
+	$(if $(mathml_checker),python3 $(mathml_checker) "$@.tmp" || { rm -f "$@.tmp"; exit 1; })
 	mv $@.tmp $@
 
 $(builddir)/cll-weasyprint.pdf: $(builddir)/weasyprint/cll_processed_xhtml_pdf.html assets/css/weasyprint.css scripts/weasyprint/render.py $(mathjax_inputs) scripts/weasyprint/requirements.txt
@@ -320,12 +353,13 @@ epub_cover_fonts := $(addprefix assets/fonts/linux-libertine/,LinLibertine_R.otf
 $(builddir)/epub-cover.png: .env scripts/build_epub.sh scripts/epub_branding.rb epub/cover-fonts.conf $(epub_cover_fonts)
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)" --cover
 
-epub_package_inputs := $(builddir)/epub-xhtml/index.html $(builddir)/epub-cover.png scripts/build_epub.sh scripts/epub_css.py scripts/epub_fonts.py scripts/epub-font-requirements.txt scripts/install-epub-font-tools.sh scripts/epub_pages.rb scripts/epub_diagrams.rb scripts/check_epub_nav.rb scripts/epub_branding.rb scripts/run-epubcheck.sh scripts/install-epubcheck.sh .env epub/mimetype epub/* epub/META-INF/container.xml
+epub_package_inputs := $(builddir)/epub-xhtml/index.html $(builddir)/epub-cover.png scripts/build_epub.sh scripts/epub_css.py scripts/epub_fonts.py scripts/epub-font-requirements.txt scripts/install-epub-font-tools.sh scripts/epub_pages.rb scripts/epub_diagrams.rb scripts/check_epub_nav.rb scripts/epub_branding.rb scripts/run-epubcheck.sh scripts/install-epubcheck.sh .env epub/mimetype epub/* epub/META-INF/container.xml $(mathml_checker)
 
 $(builddir)/cll.epub: $(epub_package_inputs)
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)"
 	mv $(builddir)/cll.epub $(builddir)/cll.tmp.epub
 	ruby scripts/check_epub_nav.rb $(builddir)/epub $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
+	$(if $(mathml_checker),python3 $(mathml_checker) "$(builddir)/cll.tmp.epub")
 	scripts/run-epubcheck.sh $(builddir)/cll.tmp.epub
 # Warnings stay in the log. An error stops the build before this move.
 	mv $(builddir)/cll.tmp.epub $(builddir)/cll.epub
@@ -340,6 +374,7 @@ $(builddir)/cll-rich.epub: $(epub_package_inputs) $(builddir)/words-data.js scri
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)" --word-cards $(fast_glossary_flag)
 	mv $(builddir)/cll-rich.epub $(builddir)/cll-rich.tmp.epub
 	ruby scripts/check_epub_nav.rb $(builddir)/epub-rich $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
+	$(if $(mathml_checker),python3 $(mathml_checker) --expect-notes "$(builddir)/cll-rich.tmp.epub")
 	scripts/run-epubcheck.sh $(builddir)/cll-rich.tmp.epub
 # Warnings stay in the log. An error stops the build before this move.
 	mv $(builddir)/cll-rich.tmp.epub $(builddir)/cll-rich.epub

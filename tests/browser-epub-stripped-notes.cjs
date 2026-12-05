@@ -125,17 +125,18 @@ async function checkNotes(page, url) {
             unwrapped.remove();
           }
 
-          const math = Array.from(value.querySelectorAll('.math-nobreak'))
+          const math = Array.from(value.querySelectorAll('.math-keep'))
             .find(wrapper => wrapper.textContent.includes('-est/utmost'));
           let expression = null;
           if (math) {
             const text = document.createRange();
             text.selectNode(math.lastChild);
             const suffix = Array.from(text.getClientRects());
-            const formula = math.querySelector('math').getBoundingClientRect();
-            const bounds = [math.getBoundingClientRect(), formula, ...suffix];
+            const mathBox = math.querySelector('.math-nobreak');
+            const formula = mathBox.querySelector('math').getBoundingClientRect();
+            const bounds = [mathBox.getBoundingClientRect(), formula, ...suffix];
             expression = {
-              display: getComputedStyle(math).display,
+              display: getComputedStyle(mathBox).display,
               whiteSpace: getComputedStyle(math).whiteSpace,
               suffixLines: new Set(suffix.map(rect => rect.top)).size,
               sameLine: suffix.every(rect => rect.top < formula.bottom && rect.bottom > formula.top),
@@ -171,6 +172,7 @@ async function checkNotes(page, url) {
           // Measure prose overflow separately from the deliberately unbreakable formula.
           // Its layout has already been recorded above.
           if (math && math.getBoundingClientRect().width > valueBox.width) {
+            math.style.display = 'inline-block';
             math.style.maxWidth = '100%';
             math.style.overflow = 'hidden';
           }

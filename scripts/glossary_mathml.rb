@@ -82,12 +82,16 @@ module GlossaryMathML
     corrected
   end
 
-  def self.validate_mathml(math, word, source)
+  def self.normalize_mathml(math, word, source)
     xml = "<!DOCTYPE math SYSTEM '#{MATHML_DTD}'>\n#{math}"
     doc = Nokogiri::XML(xml, File.join(SOURCE_ROOT, 'glossary-math.xml')) do |config|
-      config.strict.dtdvalid.nonet
+      config.strict.dtdload.nonet
     end
-    raise doc.errors.first unless doc.errors.empty?
+    InlineMath.single_row(doc.root)
+    errors = doc.external_subset.validate(doc)
+    raise errors.first unless errors.empty?
+
+    doc.root.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML)
   rescue Nokogiri::XML::SyntaxError => error
     raise "#{word}: $#{source}$: invalid MathML for the book's DTD: #{error.message}"
   end
@@ -113,14 +117,10 @@ module GlossaryMathML
       stdout, stderr, status = Open3.capture3(env, 'node', CONVERTER, stdin_data: JSON.generate(inputs))
       raise "Glossary TeX conversion failed:\n#{stderr}" unless status.success?
 
-      math = JSON.parse(stdout)
       # Glossary slots repeat. Validate each distinct result once per batch.
-      validated = {}
-      inputs.zip(math).each do |input, expression|
-        next if validated.key?(expression)
-
-        validate_mathml(expression, input.fetch(:word), input.fetch(:source))
-        validated[expression] = true
+      normalized = {}
+      math = inputs.zip(JSON.parse(stdout)).map do |input, expression|
+        normalized[expression] ||= normalize_mathml(expression, input.fetch(:word), input.fetch(:source))
       end
     end
     pieces.map do |parts|

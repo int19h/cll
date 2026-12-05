@@ -323,7 +323,9 @@ class DocBookTypst
       allow_breaks = has_role?(node, 'allowbreaks') || has_role?(node.previous_element, 'allowbreaks')
       "#cll-example(#{q(number)}, breakable: #{allow_breaks})[#{title_body}][#{children(node, except: ['title'])}]\n"
     when 'informaltable', 'table' then table(node)
-    when 'foreignphrase', 'phrase' then styled(node, children(node))
+    when 'foreignphrase', 'phrase'
+      text = styled(node, children(node))
+      has_role?(node, 'math-keep') ? "#box[#{text}]" : text
     when 'emphasis' then has_role?(node, 'bold') ? "#strong[#{children(node)}]" : "#emph[#{children(node)}]"
     when 'quote' then "#text(\"“\")#{children(node)}#text(\"”\")"
     when 'place' then "#box[x#sub[#{node.text[1..]}]]"

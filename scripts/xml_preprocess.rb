@@ -557,8 +557,9 @@ $document.xpath('//@split').remove
 $document.xpath('//@se').remove
 $document.xpath('//@point').remove
 
-$document.xpath('//*[local-name()="inlineequation"]').each do |equation|
-  InlineMath.keep_together(equation) if InlineMath.inline_equation?(equation)
+$document.xpath('//*[local-name()="math"]').each { |math| InlineMath.single_row(math) }
+$document.xpath('//*[local-name()="inlineequation" or local-name()="place"]').each do |node|
+  InlineMath.keep_together(node) if InlineMath.atom?(node)
 end
 
 # No pretty-printing: the formatter would put whitespace between the

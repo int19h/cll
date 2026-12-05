@@ -7,6 +7,7 @@ require "#{mydir}/util.rb"
 require "#{mydir}/html_format.rb"
 require "#{mydir}/html_whitespace_guard.rb"
 require "#{mydir}/html_table_spans.rb"
+require "#{mydir}/inline_math.rb"
 
 page_path = ARGV[0].to_s
 page_name = ARGV[1].to_s
@@ -25,6 +26,7 @@ end
 # Drop stuff we don't want, because display: none makes epub sad
 $document.css('.glossary h3').remove
 $document.css('.whole-index h3').remove
+InlineMath.keep_rendered_edges($document)
 book_title = ARGV[2].to_s
 unless book_title.empty?
   require "#{mydir}/html_link_previews.rb"

@@ -106,10 +106,14 @@ jobs:
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-tools" regenerator@0.14.12 playwright-core@1.64.1
           printf '%s\n' "$RUNNER_TEMP/cll-tools/node_modules/.bin" >> "$GITHUB_PATH"
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
-      - name: Test word cards, the theme switch and screen font sizes in HTML
+      - name: Build the HTML and ePub fixtures
         run: |
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub epub_rich' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml
+      - name: Check the MathML structure in HTML and both ePub packages
+        run: python3 scripts/check-mathml-output.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub build/cll-rich.epub
+      - name: Test word cards, the theme switch and screen font sizes in HTML
+        run: |
           cp tests/fixtures/screen-font-size.html build/xhtml_section_chunks/
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
           server=$!
@@ -128,8 +132,6 @@ jobs:
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich chapter-word-card-test.html
-      - name: Check the MathML structure in HTML and both ePub packages
-        run: python3 scripts/check-mathml-output.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub build/cll-rich.epub
       - name: Check ePub ink diagram backing and Thorium inversion
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \

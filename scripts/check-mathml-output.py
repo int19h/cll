@@ -37,8 +37,11 @@ def check(path):
     counts = Counter()
     first = {}
     for name, markup in documents(path):
-        root = ET.fromstring(markup, parser=ET.XMLParser(
-            target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+        try:
+            root = ET.fromstring(markup, parser=ET.XMLParser(
+                target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
+        except ET.ParseError as error:
+            raise SystemExit(f'{path}:{name}: {error}') from error
         for node in root.iter():
             if node.tag == MATH:
                 counts['MathML'] += 1

@@ -31,7 +31,6 @@ html {
   font-family: "Linux Libertine", Libertine, Constantia, "Lucida Bright",
     Lucidabright, "Lucida Serif", Lucida, "DejaVu Serif", "Bitstream Vera Serif",
     "Liberation Serif", Georgia, serif;
-  font-size: 9pt;
   text-align: justify;
 }
 
@@ -40,6 +39,15 @@ print display
 {{{
 *********/
 @media print {
+  html { font-size: 9pt; }
+  span.comment { font-size: 9pt; }
+  h1 { font-size: 14pt; }
+  h2 { font-size: 11pt; }
+  .book > .titlepage .title { font-size: 52pt; }
+  .book > .titlepage .author { font-size: 16pt; }
+  .book > .titlepage .publication-notice { font-size: 12pt; }
+  .varname { font-size: 8pt; }
+
   /* Avoid ligatures per http://www.princexml.com/forum/topic/1821/how-to-avoid-or-turn-off-ligatures */
   p,
   .formalpara-title,
@@ -323,7 +331,6 @@ span.comment {
   /* font-family: "Linux Libertine", Libertine, Constantia, "Lucida Bright",
     Lucidabright, "Lucida Serif", Lucida, "DejaVu Serif", "Bitstream Vera Serif",
     "Liberation Serif", Georgia, serif; */
-  font-size: 9pt;
   font-style: normal;
 }
 /****
@@ -515,13 +522,11 @@ h1 {
   page-break-after: avoid;
   string-set: header content();
   prince-page-group: start;
-  font-size: 14pt;
   margin: 10pt 0;
   text-align: center;
 }
 h2 {
   string-set: header content();
-  font-size: 11pt;
   margin: 0pt;
   margin-top: 10pt;
 }
@@ -892,7 +897,6 @@ hr {
 }
 
 .book > .titlepage .title {
-  font-size: 52pt;
   text-align: center;
   width: 100%;
 }
@@ -901,16 +905,7 @@ hr {
   display: none;
 }
 
-@media screen and (max-width: 512px) {
-  .book > .titlepage .title {
-    font-size: 32pt;
-    text-align: center;
-    width: 100%;
-  }
-}
-
 .book > .titlepage .author {
-  font-size: 16pt;
   text-align: center;
   width: 100%;
   margin-top: 5em;
@@ -964,7 +959,6 @@ h3.bridgehead {
 .book > .titlepage .publication-notice {
   display: block;
   text-align: center;
-  font-size: 12pt;
   font-weight: normal;
 }
 .book > .titlepage .release-version,
@@ -990,7 +984,6 @@ p.twocolumn + div {
 }
 
 .varname {
-  font-size: 8pt;
   font-weight: bold;
 }
 
@@ -1005,6 +998,7 @@ screen display
 
 @media screen {
   body {
+    font-size: 1rem;
     max-width: 38em;
     margin: auto;
     padding: 1em;
@@ -1053,7 +1047,24 @@ screen display
     margin: 1em auto 0.5em auto;
   }
 
+  span.comment {
+    font-size: 0.75em;
+  }
+
+  .varname {
+    font-size: 0.66666667em;
+  }
+
+  .book > .titlepage .title {
+    font-size: 4.33333333em;
+  }
+
+  .book > .titlepage .author {
+    font-size: 1.33333333em;
+  }
+
   .book > .titlepage h2.author {
+    font-size: 1em;
     margin-bottom: 0.5em;
     margin-left: auto;
     margin-right: auto;
@@ -1065,6 +1076,11 @@ screen display
 
   .book > .titlepage h2.othercredit:not(.reviser-credit) {
     font-size: 110%;
+  }
+
+  .book > .titlepage .publication-notice {
+    /* The containing credit uses 110% of the body size. */
+    font-size: 0.90909091em;
   }
 
   .indexdiv > h2 {
@@ -1115,24 +1131,10 @@ screen display
   }
 }
 
-/* Styles specifically for small screens. */
-@media screen and (max-width: 1800px) {
-  body {
-    font-size: 16px;
-  }
-}
-
-/* Styles for medium to large screens. */
-@media screen and (min-width: 1800px) {
-  body {
-    font-size: 19px;
-  }
-}
-
-/* Styles for giant and ultra-high-resolution screens. */
-@media screen and (min-width: 3600px) {
-  body {
-    font-size: 22px;
+/* Keep the narrower title-page heading on phones. */
+@media screen and (max-width: 512px) {
+  .book > .titlepage .title {
+    font-size: 2.66666667em;
   }
 }
 /****

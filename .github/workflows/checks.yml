@@ -98,7 +98,7 @@ jobs:
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-tools" regenerator@0.14.12 playwright-core@1.64.1
           printf '%s\n' "$RUNNER_TEMP/cll-tools/node_modules/.bin" >> "$GITHUB_PATH"
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium
-      - name: Test word cards and the theme switch in the HTML editions
+      - name: Test word cards, the theme switch and screen font sizes in HTML
         run: |
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub_rich' tests/fixtures/word-card-chapter.xml
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
@@ -110,6 +110,8 @@ jobs:
             node tests/browser-word-cards.cjs chromium --layout-only "$fixture"
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-theme.cjs "$fixture" http://127.0.0.1:18906/xhtml_no_chunks/index.html
+          PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+            node tests/browser-screen-font-size.cjs "$fixture"
       - name: Check ePub word notes copied without their stylesheet
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \

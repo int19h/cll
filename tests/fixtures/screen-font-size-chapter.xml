@@ -1,0 +1,47 @@
+<chapter xml:id="chapter-screen-font-size">
+  <title>Screen typography</title>
+  <section xml:id="section-screen-font-size">
+    <title>Examples and tables</title>
+    <bridgehead renderas="sect3">Credits</bridgehead>
+    <para>
+      <indexterm type="general"><primary>Spacing</primary></indexterm>
+      This paragraph uses the variable <varname>x</varname>, an
+      <emphasis>emphasized phrase</emphasis>, the filename <filename>camxes.peg</filename>,
+      the logical vowel <phrase role="logical-vowel">A</phrase>, and the Zbalermorna
+      letter <foreignphrase role="zbalermorna" xml:lang="jbo">&#xED80;</foreignphrase>.
+    </para>
+    <para role="status-note" condition="status:de-facto;also:historical">
+      Established usage with a historical note.
+    </para>
+    <para>
+      The <phrase role="status-mark" condition="status:de-facto">inline status mark</phrase>
+      has a generated glyph.
+    </para>
+    <example role="interlinear-gloss-example" xml:id="example-screen-font-size">
+      <title></title>
+      <interlinear-gloss>
+        <jbo>.ralj.</jbo>
+        <natlang>Chief <comment>(as a title)</comment></natlang>
+      </interlinear-gloss>
+    </example>
+    <example role="interlinear-gloss-example" xml:id="example-screen-font-size-hangul">
+      <title></title>
+      <interlinear-gloss>
+        <jbo>djamo</jbo>
+        <natlang><phrase role="hangul" xml:lang="ko">자모</phrase> <comment>(from Korean)</comment></natlang>
+      </interlinear-gloss>
+    </example>
+    <table>
+      <caption>Example table</caption>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>bo</td><td>Grouping</td></tr>
+    </table>
+    <cmavo-list>
+      <cmavo-entry>
+        <cmavo>bo</cmavo>
+        <selmaho>BO</selmaho>
+        <description>closest scope grouping</description>
+      </cmavo-entry>
+    </cmavo-list>
+  </section>
+</chapter>

@@ -100,18 +100,21 @@ jobs:
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium
       - name: Test word cards, the theme switch and screen font sizes in HTML
         run: |
-          ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub_rich' tests/fixtures/word-card-chapter.xml
+          ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub_rich' \
+            tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
-          fixture=http://127.0.0.1:18906/xhtml_section_chunks/chapter-word-card-test.html
+          sections=http://127.0.0.1:18906/xhtml_section_chunks
+          fixture="$sections/chapter-word-card-test.html"
           curl --fail --silent --retry 10 --retry-connrefused "$fixture" -o /dev/null
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-word-cards.cjs chromium --layout-only "$fixture"
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-theme.cjs "$fixture" http://127.0.0.1:18906/xhtml_no_chunks/index.html
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
-            node tests/browser-screen-font-size.cjs "$fixture"
+            node tests/browser-screen-font-size.cjs "$fixture" "$sections/chapter-screen-font-size.html" \
+              "$sections/go01.html" "$sections/ix02.html" "$sections/index.html"
       - name: Check ePub word notes copied without their stylesheet
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \

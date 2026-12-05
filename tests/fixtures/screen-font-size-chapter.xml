@@ -1,0 +1,26 @@
+<chapter xml:id="chapter-screen-font-size">
+  <title>Screen typography</title>
+  <section xml:id="section-screen-font-size">
+    <title>Examples and tables</title>
+    <para>
+      <indexterm type="general"><primary>Spacing</primary></indexterm>
+      This paragraph uses the variable <varname>x</varname>, an
+      <emphasis>emphasized phrase</emphasis> and the Zbalermorna letter
+      <foreignphrase role="zbalermorna" xml:lang="jbo">&#xED80;</foreignphrase>.
+    </para>
+    <example role="interlinear-gloss-example" xml:id="example-screen-font-size">
+      <title></title>
+      <interlinear-gloss>
+        <jbo>.ralj.</jbo>
+        <natlang>Chief <comment>(as a title)</comment></natlang>
+      </interlinear-gloss>
+    </example>
+    <cmavo-list>
+      <cmavo-entry>
+        <cmavo>bo</cmavo>
+        <selmaho>BO</selmaho>
+        <description>closest scope grouping</description>
+      </cmavo-entry>
+    </cmavo-list>
+  </section>
+</chapter>

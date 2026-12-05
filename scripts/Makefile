@@ -110,10 +110,13 @@ SHELL=/bin/bash -o pipefail
 # Files a recipe reads or copies into the rendered tree. A later edit must
 # rebuild the same output a clean build would produce.
 dtd_files := $(shell find dtd -type f | LC_ALL=C sort)
-# Partial and coverage builds can legitimately have no formulas or card data.
-# Compare chapter sets so direct Make invocations use the same gate as cll_build.
-ifeq ($(strip $(test)),)
-ifeq ($(sort $(abspath $(chapters))),$(sort $(abspath $(book_chapters))))
+# Dry runs can refer to stylesheets that have yet to be unpacked.
+resolved_paths = $(foreach path,$(1),$(or $(realpath $(path)),$(abspath $(path))))
+# merge.sh uses the last -s/-t option to select the glossary mode.
+fast_glossary_flag := $(if $(filter %t,$(lastword $(filter -s% -t%,$(test)))),-t)
+# Partial, coverage and fast-glossary builds may lack formulas or card data.
+ifeq ($(fast_glossary_flag),)
+ifeq ($(sort $(call resolved_paths,$(chapters))),$(sort $(call resolved_paths,$(book_chapters))))
 mathml_checker := scripts/check-mathml-output.py
 endif
 endif
@@ -197,8 +200,6 @@ ifdef copydir
 	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js"
 endif
 
-# Solo builds (-s) use the real glossary. Only -t disables its generation.
-fast_glossary_flag := $(filter -t,$(lastword $(test)))
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
 	scripts/generate_glossary.rb -b "$(builddir)" $(fast_glossary_flag) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
 
@@ -209,6 +210,8 @@ $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
 # The Pages comparison build substitutes its own driver for docbook.xsl.
 # Only the book's normal drivers enable preview tags.
 book_xhtml_drivers = $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml5/docbook.xsl
+comparison_xhtml_driver := xml/docbook2html_diff.xsl
+xhtml_driver = $(call resolved_paths,$(xsl_file))
 $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker)
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	mkdir -p $(builddir)/xhtml_$*_chunks
@@ -222,9 +225,9 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 	cp -avr $(builddir)/sance.js $(builddir)/xhtml_$*_chunks/assets/scripts/sance.js
 	cp $(builddir)/words-data.js $(builddir)/xhtml_$*_chunks/assets/scripts/words-data.js
-	CLL_LINK_PREVIEWS=$(if $(filter $(book_xhtml_drivers),$(xsl_file)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
+	CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
 # Comparison pages include annotations and can include deleted text.
-	$(if $(and $(mathml_checker),$(filter $(book_xhtml_drivers),$(xsl_file))),python3 $(mathml_checker) --expect-cards "$(builddir)/xhtml_$*_chunks")
+	$(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),$(xhtml_driver)),,$(if $(mathml_checker),python3 $(mathml_checker) --expect-cards "$(builddir)/xhtml_$*_chunks"))
 ifneq ($(offline),no)
 	scripts/xhtml_postprocess_offline.rb $(builddir)/xhtml_$*_chunks/ scripts/sw.template.js
 endif

@@ -427,11 +427,38 @@ html_check:
             self.assertTrue(any(line.startswith(f'{checker} {expected}') for line in commands), full)
 
         partial = self.make('-n', *targets)
-        fast = self.make('-n', f'chapters={book_chapters}', 'test=-t', *targets)
-        comparison = self.make('-n', f'chapters={book_chapters}', 'offline=no',
-                               'xsl_file=xml/docbook2html_diff.xsl', 'xhtml_nochunks')
-        for output in (partial, fast, comparison):
-            self.assertNotIn(checker, output)
+        self.assertNotIn(checker, partial)
+        for flags in ('-t', '-s -t', '-st'):
+            with self.subTest(fast=flags):
+                fast = self.make('-n', f'chapters={book_chapters}', f'test={flags}', *targets)
+                self.assertNotIn(checker, fast)
+                self.assertIn('-t --word-cards', fast)
+        for flags in ('-s', '-t -s', '-ts'):
+            with self.subTest(full=flags):
+                solo = self.make('-n', f'chapters={book_chapters}', f'test={flags}', *targets)
+                self.assertEqual(sum(line.startswith(checker) for line in solo.splitlines()),
+                                 len(targets), solo)
+
+    def test_mathml_check_identifies_html_drivers_by_path(self):
+        book_chapters = ' '.join(str(path) for path in sorted((SOURCE / 'chapters').glob('*.xml')))
+        checker = 'python3 scripts/check-mathml-output.py --expect-cards'
+        book_driver = 'xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl'
+        diff_driver = 'xml/docbook2html_diff.xsl'
+        for driver, should_check, previews in (
+            (book_driver, True, 'yes'),
+            (f'./{book_driver}', True, 'yes'),
+            (str(SOURCE / book_driver), True, 'yes'),
+            (diff_driver, False, 'no'),
+            (f'./{diff_driver}', False, 'no'),
+            (str(SOURCE / diff_driver), False, 'no'),
+            ('xml/custom-book.xsl', True, 'no'),
+        ):
+            with self.subTest(driver=driver):
+                output = self.make('-n', f'chapters={book_chapters}', 'offline=no',
+                                   f'xsl_file={driver}', 'xhtml_nochunks')
+                self.assertEqual(checker in output, should_check, output)
+                self.assertIn(f'CLL_LINK_PREVIEWS={previews} scripts/xhtml_postprocess_cleanup.sh',
+                              output)
 
     def test_epub_depends_on_the_epubcheck_scripts(self):
         epub = self.build / 'cll.epub'

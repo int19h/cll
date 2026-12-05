@@ -406,6 +406,33 @@ html_check:
                     'Nothing to be done' in output or 'is up to date' in output,
                     output)
 
+    def test_full_book_outputs_run_the_mathml_checker(self):
+        targets = ('xhtml_chapters', 'xhtml_sections', 'xhtml_nochunks', 'epub',
+                   'epub_rich', 'pdf', 'pdf_weasyprint')
+        book_chapters = ' '.join(sorted(str(path.relative_to(SOURCE))
+                                        for path in (SOURCE / 'chapters').glob('*.xml')))
+        full = self.make('-n', f'chapters={book_chapters}', 'offline=no', *targets)
+        checker = 'python3 scripts/check-mathml-output.py'
+        commands = [line for line in full.splitlines() if line.startswith(checker)]
+        self.assertEqual(len(commands), len(targets))
+        for expected in (
+            f'--expect-cards "{self.build}/xhtml_chapter_chunks"',
+            f'--expect-cards "{self.build}/xhtml_section_chunks"',
+            f'--expect-cards "{self.build}/xhtml_no_chunks"',
+            f'"{self.build}/cll.tmp.epub"',
+            f'--expect-notes "{self.build}/cll-rich.tmp.epub"',
+            f'"{self.build}/pdf/cll_processed_xhtml_pdf.html"',
+            f'"{self.build}/weasyprint/cll_processed_xhtml_pdf.html.tmp"',
+        ):
+            self.assertTrue(any(line.startswith(f'{checker} {expected}') for line in commands), full)
+
+        partial = self.make('-n', *targets)
+        fast = self.make('-n', f'chapters={book_chapters}', 'test=-t', *targets)
+        comparison = self.make('-n', f'chapters={book_chapters}', 'offline=no',
+                               'xsl_file=xml/docbook2html_diff.xsl', 'xhtml_nochunks')
+        for output in (partial, fast, comparison):
+            self.assertNotIn(checker, output)
+
     def test_epub_depends_on_the_epubcheck_scripts(self):
         epub = self.build / 'cll.epub'
         html = self.build / 'epub-xhtml/index.html'

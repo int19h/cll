@@ -95,6 +95,13 @@ class MathMLCheckTest(unittest.TestCase):
         self.page('No page math')
         self.check(self.root, '--expect-cards', failure='no inline MathML in pages')
 
+    def test_standalone_print_input_checks_before_rename(self):
+        path = self.root / 'cll_processed_xhtml_pdf.html.tmp'
+        path.write_text(HTML.format(GROUP), encoding='utf-8')
+        self.check(path)
+        path.write_text(HTML.format(f'<a href="#note">{BOX}</a>,'), encoding='utf-8')
+        self.check(path, failure='without a shared math-keep group')
+
     def test_epub_fixture_requires_notes_and_validates_their_math(self):
         path = self.root / 'book.epub'
         for note, failure in [

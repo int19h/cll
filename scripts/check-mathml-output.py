@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the MathML shape in built HTML directories and EPUB archives."""
+"""Check the MathML shape in built HTML files, directories, and EPUB archives."""
 
 import argparse
 from collections import Counter
@@ -40,13 +40,15 @@ def documents(path):
                 yield from cards(card_file)
             except (ValueError, TypeError) as error:
                 raise SystemExit(f'{card_file}: {error}') from error
-    else:
+    elif path.suffix in {'.epub', '.zip'}:
         with ZipFile(path) as archive:
             for member in sorted(archive.namelist()):
                 member_path = Path(member)
                 if member_path.suffix in PAGE_EXTENSIONS:
                     source = 'notes' if member_path.name == 'word-notes.xhtml' else 'pages'
                     yield source, member, archive.read(member)
+    else:
+        yield 'pages', path.name, path.read_bytes()
 
 
 def classes(node):

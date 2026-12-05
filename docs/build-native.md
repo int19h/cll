@@ -38,6 +38,9 @@ The build uses these tools:
 
 ## Per-target extras
 
+Full-book builds of HTML, EPUB, Prince, and WeasyPrint need Python 3.
+The build uses it to make sure that inline math stays with its attached text.
+
 The optional ConTeXt PDF has a [separate build guide](build-context.md).
 It runs beside the Prince pipeline and writes `build/cll-context.pdf`.
 

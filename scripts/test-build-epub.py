@@ -456,7 +456,7 @@ class EpubAssets(unittest.TestCase):
             math = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
             cards = {'valsi-cadzu': {'word': 'cadzu', 'definition': 'walks', 'rafsi': ['dzu']}, 'valsi-klama': {
                 'word': 'klama', 'type': 'gismu', 'rafsi': ['kla'],
-                'definition': '<span class="math-nobreak">' + math + '-way</span> comes/goes',
+                'definition': '<span class="math-keep"><span class="math-nobreak">' + math + '</span>-way</span> comes/goes',
                 'glosses': 'come & go',
                 'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.'
                          '<span lang="zh">龘</span>'
@@ -754,6 +754,9 @@ class EpubAssets(unittest.TestCase):
                     self.assertEqual('lang-jbo' in link.get('class', '').split(), link.get('lang') == 'jbo')
                 wrapper = note.find('.//{*}span[@class="math-nobreak"]')
                 self.assertEqual(wrapper.get('style'), 'display: inline-block; text-indent: 0; white-space: nowrap')
+                group = note.find('.//{*}span[@class="math-keep"]')
+                self.assertEqual(group.get('style'), 'white-space: nowrap')
+                self.assertEqual(wrapper.tail, '-way')
                 self.assertIsNotNone(note.find('.//{*}span[@class="epub-word-note-meta"]'))
                 self.assertIn('rafsi kla', ''.join(note.itertext()))
                 self.assertIn('come & go', ''.join(note.itertext()))

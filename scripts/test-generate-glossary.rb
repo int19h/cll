@@ -120,14 +120,15 @@ Dir.mktmpdir do |dir|
     doc = Nokogiri::XML("<wrapper>#{stdout}</wrapper>") { |config| config.strict.nonet }
     ns = {'m' => 'http://www.w3.org/1998/Math/MathML'}
     check.(doc.xpath('//inlineequation/m:math', ns).size == 6, 'each TeX block must produce its own inline MathML')
-    bound = doc.xpath('//glossentry[@xml:id="valsi-cinctu"]//phrase[contains(@role,"math-nobreak")]')
+    bound = doc.xpath('//glossentry[@xml:id="valsi-cinctu"]//phrase[@role="math-keep"]')
     runs = bound.map { |phrase| phrase.xpath('text()').map(&:content) }
     check.(runs == [['[', ']'], [','], ['='], ['-less.']], "wrong attached text: #{runs.inspect}")
-    check.(bound[2].xpath('inlineequation').size == 2, 'an attached run between equations must bind both')
-    formula = doc.at_xpath('//m:math[m:mo = "<"]', ns)
+    check.(bound[2].xpath('.//inlineequation').size == 2, 'an attached run between equations must bind both')
+    check.(doc.xpath('//m:math[count(*) != 1]', ns).empty?, 'an expression must have one outer MathML row or expression')
+    formula = doc.at_xpath('//m:math/m:mrow[m:mo = "<"]', ns)
     check.(formula && formula.at_xpath('m:msup', ns), 'math with XML metacharacters lost its comparison or exponent')
     aliases = doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//m:math', ns)
-    bases = aliases.xpath('m:msub/m:mrow[1]', ns).map { |node| node.element_children.map(&:text).join }
+    bases = aliases.xpath('m:mrow/m:msub/m:mrow[1]', ns).map { |node| node.element_children.map(&:text).join }
     check.(bases == %w[ci ct], "multi-letter subscript bases changed: #{bases.inspect}")
     check.(!stderr.include?('malformed glossary slot'), "ordinary whitespace prevented a known repair:\n#{stderr}")
     repaired = doc.xpath('//glossentry[@xml:id="valsi-cmatce"]//m:msub/m:mi', ns).map(&:text)
@@ -146,6 +147,8 @@ Dir.mktmpdir do |dir|
              doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.gsub(/\s+/, ''),
              'card definition differs from the glossary')
       check.(definition.xpath('.//m:math', ns).size == 5, 'card definition lost glossary MathML')
+      check.(definition.xpath('.//span[@class="math-nobreak" and count(*) = 1 and m:math and not(text())]', ns).size == 5,
+             'card math boxes must contain only one formula')
       notes = Nokogiri::XML("<notes>#{card.fetch('notes')}</notes>")
       check.(notes.xpath('.//m:math', ns).size == 1, 'card notes lost MathML')
       check.(notes.at_xpath('//a[@href="#valsi-cmatce"]')&.text == 'cmatce' &&

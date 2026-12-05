@@ -15,5 +15,6 @@
       <textobject><phrase>The picture for chapter 2</phrase></textobject>
       <imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject>
     </mediaobject>
+    <para>For <valsi>cmatce</valsi>, compare (<place>x1</place>), and <mmlinlinemath><mi>p</mi><mo>=</mo><mi>q</mi></mmlinlinemath>-like notation.</para>
   </section>
 </chapter>

@@ -78,8 +78,8 @@ module WordCards
     fragment.xpath('.//inlineequation').each { |equation| equation.replace(equation.children) }
     fragment.xpath('.//phrase').each do |phrase|
       phrase.name = 'span'
-      # Only the reading stylesheet's no-break role applies to the card.
-      phrase['class'] = InlineMath::ROLE
+      classes = phrase['role'].to_s.split & [InlineMath::ROLE, InlineMath::KEEP_ROLE]
+      phrase['class'] = classes.join(' ') unless classes.empty?
       phrase.remove_attribute('role')
     end
     # Remove indentation from the MathML serializer, preserving token text.

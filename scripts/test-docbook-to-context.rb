@@ -96,6 +96,11 @@ class ContextBookTest < Minitest::Test
     assert_raises(RuntimeError) { book('<math><msub><mi>x</mi></msub></math>').to_tex }
   end
 
+  def test_inline_math_keeps_attached_text_in_one_box
+    input = book('<para><phrase role="math-keep">(<phrase role="math-nobreak"><inlineequation><math><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow></math></inlineequation></phrase>),</phrase></para>')
+    assert_includes input.to_tex, '\\dontleavehmode\\hbox{(\\mathematics{x=2}),}'
+  end
+
   def test_script_bases_accept_both_empty_spellings
     ['<mi/>', '<mrow/>'].each do |base|
       input = book("<para><math><msub>#{base}<mn>3</mn></msub><msup>#{base}<mn>4</mn></msup><msubsup>#{base}<mn>3</mn><mn>4</mn></msubsup></math></para>")

@@ -118,6 +118,11 @@ class DocBookTypstTest < Minitest::Test
     assert_includes source, '$attach(c i, b: 1) = attach(x, b: 2) attach(#[], b: 3)$'
   end
 
+  def test_inline_math_keeps_attached_text_in_one_box
+    source = convert('<chapter><title>Math</title><para><phrase role="math-keep">(<phrase role="math-nobreak"><inlineequation><math><mrow><mi>x</mi><mo>=</mo><mn>2</mn></mrow></math></inlineequation></phrase>),</phrase></para></chapter>')
+    assert_includes source, '#box[#text("(")#math.equation(block: false, $x = 2$)#text("),")]'
+  end
+
   def test_script_bases_accept_both_empty_spellings
     ['<mi/>', '<mrow/>'].each do |base|
       source = convert("<chapter><title>Math</title><para><math><msub>#{base}<mn>3</mn></msub><msup>#{base}<mn>4</mn></msup><msubsup>#{base}<mn>3</mn><mn>4</mn></msubsup></math></para></chapter>")

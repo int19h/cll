@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise archive recipes and dependency scheduling without book renderers."""
 from pathlib import Path
+import json
 import os
 import re
 import shlex
@@ -20,13 +21,14 @@ class MakefileTests(unittest.TestCase):
         self.build = self.root / 'build'
         self.build.mkdir()
 
-    def make(self, *args, makefile=None, old=None, env=None):
+    def make(self, *args, makefile=None, old=None, env=None, chapters='chapters/01.xml', expected=0):
         if old is None:
             old = [self.build / 'cll_processed_xhtml.xml', self.build / 'build-metadata']
         command = ['make', '--no-print-directory', '-f',
                    str(makefile or SOURCE / 'scripts/Makefile'),
-                   f'builddir={self.build}', 'ALLOW_OUTSIDE_BUILDDIR=yes',
-                   'chapters=chapters/01.xml']
+                   f'builddir={self.build}', 'ALLOW_OUTSIDE_BUILDDIR=yes']
+        if chapters is not None:
+            command.append(f'chapters={chapters}')
         for path in old:
             command.extend(['-o', str(path)])
         command.extend(map(str, args))
@@ -35,7 +37,7 @@ class MakefileTests(unittest.TestCase):
         result = subprocess.run(
             command, cwd=SOURCE, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             env=env)
-        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(result.returncode, expected, result.stdout)
         return result.stdout
 
     def fixture_page(self, kind):
@@ -151,7 +153,8 @@ html_check:
             (self.build / name).touch()
         for name in ('first', 'second'):
             archive = self.root / name
-            self.make('-o', 'clean', 'coverage', f'covcopydir={archive}')
+            self.make('-o', 'clean', '-o', self.build / 'xhtml_no_chunks.driver',
+                      'coverage', f'covcopydir={archive}')
             self.assertEqual((archive / 'cll.pdf').read_text(), 'coverage PDF')
             self.assertEqual((archive / 'cll-xhtml_no_chunks/index.html').read_text(), 'coverage HTML')
             self.assertFalse((archive / 'cll-xhtml_no_chunks/sw.js').exists())
@@ -438,6 +441,66 @@ html_check:
                 solo = self.make('-n', f'chapters={book_chapters}', f'test={flags}', *targets)
                 self.assertEqual(sum(line.startswith(checker) for line in solo.splitlines()),
                                  len(targets), solo)
+        for pattern in ('chapters/*.xml', 'chapters/[0-9]*.xml chapters/a*.xml'):
+            with self.subTest(pattern=pattern):
+                glob = self.make('-n', 'offline=no', *targets, chapters=pattern)
+                glob_commands = [line for line in glob.splitlines() if line.startswith(checker)]
+                self.assertEqual(glob_commands, commands, glob)
+                self.touch_output(self.build / 'cll.xml')
+                merge = self.make('-n', '-Wchapters/18.xml', self.build / 'cll.xml', chapters=pattern)
+                merge_command = next(line for line in merge.splitlines()
+                                     if line.startswith('scripts/merge.sh '))
+                self.assertEqual(shlex.split(merge_command)[3:], book_chapters.split())
+
+    def test_mathml_gate_rejects_unchecked_html_on_retry(self):
+        # The renderer reproduces the Chapter 18 error: a comma immediately
+        # after a link containing an inline formula. Run the real HTML recipe
+        # and checker with a small rendered page and card table.
+        formula = ('<span class="math-nobreak"><math xmlns="http://www.w3.org/1998/Math/MathML">'
+                   '<mi>x</mi></math></span>')
+        markup = f'<p><a href="#target">{formula}</a>, then text.</p>'
+        page = self.fixture_page('MathML').replace('</body>', f'{markup}</body>')
+        fixture_page = self.root / 'rendered.html'
+        fixture_page.write_text(page)
+        xmlto = self.root / 'xmlto'
+        xmlto.write_text(f'''#!/usr/bin/env python3
+from pathlib import Path
+import sys
+args = sys.argv[1:]
+out = Path(args[args.index('-o') + 1])
+(out / 'index.html').write_bytes(Path({str(fixture_page)!r}).read_bytes())
+print('xmlto fixture')
+''')
+        xmlto.chmod(0o755)
+        fixture = self.root / 'fixture.mk'
+        fixture.write_text(f'''include {SOURCE}/scripts/Makefile
+{self.build}/cll.xml:
+	touch "$@" "$(builddir)/sance.js"
+{self.build}/cll_processed_xhtml.xml:
+	touch "$@"
+{self.build}/words-data.js:
+	printf '%s\\n' 'window.CLL_WORDS = {{"w": {{"definition": {json.dumps(formula)}}}}};' > "$@"
+''')
+        env = dict(os.environ, PWD=str(SOURCE), CLL_BUILD_VERSION='fixture',
+                   PATH=f'{self.root}:{os.environ["PATH"]}')
+        done = self.build / 'xhtml_no_chunks.done'
+        args = ('offline=no', 'xhtml_nochunks')
+        kwargs = dict(makefile=fixture, old=(), env=env)
+        cases = (
+            ('wildcard', ('chapters=chapters/*.xml',), 2),
+            ('fast', ('test=-t',), 0),
+            ('after fast', (), 2),
+            ('comparison', ('xsl_file=xml/docbook2html_diff.xsl',), 0),
+            ('after comparison', (), 2),
+        )
+        for label, overrides, status in cases:
+            with self.subTest(label=label):
+                output = self.make(*overrides, *args, **kwargs, chapters=None, expected=status)
+                self.assertEqual(done.exists(), status == 0, output)
+                if status == 2:
+                    self.assertIn('attached text beside inline MathML without a shared math-keep group', output)
+                else:
+                    self.assertNotIn('python3 scripts/check-mathml-output.py', output)
 
     def test_mathml_check_identifies_html_drivers_by_path(self):
         book_chapters = ' '.join(str(path) for path in sorted((SOURCE / 'chapters').glob('*.xml')))
@@ -539,7 +602,7 @@ html_check:
         for helper in ('scripts/html_format.rb', 'scripts/html_whitespace_guard.rb', 'scripts/html_stylesheet_scan.rb', 'scripts/html_table_spans.rb'):
             for target, unformatted in targets:
                 with self.subTest(helper=helper, target=target.name):
-                    current = self.make('-n', target)
+                    current = self.make('-n', '-o', self.build / 'xhtml_no_chunks.driver', target)
                     self.assertTrue(
                         'Nothing to be done' in current or 'is up to date' in current, current)
                     stale = self.make('-n', f'-W{helper}', target)

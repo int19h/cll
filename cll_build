@@ -202,7 +202,7 @@ echo "chapters: $chapters"
 echo "optlist: $optlist"
 echo "target: $target"
 
-# See if we need to delete the cll.xml before we run make
+# Prepare the output folder for the toolchain record.
 mkdir -p $builddir
 # An archive folder named with -a or -A is outside the build folder on
 # purpose; say so to the Makefile's parse-time guard (issue #271).
@@ -235,18 +235,6 @@ if [ -z "${EPUBCHECK_JAR:-}" ] \
   fi
 fi
 scripts/record-build-toolchain.sh "$builddir/toolchain" || exit 1
-echo "$optlist $chapters" >$builddir/chapter-list.new
-if [ ! -f $builddir/chapter-list ]
-then
-  touch $builddir/chapter-list
-fi
-
-if [ "$(diff -q $builddir/chapter-list $builddir/chapter-list.new)" ]
-then
-  cp $builddir/chapter-list.new $builddir/chapter-list
-  echo -e "\nChapter list differences found; forcing a re-merge.\n"
-  rm -f $builddir/cll.xml
-fi
 
 # Refresh now, even if make considers the glossary up to date.
 if [ "$update_jbovlaste" ]

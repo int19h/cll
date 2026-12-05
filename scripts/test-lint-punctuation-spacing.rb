@@ -63,6 +63,41 @@ class PunctuationSpacingLintTest < Minitest::Test
     assert_includes errors, 'Found 5 punctuation spacing issues (3 newline, 2 same-line)'
   end
 
+  def test_flags_and_fixes_newline_before_closing_punctuation_inside_prose_text
+    input = <<~XML
+      <para>On the status of that proposal, see
+        <xref linkend="section-truth-values" />)
+        :
+      </para>
+      <para>Chained break (foo
+        )
+        ; keep ellipsis foo
+        ... bar and pause dot foo
+        .i bar.</para>
+      <para>Same-line authored prose : stays untouched.</para>
+    XML
+    _, errors, status, = lint(input)
+    refute status.success?
+    assert_includes errors, 'newline before ":" (inside <para>)'
+    assert_includes errors, 'newline before ")" (inside <para>)'
+    assert_includes errors, 'newline before ";" (inside <para>)'
+    assert_includes errors, 'Found 3 punctuation spacing issues (3 newline, 0 same-line)'
+
+    expected = "<chapter>" + <<~XML + "</chapter>"
+      <para>On the status of that proposal, see
+        <xref linkend="section-truth-values" />):
+      </para>
+      <para>Chained break (foo); keep ellipsis foo
+        ... bar and pause dot foo
+        .i bar.</para>
+      <para>Same-line authored prose : stays untouched.</para>
+    XML
+    stdout, fix_err, fix_status, after = lint(input, '--fix')
+    assert fix_status.success?, fix_err
+    assert_includes stdout, 'Fixed 3 punctuation spacing issues (3 newline, 0 same-line)'
+    assert_equal expected, after
+  end
+
   def test_flags_whitespace_at_inner_edges_of_quote_and_inline_simplelist_member
     _, errors, status, = lint(<<~XML)
       <para>Stress on <quote>

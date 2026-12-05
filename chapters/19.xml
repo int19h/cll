@@ -1042,8 +1042,7 @@
       <quote>true</quote>
       or
       <quote>false</quote>, but is expressed by a number in the range 0 to 1; on the status of that proposal, see
-      <xref linkend="section-truth-values" />)
-      :
+      <xref linkend="section-truth-values" />):
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-NGGv">
       <title><anchor xml:id="c19e6d11" /></title>

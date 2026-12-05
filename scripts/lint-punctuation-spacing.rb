@@ -36,6 +36,7 @@ module PunctuationSpacingLint
   TITLE_INVISIBLE_ELEMENTS = %w[anchor indexterm].freeze
 
   CLOSE_PUNCTUATION_RE = /\A([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)([,.;:)\]\u201d\u2019!?])(.*)\z/m
+  INLINE_NL_CLOSE_RE = /(?<=\S)([ \t]*(?:\r?\n[ \t]*)+)([,.;:)\]\u201d\u2019!?])/
   OPEN_PUNCTUATION_RE = /\A(.*)([\(\[\u201c\u2018])([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)\z/m
   CLOSE_PUNCT_CHAR_RE = /\A[,.;:)\]\u201d\u2019!?]/
   OPEN_PUNCT_CHAR_RE = /[\(\[\u201c\u2018]\z/
@@ -54,6 +55,8 @@ module PunctuationSpacingLint
       case side
       when :before
         "#{path}:#{line}: #{kind} before #{punct.inspect} after <#{elem}> (inside <#{parent}>)"
+      when :inline_before
+        "#{path}:#{line}: newline before #{punct.inspect} (inside <#{parent}>)"
       when :after
         "#{path}:#{line}: #{kind} after #{punct.inspect} before <#{elem}> (inside <#{parent}>)"
       when :inner_start
@@ -318,6 +321,42 @@ module PunctuationSpacingLint
           )
           tok.fixed = punct + rest if fix
         end
+      end
+
+      # Line break + indentation before closing punctuation anywhere inside a
+      # prose text node (for example "<xref/>)\n      :").
+      fixed_parts = []
+      pos = 0
+      text_buf = tok.fixed
+      while (m = INLINE_NL_CLOSE_RE.match(text_buf, pos))
+        ws = m[1]
+        punct = m[2]
+        after = text_buf[m.end(0)..]
+        ellipsis = (punct == '.' && after.start_with?('.'))
+        lojban_dot = (punct == '.' && after.match?(/\A[A-Za-z]/))
+        if ellipsis || lojban_dot
+          fixed_parts << text_buf[pos...m.end(0)] if fix
+        else
+          punct_line = tok.line + text_buf[0...m.begin(1)].count("\n") + ws.count("\n")
+          violations << Violation.new(
+            path: path,
+            line: punct_line,
+            side: :inline_before,
+            elem: nil,
+            parent: parent_name,
+            punct: punct,
+            newline: true
+          )
+          if fix
+            fixed_parts << text_buf[pos...m.begin(1)]
+            fixed_parts << punct
+          end
+        end
+        pos = m.end(0)
+      end
+      if fix && !fixed_parts.empty?
+        fixed_parts << text_buf[pos..]
+        tok.fixed = fixed_parts.join
       end
 
       next_tok = next_significant(tokens, idx)

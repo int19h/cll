@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const {chromium} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const {readFontRules} = require('./screen-font-size-rules.cjs');
 
 const referenceWidth = 900;
 const phoneWidth = 390;
@@ -9,132 +10,171 @@ const tolerance = 0.02;
 const requiredSelectors = [
   'p', '.interlinear-gloss-example span.comment', '.varname', 'table.cmavo-list td',
   '.glossary dt', '.indexdiv dt', '.book > .titlepage h1.title',
-  '.navheader a', '.back-to-info-link a',
+  '.navheader a', '.back-to-info-link a', '.hangul', 'code.filename',
+  'button.tutci', '.word-card-headword', '.word-card-more[aria-expanded="true"]',
+  '.theme-switch button[aria-pressed="true"]',
 ];
 
-async function declarationViolations(page) {
-  return page.evaluate(() => {
-    const violations = [];
-    const fixedSize = /(?:\d|\.)(?:px|pt)\b/i;
-    const viewportWidth = /\bwidth\b/i;
-    const printOnly = media => media.split(',').every(query => /^\s*(?:only\s+)?print\b/i.test(query));
+function readSizes({scope, rules, requiredSelectors}) {
+  const root = scope === 'html' ? document.body : document.querySelector(scope);
+  const nodes = [root, ...root.querySelectorAll('*')];
+  if (scope === 'html') nodes.unshift(document.documentElement);
+  const samples = [];
+  const measured = new Map();
+  function add(node, index, pseudo, style, visible, clipped = false) {
+    const classes = Array.from(node.classList, name => `.${name}`).join('');
+    const label = node.localName + (node.id ? `#${node.id}` : '') + classes + pseudo;
+    samples.push([`${index}${pseudo}`, {
+      label, visible, clipped, size: parseFloat(style.fontSize),
+      compactTitle: Boolean(node.closest('.book > .titlepage .title')),
+    }]);
+    if (visible) {
+      if (!measured.has(node)) measured.set(node, new Set());
+      measured.get(node).add(pseudo);
+    }
+  }
 
-    function checkRules(rules, widths = []) {
-      for (const rule of rules) {
-        if (rule.type === CSSRule.PAGE_RULE || rule.media && printOnly(rule.media.mediaText)) continue;
-        const media = rule.media?.mediaText;
-        const nextWidths = media && viewportWidth.test(media) ? [...widths, media] : widths;
-        if (rule.style && rule.selectorText) {
-          const size = rule.style.fontSize;
-          const font = rule.style.getPropertyValue('font');
-          // CSSOM expands the font shorthand, except when it contains var().
-          if (fixedSize.test(size || font)) {
-            violations.push(`${rule.selectorText} uses a fixed font size (${size || font})`);
-          }
-          // The existing compact title page keeps a smaller, relative heading on phones.
-          const compactTitle = nextWidths.length === 1 &&
-            nextWidths[0] === 'screen and (max-width: 512px)' &&
-            rule.selectorText === '.book > .titlepage .title' && size;
-          if (nextWidths.length && (size || font) && !compactTitle) {
-            violations.push(`${rule.selectorText} sets a font size at ${nextWidths.join(' / ')}`);
-          }
-        }
-        if (rule.cssRules) checkRules(rule.cssRules, nextWidths);
-        if (rule.styleSheet) checkRules(rule.styleSheet.cssRules, nextWidths);
+  for (const [index, node] of nodes.entries()) {
+    // Text past the collapsed excerpt is tested in the expanded card state.
+    const excerpt = node.closest('.word-card-clamped');
+    const clipped = excerpt && node !== excerpt && !Array.from(node.getClientRects()).some(rect => {
+      const bounds = excerpt.getBoundingClientRect();
+      return rect.height > 0 && rect.bottom > bounds.top && rect.top < bounds.bottom;
+    });
+    const visible = node.checkVisibility({visibilityProperty: true, opacityProperty: true}) &&
+      node.getClientRects().length > 0 && !clipped;
+    add(node, index, '', getComputedStyle(node), visible, clipped);
+    if (!visible) continue;
+    for (const pseudo of ['::before', '::after']) {
+      const style = getComputedStyle(node, pseudo);
+      const content = style.content;
+      if (content === 'none' || content === 'normal' || /^(?:""|'')(?:\s*\/.*)?$/.test(content)) continue;
+      if (style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0) {
+        add(node, index, pseudo, style, true);
       }
     }
+  }
 
-    for (const sheet of document.styleSheets) {
-      if (!printOnly(sheet.media.mediaText)) {
-        const widths = viewportWidth.test(sheet.media.mediaText) ? [sheet.media.mediaText] : [];
-        checkRules(sheet.cssRules, widths);
-      }
-    }
-    for (const element of document.querySelectorAll('[style]')) {
-      const size = element.style.fontSize || element.style.getPropertyValue('font');
-      if (fixedSize.test(size)) violations.push(`${element.localName} uses a fixed inline font size (${size})`);
-    }
-    return violations;
-  });
+  const matched = rules.filter(({target, pseudo, queries, features}) =>
+    queries.every(query => matchMedia(query).matches) && features.every(condition => CSS.supports(condition)) &&
+    Array.from(document.querySelectorAll(target)).some(node => measured.get(node)?.has(pseudo)));
+  const selectors = requiredSelectors.filter(selector =>
+    Array.from(document.querySelectorAll(selector)).some(node => measured.get(node)?.has('')));
+  return {samples, rules: matched.map(rule => rule.label), selectors};
 }
 
-async function checkComputedSizes(page, cdp, url, coverage) {
+function compareSizes(readings) {
+  const failures = new Map();
+  function compare(from, to, ratio, description, phone = false) {
+    const keys = new Set([...from.keys(), ...to.keys()]);
+    for (const key of keys) {
+      const before = from.get(key);
+      const after = to.get(key);
+      const sample = before?.visible ? before : after;
+      if (!sample?.visible || before?.clipped || after?.clipped || phone && sample.compactTitle) continue;
+      // A generated glyph can exist at only one width. At that width it still
+      // needs to exist and scale at both reader defaults.
+      if (ratio === 1 && (!before || !after)) continue;
+      if (before && after && before.label !== after.label) {
+        failures.set(sample.label, `${description}: expected the same sample, saw ${before.label} and ${after.label}`);
+        continue;
+      }
+      const expected = before?.size * ratio;
+      const actual = after?.size;
+      if (!Number.isFinite(actual) || !Number.isFinite(expected) || Math.abs(actual - expected) > tolerance) {
+        if (!failures.has(sample.label)) {
+          failures.set(sample.label, `${sample.label} ${description}: ${before?.size}px → ${actual}px (expected ${expected}px)`);
+        }
+      }
+    }
+  }
+  for (const width of widths) {
+    compare(readings.get(`16/${width}`), readings.get(`20/${width}`), 20 / 16,
+      `at ${width}px with a 16px → 20px reader default`);
+  }
+  for (const readerSize of readerSizes) {
+    for (const width of widths.slice(1)) {
+      compare(readings.get(`${readerSize}/${referenceWidth}`), readings.get(`${readerSize}/${width}`), 1,
+        `at ${referenceWidth}px → ${width}px with a ${readerSize}px reader default`, width === phoneWidth);
+    }
+  }
+  return failures;
+}
+
+async function measurePage(page, cdp, url, coverage) {
   const response = await page.goto(url, {waitUntil: 'domcontentloaded'});
   assert(response?.ok(), `Could not load ${url} (HTTP ${response?.status()})`);
   await page.evaluate(() => document.fonts.ready);
-  assert(await page.evaluate(() => Array.from(document.styleSheets).some(sheet =>
-    sheet.href && new URL(sheet.href).pathname.endsWith('/final.css') && sheet.cssRules.length)),
-  `${url} did not load final.css`);
+  const {bookCssLoaded, rules, declarations} = await page.evaluate(readFontRules);
+  assert(bookCssLoaded, `${url} did not load final.css`);
+  for (const {label} of rules) coverage.rules.add(label);
+  for (const declaration of declarations) coverage.declarations.add(declaration);
 
-  // Keep the same DOM nodes when changing settings, including text below the fold.
-  const elements = await page.evaluateHandle(() => Array.from(document.querySelectorAll('html, body, body *')));
-  try {
-    const samples = await elements.evaluate(nodes => nodes.map(node => {
-      const classes = Array.from(node.classList, name => `.${name}`).join('');
-      return {
-        label: node.localName + (node.id ? `#${node.id}` : '') + classes,
-        compactTitle: Boolean(node.closest('.book > .titlepage .title')),
-      };
-    }));
-    const readings = new Map();
-    for (const readerSize of readerSizes) {
-      await cdp.send('Page.setFontSizes', {fontSizes: {standard: readerSize}});
-      for (const width of widths) {
-        await page.setViewportSize({width, height: 900});
-        const snapshot = await elements.evaluate(nodes => nodes.map(node => ({
-          size: parseFloat(getComputedStyle(node).fontSize),
-          visible: node.checkVisibility({visibilityProperty: true, opacityProperty: true}) &&
-            node.getClientRects().length > 0,
-        })));
-        readings.set(`${readerSize}/${width}`, snapshot);
-      }
-    }
-
-    const snapshots = [...readings.values()];
-    const visible = samples.map((_, index) => snapshots.some(snapshot => snapshot[index].visible));
-    const mismatches = [];
-    function compare(index, from, to, ratio, description) {
-      const actual = to[index].size;
-      const expected = from[index].size * ratio;
-      if (!Number.isFinite(actual) || !Number.isFinite(expected) || Math.abs(actual - expected) > tolerance) {
-        mismatches.push(`${samples[index].label} ${description}: ${from[index].size}px → ${actual}px (expected ${expected}px)`);
-      }
-    }
-    for (let index = 0; index < samples.length; index++) {
-      if (!visible[index]) continue;
-      for (const width of widths) {
-        compare(index, readings.get(`16/${width}`), readings.get(`20/${width}`), 20 / 16,
-          `at ${width}px with a 16px → 20px reader default`);
-      }
-      for (const readerSize of readerSizes) {
-        for (const width of widths.slice(1)) {
-          // The smaller phone title still has to scale with the reader default.
-          if (width === phoneWidth && samples[index].compactTitle) continue;
-          compare(index, readings.get(`${readerSize}/${referenceWidth}`),
-            readings.get(`${readerSize}/${width}`), 1,
-            `at ${referenceWidth}px → ${width}px with a ${readerSize}px reader default`);
+  const hasWordCardFixture = new URL(url).pathname.endsWith('/chapter-word-card-test.html');
+  if (hasWordCardFixture) await page.locator('button.tutci').first().waitFor();
+  const states = new Map();
+  const defaults = [];
+  async function sample(state, size, width, scope = 'html') {
+    // Opening a card can load the math font for the first time.
+    await page.evaluate(() => document.fonts.ready);
+    const result = await page.evaluate(readSizes, {scope, rules, requiredSelectors});
+    for (const selector of result.selectors) coverage.selectors.add(selector);
+    for (const rule of result.rules) coverage.measuredRules.add(rule);
+    if (!states.has(state)) states.set(state, new Map());
+    states.get(state).set(`${size}/${width}`, new Map(result.samples));
+    if (state === 'page') {
+      for (const [key, item] of result.samples) {
+        if (!key.includes(':') && ['html', 'body'].includes(item.label.split(/[.#]/)[0]) && item.size !== size) {
+          defaults.push(`${item.label} at ${width}px with ${size}px reader default: ${item.size}px`);
         }
       }
     }
-    for (const [settings, snapshot] of readings) {
-      const readerSize = Number(settings.split('/')[0]);
-      // The ordered list starts with html and body.
-      for (const index of [0, 1]) {
-        if (snapshot[index].size !== readerSize) {
-          mismatches.push(`${samples[index].label} at reader default/viewport ${settings}: ${snapshot[index].size}px (expected ${readerSize}px)`);
-        }
-      }
-    }
-    assert.equal(mismatches.length, 0, `${url} has ${mismatches.length} computed size mismatches\n${mismatches.slice(0, 16).join('\n')}`);
-
-    const selectors = await elements.evaluate((nodes, {visible, requiredSelectors}) =>
-      requiredSelectors.filter(selector => nodes.some((node, index) => visible[index] && node.matches(selector))),
-    {visible, requiredSelectors});
-    for (const selector of selectors) coverage.add(selector);
-    console.log(`${new URL(url).pathname}: checked the computed font size of ${visible.filter(Boolean).length} visible elements`);
-  } finally {
-    await elements.dispose();
   }
+
+  for (const size of readerSizes) {
+    await cdp.send('Page.setFontSizes', {fontSizes: {standard: size}});
+    for (const width of widths) {
+      await page.setViewportSize({width, height: 900});
+      await sample('page', size, width);
+      if (hasWordCardFixture) {
+        const dark = page.getByRole('button', {name: 'Dark', exact: true});
+        await page.emulateMedia({colorScheme: 'dark'});
+        await dark.press('Enter');
+        await page.getByRole('button', {name: 'Dark', pressed: true}).waitFor();
+        await sample('dark theme', size, width);
+        await page.emulateMedia({colorScheme: 'light'});
+        await page.getByRole('button', {name: 'Automatic', exact: true}).press('Enter');
+
+        // The app computes the card's inline size when it opens. Reopen it
+        // at each setting so that we measure what the reader would see.
+        await page.keyboard.press('Shift');
+        await page.locator('a.glossterm[href$="#valsi-klama"]').first().evaluate(link => {
+          link.blur();
+          link.focus({preventScroll: true});
+        });
+        const card = page.getByRole('dialog', {name: 'klama: glossary entry'});
+        await card.waitFor();
+        await sample('word card', size, width, '#cll-word-card');
+        await card.getByRole('button', {name: 'Show all notes'}).press('Enter');
+        await card.getByRole('button', {name: 'Show fewer notes'}).waitFor();
+        await sample('word card with expanded notes', size, width, '#cll-word-card');
+        await page.keyboard.press('Escape');
+        await card.waitFor({state: 'detached'});
+      }
+    }
+  }
+
+  const problems = [];
+  for (const [state, readings] of states) {
+    const differences = compareSizes(readings);
+    if (differences.size) {
+      problems.push(`${url} (${state}): ${differences.size} computed size mismatches\n${[...differences.values()].slice(0, 16).join('\n')}`);
+    } else {
+      console.log(`${new URL(url).pathname} (${state}): computed sizes passed`);
+    }
+  }
+  if (defaults.length) problems.push(`${url}: expected the browser default on html and body\n${defaults.join('\n')}`);
+  return problems;
 }
 
 async function main() {
@@ -142,21 +182,24 @@ async function main() {
   assert.ok(urls.length, 'Pass URLs of built HTML pages that cover the required text styles');
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({serviceWorkers: 'block'});
-    // Audio probes add controls asynchronously and can leave large pages loading.
-    await context.route('**/assets/scripts/sance.js', route => route.fulfill({body: '', contentType: 'text/javascript'}));
+    const context = await browser.newContext({serviceWorkers: 'block', colorScheme: 'light'});
+    // Let the real audio script load one recording and add its control.
+    // Skip unrelated audio requests to keep the sampled state repeatable.
+    await context.route('**/assets/media/{vreji,examples}/**', route =>
+      new URL(route.request().url()).pathname.endsWith('/vreji/bapli.mp3')
+        ? route.continue() : route.fulfill({status: 404}));
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
-    const coverage = new Set();
-    const declarations = new Set();
-    for (const url of urls) {
-      await checkComputedSizes(page, cdp, url, coverage);
-      for (const violation of await declarationViolations(page)) declarations.add(violation);
-    }
-    const missing = requiredSelectors.filter(selector => !coverage.has(selector));
-    assert.deepEqual(missing, [], 'Missing visible typography samples');
-    assert.equal(declarations.size, 0, [...declarations].join('\n'));
-    console.log('Visible text scales with the reader default and keeps its size across widths except for the compact title');
+    const coverage = {rules: new Set(), measuredRules: new Set(), selectors: new Set(), declarations: new Set()};
+    const problems = [];
+    for (const url of urls) problems.push(...await measurePage(page, cdp, url, coverage));
+    const missing = requiredSelectors.filter(selector => !coverage.selectors.has(selector));
+    const uncovered = [...coverage.rules].filter(rule => !coverage.measuredRules.has(rule));
+    if (missing.length) problems.push('Missing visible typography samples:\n' + missing.join('\n'));
+    if (uncovered.length) problems.push('Font-sizing rules without a measured match:\n' + uncovered.join('\n'));
+    if (coverage.declarations.size) problems.push([...coverage.declarations].join('\n'));
+    assert.equal(problems.length, 0, problems.join('\n\n'));
+    console.log(`Measured all ${coverage.rules.size} font-sizing selectors and their visible text states`);
   } finally {
     await browser.close();
   }

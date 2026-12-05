@@ -102,6 +102,7 @@ jobs:
         run: |
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub_rich' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml
+          cp tests/fixtures/screen-font-size.html build/xhtml_section_chunks/
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
@@ -114,7 +115,7 @@ jobs:
             node tests/browser-theme.cjs "$fixture" http://127.0.0.1:18906/xhtml_no_chunks/index.html
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-screen-font-size.cjs "$fixture" "$sections/chapter-screen-font-size.html" \
-              "$sections/go01.html" "$sections/ix02.html" "$sections/index.html"
+              "$sections/go01.html" "$sections/ix02.html" "$sections/index.html" "$sections/screen-font-size.html"
       - name: Check ePub word notes copied without their stylesheet
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \

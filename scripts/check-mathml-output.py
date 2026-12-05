@@ -10,62 +10,146 @@ from zipfile import ZipFile
 
 MATH = '{http://www.w3.org/1998/Math/MathML}math'
 PAGE_EXTENSIONS = {'.html', '.xhtml'}
+INLINE = set('a abbr b bdi bdo cite code del em i ins kbd q s samp small span strong sub sup time u var'.split())
+OPENING = frozenset('([{“‘«‹"\'/-')
+CLOSING = frozenset(')]}”’»›"\'.,;:!?/-')
+CARD_FILE = 'assets/scripts/words-data.js'
+
+
+def cards(path):
+    data = path.read_text(encoding='utf-8').strip()
+    prefix = 'window.CLL_WORDS = '
+    if not data.startswith(prefix) or not data.endswith(';'):
+        raise ValueError('expected the generated word card table')
+    table = json.loads(data[len(prefix):-1])
+    if not isinstance(table, dict):
+        raise ValueError('expected an object keyed by glossary ID')
+    for key, card in table.items():
+        for field in ('definition', 'notes'):
+            if field in card:
+                yield 'cards', f'{CARD_FILE}:{key}:{field}', f'<card>{card[field]}</card>'
 
 
 def documents(path):
     if path.is_dir():
         for page in sorted(path.rglob('*')):
             if page.is_file() and page.suffix in PAGE_EXTENSIONS:
-                yield str(page.relative_to(path)), page.read_bytes()
-            elif page.name == 'words-data.js':
-                data = page.read_text(encoding='utf-8').strip()
-                prefix = 'window.CLL_WORDS = '
-                if not data.startswith(prefix) or not data.endswith(';'):
-                    raise ValueError(f'{page}: expected the generated word card table')
-                for key, card in json.loads(data[len(prefix):-1]).items():
-                    for field in ('definition', 'notes'):
-                        if field in card:
-                            yield f'{page.relative_to(path)}:{key}:{field}', f'<card>{card[field]}</card>'
+                yield 'pages', str(page.relative_to(path)), page.read_bytes()
+        card_file = path / CARD_FILE
+        if card_file.is_file():
+            try:
+                yield from cards(card_file)
+            except (ValueError, TypeError) as error:
+                raise SystemExit(f'{card_file}: {error}') from error
     else:
         with ZipFile(path) as archive:
             for member in sorted(archive.namelist()):
-                if Path(member).suffix in PAGE_EXTENSIONS:
-                    yield member, archive.read(member)
+                member_path = Path(member)
+                if member_path.suffix in PAGE_EXTENSIONS:
+                    source = 'notes' if member_path.name == 'word-notes.xhtml' else 'pages'
+                    yield source, member, archive.read(member)
 
 
-def check(path):
+def classes(node):
+    return node.get('class', '').split() if node is not None else ()
+
+
+def inline_math(node):
+    return node.tag == MATH and node.get('display') != 'block'
+
+
+def flow(node, groups=()):
+    """Yield text and atomic formulas in reading order, with their keep groups."""
+    if not isinstance(node.tag, str):
+        return
+    if 'math-keep' in classes(node):
+        groups += (node,)
+    if node.tag == MATH:
+        yield node if inline_math(node) else None, groups
+        return
+    boundary = node.tag.rsplit('}', 1)[-1] not in INLINE
+    if boundary:
+        yield None, ()
+    if node.text:
+        yield node.text, groups
+    for child in node:
+        yield from flow(child, groups)
+        if child.tail:
+            yield child.tail, groups
+    if boundary:
+        yield None, ()
+
+
+def detached_marks(events, index, direction):
+    marks = OPENING if direction < 0 else CLOSING
+    math_groups = events[index][1]
+    while 0 <= index + direction < len(events):
+        index += direction
+        text, groups = events[index]
+        if not isinstance(text, str):
+            return False
+        edge = text[::-1] if direction < 0 else text
+        if edge[0] in marks and not any(group in groups for group in math_groups):
+            return True
+        if not all(char in marks for char in edge):
+            return False
+    return False
+
+
+def check(path, required):
     counts = Counter()
+    sources = Counter()
     first = {}
-    for name, markup in documents(path):
+    for source, name, markup in documents(path):
+        def problem(message):
+            counts[message] += 1
+            first.setdefault(message, name)
+
         try:
             root = ET.fromstring(markup, parser=ET.XMLParser(
                 target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
         except ET.ParseError as error:
             raise SystemExit(f'{path}:{name}: {error}') from error
+        parents = {child: parent for parent in root.iter() for child in parent}
         for node in root.iter():
             if node.tag == MATH:
                 counts['MathML'] += 1
                 if sum(isinstance(child.tag, str) for child in node) > 1:
-                    problem = 'MathML with multiple top-level children'
-                    counts[problem] += 1
-                    first.setdefault(problem, name)
-            if 'math-nobreak' in node.get('class', '').split():
+                    problem('MathML with multiple top-level children')
+                if inline_math(node):
+                    sources[source] += 1
+                    if 'math-nobreak' not in classes(parents.get(node)):
+                        problem('inline MathML without a math-nobreak box')
+            if 'math-nobreak' in classes(node):
                 counts['math-nobreak'] += 1
                 if (len(node) != 1 or node[0].tag != MATH or (node.text or '').strip()
                         or (node[0].tail or '').strip()):
-                    problem = 'math-nobreak with content other than one math element'
-                    counts[problem] += 1
-                    first.setdefault(problem, name)
-    print(f"{path}: {counts['MathML']} MathML expressions and {counts['math-nobreak']} inline boxes")
-    for problem, name in first.items():
-        print(f'  {counts[problem]} × {problem} (first in {name})')
-    if not counts['MathML']:
-        print('  no MathML expressions found')
-    return not first and counts['MathML'] > 0
+                    problem('math-nobreak with content other than one math element')
+        events = list(flow(root))
+        for i, (node, _) in enumerate(events):
+            if isinstance(node, ET.Element):
+                for direction in (-1, 1):
+                    if detached_marks(events, i, direction):
+                        problem('punctuation beside inline MathML without a shared math-keep group')
+    print(f"{path}: {counts['MathML']} MathML expressions and {counts['math-nobreak']} inline boxes"
+          f" ({sources['pages']} page, {sources['cards']} card and {sources['notes']} note inline formulas)")
+    for label, name in first.items():
+        print(f'  {counts[label]} × {label} (first in {name})')
+    missing = [source for source in required if not sources[source]]
+    for source in missing:
+        print(f'  no inline MathML in {source}')
+    return not first and not missing
 
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--expect-cards', action='store_true', help='require math in the HTML card table')
+    cli.add_argument('--expect-notes', action='store_true', help='require math in the rich EPUB notes')
     cli.add_argument('output', type=Path, nargs='+')
     args = cli.parse_args()
-    raise SystemExit(0 if all([check(path) for path in args.output]) else 1)
+    required = ['pages']
+    if args.expect_cards:
+        required.append('cards')
+    if args.expect_notes:
+        required.append('notes')
+    raise SystemExit(0 if all([check(path, required) for path in args.output]) else 1)

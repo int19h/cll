@@ -111,7 +111,11 @@ jobs:
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub epub_rich' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml
       - name: Check the MathML structure in HTML and both ePub packages
-        run: python3 scripts/check-mathml-output.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub build/cll-rich.epub
+        run: |
+          python3 scripts/test-check-mathml-output.py
+          python3 scripts/check-mathml-output.py --expect-cards build/xhtml_no_chunks build/xhtml_section_chunks
+          python3 scripts/check-mathml-output.py build/cll.epub
+          python3 scripts/check-mathml-output.py --expect-notes build/cll-rich.epub
       - name: Test word cards, the theme switch and screen font sizes in HTML
         run: |
           cp tests/fixtures/screen-font-size.html build/xhtml_section_chunks/

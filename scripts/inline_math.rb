@@ -8,6 +8,10 @@ module InlineMath
   # Only plain styles can be split. Links, references, and identified or
   # otherwise annotated elements leave the surrounding text flow intact.
   TEXT_STYLES = %w[emphasis foreignphrase phrase literal replaceable subscript superscript].freeze
+  HTML_TEXT_STYLES = %w[span em i b strong small cite sub sup abbr].freeze
+  HTML_STYLE_ATTRIBUTES = %w[class lang dir].freeze
+  OPEN_PUNCTUATION = /[(\[\{“‘«‹"'\/-]\z/
+  CLOSE_PUNCTUATION = /\A[)\]\}”’»›"'.,;:!?\/-]/
   COMPACT_TOKENS = {'mi' => /\A[a-zA-Z]*\z/, 'mn' => /\A[0-9]+\z/, 'mo' => /\A[=+−±∓]?\z/}.freeze
   TEXT_RUNS = /[[:space:]]+|[^[:space:]]+/
   SPACE = /\A[[:space:]]/
@@ -90,8 +94,28 @@ module InlineMath
     Flow.new.wrap(container)
   end
 
+  # DocBook can emit text outside a source group, for example the marks of
+  # a quotation. Join those edges after rendering, while its interior still
+  # flows normally. Existing math groups stay intact.
+  def self.keep_rendered_edges(document)
+    document.css('.math-nobreak').filter_map do |box|
+      group = box.ancestors.find { |node| node['class'].to_s.split.include?(KEEP_ROLE) } || box
+      container = group.parent
+      container = container.parent while html_text_style?(container)
+      container
+    end.uniq.each { |container| Flow.new(rendered: true).wrap(container) }
+  end
+
+  def self.html_text_style?(node)
+    node.element? && HTML_TEXT_STYLES.include?(node.name) &&
+      (node.attribute_nodes.map(&:name) - HTML_STYLE_ATTRIBUTES).empty?
+  end
+
   class Flow
-    def initialize
+    def initialize(rendered: false)
+      @rendered = rendered
+      @punctuated_runs = {}
+      @previous = nil
       @run = 0
       @math_runs = {}
       @parts = {}
@@ -99,16 +123,20 @@ module InlineMath
 
     def wrap(container)
       container.children.each { |node| collect(node) }
+      @math_runs.select! { |run, _| @punctuated_runs[run] } if @rendered
+      return if @math_runs.empty?
+
       parts = container.children.flat_map { |node| split(node) }
       container.children.unlink
       parts.chunk_while { |left, right| left[0] == right[0] }.each do |group|
         if group.first[0]
-          phrase = Nokogiri::XML::Node.new('phrase', container.document)
-          phrase['role'] = KEEP_ROLE
+          phrase = Nokogiri::XML::Node.new(@rendered ? 'span' : 'phrase', container.document)
+          phrase.namespace = container.namespace if @rendered
+          phrase[@rendered ? 'class' : 'role'] = KEEP_ROLE
           group.each { |_, node| phrase.add_child(node) }
           # Semantic boundaries such as links are handled by their own pass.
           # Only follow the plain styles that collect could have traversed.
-          phrase.children.each { |child| wrap_atoms(child) }
+          phrase.children.each { |child| wrap_atoms(child) } unless @rendered
           container.add_child(phrase)
         else
           group.each { |_, node| container.add_child(node) }
@@ -126,20 +154,37 @@ module InlineMath
       end
     end
 
+    def style?(node)
+      return InlineMath.text_style?(node) unless @rendered
+
+      InlineMath.html_text_style?(node) && (node['class'].to_s.split & [KEEP_ROLE, ROLE]).empty?
+    end
+
+    def atom?(node)
+      return InlineMath.atom?(node) unless @rendered
+
+      node.element? && (node['class'].to_s.split & [KEEP_ROLE, ROLE]).any?
+    end
+
     def collect(node)
-      if InlineMath.text_style?(node)
+      if style?(node)
         node.children.each { |child| collect(child) }
-      elsif InlineMath.atom?(node)
+      elsif atom?(node)
         @math_runs[@run] = true
         @parts[node] = [[@run, node]]
+        @punctuated_runs[@run] = true if @previous.is_a?(String) && @previous.match?(OPEN_PUNCTUATION)
+        @previous = :math
       elsif node.text? || node.cdata? || node.type == Nokogiri::XML::Node::ENTITY_REF_NODE
         runs = node.content.scan(TEXT_RUNS)
         @parts[node] = runs.map do |text|
           part = runs.length == 1 ? node : text
           if text.match?(SPACE)
             @run += 1
+            @previous = nil
             [nil, part]
           else
+            @punctuated_runs[@run] = true if @previous == :math && text.match?(CLOSE_PUNCTUATION)
+            @previous = text
             [@run, part]
           end
         end
@@ -147,12 +192,13 @@ module InlineMath
         @parts[node] = [[@run, node]]
       else
         @run += 1
+        @previous = nil
         @parts[node] = [[nil, node]]
       end
     end
 
     def split(node)
-      unless InlineMath.text_style?(node)
+      unless style?(node)
         return @parts.fetch(node).map do |run, part|
           part = Nokogiri::XML::Text.new(part, node.document) if part.is_a?(String)
           [@math_runs[run] ? run : nil, part]

@@ -16,5 +16,6 @@
       <imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject>
     </mediaobject>
     <para>For <valsi>cmatce</valsi>, compare (<place>x1</place>), and <mmlinlinemath><mi>p</mi><mo>=</mo><mi>q</mi></mmlinlinemath>-like notation.</para>
+    <para>The quoted example is <quote><place>x1</place> is mathematically equal to <place>x2</place></quote>.</para>
   </section>
 </chapter>

@@ -88,6 +88,29 @@ class InlineMathTest < Minitest::Test
     assert_equal 'left x right', doc.root.text
   end
 
+  def test_rendered_marks_join_through_inline_styles
+    math = '<span class="math-keep"><span class="math-nobreak"><math><mi>x</mi></math></span></span>'
+    doc = Nokogiri::XML(<<~XML) { |config| config.strict }
+      <p>Prose <span class="quote">“<span class="quote">#{math} equals <em>#{math}</em></span>”</span>. End.</p>
+    XML
+    original = doc.root.text
+    InlineMath.keep_rendered_edges(doc)
+    assert_equal original, doc.root.text
+    assert_equal ['“x', 'x”.'], doc.css('p > .math-keep, p > span.quote > .math-keep').map(&:text)
+    assert_equal 2, doc.css('.math-nobreak > math').length
+    assert_equal ' equals ', doc.css('span.quote').find { |node| node.text == ' equals ' }.text
+    once = doc.to_xml
+    InlineMath.keep_rendered_edges(doc)
+    assert_equal once, doc.to_xml
+  end
+
+  def test_rendered_edges_do_not_cross_word_spacing
+    doc = Nokogiri::XML('<p>( <span class="math-keep"><span class="math-nobreak"><math/></span></span> )</p>')
+    once = doc.to_xml
+    InlineMath.keep_rendered_edges(doc)
+    assert_equal once, doc.to_xml
+  end
+
   def test_preprocessor_groups_both_spellings
     input = <<~XML
       <book xmlns:xlink="http://www.w3.org/1999/xlink">

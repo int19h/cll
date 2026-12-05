@@ -97,6 +97,106 @@ class PunctuationSpacingLintTest < Minitest::Test
     assert_includes errors, 'Found 12 punctuation spacing issues (10 newline, 2 same-line)'
   end
 
+  def test_flags_and_fixes_indexterm_fields_including_chapter_6_regression
+    input = <<~XML
+      <para>
+        <indexterm type="lojban-word"><primary>le'e</primary><secondary>
+          as short for
+          <jbophrase>le selsinxa be</jbophrase>
+        </secondary></indexterm>
+        <indexterm type="general"><primary>modal relative phrases</primary><secondary>improving relative phrase preciseness with </secondary></indexterm>
+        <indexterm type="general"><primary>term </primary><tertiary> sub </tertiary><see> other </see><seealso> another </seealso></indexterm>
+        Text.
+      </para>
+    XML
+    _, errors, status, = lint(input)
+    refute status.success?
+    assert_includes errors, 'leading newline inside <secondary> (inside <indexterm>)'
+    assert_includes errors, 'trailing newline inside <secondary> (inside <indexterm>)'
+    assert_includes errors, 'trailing space inside <secondary> (inside <indexterm>)'
+    assert_includes errors, 'trailing space inside <primary> (inside <indexterm>)'
+    assert_includes errors, 'leading space inside <tertiary> (inside <indexterm>)'
+    assert_includes errors, 'trailing space inside <tertiary> (inside <indexterm>)'
+    assert_includes errors, 'leading space inside <see> (inside <indexterm>)'
+    assert_includes errors, 'trailing space inside <see> (inside <indexterm>)'
+    assert_includes errors, 'leading space inside <seealso> (inside <indexterm>)'
+    assert_includes errors, 'trailing space inside <seealso> (inside <indexterm>)'
+    assert_includes errors, 'Found 10 punctuation spacing issues (2 newline, 8 same-line)'
+
+    expected = "<chapter>" + <<~XML + "</chapter>"
+      <para>
+        <indexterm type="lojban-word"><primary>le'e</primary><secondary>as short for
+          <jbophrase>le selsinxa be</jbophrase></secondary></indexterm>
+        <indexterm type="general"><primary>modal relative phrases</primary><secondary>improving relative phrase preciseness with</secondary></indexterm>
+        <indexterm type="general"><primary>term</primary><tertiary>sub</tertiary><see>other</see><seealso>another</seealso></indexterm>
+        Text.
+      </para>
+    XML
+    stdout, fix_err, fix_status, after = lint(input, '--fix')
+    assert fix_status.success?, fix_err
+    assert_includes stdout, 'Fixed 10 punctuation spacing issues (2 newline, 8 same-line)'
+    assert_equal expected, after
+  end
+
+  def test_flags_and_fixes_non_empty_titles_and_ignores_empty_example_titles
+    input = <<~XML
+      <section><title><anchor xml:id="c10s27" />   Summary of tense selma'o   <indexterm type="general"><primary>tense</primary></indexterm></title>
+      <example><title>
+        <indexterm type="general"><primary>ex</primary></indexterm>
+        <anchor xml:id="c1e1" />
+      </title><para>Hi.</para></example>
+      <cmavo-list><title>
+        <indexterm type="general"><primary>digits</primary></indexterm>
+        Decimal digits
+      </title></cmavo-list></section>
+    XML
+    _, errors, status, = lint(input)
+    refute status.success?
+    assert_includes errors, 'leading space inside <title> (inside <section>)'
+    assert_includes errors, 'trailing space inside <title> (inside <section>)'
+    assert_includes errors, 'leading newline inside <title> (inside <cmavo-list>)'
+    assert_includes errors, 'trailing newline inside <title> (inside <cmavo-list>)'
+
+    expected = "<chapter>" + <<~XML + "</chapter>"
+      <section><title><anchor xml:id="c10s27" />Summary of tense selma'o<indexterm type="general"><primary>tense</primary></indexterm></title>
+      <example><title>
+        <indexterm type="general"><primary>ex</primary></indexterm>
+        <anchor xml:id="c1e1" />
+      </title><para>Hi.</para></example>
+      <cmavo-list><title><indexterm type="general"><primary>digits</primary></indexterm>Decimal digits</title></cmavo-list></section>
+    XML
+    _, fix_err, fix_status, after = lint(input, '--fix')
+    assert fix_status.success?, fix_err
+    assert_equal expected, after
+  end
+
+  def test_narrows_citetitle_elidable_and_inline_simplelist_outer_edges
+    # Book citetitle, elidable="false", empty elidable, and unspaced outer edges
+    # of an inline simplelist do not emit surrounding punctuation and must not be stripped.
+    input = <<~XML
+      <para>See <citetitle pubwork="book">Word and Object </citetitle>for an example.</para>
+      <para>See <citetitle>Iliad </citetitle>here and <citetitle pubwork="chapter">Chapter 7 </citetitle>there.</para>
+      <interlinear-gloss-itemized>
+        <jbo><elidable elidable="false"> cu </elidable><elidable>   </elidable></jbo>
+      </interlinear-gloss-itemized>
+      <para>One of<simplelist type="inline"><member> b</member><member>c </member></simplelist>here.</para>
+    XML
+    stdout, errors, status, after = lint(input, '--fix')
+    assert status.success?, errors
+    assert_includes stdout, 'Fixed 0 punctuation spacing issues'
+    assert_equal "<chapter>#{input}</chapter>", after
+
+    # By contrast, bracketed <elidable> inside interlinear-gloss-itemized IS checked.
+    _, elid_err, elid_status, = lint(<<~XML)
+      <interlinear-gloss-itemized>
+        <jbo><elidable> cu </elidable></jbo>
+      </interlinear-gloss-itemized>
+    XML
+    refute elid_status.success?
+    assert_includes elid_err, 'leading space inside <elidable> (inside <jbo>)'
+    assert_includes elid_err, 'trailing space inside <elidable> (inside <jbo>)'
+  end
+
   def test_allows_clean_punctuation_non_inline_simplelists_and_quoted_lojban
     stdout, errors, status, = lint(<<~XML)
       <para>In sentences like (<xref linkend="ex1" />), it is easy.</para>

@@ -919,10 +919,8 @@
       <indexterm type="general"><primary>typical Smith</primary><secondary>example</secondary>
       </indexterm>
 
-      <indexterm type="general"><primary>
-          name equivalent for
-          <quote>typical</quote>
-        </primary>
+      <indexterm type="general"><primary>name equivalent for
+          <quote>typical</quote></primary>
         <secondary>rationale for lack of</secondary>
       </indexterm>
       Note that there is no naming equivalent of
@@ -1483,10 +1481,8 @@
     <para role="indent"><indexterm type="general"><primary>referent</primary><secondary>referring to with &quot;la'e&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>la'e</primary><secondary>effect of on meaning</secondary>
       </indexterm><indexterm type="general"><primary>dereferencing a pointer</primary><secondary>with &quot;la'e&quot;</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>la'e</primary><secondary>
-          as short for
-          <jbophrase>le selsinxa be</jbophrase>
-        </secondary>
+      </indexterm><indexterm type="lojban-word"><primary>la'e</primary><secondary>as short for
+          <jbophrase>le selsinxa be</jbophrase></secondary>
       </indexterm>So when <valsi>la'e</valsi> is prefixed to a sumti referring to a symbol, the result is a sumti referring to the referent of that symbol. (In computer jargon, <valsi>la'e</valsi> dereferences a pointer.)</para>
     <para>By bringing in a sumti qualifier, we turn a false sentence (<xref linkend="example-random-id-6W3v" />), one that follows its literal English equivalent too closely, into a true sentence (<xref linkend="example-random-id-Ajty" />), and we don't have to change it much to do so; in particular, the structure stays the same. Most sumti qualifiers do this general kind of job.</para>
     <para><indexterm type="general"><primary>symbol</primary><secondary>referring to with &quot;lu'e&quot;</secondary>
@@ -1646,7 +1642,7 @@
   </section>
   <section xml:id="section-vocative-syntax">
     <title><anchor xml:id="c6s11" />The syntax of vocative phrases</title>
-    <para><indexterm type="general"><primary>vocative phrases</primary><secondary>          as a          <quote>free modifier</quote>        </secondary>      </indexterm>Vocative phrases are not sumti, but they are explained in this chapter because their syntax is very similar to that of sumti. Grammatically, a vocative phrase is one of the so-called <quote>free modifiers</quote> of Lojban, along with subscripts, parentheses, and various other constructs explained in <xref linkend="chapter-structure" />. They can be placed after many, but not all, constructions of the grammar: in general, after any elidable terminator (which, however, must not then be elided!), at the beginnings and ends of sentences, and in many other places.</para>
+    <para><indexterm type="general"><primary>vocative phrases</primary><secondary>as a          <quote>free modifier</quote></secondary>      </indexterm>Vocative phrases are not sumti, but they are explained in this chapter because their syntax is very similar to that of sumti. Grammatically, a vocative phrase is one of the so-called <quote>free modifiers</quote> of Lojban, along with subscripts, parentheses, and various other constructs explained in <xref linkend="chapter-structure" />. They can be placed after many, but not all, constructions of the grammar: in general, after any elidable terminator (which, however, must not then be elided!), at the beginnings and ends of sentences, and in many other places.</para>
     <para>
       <indexterm type="general"><primary>vocative phrase</primary><secondary>purpose of</secondary>
       </indexterm>

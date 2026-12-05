@@ -29,15 +29,24 @@ module PunctuationSpacingLint
   ].freeze
   PROSE_IN_EQUATIONS = %w[title caption].freeze
 
-  # Elements whose renderer supplies surrounding quotation marks.
-  QUOTE_WRAPPERS = %w[quote citetitle].freeze
+  # Index fields that sit before DocBook's generated ": " separator or inside
+  # "(see ...)" / "(see also ...)".
+  INDEX_FIELD_ELEMENTS = %w[primary secondary tertiary see seealso].freeze
+  # Invisible metadata elements that can appear at the edges of a <title>.
+  TITLE_INVISIBLE_ELEMENTS = %w[anchor indexterm].freeze
 
   CLOSE_PUNCTUATION_RE = /\A([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)([,.;:)\]\u201d\u2019!?])(.*)\z/m
   OPEN_PUNCTUATION_RE = /\A(.*)([\(\[\u201c\u2018])([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)\z/m
+  CLOSE_PUNCT_CHAR_RE = /\A[,.;:)\]\u201d\u2019!?]/
+  OPEN_PUNCT_CHAR_RE = /[\(\[\u201c\u2018]\z/
   LEADING_WS_RE = /\A([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)(.*)\z/m
   TRAILING_WS_RE = /\A(.*?)([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)\z/m
 
-  Token = Struct.new(:type, :raw, :fixed, :line, :name, :lang, :type_attr, :stack, :match_idx, keyword_init: true)
+  Token = Struct.new(
+    :type, :raw, :fixed, :line, :name, :lang, :type_attr, :pubwork_attr,
+    :elidable_attr, :stack, :match_idx,
+    keyword_init: true
+  )
 
   Violation = Struct.new(:path, :line, :side, :elem, :parent, :punct, :newline, keyword_init: true) do
     def format
@@ -82,22 +91,67 @@ module PunctuationSpacingLint
     match ? (match[1] || match[2]) : nil
   end
 
-  def self.wrapper_element?(token)
+  def self.bracketed_elidable?(token, tokens, open_idx)
+    return false unless token.name == 'elidable'
+    return false if token.elidable_attr == 'false'
+
+    # xml_preprocess.rb:226-238 wraps <elidable> in "[...]" only inside
+    # interlinear-gloss-itemized > (jbo|gloss) > elidable when non-empty.
+    parent = token.stack[-1]
+    grandparent = token.stack[-2]
+    return false unless parent && %w[jbo gloss].include?(parent[:name])
+    return false unless grandparent && grandparent[:name] == 'interlinear-gloss-itemized'
+
+    inner = tokens[(open_idx + 1)...token.match_idx].select { |t| t.type == :text }.map(&:raw).join
+    !inner.strip.empty?
+  end
+
+  def self.title_has_visible_text?(tokens, open_idx, close_idx)
+    i = open_idx + 1
+    while i < close_idx
+      t = tokens[i]
+      if t.type == :open && TITLE_INVISIBLE_ELEMENTS.include?(t.name) && t.match_idx
+        i = t.match_idx + 1
+        next
+      elsif t.type == :self_close && TITLE_INVISIBLE_ELEMENTS.include?(t.name)
+        i += 1
+        next
+      elsif t.type == :text && !t.raw.strip.empty?
+        return true
+      elsif %i[open self_close cdata].include?(t.type)
+        return true
+      end
+      i += 1
+    end
+    false
+  end
+
+  def self.wrapper_kind(token, tokens, open_idx)
     case token.name
-    when *QUOTE_WRAPPERS
-      token.lang != 'jbo' && !excluded?(token.stack, allow_gloss: true)
+    when 'quote'
+      token.lang != 'jbo' && !excluded?(token.stack, allow_gloss: true) ? :both : nil
+    when 'citetitle'
+      # DocBook XSL inline.xsl:733 quotes <citetitle> only for pubwork="article".
+      token.pubwork_attr == 'article' && token.lang != 'jbo' && !excluded?(token.stack, allow_gloss: true) ? :both : nil
     when 'member'
       parent = token.stack.last
-      parent && parent[:name] == 'simplelist' && parent[:type_attr] == 'inline' && !excluded?(token.stack)
+      if parent && parent[:name] == 'simplelist' && parent[:type_attr] == 'inline' && !excluded?(token.stack)
+        :inline_member
+      end
     when 'elidable'
-      true
-    else
-      false
+      bracketed_elidable?(token, tokens, open_idx) ? :both : nil
+    when *INDEX_FIELD_ELEMENTS
+      parent = token.stack.last
+      parent && parent[:name] == 'indexterm' ? :both : nil
+    when 'title'
+      if !excluded?(token.stack) && title_has_visible_text?(tokens, open_idx, token.match_idx)
+        :title
+      end
     end
   end
 
-  def self.descend_blocked?(token)
-    return true if wrapper_element?(token)
+  def self.descend_blocked?(token, tokens, idx)
+    return true if wrapper_kind(token, tokens, idx)
     return true if LOJBAN_ELEMENTS.include?(token.name)
     return true if VERBATIM_ELEMENTS.include?(token.name)
     return true if MATH_ELEMENTS.include?(token.name)
@@ -144,16 +198,20 @@ module PunctuationSpacingLint
         self_closing = (scanner[3] == '/')
         lang = extract_attr(attrs, 'xml:lang', 'lang')
         type_attr = (local == 'simplelist') ? extract_attr(attrs, 'type') : nil
+        pubwork_attr = (local == 'citetitle') ? extract_attr(attrs, 'pubwork') : nil
+        elidable_attr = (local == 'elidable') ? extract_attr(attrs, 'elidable') : nil
         if self_closing
           tokens << Token.new(type: :self_close, raw: text, fixed: text.dup, line: line, name: local, lang: lang)
         else
           idx = tokens.size
           tok = Token.new(
             type: :open, raw: text, fixed: text.dup, line: line,
-            name: local, lang: lang, type_attr: type_attr, stack: stack.dup
+            name: local, lang: lang, type_attr: type_attr,
+            pubwork_attr: pubwork_attr, elidable_attr: elidable_attr,
+            stack: stack.dup
           )
           tokens << tok
-          stack.push(name: local, lang: lang, type_attr: type_attr)
+          stack.push(name: local, lang: lang, type_attr: type_attr, open_idx: idx)
           open_indices.push(idx)
         end
         line += text.count("\n")
@@ -178,6 +236,55 @@ module PunctuationSpacingLint
     i = idx + 1
     i += 1 while i < tokens.size && %i[comment pi].include?(tokens[i].type)
     i < tokens.size ? tokens[i] : nil
+  end
+
+  # For an inline <simplelist>/<member>, decide whether its leading and trailing
+  # inner edges sit next to a generated comma separator or safe outer boundary
+  # (never joining two words when no space separates the list from prose).
+  def self.inline_member_edges(tokens, open_idx, close_idx, list_open_idx)
+    list_close_idx = tokens[list_open_idx].match_idx
+
+    has_prev_member = false
+    i = open_idx - 1
+    while i > list_open_idx
+      if tokens[i].type == :close && tokens[i].name == 'member'
+        has_prev_member = true
+        break
+      end
+      i -= 1
+    end
+
+    has_next_member = false
+    i = close_idx + 1
+    while i < list_close_idx
+      if tokens[i].type == :open && tokens[i].name == 'member'
+        has_next_member = true
+        break
+      end
+      i += 1
+    end
+
+    check_start =
+      if has_prev_member
+        true
+      else
+        before_list = prev_significant(tokens, list_open_idx)
+        before_list.nil? ||
+          before_list.type == :open ||
+          (before_list.type == :text && (before_list.fixed =~ /\s\z/ || before_list.fixed =~ OPEN_PUNCT_CHAR_RE))
+      end
+
+    check_end =
+      if has_next_member
+        true
+      else
+        after_list = next_significant(tokens, list_close_idx)
+        after_list.nil? ||
+          after_list.type == :close ||
+          (after_list.type == :text && (after_list.fixed =~ /\A\s/ || after_list.fixed =~ CLOSE_PUNCT_CHAR_RE))
+      end
+
+    [check_start, check_end]
   end
 
   def self.scan(raw, path: '<input>', fix: false)
@@ -232,77 +339,121 @@ module PunctuationSpacingLint
       end
     end
 
-    # Pass 2: Leading/trailing whitespace inside punctuation-wrapping elements
-    # (<quote>, <citetitle>, inline <simplelist>/<member>, <elidable>).
+    # Pass 2: Leading/trailing whitespace inside elements where the renderer
+    # supplies surrounding or separating punctuation (<quote>, <citetitle
+    # pubwork="article">, inline <simplelist>/<member>, bracketed <elidable>,
+    # <indexterm> fields, and non-empty <title>).
     tokens.each_with_index do |open_tok, open_idx|
       next unless open_tok.type == :open && open_tok.match_idx
-      next unless wrapper_element?(open_tok)
+
+      kind = wrapper_kind(open_tok, tokens, open_idx)
+      next unless kind
 
       close_idx = open_tok.match_idx
       parent_name = open_tok.stack.last ? open_tok.stack.last[:name] : '(root)'
+      check_start, check_end =
+        if kind == :inline_member
+          inline_member_edges(tokens, open_idx, close_idx, open_tok.stack.last[:open_idx])
+        else
+          [true, true]
+        end
 
       # Leading inner edge
-      i = open_idx + 1
-      while i < close_idx
-        t = tokens[i]
-        case t.type
-        when :comment, :pi
-          i += 1
-        when :open
-          break if descend_blocked?(t)
-          i += 1
-        when :text
-          if (m = LEADING_WS_RE.match(t.fixed))
-            ws = m[1]
-            rest = m[2]
-            violations << Violation.new(
-              path: path,
-              line: t.line,
-              side: :inner_start,
-              elem: open_tok.name,
-              parent: parent_name,
-              punct: nil,
-              newline: ws.include?("\n")
-            )
-            t.fixed = rest if fix
+      if check_start
+        i = open_idx + 1
+        while i < close_idx
+          t = tokens[i]
+          case t.type
+          when :comment, :pi
+            i += 1
+          when :self_close
+            if kind == :title && TITLE_INVISIBLE_ELEMENTS.include?(t.name)
+              i += 1
+            else
+              break
+            end
+          when :open
+            if kind == :title && TITLE_INVISIBLE_ELEMENTS.include?(t.name) && t.match_idx
+              i = t.match_idx + 1
+            elsif descend_blocked?(t, tokens, i)
+              break
+            else
+              i += 1
+            end
+          when :text
+            if (m = LEADING_WS_RE.match(t.fixed))
+              ws = m[1]
+              rest = m[2]
+              violations << Violation.new(
+                path: path,
+                line: t.line,
+                side: :inner_start,
+                elem: open_tok.name,
+                parent: parent_name,
+                punct: nil,
+                newline: ws.include?("\n")
+              )
+              t.fixed = rest if fix
+              if kind == :title && rest.empty?
+                i += 1
+                next
+              end
+            end
+            break
+          else
+            break
           end
-          break
-        else
-          break
         end
       end
 
       # Trailing inner edge
-      i = close_idx - 1
-      while i > open_idx
-        t = tokens[i]
-        case t.type
-        when :comment, :pi
-          i -= 1
-        when :close
-          child_open = t.match_idx ? tokens[t.match_idx] : nil
-          break unless child_open
-          break if descend_blocked?(child_open)
-          i -= 1
-        when :text
-          if (m = TRAILING_WS_RE.match(t.fixed))
-            prefix = m[1]
-            ws = m[2]
-            trail_line = t.line + t.raw.byteslice(0, t.raw.bytesize - ws.bytesize).count("\n")
-            violations << Violation.new(
-              path: path,
-              line: trail_line,
-              side: :inner_end,
-              elem: open_tok.name,
-              parent: parent_name,
-              punct: nil,
-              newline: ws.include?("\n")
-            )
-            t.fixed = prefix if fix
+      if check_end
+        i = close_idx - 1
+        while i > open_idx
+          t = tokens[i]
+          case t.type
+          when :comment, :pi
+            i -= 1
+          when :self_close
+            if kind == :title && TITLE_INVISIBLE_ELEMENTS.include?(t.name)
+              i -= 1
+            else
+              break
+            end
+          when :close
+            child_open = t.match_idx ? tokens[t.match_idx] : nil
+            break unless child_open
+            if kind == :title && TITLE_INVISIBLE_ELEMENTS.include?(child_open.name)
+              i = t.match_idx - 1
+            elsif descend_blocked?(child_open, tokens, t.match_idx)
+              break
+            else
+              i -= 1
+            end
+          when :text
+            if (m = TRAILING_WS_RE.match(t.fixed))
+              prefix = m[1]
+              ws = m[2]
+              trail_line = t.line + t.raw.byteslice(0, t.raw.bytesize - ws.bytesize).count("\n")
+              violations << Violation.new(
+                path: path,
+                line: trail_line,
+                side: :inner_end,
+                elem: open_tok.name,
+                parent: parent_name,
+                punct: nil,
+                newline: ws.include?("\n")
+              )
+              t.fixed = prefix if fix
+              if kind == :title && prefix.empty?
+                i -= 1
+                next
+              end
+            end
+            break
+          else
+            break
           end
-          break
-        else
-          break
         end
       end
     end

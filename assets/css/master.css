@@ -1055,6 +1055,11 @@ screen display
     font-size: 0.66666667em;
   }
 
+  /* The Pages comparison banner used 0.95rem with the old 12px root. */
+  body > .diff-banner {
+    font-size: 0.7125em;
+  }
+
   .book > .titlepage .title {
     font-size: 4.33333333em;
   }

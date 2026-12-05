@@ -16,20 +16,16 @@
     </example>
     <para role="noindent">
       can be made, through tone of voice, to express the speaker's feeling of happiness, pity, hope, surprise, or disbelief. These fine points of tone cannot be expressed in writing. Attitudes are also expressed with various sounds which show up in print as oddly spelled words, such as the
-      <quote>Oooh!</quote>
-      ,
-      <quote>Arrgh!</quote>
-      ,
-      <quote>Ugh!</quote>
-      , and
+      <quote>Oooh!</quote>,
+      <quote>Arrgh!</quote>,
+      <quote>Ugh!</quote>, and
       <quote>Yecch!</quote>
       in the title. These are part of the English language; people born to other languages use a different set; yet you won't find any of these words in a dictionary.
     </para>
     <para>
       <indexterm type="general"><primary>attitudinal indicators</primary></indexterm>
       In Lojban, everything that can be spoken can also be written. Therefore, these tones of voice must be represented by explicit words known as
-      <quote>attitudinal indicators</quote>
-      , or just
+      <quote>attitudinal indicators</quote>, or just
       <quote>attitudinals</quote>. This rule may seem awkward and clunky at first, but it is an essential part of the Lojbanic way of doing things.
     </para>
     <para>
@@ -38,8 +34,7 @@
       <indexterm type="general"><primary>attitudinals</primary><secondary>prevailing attitude</secondary>
       </indexterm>
       The simplest way to use attitudinal indicators is to place them at the beginning of a text. In that case, they express the speaker's prevailing attitude. Here are some examples, correlated with the attitudes mentioned following
-      <xref linkend="example-random-id-EWHQ" />
-      :
+      <xref linkend="example-random-id-EWHQ" />:
     </para>
     <example xml:id="example-random-id-qFfd" role="interlinear-gloss-example">
       <title><anchor xml:id="c13e1d2" /><indexterm type="general"><primary>John is coming</primary></indexterm></title>
@@ -89,32 +84,18 @@
 
       <indexterm type="general"><primary>attitudinals</primary><secondary>word-form for primary</secondary>
       </indexterm>
-      The primary Lojban attitudinals are all the cmavo of the form VV or V'V: one of the few cases where cmavo have been classified solely by their form. There are 39 of these cmavo: all 25 possible vowel pairs of the form V'V, the four diphthongs (
-      <valsi>.ai</valsi>
-      ,
-      <valsi>.au</valsi>
-      ,
-      <valsi>.ei</valsi>
-      , and
-      <valsi>.oi</valsi>), and ten more cmavo (
-      <valsi>.ia</valsi>
-      ,
-      <valsi>.ie</valsi>
-      ,
-      <valsi>.ii</valsi>
-      ,
-      <valsi>.io</valsi>
-      ,
-      <valsi>.iu</valsi>
-      ,
-      <valsi>.ua</valsi>
-      ,
-      <valsi>.ue</valsi>
-      ,
-      <valsi>.ui</valsi>
-      ,
-      <valsi>.uo</valsi>
-      , and
+      The primary Lojban attitudinals are all the cmavo of the form VV or V'V: one of the few cases where cmavo have been classified solely by their form. There are 39 of these cmavo: all 25 possible vowel pairs of the form V'V, the four diphthongs (<valsi>.ai</valsi>,
+      <valsi>.au</valsi>,
+      <valsi>.ei</valsi>, and
+      <valsi>.oi</valsi>), and ten more cmavo (<valsi>.ia</valsi>,
+      <valsi>.ie</valsi>,
+      <valsi>.ii</valsi>,
+      <valsi>.io</valsi>,
+      <valsi>.iu</valsi>,
+      <valsi>.ua</valsi>,
+      <valsi>.ue</valsi>,
+      <valsi>.ui</valsi>,
+      <valsi>.uo</valsi>, and
       <valsi>.uu</valsi>). Each of the ten is a glide (an
       <letteral>i</letteral>
       or
@@ -307,8 +288,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-qfHA" />
-      , note that the attitudinal
+      <xref linkend="example-random-id-qfHA" />, note that the attitudinal
       <valsi>.uo</valsi>
       is translated by an English non-attitudinal phrase:
       <quote>At last!</quote>
@@ -320,14 +300,12 @@
       and
       <valsi>.u'u</valsi>
       can be translated into English as
-      <quote>I'm sorry</quote>
-      ; the difference between these two attitudes frequently causes confusion among English-speakers who use this phrase, leading to responses like
+      <quote>I'm sorry</quote>; the difference between these two attitudes frequently causes confusion among English-speakers who use this phrase, leading to responses like
       <quote>Why are you sorry? It's not your fault!</quote>
     </para>
     <para>
       It is important to realize that
-      <valsi>.uu</valsi>
-      , and indeed all attitudinals, are meant to be used sincerely, not ironically. In English, the exclamation
+      <valsi>.uu</valsi>, and indeed all attitudinals, are meant to be used sincerely, not ironically. In English, the exclamation
       <quote>Pity!</quote>
       is just as likely to be ironically intended, but this usage does not extend to Lojban. Lying with attitudinals is (normally) as inappropriate to Lojban discourse as any other kind of lying: perhaps worse, because misunderstood emotions can cause even greater problems than misunderstood statements.
     </para>
@@ -365,16 +343,13 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-qfin" />
-      , John's coming has been anticipated by the speaker. In
+      <xref linkend="example-random-id-qfin" />, John's coming has been anticipated by the speaker. In
       <xref linkend="example-random-id-qFiE" />
       and
-      <xref linkend="example-random-id-qfiI" />
-      , no such anticipation has been made, but in
+      <xref linkend="example-random-id-qfiI" />, no such anticipation has been made, but in
       <xref linkend="example-random-id-qfiI" />
       the lack-of-anticipation goes no further &ndash; in
-      <xref linkend="example-random-id-qFiE" />
-      , it amounts to actual surprise.
+      <xref linkend="example-random-id-qFiE" />, it amounts to actual surprise.
     </para>
     <para>
       It is not possible to firmly distinguish the pure emotion words beginning with
@@ -382,8 +357,7 @@
       or
       <letteral>i</letteral>
       from those beginning with
-      <letteral>u</letteral>
-      , but in general they represent more complex, more ambivalent, or more difficult emotions.
+      <letteral>u</letteral>, but in general they represent more complex, more ambivalent, or more difficult emotions.
     </para>
     <cmavo-list>
       <cmavo-entry>
@@ -477,8 +451,7 @@
       In
       <xref linkend="example-random-id-qfIR" />
       and
-      <xref linkend="example-random-id-qFJf" />
-      , John's arrival is no problem: in the former example, the speaker feels emotional distance from the situation; in the latter example, John's coming is actually a relief of some kind.
+      <xref linkend="example-random-id-qFJf" />, John's arrival is no problem: in the former example, the speaker feels emotional distance from the situation; in the latter example, John's coming is actually a relief of some kind.
     </para>
     <para>
       The pure emotion indicators beginning with
@@ -488,12 +461,9 @@
       or
       <letteral>o</letteral>
       groups because there was a lack of room, so they are a mixed lot.
-      <valsi>.ia</valsi>
-      ,
-      <valsi>.i'a</valsi>
-      ,
-      <valsi>.ie</valsi>
-      , and
+      <valsi>.ia</valsi>,
+      <valsi>.i'a</valsi>,
+      <valsi>.ie</valsi>, and
       <valsi>.i'e</valsi>
       do not appear here, as they belong in
       <xref linkend="section-propositional-emotions" />
@@ -605,8 +575,7 @@
       </indexterm>
       In general, the bridi paraphrases of pure emotions look (in English) something like
       <quote>I'm going to the market, and I'm happy about it</quote>. The emotion is present with the subject of the primary claim, but is logically independent of it. Propositional attitudes, though, look more like
-      <quote>I intend to go to the market</quote>
-      , where the main claim is logically subordinate to the intention: I am not claiming that I am actually going to the market, but merely that I intend to.
+      <quote>I intend to go to the market</quote>, where the main claim is logically subordinate to the intention: I am not claiming that I am actually going to the market, but merely that I intend to.
     </para>
     <para>
       <indexterm type="general"><primary>attitudinals</primary><secondary>i- series</secondary>
@@ -662,8 +631,7 @@
       In fact, the entire distinction between pure emotions and propositional attitudes is itself a bit shaky:
       <valsi>.u'u</valsi>
       can be seen as a propositional attitude indicator meaning
-      <quote>I regret that ...</quote>
-      , and
+      <quote>I regret that ...</quote>, and
       <valsi>.a'e</valsi>
       (discussed below) can be seen as a pure emotion meaning
       <quote>I'm awake/aware</quote>. The division of the attitudinals into pure-emotion and propositional-attitude classes in this chapter is mostly by way of explanation; it is not intended to permit firm rulings on specific points. Attitudinals are the part of Lojban most distant from the
@@ -674,8 +642,7 @@
 
     <para>
       Here is the list of propositional attitude indicators grouped by initial letter, starting with those beginning with
-      <letteral>a</letteral>
-      :
+      <letteral>a</letteral>:
     </para>
     <cmavo-list>
       <cmavo-entry>
@@ -793,8 +760,7 @@
       through
       <xref linkend="example-random-id-qFpy" />
       would also be decorated by various pure emotion indicators, certainly including
-      <jbophrase>.oicai</jbophrase>
-      , but probably also
+      <jbophrase>.oicai</jbophrase>, but probably also
       <jbophrase>.iucai</jbophrase>.)
     </para>
     <para>
@@ -905,8 +871,7 @@
     </example>
     <para role="indent">
       Finally, the propositional attitude indicators beginning with
-      <letteral>i</letteral>
-      , which are the overflow from the other sets:
+      <letteral>i</letteral>, which are the overflow from the other sets:
     </para>
     <cmavo-list>
       <cmavo-entry>
@@ -981,8 +946,7 @@
       <indexterm type="lojban-word"><primary>.ianai</primary></indexterm>
       <xref linkend="example-random-id-qFU7" />
       illustrates the use of a propositional attitude indicator,
-      <valsi>.i'e</valsi>
-      , in both the usual sense (at the beginning of the bridi) and as a pure emotion (attached to
+      <valsi>.i'e</valsi>, in both the usual sense (at the beginning of the bridi) and as a pure emotion (attached to
       <valsi>do</valsi>). The event expressed by the main bridi is disapproved of by the speaker, but the referent of the sumti in the <place>x1</place> place (namely the listener) is approved of.
     </para>
     <para>
@@ -1011,8 +975,7 @@
       In Lojban, all emotions and attitudes are scales. These scales run from some extreme value (which we'll call
       <quote>positive</quote>) to an opposite extreme (which we'll call
       <quote>negative</quote>). In the tables above, we have seen three points on the scale:
-      <quote>positive</quote>
-      , neutral, and
+      <quote>positive</quote>, neutral, and
       <quote>negative</quote>. The terms
       <quote>positive</quote>
       and
@@ -1046,8 +1009,7 @@
       ones (shown below on the left), three
       <quote>negative</quote>
       ones (shown below on the right), and a neutral one indicating that no particular attitude on this scale is felt. The following chart indicates the seven positions of the scale and the associated cmavo. All of these cmavo, except
-      <valsi>nai</valsi>
-      , are in selma'o CAI.
+      <valsi>nai</valsi>, are in selma'o CAI.
     </para>
     <informaltable class="rotated">
       <colgroup />
@@ -1229,8 +1191,7 @@
       The existence of 39 scales highlights the complexity of emotion. We also aren't bound to the 39. There are modifiers described in
       <xref linkend="section-categories" />
       that multiply the set of scales by an order of magnitude. You can also have mixed feelings on a scale, which might be expressed by
-      <valsi>cu'i</valsi>
-      , but could also be expressed by using both the
+      <valsi>cu'i</valsi>, but could also be expressed by using both the
       <quote>positive</quote>
       and
       <quote>negative</quote>
@@ -1322,8 +1283,7 @@
       <valsi>.o'u</valsi>
       to mark a scale of what we might call
       <quote>generalized comfort</quote>. When you are comfortable, relaxed, satisfied, you express comfort with
-      <valsi>.o'u</valsi>
-      , possibly followed by a scale indicator to indicate how comfortable you are. The six cmavo given above allow you to turn this scale into six separate ones, should you wish.
+      <valsi>.o'u</valsi>, possibly followed by a scale indicator to indicate how comfortable you are. The six cmavo given above allow you to turn this scale into six separate ones, should you wish.
     </para>
 
     <para>
@@ -1347,17 +1307,13 @@
       <quote>stress</quote>
       in English are expressed in Lojban with
       <jbophrase>.o'unairo'i</jbophrase>. Physical distress can be expressed with
-      <jbophrase>.o'unairo'o</jbophrase>
-      , which makes a nice groan if you say it with feeling. Mental discomfort might be what you feel when you don't know the answer to the test question, but feel that you should. Most adults can recall some instance where we felt sexual discomfort,
+      <jbophrase>.o'unairo'o</jbophrase>, which makes a nice groan if you say it with feeling. Mental discomfort might be what you feel when you don't know the answer to the test question, but feel that you should. Most adults can recall some instance where we felt sexual discomfort,
       <jbophrase>.o'unairo'u</jbophrase>. Spiritual discomfort,
-      <jbophrase>.o'unaire'e</jbophrase>
-      , might be felt by a church-goer who has wandered into the wrong kind of religious building.
+      <jbophrase>.o'unaire'e</jbophrase>, might be felt by a church-goer who has wandered into the wrong kind of religious building.
     </para>
     <para>Most of the time when expressing an emotion, you won't categorize it with these words. Emotional expressions should be quickly expressible without having to think about them. However, we sometimes have mixed emotions within this set, as for example emotional discomfort coupled with physical comfort or vice versa.</para>
     <para>
-      Coupling these six words with our 39 attitude scales, each of which has a positive and negative side, already gives you far more emotional expression words than we have emotional labels in English. Thus, you'll never see a Lojban-English emotional dictionary that covers all the Lojban possibilities. Some may be useless, but others convey emotions that probably never had a word for them before, though many have felt them (
-      <jbophrase>.eiro'u</jbophrase>
-      , for example &ndash; look it up).
+      Coupling these six words with our 39 attitude scales, each of which has a positive and negative side, already gives you far more emotional expression words than we have emotional labels in English. Thus, you'll never see a Lojban-English emotional dictionary that covers all the Lojban possibilities. Some may be useless, but others convey emotions that probably never had a word for them before, though many have felt them (<jbophrase>.eiro'u</jbophrase>, for example &ndash; look it up).
     </para>
 
     <para>
@@ -1375,8 +1331,7 @@
       on these six category words, and you can also use category words without specifying the emotion. Thus,
       <quote>I'm trying to concentrate</quote>
       could be expressed simply as
-      <valsi>ro'e</valsi>
-      , and if you are feeling anti-social in some non-specific way,
+      <valsi>ro'e</valsi>, and if you are feeling anti-social in some non-specific way,
       <valsi>ro'anai</valsi>
       will express it.
     </para>
@@ -1444,13 +1399,11 @@
         <cmavo>vu'e</cmavo>
         <gismu>[vrude]</gismu>
         <attitudinal-scale point="sai">
-          virtue (
-          <valsi>zabna</valsi>)
+          virtue (<valsi>zabna</valsi>)
         </attitudinal-scale>
         <attitudinal-scale point="cu'i"></attitudinal-scale>
         <attitudinal-scale point="nai">
-          sin (
-          <valsi>mabla</valsi>)
+          sin (<valsi>mabla</valsi>)
         </attitudinal-scale>
       </cmavo-entry>
       <cmavo-entry>
@@ -1499,8 +1452,7 @@
       <valsi>.io</valsi>. Whatever it is attached to is marked as being below (for
       <valsi>ga'i</valsi>) or above (for
       <valsi>ga'inai</valsi>) the speaker's rank or social position. Note that it is always the referent, not the speaker or listener, who is so marked: in order to mark the listener, the listener must appear in the sentence, as with
-      <jbophrase>doi ga'inai</jbophrase>
-      , which can be appended to a statement addressed to a social superior.
+      <jbophrase>doi ga'inai</jbophrase>, which can be appended to a statement addressed to a social superior.
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-Ercd">
@@ -1587,8 +1539,7 @@
       The modifier
       <valsi>ri'e</valsi>
       indicates emotional release versus emotional control.
-      <quote>I will not let him know how angry I am</quote>
-      , you say to yourself before entering the room. The Lojban is much shorter:
+      <quote>I will not let him know how angry I am</quote>, you say to yourself before entering the room. The Lojban is much shorter:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Pwuv">
       <title><anchor xml:id="c13e7d7" /><indexterm type="lojban-word"><primary>.o'onai</primary></indexterm><indexterm type="lojban-word"><primary>ri'enai</primary></indexterm></title>
@@ -1617,10 +1568,8 @@
       The cmavo
       <valsi>be'u</valsi>
       expresses, roughly speaking, whether the emotion it modifies is in response to something you don't have enough of, something you have enough of, or something you have too much of. It is more or less the attitudinal equivalent of the subjective quantifier cmavo
-      <valsi>mo'a</valsi>
-      ,
-      <valsi>rau</valsi>
-      , and
+      <valsi>mo'a</valsi>,
+      <valsi>rau</valsi>, and
       <valsi>du'e</valsi>
       (these belong to selma'o PA, and are discussed in
       <xref linkend="section-indefinite-numbers" />). For example,
@@ -1683,8 +1632,7 @@
       in
       <xref linkend="example-random-id-4S14" />
       and
-      <xref linkend="example-random-id-Arv2" />
-      , leading to:
+      <xref linkend="example-random-id-Arv2" />, leading to:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-stdV">
       <title><anchor xml:id="c13e7d12" /><indexterm type="lojban-word"><primary>.e'enaise'a</primary></indexterm></title>
@@ -1721,8 +1669,7 @@
       Within a string of indicators, conventions of interpretation apply which amount to a kind of second-order grammar. Each of the modifier words is presumed to modify an indicator to the left, if there is one. (There is an
       <quote>unspecified emotion</quote>
       word,
-      <valsi>ge'e</valsi>
-      , reserved to ensure that if you want to express a modifier without a root emotion, it doesn't attach to and modify a previous but distinct emotional expression.)
+      <valsi>ge'e</valsi>, reserved to ensure that if you want to express a modifier without a root emotion, it doesn't attach to and modify a previous but distinct emotional expression.)
     </para>
 
     <para>
@@ -1745,10 +1692,7 @@
       </indexterm>
       A scale variable similarly modifies the previous emotion word. You put the scale word for a root emotion word before a modifier, since the latter can have its own scale word. This merely maximizes the amount of information expressible. For example,
       <jbophrase>.oinaicu'i ro'ucai</jbophrase>
-      expresses a feeling midway between pain (
-      <valsi>.oi</valsi>) and pleasure (
-      <valsi>.oinai</valsi>) which is intensely sexual (
-      <valsi>ro'u</valsi>) in nature.
+      expresses a feeling midway between pain (<valsi>.oi</valsi>) and pleasure (<valsi>.oinai</valsi>) which is intensely sexual (<valsi>ro'u</valsi>) in nature.
     </para>
 
     <para>
@@ -1776,8 +1720,7 @@
     </example>
     <para role="noindent">
       means
-      <quote>I and (unfortunately) you</quote>
-      , whereas
+      <quote>I and (unfortunately) you</quote>, whereas
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-NBhW">
       <title><anchor xml:id="c13e8d2" /></title>
@@ -1792,10 +1735,8 @@
       <quote>I but (fortunately) not you</quote>. Attitudinal
       <valsi>nai</valsi>
       expresses a
-      <quote>scalar negation</quote>
-      , a concept explained in
-      <xref linkend="section-scalar-negation" />
-      ; since every attitudinal word implies exactly one scale, the effect of
+      <quote>scalar negation</quote>, a concept explained in
+      <xref linkend="section-scalar-negation" />; since every attitudinal word implies exactly one scale, the effect of
       <valsi>nai</valsi>
       on each should be obvious.
     </para>
@@ -1827,8 +1768,7 @@
       <member>(possiblyrepeated)</member>
     </simplelist>
     <para>
-      <valsi>ge'e</valsi>
-      , the non-specific emotion word, functions as an attitudinal. If multiple attitudes are being expressed at once, then in the 2nd or greater position, either
+      <valsi>ge'e</valsi>, the non-specific emotion word, functions as an attitudinal. If multiple attitudes are being expressed at once, then in the 2nd or greater position, either
       <valsi>ge'e</valsi>
       or a VV word must be used to prevent any modifiers from modifying the previous attitudinal.
     </para>
@@ -1839,10 +1779,8 @@
     <para>      <indexterm type="general"><primary>attitudinals</primary><secondary>external grammar</secondary>      </indexterm>      <indexterm type="general"><primary>attitudinals</primary><secondary>grammar of placement in bridi</secondary>      </indexterm>      The behavior of indicators in the
       <quote>outside grammar</quote>
       is nearly as simple as their internal structure. Indicator groupings are identified immediately after the metalinguistic erasers
-      <valsi>si</valsi>
-      ,
-      <valsi>sa</valsi>
-      , and
+      <valsi>si</valsi>,
+      <valsi>sa</valsi>, and
       <valsi>su</valsi>
       and some, though not all, kinds of quotations. The details of such interactions are discussed in
       <xref linkend="section-cmavo-interactions" />.
@@ -1862,8 +1800,7 @@
       <indexterm type="general"><primary>attitudinals</primary><secondary>affecting whole grammatical structures</secondary>
       </indexterm>
       If the word that an indicator (or group) attaches to is itself a cmavo which governs a grammatical structure, then the indicator construct pertains to the referent of the entire structure. There is also a mechanism, discussed in
-      <xref linkend="section-attitudinal-scope" />
-      , for explicitly marking the range of words to which an indicator applies.
+      <xref linkend="section-attitudinal-scope" />, for explicitly marking the range of words to which an indicator applies.
     </para>
     <para>
       <indexterm type="general"><primary>attitudinals</primary><secondary>referent uncertainty</secondary>
@@ -1886,8 +1823,7 @@
     </example>
     <para role="noindent">
       can be interpreted as expressing complaint about the anger, in which case it means
-      <quote>Damn, I snapped at you</quote>
-      ; or as expressing both anger and complaint about the listener, in which case it means
+      <quote>Damn, I snapped at you</quote>; or as expressing both anger and complaint about the listener, in which case it means
       <quote>I told you, you pest!</quote>
     </para>
     <para>Similarly, an indicator after the final brivla of a tanru may be taken to express an attitude about the particular brivla placed there &ndash; as the rules have it &ndash; or about the entire bridi which hinges on that brivla. Remembering that indicators are supposedly direct expressions of emotion, this ambiguity is acceptable.</para>
@@ -1929,12 +1865,9 @@
       When asked in the context of discourse,
       <valsi>pei</valsi>
       acts like other Lojban question words &ndash; it requests the respondent to
-      <quote>fill in the blank</quote>
-      , in this case with an appropriate attitudinal describing the respondent's feeling about the referent expression. As with other questions, plausibility is polite; if you answer with an irrelevant UI cmavo, such as a discursive, you are probably making fun of the questioner. (A
-      <valsi>ge'e</valsi>
-      , however, is always in order &ndash; you are not required to answer emotionally. This is not the same as
-      <valsi>.i'inai</valsi>
-      , which is privacy as the reverse of conviviality.)
+      <quote>fill in the blank</quote>, in this case with an appropriate attitudinal describing the respondent's feeling about the referent expression. As with other questions, plausibility is polite; if you answer with an irrelevant UI cmavo, such as a discursive, you are probably making fun of the questioner. (A
+      <valsi>ge'e</valsi>, however, is always in order &ndash; you are not required to answer emotionally. This is not the same as
+      <valsi>.i'inai</valsi>, which is privacy as the reverse of conviviality.)
     </para>
     <para>
       <indexterm type="general"><primary>attitudinal questions</primary><secondary>asking intensity</secondary>
@@ -2043,8 +1976,7 @@
       Empathy, which is not really an emotion, is expressed by the indicator
       <valsi>dai</valsi>. (Don't confuse empathy with sympathy, which is
       <jbophrase>.uuse'inai</jbophrase>.) Sometimes, as when telling a story, you want to attribute emotion to someone else. You can of course make a bridi claim that so-and-so felt such-and-such an emotion, but you can also make use of the attitudinal system by adding the indicator
-      <valsi>dai</valsi>
-      , which attributes the preceding attitudinal to someone else &ndash; exactly whom, must be determined from context. You can also use
+      <valsi>dai</valsi>, which attributes the preceding attitudinal to someone else &ndash; exactly whom, must be determined from context. You can also use
       <valsi>dai</valsi>
       conversationally when you empathize, or feel someone else's emotion as if it were your own:
     </para>
@@ -2102,8 +2034,7 @@
       Finally, we often want to report how our attitudes are changing. If our attitude has not changed, we can just repeat the attitudinal. (Therefore,
       <jbophrase>.ui .ui .ui</jbophrase>
       is not the same as
-      <jbophrase>.uicai</jbophrase>
-      , but simply means that we are continuing to be happy.) If we want to report that we are beginning to feel, continuing to feel, or ceasing to feel an emotion, we can use the attitudinal contour cmavo
+      <jbophrase>.uicai</jbophrase>, but simply means that we are continuing to be happy.) If we want to report that we are beginning to feel, continuing to feel, or ceasing to feel an emotion, we can use the attitudinal contour cmavo
       <valsi>bu'o</valsi>.
     </para>
 
@@ -2281,8 +2212,7 @@
       <indexterm type="general"><primary>abduction</primary><secondary>example</secondary>
       </indexterm>
       The opposite point of the scale,
-      <valsi>su'anai</valsi>
-      , indicates abduction, or drawing specific conclusions from general premises or patterns.
+      <valsi>su'anai</valsi>, indicates abduction, or drawing specific conclusions from general premises or patterns.
     </para>
 
 
@@ -2295,8 +2225,7 @@
       means
       <quote>abstractly</quote>
       or
-      <quote>in general</quote>
-      , and
+      <quote>in general</quote>, and
       <valsi>su'anai</valsi>
       means
       <quote>concretely</quote>
@@ -2338,7 +2267,7 @@
     </para>
     <para>
 
-      <indexterm type="general"><primary>observation evidential</primary><secondary>contrasted with observative </secondary>
+      <indexterm type="general"><primary>observation evidential</primary><secondary>contrasted with observative</secondary>
       </indexterm>
       <indexterm type="general"><primary>observative</primary><secondary>contrasted with observation evidential</secondary>
       </indexterm>
@@ -2347,8 +2276,7 @@
       is based on perception or direct observation by the speaker. This use of
       <quote>observe</quote>
       is not connected with the Lojban
-      <quote>observative</quote>
-      , or bridi with the first sumti omitted. The latter has no explicit aspect, and could be a direct observation, a conclusion, an opinion, or other aspectual point of view.
+      <quote>observative</quote>, or bridi with the first sumti omitted. The latter has no explicit aspect, and could be a direct observation, a conclusion, an opinion, or other aspectual point of view.
     </para>
 
 
@@ -2368,12 +2296,10 @@
       <jbophrase>pe'ipei</jbophrase>
       means
       <quote>Is this your opinion?</quote>. (Strictly, this should be
-      <jbophrase>peipe'i</jbophrase>
-      , in accordance with the distinction explained in <!-- multiple examples -->
+      <jbophrase>peipe'i</jbophrase>, in accordance with the distinction explained in <!-- multiple examples -->
       <xref linkend="example-random-id-qFYU" />
       through
-      <xref linkend="example-random-id-qFzH" />
-      , but since
+      <xref linkend="example-random-id-qFzH" />, but since
       <valsi>pe'i</valsi>
       is not really a scale, there is no real difference between the two orders.)
     </para>
@@ -2438,16 +2364,11 @@
       The term
       <quote>discursive</quote>
       is used for those members of selma'o UI that provide structure to the discourse, and which show how a given word or utterance relates to the whole discourse. To express these concepts in regular bridi would involve extra layers of nesting: rather than asserting that
-      <quote>I also came</quote>
-      , we would have to say
-      <quote>I came; furthermore, the event of my coming is an additional instance of the relationship expressed by the previous sentence</quote>
-      , which is intolerably clumsy. Typical English equivalents of discursives are words or phrases like
-      <quote>however</quote>
-      ,
-      <quote>summarizing</quote>
-      ,
-      <quote>in conclusion</quote>
-      , and
+      <quote>I also came</quote>, we would have to say
+      <quote>I came; furthermore, the event of my coming is an additional instance of the relationship expressed by the previous sentence</quote>, which is intolerably clumsy. Typical English equivalents of discursives are words or phrases like
+      <quote>however</quote>,
+      <quote>summarizing</quote>,
+      <quote>in conclusion</quote>, and
       <quote>for example</quote>.
     </para>
     <para>
@@ -2514,14 +2435,10 @@
       <indexterm type="general"><primary>discursives for consecutive discourse</primary><secondary>contrasted</secondary>
       </indexterm>
       These five discursives are mutually exclusive, and therefore they are not usually considered as scales. The first four are used in consecutive discourse. The first,
-      <valsi>ku'i</valsi>
-      , makes an exception to the previous argument. The second,
-      <valsi>ji'a</valsi>
-      , adds weight to the previous argument. The third,
-      <valsi>si'a</valsi>
-      , adds quantity to the previous argument, enumerating an additional example. The fourth,
-      <valsi>mi'u</valsi>
-      , adds a parallel case to the previous argument, and can also be used in tables or the like to show that something is being repeated from the previous column. It is distinct from
+      <valsi>ku'i</valsi>, makes an exception to the previous argument. The second,
+      <valsi>ji'a</valsi>, adds weight to the previous argument. The third,
+      <valsi>si'a</valsi>, adds quantity to the previous argument, enumerating an additional example. The fourth,
+      <valsi>mi'u</valsi>, adds a parallel case to the previous argument, and can also be used in tables or the like to show that something is being repeated from the previous column. It is distinct from
       <valsi>go'i</valsi>
       (of selma'o GOhA, discussed in
       <xref linkend="section-ri-gohi-series" />), which is a non-discursive version of
@@ -2533,8 +2450,7 @@
       Lastly,
       <valsi>po'o</valsi>
       is used when there is no other comparable case, and thus corresponds to some of the uses of
-      <quote>only</quote>
-      , a word difficult to express in pure bridi form:
+      <quote>only</quote>, a word difficult to express in pure bridi form:
     </para>
     <example xml:id="example-random-id-qG0v" role="interlinear-gloss-example">
       <title>
@@ -2598,8 +2514,7 @@
       Note that
       <quote>only</quote>
       can go before or after what it modifies in English, but
-      <valsi>po'o</valsi>
-      , as an indicator, always comes afterward.
+      <valsi>po'o</valsi>, as an indicator, always comes afterward.
     </para>
 
     <para>
@@ -2634,15 +2549,12 @@
       operate at the level of words, rather than discourse proper, or if you like, they deal with how things are said. An alternative English expression for
       <valsi>va'i</valsi>
       is
-      <quote>rephrasing</quote>
-      ; for
-      <valsi>va'inai</valsi>
-      ,
+      <quote>rephrasing</quote>; for
+      <valsi>va'inai</valsi>,
       <quote>repeating</quote>. Also compare
       <valsi>va'i</valsi>
       with
-      <valsi>ke'u</valsi>
-      , discussed below.
+      <valsi>ke'u</valsi>, discussed below.
     </para>
 
     <para>
@@ -2749,32 +2661,23 @@
       <indexterm type="general"><primary>discursives</primary><secondary>discourse commentary</secondary>
       </indexterm>
       This group is used by the speaker to characterize the nature of the discourse, so as to prevent misunderstanding. It is well-known that listeners often fail to recognize a humorous statement and take it seriously, or miss an exaggeration, or try to read more into a statement than the speaker intends to put there. In speech, the tone of voice often provides the necessary cue, but the reader of ironic or understated or imprecise discourse is often simply clueless. As with the attitudinals, the use of these cmavo may seem fussy to new Lojbanists, but it is important to remember that
-      <valsi>zo'o</valsi>
-      , for example, is the equivalent of smiling while you speak, not the equivalent of a flat declaration like
+      <valsi>zo'o</valsi>, for example, is the equivalent of smiling while you speak, not the equivalent of a flat declaration like
       <quote>What I'm about to say is supposed to be funny.</quote>
     </para>
     <para>
       A few additional English equivalents: for
-      <valsi>sa'enai</valsi>
-      ,
+      <valsi>sa'enai</valsi>,
       <quote>roughly speaking</quote>
       or
-      <quote>approximately speaking</quote>
-      ; for
-      <valsi>sa'unai</valsi>
-      ,
-      <quote>furthermore</quote>
-      ; for
-      <valsi>to'u</valsi>
-      ,
+      <quote>approximately speaking</quote>; for
+      <valsi>sa'unai</valsi>,
+      <quote>furthermore</quote>; for
+      <valsi>to'u</valsi>,
       <quote>in short</quote>
       or
-      <quote>skipping details</quote>
-      ; for
-      <valsi>do'a</valsi>
-      ,
-      <quote>broadly construed</quote>
-      ; for
+      <quote>skipping details</quote>; for
+      <valsi>do'a</valsi>,
+      <quote>broadly construed</quote>; for
       <valsi>do'anai</valsi>
       (as you might expect),
       <quote>narrowly construed</quote>.
@@ -2857,10 +2760,8 @@
       </indexterm>
       <indexterm type="general"><primary>knowledge discursives</primary></indexterm>
       These two discursives describe the speaker's state of knowledge about the claim of the associated bridi. They are similar to the propositional attitudes of
-      <xref linkend="section-propositional-emotions" />
-      , as they create a hypothetical world. We may be quite certain that something is true, and label our bridi with
-      <valsi>ju'o</valsi>
-      ; but it may be false all the same.
+      <xref linkend="section-propositional-emotions" />, as they create a hypothetical world. We may be quite certain that something is true, and label our bridi with
+      <valsi>ju'o</valsi>; but it may be false all the same.
     </para>
 
     <para>
@@ -2919,23 +2820,17 @@
       <indexterm type="general"><primary>discursives</primary><secondary>discourse management</secondary>
       </indexterm>
       This final group is used to perform what may be called
-      <quote>managing the discourse</quote>
-      : providing reference points to help the listener understand the flow from one sentence to the next.
+      <quote>managing the discourse</quote>: providing reference points to help the listener understand the flow from one sentence to the next.
     </para>
     <para>
       Other English equivalents of
       <valsi>ta'onai</valsi>
       are
-      <quote>anyway</quote>
-      ,
-      <quote>anyhow</quote>
-      ,
-      <quote>in any case</quote>
-      ,
-      <quote>in any event</quote>
-      ,
-      <quote>as I was saying</quote>
-      , and
+      <quote>anyway</quote>,
+      <quote>anyhow</quote>,
+      <quote>in any case</quote>,
+      <quote>in any event</quote>,
+      <quote>as I was saying</quote>, and
       <quote>continuing</quote>.
     </para>
     <para>
@@ -2966,8 +2861,7 @@
       The cmavo
       <valsi>ke'u</valsi>
       is very similar to
-      <valsi>va'i</valsi>
-      , although
+      <valsi>va'i</valsi>, although
       <valsi>ke'unai</valsi>
       and
       <valsi>va'inai</valsi>
@@ -2997,16 +2891,11 @@
       <indexterm type="general"><primary>real world point of view</primary></indexterm>
       The discursive
       <valsi>da'i</valsi>
-      marks the discourse as possibly taking a non-real-world viewpoint (
-      <quote>Supposing that</quote>
-      ,
+      marks the discourse as possibly taking a non-real-world viewpoint (<quote>Supposing that</quote>,
       <quote>By hypothesis</quote>), whereas
       <valsi>da'inai</valsi>
-      insists on the real-world point of view (
-      <quote>In fact</quote>
-      ,
-      <quote>In truth</quote>
-      ,
+      insists on the real-world point of view (<quote>In fact</quote>,
+      <quote>In truth</quote>,
       <quote>According to the facts</quote>). One use of
       <valsi>da'i</valsi>
       is to distinguish between:
@@ -3140,8 +3029,7 @@
       <valsi>.uanai</valsi>). The confusion may be about the meaning of a word or of a grammatical construct, or about the referent of a sumti. One of the uses of English
       <quote>which</quote>
       corresponds to
-      <valsi>ki'a</valsi>
-      :
+      <valsi>ki'a</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-gWFX">
       <title><anchor xml:id="c13e13d1" /><indexterm type="general"><primary>huh?</primary></indexterm></title>
@@ -3158,8 +3046,7 @@
     </example>
     <para role="indent">
       Here, the second speaker does not understand the referent of the sumti
-      <jbophrase>lo ctuca</jbophrase>
-      , and so echoes back the sumti with the confusion marker.
+      <jbophrase>lo ctuca</jbophrase>, and so echoes back the sumti with the confusion marker.
     </para>
     <para>
       <indexterm type="general"><primary>invalid speech</primary><secondary>marking as error with &quot;na'i&quot;</secondary>
@@ -3183,12 +3070,10 @@
       marks something which looks wrong but is in fact correct. These two cmavo constitute a scale, but are kept apart for two reasons:
       <jbophrase>na'inai</jbophrase>
       means the same as
-      <valsi>jo'a</valsi>
-      , but would be too confusing as an affirmation;
+      <valsi>jo'a</valsi>, but would be too confusing as an affirmation;
       <jbophrase>jo'anai</jbophrase>
       means the same as
-      <valsi>na'i</valsi>
-      , but is too long to serve as a convenient metalinguistic negator.
+      <valsi>na'i</valsi>, but is too long to serve as a convenient metalinguistic negator.
     </para>
 
     <para>
@@ -3217,8 +3102,7 @@
       indicates in a quotation that the marked word or construct was not actually expressed, but is inserted for editorial, narrative, or grammatical purposes. Strictly, even a
       <valsi>li'o</valsi>
       should appear in the form
-      <jbophrase>li'osa'a</jbophrase>
-      , since the
+      <jbophrase>li'osa'a</jbophrase>, since the
       <valsi>li'o</valsi>
       was not part of the original quotation. In practice, this and other forms which are already associated with metalinguistic expressions, such as
       <valsi>sei</valsi>
@@ -3232,8 +3116,7 @@
       <indexterm type="general"><primary>editorial insertion</primary><secondary>of text already containing &quot;sa'a&quot;</secondary>
       </indexterm>
       In the rare case that the quoted material already contains one or more instances of
-      <valsi>sa'a</valsi>
-      , they can be changed to
+      <valsi>sa'a</valsi>, they can be changed to
       <jbophrase>sa'asa'a</jbophrase>.
     </para>
     <para>
@@ -3269,8 +3152,7 @@
       Although
       <valsi>pau</valsi>
       is grammatical in any location (like all indicators), it is not really useful except at or near the beginning of a bridi. Its scalar opposite,
-      <valsi>paunai</valsi>
-      , signals that a bridi is not really a question despite its form. This is what we call in English a rhetorical question: an example appears in the English text near the beginning of
+      <valsi>paunai</valsi>, signals that a bridi is not really a question despite its form. This is what we call in English a rhetorical question: an example appears in the English text near the beginning of
       <xref linkend="section-evidentials" />.
     </para>
     <para>
@@ -3312,8 +3194,7 @@
     <para>
       <indexterm type="general"><primary>literally</primary></indexterm>
       The negated form,
-      <valsi>pe'anai</valsi>
-      , indicates that what has been said is to be interpreted literally, in the usual way for Lojban; natural-language intuition is to be ignored.
+      <valsi>pe'anai</valsi>, indicates that what has been said is to be interpreted literally, in the usual way for Lojban; natural-language intuition is to be ignored.
     </para>
 
     <para>
@@ -3338,8 +3219,7 @@
     </definition>
     <para>
       whereas
-      <valsi>pevrisnyjelca</valsi>
-      , explicitly marked as figurative, might have the place structure:
+      <valsi>pevrisnyjelca</valsi>, explicitly marked as figurative, might have the place structure:
     </para>
     <definition>
       <content><place>x1</place> is indigestion/heartburn suffered by <place>x2</place></content>
@@ -3369,10 +3249,8 @@
       and
       <quote>the man</quote>
       would be translated
-      <jbophrase>le nanmu</jbophrase>
-      , since the speaker has in mind a specific man. However, the first use might be marked
-      <jbophrase>le bi'u nanmu</jbophrase>
-      , to indicate that this is a new man, not mentioned before. Later uses could correspondingly be tagged
+      <jbophrase>le nanmu</jbophrase>, since the speaker has in mind a specific man. However, the first use might be marked
+      <jbophrase>le bi'u nanmu</jbophrase>, to indicate that this is a new man, not mentioned before. Later uses could correspondingly be tagged
       <jbophrase>le bi'unai nanmu</jbophrase>.
     </para>
 
@@ -3456,8 +3334,7 @@
       <indexterm type="general"><primary>vocatives</primary><secondary>grammar overview</secondary>
       </indexterm>
       The grammar of vocatives is explained in
-      <xref linkend="section-vocative-syntax" />
-      ; but in brief, a vocative may be followed by a cmevla (without
+      <xref linkend="section-vocative-syntax" />; but in brief, a vocative may be followed by a cmevla (without
       <valsi>la</valsi>), a description (without
       <valsi>le</valsi>
       or its relatives), a complete sumti, or nothing at all (if the addressee is obvious from the context). There is an elidable terminator,
@@ -3473,8 +3350,7 @@
       Using any vocative except
       <valsi>mi'e</valsi>
       (explained below) implicitly defines the meaning of the pro-sumti
-      <valsi>do</valsi>
-      , as the whole point of vocatives is to specify the listener, or at any rate the desired listener &ndash; even if the desired listener isn't listening! We will use the terms
+      <valsi>do</valsi>, as the whole point of vocatives is to specify the listener, or at any rate the desired listener &ndash; even if the desired listener isn't listening! We will use the terms
       <quote>speaker</quote>
       and
       <quote>listener</quote>
@@ -3496,15 +3372,13 @@
       is not grammatical. In general,
       <valsi>doi</valsi>
       needs no translation in English (we just use names by themselves without any preceding word, although in poetic styles we sometimes say
-      <quote>Oh X</quote>
-      , which is equivalent to
+      <quote>Oh X</quote>, which is equivalent to
       <valsi>doi</valsi>). One may attach an attitudinal to
       <valsi>doi</valsi>
       to express various English vocatives. For example,
       <jbophrase>doi .io</jbophrase>
       means
-      <quote>Sir/Madam!</quote>
-      , whereas
+      <quote>Sir/Madam!</quote>, whereas
       <jbophrase>doi .ionai</jbophrase>
       means
       <quote>You there!</quote>.
@@ -3518,10 +3392,8 @@
     <cmavo-list>
       <cmavo-entry>
         <description role="long">
-          <quote>Hello, X</quote>
-          ;
-          <quote>Greetings, X</quote>
-          ; indicates a greeting to the listener.
+          <quote>Hello, X</quote>;
+          <quote>Greetings, X</quote>; indicates a greeting to the listener.
         </description>
       </cmavo-entry>
     </cmavo-list>
@@ -3534,8 +3406,7 @@
     <cmavo-list>
       <cmavo-entry>
         <description role="long">
-          <quote>Good-bye, X</quote>
-          ; indicates parting from immediate company by either the speaker or the listener.
+          <quote>Good-bye, X</quote>; indicates parting from immediate company by either the speaker or the listener.
           <valsi>coico'o</valsi>
           means
           <quote>greeting in passing</quote>.
@@ -3555,8 +3426,7 @@
       <cmavo-entry>
         <description role="long">
 
-          <quote>Attention/Lo/Hark/Behold/Hey!/Listen, X</quote>
-          ; indicates an important communication that the listener should listen to.
+          <quote>Attention/Lo/Hark/Behold/Hey!/Listen, X</quote>; indicates an important communication that the listener should listen to.
         </description>
       </cmavo-entry>
     </cmavo-list>
@@ -3573,8 +3443,7 @@
       <cmavo-entry>
         <description role="long">
 
-          <quote>I promise, X</quote>
-          ; indicates a promise to the listener. In some contexts,
+          <quote>I promise, X</quote>; indicates a promise to the listener. In some contexts,
           <valsi>nu'e</valsi>
           may be prefixed to an oath or other formal declaration.
         </description>
@@ -3591,10 +3460,8 @@
       <cmavo-entry>
         <description role="long">
 
-          <quote>I interrupt, X</quote>
-          ,
-          <quote>I desire the floor, X</quote>
-          ; a vocative expression to (possibly) interrupt and claim the floor to make a statement or expression. This can be used for both rude and polite interruptions, although rude interruptions will probably tend not to use a vocative at all. An appropriate response to an interruption might be
+          <quote>I interrupt, X</quote>,
+          <quote>I desire the floor, X</quote>; a vocative expression to (possibly) interrupt and claim the floor to make a statement or expression. This can be used for both rude and polite interruptions, although rude interruptions will probably tend not to use a vocative at all. An appropriate response to an interruption might be
           <valsi>re'i</valsi>
           (or
           <valsi>re'inai</valsi>
@@ -3616,14 +3483,12 @@
           </indexterm>
           <indexterm type="lojban-word"><primary>pe'u</primary><secondary>contrasted with &quot;.e'o&quot;</secondary>
           </indexterm>
-          <quote>Please, X</quote>
-          ; indicates a request to the listener. It is a formal, non-attitudinal, equivalent of
+          <quote>Please, X</quote>; indicates a request to the listener. It is a formal, non-attitudinal, equivalent of
           <valsi>.e'o</valsi>
           with a specific recipient being addressed. On the other hand,
           <valsi>.e'o</valsi>
           may be used when there is no specific listener, but merely a
-          <quote>sense of petition floating in the air</quote>
-          , as it were.
+          <quote>sense of petition floating in the air</quote>, as it were.
         </description>
       </cmavo-entry>
     </cmavo-list>
@@ -3646,10 +3511,8 @@
           </indexterm>
           <indexterm type="general"><primary>politeness</primary><secondary>thank you and you're welcome</secondary>
           </indexterm>
-          <quote>Thank you, X</quote>
-          ; indicates appreciation or gratitude toward the listener. One response is
-          <valsi>je'e</valsi>
-          , which acknowledges the thanks;
+          <quote>Thank you, X</quote>; indicates appreciation or gratitude toward the listener. One response is
+          <valsi>je'e</valsi>, which acknowledges the thanks;
           <valsi>fi'i</valsi>
           is appropriate only when hospitality is meant: see the explanation of
           <valsi>fi'i</valsi>.
@@ -3675,20 +3538,16 @@
           </indexterm>
           <indexterm type="general"><primary>you're welcome</primary><secondary>&quot;fi'i&quot; contrasted with &quot;je'e&quot;</secondary>
           </indexterm>
-          <quote>At your service, X</quote>
-          ;
-          <quote>Make yourself at home, X</quote>
-          ; offers hospitality (possibly in response to thanks, but not necessarily) to the listener. Note that
+          <quote>At your service, X</quote>;
+          <quote>Make yourself at home, X</quote>; offers hospitality (possibly in response to thanks, but not necessarily) to the listener. Note that
           <valsi>fi'i</valsi>
           is
           <emphasis>not</emphasis>
           the equivalent of American English
           <quote>You're welcome</quote>
           as a mechanical response to
-          <quote>Thank you</quote>
-          ; that is
-          <valsi>je'e</valsi>
-          , as noted below.
+          <quote>Thank you</quote>; that is
+          <valsi>je'e</valsi>, as noted below.
         </description>
       </cmavo-entry>
     </cmavo-list>
@@ -3704,8 +3563,7 @@
         <description role="long">
           <indexterm type="general"><primary>telephone conversation</primary><secondary>hello</secondary>
           </indexterm>
-          <quote>Request to send to X</quote>
-          ; indicates that the speaker wishes to express something, and wishes to ensure that the listener is listening. In a telephone conversation, can be used to request the desired conversant(s). A more colloquial equivalent is
+          <quote>Request to send to X</quote>; indicates that the speaker wishes to express something, and wishes to ensure that the listener is listening. In a telephone conversation, can be used to request the desired conversant(s). A more colloquial equivalent is
           <quote>Hello? Can I speak to X?</quote>.
         </description>
       </cmavo-entry>
@@ -3722,8 +3580,7 @@
       <cmavo-entry>
         <description role="long">
 
-          <quote>Ready to receive, X</quote>
-          ; indicates that the speaker is attentive and awaiting communication from the listener. It can be used instead of
+          <quote>Ready to receive, X</quote>; indicates that the speaker is attentive and awaiting communication from the listener. It can be used instead of
           <valsi>mi'e</valsi>
           to respond when called to the telephone. The negative form can be used to prevent the listener from continuing to talk when the speaker is unable to pay attention: it can be translated
           <quote>Hold on!</quote>
@@ -3744,8 +3601,7 @@
       <cmavo-entry>
         <description role="long">
 
-          <quote>Over, X</quote>
-          ; indicates that the speaker has completed the current utterance and is ready to hear a response from the listener. The negative form signals that the pause or non-linguistic sound which follows does not represent the end of the current utterance: more colloquially,
+          <quote>Over, X</quote>; indicates that the speaker has completed the current utterance and is ready to hear a response from the listener. The negative form signals that the pause or non-linguistic sound which follows does not represent the end of the current utterance: more colloquially,
           <quote>I'm not done talking!</quote>
         </description>
       </cmavo-entry>
@@ -3767,10 +3623,8 @@
           </indexterm>
           <indexterm type="general"><primary>politeness</primary><secondary>you're welcome</secondary>
           </indexterm>
-          <quote>Roger, X!</quote>
-          ,
-          <quote>I understand</quote>
-          ; acknowledges the successful receipt of a communication from the listener. The negative form indicates failure to receive correctly, and is usually followed by
+          <quote>Roger, X!</quote>,
+          <quote>I understand</quote>; acknowledges the successful receipt of a communication from the listener. The negative form indicates failure to receive correctly, and is usually followed by
           <valsi>ke'o</valsi>. The colloquial English equivalents of
           <valsi>je'e</valsi>
           and
@@ -3802,16 +3656,14 @@
           </indexterm>
           <indexterm type="lojban-word"><primary>je'e</primary><secondary>contrasted with &quot;vi'o&quot;</secondary>
           </indexterm>
-          <quote>Wilco, X</quote>
-          ,
+          <quote>Wilco, X</quote>,
           <quote>I understand and will comply</quote>. Similar to
           <valsi>je'e</valsi>
           but signals an intention (similar to
           <valsi>.ai</valsi>) to comply with the other speaker's request. This cmavo is the main way of saying
           <quote>OK</quote>
           in Lojban, in the usual sense of
-          <quote>Agreed!</quote>
-          , although
+          <quote>Agreed!</quote>, although
           <valsi>.ie</valsi>
           carries some of the same meaning. The negative form indicates that the message was received but that you will not comply: a very colloquial version is
           <quote>No way!</quote>.
@@ -3833,10 +3685,8 @@
           </indexterm>
           <indexterm type="lojban-word"><primary>ke'o</primary><secondary>compared to &quot;ki'a&quot;</secondary>
           </indexterm>
-          <quote>What did you say, X?</quote>
-          ; a request for repetition or clarification due to unsuccessful receipt or understanding. This is the vocative equivalent of
-          <valsi>ki'a</valsi>
-          , and is related to
+          <quote>What did you say, X?</quote>; a request for repetition or clarification due to unsuccessful receipt or understanding. This is the vocative equivalent of
+          <valsi>ki'a</valsi>, and is related to
           <valsi>je'enai</valsi>. The negative form may be rendered
           <quote>Okay, already; I get the point!</quote>
         </description>
@@ -3853,8 +3703,7 @@
     <cmavo-list>
       <cmavo-entry>
         <description role="long">
-          <quote>Over and out, X</quote>
-          ; indicates completion of statement(s) and communication directed at the identified person(s). Used to terminate a letter if a signature is not required because the sender has already been identified (as in memos). The negative form means
+          <quote>Over and out, X</quote>; indicates completion of statement(s) and communication directed at the identified person(s). Used to terminate a letter if a signature is not required because the sender has already been identified (as in memos). The negative form means
           <quote>Wait, hold it, we're not done!</quote>
           and differs from
           <valsi>mu'onai</valsi>
@@ -3889,8 +3738,7 @@
           <indexterm type="lojban-word"><primary>mi'e</primary><secondary>contrasted with other members of COI</secondary>
           </indexterm>
           <indexterm type="general"><primary>introduce oneself</primary></indexterm>
-          <quote>And I am X</quote>
-          ; a generalized self-vocative. Although grammatically just like the other members of selma'o COI,
+          <quote>And I am X</quote>; a generalized self-vocative. Although grammatically just like the other members of selma'o COI,
           <valsi>mi'e</valsi>
           is quite different semantically. In particular, rather than specifying the listener, the person whose name (or description) follows
           <valsi>mi'e</valsi>
@@ -3932,10 +3780,8 @@
       <indexterm type="general"><primary>protocol</primary><secondary>parliamentary using COI</secondary>
       </indexterm>
       Many of the vocatives have been listed with translations which are drawn from radio use:
-      <quote>roger</quote>
-      ,
-      <quote>wilco</quote>
-      ,
+      <quote>roger</quote>,
+      <quote>wilco</quote>,
       <quote>over and out</quote>. This form of translation does not mean that Lojban is a language of CB enthusiasts, but rather that in most natural languages these forms are so well handled by the context that only in specific domains (like speaking on the radio) do they need special words. In Lojban, dependence on the context can be dangerous, as speaker and listener may not share the right context, and so the vocatives provide a formal protocol for use when it is appropriate. Other appropriate contexts include computer communications and parliamentary procedure: in the latter context, the protocol question
       <jbophrase>ta'apei</jbophrase>
       would mean
@@ -4113,24 +3959,21 @@
       <jbo>.i sei lo selfu cu cusku se'u vi'o</jbo>
       <gloss>- [Comment] the server - says, [end-comment] [Will-comply]</gloss>
       <natlang>
-        <quote>Gotcha</quote>
-        , said the waiter.
+        <quote>Gotcha</quote>, said the waiter.
       </natlang>
     </interlinear-gloss>
     <interlinear-gloss>
       <jbo>.i sei la .rik. cusku se'u ki'e .pam.</jbo>
       <gloss>- [Comment] that-named Rick says, [end-comment] [Thanks] Pam.</gloss>
       <natlang>
-        <quote>Thanks, Pam</quote>
-        , said Rick.
+        <quote>Thanks, Pam</quote>, said Rick.
       </natlang>
     </interlinear-gloss>
     <interlinear-gloss>
       <jbo>.i sei la .pam. cusku se'u je'e</jbo>
       <gloss>- [Comment] that-named Pam says, [end-comment] [Acknowledge].</gloss>
       <natlang>
-        <quote>Sure</quote>
-        , said Pam.
+        <quote>Sure</quote>, said Pam.
       </natlang>
     </interlinear-gloss>
     <interlinear-gloss>
@@ -4228,10 +4071,8 @@
       <indexterm type="general"><primary>indicators</primary><secondary>rationale for selection</secondary>
       </indexterm>
       We have tried to err on the side of overkill. There are distinctions possible in this system that no one may care to make in any culture. But it was deemed more neutral to overspecify and let usage decide, than to choose a limited set and constrain emotional expression. For circumstances in which even the current indicator set is not enough, it is possible using the cmavo
-      <valsi>sei</valsi>
-      , explained in
-      <xref linkend="section-parentheses" />
-      , to create metalinguistic comments that act like indicators.
+      <valsi>sei</valsi>, explained in
+      <xref linkend="section-parentheses" />, to create metalinguistic comments that act like indicators.
     </para>
     <para>
       <indexterm type="general"><primary>indicators</primary><secondary>evolutionary development of</secondary>

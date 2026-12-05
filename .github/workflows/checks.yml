@@ -46,6 +46,10 @@ jobs:
         run: |
           ruby scripts/test-lint-selmaho-markup.rb
           ruby scripts/lint-selmaho-markup.rb chapters/*.xml
+      - name: No space between punctuation and inline elements
+        run: |
+          ruby scripts/test-lint-punctuation-spacing.rb
+          ruby scripts/lint-punctuation-spacing.rb chapters/*.xml
       - name: Assemble book (build header + chapters) and check well-formedness
         run: |
           { cat scripts/header.xml chapters/*.xml; echo '</book>'; } > book-assembled.xml

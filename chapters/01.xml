@@ -142,12 +142,10 @@
       Each chapter has a descriptive title, often involving some play on words; this is an attempt to make the chapters more memorable. The title of
       <xref linkend="chapter-about" />
       (which you are now reading), for example, is an allusion to the book
-      <citetitle pubwork="book">English As We Speak It In Ireland</citetitle>
-      , by P. W. Joyce, which is a sort of informal reference grammar of Hiberno-English.
+      <citetitle pubwork="book">English As We Speak It In Ireland</citetitle>, by P. W. Joyce, which is a sort of informal reference grammar of Hiberno-English.
       <quote>Lojbanistan</quote>
       is both an imaginary country where Lojban is the native language, and a term for the actual community of Lojban-speakers, scattered over the world. Why
-      <quote>mangle</quote>
-      ? When the first edition of this book appeared, nobody in the real Lojbanistan spoke the language at all well, by the standards of the imaginary Lojbanistan; that is one of the circumstances this book is meant to help remedy.
+      <quote>mangle</quote>? When the first edition of this book appeared, nobody in the real Lojbanistan spoke the language at all well, by the standards of the imaginary Lojbanistan; that is one of the circumstances this book is meant to help remedy.
     </para>
 
   </section>
@@ -193,8 +191,7 @@
       <indexterm type="general"><primary>square brackets</primary><secondary>use of in notation</secondary>
       </indexterm>
       Words are sometimes surrounded by square brackets. In Lojban texts, these enclose optional grammatical particles that may (in the context of the particular example) be either omitted or included. In literal translations, they enclose words that are used as conventional translations of specific Lojban words, but don't have exactly the meanings or uses that the English word would suggest. In
-      <xref linkend="chapter-phonology" />
-      , square brackets surround phonetic representations in the International Phonetic Alphabet.
+      <xref linkend="chapter-phonology" />, square brackets surround phonetic representations in the International Phonetic Alphabet.
     </para>
 
     <para>
@@ -207,8 +204,7 @@
     <para>
       <indexterm type="general"><primary>technical terms</primary></indexterm>
       A few Lojban words are used in this book as technical terms. All of these are explained in
-      <xref linkend="chapter-tour" />
-      , except for a few used only in single chapters, which are explained in the introductory sections of those chapters.
+      <xref linkend="chapter-tour" />, except for a few used only in single chapters, which are explained in the introductory sections of those chapters.
     </para>
   </section>
   <section xml:id="section-disclaimers">
@@ -227,8 +223,7 @@
       </indexterm>
       <indexterm type="general"><primary>author of this book</primary></indexterm>
       Although the bulk of this book was written for the Logical Language Group (LLG) by John Cowan, who is represented by the occasional authorial
-      <quote>I</quote>
-      , certain chapters were first written by others and then heavily edited by me to fit into this book.
+      <quote>I</quote>, certain chapters were first written by others and then heavily edited by me to fit into this book.
     </para>
     <para>
       <indexterm type="general"><primary>this book</primary><secondary>contributors to</secondary>
@@ -249,8 +244,7 @@
       and parts of
       <xref linkend="chapter-quantifiers" />
       were originally by Bob LeChevalier. The BNF grammar, which is also in
-      <xref linkend="chapter-grammars" />
-      , was originally written by me, then rewritten by Clark Nelson, and finally touched up by me again.
+      <xref linkend="chapter-grammars" />, was originally written by me, then rewritten by Clark Nelson, and finally touched up by me again.
     </para>
     <para>
       <indexterm type="general"><primary>this book</primary><secondary>credits for</secondary>
@@ -266,8 +260,7 @@
       </indexterm>
       <indexterm type="general"><primary>credits for pictures</primary></indexterm>
       The pictures in this book were drawn by Nora Tansky LeChevalier, except for the picture appearing in
-      <xref linkend="chapter-morphology" />
-      , which is by Sylvia Rutiser Rissell.
+      <xref linkend="chapter-morphology" />, which is by Sylvia Rutiser Rissell.
     </para>
     <para>The index was made by Nora Tansky LeChevalier.</para>
     <para>

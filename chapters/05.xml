@@ -464,8 +464,7 @@
     </para>
     <para>
       What about
-      <xref linkend="example-random-id-9FPm" />
-      ? What does it mean?
+      <xref linkend="example-random-id-9FPm" />? What does it mean?
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9FPm">
       <title><anchor xml:id="c5e3d6" /></title>
@@ -1359,8 +1358,7 @@
     </para>
     <para>
       What about the places of
-      <valsi>blanu</valsi>
-      ? Is there any way to get them into the act? In fact,
+      <valsi>blanu</valsi>? Is there any way to get them into the act? In fact,
       <valsi>blanu</valsi>
       has only one place, and this is merged, as it were, with the <place>x1</place> place of
       <valsi>zdani</valsi>. It is whatever is in the <place>x1</place> place that is being characterized as blue-for-a-house. But if we replace
@@ -2327,10 +2325,8 @@
         <jbo>do me la--.djan.</jbo>
         <gloss>
           You are-the-referent-of
-          <quote>
-            that-named
-            <quote>John</quote>.
-          </quote>
+          <quote>that-named
+            <quote>John</quote>.</quote>
         </gloss>
         <natlang>You are John.</natlang>
       </interlinear-gloss>
@@ -2358,10 +2354,8 @@
         <jbo>ta me lai--.kraislr. [me'u] karce</jbo>
         <gloss>
           That (is-a-referent-of
-          <quote>
-            the-group-named
-            <quote>Chrysler</quote>
-          </quote>) car.
+          <quote>the-group-named
+            <quote>Chrysler</quote></quote>) car.
         </gloss>
 
         <natlang>That is a Chrysler car.</natlang>
@@ -5216,7 +5210,7 @@
     </table>
   </section>
   <section xml:id="section-pretty-school-groupings">
-    <title><anchor xml:id="c5s16" /><quote>Pretty little girls' school</quote> : forty ways to say it</title>
+    <title><anchor xml:id="c5s16" /><quote>Pretty little girls' school</quote>: forty ways to say it</title>
     <para>      <indexterm type="general"><primary>pretty little girls' school</primary><secondary>forty ways</secondary>      </indexterm>      The following examples show every possible grouping arrangement of
       <jbophrase>melbi cmalu nixli ckule</jbophrase>
       using

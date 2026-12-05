@@ -68,8 +68,7 @@
       <indexterm type="general"><primary>nobody</primary><secondary>ambiguous interpretations of</secondary>
       </indexterm>
       The central point of contradiction in the dialogue arises in
-      <xref linkend="example-random-id-x9fC" />
-      , when the King says
+      <xref linkend="example-random-id-x9fC" />, when the King says
       <quote>... Nobody walks slower than you</quote>. This claim would be plausible if
       <quote>Nobody</quote>
       were really a name, since the Messenger could only pass someone who does walk more slowly than he. But the Messenger interprets the word
@@ -84,12 +83,9 @@
       <indexterm type="general"><primary>nobody</primary><secondary>Lojban contrasted with English</secondary>
       </indexterm>
       There are Lojban words or phrases corresponding to the problematic English words
-      <quote>somebody</quote>
-      ,
-      <quote>nobody</quote>
-      ,
-      <quote>anybody</quote>
-      ,
+      <quote>somebody</quote>,
+      <quote>nobody</quote>,
+      <quote>anybody</quote>,
       <quote>everybody</quote>
       (and their counterparts
       <quote>some/no/any/everyone</quote>
@@ -162,10 +158,8 @@
       <xref linkend="section-zohe-cohe-series" />) and the listener must fill in the correct value from context. In other words,
       <xref linkend="example-random-id-b9pV" />
       means
-      <quote>
-        <quote>You-know-what</quote>
-        sees me.
-      </quote>
+      <quote><quote>You-know-what</quote>
+        sees me.</quote>
     </para>
     <para>
       However,
@@ -206,22 +200,16 @@
       </indexterm>
       <xref linkend="example-random-id-jjLd" />
       has a two-part structure: there is the part
-      <jbophrase>da zo'u</jbophrase>
-      , called the prenex, and the part
-      <jbophrase>da viska mi</jbophrase>
-      , the main bridi. Almost any Lojban bridi can be preceded by a prenex, which syntactically is one or more terms followed by the cmavo
+      <jbophrase>da zo'u</jbophrase>, called the prenex, and the part
+      <jbophrase>da viska mi</jbophrase>, the main bridi. Almost any Lojban bridi can be preceded by a prenex, which syntactically is one or more terms followed by the cmavo
       <valsi>zo'u</valsi>
       (of selma'o ZOhU). A term may be a sumti, a tense or modal phrase, a termset, or <jbophrase>na ku</jbophrase> (see <xref linkend="ebnf-terms" />), but for the moment the only terms we will use are the cmavo
-      <valsi>da</valsi>
-      ,
-      <valsi>de</valsi>
-      , and
+      <valsi>da</valsi>,
+      <valsi>de</valsi>, and
       <valsi>di</valsi>
       (of selma'o KOhA), glossed in the literal translations as
-      <quote>X</quote>
-      ,
-      <quote>Y</quote>
-      , and
+      <quote>X</quote>,
+      <quote>Y</quote>, and
       <quote>Z</quote>
       respectively. By analogy to the terminology of symbolic logic, these cmavo are called
       <quote>variables</quote>.
@@ -244,8 +232,7 @@
       <indexterm type="general"><primary>somebody</primary><secondary>contrasted with somebody else</secondary>
       </indexterm>
       In
-      <xref linkend="example-random-id-t4qI" />
-      , the literal interpretation of the two variables
+      <xref linkend="example-random-id-t4qI" />, the literal interpretation of the two variables
       <valsi>da</valsi>
       and
       <valsi>de</valsi>
@@ -305,8 +292,7 @@
       <indexterm type="general"><primary>logical variables</primary><secondary>effect of global substitution</secondary>
       </indexterm>
       means exactly the same thing as
-      <xref linkend="example-random-id-wBYE" />
-      ; it does not matter which variable is used as long as they are used consistently.
+      <xref linkend="example-random-id-wBYE" />; it does not matter which variable is used as long as they are used consistently.
     </para>
     <para>It is not necessary for a variable to be a sumti of the main bridi directly:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-ArXX">
@@ -346,8 +332,7 @@
   <section xml:id="section-universal-claims">
     <title><anchor xml:id="c16s3" />Universal claims</title>
     <para>      What happens if we substitute      <quote>everything</quote>      for      <quote>something</quote>      in
-      <xref linkend="example-random-id-Mxj3" />
-      ? We get:
+      <xref linkend="example-random-id-Mxj3" />? We get:
     </para>
     <example xml:id="example-random-id-UwYG">
       <title><anchor xml:id="c16e3d1" /><indexterm type="general"><primary>everything sees me</primary></indexterm></title>
@@ -379,8 +364,7 @@
       When the variable cmavo
       <valsi>da</valsi>
       is preceded by
-      <valsi>ro</valsi>
-      , the combination means
+      <valsi>ro</valsi>, the combination means
       <quote>For every X</quote>
       rather than
       <quote>There is an X</quote>. Superficially, these English formulations look totally unrelated:
@@ -427,8 +411,7 @@
       <valsi>de</valsi>. If
       <valsi>ro</valsi>
       is omitted before either variable, we get a mixed claim, partly existential like those of
-      <xref linkend="section-da-and-zohu" />
-      , partly universal.
+      <xref linkend="section-da-and-zohu" />, partly universal.
     </para>
     <example xml:id="example-random-id-qHKm" role="interlinear-gloss-example">
       <title><anchor xml:id="c16e3d4" /><indexterm type="general"><primary>everything sees something</primary></indexterm></title>
@@ -459,8 +442,7 @@
       mean completely different things.
       <xref linkend="example-random-id-qHKm" />
       says that for everything, there is something which it sees, not necessarily the same thing seen for every seer.
-      <xref linkend="example-random-id-qHKo" />
-      , on the other hand, says that there is a particular thing which can see everything that there is (including itself). Both of these are fairly silly, but they are different kinds of silliness.
+      <xref linkend="example-random-id-qHKo" />, on the other hand, says that there is a particular thing which can see everything that there is (including itself). Both of these are fairly silly, but they are different kinds of silliness.
     </para>
 
     <para>
@@ -492,16 +474,13 @@
       <indexterm type="general"><primary>relative clauses</primary><secondary>use in restricting existential claims</secondary>
       </indexterm>
       In Lojban, a variable
-      <valsi>da</valsi>
-      ,
-      <valsi>de</valsi>
-      , or
+      <valsi>da</valsi>,
+      <valsi>de</valsi>, or
       <valsi>di</valsi>
       may be followed by a
       <valsi>poi</valsi>
       relative clause in order to restrict the range of things that the variable describes. Relative clauses are described in detail in
-      <xref linkend="chapter-relative-clauses" />
-      , but the kind we will need at present consist of
+      <xref linkend="chapter-relative-clauses" />, but the kind we will need at present consist of
       <valsi>poi</valsi>
       followed by a bridi (possibly just a selbri) terminated with
       <valsi>ku'o</valsi>
@@ -532,12 +511,10 @@
       <indexterm type="general"><primary>something</primary><secondary>contrasted with someone</secondary>
       </indexterm>
       In
-      <xref linkend="example-random-id-NPX7" />
-      , the variable
+      <xref linkend="example-random-id-NPX7" />, the variable
       <valsi>da</valsi>
       can refer to any object whatever; there are no restrictions on it. In
-      <xref linkend="example-random-id-I8AF" />
-      ,
+      <xref linkend="example-random-id-I8AF" />,
       <valsi>da</valsi>
       is restricted by the
       <jbophrase>poi prenu</jbophrase>
@@ -593,10 +570,8 @@
       <xref linkend="example-random-id-njh0" />
       is an important truth (at least if applied in a timeless or potential sense: see
       <xref linkend="section-caha" />). Note the various colloquial translations
-      <quote>every dog</quote>
-      ,
-      <quote>each dog</quote>
-      , and
+      <quote>every dog</quote>,
+      <quote>each dog</quote>, and
       <quote>all dogs</quote>. They all come to the same thing in Lojban, since what is true of every dog is true of all dogs.
       <quote>All dogs</quote>
       is treated as an English plural and the others as singular, but Lojban makes no distinction.
@@ -701,8 +676,7 @@
     </example>
     <para role="noindent">
       which has the structure of
-      <xref linkend="example-random-id-qHKo" />
-      : it says that there is a dog (call him Fido) who bites, has bitten, or will bite every person that has ever existed! We can safely rule out Fido's existence, and say that
+      <xref linkend="example-random-id-qHKo" />: it says that there is a dog (call him Fido) who bites, has bitten, or will bite every person that has ever existed! We can safely rule out Fido's existence, and say that
       <xref linkend="example-random-id-c9bq" />
       is false, while agreeing to
       <xref linkend="example-random-id-Cfnb" />.
@@ -746,16 +720,13 @@
       (explained in
       <xref linkend="section-place-conversion" />) to change the selbri
       <valsi>batci</valsi>
-      (
-      <quote>bites</quote>) into
+      (<quote>bites</quote>) into
       <jbophrase>se batci</jbophrase>
-      (
-      <quote>is bitten by</quote>). The translation given in
+      (<quote>is bitten by</quote>). The translation given in
       <xref linkend="example-random-id-KLAr" />
       uses the corresponding strategy in English, since English does not have prenexes (except in strained
       <quote>logician's English</quote>). This implies that a sentence with both a universal and an existential variable can't be freely converted with
-      <valsi>se</valsi>
-      ; one must be careful to preserve the order of the variables.
+      <valsi>se</valsi>; one must be careful to preserve the order of the variables.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>poi</primary><secondary>dropping from multiple appearances on logical variables</secondary>
@@ -813,24 +784,20 @@
     <para>      <indexterm type="general"><primary>quantifiers</primary><secondary>with logical variables</secondary>      </indexterm>      So far, we have seen variables with either nothing in front, or with the cmavo      <valsi>ro</valsi>      in front. Now
       <valsi>ro</valsi>
       is a Lojban number, and means
-      <quote>all</quote>
-      ; thus
+      <quote>all</quote>; thus
       <jbophrase>ro prenu</jbophrase>
       means
-      <quote>all persons</quote>
-      , just as
+      <quote>all persons</quote>, just as
       <jbophrase>re prenu</jbophrase>
       means
       <quote>two persons</quote>. In fact, unadorned
       <valsi>da</valsi>
       is also taken to have an implicit number in front of it, namely
-      <valsi>su'o</valsi>
-      , which means
+      <valsi>su'o</valsi>, which means
       <quote>at least one</quote>. Why is this? Consider
       <xref linkend="example-random-id-jjLd" />
       again, this time with an explicit
-      <valsi>su'o</valsi>
-      :
+      <valsi>su'o</valsi>:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-TI8K">
@@ -848,10 +815,8 @@
     </example>
     <para role="indent">
       From this version of
-      <xref linkend="example-random-id-jjLd" />
-      , we understand the speaker's claim to be that of all the things that there are, at least one of them sees him or her. The corresponding universal claim,
-      <xref linkend="example-random-id-nraD" />
-      , says that of all the things that exist, every one of them can see the speaker.
+      <xref linkend="example-random-id-jjLd" />, we understand the speaker's claim to be that of all the things that there are, at least one of them sees him or her. The corresponding universal claim,
+      <xref linkend="example-random-id-nraD" />, says that of all the things that exist, every one of them can see the speaker.
     </para>
 
     <para>
@@ -893,16 +858,14 @@
       which would be false if nothing, or only one thing, saw the speaker, but not otherwise. We note the
       <valsi>su'o</valsi>
       here meaning
-      <quote>at least</quote>
-      ;
+      <quote>at least</quote>;
       <valsi>su'o</valsi>
       by itself is short for
       <jbophrase>su'opa</jbophrase>
       where
       <valsi>pa</valsi>
       means
-      <quote>one</quote>
-      , as is explained in
+      <quote>one</quote>, as is explained in
       <xref linkend="section-approximation" />.
     </para>
     <para>
@@ -953,18 +916,13 @@
       for
       <quote>two persons</quote>
       which were casually mentioned at the beginning of this Section. In fact,
-      <jbophrase>ro prenu</jbophrase>
-      , a so-called
-      <quote>indefinite description</quote>
-      , is shorthand for
-      <jbophrase>ro DA poi prenu</jbophrase>
-      , where
+      <jbophrase>ro prenu</jbophrase>, a so-called
+      <quote>indefinite description</quote>, is shorthand for
+      <jbophrase>ro DA poi prenu</jbophrase>, where
       <quote>DA</quote>
       represents a fictitious variable that hasn't been used yet and will not be used in future. (Even if all three of
-      <valsi>da</valsi>
-      ,
-      <valsi>de</valsi>
-      , and
+      <valsi>da</valsi>,
+      <valsi>de</valsi>, and
       <valsi>di</valsi>
       have been used up, it does not matter, for there are ways of getting more variables, discussed in
       <xref linkend="section-notes-on-variables" />.) So in fact
@@ -1036,8 +994,7 @@
       (Note that we need separate variables
       <valsi>da</valsi>
       and
-      <valsi>de</valsi>
-      , because of the rule that says each indefinite description gets a variable never used before or since.)
+      <valsi>de</valsi>, because of the rule that says each indefinite description gets a variable never used before or since.)
     </para>
 
 
@@ -1074,14 +1031,11 @@
     </example>
     <para role="noindent">
       for although we have now limited the number of men to exactly two, we end up with an indeterminate number of dogs, from three to six. The distinction is called a
-      <quote>scope distinction</quote>
-      : in
-      <xref linkend="example-random-id-neNT" />
-      ,
+      <quote>scope distinction</quote>: in
+      <xref linkend="example-random-id-neNT" />,
       <jbophrase>ci gerku</jbophrase>
       is said to have wider scope than
-      <jbophrase>re nanmu</jbophrase>
-      , and therefore precedes it in the prenex. In
+      <jbophrase>re nanmu</jbophrase>, and therefore precedes it in the prenex. In
       <xref linkend="example-random-id-4Qxe" />
       the reverse is true.
     </para>
@@ -1362,14 +1316,11 @@
       But what are the implications of
       <xref linkend="example-random-id-4Pz8" />
       and
-      <xref linkend="example-random-id-7KKM" />
-      ? The main difference is that in
-      <xref linkend="example-random-id-7KKM" />
-      , the
+      <xref linkend="example-random-id-7KKM" />? The main difference is that in
+      <xref linkend="example-random-id-7KKM" />, the
       <valsi>da</valsi>
       is said to exist in the real world of the outer bridi; but in
-      <xref linkend="example-random-id-4Pz8" />
-      , the existence is only within the inner bridi, which is a mere event that need not necessarily come to pass. So
+      <xref linkend="example-random-id-4Pz8" />, the existence is only within the inner bridi, which is a mere event that need not necessarily come to pass. So
       <xref linkend="example-random-id-7KKM" />
       means
     </para>
@@ -1401,8 +1352,7 @@
       <indexterm type="general"><primary>bridi negation</primary><secondary>two forms of</secondary>
       </indexterm>
       As explained in
-      <xref linkend="section-bridi-negation" />
-      , a bridi can be negated by inserting
+      <xref linkend="section-bridi-negation" />, a bridi can be negated by inserting
       <valsi>na</valsi>
       at the beginning of the selbri:
     </para>
@@ -1435,8 +1385,7 @@
       from before the selbri and place
       <valsi>naku</valsi>
       at the left end of the prenex. This form is called
-      <quote>external bridi negation</quote>
-      , as opposed to
+      <quote>external bridi negation</quote>, as opposed to
       <quote>internal bridi negation</quote>
       using
       <valsi>na</valsi>. The prenex version of
@@ -1513,8 +1462,7 @@
     </example>
     <para role="noindent">
       the negation of
-      <xref linkend="example-random-id-21Y5" />
-      , and
+      <xref linkend="example-random-id-21Y5" />, and
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-u1jY">
       <title><anchor xml:id="c16e9d8" /></title>
@@ -1605,8 +1553,7 @@
       <valsi>no</valsi>
       (meaning
       <quote>zero of</quote>) also involves a negation boundary. To transform a bridi containing a variable quantified with
-      <valsi>no</valsi>
-      , we must first expand it. Consider
+      <valsi>no</valsi>, we must first expand it. Consider
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-qCph">
       <title><anchor xml:id="c16e9d13" /></title>
@@ -1641,8 +1588,7 @@
       quantifier. Thus
       <quote>for no x</quote>
       means the same thing as
-      <quote>it is false that for some x</quote>
-      , and the corresponding Lojban
+      <quote>it is false that for some x</quote>, and the corresponding Lojban
       <valsi>noda</valsi>
       can be replaced by
       <jbophrase>naku su'oda</jbophrase>. Making this substitution, we get:
@@ -1703,8 +1649,7 @@
       (where
       <quote>or</quote>
       really means
-      <quote>and/or</quote>
-      ,
+      <quote>and/or</quote>,
       <quote>either or both</quote>). The following simplified recipes explain how to make some logical connectives:
     </para>
     <itemizedlist>
@@ -1714,16 +1659,14 @@
             <tertiary>simplified for logic chapter discussion</tertiary>
           </indexterm>
           To logically connect two Lojban sumti with
-          <quote>and</quote>
-          , put them both in the bridi and separate them with the cmavo
+          <quote>and</quote>, put them both in the bridi and separate them with the cmavo
           <valsi>.e</valsi>.
         </para>
       </listitem>
       <listitem>
         <para>
           To logically connect two Lojban bridi with
-          <quote>and</quote>
-          , replace the regular separator cmavo
+          <quote>and</quote>, replace the regular separator cmavo
           <valsi>.i</valsi>
           with the compound cmavo
           <valsi>.ije</valsi>.
@@ -1732,16 +1675,14 @@
       <listitem>
         <para>
           To logically connect two Lojban sumti with
-          <quote>or</quote>
-          , put them both in the bridi and separate them with the cmavo
+          <quote>or</quote>, put them both in the bridi and separate them with the cmavo
           <valsi>.a</valsi>.
         </para>
       </listitem>
       <listitem>
         <para>
           To logically connect two Lojban bridi with
-          <quote>or</quote>
-          , replace the regular separator cmavo
+          <quote>or</quote>, replace the regular separator cmavo
           <valsi>.i</valsi>
           with the compound cmavo
           <valsi>.ija</valsi>.
@@ -1754,14 +1695,12 @@
       before
       <valsi>.e</valsi>
       or
-      <valsi>.a</valsi>
-      , or between
+      <valsi>.a</valsi>, or between
       <valsi>.i</valsi>
       and
       <valsi>je</valsi>
       or
-      <valsi>ja</valsi>
-      ; likewise, one may place
+      <valsi>ja</valsi>; likewise, one may place
       <valsi>nai</valsi>
       at the end of a connective. Both
       <valsi>na</valsi>
@@ -1918,8 +1857,7 @@
     </example>
     <para role="indent">
       We cannot express this directly with
-      <valsi>na</valsi>
-      ; the apparently obvious translation
+      <valsi>na</valsi>; the apparently obvious translation
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-6mHh">
       <title><anchor xml:id="c16e11d2" /></title>
@@ -1960,8 +1898,7 @@
       <valsi>na</valsi>.
       <valsi>naku</valsi>
       is clearly a contradictory negation, given its parallel with prenex bridi negation. Using
-      <valsi>naku</valsi>
-      ,
+      <valsi>naku</valsi>,
       <xref linkend="example-random-id-hp0j" />
       can be expressed as:
     </para>
@@ -1993,8 +1930,7 @@
       When you use
       <valsi>naku</valsi>
       within a bridi, you are explicitly creating a negation boundary. As explained in
-      <xref linkend="section-negation-boundaries" />
-      , when a prenex negation boundary expressed by
+      <xref linkend="section-negation-boundaries" />, when a prenex negation boundary expressed by
       <valsi>naku</valsi>
       moves past a quantifier, the quantifier has to be inverted. The same is true for
       <valsi>naku</valsi>
@@ -2030,14 +1966,11 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-qhLG" />
-      , we moved the negation boundary rightward across the quantifier of
-      <valsi>de</valsi>
-      , forcing us to invert it. In
+      <xref linkend="example-random-id-qhLG" />, we moved the negation boundary rightward across the quantifier of
+      <valsi>de</valsi>, forcing us to invert it. In
       <xref linkend="example-random-id-qhoH" />
       we moved the negation boundary across the quantifier of
-      <valsi>da</valsi>
-      , forcing us to invert it instead.
+      <valsi>da</valsi>, forcing us to invert it instead.
       <xref linkend="example-random-id-qhnP" />
       merely switched the selbri and the negation boundary, with no effect on the quantifiers.
     </para>
@@ -2091,8 +2024,7 @@
       <indexterm type="general"><primary>indefinite sumti</primary><secondary>as implicit quantification</secondary>
       </indexterm>
       but in
-      <xref linkend="example-random-id-S6y4" />
-      , the bound variables
+      <xref linkend="example-random-id-S6y4" />, the bound variables
       <valsi>da</valsi>
       and
       <valsi>de</valsi>
@@ -2106,14 +2038,12 @@
       It is trivial to export an internal bridi negation expressed with
       <valsi>na</valsi>
       to the prenex, as we saw in
-      <xref linkend="section-negation-boundaries" />
-      ; you just move it to the left end of the prenex. In comparison, it is non-trivial to export a
+      <xref linkend="section-negation-boundaries" />; you just move it to the left end of the prenex. In comparison, it is non-trivial to export a
       <valsi>naku</valsi>
       to the prenex because of the quantifiers. The rules for exporting
       <valsi>naku</valsi>
       require that you export all of the quantified variables (implicit or explicit) along with
-      <valsi>naku</valsi>
-      , and you must export them from left to right, in the same order that they appear in the sentence. Thus
+      <valsi>naku</valsi>, and you must export them from left to right, in the same order that they appear in the sentence. Thus
       <xref linkend="example-random-id-nvtf" />
       goes into prenex form as:
     </para>
@@ -2133,8 +2063,7 @@
       We can now move the
       <valsi>naku</valsi>
       to the left end of the prenex, getting a contradictory negation that can be expressed with
-      <valsi>na</valsi>
-      :
+      <valsi>na</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-gPvc">
       <title><anchor xml:id="c16e11d11" /></title>
@@ -2170,10 +2099,8 @@
       <indexterm type="general"><primary>conversion of sentence with quantified variables</primary><secondary>technique</secondary>
       </indexterm>
       As noted in
-      <xref linkend="section-prenex-elision" />
-      , a sentence with two different quantified variables, such as
-      <xref linkend="example-random-id-msIC" />
-      , cannot always be converted with
+      <xref linkend="section-prenex-elision" />, a sentence with two different quantified variables, such as
+      <xref linkend="example-random-id-msIC" />, cannot always be converted with
       <valsi>se</valsi>
       without first exporting the quantified variables. When the variables have been exported, the sentence proper can be converted, but the quantifier order in the prenex must remain unchanged:
     </para>
@@ -2212,8 +2139,7 @@
       negation instead of
       <valsi>na</valsi>
       negation, logical manipulation in Lojban would be as difficult as in natural languages. In
-      <xref linkend="section-demorgans-law" />
-      , for example, we'll discuss DeMorgan's Law, which must be used whenever a sumti with a logical connection is moved across a negation boundary.
+      <xref linkend="section-demorgans-law" />, for example, we'll discuss DeMorgan's Law, which must be used whenever a sumti with a logical connection is moved across a negation boundary.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>naku</primary><secondary>in linked sumti places</secondary>
@@ -2264,15 +2190,13 @@
       stand for terms or sentences)
       <quote>not (p or q)</quote>
       is identical to
-      <quote>not p and not q</quote>
-      , and
+      <quote>not p and not q</quote>, and
       <quote>not (p and q)</quote>
       is identical to
       <quote>not p or not q</quote>. The corresponding changes for the other two basic Lojban connectives are:
       <quote>not (p equivalent to q)</quote>
       is identical to
-      <quote>not p exclusive-or not q</quote>
-      , and
+      <quote>not p exclusive-or not q</quote>, and
       <quote>not (p whether-or-not q)</quote>
       is identical to both
       <quote>not p whether-or-not q</quote>
@@ -2282,14 +2206,12 @@
     </para>
     <para>
       The effects of DeMorgan's Law on the logical connectives made by modifying the basic connectives with
-      <valsi>nai</valsi>
-      ,
+      <valsi>nai</valsi>,
       <valsi>na</valsi>
       and
       <valsi>se</valsi>
       can be derived directly from these rules; modify the basic connective for DeMorgan's Law by substituting from the above identities, and then, apply each
-      <valsi>nai</valsi>
-      ,
+      <valsi>nai</valsi>,
       <valsi>na</valsi>
       and
       <valsi>se</valsi>
@@ -2316,8 +2238,7 @@
       <xref linkend="section-forethought-bridi-connection" />. It suffices to know that
       <valsi>ga</valsi>
       and
-      <valsi>gi</valsi>
-      , used before each of a pair of sumti or bridi, mean
+      <valsi>gi</valsi>, used before each of a pair of sumti or bridi, mean
       <quote>either</quote>
       and
       <quote>or</quote>
@@ -2329,10 +2250,8 @@
       <quote>both</quote>
       and
       <quote>and</quote>. Furthermore,
-      <valsi>ga</valsi>
-      ,
-      <valsi>ge</valsi>
-      , and
+      <valsi>ga</valsi>,
+      <valsi>ge</valsi>, and
       <valsi>gi</valsi>
       can all be suffixed with
       <valsi>nai</valsi>
@@ -2412,16 +2331,12 @@
       The
       <valsi>ga</valsi>
       and
-      <valsi>gi</valsi>
-      , meaning
-      <quote>either-or</quote>
-      , have become
+      <valsi>gi</valsi>, meaning
+      <quote>either-or</quote>, have become
       <valsi>ge</valsi>
       and
-      <valsi>gi</valsi>
-      , meaning
-      <quote>both-and</quote>
-      , as a consequence of moving the negators into the individual bridi.
+      <valsi>gi</valsi>, meaning
+      <quote>both-and</quote>, as a consequence of moving the negators into the individual bridi.
     </para>
     <para>
       <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and bridi-tail logical connection</secondary>
@@ -2459,12 +2374,10 @@
       It is wise, before freely doing transformations such as the one from
       <xref linkend="example-random-id-qHpR" />
       to
-      <xref linkend="example-random-id-qHQ2" />
-      , that you become familiar with expanding logical connectives to separate sentences, transforming the sentences, and then recondensing. Thus, you would prove the transformation correct by the following steps. By moving its
+      <xref linkend="example-random-id-qHQ2" />, that you become familiar with expanding logical connectives to separate sentences, transforming the sentences, and then recondensing. Thus, you would prove the transformation correct by the following steps. By moving its
       <valsi>na</valsi>
       to the beginning of the prenex as a
-      <valsi>naku</valsi>
-      ,
+      <valsi>naku</valsi>,
       <xref linkend="example-random-id-qHpR" />
       becomes:
     </para>
@@ -2569,20 +2482,15 @@
   <section xml:id="section-selbri-variables">
     <title><anchor xml:id="c16s13" />selbri variables</title>
     <para>      <indexterm type="general"><primary>selbri logical variables</primary></indexterm>      <indexterm type="general"><primary>logical variables</primary><secondary>for selbri</secondary>      </indexterm>      In addition to the variables
-      <valsi>da</valsi>
-      ,
-      <valsi>de</valsi>
-      , and
+      <valsi>da</valsi>,
+      <valsi>de</valsi>, and
       <valsi>di</valsi>
       that we have seen so far, which function as sumti and belong to selma'o KOhA, there are three corresponding variables
-      <valsi>bu'a</valsi>
-      ,
-      <valsi>bu'e</valsi>
-      , and
+      <valsi>bu'a</valsi>,
+      <valsi>bu'e</valsi>, and
       <valsi>bu'i</valsi>
       which function as selbri and belong to selma'o GOhA. These new variables allow existential or universal claims which are about the relationships between objects rather than the objects themselves. We will start with the usual silly examples; the literal translation will represent
-      <valsi>bu'a</valsi>
-      ,
+      <valsi>bu'a</valsi>,
       <valsi>bu'e</valsi>
       and
       <valsi>bu'i</valsi>
@@ -2613,13 +2521,11 @@
       show how unidiomatic selbri variables are in English; Lojban sentences like
       <xref linkend="example-random-id-gEWB" />
       need to be totally reworded in English. Furthermore, when a selbri variable appears in the prenex, it is necessary to precede it with a quantifier such as
-      <valsi>su'o</valsi>
-      ; it is ungrammatical to just say
+      <valsi>su'o</valsi>; it is ungrammatical to just say
       <jbophrase>bu'a zo'u</jbophrase>. This rule is necessary because only sumti can appear in the prenex, and
       <jbophrase>su'o bu'a</jbophrase>
       is technically a sumti &ndash; in fact, it is an indefinite description like
-      <jbophrase>re nanmu</jbophrase>
-      , since
+      <jbophrase>re nanmu</jbophrase>, since
       <valsi>bu'a</valsi>
       is grammatically equivalent to a brivla like
       <valsi>nanmu</valsi>. However, indefinite descriptions involving the bu'a-series cannot be imported from the prenex.
@@ -2641,8 +2547,7 @@
       <indexterm type="general"><primary>selbri variables</primary><secondary>quantified</secondary>
       </indexterm>
       As a result, if the number before the variable is anything but
-      <valsi>su'o</valsi>
-      , the prenex is required:
+      <valsi>su'o</valsi>, the prenex is required:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-L068">
       <title><anchor xml:id="c16e13d3" /></title>
@@ -2715,16 +2620,14 @@
       <xref linkend="example-random-id-x0FP" />. Theoretically, a bare
       <valsi>.i</valsi>
       terminates the scope of the prenex. Informally, however, variables may persist for a while even after an
-      <valsi>.i</valsi>
-      , as if it were an
+      <valsi>.i</valsi>, as if it were an
       <valsi>.ije</valsi>. Prenexes that precede embedded bridi such as relative clauses and abstractions extend only to the end of the clause, as explained in
       <xref linkend="section-any" />. A prenex preceding
       <valsi>tu'e</valsi>
       &hellip;
       <valsi>tu'u</valsi>
       long-scope brackets persists until the
-      <valsi>tu'u</valsi>
-      , which may be many sentences or even paragraphs later.
+      <valsi>tu'u</valsi>, which may be many sentences or even paragraphs later.
     </para>
     <para>
       <indexterm type="general"><primary>subscripts</primary><secondary>use with logical variables</secondary>
@@ -2732,19 +2635,14 @@
       <indexterm type="general"><primary>logical variables</primary><secondary>creating more by subscripting</secondary>
       </indexterm>
       If the variables
-      <valsi>da</valsi>
-      ,
-      <valsi>de</valsi>
-      , and
+      <valsi>da</valsi>,
+      <valsi>de</valsi>, and
       <valsi>di</valsi>
       (or the selbri variables
-      <valsi>bu'a</valsi>
-      ,
-      <valsi>bu'e</valsi>
-      , and
+      <valsi>bu'a</valsi>,
+      <valsi>bu'e</valsi>, and
       <valsi>bu'i</valsi>) are insufficient in number for handling a particular problem, the Lojban approach is to add a subscript to any of them. Each possible different combination of a subscript and a variable cmavo counts as a distinct variable in Lojban. Subscripts are explained in full in
-      <xref linkend="section-subscripts-general" />
-      , but in general consist of the cmavo
+      <xref linkend="section-subscripts-general" />, but in general consist of the cmavo
       <valsi>xi</valsi>
       (of selma'o XI) followed by a number, one or more lerfu words forming a single string, or a general mathematical expression enclosed in parentheses.
     </para>

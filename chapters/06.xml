@@ -22,8 +22,7 @@
       <indexterm type="general"><primary>pro-sumti</primary><secondary>contrasted with description</secondary>
       </indexterm>
       In
-      <xref linkend="example-random-id-VKU6" />
-      ,
+      <xref linkend="example-random-id-VKU6" />,
       <valsi>mi</valsi>
       and
       <jbophrase>lo zarci</jbophrase>
@@ -47,12 +46,10 @@
           <indexterm type="general"><primary>sumti</primary><secondary>descriptions as</secondary>
           </indexterm>
           descriptions like
-          <jbophrase>lo zarci</jbophrase>
-          , which usually begin with a descriptor (called a
+          <jbophrase>lo zarci</jbophrase>, which usually begin with a descriptor (called a
           <valsi>gadri</valsi>
           in Lojban, and often called an article in English grammar) such as
-          <valsi>lo</valsi>
-          ;
+          <valsi>lo</valsi>;
         </para>
       </listitem>
       <listitem>
@@ -60,8 +57,7 @@
           <indexterm type="general"><primary>sumti</primary><secondary>pro-sumti as</secondary>
           </indexterm>
           pro-sumti, such as
-          <valsi>mi</valsi>
-          ;
+          <valsi>mi</valsi>;
         </para>
       </listitem>
       <listitem>
@@ -69,10 +65,8 @@
           <indexterm type="general"><primary>sumti</primary><secondary>names as</secondary>
           </indexterm>
           names, such as
-          <jbophrase>la .lojban.</jbophrase>
-          , which usually begin with
-          <valsi>la</valsi>
-          ;
+          <jbophrase>la .lojban.</jbophrase>, which usually begin with
+          <valsi>la</valsi>;
         </para>
       </listitem>
       <listitem>
@@ -80,14 +74,10 @@
           <indexterm type="general"><primary>sumti</primary><secondary>quotations as</secondary>
           </indexterm>
           quotations, which begin with
-          <valsi>lu</valsi>
-          ,
-          <valsi>lo'u</valsi>
-          ,
-          <valsi>zo</valsi>
-          , or
-          <valsi>zoi</valsi>
-          ;
+          <valsi>lu</valsi>,
+          <valsi>lo'u</valsi>,
+          <valsi>zo</valsi>, or
+          <valsi>zoi</valsi>;
         </para>
       </listitem>
       <listitem>
@@ -112,10 +102,8 @@
     <para role="indent">
       <xref linkend="example-random-id-Dx1s" />
       exhibits
-      <valsi>ko</valsi>
-      , a pro-sumti; and
-      <jbophrase>la .lojban.</jbophrase>
-      , a name.
+      <valsi>ko</valsi>, a pro-sumti; and
+      <jbophrase>la .lojban.</jbophrase>, a name.
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-v1mS">
       <title>
@@ -138,12 +126,9 @@
     <para role="indent">
       <xref linkend="example-random-id-v1mS" />
       exhibits
-      <valsi>mi</valsi>
-      , a pro-sumti;
-      <jbophrase>lu e'osai li'u</jbophrase>
-      , a quotation; and
-      <jbophrase>lo tcidu</jbophrase>
-      , a description.
+      <valsi>mi</valsi>, a pro-sumti;
+      <jbophrase>lu e'osai li'u</jbophrase>, a quotation; and
+      <jbophrase>lo tcidu</jbophrase>, a description.
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-0YaH">
       <title><anchor xml:id="c6e1d4" /><indexterm type="lojban-word"><primary>li</primary></indexterm></title>
@@ -157,17 +142,13 @@
     <para role="indent">
       <xref linkend="example-random-id-0YaH" />
       exhibits
-      <valsi>ti</valsi>
-      , a pro-sumti; and
-      <jbophrase>li ci</jbophrase>
-      , a number.
+      <valsi>ti</valsi>, a pro-sumti; and
+      <jbophrase>li ci</jbophrase>, a number.
     </para>
     <para>
       Most of this chapter is about descriptions, as they have the most complicated syntax and usage. Some attention is also given to names, which are closely interwoven with descriptions. Pro-sumti, numbers, and quotations are described in more detail in
-      <xref linkend="chapter-anaphoric-cmavo" />
-      ,
-      <xref linkend="chapter-mekso" />
-      , and
+      <xref linkend="chapter-anaphoric-cmavo" />,
+      <xref linkend="chapter-mekso" />, and
       <xref linkend="chapter-structure" />
       respectively, so this chapter only gives summaries of their forms and uses. See
       <xref linkend="section-pro-sumti" />
@@ -323,8 +304,7 @@
 
     <para>
       In all descriptions with
-      <valsi>le</valsi>
-      , the listener is presumed to either know what I have in mind or else not to be concerned at present (perhaps I will give more identifying details later). In particular, I might be pointing at the supposed cat or cats:
+      <valsi>le</valsi>, the listener is presumed to either know what I have in mind or else not to be concerned at present (perhaps I will give more identifying details later). In particular, I might be pointing at the supposed cat or cats:
       <xref linkend="example-random-id-PutX" />
       would then be perfectly intelligible, since
       <jbophrase>le mlatu</jbophrase>
@@ -355,8 +335,7 @@
       <indexterm type="lojban-word"><primary>la</primary><secondary>implications of</secondary>
       </indexterm>
       The last descriptor of this section is
-      <valsi>la</valsi>
-      , which indicates that the selbri which follows it has been dissociated from its normal meaning and is being used as a name. Like
+      <valsi>la</valsi>, which indicates that the selbri which follows it has been dissociated from its normal meaning and is being used as a name. Like
       <valsi>le</valsi>
       descriptions,
       <valsi>la</valsi>
@@ -387,19 +366,15 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-PrGp" />
-      ,
+      <xref linkend="example-random-id-PrGp" />,
       <jbophrase>la cribe</jbophrase>
       refers to someone whose naming predicate is
-      <valsi>cribe</valsi>
-      , i.e.
+      <valsi>cribe</valsi>, i.e.
       <quote>Bear</quote>. In English, a name need not mean anything, or at least not anything obvious. The name
       <quote>Frank</quote>
       coincides with the English word
-      <quote>frank</quote>
-      , meaning
-      <quote>honest</quote>
-      , and so one way of translating
+      <quote>frank</quote>, meaning
+      <quote>honest</quote>, and so one way of translating
       <quote>Frank ate some cheese</quote>
       into Lojban would be:
     </para>
@@ -524,8 +499,7 @@
       <indexterm type="lojban-word"><primary>ku</primary></indexterm>
       The elidable terminator for all descriptions is
       <valsi>ku</valsi>. It can almost always be omitted with no danger of ambiguity. The main exceptions are in certain uses of relative clauses, which are discussed in
-      <xref linkend="section-descriptors" />
-      , and in the case of a description immediately preceding the selbri. In this latter case, using an explicit
+      <xref linkend="section-descriptors" />, and in the case of a description immediately preceding the selbri. In this latter case, using an explicit
       <valsi>cu</valsi>
       before the selbri makes the
       <valsi>ku</valsi>
@@ -847,8 +821,7 @@
       <indexterm type="general"><primary>typical objects</primary><secondary>determining characteristics of</secondary>
       </indexterm>
       What is this
-      <quote>typical lion</quote>
-      ? Surely it is not any particular lion, because no lion has all of the
+      <quote>typical lion</quote>? Surely it is not any particular lion, because no lion has all of the
       <quote>typical</quote>
       characteristics, and (worse yet) some characteristics that all real lions have can't be viewed as typical. For example, all real lions are either male or female, but it would be bizarre to suppose that the typical lion is either one. So the typical lion has no particular sex, but does have a color (golden brown), a residence (Africa), a diet (game), and so on. Likewise we can say that
     </para>
@@ -888,8 +861,7 @@
       may be explained thus: the typical lion is an imaginary lion-abstraction which best exemplifies the members of the set of lions. There is a similar relationship between
       <valsi>le'e</valsi>
       and
-      <valsi>le'i</valsi>
-      :
+      <valsi>le'i</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-D88V">
       <title><anchor xml:id="c6e5d3" /></title>
@@ -947,17 +919,14 @@
       <indexterm type="general"><primary>typical Smith</primary><secondary>example</secondary>
       </indexterm>
 
-      <indexterm type="general"><primary>
-          name equivalent for
-          <quote>typical</quote>
-        </primary>
+      <indexterm type="general"><primary>name equivalent for
+          <quote>typical</quote></primary>
         <secondary>rationale for lack of</secondary>
       </indexterm>
       Note that there is no naming equivalent of
       <valsi>lo'e</valsi>
       and
-      <valsi>le'e</valsi>
-      , because there is no need, as a rule, for a
+      <valsi>le'e</valsi>, because there is no need, as a rule, for a
       <quote>typical George</quote>
       or a
       <quote>typical Smith</quote>. People or things who share a common name do not, in general, have any other common attributes worth mentioning.
@@ -982,16 +951,11 @@
       <indexterm type="general"><primary>quantifiers</primary></indexterm>
       Quantifiers tell us how many: in the case of quantifiers with sumti, how many things we are talking about. In Lojban, quantifiers are expressed by numbers and mathematical expressions: a large topic discussed in some detail in
       <xref linkend="chapter-mekso" />. For the purposes of this chapter, a simplified treatment will suffice. Our examples will employ either the simple Lojban numbers
-      <valsi>pa</valsi>
-      ,
-      <valsi>re</valsi>
-      ,
-      <valsi>ci</valsi>
-      ,
-      <valsi>vo</valsi>
-      , and
-      <valsi>mu</valsi>
-      , meaning
+      <valsi>pa</valsi>,
+      <valsi>re</valsi>,
+      <valsi>ci</valsi>,
+      <valsi>vo</valsi>, and
+      <valsi>mu</valsi>, meaning
       <quote>one</quote>,
       <quote>two</quote>,
       <quote>three</quote>,
@@ -1033,8 +997,7 @@
       in the latter example. Although
       <valsi>re</valsi>
       by itself means
-      <quote>two</quote>
-      , when used as a quantifier it means
+      <quote>two</quote>, when used as a quantifier it means
       <quote>two-of</quote>. Out of the listeners (however many there are), two (we are not told which ones) are asserted to be
       <quote>walkers on the ice</quote>. Implicitly, the others (if any) are not walkers on the ice. In Lojban, you cannot say
       <quote>I own three shoes</quote>
@@ -1118,10 +1081,8 @@
       <indexterm type="general"><primary>quantifiers</primary><secondary>inner</secondary>
       </indexterm>
       When discussing descriptions, this ordinary quantifier is called an
-      <quote>outer quantifier</quote>
-      , since it appears outside the description. But there is another possible location for a quantifier: between the descriptor and the selbri. This quantifier is called an
-      <quote>inner quantifier</quote>
-      , and its meaning is quite different: it tells the listener how many things the description refers to altogether.
+      <quote>outer quantifier</quote>, since it appears outside the description. But there is another possible location for a quantifier: between the descriptor and the selbri. This quantifier is called an
+      <quote>inner quantifier</quote>, and its meaning is quite different: it tells the listener how many things the description refers to altogether.
     </para>
     <para>
       For example, the context of
@@ -1141,8 +1102,7 @@
     </example>
     <para role="indent">
       (As explained in the discussion of
-      <xref linkend="example-random-id-gLpy" />
-      , simple numbers like those in
+      <xref linkend="example-random-id-gLpy" />, simple numbers like those in
       <xref linkend="example-random-id-X3iY" />
       must be exact: it therefore follows that the third dog cannot be white.)
     </para>
@@ -1303,7 +1263,7 @@
   </section>
   <section xml:id="section-sumti-based-descriptions">
     <title><anchor xml:id="c6s9" />sumti-based descriptions</title>
-    <para>      As stated in      <xref linkend="section-basic-descriptors" />      , most descriptions consist of just a descriptor and a selbri. (In this chapter, the selbri have always been single gismu, but of course any selbri, however complex, can be employed in a description. The syntax and semantics of selbri are explained in      <xref linkend="chapter-selbri" />.) In the intervening sections, inner and outer quantifiers have been added to the syntax. Now it is time to discuss a description of a radically different kind: the sumti-based description.
+    <para>      As stated in      <xref linkend="section-basic-descriptors" />, most descriptions consist of just a descriptor and a selbri. (In this chapter, the selbri have always been single gismu, but of course any selbri, however complex, can be employed in a description. The syntax and semantics of selbri are explained in      <xref linkend="chapter-selbri" />.) In the intervening sections, inner and outer quantifiers have been added to the syntax. Now it is time to discuss a description of a radically different kind: the sumti-based description.
     </para>
 
     <para>
@@ -1521,10 +1481,8 @@
     <para role="indent"><indexterm type="general"><primary>referent</primary><secondary>referring to with &quot;la'e&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>la'e</primary><secondary>effect of on meaning</secondary>
       </indexterm><indexterm type="general"><primary>dereferencing a pointer</primary><secondary>with &quot;la'e&quot;</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>la'e</primary><secondary>
-          as short for
-          <jbophrase>le selsinxa be</jbophrase>
-        </secondary>
+      </indexterm><indexterm type="lojban-word"><primary>la'e</primary><secondary>as short for
+          <jbophrase>le selsinxa be</jbophrase></secondary>
       </indexterm>So when <valsi>la'e</valsi> is prefixed to a sumti referring to a symbol, the result is a sumti referring to the referent of that symbol. (In computer jargon, <valsi>la'e</valsi> dereferences a pointer.)</para>
     <para>By bringing in a sumti qualifier, we turn a false sentence (<xref linkend="example-random-id-6W3v" />), one that follows its literal English equivalent too closely, into a true sentence (<xref linkend="example-random-id-Ajty" />), and we don't have to change it much to do so; in particular, the structure stays the same. Most sumti qualifiers do this general kind of job.</para>
     <para><indexterm type="general"><primary>symbol</primary><secondary>referring to with &quot;lu'e&quot;</secondary>
@@ -1558,8 +1516,7 @@
     </example>
     <para role="noindent">
       which is equivalent to
-      <xref linkend="example-random-id-7ytm" />
-      , but longer.
+      <xref linkend="example-random-id-7ytm" />, but longer.
     </para>
     <para><indexterm type="general"><primary>sequence</primary><secondary>contrasted with set</secondary>
       </indexterm><indexterm type="lojban-word"><primary>vu'i</primary><secondary>use for creating sequence</secondary>
@@ -1685,7 +1642,7 @@
   </section>
   <section xml:id="section-vocative-syntax">
     <title><anchor xml:id="c6s11" />The syntax of vocative phrases</title>
-    <para><indexterm type="general"><primary>vocative phrases</primary><secondary>          as a          <quote>free modifier</quote>        </secondary>      </indexterm>Vocative phrases are not sumti, but they are explained in this chapter because their syntax is very similar to that of sumti. Grammatically, a vocative phrase is one of the so-called <quote>free modifiers</quote> of Lojban, along with subscripts, parentheses, and various other constructs explained in <xref linkend="chapter-structure" />. They can be placed after many, but not all, constructions of the grammar: in general, after any elidable terminator (which, however, must not then be elided!), at the beginnings and ends of sentences, and in many other places.</para>
+    <para><indexterm type="general"><primary>vocative phrases</primary><secondary>as a          <quote>free modifier</quote></secondary>      </indexterm>Vocative phrases are not sumti, but they are explained in this chapter because their syntax is very similar to that of sumti. Grammatically, a vocative phrase is one of the so-called <quote>free modifiers</quote> of Lojban, along with subscripts, parentheses, and various other constructs explained in <xref linkend="chapter-structure" />. They can be placed after many, but not all, constructions of the grammar: in general, after any elidable terminator (which, however, must not then be elided!), at the beginnings and ends of sentences, and in many other places.</para>
     <para>
       <indexterm type="general"><primary>vocative phrase</primary><secondary>purpose of</secondary>
       </indexterm>
@@ -1716,8 +1673,7 @@
       <indexterm type="general"><primary>vocative word</primary><secondary>phrase following</secondary>
       </indexterm>
       In these cases, the person being addressed is obvious from the context. However, a vocative word (more precisely, one or more cmavo of COI, possibly followed by
-      <valsi>doi</valsi>
-      , or else just
+      <valsi>doi</valsi>, or else just
       <valsi>doi</valsi>
       by itself) can be followed by one of several kinds of phrases, all of which are intended to indicate the addressee. The simplest case is a cmevla (name-word):
     </para>
@@ -1752,8 +1708,7 @@
       <indexterm type="general"><primary>vocative phrase</primary><secondary>forms of</secondary>
       </indexterm>
       In place of a cmevla, a description may appear, lacking its descriptor, which is understood to be
-      <valsi>le</valsi>
-      :
+      <valsi>le</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-V530">
       <title><anchor xml:id="c6e11d6" /></title>
@@ -1848,8 +1803,7 @@
     </example>
     <para role="indent">
       As usual for this chapter, the full syntax of vocative phrases has not been explained: relative clauses, discussed in
-      <xref linkend="chapter-relative-clauses" />
-      , make for more possibilities.
+      <xref linkend="chapter-relative-clauses" />, make for more possibilities.
     </para>
   </section>
   <section xml:id="section-names">
@@ -2005,19 +1959,12 @@
     </para>
     <para>
       <indexterm type="general"><primary>personal pro-sumti</primary></indexterm>
-      Personal pro-sumti (
-      <valsi>mi</valsi>
-      ,
-      <valsi>do</valsi>
-      ,
-      <valsi>mi'o</valsi>
-      ,
-      <valsi>mi'a</valsi>
-      ,
-      <valsi>ma'a</valsi>
-      ,
-      <valsi>do'o</valsi>
-      ,
+      Personal pro-sumti (<valsi>mi</valsi>,
+      <valsi>do</valsi>,
+      <valsi>mi'o</valsi>,
+      <valsi>mi'a</valsi>,
+      <valsi>ma'a</valsi>,
+      <valsi>do'o</valsi>,
       <valsi>ko</valsi>) refer to the speaker or the listener or both, with or without third parties:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-PHPi">
@@ -2032,12 +1979,9 @@
       <indexterm type="general"><primary>personal pro-sumti</primary><secondary>plural reference of</secondary>
       </indexterm>
       The plural personal pro-sumti
-      <valsi>mi'o</valsi>
-      ,
-      <valsi>mi'a</valsi>
-      ,
-      <valsi>ma'a</valsi>
-      , and
+      <valsi>mi'o</valsi>,
+      <valsi>mi'a</valsi>,
+      <valsi>ma'a</valsi>, and
       <valsi>do'o</valsi>
       refer to the relevant combinations of people (you and I, I and others, you and I and others, you and others). As with any plural reference, the context decides whether they satisfy a selbri one by one or together (see
       <xref linkend="section-masses" />). The most natural reading of
@@ -2047,25 +1991,15 @@
 
     <para>
       <indexterm type="general"><primary>definable pro-sumti</primary></indexterm>
-      Definable pro-sumti (
-      <valsi>ko'a</valsi>
-      ,
-      <valsi>ko'e</valsi>
-      ,
-      <valsi>ko'i</valsi>
-      ,
-      <valsi>ko'o</valsi>
-      ,
-      <valsi>ko'u</valsi>
-      ,
-      <valsi>fo'a</valsi>
-      ,
-      <valsi>fo'e</valsi>
-      ,
-      <valsi>fo'i</valsi>
-      ,
-      <valsi>fo'o</valsi>
-      ,
+      Definable pro-sumti (<valsi>ko'a</valsi>,
+      <valsi>ko'e</valsi>,
+      <valsi>ko'i</valsi>,
+      <valsi>ko'o</valsi>,
+      <valsi>ko'u</valsi>,
+      <valsi>fo'a</valsi>,
+      <valsi>fo'e</valsi>,
+      <valsi>fo'i</valsi>,
+      <valsi>fo'o</valsi>,
       <valsi>fo'u</valsi>) refer to whatever the speaker has explicitly made them refer to. This reference is accomplished with
       <valsi>goi</valsi>
       (of selma'o GOI), which means
@@ -2081,11 +2015,8 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>quantificational pro-sumti</primary></indexterm>
-      Quantificational pro-sumti (
-      <valsi>da</valsi>
-      ,
-      <valsi>de</valsi>
-      ,
+      Quantificational pro-sumti (<valsi>da</valsi>,
+      <valsi>de</valsi>,
       <valsi>di</valsi>) are used as variables in bridi involving predicate logic:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-FVj8">
@@ -2105,22 +2036,16 @@
       <indexterm type="general"><primary>quantificational pro-sumti</primary><secondary>implicit quantification rules</secondary>
       </indexterm>
       (This is not the same as
-      <quote>All persons love a certain fish</quote>
-      ; the difference between the two is one of quantifier order.) The da-series has its own conventions for quantification. Roughly, a bare da means su'o da on first use, and after that it continues to refer to the same things.
+      <quote>All persons love a certain fish</quote>; the difference between the two is one of quantifier order.) The da-series has its own conventions for quantification. Roughly, a bare da means su'o da on first use, and after that it continues to refer to the same things.
       <xref linkend="chapter-quantifiers" />
       discusses these conventions in detail.
     </para>
     <para>
       <indexterm type="general"><primary>reflexive pro-sumti</primary></indexterm>
-      Reflexive pro-sumti (
-      <valsi>vo'a</valsi>
-      ,
-      <valsi>vo'e</valsi>
-      ,
-      <valsi>vo'i</valsi>
-      ,
-      <valsi>vo'o</valsi>
-      ,
+      Reflexive pro-sumti (<valsi>vo'a</valsi>,
+      <valsi>vo'e</valsi>,
+      <valsi>vo'i</valsi>,
+      <valsi>vo'o</valsi>,
       <valsi>vo'u</valsi>) refer to the same referents as sumti filling other places in the same bridi, with the effect that the same thing is referred to twice:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-nMse">
@@ -2134,11 +2059,8 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>back-counting pro-sumti</primary></indexterm>
-      Back-counting pro-sumti (
-      <valsi>ri</valsi>
-      ,
-      <valsi>ra</valsi>
-      ,
+      Back-counting pro-sumti (<valsi>ri</valsi>,
+      <valsi>ra</valsi>,
       <valsi>ru</valsi>) refer to the referents of previous sumti counted backwards from the pro-sumti:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-cjTj">
@@ -2152,11 +2074,8 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>indefinite pro-sumti</primary></indexterm>
-      Indefinite pro-sumti (
-      <valsi>zo'e</valsi>
-      ,
-      <valsi>zu'i</valsi>
-      ,
+      Indefinite pro-sumti (<valsi>zo'e</valsi>,
+      <valsi>zu'i</valsi>,
       <valsi>zi'o</valsi>) refer to something which is unspecified:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-d5Ee">
@@ -2175,11 +2094,8 @@
       </indexterm>The word <valsi>zo'e</valsi> refers to whatever unspecified thing or things make the bridi sensible in the context. It is the value the speaker didn't bother to spell out, and it is a referring expression like any other. In fact, you can think of every description as a <valsi>zo'e</valsi> with an explanation attached: <jbophrase>lo zarci</jbophrase> is, in effect, <quote><valsi>zo'e</valsi> which is a market</quote>.</para>
     <para>
       <indexterm type="general"><primary>demonstrative pro-sumti</primary></indexterm>
-      Demonstrative pro-sumti (
-      <valsi>ti</valsi>
-      ,
-      <valsi>ta</valsi>
-      ,
+      Demonstrative pro-sumti (<valsi>ti</valsi>,
+      <valsi>ta</valsi>,
       <valsi>tu</valsi>) refer to things pointed at by the speaker, or when pointing is not possible, to things near or far from the speaker:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-aqfJ">
@@ -2197,21 +2113,13 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>metalinguistic pro-sumti</primary></indexterm>
-      Metalinguistic pro-sumti (
-      <valsi>di'u</valsi>
-      ,
-      <valsi>de'u</valsi>
-      ,
-      <valsi>da'u</valsi>
-      ,
-      <valsi>di'e</valsi>
-      ,
-      <valsi>de'e</valsi>
-      ,
-      <valsi>da'e</valsi>
-      ,
-      <valsi>dei</valsi>
-      ,
+      Metalinguistic pro-sumti (<valsi>di'u</valsi>,
+      <valsi>de'u</valsi>,
+      <valsi>da'u</valsi>,
+      <valsi>di'e</valsi>,
+      <valsi>de'e</valsi>,
+      <valsi>da'e</valsi>,
+      <valsi>dei</valsi>,
       <valsi>do'i</valsi>) refer to spoken or written utterances, either preceding, following, or the same as the current utterance.
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-8VYF">
@@ -2228,8 +2136,7 @@
     </example>
     <para>
       <indexterm type="general"><primary>relative pro-sumti</primary></indexterm>
-      The relative pro-sumti (
-      <valsi>ke'a</valsi>) is used within relative clauses (see
+      The relative pro-sumti (<valsi>ke'a</valsi>) is used within relative clauses (see
       <xref linkend="chapter-relative-clauses" />
       for a discussion of relative clauses) to refer to whatever sumti the relative clause is attached to.
     </para>
@@ -2248,8 +2155,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>question pro-sumti</primary></indexterm>
-      The question pro-sumti (
-      <valsi>ma</valsi>) is used to ask questions which request the listener to supply a sumti which will make the question into a truth:
+      The question pro-sumti (<valsi>ma</valsi>) is used to ask questions which request the listener to supply a sumti which will make the question into a truth:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9tSb">
       <title><anchor xml:id="c6e13d10" /></title>
@@ -2304,9 +2210,7 @@
         </gloss>
         <natlang>
           I say
-          <quote>
-            <jbophrase valid="false">li mi</jbophrase>
-          </quote>.
+          <quote><jbophrase valid="false">li mi</jbophrase></quote>.
         </natlang>
       </interlinear-gloss>
     </example>
@@ -2400,8 +2304,7 @@
       An alternative to
       <valsi>li</valsi>
       is
-      <valsi>me'o</valsi>
-      , also of selma'o LI. Number expressions beginning with
+      <valsi>me'o</valsi>, also of selma'o LI. Number expressions beginning with
       <valsi>me'o</valsi>
       refer to the actual expression, rather than its value. Thus
       <xref linkend="example-random-id-qLIm" />
@@ -2416,9 +2319,7 @@
         <jbo>me'o vo</jbo>
         <gloss>the-expression four</gloss>
         <natlang>
-          <quote>
-            <dbinlinemath>4</dbinlinemath>
-          </quote>
+          <quote><dbinlinemath>4</dbinlinemath></quote>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -2430,9 +2331,7 @@
         <jbo>me'o re su'i re</jbo>
         <gloss>the-expression two plus two</gloss>
         <natlang>
-          <quote>
-            <dbinlinemath>2+2</dbinlinemath>
-          </quote>
+          <quote><dbinlinemath>2+2</dbinlinemath></quote>
         </natlang>
       </interlinear-gloss>
     </example>

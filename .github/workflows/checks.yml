@@ -42,6 +42,10 @@ jobs:
         run: |
           ruby scripts/test-lint-place-names.rb
           ruby scripts/lint-place-names.rb chapters/*.xml
+      - name: Chapter selmaho and cmavo markup uses the right tag
+        run: |
+          ruby scripts/test-lint-selmaho-markup.rb
+          ruby scripts/lint-selmaho-markup.rb chapters/*.xml
       - name: Assemble book (build header + chapters) and check well-formedness
         run: |
           { cat scripts/header.xml chapters/*.xml; echo '</book>'; } > book-assembled.xml

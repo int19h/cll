@@ -50,6 +50,38 @@ class MathMLCheckTest(unittest.TestCase):
                 self.page(mutation)
                 self.check(self.root, failure=failure)
 
+    def test_checks_the_whole_unspaced_run(self):
+        for suffix in ('(s)', '—more', '…', 'word', '🄰'):
+            with self.subTest(suffix=suffix):
+                for markup in (f'{BOX} <em>{suffix}</em>', f'<em>{suffix}</em> {BOX}',
+                               f'<span class="math-keep">{BOX}<em>{suffix}</em></span>'):
+                    self.page(markup)
+                    self.check(self.root)
+                for markup in (f'{BOX}<em>{suffix}</em>', f'<em>{suffix}</em>{BOX}'):
+                    self.page(markup)
+                    self.check(self.root, failure='without a shared math-keep group')
+        # The first character is joined. The rest of the run must be joined too.
+        self.page(f'<span class="math-keep">{BOX}(</span><em>s)</em>')
+        self.check(self.root, failure='without a shared math-keep group')
+
+    def test_equals_sign_must_share_a_group_with_both_formulas(self):
+        other = BOX.replace('<mi>x</mi>', '<mi>y</mi>')
+        self.page(f'<span class="math-keep">{BOX}={other}</span>')
+        self.check(self.root)
+        for markup in (f'<span class="math-keep">{BOX}=</span>{other}',
+                       f'{BOX}<span class="math-keep">={other}</span>'):
+            self.page(markup)
+            self.check(self.root, failure='without a shared math-keep group')
+
+    def test_non_xml_whitespace_is_content_inside_math_boxes(self):
+        self.page(BOX.replace(MATH, f' \n{MATH}\t '))
+        self.check(self.root)
+        for space in ('&#160;', '&#8239;', '&#8195;'):
+            for content in (space + MATH, MATH + space):
+                with self.subTest(content=content):
+                    self.page(BOX.replace(MATH, content))
+                    self.check(self.root, failure='content other than one math element')
+
     def test_html_fixture_requires_pages_and_card_table_independently(self):
         self.page(GROUP)
         self.check(self.root, '--expect-cards', failure='no inline MathML in cards')

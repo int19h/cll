@@ -11,8 +11,7 @@ from zipfile import ZipFile
 MATH = '{http://www.w3.org/1998/Math/MathML}math'
 PAGE_EXTENSIONS = {'.html', '.xhtml'}
 INLINE = set('a abbr b bdi bdo cite code del em i ins kbd q s samp small span strong sub sup time u var'.split())
-OPENING = frozenset('([{“‘«‹"\'/-')
-CLOSING = frozenset(')]}”’»›"\'.,;:!?/-')
+XML_WHITESPACE = " \t\r\n"
 CARD_FILE = 'assets/scripts/words-data.js'
 
 
@@ -80,18 +79,18 @@ def flow(node, groups=()):
         yield None, ()
 
 
-def detached_marks(events, index, direction):
-    marks = OPENING if direction < 0 else CLOSING
+def detached_text(events, index, direction):
+    """Follow the adjacent run across text nodes until a real separator."""
+    edge = -1 if direction < 0 else 0
     math_groups = events[index][1]
     while 0 <= index + direction < len(events):
         index += direction
         text, groups = events[index]
-        if not isinstance(text, str):
+        if not isinstance(text, str) or text[edge].isspace():
             return False
-        edge = text[::-1] if direction < 0 else text
-        if edge[0] in marks and not any(group in groups for group in math_groups):
+        if not any(group in groups for group in math_groups):
             return True
-        if not all(char in marks for char in edge):
+        if any(char.isspace() for char in text):
             return False
     return False
 
@@ -122,15 +121,15 @@ def check(path, required):
                         problem('inline MathML without a math-nobreak box')
             if 'math-nobreak' in classes(node):
                 counts['math-nobreak'] += 1
-                if (len(node) != 1 or node[0].tag != MATH or (node.text or '').strip()
-                        or (node[0].tail or '').strip()):
+                if (len(node) != 1 or node[0].tag != MATH or (node.text or '').strip(XML_WHITESPACE)
+                        or (node[0].tail or '').strip(XML_WHITESPACE)):
                     problem('math-nobreak with content other than one math element')
         events = list(flow(root))
         for i, (node, _) in enumerate(events):
             if isinstance(node, ET.Element):
                 for direction in (-1, 1):
-                    if detached_marks(events, i, direction):
-                        problem('punctuation beside inline MathML without a shared math-keep group')
+                    if detached_text(events, i, direction):
+                        problem('attached text beside inline MathML without a shared math-keep group')
     print(f"{path}: {counts['MathML']} MathML expressions and {counts['math-nobreak']} inline boxes"
           f" ({sources['pages']} page, {sources['cards']} card and {sources['notes']} note inline formulas)")
     for label, name in first.items():

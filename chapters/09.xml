@@ -15,8 +15,7 @@
       <indexterm type="general"><primary>sumti</primary><secondary>definition</secondary>
       </indexterm>
       The basic type of Lojban sentence is the bridi: a claim by the speaker that certain objects are related in a certain way. The objects are expressed by Lojban grammatical forms called
-      <valsi>sumti</valsi>
-      ; the relationship is expressed by the Lojban grammatical form called a
+      <valsi>sumti</valsi>; the relationship is expressed by the Lojban grammatical form called a
       <valsi>selbri</valsi>.
     </para>
     <para>
@@ -48,8 +47,7 @@
       <indexterm type="lojban-word"><primary>klama</primary><secondary>place structure of</secondary>
       </indexterm>
       The stock example of a place structure is that of the gismu
-      <valsi>klama</valsi>
-      :
+      <valsi>klama</valsi>:
     </para>
     <definition>
       <valsi>klama</valsi>
@@ -146,8 +144,7 @@
     </informaltable>
     <para>
       (Note: Many of the examples in the rest of this chapter will turn out to have the same meaning as
-      <xref linkend="example-random-id-Ji94" />
-      ; this fact will not be reiterated.)
+      <xref linkend="example-random-id-Ji94" />; this fact will not be reiterated.)
     </para>
     <para>
       <indexterm type="general"><primary>bridi</primary><secondary>non-standard form</secondary>
@@ -157,8 +154,7 @@
       <indexterm type="general"><primary>bridi</primary><secondary>standard form of</secondary>
       </indexterm>
       This ordering, with the <place>x1</place> place before the selbri and all other places in natural order after the selbri, is called
-      <quote>standard bridi form</quote>
-      , and it serves equally in main sentences and in subordinate clauses. However, many other forms are possible, such as:
+      <quote>standard bridi form</quote>, and it serves equally in main sentences and in subordinate clauses. However, many other forms are possible, such as:
     </para>
 
 
@@ -202,8 +198,7 @@
       places emphasis on the selbri (because it is at the end);
       <xref linkend="example-random-id-vzNY" />
       emphasizes
-      <jbophrase>la .bastn.</jbophrase>
-      , because it has been moved before the selbri. Moving more than one component may dilute this emphasis. It is permitted, but this book assigns no particular stylistic significance to drastic reordering.
+      <jbophrase>la .bastn.</jbophrase>, because it has been moved before the selbri. Moving more than one component may dilute this emphasis. It is permitted, but this book assigns no particular stylistic significance to drastic reordering.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>cu</primary><secondary>effect on elidable terminators</secondary>
@@ -270,8 +265,7 @@
       <indexterm type="general"><primary>bridi</primary><secondary>omitting the first sumti place</secondary>
       </indexterm>
       Here the <place>x1</place> place is empty: the listener must guess from context who is going to Boston. In
-      <xref linkend="example-random-id-aQtM" />
-      ,
+      <xref linkend="example-random-id-aQtM" />,
       <valsi>klama</valsi>
       is glossed
       <quote>a goer</quote>
@@ -284,8 +278,7 @@
       <xref linkend="example-random-id-aQtM" />
       is not a command, simply a normal statement with the <place>x1</place> place unspecified, causing the emphasis to fall on the selbri
       <valsi>klama</valsi>. Such a bridi, with empty <place>x1</place>, is called an
-      <quote>observative</quote>
-      , because it is suited to calling on the listener to observe something in the environment which would belong in the <place>x1</place> place. The third translation above shows this observative nature. Sometimes it is the relationship itself which the listener is asked to observe.
+      <quote>observative</quote>, because it is suited to calling on the listener to observe something in the environment which would belong in the <place>x1</place> place. The third translation above shows this observative nature. Sometimes it is the relationship itself which the listener is asked to observe.
     </para>
 
     <para>
@@ -405,16 +398,11 @@
       <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>syntax of</secondary>
       </indexterm>
       In sentences like
-      <xref linkend="example-random-id-Ji94" />
-      , it is easy to get lost and forget which sumti falls in which place, especially if the sumti are more complicated than simple names or descriptions. The place structure tags of selma'o FA may be used to help clarify place structures. The five cmavo
-      <valsi>fa</valsi>
-      ,
-      <valsi>fe</valsi>
-      ,
-      <valsi>fi</valsi>
-      ,
-      <valsi>fo</valsi>
-      , and
+      <xref linkend="example-random-id-Ji94" />, it is easy to get lost and forget which sumti falls in which place, especially if the sumti are more complicated than simple names or descriptions. The place structure tags of selma'o FA may be used to help clarify place structures. The five cmavo
+      <valsi>fa</valsi>,
+      <valsi>fe</valsi>,
+      <valsi>fi</valsi>,
+      <valsi>fo</valsi>, and
       <valsi>fu</valsi>
       may be inserted just before the sumti in the <place>x1</place> to <place>x5</place> places respectively:
     </para>
@@ -443,8 +431,7 @@
       <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>effect on place structure</secondary>
       </indexterm>
       In
-      <xref linkend="example-random-id-yLop" />
-      , the tag
+      <xref linkend="example-random-id-yLop" />, the tag
       <valsi>fu</valsi>
       before
       <jbophrase>lo karce</jbophrase>
@@ -459,8 +446,7 @@
     </para>
     <para>
       In
-      <xref linkend="example-random-id-yLop" />
-      , the tags are overkill; they serve only to make
+      <xref linkend="example-random-id-yLop" />, the tags are overkill; they serve only to make
       <xref linkend="example-random-id-Ji94" />
       even longer than it is. Here is a better illustration of the use of FA tags for clarification:
     </para>
@@ -478,8 +464,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-3CPJ" />
-      , the place structure of
+      <xref linkend="example-random-id-3CPJ" />, the place structure of
       <valsi>klama</valsi>
       is as follows:
     </para>
@@ -523,8 +508,7 @@
       The
       <valsi>fi</valsi>
       tag serves to remind the hearer that what follows is in the <place>x3</place> place of
-      <valsi>klama</valsi>
-      ; after listening to the complex sumti occupying the <place>x2</place> place, it's easy to get lost.
+      <valsi>klama</valsi>; after listening to the complex sumti occupying the <place>x2</place> place, it's easy to get lost.
     </para>
     <para>
       <indexterm type="general"><primary>sumti</primary><secondary>re-ordering with FA</secondary>
@@ -558,8 +542,7 @@
       Note that no
       <valsi>cu</valsi>
       is permitted before the selbri in
-      <xref linkend="example-random-id-YmN2" />
-      , because
+      <xref linkend="example-random-id-YmN2" />, because
       <valsi>cu</valsi>
       separates the selbri from any preceding sumti, and
       <xref linkend="example-random-id-YmN2" />
@@ -583,8 +566,7 @@
       exhibits the reverse of the standard bridi form seen in
       <xref linkend="example-random-id-Ji94" />
       and
-      <xref linkend="example-random-id-yLop" />
-      , but still means exactly the same thing. If the FA tags were left out, however, producing:
+      <xref linkend="example-random-id-yLop" />, but still means exactly the same thing. If the FA tags were left out, however, producing:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-j7Nu">
       <title><anchor xml:id="c9e3d5" /></title>
@@ -628,8 +610,7 @@
       Here the <place>x1</place> and <place>x4</place> places are empty, and so no sumti are tagged with
       <valsi>fa</valsi>
       or
-      <valsi>fo</valsi>
-      ; in addition, the <place>x2</place> and <place>x3</place> places appear in reverse order.
+      <valsi>fo</valsi>; in addition, the <place>x2</place> and <place>x3</place> places appear in reverse order.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>effect on subsequent non-tagged places</secondary>
@@ -651,8 +632,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-oDES" />
-      , the
+      <xref linkend="example-random-id-oDES" />, the
       <valsi>fa</valsi>
       causes
       <valsi>mi</valsi>
@@ -674,21 +654,17 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-q8is" />
-      ,
+      <xref linkend="example-random-id-q8is" />,
       <valsi>mi</valsi>
       occupies the <place>x1</place> place because it is the first sumti in the sentence (and is before the selbri). The second sumti,
-      <jbophrase>la .atlantas.</jbophrase>
-      , occupies the <place>x3</place> place by virtue of the tag
-      <valsi>fi</valsi>
-      , and
+      <jbophrase>la .atlantas.</jbophrase>, occupies the <place>x3</place> place by virtue of the tag
+      <valsi>fi</valsi>, and
       <jbophrase>lo dargu</jbophrase>
       occupies the <place>x4</place> place as a result of following
       <jbophrase>la .atlantas.</jbophrase>. Finally,
       <jbophrase>la .bastn.</jbophrase>
       occupies the <place>x2</place> place because of its tag
-      <valsi>fe</valsi>
-      , and
+      <valsi>fe</valsi>, and
       <jbophrase>lo karce</jbophrase>
       skips over the already-occupied <place>x3</place> and <place>x4</place> places to land in the <place>x5</place> place.
     </para>
@@ -757,10 +733,8 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-GnTu" />
-      , the speaker uses the selbri
-      <valsi>dunda</valsi>
-      , whose place structure is:
+      <xref linkend="example-random-id-GnTu" />, the speaker uses the selbri
+      <valsi>dunda</valsi>, whose place structure is:
     </para>
     <definition>
       <valsi>dunda</valsi>
@@ -786,8 +760,7 @@
       I have inserted the tag
       <valsi>fe</valsi>
       in brackets into
-      <xref linkend="example-random-id-GnTu" />
-      , but it is actually not necessary, because
+      <xref linkend="example-random-id-GnTu" />, but it is actually not necessary, because
       <valsi>fi'a</valsi>
       does not count as a numeric tag; therefore,
       <jbophrase>lo vi rozgu</jbophrase>
@@ -795,8 +768,7 @@
     </para>
     <para>
       There is also another member of FA, namely
-      <valsi>fai</valsi>
-      , which is discussed in
+      <valsi>fai</valsi>, which is discussed in
       <xref linkend="section-modal-jai" />.
     </para>
   </section>
@@ -852,24 +824,21 @@
       <indexterm type="lojban-word"><primary>klama</primary><secondary>place structure of &quot;se klama&quot;</secondary>
       </indexterm>
       Here are the place structures of
-      <jbophrase>se klama</jbophrase>
-      :
+      <jbophrase>se klama</jbophrase>:
     </para>
     <definition>
       <content><place>x1</place> is the destination of <place>x2</place>'s going from <place>x3</place> via <place>x4</place> using <place>x5</place></content>
     </definition>
     <para>
       and
-      <jbophrase>te klama</jbophrase>
-      :
+      <jbophrase>te klama</jbophrase>:
     </para>
     <definition>
       <content><place>x1</place> is the origin and <place>x2</place> the destination of <place>x3</place> going via <place>x4</place> using <place>x5</place></content>
     </definition>
     <para>
       and
-      <jbophrase>ve klama</jbophrase>
-      :
+      <jbophrase>ve klama</jbophrase>:
     </para>
 
     <definition>
@@ -877,8 +846,7 @@
     </definition>
     <para>
       and
-      <jbophrase>xe klama</jbophrase>
-      :
+      <jbophrase>xe klama</jbophrase>:
     </para>
     <definition>
       <content><place>x1</place> is the means in going to <place>x2</place> from <place>x3</place> via <place>x4</place> employed by <place>x5</place></content>
@@ -929,16 +897,14 @@
       in the <place>x1</place> place and
       <valsi>mi</valsi>
       in the <place>x2</place> place of the selbri
-      <jbophrase>se klama</jbophrase>
-      , and uses standard bridi order;
+      <jbophrase>se klama</jbophrase>, and uses standard bridi order;
       <xref linkend="example-random-id-qMHH" />
       has
       <valsi>mi</valsi>
       in the <place>x1</place> place and
       <jbophrase>la .bastn.</jbophrase>
       in the <place>x2</place> place of the selbri
-      <valsi>klama</valsi>
-      , and uses a non-standard order.
+      <valsi>klama</valsi>, and uses a non-standard order.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>LE selma'o</primary><secondary>introduction</secondary>
@@ -974,8 +940,7 @@
       </indexterm>
       In every case, the description is about something which fits into the <place>x1</place> place of the selbri. In order to get a description of a destination (that is, something fitting the <place>x2</place> place of
       <valsi>klama</valsi>), we must convert the selbri to
-      <jbophrase>se klama</jbophrase>
-      , whose <place>x1</place> place is a destination. The result is
+      <jbophrase>se klama</jbophrase>, whose <place>x1</place> place is a destination. The result is
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-brDN">
       <title>
@@ -1032,16 +997,12 @@
       does not mean
       <quote>the route</quote>
       plain and simple: that is
-      <jbophrase>lo pluta</jbophrase>
-      , using a different selbri. It means a route that is used by someone for an act of
-      <valsi>klama</valsi>
-      ; that is, a journey with origin and destination. A
+      <jbophrase>lo pluta</jbophrase>, using a different selbri. It means a route that is used by someone for an act of
+      <valsi>klama</valsi>; that is, a journey with origin and destination. A
       <quote>road</quote>
       on Mars, on which no one has traveled or is ever likely to, may be called
-      <jbophrase>lo pluta</jbophrase>
-      , but it cannot be
-      <jbophrase>lo ve klama</jbophrase>
-      , since there exists no one for whom it is
+      <jbophrase>lo pluta</jbophrase>, but it cannot be
+      <jbophrase>lo ve klama</jbophrase>, since there exists no one for whom it is
       <jbophrase>lo ve klama be fo da</jbophrase>
       (the route taken in an actual journey by someone [da]).
     </para>
@@ -1076,8 +1037,7 @@
       The place structure of
       <jbophrase>blanu zdani</jbophrase>
       (blue house) is the same as that of
-      <valsi>zdani</valsi>
-      , by the rule given in
+      <valsi>zdani</valsi>, by the rule given in
       <xref linkend="section-sumti-tcita-introduction" />. The place structure of
       <valsi>zdani</valsi>
       is:
@@ -1116,8 +1076,7 @@
       It is grammatical to convert a selbri more than once with SE; later (inner) conversions are applied before earlier (outer) ones. For example, the place structure of
       <jbophrase>se te klama</jbophrase>
       is achieved by exchanging the <place>x1</place> and <place>x2</place> place of
-      <jbophrase>te klama</jbophrase>
-      , producing:
+      <jbophrase>te klama</jbophrase>, producing:
       <indexterm type="lojban-word"><primary>se te</primary></indexterm>
     </para>
     <definition>
@@ -1127,8 +1086,7 @@
       On the other hand,
       <jbophrase>te se klama</jbophrase>
       has a place structure derived from swapping the <place>x1</place> and <place>x3</place> places of
-      <jbophrase>se klama</jbophrase>
-      :
+      <jbophrase>se klama</jbophrase>:
     </para>
     <definition>
       <content><place>x1</place> is the origin of <place>x2</place>'s going to <place>x3</place> via <place>x4</place> using <place>x5</place></content>
@@ -1142,8 +1100,7 @@
       <indexterm type="general"><primary>conversion</primary><secondary>swapping non-first places</secondary>
       </indexterm>
       (It is perhaps worth noting that compound conversions of the form
-      <valsi>setese</valsi>
-      , where the first and third cmavo are the same, effectively swap the two given places while leaving the others, including <place>x1</place>, alone:
+      <valsi>setese</valsi>, where the first and third cmavo are the same, effectively swap the two given places while leaving the others, including <place>x1</place>, alone:
       <valsi>setese</valsi>
       (or equivalently
       <valsi>tesete</valsi>) swap the <place>x2</place> and <place>x3</place> places, whereas
@@ -1195,15 +1152,13 @@
       has now acquired a fourth place specifying the eye used for seeing. The combination of the cmavo
       <valsi>fi'o</valsi>
       (of selma'o FIhO) followed by a selbri, in this case the gismu
-      <valsi>kanla</valsi>
-      , forms a tag which is prefixed to the sumti filling the new place, namely
+      <valsi>kanla</valsi>, forms a tag which is prefixed to the sumti filling the new place, namely
       <jbophrase>lo zunle</jbophrase>. The semantics of
       <jbophrase>fi'o kanla lo zunle</jbophrase>
       is that
       <jbophrase>lo zunle</jbophrase>
       fills the <place>x1</place> place of
-      <valsi>kanla</valsi>
-      , whose place structure is
+      <valsi>kanla</valsi>, whose place structure is
     </para>
     <definition>
       <valsi>kanla</valsi>
@@ -1225,8 +1180,7 @@
       is unspecified and must be inferred from the context. It is important to remember that even though
       <jbophrase>lo zunle</jbophrase>
       is placed following
-      <jbophrase>fi'o kanla</jbophrase>
-      , semantically it belongs in the <place>x1</place> place of
+      <jbophrase>fi'o kanla</jbophrase>, semantically it belongs in the <place>x1</place> place of
       <valsi>kanla</valsi>.
     </para>
     <para>You can end the selbri of the tag with <valsi>fe'u</valsi> (of selma'o FEhU), an elidable terminator. When a sumti follows, as in <xref linkend="example-random-id-BSAc" />, you can leave it out. Sometimes, though, a listener can read the material that follows as a tanru continuing <emphasis>the modal's selbri</emphasis>, and in exactly that case you should use <valsi>fe'u</valsi>.</para>
@@ -1256,28 +1210,23 @@
       <indexterm type="general"><primary>modal place</primary><secondary>definition</secondary>
       </indexterm>
       The term for such an added place is a
-      <quote>modal place</quote>
-      , as distinguished from the regular numbered places. (This use of the word
+      <quote>modal place</quote>, as distinguished from the regular numbered places. (This use of the word
       <quote>modal</quote>
       is specific to the Loglan Project, and does not agree with the standard uses in either logic or linguistics, but was already too entrenched to change easily when the first edition of this book appeared.) The
       <valsi>fi'o</valsi>
       construction marking a modal place is called a
-      <quote>modal tag</quote>
-      , and the sumti which follows it a
-      <quote>modal sumti</quote>
-      ; the corresponding purely Lojban terms are
+      <quote>modal tag</quote>, and the sumti which follows it a
+      <quote>modal sumti</quote>; the corresponding purely Lojban terms are
       <valsi>sumtcita</valsi>
       and
-      <jbophrase>seltcita sumti</jbophrase>
-      , respectively. Modal sumti may be placed anywhere within the bridi, in any order; they have no effect whatever on the rules for assigning unmarked sumti to numbered places, and they may not be marked with FA cmavo.
+      <jbophrase>seltcita sumti</jbophrase>, respectively. Modal sumti may be placed anywhere within the bridi, in any order; they have no effect whatever on the rules for assigning unmarked sumti to numbered places, and they may not be marked with FA cmavo.
     </para>
 
     <para>
       Consider
       <xref linkend="example-random-id-BSAc" />
       again. Another way to view the situation is to consider the speaker's left eye as a tool, a tool for seeing. The relevant selbri then becomes
-      <valsi>pilno</valsi>
-      , whose place structure is
+      <valsi>pilno</valsi>, whose place structure is
     </para>
     <definition>
       <valsi>pilno</valsi>
@@ -1311,8 +1260,7 @@
       <valsi>pilno</valsi>) and remains unspecified. The tag
       <jbophrase>fi'o pilno</jbophrase>
       would mean
-      <quote>with tool user</quote>
-      , leaving the tool unspecified.
+      <quote>with tool user</quote>, leaving the tool unspecified.
     </para>
   </section>
   <section xml:id="section-BAI">
@@ -1573,12 +1521,10 @@
       <quote>modal sentence connection</quote>. On the other, it exemplifies some of the more useful BAI cmavo: the causals. (There are other BAI cmavo which have causal implications:
       <valsi>ja'e</valsi>
       means
-      <quote>with result</quote>
-      , and so
+      <quote>with result</quote>, and so
       <valsi>seja'e</valsi>
       means
-      <quote>with cause of unspecified nature</quote>
-      ; likewise,
+      <quote>with cause of unspecified nature</quote>; likewise,
       <valsi>gau</valsi>
       means
       <quote>with agent</quote>
@@ -1593,8 +1539,7 @@
       <indexterm type="general"><primary>causals</primary><secondary>gismu</secondary>
       </indexterm>
       There are four causal gismu in Lojban, distinguishing different versions of the relationships lumped in English as
-      <quote>causal</quote>
-      :
+      <quote>causal</quote>:
     </para>
     <informaltable>
       <colgroup />
@@ -1647,12 +1592,9 @@
       <indexterm type="general"><primary>modals</primary><secondary>for causal gismu</secondary>
       </indexterm>
       Each of these gismu has a related modal:
-      <valsi>ri'a</valsi>
-      ,
-      <valsi>ki'u</valsi>
-      ,
-      <valsi>mu'i</valsi>
-      , and
+      <valsi>ri'a</valsi>,
+      <valsi>ki'u</valsi>,
+      <valsi>mu'i</valsi>, and
       <valsi>ni'i</valsi>
       respectively. Using these gismu and these modals, we can create various causal sentences with different implications:
     </para>
@@ -1720,12 +1662,10 @@
       In
       <xref linkend="example-random-id-qmMz" />
       through
-      <xref linkend="example-random-id-qMNc" />
-      , the same English word
+      <xref linkend="example-random-id-qMNc" />, the same English word
       <quote>because</quote>
       is used to translate all four modals, but the types of cause being expressed are quite different. Let us now focus on
-      <xref linkend="example-random-id-qmMz" />
-      , and explore some variations on it.
+      <xref linkend="example-random-id-qmMz" />, and explore some variations on it.
     </para>
     <para>
       <indexterm type="general"><primary>causals</primary><secondary>claiming the relation contrasted with claiming cause and/or effect and/or relation</secondary>
@@ -1736,8 +1676,7 @@
       <xref linkend="example-random-id-qmMz" />
       claims that the plant grows, but only refers to the event of watering it in an abstraction bridi (abstractions are explained in
       <xref linkend="chapter-abstractions" />) without actually making a claim. If I express
-      <xref linkend="example-random-id-qmMz" />
-      , I have said that the plant in fact grows, but I have not said that you actually water it, merely that there is a causal relationship between watering and growing. This is semantically asymmetrical. Suppose I wanted to claim that the plant was being watered, and only mention its growth as ancillary information? Then we could reverse the main bridi and the abstraction bridi, saying:
+      <xref linkend="example-random-id-qmMz" />, I have said that the plant in fact grows, but I have not said that you actually water it, merely that there is a causal relationship between watering and growing. This is semantically asymmetrical. Suppose I wanted to claim that the plant was being watered, and only mention its growth as ancillary information? Then we could reverse the main bridi and the abstraction bridi, saying:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-ibro">
@@ -1781,8 +1720,7 @@
     </example>
     <para role="noindent">
       does not claim either event, but asserts only the causal relationship between them. So in
-      <xref linkend="example-random-id-1YHv" />
-      , I am not saying that the plant grows nor that you have in fact watered it. The second colloquial translation shows a form of
+      <xref linkend="example-random-id-1YHv" />, I am not saying that the plant grows nor that you have in fact watered it. The second colloquial translation shows a form of
       <quote>if-then</quote>
       in English quite distinct from the logical connective
       <quote>if-then</quote>
@@ -1862,10 +1800,8 @@
       Because
       <jbophrase>ri'a do</jbophrase>
       is a modal sumti in
-      <xref linkend="example-random-id-Wo6K" />
-      , there is no longer an explicit sumti in the <place>x1</place> place of
-      <jbophrase>djacu dunda</jbophrase>
-      , and the translation must be changed.
+      <xref linkend="example-random-id-Wo6K" />, there is no longer an explicit sumti in the <place>x1</place> place of
+      <jbophrase>djacu dunda</jbophrase>, and the translation must be changed.
     </para>
     <para>
       <indexterm type="general"><primary>modal sentence connection</primary><secondary>relation to modal of second sentence in</secondary>
@@ -1881,8 +1817,7 @@
       is that the modal,
       <valsi>ri'a</valsi>
       in this example, no longer modifies an explicit sumti. Instead, the sumti is implicit, the event given by a full bridi. Furthermore, there is a second implication: that the first bridi fills the <place>x2</place> place of the gismu
-      <valsi>rinka</valsi>
-      ; it specifies an event which is the effect. I am therefore claiming three things: that the plant grows, that you have watered it, and that there is a cause-and-effect relationship between the two.
+      <valsi>rinka</valsi>; it specifies an event which is the effect. I am therefore claiming three things: that the plant grows, that you have watered it, and that there is a cause-and-effect relationship between the two.
     </para>
     <para>
       <indexterm type="general"><primary>modal sentence connection</primary><secondary>with other than causals</secondary>
@@ -2000,8 +1935,7 @@
       When the bridi are the same except for a single sumti, as in <!-- multiple examples -->
       <xref linkend="example-random-id-2D4c" />
       through
-      <xref linkend="example-random-id-rQ77" />
-      , then a sumti modal connection may be employed:
+      <xref linkend="example-random-id-rQ77" />, then a sumti modal connection may be employed:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-o7FG">
@@ -2017,8 +1951,7 @@
       means exactly the same as
       <xref linkend="example-random-id-2D4c" />
       through
-      <xref linkend="example-random-id-rQ77" />
-      , but there is no idiomatic English translation that will distinguish it from them.
+      <xref linkend="example-random-id-rQ77" />, but there is no idiomatic English translation that will distinguish it from them.
     </para>
     <para><indexterm type="general"><primary>termset modal connection</primary></indexterm><indexterm type="general"><primary>modals</primary><secondary>termset connection</secondary>
       </indexterm>If the two connected bridi differ in more than one sumti, then a termset may be employed. Termsets are explained more fully in <xref linkend="section-termsets" />, but are essentially a mechanism for creating connections between multiple sumti simultaneously.</para>
@@ -2059,8 +1992,7 @@
       <indexterm type="general"><primary>modal connection of selbri</primary><secondary>using bridi-tail modal connection</secondary>
       </indexterm>
       There is no modal connection between selbri as such: bridi which differ only in the selbri can be modally connected using bridi-tail modal connection. The bridi-tail construct is more fully explained in
-      <xref linkend="section-compound-bridi" />
-      , but essentially it consists of a selbri with optional sumti following it.
+      <xref linkend="section-compound-bridi" />, but essentially it consists of a selbri with optional sumti following it.
       <xref linkend="example-random-id-qMN7" />
       is suitable for bridi-tail connection, and could be shortened to:
     </para>
@@ -2105,8 +2037,7 @@
     </example>
     <para role="noindent">
       which doesn't require the extra
-      <valsi>vau</valsi>
-      ; all sumti before a conjunction of bridi-tails are shared.
+      <valsi>vau</valsi>; all sumti before a conjunction of bridi-tails are shared.
     </para>
     <para>
       <indexterm type="general"><primary>operand modal connection</primary></indexterm>
@@ -2149,8 +2080,7 @@
       <jbophrase>ni'igi</jbophrase>
       affects more than just the immediately following operand, namely the first
       <valsi>re</valsi>. (The right parenthesis,
-      <valsi>ve'o</valsi>
-      , is an elidable terminator.) As usual, no English translation does
+      <valsi>ve'o</valsi>, is an elidable terminator.) As usual, no English translation does
       <xref linkend="example-random-id-Mfe4" />
       justice.
     </para>
@@ -2203,8 +2133,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-dbSy" />
-      , the elidable terminator
+      <xref linkend="example-random-id-dbSy" />, the elidable terminator
       <valsi>ku</valsi>
       has taken the place of the sumti which would normally follow
       <valsi>bai</valsi>. Alternatively, we could specify the one who compels but keep the language vague:
@@ -2284,8 +2213,7 @@
       would be a
       <quote>compeller type of speaker</quote>
       rather than a
-      <quote>compelled (by someone) type of speaker</quote>
-      , which is what a
+      <quote>compelled (by someone) type of speaker</quote>, which is what a
       <jbophrase>bai tavla</jbophrase>
       is.
     </para>
@@ -2293,8 +2221,7 @@
       <indexterm type="lojban-word"><primary>fi'o modal followed by selbri</primary><secondary>effect on eliding &quot;fe'u&quot; in &quot;fi'o&quot;-modal followed by selbri</secondary>
       </indexterm>
       If the modal preceding a selbri is constructed using
-      <valsi>fi'o</valsi>
-      , then
+      <valsi>fi'o</valsi>, then
       <valsi>fe'u</valsi>
       is required to prevent the main selbri and the modal selbri from colliding:
     </para>
@@ -2342,8 +2269,7 @@
       is spread over both
       <jbophrase>klama lo zarci</jbophrase>
       and
-      <jbophrase>cadzu lo bisli</jbophrase>
-      , and the
+      <jbophrase>cadzu lo bisli</jbophrase>, and the
       <jbophrase>ge ... gi</jbophrase>
       represents the logical connection
       <quote>both-and</quote>
@@ -2355,10 +2281,8 @@
       Similarly, a modal can be attached to multiple sentences that have been combined with
       <valsi>tu'e</valsi>
       and
-      <valsi>tu'u</valsi>
-      , which are explained in more detail in
-      <xref linkend="section-i" />
-      :
+      <valsi>tu'u</valsi>, which are explained in more detail in
+      <xref linkend="section-i" />:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-boYr">
       <title><anchor xml:id="c9e9d9" /></title>
@@ -2442,8 +2366,7 @@
     <para role="indent">In <xref linkend="example-random-id-qmPP" />, <jbophrase>la .apasiionatas.</jbophrase> refers to a particular performance of the sonata, namely the one performed by Rubinstein. The relative clause <jbophrase>poi se cusku</jbophrase> therefore uses the cmavo <valsi>poi</valsi> (of selma'o NOI) to restrict the meaning of <jbophrase>la .apasiionatas.</jbophrase> to the performance in question.</para>
     <para>
       In
-      <xref linkend="example-random-id-qmPr" />
-      , however,
+      <xref linkend="example-random-id-qmPr" />, however,
       <jbophrase>la .apasiionatas.</jbophrase>
       refers to the sonata as a whole, and the information that it was composed by Beethoven is merely incidental. The cmavo
       <valsi>noi</valsi>
@@ -2562,8 +2485,7 @@
       Modal relative phrases can be used with the BAI cmavo
       <valsi>mau</valsi>
       and
-      <valsi>me'a</valsi>
-      , which are based on the comparative gismu
+      <valsi>me'a</valsi>, which are based on the comparative gismu
       <valsi>zmadu</valsi>
       (more than) and
       <valsi>mleca</valsi>
@@ -2647,14 +2569,12 @@
       using
       <valsi>me'a</valsi>
       rather than
-      <valsi>semau</valsi>
-      , and
+      <valsi>semau</valsi>, and
       <xref linkend="example-random-id-ecf1" />
       using
       <valsi>mau</valsi>
       rather than
-      <valsi>seme'a</valsi>
-      , but such usage would be unnecessarily confusing. Like many BAI cmavo,
+      <valsi>seme'a</valsi>, but such usage would be unnecessarily confusing. Like many BAI cmavo,
       <valsi>mau</valsi>
       and
       <valsi>me'a</valsi>
@@ -2673,8 +2593,7 @@
       were omitted in
       <xref linkend="example-random-id-Jr4V" />
       and
-      <xref linkend="example-random-id-ecf1" />
-      , the modal sumti (
+      <xref linkend="example-random-id-ecf1" />, the modal sumti (
       <jbophrase>la .meiris.</jbophrase>
       and
       <jbophrase>la .betis.</jbophrase>
@@ -2907,8 +2826,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-qMRB" />
-      , the
+      <xref linkend="example-random-id-qMRB" />, the
       <valsi>tu'e</valsi>
       &hellip;
       <valsi>tu'u</valsi>
@@ -2919,16 +2837,14 @@
       brackets in
       <xref linkend="example-random-id-qmRL" />
       and
-      <xref linkend="example-random-id-qMSb" />
-      , because
+      <xref linkend="example-random-id-qMSb" />, because
       <valsi>ke</valsi>
       &hellip;
       <valsi>ke'e</valsi>
       cannot extend across more than one sentence. It would also be possible to change the
       <jbophrase>.ijeseri'abo</jbophrase>
       to
-      <jbophrase>.ije seri'a</jbophrase>
-      , which would show that the
+      <jbophrase>.ije seri'a</jbophrase>, which would show that the
       <valsi>tu'e</valsi>
       &hellip;
       <valsi>tu'u</valsi>
@@ -3011,8 +2927,7 @@
       <indexterm type="general"><primary>modal conversion</primary><secondary>access to original first place with fai</secondary>
       </indexterm>
       In
-      <xref linkend="example-random-id-KjyW" />
-      , the modal place
+      <xref linkend="example-random-id-KjyW" />, the modal place
       <jbophrase>la .lojban.</jbophrase>
       has become the <place>x1</place> place of the new selbri
       <jbophrase>jai bau cusku</jbophrase>. What has happened to the old <place>x1</place> place? There is no numbered place for it to move to, so it moves to a special
@@ -3027,8 +2942,7 @@
       Note: For the purposes of place numbering,
       <valsi>fai</valsi>
       behaves like
-      <valsi>fi'a</valsi>
-      ; it does not affect the numbering of the other places around it.
+      <valsi>fi'a</valsi>; it does not affect the numbering of the other places around it.
     </para>
 
     <para>
@@ -3037,8 +2951,7 @@
       Like SE conversions, JAI conversions are especially convenient in descriptions. We may refer to
       <quote>the language of an expression</quote>
       as
-      <jbophrase>lo jai bau cusku</jbophrase>
-      , for example.
+      <jbophrase>lo jai bau cusku</jbophrase>, for example.
     </para>
     <para>
       <indexterm type="general"><primary>modal conversion</primary><secondary>with no modal specified</secondary>
@@ -3083,8 +2996,7 @@
     <para role="indent">
       <indexterm type="general"><primary>modal conversion without modal</primary><secondary>as vague</secondary>
       </indexterm>
-      <xref linkend="example-random-id-qMse" />
-      , with the bracketed part omitted, allows us to say that
+      <xref linkend="example-random-id-qMse" />, with the bracketed part omitted, allows us to say that
       <quote>I am justified</quote>
       whereas in fact it is my action that is justified. This construction is vague, but useful in representing natural-language methods of expression.
     </para>
@@ -3325,8 +3237,7 @@
   <section xml:id="section-irregular-BAI">
     <title><anchor xml:id="c9s16" />CV'V cmavo of selma'o BAI with irregular forms</title>
     <para>      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>cmavo having irregular forms</secondary>      </indexterm>      <indexterm type="general"><primary>modal cmavo</primary><secondary>regular form for derivation</secondary>      </indexterm>      There are 65 cmavo of selma'o BAI, of which all but one (
-      <valsi>do'e</valsi>
-      , discussed in
+      <valsi>do'e</valsi>, discussed in
       <xref linkend="section-BAI" />), are derived directly from selected gismu. Of these 64 cmavo, 36 are entirely regular and have the form CV'V, where C is the first consonant of the corresponding gismu, and the Vs are the two vowels of the gismu. The remaining BAI cmavo, which are irregular in one way or another, are listed in the table below. The table is divided into sub-tables according to the nature of the exception; some cmavo appear in more than one sub-table, and are so noted.
     </para>
     <para role="allowbreaks" />
@@ -3544,10 +3455,8 @@
     </para>
     <para>
       For those cmavo with meaningful
-      <valsi>te</valsi>
-      ,
-      <valsi>ve</valsi>
-      , and even
+      <valsi>te</valsi>,
+      <valsi>ve</valsi>, and even
       <valsi>xe</valsi>
       conversions (depending on the number of places of the underlying gismu), the meanings of these are shown in the next columns.
     </para>

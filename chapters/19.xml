@@ -62,10 +62,8 @@
       An
       <valsi>.i</valsi>
       cmavo can be compounded with a logical or non-logical connective (a jek or joik), a modal or tense connective, or both: these constructs are explained in
-      <xref linkend="section-modal-connectives" />
-      ,
-      <xref linkend="section-tense-connection" />
-      , and
+      <xref linkend="section-modal-connectives" />,
+      <xref linkend="section-tense-connection" />, and
       <xref linkend="section-bridi-connection" />. In all cases, the
       <valsi>.i</valsi>
       comes first in the compound. Attitudinals can also be attached to an
@@ -134,12 +132,10 @@
       The paragraph is a concept used in writing systems for two purposes: to indicate changes of topic, and to break up the hard-to-read appearance of large blocks of text on the page. The former function is represented in both spoken and written Lojban by the cmavo
       <valsi>ni'o</valsi>
       and
-      <valsi>no'i</valsi>
-      , both of selma'o NIhO. One convention for written Lojban, given in the first edition of this book, is to break it into paragraphs just before any
+      <valsi>no'i</valsi>, both of selma'o NIhO. One convention for written Lojban, given in the first edition of this book, is to break it into paragraphs just before any
       <valsi>ni'o</valsi>
       or
-      <valsi>no'i</valsi>
-      , but a very long passage on a single topic might be paragraphed before an
+      <valsi>no'i</valsi>, but a very long passage on a single topic might be paragraphed before an
       <valsi>.i</valsi>. On the other hand, it is conventional in English to start a new paragraph in dialogue when a new speaker starts, but Lojban dialogues need not follow that convention. Of course, none of these conventions affect meaning in any way.
     </para>
     <para>
@@ -184,8 +180,7 @@
       of selma'o DAhO, which has the free grammar of an indicator &ndash; it can appear almost anywhere.) The use of
       <jbophrase>ni'oni'o</jbophrase>
       does not affect indicators (of selma'o UI) or tense references, but
-      <jbophrase>ni'oni'oni'o</jbophrase>
-      , indicating a drastic change of topic, would serve to reset both indicators and tenses. (See
+      <jbophrase>ni'oni'oni'o</jbophrase>, indicating a drastic change of topic, would serve to reset both indicators and tenses. (See
       <xref linkend="section-attitudinal-scope" />
       for a discussion of indicator scope.)
     </para>
@@ -197,8 +192,7 @@
       In spoken text, these levels are reduced by one, with
       <valsi>ni'o</valsi>
       indicating a change in context sufficient to cancel pro-sumti and pro-bridi assignment. On the other hand, in a book, or in stories within stories such as
-      <quote>The Arabian Nights</quote>
-      , further levels may be expressed by extending the
+      <quote>The Arabian Nights</quote>, further levels may be expressed by extending the
       <valsi>ni'o</valsi>
       string as needed. Under these conventions, a written text normally begins with the number of
       <valsi>ni'o</valsi>
@@ -211,8 +205,7 @@
       <indexterm type="general"><primary>previous topic</primary></indexterm>
       <valsi>no'i</valsi>
       is similar in effect to
-      <valsi>ni'o</valsi>
-      , but indicates the resumption of a previous topic. In speech, it is analogous to (but much shorter than) such English discursive phrases as
+      <valsi>ni'o</valsi>, but indicates the resumption of a previous topic. In speech, it is analogous to (but much shorter than) such English discursive phrases as
       <quote>But getting back to the point ...</quote>. By default, the topic resumed is that in effect before the last
       <valsi>ni'o</valsi>. When subtopics are nested within topics, then
       <valsi>no'i</valsi>
@@ -352,8 +345,7 @@
       The string of sumti before
       <valsi>zo'u</valsi>
       (called the
-      <quote>prenex</quote>
-      : see
+      <quote>prenex</quote>: see
       <xref linkend="section-da-and-zohu" />) may contain both a topic and bound variables:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-ggMy">
@@ -500,8 +492,7 @@
       <indexterm type="general"><primary>questions</primary><secondary>truth</secondary>
       </indexterm>
       Lojban questions are not at all like English questions. There are two basic types: truth questions, of the form
-      <quote>Is it true that ...</quote>
-      , and fill-in-the-blank questions. Truth questions are marked by preceding the bridi, or following any part of it specifically questioned, with the cmavo
+      <quote>Is it true that ...</quote>, and fill-in-the-blank questions. Truth questions are marked by preceding the bridi, or following any part of it specifically questioned, with the cmavo
       <valsi>xu</valsi>
       (of selma'o UI):
     </para>
@@ -596,8 +587,7 @@
       An even more complex example, depending on the non-logical connective
       <valsi>fa'u</valsi>
       (of selma'o JOI), which is like the English
-      <quote>and ... respectively</quote>
-      :
+      <quote>and ... respectively</quote>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-nDeV">
       <title><anchor xml:id="c19e5d7" /></title>
@@ -629,8 +619,7 @@
       is ungrammatical Lojban: the first
       <jbophrase>lo zarci</jbophrase>
       has to be closed with its proper terminator
-      <valsi>ku</valsi>
-      , for reasons explained in
+      <valsi>ku</valsi>, for reasons explained in
       <xref linkend="section-non-logical-connectives" />. This effect is not important: Lojban behaves as if all elided terminators have been supplied in both question and answer before inserting the latter into the former. The exchange is grammatical if question and answer are each separately grammatical.)
     </para>
     <para>
@@ -694,16 +683,13 @@
       of GUhA, or
       <valsi>je'i</valsi>
       of JA, and receiving an ek, gihek, ijek, or ijoik as an answer) &ndash; see
-      <xref linkend="section-truth-and-connective-questions" />
-      ; attitudes (using
+      <xref linkend="section-truth-and-connective-questions" />; attitudes (using
       <valsi>pei</valsi>
       of UI, and receiving an attitudinal as an answer) &ndash; see
-      <xref linkend="section-questions-empathy-contours" />
-      ; place structures (using
+      <xref linkend="section-questions-empathy-contours" />; place structures (using
       <valsi>fi'a</valsi>
       of FA, and receiving a cmavo of FA as an answer) &ndash; see
-      <xref linkend="section-FA" />
-      ; tenses and modals (using
+      <xref linkend="section-FA" />; tenses and modals (using
       <valsi>cu'e</valsi>
       of CUhE, and receiving any tense or BAI cmavo as an answer) &ndash; see
       <xref linkend="section-BAI" />
@@ -725,8 +711,7 @@
           <indexterm type="general"><primary>utterances</primary><secondary>non-bridi</secondary>
           </indexterm>
           any number of sumti (with elidable terminator
-          <valsi>vau</valsi>
-          , see
+          <valsi>vau</valsi>, see
           <xref linkend="chapter-sumti" />)
         </para>
       </listitem>
@@ -780,8 +765,7 @@
       <listitem>
         <para>
           one or more cmevla (to indicate direct address without
-          <valsi>doi</valsi>
-          , see
+          <valsi>doi</valsi>, see
           <xref linkend="chapter-sumti" />)
         </para>
       </listitem>
@@ -824,8 +808,7 @@
     </example>
     <para role="indent">
       Consequently, selma'o SE (which operates on a selbri to change the order of its places) and selma'o FA (which provides place number tags for individual sumti) have only enough members to handle up to five places. Conversion of
-      <xref linkend="example-random-id-GuYz" />
-      , using
+      <xref linkend="example-random-id-GuYz" />, using
       <valsi>xe</valsi>
       to swap the <place>x1</place> and <place>x5</place> places, would produce:
     </para>
@@ -859,12 +842,10 @@
       to
       <xref linkend="example-random-id-PaKo" />
       all mean the same thing. But consider the lujvo
-      <valsi>nunkla</valsi>
-      , formed by applying the abstraction operator
+      <valsi>nunkla</valsi>, formed by applying the abstraction operator
       <valsi>nu</valsi>
       to
-      <valsi>klama</valsi>
-      :
+      <valsi>klama</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-sMPn">
       <title><anchor xml:id="c19e6d4" /></title>
@@ -990,14 +971,10 @@
       and
       <jbophrase>vexixa</jbophrase>
       above. Exactly similar treatment can be given to the bu'a-series of selma'o GOhA and to the gismu pro-bridi
-      <valsi>broda</valsi>
-      ,
-      <valsi>brode</valsi>
-      ,
-      <valsi>brodi</valsi>
-      ,
-      <valsi>brodo</valsi>
-      , and
+      <valsi>broda</valsi>,
+      <valsi>brode</valsi>,
+      <valsi>brodi</valsi>,
+      <valsi>brodo</valsi>, and
       <valsi>brodu</valsi>.
     </para>
     <para>
@@ -1023,8 +1000,7 @@
     </example>
     <para role="noindent">
       and can be used to extend the number of pro-sumti as well, since lerfu strings outside mathematical contexts are grammatically and semantically equivalent to pro-sumti of the ko'a-series. (In
-      <xref linkend="example-random-id-wez6" />
-      , note the required terminator
+      <xref linkend="example-random-id-wez6" />, note the required terminator
       <valsi>boi</valsi>
       after each
       <valsi>xy.</valsi>
@@ -1062,14 +1038,12 @@
       <indexterm type="general"><primary>subscripts</primary><secondary>and fuzzy truths</secondary>
       </indexterm>
       You can place a subscript on the word
-      <valsi>ja'a</valsi>
-      , the bridi affirmative of selma'o NA, to express so-called fuzzy truths. The first edition of this book proposed the abstractor
+      <valsi>ja'a</valsi>, the bridi affirmative of selma'o NA, to express so-called fuzzy truths. The first edition of this book proposed the abstractor
       <valsi>jei</valsi>
       as the mechanism for fuzzy logic (statements whose truth value is not merely
       <quote>true</quote>
       or
-      <quote>false</quote>
-      , but is expressed by a number in the range 0 to 1; on the status of that proposal, see
+      <quote>false</quote>, but is expressed by a number in the range 0 to 1; on the status of that proposal, see
       <xref linkend="section-truth-values" />)
       :
     </para>
@@ -1100,8 +1074,7 @@
       <indexterm type="general"><primary>subscripts</primary><secondary>and paragraph separators</secondary>
       </indexterm>
       Finally, as mentioned in
-      <xref linkend="section-i" />
-      ,
+      <xref linkend="section-i" />,
       <valsi>ni'o</valsi>
       and
       <valsi>no'i</valsi>
@@ -1124,10 +1097,8 @@
     </cmavo-list>
     <para role="indent">
       Numerical free modifiers, corresponding to English
-      <quote>firstly</quote>
-      ,
-      <quote>secondly</quote>
-      , and so on, can be created by suffixing
+      <quote>firstly</quote>,
+      <quote>secondly</quote>, and so on, can be created by suffixing
       <valsi>mai</valsi>
       or
       <valsi>mo'o</valsi>
@@ -1147,13 +1118,11 @@
 
     <para>
       Any of the Lojban numbers can be used with MAI:
-      <valsi>romai</valsi>
-      , for example, means
+      <valsi>romai</valsi>, for example, means
       <quote>all-thly</quote>
       or
       <quote>lastly</quote>. Likewise, if you are enumerating a long list and have forgotten which number is wanted next, you can say
-      <jbophrase>ny.mai</jbophrase>
-      , or
+      <jbophrase>ny.mai</jbophrase>, or
       <quote>Nthly</quote>.
     </para>
 
@@ -1169,10 +1138,8 @@
       was designed for lists of numbered items, whereas
       <valsi>mo'o</valsi>
       was intended to subdivide structured works. If this chapter were translated into Lojban, it might number each section with
-      <valsi>mo'o</valsi>
-      : this section would then be introduced with
-      <jbophrase>zemo'o</jbophrase>
-      , or
+      <valsi>mo'o</valsi>: this section would then be introduced with
+      <jbophrase>zemo'o</jbophrase>, or
       <quote>Section 7.</quote>
     </para>
   </section>
@@ -1192,11 +1159,9 @@
       <indexterm type="lojban-word"><primary>UI selma'o</primary><secondary>scope of</secondary>
       </indexterm>
       Lojban has a complex system of
-      <quote>attitudinals</quote>
-      , words which indicate the speaker's attitude to what is being said. The attitudinals include indicators of emotion, intensity markers, discursives (which show the structure of discourse), and evidentials (which indicate
+      <quote>attitudinals</quote>, words which indicate the speaker's attitude to what is being said. The attitudinals include indicators of emotion, intensity markers, discursives (which show the structure of discourse), and evidentials (which indicate
       <quote>how the speaker knows</quote>). Most of these words belong to selma'o UI; the intensity markers belong to selma'o CAI for historical reasons, but the two selma'o are grammatically identical. The individual cmavo of UI and CAI are discussed in
-      <xref linkend="chapter-attitudinals" />
-      ; only the rules for applying them in discourse are presented here.
+      <xref linkend="chapter-attitudinals" />; only the rules for applying them in discourse are presented here.
     </para>
     <para>Normally, an attitudinal applies to the preceding word only. However, if the preceding word is a structural cmavo which begins or ends a whole construction, then that whole construction is affected by the attitudinal:</para>
     <example xml:id="example-random-id-qiQv" role="interlinear-gloss-example">
@@ -1237,8 +1202,7 @@
     </example>
     <para role="indent">
       An attitudinal meant to cover a whole sentence can be attached to the preceding
-      <valsi>.i</valsi>
-      , expressed or understood:
+      <valsi>.i</valsi>, expressed or understood:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-tqGf">
       <title><anchor xml:id="c19e8d5" /></title>
@@ -1268,8 +1232,7 @@
       (of selma'o FUhO) provide explicit scope markers. Placing
       <valsi>fu'e</valsi>
       in front of an attitudinal disconnects it from what precedes it, and instead says that it applies to all following words until further notice. The notice is given by
-      <valsi>fu'o</valsi>
-      , which can appear anywhere and cancels all in-force attitudinals. For example:
+      <valsi>fu'o</valsi>, which can appear anywhere and cancels all in-force attitudinals. For example:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-0vML">
@@ -1319,8 +1282,7 @@
     </cmavo-list>
     <para role="indent">
       Grammatically, quotations are very simple in Lojban: all of them are sumti, and they all mean something like
-      <quote>the piece of text here quoted</quote>
-      :
+      <quote>the piece of text here quoted</quote>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-6SBj">
       <title><anchor xml:id="c19e9d1" /></title>
@@ -1337,8 +1299,7 @@
     <para role="indent">But in fact there are four different flavors of quotation in the language, involving six cmavo of six different selma'o. This being the case, quotation deserves some elaboration.</para>
     <para>
       The simplest kind of quotation, exhibited in
-      <xref linkend="example-random-id-6SBj" />
-      , uses the cmavo
+      <xref linkend="example-random-id-6SBj" />, uses the cmavo
       <valsi>lu</valsi>
       (of selma'o LU) as the opening quotation mark, and the cmavo
       <valsi>li'u</valsi>
@@ -1396,8 +1357,7 @@
         <gloss>… [obligation!] [quote] viska--lo [unquote].</gloss>
         <natlang>
           In the sentence
-          <jbophrase>le mlatu cu viska le finpe</jbophrase>
-          ,
+          <jbophrase>le mlatu cu viska le finpe</jbophrase>,
           <jbophrase>viska le</jbophrase>
           should be replaced by
           <jbophrase>viska lo</jbophrase>.
@@ -1436,15 +1396,13 @@
         <gloss>… However, the-last-mentioned is-alive.</gloss>
         <natlang>
           Charlie says
-          <quote>The woman is dead</quote>
-          , but she is alive.
+          <quote>The woman is dead</quote>, but she is alive.
         </natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-x8XL" />
-      ,
+      <xref linkend="example-random-id-x8XL" />,
       <valsi>ri</valsi>
       is a pro-sumti which refers to the most recent previous sumti, namely
       <jbophrase>lo ninmu</jbophrase>. Compare:
@@ -1461,25 +1419,21 @@
         <gloss>… However, the-last-mentioned is-alive.</gloss>
         <natlang>
           Charlie says
-          <jbophrase>lo ninmu cu morsi</jbophrase>
-          , but he is alive.
+          <jbophrase>lo ninmu cu morsi</jbophrase>, but he is alive.
         </natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-hvhb" />
-      ,
+      <xref linkend="example-random-id-hvhb" />,
       <valsi>ri</valsi>
       cannot refer to the referent of the alleged sumti
-      <jbophrase>lo ninmu</jbophrase>
-      , because
+      <jbophrase>lo ninmu</jbophrase>, because
       <jbophrase>lo ninmu cu morsi</jbophrase>
       is a mere uninterpreted sequence of Lojban words. Instead,
       <valsi>ri</valsi>
       ends up referring to the referent of the sumti
-      <jbophrase>la .tcarlis.</jbophrase>
-      , and so it is Charlie who is alive.
+      <jbophrase>la .tcarlis.</jbophrase>, and so it is Charlie who is alive.
     </para>
     <para>The metalinguistic erasers <valsi>si</valsi>, <valsi>sa</valsi>, and <valsi>su</valsi>, discussed in <xref linkend="section-erasure" />, do not operate in text between <valsi>lo'u</valsi> and <valsi>le'u</valsi>. In fact, <emphasis>nothing</emphasis> operates inside a <jbophrase>lo'u…le'u</jbophrase> quotation: the very first <valsi>le'u</valsi> ends it, unconditionally. There is no way to smuggle a <valsi>le'u</valsi> inside, not even with <valsi>zo</valsi>.</para>
     <para>As a result, <jbophrase>lo'u…le'u</jbophrase> quotations cannot nest, and a closed quotation cannot be reopened. If you want to add more quoted words, join a second quotation to the first with <valsi>joi</valsi>. If the text you want to quote itself contains <valsi>le'u</valsi>, use <valsi>zoi</valsi> instead (see <xref linkend="section-more-quotations" />). Note that <valsi>le'u</valsi> is not an elidable terminator; it is required.</para>
@@ -1524,8 +1478,7 @@
       Since
       <valsi>zo</valsi>
       acts on a single word only, there is no corresponding terminator. Brevity, then, is a great advantage of
-      <valsi>zo</valsi>
-      , since the terminators for other kinds of quotation are rarely or never elidable.
+      <valsi>zo</valsi>, since the terminators for other kinds of quotation are rarely or never elidable.
     </para>
     <para>The cmavo <valsi>zoi</valsi> (of selma'o ZOI) is a quotation mark for quoting non-Lojban text. Its syntax is <jbophrase>zoi .X. text .X</jbophrase>, where X is a single Lojban word (called the delimiting word) which is separated from the quoted text by pauses, and which is not found in the written text or spoken phoneme stream. Both occurrences of the delimiting word are required; neither can be elided. Within this construct the delimiting word serves only as a bracket, and it loses whatever grammatical function it has elsewhere. One choice, which is not required, is the lerfu word (of selma'o BY) which corresponds to the Lojban name of the language being quoted:</para>
 
@@ -1545,10 +1498,8 @@
       <valsi>gy.</valsi>
       stands for
       <valsi>glico</valsi>. Other choices of delimiting words include
-      <cmevla>.kuuot.</cmevla>
-      , a cmevla which sounds like the English word
-      <quote>quote</quote>
-      , and the word
+      <cmevla>.kuuot.</cmevla>, a cmevla which sounds like the English word
+      <quote>quote</quote>, and the word
       <valsi>zoi</valsi>
       itself. Another possibility is a Lojban word suggesting the topic of the quotation.
     </para>
@@ -1585,8 +1536,7 @@
       The text
       <valsi>gy.</valsi>
       appears in the written word
-      <quote>gyrations</quote>
-      , whereas the sound represented in Lojban by
+      <quote>gyrations</quote>, whereas the sound represented in Lojban by
       <valsi>jai</valsi>
       appears in the spoken word
       <quote>gyrations</quote>. Such borderline cases should be avoided as a matter of good style.
@@ -1630,8 +1580,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-56m5" />
-      ,
+      <xref linkend="example-random-id-56m5" />,
       <jbophrase>zo .bab.</jbophrase>
       is the word, whereas
       <jbophrase>la .bab.</jbophrase>
@@ -1683,8 +1632,7 @@
       (In
       <xref linkend="example-random-id-56m5" />
       through
-      <xref linkend="example-random-id-qITB" />
-      , the name
+      <xref linkend="example-random-id-qITB" />, the name
       <cmevla>.bab.</cmevla>
       was separated from a preceding
       <valsi>zo</valsi>
@@ -1698,10 +1646,8 @@
       <valsi>la'o</valsi>
       serves to mark non-Lojban names, especially the Linnaean binomial names (such as
       <quote><phrase xml:lang="la">Homo sapiens</phrase></quote>) which are the internationally standardized names for species of animals and plants. Internationally known names which can more easily be recognized by spelling rather than pronunciation, such as
-      <quote><phrase xml:lang="de">Goethe</phrase></quote>
-      , can also appear in Lojban text with
-      <valsi>la'o</valsi>
-      :
+      <quote><phrase xml:lang="de">Goethe</phrase></quote>, can also appear in Lojban text with
+      <valsi>la'o</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Sn3u">
       <title><anchor xml:id="c19e10d10" /></title>
@@ -1788,15 +1734,12 @@
     </example>
     <para role="indent">
       Note the pause before the cmevla
-      <cmevla>.djordj.</cmevla>
-      , which serves to separate it unambiguously from the
+      <cmevla>.djordj.</cmevla>, which serves to separate it unambiguously from the
       <valsi>ba'e</valsi>. Alternatively, the
       <valsi>ba'e</valsi>
       can be moved to a position before the
-      <valsi>la</valsi>
-      , which in effect emphasizes the whole construct
-      <jbophrase>la .djordj.</jbophrase>
-      :
+      <valsi>la</valsi>, which in effect emphasizes the whole construct
+      <jbophrase>la .djordj.</jbophrase>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-ud6w">
       <title><anchor xml:id="c19e11d5" /></title>
@@ -1850,8 +1793,7 @@
     </example>
     <para role="noindent">
       marks a Lojbanization of an English name, where a more appropriate standard form might be something like
-      <jbophrase>la .ckipyris.</jbophrase>
-      , reflecting the country's name in Albanian.
+      <jbophrase>la .ckipyris.</jbophrase>, reflecting the country's name in Albanian.
     </para>
     <para>
       <indexterm type="general"><primary>unabridged dictionary</primary></indexterm>
@@ -1941,8 +1883,7 @@
       The
       <valsi>sa'a</valsi>
       suffix is a discursive cmavo (of selma'o UI) meaning
-      <quote>editorial insertion</quote>
-      , and indicating that the marked word or construct (in this case, the entire bracketed remark) is not part of the quotation. It is required whenever the
+      <quote>editorial insertion</quote>, and indicating that the marked word or construct (in this case, the entire bracketed remark) is not part of the quotation. It is required whenever the
       <jbophrase>to'i ... toi</jbophrase>
       remark is physically within quotation marks, at least when speaking to literal-minded listeners; the convention may be relaxed if no actual confusion results.
     </para>
@@ -1962,16 +1903,14 @@
       (of selma'o SEI) begins an embedded discursive bridi. Comments added with
       <valsi>sei</valsi>
       are called
-      <quote>metalinguistic</quote>
-      , because they are comments about the discourse itself rather than about the subject matter of the discourse. This sense of the term
+      <quote>metalinguistic</quote>, because they are comments about the discourse itself rather than about the subject matter of the discourse. This sense of the term
       <quote>metalinguistic</quote>
       is used throughout this chapter, and is not to be confused with the sense
       <quote>language for expressing other languages</quote>.
     </para>
     <para>
       When marked with
-      <valsi>sei</valsi>
-      , a metalinguistic utterance can be embedded in another utterance as a discursive. In this way, discursives which do not have cmavo assigned in selma'o UI can be expressed:
+      <valsi>sei</valsi>, a metalinguistic utterance can be embedded in another utterance as a discursive. In this way, discursives which do not have cmavo assigned in selma'o UI can be expressed:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-jA1T">
       <title><anchor xml:id="c19e12d3" /></title>
@@ -1983,8 +1922,7 @@
     </example>
     <para role="indent">
       Using the happiness attitudinal,
-      <valsi>.ui</valsi>
-      , would imply that the speaker was happy. Instead, the speaker attributes happiness to Frank. It would probably be safe to elide the one who is happy, and say:
+      <valsi>.ui</valsi>, would imply that the speaker was happy. Instead, the speaker attributes happiness to Frank. It would probably be safe to elide the one who is happy, and say:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-vago">
@@ -2001,8 +1939,7 @@
       has an unusual limitation: the sumti must either precede the selbri, or must be glued into the selbri with
       <valsi>be</valsi>
       and
-      <valsi>bei</valsi>
-      :
+      <valsi>bei</valsi>:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-sz7v">
@@ -2066,8 +2003,7 @@
         <jbo>… la .djan. cusku be dei li'u</jbo>
         <gloss>… - John expresses - this-sentence )[unquote] </gloss>
         <natlang>
-          <quote>I go to the store</quote>
-          , said John.
+          <quote>I go to the store</quote>, said John.
         </natlang>
       </interlinear-gloss>
     </example>
@@ -2089,8 +2025,7 @@
       <interlinear-gloss>
         <jbophrase>lu mi klama seisa'a la .djan. cusku lo zarci</jbophrase>
         <natlang>
-          <quote>I go</quote>
-          , John said,
+          <quote>I go</quote>, John said,
           <quote>to the store</quote>.
         </natlang>
       </interlinear-gloss>
@@ -2099,8 +2034,7 @@
       Note the
       <valsi>sa'a</valsi>
       following each
-      <valsi>sei</valsi>
-      , marking the
+      <valsi>sei</valsi>, marking the
       <valsi>sei</valsi>
       and its attached bridi as an editorial insert, not part of the quotation. In a more relaxed style, these
       <valsi>sa'a</valsi>
@@ -2208,8 +2142,7 @@
     </para>
     <para>
       Incorrect names can likewise cause trouble with
-      <valsi>si</valsi>
-      :
+      <valsi>si</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-s7V6">
       <title>
@@ -2239,8 +2172,7 @@
       cmavo are needed to erase them. Of course,
       <jbophrase valid="false">.e speranto</jbophrase>
       is not grammatical after
-      <valsi>la</valsi>
-      , but recognition of
+      <valsi>la</valsi>, but recognition of
       <valsi>si</valsi>
       is done before grammatical analysis.
     </para>
@@ -2248,8 +2180,7 @@
       <indexterm type="general"><primary>erasure</primary><secondary>quotes</secondary>
       </indexterm>
       Even more messy is the result of an incorrect
-      <valsi>zoi</valsi>
-      :
+      <valsi>zoi</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-zoWF">
       <title><anchor xml:id="c19e13d5" /></title>
@@ -2266,8 +2197,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-zoWF" />
-      , the first
+      <xref linkend="example-random-id-zoWF" />, the first
       <valsi>fy.</valsi>
       is taken to be the delimiting word. The quoted material runs until the next occurrence of that same word, so the delimiting word itself cannot appear inside the quoted text. The quoted text here is one word,
       <valsi>gy.</valsi>
@@ -2336,8 +2266,7 @@
       Since the word following
       <valsi>sa</valsi>
       is
-      <valsi>.i</valsi>
-      , the sentence separator, its effect is to erase the preceding sentence. So
+      <valsi>.i</valsi>, the sentence separator, its effect is to erase the preceding sentence. So
       <xref linkend="example-random-id-YdX7" />
       is equivalent to:
     </para>
@@ -2357,8 +2286,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-SszI" />
-      ,
+      <xref linkend="example-random-id-SszI" />,
       <jbophrase>le blanu .zdan.</jbophrase>
       is ungrammatical, but clearly reflects the speaker's original intention to say
       <jbophrase>le blanu zdani</jbophrase>. However, the

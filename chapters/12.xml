@@ -30,8 +30,7 @@
       Although the lujvo
       <valsi>fagyfesti</valsi>
       is derived from the tanru
-      <jbophrase>fagri festi</jbophrase>
-      , it is not equivalent in meaning to it. In particular,
+      <jbophrase>fagri festi</jbophrase>, it is not equivalent in meaning to it. In particular,
       <valsi>fagyfesti</valsi>
       has a distinct place structure of its own, not the same as that of
       <valsi>festi</valsi>. (In contrast, the tanru does have the same place structure as
@@ -68,18 +67,13 @@
       <indexterm type="general"><primary>lujvo</primary><secondary>cmavo incorporation</secondary>
       </indexterm>
       If the tanru includes connective cmavo such as
-      <valsi>bo</valsi>
-      ,
-      <valsi>ke</valsi>
-      ,
-      <valsi>ke'e</valsi>
-      , or
-      <valsi>je</valsi>
-      , or conversion or abstraction cmavo such as
+      <valsi>bo</valsi>,
+      <valsi>ke</valsi>,
+      <valsi>ke'e</valsi>, or
+      <valsi>je</valsi>, or conversion or abstraction cmavo such as
       <valsi>se</valsi>
       or
-      <valsi>nu</valsi>
-      , there are ways of incorporating them into the lujvo as well. Sometimes this makes the lujvo excessively long; if so, the cmavo may be dropped. This leads to the possibility that more than one tanru could produce the same lujvo. Typically, however, only one of the possible tanru is useful enough to justify making a lujvo for it.
+      <valsi>nu</valsi>, there are ways of incorporating them into the lujvo as well. Sometimes this makes the lujvo excessively long; if so, the cmavo may be dropped. This leads to the possibility that more than one tanru could produce the same lujvo. Typically, however, only one of the possible tanru is useful enough to justify making a lujvo for it.
     </para>
     <para>
       The exact workings of the lujvo-making algorithm, which takes a tanru built from gismu (and possibly cmavo) and produces a lujvo from it, are described in
@@ -88,10 +82,8 @@
   </section>
   <section xml:id="section-tanru-meanings">
     <title><anchor xml:id="c12s2" />The meaning of tanru: a necessary detour</title>
-    <para>      The meaning of a lujvo is controlled by &ndash; but is not the same as &ndash; the meaning of the tanru from which the lujvo was constructed. The tanru corresponding to a lujvo is called its      <valsi>veljvo</valsi>      in Lojban, and since there is no concise English equivalent, that term will be used in this chapter. Furthermore, the left (modifier) part of a tanru will be called the      <valsi>seltau</valsi>
-      , and the right (modified) part the
-      <valsi>tertau</valsi>
-      , following the usage of
+    <para>      The meaning of a lujvo is controlled by &ndash; but is not the same as &ndash; the meaning of the tanru from which the lujvo was constructed. The tanru corresponding to a lujvo is called its      <valsi>veljvo</valsi>      in Lojban, and since there is no concise English equivalent, that term will be used in this chapter. Furthermore, the left (modifier) part of a tanru will be called the      <valsi>seltau</valsi>, and the right (modified) part the
+      <valsi>tertau</valsi>, following the usage of
       <xref linkend="chapter-selbri" />. For brevity, we will speak of the seltau or tertau of a lujvo, meaning of course the seltau or tertau of the veljvo of that lujvo. (If this terminology is confusing, substituting
       <quote>modifier</quote>
       for
@@ -112,14 +104,11 @@
       </indexterm>
       <indexterm type="general"><primary>wine-dark sea</primary></indexterm>
       The purpose of a tanru is to join concepts together without necessarily focusing on the exact meaning of the seltau. For example, in the
-      <citetitle>Iliad</citetitle>
-      , the poet talks about
-      <quote>the wine-dark sea</quote>
-      , in which
+      <citetitle>Iliad</citetitle>, the poet talks about
+      <quote>the wine-dark sea</quote>, in which
       <quote>wine</quote>
       is a seltau relative to
-      <quote>dark</quote>
-      , and the pair of words is a seltau relative to
+      <quote>dark</quote>, and the pair of words is a seltau relative to
       <quote>sea</quote>. We're talking about the sea, not about wine or color. The other words are there to paint a scene in the listener's mind, in which the real action will occur, and to evoke relations to other sagas of the time similarly describing the sea. Logical inferences about wine or color will be rejected as irrelevant.
     </para>
 
@@ -128,8 +117,7 @@
       <indexterm type="general"><primary>goer-house</primary><secondary>example</secondary>
       </indexterm>
       As a simple example, consider the rather non-obvious tanru
-      <jbophrase>klama zdani</jbophrase>
-      , or
+      <jbophrase>klama zdani</jbophrase>, or
       <quote>goer-house</quote>. The gismu
       <valsi>zdani</valsi>
       has two places:
@@ -145,8 +133,7 @@
     </example>
     <para role="noindent">
       (but in this chapter we will use simply
-      <quote>house</quote>
-      , for brevity), and the gismu
+      <quote>house</quote>, for brevity), and the gismu
       <valsi>klama</valsi>
       has five:
     </para>
@@ -166,8 +153,7 @@
       <valsi>zdani</valsi>. Since a
       <jbophrase>klama zdani</jbophrase>
       is a type of
-      <valsi>zdani</valsi>
-      , we can assume that all goer-houses &ndash; whatever they may be &ndash; are also houses.
+      <valsi>zdani</valsi>, we can assume that all goer-houses &ndash; whatever they may be &ndash; are also houses.
     </para>
     <para>
 
@@ -178,8 +164,7 @@
       </indexterm>
       <indexterm type="general"><primary>fleas</primary></indexterm>
       But is knowing the places of the tertau everything that is needed to understand the meaning of a tanru? No. To see why, let us switch to a less unlikely tanru:
-      <jbophrase>gerku zdani</jbophrase>
-      , literally
+      <jbophrase>gerku zdani</jbophrase>, literally
       <quote>dog house</quote>. A tanru expresses a very loose relation: a
       <jbophrase>gerku zdani</jbophrase>
       is a house that has something to do with some dog or dogs. What the precise relation might be is left unstated. Thus, the meaning of
@@ -193,17 +178,14 @@
       For something (call it z1) to qualify as a
       <jbophrase>gerku zdani</jbophrase>
       in Lojban, it's got to be a house, first of all. For it to be a house, it's got to house someone (call that z2). Furthermore, there's got to be a dog somewhere (called g1). For g1 to count as a dog in Lojban, it's got to belong to some breed as well (called g2). And finally, for z1 to be in the first place of
-      <jbophrase>gerku zdani</jbophrase>
-      , as opposed to just
-      <valsi>zdani</valsi>
-      , there's got to be some relationship (called r) between some place of
+      <jbophrase>gerku zdani</jbophrase>, as opposed to just
+      <valsi>zdani</valsi>, there's got to be some relationship (called r) between some place of
       <valsi>zdani</valsi>
       and some place of
       <valsi>gerku</valsi>. It doesn't matter which places, because if there's a relationship between some place of
       <valsi>zdani</valsi>
       and any place of
-      <valsi>gerku</valsi>
-      , then that relationship can be compounded with the relationship between the places of
+      <valsi>gerku</valsi>, then that relationship can be compounded with the relationship between the places of
       <valsi>gerku</valsi>
       - namely,
       <valsi>gerku</valsi>
@@ -228,8 +210,7 @@
     </para>
     <para>
       As we have seen, no less than five elements are involved in the definition of
-      <jbophrase>gerku zdani</jbophrase>
-      : the house, the house dweller, the dog, the dog breed (everywhere a dog goes in Lojban, a dog breed follows), and the relationship between the house and the dog. Since tanru are explicitly ambiguous in Lojban, the relationship r cannot be expressed within a tanru (if it could, it wouldn't be a tanru any more!) All the other places, however, can be expressed &ndash; thus:
+      <jbophrase>gerku zdani</jbophrase>: the house, the house dweller, the dog, the dog breed (everywhere a dog goes in Lojban, a dog breed follows), and the relationship between the house and the dog. Since tanru are explicitly ambiguous in Lojban, the relationship r cannot be expressed within a tanru (if it could, it wouldn't be a tanru any more!) All the other places, however, can be expressed &ndash; thus:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-tUDa">
       <title><anchor xml:id="c12e2d3" /><indexterm type="general"><primary>Bill Clinton</primary></indexterm></title>
@@ -252,14 +233,12 @@
       Not the most elegant sentence ever written in either Lojban or English. Yet if there is any relation at all between Spot and the White House,
       <xref linkend="example-random-id-tUDa" />
       is arguably true. If we concentrate on just one type of relation in interpreting the tanru
-      <jbophrase>gerku zdani</jbophrase>
-      , then the meaning of
+      <jbophrase>gerku zdani</jbophrase>, then the meaning of
       <jbophrase>gerku zdani</jbophrase>
       changes. So if we understand
       <jbophrase>gerku zdani</jbophrase>
       as having the same meaning as the English word
-      <quote>doghouse</quote>
-      , the White House would no longer be a
+      <quote>doghouse</quote>, the White House would no longer be a
       <jbophrase>gerku zdani</jbophrase>
       with respect to Spot, because as far as we know Spot does not actually live in the White House, and the White House is not a doghouse (derogatory terms for incumbents notwithstanding).
     </para>
@@ -267,7 +246,7 @@
   </section>
   <section xml:id="section-lujvo-meanings">
     <title><anchor xml:id="c12s3" />The meaning of lujvo</title>
-    <para>      This is a fairly long way to go to try and work out how to say      <quote>doghouse</quote>      ! The reader can take heart; we're nearly there. Recall that one of the components involved in fixing the meaning of a tanru &ndash; the one left deliberately vague &ndash; is the precise relation between the tertau and the seltau. Indeed, fixing this relation is tantamount to giving an interpretation to the ambiguous tanru.    </para>    <para>
+    <para>      This is a fairly long way to go to try and work out how to say      <quote>doghouse</quote>! The reader can take heart; we're nearly there. Recall that one of the components involved in fixing the meaning of a tanru &ndash; the one left deliberately vague &ndash; is the precise relation between the tertau and the seltau. Indeed, fixing this relation is tantamount to giving an interpretation to the ambiguous tanru.    </para>    <para>
       <indexterm type="general"><primary>lujvo</primary><secondary>and seltau/tertau relationship</secondary>
       </indexterm>
       <indexterm type="general"><primary>lujvo</primary><secondary>interpreting</secondary>
@@ -285,8 +264,7 @@
       is too distant, and too incidental, to be likely to need expression as a single short word; the relationship
       <quote>dog lives in house</quote>
       is not. From all the various interpretations of
-      <jbophrase>gerku zdani</jbophrase>
-      , the person creating
+      <jbophrase>gerku zdani</jbophrase>, the person creating
       <valsi>gerzda</valsi>
       should pick the most useful value of r. The most useful one is usually going to be the most obvious one, and the most obvious one is usually the closest one.
     </para>
@@ -296,10 +274,8 @@
       in Lojban is a predicate. Predicates express relations; so when you're looking for a relation to tie together
       <jbophrase>lo zdani</jbophrase>
       and
-      <jbophrase>lo gerku</jbophrase>
-      , the most obvious relation to pick is the very relation named by the tertau,
-      <valsi>zdani</valsi>
-      : the relation between a home and its dweller. As a result, the object which fills the first place of
+      <jbophrase>lo gerku</jbophrase>, the most obvious relation to pick is the very relation named by the tertau,
+      <valsi>zdani</valsi>: the relation between a home and its dweller. As a result, the object which fills the first place of
       <valsi>gerku</valsi>
       (the dog) also fills the second place of
       <valsi>zdani</valsi>
@@ -312,10 +288,8 @@
     </para>
     <para>
       So what is the place structure of
-      <valsi>gerzda</valsi>
-      ? We're left with three places, since the dweller, the
-      <jbophrase>se zdani</jbophrase>
-      , turned out to be identical to the dog, the
+      <valsi>gerzda</valsi>? We're left with three places, since the dweller, the
+      <jbophrase>se zdani</jbophrase>, turned out to be identical to the dog, the
       <valsi>gerku</valsi>. We can proceed as follows:
     </para>
     <para>
@@ -324,10 +298,8 @@
       (The notation introduced casually in
       <xref linkend="section-tanru-meanings" />
       will be useful in the rest of this chapter. Rather than using the regular <place>x1</place>, <place>x2</place>, etc. to represent places, we'll use the first letter of the relevant gismu in place of the
-      <quote>x</quote>
-      , or more than one letter where necessary to resolve ambiguities. Thus, z1 is the first place of
-      <valsi>zdani</valsi>
-      , and g2 is the second place of
+      <quote>x</quote>, or more than one letter where necessary to resolve ambiguities. Thus, z1 is the first place of
+      <valsi>zdani</valsi>, and g2 is the second place of
       <valsi>gerku</valsi>.)
     </para>
     <para>
@@ -337,8 +309,7 @@
       The place structure of
       <valsi>zdani</valsi>
       is given as
-      <xref linkend="example-random-id-xcfi" />
-      , but is repeated here using the new notation:
+      <xref linkend="example-random-id-xcfi" />, but is repeated here using the new notation:
     </para>
 
     <example xml:id="example-random-id-95t5">
@@ -400,8 +371,7 @@
     </example>
     <para role="indent">
       Despite the apparently conclusive nature of
-      <xref linkend="example-random-id-Wx42" />
-      , our task is not yet done: we still need to decide whether any of the remaining places should also be eliminated, and what order the lujvo places should appear in. These concerns will be addressed in the remainder of the chapter; but we are now equipped with the terminology needed for those discussions.
+      <xref linkend="example-random-id-Wx42" />, our task is not yet done: we still need to decide whether any of the remaining places should also be eliminated, and what order the lujvo places should appear in. These concerns will be addressed in the remainder of the chapter; but we are now equipped with the terminology needed for those discussions.
     </para>
   </section>
   <section xml:id="section-selecting-places">
@@ -438,12 +408,10 @@
       </indexterm>
       One pattern of lujvo-making creates what is called a
       <quote>symmetrical lujvo</quote>. A symmetrical lujvo is one based on a tanru interpretation such that the first place of the seltau is equivalent to the first place of the tertau: each component of the tanru characterizes the same object. As an illustration of this, consider the lujvo
-      <valsi>balsoi</valsi>
-      : it is intended to mean
+      <valsi>balsoi</valsi>: it is intended to mean
       <quote>both great and a soldier</quote>
       - that is,
-      <quote>great soldier</quote>
-      , which is one interpretation of its veljvo,
+      <quote>great soldier</quote>, which is one interpretation of its veljvo,
       <jbophrase>banli sonci</jbophrase>. The underlying gismu place structures are:
     </para>
     <example xml:id="example-random-id-7AFc">
@@ -490,8 +458,7 @@
       </indexterm>
       <indexterm type="general"><primary>symmetrical veljvo</primary></indexterm>
       Some symmetrical veljvo have further equivalent places in addition to the respective first places. Consider the lujvo
-      <valsi>tinju'i</valsi>
-      ,
+      <valsi>tinju'i</valsi>,
       <quote>to listen</quote>
       (
       <quote>to hear attentively, to hear and pay attention</quote>). The place structures of the gismu
@@ -551,10 +518,8 @@
       <indexterm type="general"><primary>lujvo place structure</primary><secondary>effect of &quot;SE&quot;</secondary>
       </indexterm>
       In principle any asymmetrical lujvo could be expressed as a symmetrical lujvo. Consider
-      <valsi>gerzda</valsi>
-      , discussed in
-      <xref linkend="section-lujvo-meanings" />
-      , where we learned that the g1 place was equivalent to the z2 place. In order to get the places aligned, we could convert
+      <valsi>gerzda</valsi>, discussed in
+      <xref linkend="section-lujvo-meanings" />, where we learned that the g1 place was equivalent to the z2 place. In order to get the places aligned, we could convert
       <valsi>zdani</valsi>
       to
       <jbophrase>se zdani</jbophrase>
@@ -591,8 +556,7 @@
       However, although
       <valsi>gerselzda</valsi>
       is a valid lujvo, it doesn't translate
-      <quote>doghouse</quote>
-      ; its first place is the dog, not the doghouse. Furthermore, it is more complicated than necessary;
+      <quote>doghouse</quote>; its first place is the dog, not the doghouse. Furthermore, it is more complicated than necessary;
       <valsi>gerzda</valsi>
       is simpler than
       <valsi>gerselzda</valsi>.
@@ -601,10 +565,8 @@
 
     <para>
       The lujvo
-      <valsi valid="maybe">karcykla</valsi>
-      , for example, is based on
-      <jbophrase>karce klama</jbophrase>
-      , or
+      <valsi valid="maybe">karcykla</valsi>, for example, is based on
+      <jbophrase>karce klama</jbophrase>, or
       <quote>car goer</quote>. The place structure of
       <valsi>karce</valsi>
       is:
@@ -618,8 +580,7 @@
       An asymmetrical interpretation of
       <valsi valid="maybe">karcykla</valsi>
       that is strictly analogous to the place structure of
-      <valsi>gerzda</valsi>
-      , equating the kl2 (destination) and ka1 (car) places, would lead to the place structure
+      <valsi>gerzda</valsi>, equating the kl2 (destination) and ka1 (car) places, would lead to the place structure
     </para>
     <example xml:id="example-random-id-GgxL">
       <title><anchor xml:id="c12e5d8" /></title>
@@ -645,13 +606,11 @@
   <section xml:id="section-dependent-places">
     <title><anchor xml:id="c12s6" />Dependent places</title>
     <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dependent places</secondary>      </indexterm>      In order to understand which places, if any, should be completely removed from a lujvo place structure, we need to understand the concept of dependent places. One place of a brivla is said to be dependent on another if its value can be predicted from the values of one or more of the other places. For example, the g2 place of      <valsi>gerku</valsi>      is dependent on the g1 place. Why? Because when we know what fits in the g1 place (Spot, let us say, a well-known dog), then we know what fits in the g2 place (
-      <quote>St. Bernard</quote>
-      , let us say). In other words, when the value of the g1 place has been specified, the value of the g2 place is determined by it. Conversely, since each dog has only one breed, but each breed contains many dogs, the g1 place is not dependent on the g2 place; if we know only that some dog is a St. Bernard, we cannot tell by that fact alone which dog is meant.
+      <quote>St. Bernard</quote>, let us say). In other words, when the value of the g1 place has been specified, the value of the g2 place is determined by it. Conversely, since each dog has only one breed, but each breed contains many dogs, the g1 place is not dependent on the g2 place; if we know only that some dog is a St. Bernard, we cannot tell by that fact alone which dog is meant.
     </para>
     <para>
       For
-      <valsi>zdani</valsi>
-      , on the other hand, there is no dependency between the places. When we know the identity of a house-dweller, we have not determined the house, because a dweller may dwell in more than one house. By the same token, when we know the identity of a house, we do not know the identity of its dweller, for a house may contain more than one dweller.
+      <valsi>zdani</valsi>, on the other hand, there is no dependency between the places. When we know the identity of a house-dweller, we have not determined the house, because a dweller may dwell in more than one house. By the same token, when we know the identity of a house, we do not know the identity of its dweller, for a house may contain more than one dweller.
     </para>
     <para>
       <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping dependent seltau places</secondary>
@@ -659,8 +618,7 @@
       The rule for eliminating places from a lujvo is that dependent places provided by the seltau are eliminated. Therefore, in
       <valsi>gerzda</valsi>
       the dependent g2 place is removed from the tentative place structure given in
-      <xref linkend="example-random-id-Wx42" />
-      , leaving the place structure:
+      <xref linkend="example-random-id-Wx42" />, leaving the place structure:
     </para>
     <example xml:id="example-random-id-zMyY">
       <title><anchor xml:id="c12e6d1" /></title>
@@ -748,24 +706,19 @@
 
     <para>
       As a further example, take
-      <valsi>cakcinki</valsi>
-      , the lujvo for
-      <quote>beetle</quote>
-      , based on the tanru
-      <jbophrase>calku cinki</jbophrase>
-      , or
+      <valsi>cakcinki</valsi>, the lujvo for
+      <quote>beetle</quote>, based on the tanru
+      <jbophrase>calku cinki</jbophrase>, or
       <quote>shell-insect</quote>. The gismu place structures are:
     </para>
     <example xml:id="example-random-id-D0qb">
       <title><anchor xml:id="c12e6d7" /></title>
 
       <para>
-        <valsi>calku</valsi>
-        : ca1 is a shell/husk around ca2 made of ca3
+        <valsi>calku</valsi>: ca1 is a shell/husk around ca2 made of ca3
       </para>
       <para>
-        <valsi>cinki</valsi>
-        : ci1 is an insect/arthropod of species ci2
+        <valsi>cinki</valsi>: ci1 is an insect/arthropod of species ci2
       </para>
 
     </example>
@@ -849,8 +802,7 @@
       Unfortunately, not all dependent places in the seltau can be safely removed: some of them are necessary to interpreting the lujvo's meaning in context. It doesn't matter much to a doghouse what breed of dog inhabits it, but it can make quite a lot of difference to the construction of a school building what kind of school is in it! Music schools need auditoriums and recital rooms, elementary schools need playgrounds, and so on: therefore, the place structure of
       <valsi>kuldi'u</valsi>
       (from
-      <jbophrase>ckule dinju</jbophrase>
-      , and meaning
+      <jbophrase>ckule dinju</jbophrase>, and meaning
       <quote>school building</quote>) needs to be
     </para>
 
@@ -865,10 +817,8 @@
     </example>
     <para role="noindent">
       even though c3 and c4 are plainly dependent on c1. The other places of
-      <valsi>ckule</valsi>
-      , the location (c2) and operators (c5), don't seem to be necessary to the concept
-      <quote>school building</quote>
-      , and are dependent on c1 to boot, so they are omitted. Again, the need for case-by-case consideration of place structures is demonstrated.
+      <valsi>ckule</valsi>, the location (c2) and operators (c5), don't seem to be necessary to the concept
+      <quote>school building</quote>, and are dependent on c1 to boot, so they are omitted. Again, the need for case-by-case consideration of place structures is demonstrated.
     </para>
 
   </section>
@@ -879,8 +829,7 @@
       <indexterm type="general"><primary>lujvo place order</primary><secondary>rationale for standardization</secondary>
       </indexterm>
       If we aim to make understandable lujvo, then, we should make the order of places in the place structure follow some conventions. If this does not occur, very real ambiguities can turn up. Take for example the lujvo
-      <valsi valid="maybe">jdaselsku</valsi>
-      , meaning
+      <valsi valid="maybe">jdaselsku</valsi>, meaning
       <quote>prayer</quote>. In the sentence
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-FfWn">
@@ -940,8 +889,7 @@
       <valsi>balsoi</valsi>
       (from
       <xref linkend="section-symmetrical-asymmetrical" />) has the places of its tertau followed by whatever places of the seltau survive the elimination process. For
-      <valsi>balsoi</valsi>
-      , the surviving places of
+      <valsi>balsoi</valsi>, the surviving places of
       <valsi>banli</valsi>
       are b2 and b3, leading to the place structure:
     </para>
@@ -993,14 +941,10 @@
       <indexterm type="general"><primary>animal doctor</primary><secondary>example</secondary>
       </indexterm>
       Asymmetrical lujvo like
-      <valsi>gerzda</valsi>
-      , on the other hand, employ a different rule. The seltau places are inserted not at the end of the place structure, but rather immediately after the tertau place which is equivalent to the first place of the seltau. Consider
-      <valsi>dalmikce</valsi>
-      , meaning
-      <quote>veterinarian</quote>
-      : its veljvo is
-      <jbophrase>danlu mikce</jbophrase>
-      , or
+      <valsi>gerzda</valsi>, on the other hand, employ a different rule. The seltau places are inserted not at the end of the place structure, but rather immediately after the tertau place which is equivalent to the first place of the seltau. Consider
+      <valsi>dalmikce</valsi>, meaning
+      <quote>veterinarian</quote>: its veljvo is
+      <jbophrase>danlu mikce</jbophrase>, or
       <quote>animal doctor</quote>. The place structures for those gismu are:
     </para>
 
@@ -1008,12 +952,10 @@
       <title><anchor xml:id="c12e7d7" /></title>
 
       <para>
-        <valsi>danlu</valsi>
-        : d1 is an animal of species d2
+        <valsi>danlu</valsi>: d1 is an animal of species d2
       </para>
       <para>
-        <valsi>mikce</valsi>
-        : m1 is a doctor to patient m2 for ailment m3 using treatment m4
+        <valsi>mikce</valsi>: m1 is a doctor to patient m2 for ailment m3 using treatment m4
       </para>
 
     </example>
@@ -1041,24 +983,18 @@
   <section xml:id="section-n-part-lujvo">
     <title><anchor xml:id="c12s8" />lujvo with more than two parts.</title>
     <para>      <indexterm type="general"><primary>lujvo place order</primary><secondary>based on 3-or-more part veljvo</secondary>      </indexterm>      The theory we have outlined so far is an account of lujvo with two parts. But lujvo can contain more than two parts. An example is
-      <valsi valid="maybe">bavlamdei</valsi>
-      ,
-      <quote>tomorrow</quote>
-      : it is composed of the rafsi for
-      <quote>future</quote>
-      ,
-      <quote>adjacent</quote>
-      , and
+      <valsi valid="maybe">bavlamdei</valsi>,
+      <quote>tomorrow</quote>: it is composed of the rafsi for
+      <quote>future</quote>,
+      <quote>adjacent</quote>, and
       <quote>day</quote>. How does the account we have given apply to lujvo like this?
     </para>
     <para>
       The best way to approach such lujvo is to continue to classify them as based on binary tanru, the only difference being that the seltau or the tertau or both is itself a lujvo. So it is easiest to make sense of
       <valsi valid="maybe">bavlamdei</valsi>
       as having two components:
-      <valsi>bavla'i</valsi>
-      ,
-      <quote>next</quote>
-      , and
+      <valsi>bavla'i</valsi>,
+      <quote>next</quote>, and
       <valsi>djedi</valsi>. If we know or invent the lujvo place structure for the components, we can compose the new lujvo place structure in the usual way.
     </para>
 
@@ -1079,8 +1015,7 @@
     </example>
     <para role="noindent">
       making it a symmetrical lujvo. We combine this with
-      <valsi>djedi</valsi>
-      , which has the place structure:
+      <valsi>djedi</valsi>, which has the place structure:
     </para>
     <example xml:id="example-random-id-Lera">
       <title><anchor xml:id="c12e8d2" /></title>
@@ -1106,10 +1041,8 @@
 
       <indexterm type="general"><primary>medieval weapon</primary></indexterm>
       Here is another example of a multi-part lujvo:
-      <valsi>cladakyxa'i</valsi>
-      , meaning
-      <quote>long-sword</quote>
-      , a specific type of medieval weapon. The gismu place structures are:
+      <valsi>cladakyxa'i</valsi>, meaning
+      <quote>long-sword</quote>, a specific type of medieval weapon. The gismu place structures are:
     </para>
 
 
@@ -1117,16 +1050,13 @@
       <title><anchor xml:id="c12e8d4" /></title>
 
       <para>
-        <valsi>clani</valsi>
-        : c1 is long in direction c2 by standard c3
+        <valsi>clani</valsi>: c1 is long in direction c2 by standard c3
       </para>
       <para>
-        <valsi>dakfu</valsi>
-        : d1 is a knife for cutting d2 with blade made of d3
+        <valsi>dakfu</valsi>: d1 is a knife for cutting d2 with blade made of d3
       </para>
       <para>
-        <valsi>xarci</valsi>
-        : xa1 is a weapon for use against xa2 by wielder xa3
+        <valsi>xarci</valsi>: xa1 is a weapon for use against xa2 by wielder xa3
       </para>
     </example>
     <para role="indent">
@@ -1134,8 +1064,7 @@
       Since
       <valsi>cladakyxa'i</valsi>
       is a symmetrical lujvo based on
-      <jbophrase>cladakfu xarci</jbophrase>
-      , and
+      <jbophrase>cladakfu xarci</jbophrase>, and
       <valsi>cladakfu</valsi>
       is itself a symmetrical lujvo, we can do the necessary analyses all at once. Plainly c1 (the long thing), d1 (the knife), and xa1 (the weapon) are all the same. Likewise, the d2 place (the thing cut) is the same as the xa2 place (the target of the weapon), given that swords are used to cut victims. Finally, the c2 place (direction of length) is always along the sword blade in a longsword, by definition, and so is dependent on c1=d1=xa1. Adding on the places of the remaining gismu in right-to-left order we get:
     </para>
@@ -1151,10 +1080,8 @@
     </example>
     <para role="indent">
       If the last place sounds unimportant to you, notice that what counts legally as a
-      <quote>sword</quote>
-      , rather than just a
-      <quote>knife</quote>
-      , depends on the length of the blade (the legal limit varies in different jurisdictions). This fifth place of
+      <quote>sword</quote>, rather than just a
+      <quote>knife</quote>, depends on the length of the blade (the legal limit varies in different jurisdictions). This fifth place of
       <valsi>cladakyxa'i</valsi>
       matters only when the standard of length does, but then it is useful. Because it matters only in such special cases, it is best that it be last.
     </para>
@@ -1164,10 +1091,8 @@
     <para>      <indexterm type="general"><primary>lujvo</primary><secondary>dropping SE rafsi</secondary>      </indexterm>      A lujvo may omit the rafsi based on cmavo of selma'o SE, as well as other cmavo rafsi. Doing so makes lujvo construction for common or useful constructions shorter. Since it puts more strain on the listener who has not heard the lujvo before, the shortness of the word should not necessarily outweigh ease in understanding, especially if the lujvo refers to a rare or unusual concept.    </para>    <para>
       <indexterm type="general"><primary>proposed law</primary></indexterm>
       Consider as an example the lujvo
-      <valsi valid="maybe">ti'ifla</valsi>
-      , from the veljvo
-      <jbophrase>stidi flalu</jbophrase>
-      , and meaning
+      <valsi valid="maybe">ti'ifla</valsi>, from the veljvo
+      <jbophrase>stidi flalu</jbophrase>, and meaning
       <quote>bill, proposed law</quote>. The gismu place structures are:
     </para>
 
@@ -1175,12 +1100,10 @@
       <title><anchor xml:id="c12e9d1" /></title>
 
       <para>
-        <valsi>stidi</valsi>
-        : agent st1 suggests idea/action st2 to audience st3
+        <valsi>stidi</valsi>: agent st1 suggests idea/action st2 to audience st3
       </para>
       <para>
-        <valsi>flalu</valsi>
-        : f1 is a law specifying f2 for community f3 under conditions f4
+        <valsi>flalu</valsi>: f1 is a law specifying f2 for community f3 under conditions f4
       </para>
       <para>by lawgiver f5</para>
     </example>
@@ -1189,8 +1112,7 @@
       This lujvo does not fit any of our existing molds: it is the second seltau place, st2, that is equivalent to one of the tertau places, namely f1. However, if we understand
       <valsi valid="maybe">ti'ifla</valsi>
       as an abbreviation for the lujvo
-      <valsi valid="maybe">selti'ifla</valsi>
-      , then we get the first places of seltau and tertau lined up. The place structure of
+      <valsi valid="maybe">selti'ifla</valsi>, then we get the first places of seltau and tertau lined up. The place structure of
       <valsi>selti'i</valsi>
       is:
     </para>
@@ -1198,8 +1120,7 @@
       <title><anchor xml:id="c12e9d2" /></title>
 
       <para>
-        <valsi>selti'i</valsi>
-        : idea/action se1 is suggested by agent se2 to audience se3
+        <valsi>selti'i</valsi>: idea/action se1 is suggested by agent se2 to audience se3
       </para>
     </example>
     <para role="indent">Here we can see that se1 (what is suggested) is equivalent to f1 (the law), and we get a normal symmetrical lujvo. The final place structure is:</para>
@@ -1247,12 +1168,10 @@
   <section xml:id="section-tertau-SE">
     <title><anchor xml:id="c12s10" />Eliding SE rafsi from tertau</title>
     <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>effect of &quot;SE&quot;-dropping in tertau</secondary>      </indexterm>      Eliding SE rafsi from tertau gets us into much more trouble. To understand why, recall that lujvo, following their veljvo, describe some type of whatever their tertau describe. Thus,      <valsi valid="maybe">posydji</valsi>      describes a type of
-      <valsi>djica</valsi>
-      ,
+      <valsi>djica</valsi>,
       <valsi>gerzda</valsi>
       describes a type of
-      <valsi>zdani</valsi>
-      , and so on. What is certain is that
+      <valsi>zdani</valsi>, and so on. What is certain is that
       <valsi>gerzda</valsi>
       does not describe a
       <jbophrase>se zdani</jbophrase>
@@ -1263,8 +1182,7 @@
       <quote>blue-eyed</quote>. Let's tentatively translate this word as
       <valsi>blakanla</valsi>
       (from
-      <jbophrase>blanu kanla</jbophrase>
-      , meaning
+      <jbophrase>blanu kanla</jbophrase>, meaning
       <quote>blue eye</quote>). But immediately we are in trouble: we cannot say
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Kyq2">
@@ -1277,8 +1195,7 @@
     </example>
     <para role="noindent">
       because Jack is not an eye,
-      <valsi>kanla</valsi>
-      , but someone with an eye,
+      <valsi>kanla</valsi>, but someone with an eye,
       <jbophrase>se kanla</jbophrase>. At best we can say
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-3IKp">
@@ -1291,8 +1208,7 @@
     </example>
     <para role="indent">
       But look now at the place structure of
-      <valsi>blakanla</valsi>
-      : it is a symmetrical lujvo, so the place structure is:
+      <valsi>blakanla</valsi>: it is a symmetrical lujvo, so the place structure is:
     </para>
     <example xml:id="example-random-id-ncPN">
       <title><anchor xml:id="c12e10d3" /></title>
@@ -1311,8 +1227,7 @@
       What is happening here is that we are translating the tertau wrongly, under the influence of English. The English suffix
       <quote>-eyed</quote>
       does not mean
-      <quote>eye</quote>
-      , but someone with an eye, which is
+      <quote>eye</quote>, but someone with an eye, which is
       <valsi valid="maybe">selkanla</valsi>.
     </para>
     <para>
@@ -1327,8 +1242,7 @@
     <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping &quot;KEhE&quot;</secondary>      </indexterm>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping &quot;KE&quot;</secondary>      </indexterm>      To shorten a lujvo, a lujvo-maker can discard any cmavo that seem mere niceties. The first candidates for discarding are
       <valsi>ke</valsi>
       and
-      <valsi>ke'e</valsi>
-      , the cmavo used to structure and group tanru. We can usually get away with this, because the interpretation of the tertau with
+      <valsi>ke'e</valsi>, the cmavo used to structure and group tanru. We can usually get away with this, because the interpretation of the tertau with
       <valsi>ke</valsi>
       and
       <valsi>ke'e</valsi>
@@ -1339,10 +1253,8 @@
 
       <indexterm type="general"><primary>beefsteak</primary></indexterm>
       For example, in
-      <valsi>bakrecpa'o</valsi>
-      , meaning
-      <quote>beefsteak</quote>
-      , the veljvo is
+      <valsi>bakrecpa'o</valsi>, meaning
+      <quote>beefsteak</quote>, the veljvo is
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-TgVR">
@@ -1374,10 +1286,8 @@
     </example>
     <para role="indent">
       On the other hand, the lujvo
-      <valsi>zernerkla</valsi>
-      , meaning
-      <quote>to sneak in</quote>
-      , almost certainly was formed from the veljvo
+      <valsi>zernerkla</valsi>, meaning
+      <quote>to sneak in</quote>, almost certainly was formed from the veljvo
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-aXrm">
@@ -1410,8 +1320,7 @@
       There are cases, however, where omitting a KE or KEhE rafsi can produce another lujvo, equally useful. For example,
       <valsi>xaskemcakcurnu</valsi>
       means
-      <quote>oceanic shellfish</quote>
-      , and has the veljvo
+      <quote>oceanic shellfish</quote>, and has the veljvo
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-0W5t">
@@ -1473,26 +1382,22 @@
       &hellip;
       <valsi>ke'e</valsi>
       group. For that reason, if we want to modify an entire lujvo by putting
-      <valsi>se</valsi>
-      ,
+      <valsi>se</valsi>,
       <valsi>na'e</valsi>
       or
       <valsi>to'e</valsi>
       before it, it's better to leave the result as two words, or else to insert
-      <valsi>ke</valsi>
-      , than to just stick the SE or NAhE rafsi on.
+      <valsi>ke</valsi>, than to just stick the SE or NAhE rafsi on.
     </para>
     <para>
       It is all right to replace the phrase
       <jbophrase>se klama</jbophrase>
       with
-      <valsi>selkla</valsi>
-      , and the places of
+      <valsi>selkla</valsi>, and the places of
       <valsi>selkla</valsi>
       are exactly those of
       <jbophrase>se klama</jbophrase>. But consider the related lujvo
-      <valsi>dzukla</valsi>
-      , meaning
+      <valsi>dzukla</valsi>, meaning
       <quote>to walk to somewhere</quote>. It is a symmmetrical lujvo, derived from the veljvo
       <jbophrase>cadzu klama</jbophrase>
       as follows:
@@ -1501,37 +1406,30 @@
       <title><anchor xml:id="c12e11d7" /></title>
 
       <para>
-        <valsi>cadzu</valsi>
-        : c1 walks on surface c2 using limbs c3
+        <valsi>cadzu</valsi>: c1 walks on surface c2 using limbs c3
       </para>
       <para>
-        <valsi>klama</valsi>
-        : k1 goes to k2 from k3 via route k4 using k5
+        <valsi>klama</valsi>: k1 goes to k2 from k3 via route k4 using k5
       </para>
       <para>
-        <valsi>dzukla</valsi>
-        : c1=k1 walks to k2 from k3 via route k4 using limbs k5=c3 on surface c2
+        <valsi>dzukla</valsi>: c1=k1 walks to k2 from k3 via route k4 using limbs k5=c3 on surface c2
       </para>
     </example>
     <para role="indent">
       We can swap the k1 and k2 places using
-      <jbophrase>se dzukla</jbophrase>
-      , but we cannot directly make
+      <jbophrase>se dzukla</jbophrase>, but we cannot directly make
       <jbophrase>se dzukla</jbophrase>
       into
-      <valsi valid="maybe">seldzukla</valsi>
-      , which would represent the veljvo
+      <valsi valid="maybe">seldzukla</valsi>, which would represent the veljvo
       <jbophrase>selcadzu klama</jbophrase>
       and plausibly mean something like
       <quote>to go to a walking surface</quote>. Instead, we would need
-      <valsi valid="maybe">selkemdzukla</valsi>
-      , with an explicit rafsi for
+      <valsi valid="maybe">selkemdzukla</valsi>, with an explicit rafsi for
       <valsi>ke</valsi>. Similarly,
       <valsi>nalbrablo</valsi>
       (from
       <jbophrase>na'e barda bloti</jbophrase>) means
-      <quote>non-big boat</quote>
-      , whereas
+      <quote>non-big boat</quote>, whereas
       <jbophrase>na'e brablo</jbophrase>
       means
       <quote>other than a big boat</quote>.
@@ -1543,8 +1441,7 @@
       If the lujvo we want to modify with SE has a seltau already starting with a SE rafsi, we can take a shortcut. For instance,
       <valsi>gekmau</valsi>
       means
-      <quote>happier than</quote>
-      , while
+      <quote>happier than</quote>, while
       <valsi valid="maybe">selgekmau</valsi>
       means
       <quote>making people happier than, more enjoyable than, more of a 'se gleki' than</quote>. If something is less enjoyable than something else, we can say it is
@@ -1563,8 +1460,7 @@
       <rafsi>selsel-</rafsi>
       as
       <rafsi>selkemsel-</rafsi>. The rafsi combinations
-      <rafsi>terter-</rafsi>
-      ,
+      <rafsi>terter-</rafsi>,
       <rafsi>velvel-</rafsi>
       and
       <rafsi>xelxel-</rafsi>
@@ -1572,12 +1468,9 @@
     </para>
     <para>
       Other SE combinations like
-      <rafsi>selter-</rafsi>
-      , although they might conceivably mean
-      <jbophrase>se te</jbophrase>
-      , more than likely should be interpreted in the same way, namely as
-      <jbophrase>se ke te</jbophrase>
-      , since there is no need to re-order places in the way that
+      <rafsi>selter-</rafsi>, although they might conceivably mean
+      <jbophrase>se te</jbophrase>, more than likely should be interpreted in the same way, namely as
+      <jbophrase>se ke te</jbophrase>, since there is no need to re-order places in the way that
       <jbophrase>se te</jbophrase>
       provides. (See
       <xref linkend="section-SE" />.)
@@ -1587,8 +1480,7 @@
     <title><anchor xml:id="c12s12" />Abstract lujvo</title>
     <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>&quot;nu&quot; lujvo</secondary>      </indexterm>      <indexterm type="general"><primary>abstract lujvo</primary></indexterm>      <indexterm type="general"><primary>lujvo</primary><secondary>abstract</secondary>      </indexterm>
       The cmavo of NU can participate in the construction of lujvo of a particularly simple and well-patterned kind. Consider that old standard example,
-      <valsi>klama</valsi>
-      :
+      <valsi>klama</valsi>:
     </para>
     <example xml:id="example-random-id-KEao">
       <title><anchor xml:id="c12e12d1" /></title>
@@ -1605,8 +1497,7 @@
       has only one place, the event-of-going, but the full five places exist implicitly between
       <valsi>nu</valsi>
       and
-      <valsi>kei</valsi>
-      , since a full bridi with all sumti may be placed there. In a lujvo, there is no room for such inside places, and consequently the lujvo
+      <valsi>kei</valsi>, since a full bridi with all sumti may be placed there. In a lujvo, there is no room for such inside places, and consequently the lujvo
       <valsi>nunkla</valsi>
       (
       <rafsi>nun-</rafsi>
@@ -1626,10 +1517,8 @@
       Here the first place of
       <valsi valid="maybe">nunklama</valsi>
       is the first and only place of
-      <valsi>nu</valsi>
-      , and the other five places have been pushed down by one to occupy the second through the sixth places. Full information on
-      <valsi>nu</valsi>
-      , as well as the other abstractors mentioned in this section, is given in
+      <valsi>nu</valsi>, and the other five places have been pushed down by one to occupy the second through the sixth places. Full information on
+      <valsi>nu</valsi>, as well as the other abstractors mentioned in this section, is given in
       <xref linkend="chapter-abstractions" />.
     </para>
     <para>
@@ -1638,10 +1527,8 @@
       <indexterm type="general"><primary>lujvo place structure</primary><secondary>&quot;ni&quot; lujvo</secondary>
       </indexterm>
       For those abstractors which have a second place as well, the standard convention is to place this place after, rather than before, the places of the brivla being abstracted. The place structure of
-      <valsi>nilkla</valsi>
-      , the lujvo derived from
-      <jbophrase>ni klama</jbophrase>
-      , is the imposing:
+      <valsi>nilkla</valsi>, the lujvo derived from
+      <jbophrase>ni klama</jbophrase>, is the imposing:
     </para>
     <example xml:id="example-random-id-yURu">
       <title><anchor xml:id="c12e12d3" /></title>
@@ -1654,8 +1541,7 @@
     </example>
     <para role="indent">
       Abstractors can participate in the making of more complex lujvo as well. For example,
-      <valsi>nunsoidji</valsi>
-      , from the veljvo
+      <valsi>nunsoidji</valsi>, from the veljvo
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-RKcH">
       <title><anchor xml:id="c12e12d4" /></title>
@@ -1677,17 +1563,14 @@
     </example>
     <para role="noindent">
       where the d2 place has disappeared altogether, being replaced by the places of the seltau. As shown in
-      <xref linkend="example-random-id-8Nos" />
-      , the ordering follows this idea of replacement: the seltau places are inserted at the point where the omitted abstraction place exists in the tertau.
+      <xref linkend="example-random-id-8Nos" />, the ordering follows this idea of replacement: the seltau places are inserted at the point where the omitted abstraction place exists in the tertau.
     </para>
     <para>
       The lujvo
       <valsi>nunsoidji</valsi>
       is quite different from the ordinary asymmetric lujvo
-      <valsi valid="maybe">soidji</valsi>
-      , a
-      <quote>soldier desirer</quote>
-      , whose place structure is just
+      <valsi valid="maybe">soidji</valsi>, a
+      <quote>soldier desirer</quote>, whose place structure is just
     </para>
     <example xml:id="example-random-id-2VMP">
       <title><anchor xml:id="c12e12d6" /></title>
@@ -1711,8 +1594,7 @@
       in tanru:
       <jbophrase>nunkalri gasnu</jbophrase>
       means much the same as
-      <jbophrase>nu kalri kei gasnu</jbophrase>
-      , but is shorter. In addition, many English words ending in
+      <jbophrase>nu kalri kei gasnu</jbophrase>, but is shorter. In addition, many English words ending in
       <quote>-hood</quote>
       are represented with
       <rafsi>nun-</rafsi>
@@ -1736,10 +1618,8 @@
     </para>
     <para>
       There is also a rafsi for the cmavo
-      <valsi>jai</valsi>
-      , namely
-      <rafsi>jax</rafsi>
-      , which allows sentences like
+      <valsi>jai</valsi>, namely
+      <rafsi>jax</rafsi>, which allows sentences like
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-jWYr">
       <title><anchor xml:id="c12e12d7" /></title>
@@ -1752,8 +1632,7 @@
     </example>
     <para role="noindent">
       explained in
-      <xref linkend="section-sumti-raising" />
-      , to be rendered with lujvo:
+      <xref linkend="section-sumti-raising" />, to be rendered with lujvo:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Wrpr">
       <title><anchor xml:id="c12e12d8" /></title>
@@ -1767,8 +1646,7 @@
       In making a lujvo that contains
       <rafsi>jax-</rafsi>
       for a selbri that contains
-      <valsi>jai</valsi>
-      , the rule is to leave the
+      <valsi>jai</valsi>, the rule is to leave the
       <valsi>fai</valsi>
       place as a
       <valsi>fai</valsi>
@@ -1782,15 +1660,14 @@
   </section>
   <section xml:id="section-implicit-abstraction">
     <title><anchor xml:id="c12s13" />Implicit-abstraction lujvo</title>
-    <para>Eliding NU rafsi involves the same restrictions as eliding SE rafsi, plus additional ones. In general, NU rafsi should not be elided from the tertau, since that changes the kind of thing the lujvo is talking about from an abstraction to a concrete sumti. However, they may be elided from the seltau if no reasonable ambiguity would result.</para>    <para>      A major difference, however, between SE elision and NU elision is that the former is a rather sparse process, providing a few convenient shortenings. Eliding      <valsi>nu</valsi>      , however, is extremely important in producing a class of lujvo called
+    <para>Eliding NU rafsi involves the same restrictions as eliding SE rafsi, plus additional ones. In general, NU rafsi should not be elided from the tertau, since that changes the kind of thing the lujvo is talking about from an abstraction to a concrete sumti. However, they may be elided from the seltau if no reasonable ambiguity would result.</para>    <para>      A major difference, however, between SE elision and NU elision is that the former is a rather sparse process, providing a few convenient shortenings. Eliding      <valsi>nu</valsi>, however, is extremely important in producing a class of lujvo called
       <quote>implicit-abstraction lujvo</quote>.
     </para>
 
 
     <para>
       Let us make a detailed analysis of the lujvo
-      <valsi valid="maybe">nunctikezgau</valsi>
-      , meaning
+      <valsi valid="maybe">nunctikezgau</valsi>, meaning
       <quote>to feed</quote>. (If you think this lujvo is excessively longwinded, be patient.) The veljvo of
       <valsi valid="maybe">nunctikezgau</valsi>
       is
@@ -1800,27 +1677,21 @@
       <title><anchor xml:id="c12e13d1" /></title>
 
       <para>
-        <valsi>nu</valsi>
-        : n1 is an event
+        <valsi>nu</valsi>: n1 is an event
       </para>
       <para>
-        <valsi>citka</valsi>
-        : c1 eats c2
+        <valsi>citka</valsi>: c1 eats c2
       </para>
       <para>
-        <valsi>gasnu</valsi>
-        : g1 does action/is the agent of event g2
+        <valsi>gasnu</valsi>: g1 does action/is the agent of event g2
       </para>
     </example>
     <para role="indent">
       In accordance with the procedure for analyzing three-part lujvo given in
-      <xref linkend="section-n-part-lujvo" />
-      , we will first create an intermediate lujvo,
-      <valsi>nuncti</valsi>
-      , whose veljvo is
+      <xref linkend="section-n-part-lujvo" />, we will first create an intermediate lujvo,
+      <valsi>nuncti</valsi>, whose veljvo is
       <jbophrase>nu citka [kei]</jbophrase>. By the rules given in
-      <xref linkend="section-abstraction-lujvo" />
-      ,
+      <xref linkend="section-abstraction-lujvo" />,
       <valsi>nuncti</valsi>
       has the place structure
     </para>
@@ -1866,8 +1737,7 @@
       There is one further step that can be taken. As we have already seen with
       <valsi>balsoi</valsi>
       in
-      <xref linkend="section-symmetrical-asymmetrical" />
-      , the interpretation of lujvo is constrained by the semantics of gismu and of their sumti places. Now, any asymmetrical lujvo with
+      <xref linkend="section-symmetrical-asymmetrical" />, the interpretation of lujvo is constrained by the semantics of gismu and of their sumti places. Now, any asymmetrical lujvo with
       <valsi>gasnu</valsi>
       as its tertau will involve an event abstraction either implicitly or explicitly, since that is how the g2 place of
       <valsi>gasnu</valsi>
@@ -1877,8 +1747,7 @@
       Therefore, if we assume that
       <valsi>nu</valsi>
       is the type of abstraction one would expect to be a
-      <jbophrase>se gasnu</jbophrase>
-      , then the rafsi
+      <jbophrase>se gasnu</jbophrase>, then the rafsi
       <rafsi>nun</rafsi>
       and
       <rafsi>kez</rafsi>
@@ -1887,37 +1756,30 @@
       are only telling us what we would already have guessed &ndash; that the seltau of a
       <valsi>gasnu</valsi>
       lujvo is an event. If we drop these rafsi out, and use instead the shorter lujvo
-      <valsi>ctigau</valsi>
-      , rejecting its symmetrical interpretation (
-      <quote>someone who both does and eats</quote>
-      ;
+      <valsi>ctigau</valsi>, rejecting its symmetrical interpretation (
+      <quote>someone who both does and eats</quote>;
       <quote>an eating doer</quote>), we can still deduce that the seltau refers to an event.
     </para>
     <para>
       (You can't
       <quote>do an eater</quote>
       /
-      <jbophrase>gasnu lo citka</jbophrase>
-      , with the meaning of
+      <jbophrase>gasnu lo citka</jbophrase>, with the meaning of
       <valsi>do</valsi>
       as
-      <quote>bring about an event</quote>
-      ; so the seltau must refer to an event,
+      <quote>bring about an event</quote>; so the seltau must refer to an event,
       <jbophrase>nu citka</jbophrase>. The English slang meanings of
-      <quote>do someone</quote>
-      , namely
+      <quote>do someone</quote>, namely
       <quote>socialize with someone</quote>
       and
-      <quote>have sex with someone</quote>
-      , are not relevant to
+      <quote>have sex with someone</quote>, are not relevant to
       <valsi>gasnu</valsi>.)
     </para>
     <para>
       So we can simply use
       <valsi>ctigau</valsi>
       with the same place structure as
-      <valsi valid="maybe">nunctikezgau</valsi>
-      :
+      <valsi valid="maybe">nunctikezgau</valsi>:
     </para>
     <example xml:id="example-random-id-ITvd">
       <title><anchor xml:id="c12e13d5" /></title>
@@ -1938,8 +1800,7 @@
 
     <para>
       To give another example: the gismu
-      <valsi>basti</valsi>
-      , whose place structure is
+      <valsi>basti</valsi>, whose place structure is
     </para>
     <example xml:id="example-random-id-3LIm">
       <title><anchor xml:id="c12e13d6" /></title>
@@ -1952,8 +1813,7 @@
     </example>
     <para role="noindent">
       can form the lujvo
-      <valsi valid="maybe">basygau</valsi>
-      , with the place structure:
+      <valsi valid="maybe">basygau</valsi>, with the place structure:
     </para>
     <example xml:id="example-random-id-byp8">
       <title><anchor xml:id="c12e13d7" /></title>
@@ -1979,10 +1839,8 @@
       In addition,
       <valsi>gasnu</valsi>
       -based lujvo can be built from what we would consider nouns or adjectives in English. In Lojban, everything is a predicate, so adjectives, nouns and verbs are all treated in the same way. This is consistent with the use of similar causative affixes in other languages. For example, the gismu
-      <valsi>litki</valsi>
-      , meaning
-      <quote>liquid</quote>
-      , with the place structure
+      <valsi>litki</valsi>, meaning
+      <quote>liquid</quote>, with the place structure
     </para>
     <example xml:id="example-random-id-tDsX">
       <title><anchor xml:id="c12e13d8" /></title>
@@ -1995,10 +1853,8 @@
     </example>
     <para role="noindent">
       can give
-      <valsi>likygau</valsi>
-      , meaning
-      <quote>to liquefy</quote>
-      :
+      <valsi>likygau</valsi>, meaning
+      <quote>to liquefy</quote>:
     </para>
 
     <example xml:id="example-random-id-p5Bt">
@@ -2014,8 +1870,7 @@
       While
       <valsi>likygau</valsi>
       correctly represents
-      <quote>causes to be a liquid</quote>
-      , a different lujvo based on
+      <quote>causes to be a liquid</quote>, a different lujvo based on
       <valsi>galfi</valsi>
       (meaning
       <quote>modify</quote>) may be more appropriate for
@@ -2031,8 +1886,7 @@
 
     <para>
       Many other Lojban gismu have places for event abstractions, and therefore are good candidates for the tertau of an implicit-abstraction lujvo. For example, lujvo based on
-      <valsi>rinka</valsi>
-      , with its place structure
+      <valsi>rinka</valsi>, with its place structure
     </para>
     <example xml:id="example-random-id-Pmz8">
       <title><anchor xml:id="c12e13d10" /></title>
@@ -2048,14 +1902,11 @@
       <valsi>gasnu</valsi>. However,
       <valsi>rinka</valsi>
       is less generally useful than
-      <valsi>gasnu</valsi>
-      , because its r1 place is another event rather than a person:
+      <valsi>gasnu</valsi>, because its r1 place is another event rather than a person:
       <jbophrase>lo rinka</jbophrase>
       is a cause, not a causer. Thus the place structure of
-      <valsi valid="maybe">likyri'a</valsi>
-      , a lujvo analogous to
-      <valsi>likygau</valsi>
-      , is
+      <valsi valid="maybe">likyri'a</valsi>, a lujvo analogous to
+      <valsi>likygau</valsi>, is
     </para>
     <example xml:id="example-random-id-1HT3">
       <title><anchor xml:id="c12e13d11" /></title>
@@ -2072,27 +1923,23 @@
   </section>
   <section xml:id="section-anomalous-lujvo">
     <title><anchor xml:id="c12s14" />Anomalous lujvo</title>
-    <para>      Some lujvo that have been coined and actually employed in Lojban writing do not follow the guidelines expressed above, either because the places that are equivalent in the seltau and the tertau are in an unusual position, or because the seltau and tertau are related in a complex way, or both. An example of the first kind is      <valsi valid="maybe">jdaselsku</valsi>      , meaning      <quote>prayer</quote>      , which was mentioned in
+    <para>      Some lujvo that have been coined and actually employed in Lojban writing do not follow the guidelines expressed above, either because the places that are equivalent in the seltau and the tertau are in an unusual position, or because the seltau and tertau are related in a complex way, or both. An example of the first kind is      <valsi valid="maybe">jdaselsku</valsi>, meaning      <quote>prayer</quote>, which was mentioned in
       <xref linkend="section-order-of-places" />. The gismu places are:
     </para>
     <example xml:id="example-random-id-qJEQ">
       <title><anchor xml:id="c12e14d1" /></title>
 
       <para>
-        <valsi>lijda</valsi>
-        : l1 is a religion with believers l2 and beliefs l3
+        <valsi>lijda</valsi>: l1 is a religion with believers l2 and beliefs l3
       </para>
       <para>
-        <valsi>cusku</valsi>
-        : c1 expresses text c2 to audience c3 in medium c4
+        <valsi>cusku</valsi>: c1 expresses text c2 to audience c3 in medium c4
       </para>
     </example>
     <para role="noindent">
       and
-      <valsi>selsku</valsi>
-      , the tertau of
-      <valsi valid="maybe">jdaselsku</valsi>
-      , has the place structure
+      <valsi>selsku</valsi>, the tertau of
+      <valsi valid="maybe">jdaselsku</valsi>, has the place structure
     </para>
     <example xml:id="example-random-id-qW3w">
       <title><anchor xml:id="c12e14d2" /></title>
@@ -2107,8 +1954,7 @@
       Now it is easy to see that the l2 and s2 places are equivalent: the believer in the religion (l2) is the one who expresses the prayer (s2). This is not one of the cases for which a place ordering rule has been given in
       <xref linkend="section-order-of-places" />
       or
-      <xref linkend="section-implicit-abstraction" />
-      ; therefore, for lack of a better rule, we put the tertau places first and the remaining seltau places after them, leading to the place structure:
+      <xref linkend="section-implicit-abstraction" />; therefore, for lack of a better rule, we put the tertau places first and the remaining seltau places after them, leading to the place structure:
     </para>
     <example xml:id="example-random-id-41dc">
       <title><anchor xml:id="c12e14d3" /></title>
@@ -2122,8 +1968,7 @@
     <para role="indent">The l3 place (the beliefs of the religion) is dependent on the l1 place (the religion) and so is omitted.</para>
     <para>
       We could make this lujvo less messy by replacing it with
-      <jbophrase>se seljdasku</jbophrase>
-      , where
+      <jbophrase>se seljdasku</jbophrase>, where
       <valsi valid="maybe">seljdasku</valsi>
       is a normal symmetrical lujvo with place structure:
     </para>
@@ -2138,8 +1983,7 @@
     </example>
     <para role="noindent">
       which, according to the rule expressed in
-      <xref linkend="section-seltau-SE" />
-      , can be further expressed as
+      <xref linkend="section-seltau-SE" />, can be further expressed as
       <valsi valid="maybe">selseljdasku</valsi>. However, there is no need for the ugly
       <rafsi>selsel-</rafsi>
       prefix just to get the rules right:
@@ -2148,8 +1992,7 @@
     </para>
     <para>
       However, there is a further problem with
-      <valsi valid="maybe">jdaselsku</valsi>
-      , not resolvable by using
+      <valsi valid="maybe">jdaselsku</valsi>, not resolvable by using
       <valsi valid="maybe">seljdasku</valsi>. No veljvo involving just the two gismu
       <valsi>lijda</valsi>
       and
@@ -2165,17 +2008,14 @@
     </para>
     <para>
       Another example of this kind of anomalous lujvo, drawn from the tanru lists in
-      <xref linkend="section-asymmetric-tanru" />
-      , is
-      <valsi valid="maybe">lange'u</valsi>
-      , meaning
+      <xref linkend="section-asymmetric-tanru" />, is
+      <valsi valid="maybe">lange'u</valsi>, meaning
       <quote>sheepdog</quote>. Clearly a sheepdog is not a dog which is a sheep (the symmetrical interpretation is wrong), nor a dog of the sheep breed (the asymmetrical interpretation is wrong). Indeed, there is simply no overlap in the places of
       <valsi>lanme</valsi>
       and
       <valsi>gerku</valsi>
       at all. Rather, the lujvo refers to a dog which controls sheep flocks, a
-      <jbophrase>terlanme jitro gerku</jbophrase>
-      , the lujvo from which is
+      <jbophrase>terlanme jitro gerku</jbophrase>, the lujvo from which is
       <valsi valid="maybe">terlantroge'u</valsi>
       with place structure:
     </para>
@@ -2193,24 +2033,20 @@
       <title><anchor xml:id="c12e14d6" /></title>
 
       <para>
-        <valsi>lanme</valsi>
-        : l1 is a sheep of breed l2 belonging to flock l3
+        <valsi>lanme</valsi>: l1 is a sheep of breed l2 belonging to flock l3
       </para>
       <para>
-        <valsi>gerku</valsi>
-        : g1 is a dog of breed g2
+        <valsi>gerku</valsi>: g1 is a dog of breed g2
       </para>
       <para>
-        <valsi>jitro</valsi>
-        : j1 controls j2 in activity j3
+        <valsi>jitro</valsi>: j1 controls j2 in activity j3
       </para>
     </example>
     <para role="indent">
       Note that this lujvo is symmetrical between
       <valsi>lantro</valsi>
       (sheep-controller) and
-      <valsi>gerku</valsi>
-      , but
+      <valsi>gerku</valsi>, but
       <valsi>lantro</valsi>
       is itself an asymmetrical lujvo. The l2 place, the breed of sheep, is removed as dependent on l1. However, the lujvo
       <valsi valid="maybe">lange'u</valsi>
@@ -2222,8 +2058,7 @@
     </para>
     <para>
       Another example is
-      <valsi valid="maybe">xanmi'e</valsi>
-      ,
+      <valsi valid="maybe">xanmi'e</valsi>,
       <quote>to command by hand, to beckon</quote>. The component place structures are:
     </para>
 
@@ -2231,12 +2066,10 @@
       <title><anchor xml:id="c12e14d7" /></title>
 
       <para>
-        <valsi>xance</valsi>
-        : xa1 is the hand of xa2
+        <valsi>xance</valsi>: xa1 is the hand of xa2
       </para>
       <para>
-        <valsi>minde</valsi>
-        : m1 gives commands to m2 to cause m3 to happen
+        <valsi>minde</valsi>: m1 gives commands to m2 to cause m3 to happen
       </para>
 
     </example>
@@ -2246,15 +2079,12 @@
       as a symmetrical lujvo with an elided
       <rafsi>sel-</rafsi>
       in the seltau, as if from
-      <jbophrase>se xance minde</jbophrase>
-      , misses the point: the real relation expressed by the lujvo is not just
-      <quote>one who commands and has a hand</quote>
-      , but
+      <jbophrase>se xance minde</jbophrase>, misses the point: the real relation expressed by the lujvo is not just
+      <quote>one who commands and has a hand</quote>, but
       <quote>to command using the hand</quote>. The concept of
       <quote>using</quote>
       suggests the gismu
-      <valsi>pilno</valsi>
-      , with place structure
+      <valsi>pilno</valsi>, with place structure
     </para>
     <example xml:id="example-random-id-sqQN">
       <title><anchor xml:id="c12e14d8" /></title>
@@ -2293,10 +2123,8 @@
     </example>
     <para role="noindent">
       which lead to the three different lujvo
-      <valsi valid="maybe">xanplimi'e</valsi>
-      ,
-      <valsi valid="maybe">mi'erxanpli</valsi>
-      , and
+      <valsi valid="maybe">xanplimi'e</valsi>,
+      <valsi valid="maybe">mi'erxanpli</valsi>, and
       <valsi valid="maybe">minkemxanpli</valsi>
       respectively.
     </para>
@@ -2305,10 +2133,8 @@
       Does this make
       <valsi valid="maybe">xanmi'e</valsi>
       wrong? By no means. But it does mean that there is a latent component to the meaning of
-      <valsi valid="maybe">xanmi'e</valsi>
-      , the gismu
-      <valsi>pilno</valsi>
-      , which is not explicit in the veljvo. And it also means that, for a place structure derivation that actually makes sense, rather than being ad-hoc, the Lojbanist should probably go through a derivation for
+      <valsi valid="maybe">xanmi'e</valsi>, the gismu
+      <valsi>pilno</valsi>, which is not explicit in the veljvo. And it also means that, for a place structure derivation that actually makes sense, rather than being ad-hoc, the Lojbanist should probably go through a derivation for
       <valsi valid="maybe">xancypliminde</valsi>
       or one of the other possibilities that is analogous to the analysis of
       <valsi valid="maybe">terlantroge'u</valsi>
@@ -2329,50 +2155,40 @@
       or by using the words
       <quote>more</quote>
       and
-      <quote>most</quote>
-      , respectively. The Lojbanic equivalents, which can be made from any brivla, are lujvo with the tertau
-      <valsi>zmadu</valsi>
-      ,
-      <valsi>mleca</valsi>
-      ,
-      <valsi>zenba</valsi>
-      ,
-      <valsi>jdika</valsi>
-      , and
+      <quote>most</quote>, respectively. The Lojbanic equivalents, which can be made from any brivla, are lujvo with the tertau
+      <valsi>zmadu</valsi>,
+      <valsi>mleca</valsi>,
+      <valsi>zenba</valsi>,
+      <valsi>jdika</valsi>, and
       <valsi>traji</valsi>. In order to make these lujvo regular and easy to make, certain special guidelines are imposed.
     </para>
     <para>
       We will begin with lujvo based on
       <valsi>zmadu</valsi>
       and
-      <valsi>mleca</valsi>
-      , whose place structures are:
+      <valsi>mleca</valsi>, whose place structures are:
     </para>
     <example xml:id="example-random-id-mn8T">
       <title><anchor xml:id="c12e15d1" /></title>
 
       <para>
-        <valsi>zmadu</valsi>
-        : z1 is more than z2 in property z3 in quantity z4
+        <valsi>zmadu</valsi>: z1 is more than z2 in property z3 in quantity z4
       </para>
       <para>
-        <valsi>mleca</valsi>
-        : m1 is less than m2 in property m3 in quantity m4
+        <valsi>mleca</valsi>: m1 is less than m2 in property m3 in quantity m4
       </para>
     </example>
     <para role="indent">
       For example, the concept
       <quote>young</quote>
       is expressed by the gismu
-      <valsi>citno</valsi>
-      , with place structure
+      <valsi>citno</valsi>, with place structure
     </para>
     <example xml:id="example-random-id-ciaK">
       <title><anchor xml:id="c12e15d2" /></title>
 
       <para>
-        <valsi>citno</valsi>
-        : c1 is young
+        <valsi>citno</valsi>: c1 is young
       </para>
     </example>
     <para role="indent">
@@ -2385,8 +2201,7 @@
       can be expressed by the lujvo
       <valsi>citmau</valsi>
       (based on the veljvo
-      <jbophrase>citno zmadu</jbophrase>
-      , meaning
+      <jbophrase>citno zmadu</jbophrase>, meaning
       <quote>young more-than</quote>).
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-GDt1">
@@ -2438,12 +2253,10 @@
 
     <para>
       In
-      <valsi>citmau</valsi>
-      , the word itself tells us that we are comparing by youth; with
+      <valsi>citmau</valsi>, the word itself tells us that we are comparing by youth; with
       <valsi>zmadu</valsi>
       and
-      <valsi>mleca</valsi>
-      , the property has a place of its own. It is highly unlikely for comparative lujvo like <valsi>citmau</valsi> to be construed as anything other than implicit-abstraction lujvo. But there is another type of ambiguity relevant to these lujvo, and which has to do with what is being compared.
+      <valsi>mleca</valsi>, the property has a place of its own. It is highly unlikely for comparative lujvo like <valsi>citmau</valsi> to be construed as anything other than implicit-abstraction lujvo. But there is another type of ambiguity relevant to these lujvo, and which has to do with what is being compared.
     </para>
 
 
@@ -2453,18 +2266,13 @@
       For example, does
       <valsi valid="maybe">nelcymau</valsi>
       mean
-      <quote>X likes Y more than X likes Z</quote>
-      , or
-      <quote>X likes Y more than Z likes Y</quote>
-      ? Does
+      <quote>X likes Y more than X likes Z</quote>, or
+      <quote>X likes Y more than Z likes Y</quote>? Does
       <valsi valid="maybe">klamau</valsi>
       mean:
-      <quote>X goes to Y more than to Z</quote>
-      ,
-      <quote>X goes to Y more than Z does</quote>
-      ,
-      <quote>X goes to Y from Z more than from W</quote>
-      , or what?
+      <quote>X goes to Y more than to Z</quote>,
+      <quote>X goes to Y more than Z does</quote>,
+      <quote>X goes to Y from Z more than from W</quote>, or what?
     </para>
     <para>
       <indexterm type="general"><primary>lujvo place structure</primary><secondary>comparative lujvo</secondary>
@@ -2479,24 +2287,19 @@
       <title><anchor xml:id="c12e15d6" /></title>
 
       <para>
-        <valsi valid="maybe">nelcymau</valsi>
-        : z1, more than z2, likes n2 by amount z4
+        <valsi valid="maybe">nelcymau</valsi>: z1, more than z2, likes n2 by amount z4
       </para>
       <para>
-        <valsi valid="maybe">selnelcymau</valsi>
-        : z1, more than z2, is liked by n1 in amount z4
+        <valsi valid="maybe">selnelcymau</valsi>: z1, more than z2, is liked by n1 in amount z4
       </para>
       <para>
-        <valsi valid="maybe">klamau</valsi>
-        : z1, more than z2, goes to k2 from k3 via k4 by means of k5 by amount z4
+        <valsi valid="maybe">klamau</valsi>: z1, more than z2, goes to k2 from k3 via k4 by means of k5 by amount z4
       </para>
       <para>
-        <valsi valid="maybe">selklamau</valsi>
-        : z1, more than z2, is gone to by k1 from k3 via k4 by means of k5 by amount z4
+        <valsi valid="maybe">selklamau</valsi>: z1, more than z2, is gone to by k1 from k3 via k4 by means of k5 by amount z4
       </para>
       <para>
-        <valsi valid="maybe">terklamau</valsi>
-        : z1, more than z2, is an origin point for destination k2 for k1's going via k4 by means of k5 by amount z4
+        <valsi valid="maybe">terklamau</valsi>: z1, more than z2, is an origin point for destination k2 for k1's going via k4 by means of k5 by amount z4
       </para>
     </example>
     <para role="noindent">
@@ -2541,14 +2344,11 @@
       In such cases, it is best not to use
       <valsi>zmadu</valsi>
       and leave the comparison hanging, but to use instead the gismu
-      <valsi>zenba</valsi>
-      , meaning
+      <valsi>zenba</valsi>, meaning
       <quote>increase</quote>
       (and
-      <valsi>jdika</valsi>
-      , meaning
-      <quote>decrease</quote>
-      , in place of
+      <valsi>jdika</valsi>, meaning
+      <quote>decrease</quote>, in place of
       <valsi>mleca</valsi>). The gismu
       <valsi>zenba</valsi>
       was included in the language precisely in order to capture those notions of increase which
@@ -2592,8 +2392,7 @@
     </example>
     <para role="indent">
       Consider the gismu
-      <valsi>xamgu</valsi>
-      , whose place structure is:
+      <valsi>xamgu</valsi>, whose place structure is:
     </para>
     <example xml:id="example-random-id-MWdr">
       <title><anchor xml:id="c12e15d10" /></title>
@@ -2606,10 +2405,8 @@
     </example>
     <para role="indent">
       The comparative form is
-      <valsi>xagmau</valsi>
-      , corresponding to English
-      <quote>better</quote>
-      , with a place structure (by the rules given above) of
+      <valsi>xagmau</valsi>, corresponding to English
+      <quote>better</quote>, with a place structure (by the rules given above) of
     </para>
     <example xml:id="example-random-id-pR5R">
       <title>
@@ -2629,8 +2426,7 @@
       <indexterm type="general"><primary>lujvo place structure</primary><secondary>superlatives</secondary>
       </indexterm>
       We would expect the place structure of
-      <valsi>xagrai</valsi>
-      , the superlative form, to somehow mirror that, given that comparatives and superlatives are comparable concepts, resulting in:
+      <valsi>xagrai</valsi>, the superlative form, to somehow mirror that, given that comparatives and superlatives are comparable concepts, resulting in:
     </para>
 
     <example xml:id="example-random-id-Cc6J">
@@ -2644,8 +2440,7 @@
     </example>
     <para role="indent">
       The t2 place in
-      <valsi>traji</valsi>
-      , normally filled by a property abstraction, is replaced by the seltau places, and the t3 place specifying the extremum of
+      <valsi>traji</valsi>, normally filled by a property abstraction, is replaced by the seltau places, and the t3 place specifying the extremum of
       <valsi>traji</valsi>
       (whether the most or the least, that is) is presumed by default to be
       <quote>the most</quote>.
@@ -2693,8 +2488,7 @@
       <listitem>
         <para>
           Brevity tends to remove places: the fewer places a gismu has, the easier it is to learn, and the less specific it is. As mentioned in
-          <xref linkend="section-selecting-places" />
-          , a brivla with fewer place structures is less specific, and generality is a virtue in gismu, because they must thoroughly blanket all of semantic space.
+          <xref linkend="section-selecting-places" />, a brivla with fewer place structures is less specific, and generality is a virtue in gismu, because they must thoroughly blanket all of semantic space.
         </para>
 
       </listitem>
@@ -2717,8 +2511,7 @@
       <title><anchor xml:id="c12e16d1" /></title>
 
       <para>
-        <valsi>xekri</valsi>
-        : xe1 is black
+        <valsi>xekri</valsi>: xe1 is black
       </para>
     </example>
     <para role="indent">
@@ -2728,16 +2521,14 @@
       is explicitly subjective. Objective color standards can be brought in by an appropriate BAI tag such as
       <valsi>ci'u</valsi>
       (
-      <quote>on scale</quote>
-      ; see
+      <quote>on scale</quote>; see
       <xref linkend="section-BAI" />) or by making a lujvo.
     </para>
     <example xml:id="example-random-id-cuYP">
       <title><anchor xml:id="c12e16d2" /></title>
 
       <para>
-        <valsi>jbena</valsi>
-        : j1 is born to j2 at time j3 and location j4
+        <valsi>jbena</valsi>: j1 is born to j2 at time j3 and location j4
       </para>
     </example>
     <para role="indent">
@@ -2751,15 +2542,13 @@
       and
       <jbophrase>lo ve jbena</jbophrase>
       for
-      <quote>birthplace</quote>
-      , so these places were provided despite their lack of metaphysical necessity.
+      <quote>birthplace</quote>, so these places were provided despite their lack of metaphysical necessity.
     </para>
     <example xml:id="example-random-id-NTJn">
       <title><anchor xml:id="c12e16d3" /></title>
 
       <para>
-        <valsi>rinka</valsi>
-        : event r1 is the cause of event r2
+        <valsi>rinka</valsi>: event r1 is the cause of event r2
       </para>
     </example>
     <para role="indent">
@@ -2804,8 +2593,7 @@
         <tertiary>rationale</tertiary>
       </indexterm>
       Less can be said about gismu place structure ordering, but some regularities are apparent. The first edition of this book suggested that the places tend to appear in decreasing order of psychological saliency or importance. In the place structure of
-      <valsi>klama</valsi>
-      , for example,
+      <valsi>klama</valsi>, for example,
       <jbophrase>lo klama</jbophrase>
       (the one going) comes first,
       <jbophrase>lo se klama</jbophrase>
@@ -2817,8 +2605,7 @@
       Some specific tendencies (not really rules) can also be observed. For example, when there is an agent place, it tends to be the first place. Similarly, when a destination and an origin point are mentioned, the destination is always placed just before the origin point. Places such as
       <quote>under conditions</quote>
       and
-      <quote>by standard</quote>
-      , which can be left unfilled whenever the conditions or the standard go without saying, are moved to near the end of the place structure.
+      <quote>by standard</quote>, which can be left unfilled whenever the conditions or the standard go without saying, are moved to near the end of the place structure.
     </para>
   </section>
 </chapter>

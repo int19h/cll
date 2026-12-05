@@ -25,8 +25,7 @@
       <indexterm type="general"><primary>temporal tense</primary><secondary>historical definition</secondary>
       </indexterm>
       What is
-      <quote>tense</quote>
-      ? Historically,
+      <quote>tense</quote>? Historically,
       <quote>tense</quote>
       is the attribute of verbs in English and related languages that expresses the time of the action. In English, three tenses are traditionally recognized, conventionally called the past, the present, and the future. There are also a variety of compound tenses used in English. However, there is no simple relationship between the form of an English tense and the time actually expressed:
     </para>
@@ -45,8 +44,7 @@
     <para role="noindent">
       all mean the same thing, even though the first sentence uses the present tense; the second, the future tense; and the third, a compound tense usually called
       <quote>present progressive</quote>. Likewise, a newspaper headline says
-      <quote>JONES DIES</quote>
-      , although it is obvious that the time referred to must be in the past. Tense is a mandatory category of English: every sentence must be marked for tense, even if in a way contrary to logic, because every main verb has a tense marker built into to it. By contrast, Lojban brivla have no implicit tense marker attached to them.
+      <quote>JONES DIES</quote>, although it is obvious that the time referred to must be in the past. Tense is a mandatory category of English: every sentence must be marked for tense, even if in a way contrary to logic, because every main verb has a tense marker built into to it. By contrast, Lojban brivla have no implicit tense marker attached to them.
     </para>
     <para>
       <indexterm type="general"><primary>elided tense</primary><secondary>meaning of</secondary>
@@ -107,8 +105,7 @@
       In the following examples,
       <valsi>pu</valsi>
       is the tense marker for
-      <quote>past time</quote>
-      :
+      <quote>past time</quote>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-nFgv">
       <title><anchor xml:id="c10e1d2" /></title>
@@ -279,8 +276,7 @@
       This
       <quote>imaginary journey</quote>
       can be used to understand not only
-      <xref linkend="example-random-id-hNAJ" />
-      , but also every other spatial tense construct.
+      <xref linkend="example-random-id-hNAJ" />, but also every other spatial tense construct.
     </para>
     <para>
       <indexterm type="general"><primary>direction</primary><secondary>specification with FAhA</secondary>
@@ -315,26 +311,17 @@
       (Etymologically, by the way,
       <valsi>zu'a</valsi>
       is derived from
-      <valsi>zunle</valsi>
-      , the gismu for
-      <quote>left</quote>
-      , whereas
-      <valsi>vi</valsi>
-      ,
-      <valsi>va</valsi>
-      , and
+      <valsi>zunle</valsi>, the gismu for
+      <quote>left</quote>, whereas
+      <valsi>vi</valsi>,
+      <valsi>va</valsi>, and
       <valsi>vu</valsi>
       are intended to be reminiscent of
-      <valsi>ti</valsi>
-      ,
-      <valsi>ta</valsi>
-      , and
-      <valsi>tu</valsi>
-      , the demonstrative pronouns
-      <quote>this-here</quote>
-      ,
-      <quote>that-there</quote>
-      , and
+      <valsi>ti</valsi>,
+      <valsi>ta</valsi>, and
+      <valsi>tu</valsi>, the demonstrative pronouns
+      <quote>this-here</quote>,
+      <quote>that-there</quote>, and
       <quote>that-yonder</quote>.)
     </para>
     <para>
@@ -361,8 +348,7 @@
     </example>
     <para role="indent">
       As explained in
-      <xref linkend="section-tenses-introduction" />
-      , it would be perfectly correct to use
+      <xref linkend="section-tenses-introduction" />, it would be perfectly correct to use
       <valsi>ku</valsi>
       to move this tense to the beginning or the end of the sentence to emphasize it:
     </para>
@@ -397,8 +383,7 @@
       and
       <valsi>vi</valsi>
       means
-      <quote>nearby</quote>
-      , and there's no more to be said. The imaginary-journey model becomes more useful when so-called compound tenses are involved. A compound tense is exactly like a simple tense, but has several FAhAs run together:
+      <quote>nearby</quote>, and there's no more to be said. The imaginary-journey model becomes more useful when so-called compound tenses are involved. A compound tense is exactly like a simple tense, but has several FAhAs run together:
     </para>
 
 
@@ -470,8 +455,7 @@
       <indexterm type="general"><primary>compound spatial tense</primary><secondary>beginning with distance only</secondary>
       </indexterm>
       A distance can also come at the beginning of the tense construct, without any specified direction. (
-      <xref linkend="example-random-id-hNAJ" />
-      , with VA alone, is really a special case of this rule when no directions at all follow.)
+      <xref linkend="example-random-id-hNAJ" />, with VA alone, is really a special case of this rule when no directions at all follow.)
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9Tpz">
       <title><anchor xml:id="c10e3d4" /></title>
@@ -577,21 +561,16 @@
       for the present, and
       <valsi>ba</valsi>
       for the future. (Etymologically, these derive from the corresponding gismu
-      <valsi>purci</valsi>
-      ,
-      <valsi>cabna</valsi>
-      , and
+      <valsi>purci</valsi>,
+      <valsi>cabna</valsi>, and
       <valsi>balvi</valsi>. See
       <xref linkend="section-tenses-vs-modals" />
       for an explanation of the exact relationship between the cmavo and the gismu.) There are many more spatial directions, since there are FAhA cmavo for both absolute and relative directions as well as
       <quote>direction-like relationships</quote>
       like
-      <quote>surrounding</quote>
-      ,
-      <quote>within</quote>
-      ,
-      <quote>touching</quote>
-      , etc. (See
+      <quote>surrounding</quote>,
+      <quote>within</quote>,
+      <quote>touching</quote>, etc. (See
       <xref linkend="section-tense-selmaho-summary" />
       for a complete list.) But there are really only two directions in time: forward and backward, toward the future and toward the past. Why, then, are there three cmavo of selma'o PU?
     </para>
@@ -608,8 +587,7 @@
       <quote>now</quote>
       which includes part of the objective past and part of the objective future, and so we naturally segment the time line into three parts. The Lojban design recognizes this human reality by providing a separate time-direction cmavo for the
       <quote>zero direction</quote>. Similarly, there is a FAhA cmavo for the zero space direction:
-      <valsi>bu'u</valsi>
-      , which means something like
+      <valsi>bu'u</valsi>, which means something like
       <quote>coinciding</quote>.
     </para>
     <para>
@@ -785,8 +763,7 @@
     </example>
     <para role="noindent">
       means that her walking was done in a small area. Like the distances, the interval sizes are classified only roughly as
-      <quote>small, medium, large</quote>
-      , and are relative to the context: a small part of a room might be a large part of a table in that room.
+      <quote>small, medium, large</quote>, and are relative to the context: a small part of a room might be a large part of a table in that room.
     </para>
     <para>Here is an example using a time interval:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-ap7g">
@@ -838,8 +815,7 @@
       <indexterm type="general"><primary>interval</primary><secondary>relation to point specified by direction and distance</secondary>
       </indexterm>
       In
-      <xref linkend="example-random-id-gHPI" />
-      , the relationship of the interval to the specified point in time or space is indeterminate. Does the interval start at the point, end at the point, or is it centered on the point? By adding an additional direction cmavo after the interval, this question can be conclusively answered:
+      <xref linkend="example-random-id-gHPI" />, the relationship of the interval to the specified point in time or space is indeterminate. Does the interval start at the point, end at the point, or is it centered on the point? By adding an additional direction cmavo after the interval, this question can be conclusively answered:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-q4Aw">
       <title><anchor xml:id="c10e5d4" /></title>
@@ -894,12 +870,10 @@
       With
       <valsi>ca</valsi>
       instead of
-      <valsi>ba</valsi>
-      ,
+      <valsi>ba</valsi>,
       <xref linkend="example-random-id-AqvW" />
       becomes
-      <xref linkend="example-random-id-a5dp" />
-      ,
+      <xref linkend="example-random-id-a5dp" />,
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-a5dp">
       <title><anchor xml:id="c10e5d7" /></title>
@@ -924,12 +898,10 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-Mrzt" />
-      , there is no equivalent in the colloquial English translation of the
+      <xref linkend="example-random-id-Mrzt" />, there is no equivalent in the colloquial English translation of the
       <quote>small interval</quote>
       which the fish occupies. Neither the Lojban nor the English expresses the orientation of the fish. Compare
-      <xref linkend="example-random-id-AVU3" />
-      :
+      <xref linkend="example-random-id-AVU3" />:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-AVU3">
       <title><anchor xml:id="c10e5d9" /></title>
@@ -945,8 +917,7 @@
   <section xml:id="section-vagueness">
     <title><anchor xml:id="c10s6" />Vague intervals and non-specific tenses</title>
     <para>      <indexterm type="general"><primary>interval size</primary><secondary>vague</secondary>      </indexterm>      <indexterm type="general"><primary>interval size</primary><secondary>unspecified</secondary>      </indexterm>      What is the significance of failing to specify an interval size of the type discussed in
-      <xref linkend="section-interval-sizes" />
-      ? The Lojban rule is that if no interval size is given, the size of the space or time interval is left vague by the speaker. For example:
+      <xref linkend="section-interval-sizes" />? The Lojban rule is that if no interval size is given, the size of the space or time interval is left vague by the speaker. For example:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-naft">
@@ -992,8 +963,7 @@
       <indexterm type="general"><primary>Greek aorist tense</primary><secondary>compared with Lojban tense</secondary>
       </indexterm>
       This property of a past tense is sometimes called
-      <quote>aorist</quote>
-      , in reference to a similar concept in the tense system of Classical Greek. All of the Lojban tenses have the same property, however:
+      <quote>aorist</quote>, in reference to a similar concept in the tense system of Classical Greek. All of the Lojban tenses have the same property, however:
     </para>
 
 
@@ -1057,18 +1027,15 @@
       The cmavo of ZEhA are sufficient to express time intervals. One fundamental difference between space and time, however, is that space is multi-dimensional. Sometimes we want to say not only that something moves over a small interval, but also perhaps that it moves in a line. Lojban allows for this. I can specify that a motion
       <quote>in a small space</quote>
       is more specifically
-      <quote>in a short line</quote>
-      ,
-      <quote>in a small area</quote>
-      , or
+      <quote>in a short line</quote>,
+      <quote>in a small area</quote>, or
       <quote>through a small volume</quote>.
     </para>
     <para>
       What about the child walking on the ice in
       <xref linkend="example-random-id-Pgzz" />
       through
-      <xref linkend="example-random-id-gHPI" />
-      ? Given the nature of ice, probably the area interpretation is most sensible. I can make this assumption explicit with the appropriate member of selma'o VIhA:
+      <xref linkend="example-random-id-gHPI" />? Given the nature of ice, probably the area interpretation is most sensible. I can make this assumption explicit with the appropriate member of selma'o VIhA:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-vKp6">
       <title><anchor xml:id="c10e7d1" /></title>
@@ -1099,8 +1066,7 @@
       <indexterm type="general"><primary>dimensionality of interval</primary><secondary>as subjective</secondary>
       </indexterm>
       The reader may wish to raise a philosophical point here. (Readers who don't wish to, should skip this paragraph.) The ice may be two-dimensional, or more accurately its surface may be, but since the child is three-dimensional, her walking must also be. The subjective nature of Lojban tense comes to the rescue here: the action is essentially planar, and the third dimension of height is simply irrelevant to walking. Even walking on a mountain could be called
-      <valsi>vi'a</valsi>
-      , because relatively speaking the mountain is associated with an essentially two-dimensional surface. Motion which is not confined to such a surface (e.g., flying, or walking through a three-dimensional network of tunnels, or climbing among mountains rather than on a single mountain) would be properly described with
+      <valsi>vi'a</valsi>, because relatively speaking the mountain is associated with an essentially two-dimensional surface. Motion which is not confined to such a surface (e.g., flying, or walking through a three-dimensional network of tunnels, or climbing among mountains rather than on a single mountain) would be properly described with
       <valsi>vi'u</valsi>. So the cognitive, rather than the physical, dimensionality controls the choice of VIhA cmavo.
     </para>
 
@@ -1240,8 +1206,7 @@
       It is not grammatical to use multiple directions like
       <jbophrase>zu'a ca'u</jbophrase>
       after
-      <valsi>mo'i</valsi>
-      , but complex movements can be expressed in a separate bridi.
+      <valsi>mo'i</valsi>, but complex movements can be expressed in a separate bridi.
     </para>
 
     <para>Here is an example of a movement tense on a bridi not inherently involving movement:</para>
@@ -1423,8 +1388,7 @@
       </indexterm>
       <quote>Intermittently</quote>
       is the polar opposite notion to
-      <quote>continuously</quote>
-      , and is expressed not with its own cmavo, but by adding the negation suffix
+      <quote>continuously</quote>, and is expressed not with its own cmavo, but by adding the negation suffix
       -<valsi>nai</valsi>
       (which belongs to selma'o NAI) to
       <valsi>ru'i</valsi>. For example:
@@ -1444,8 +1408,7 @@
       <indexterm type="general"><primary>interval spread</primary><secondary>negation with &quot;nai&quot;</secondary>
       </indexterm>
       As shown in the cmavo table above, all the cmavo of TAhE may be negated with
-      -<valsi>nai</valsi>
-      ;
+      -<valsi>nai</valsi>;
       <valsi>ru'inai</valsi>
       and
       <valsi>di'inai</valsi>
@@ -1459,24 +1422,15 @@
       An intermittent event can also be specified by counting the number of times during the interval that it takes place. The cmavo
       <valsi>roi</valsi>
       (which belongs to selma'o ROI) can be appended to a number to make a quantified tense. Quantified tenses are common in English, but not so commonly named: they are exemplified by the adverbs
-      <quote>never</quote>
-      ,
-      <quote>once</quote>
-      ,
-      <quote>twice</quote>
-      ,
-      <quote>thrice</quote>
-      , ...
-      <quote>always</quote>
-      , and by the related phrases
-      <quote>many times</quote>
-      ,
-      <quote>a few times</quote>
-      ,
-      <quote>too many times</quote>
-      , and so on. All of these are handled in Lojban by a number plus
-      -<valsi>roi</valsi>
-      :
+      <quote>never</quote>,
+      <quote>once</quote>,
+      <quote>twice</quote>,
+      <quote>thrice</quote>, ...
+      <quote>always</quote>, and by the related phrases
+      <quote>many times</quote>,
+      <quote>a few times</quote>,
+      <quote>too many times</quote>, and so on. All of these are handled in Lojban by a number plus
+      -<valsi>roi</valsi>:
     </para>
 
     <example xml:id="example-random-id-qdW2" role="interlinear-gloss-example">
@@ -1524,8 +1478,7 @@
       to
       <valsi>roi</valsi>
       is also permitted, and has the meaning
-      <quote>other than (the number specified)</quote>
-      :
+      <quote>other than (the number specified)</quote>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-rXXf">
       <title><anchor xml:id="c10e9d9" /><indexterm type="general"><primary>rat eats cheese</primary></indexterm></title>
@@ -1547,14 +1500,12 @@
       It is necessary to be careful with sentences like
       <xref linkend="example-random-id-qdW2" />
       and
-      <xref linkend="example-random-id-TYve" />
-      , where a quantified tense appears without an interval. What
+      <xref linkend="example-random-id-TYve" />, where a quantified tense appears without an interval. What
       <xref linkend="example-random-id-TYve" />
       really says is that during an interval of unspecified size, at least part of which was set in the past, the event of my going to the market happened twice. The example says nothing about what happened outside that vague time interval. This is often less than we mean. If we want to nail down that I went to the market once and only once, we can use the cmavo
       <valsi>ze'e</valsi>
       which represents the
-      <quote>whole time interval</quote>
-      : conceptually, an interval which stretches from time's beginning to its end:
+      <quote>whole time interval</quote>: conceptually, an interval which stretches from time's beginning to its end:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-8WJS">
@@ -1596,8 +1547,7 @@
       signifies the interval stretching from the infinite past to the reference point (wherever the imaginary journey has taken you);
       <jbophrase>ze'eba</jbophrase>
       is the interval stretching from the reference point to the infinite future. The remaining form,
-      <jbophrase>ze'eca</jbophrase>
-      , makes specific the
+      <jbophrase>ze'eca</jbophrase>, makes specific the
       <quote>whole of time</quote>
       interpretation just given. These compound forms make it possible to assert that something has never happened without asserting that it never will.
     </para>
@@ -1618,8 +1568,7 @@
       The space equivalent of
       <valsi>ze'e</valsi>
       is
-      <valsi>ve'e</valsi>
-      , and it can be used in the same way with a quantified space tense: see
+      <valsi>ve'e</valsi>, and it can be used in the same way with a quantified space tense: see
       <xref linkend="section-fehe" />
       for an explanation of space interval modifiers.
     </para>
@@ -1750,10 +1699,8 @@
       <indexterm type="lojban-word"><primary>pu'o</primary><secondary>derivation of word</secondary>
       </indexterm>
       The cmavo
-      <valsi>pu'o</valsi>
-      ,
-      <valsi>ca'o</valsi>
-      , and
+      <valsi>pu'o</valsi>,
+      <valsi>ca'o</valsi>, and
       <valsi>ba'o</valsi>
       (etymologically derived from the PU cmavo) refer to an event that has not yet begun, that is in progress, or that has ended, respectively:
     </para>
@@ -1803,8 +1750,7 @@
       <indexterm type="general"><primary>event contours</primary><secondary>inchoative</secondary>
       </indexterm>
       As discussed in
-      <xref linkend="section-vagueness" />
-      , the simple PU cmavo make no assumptions about whether the scope of a past, present, or future event extends into one of the other tenses as well.
+      <xref linkend="section-vagueness" />, the simple PU cmavo make no assumptions about whether the scope of a past, present, or future event extends into one of the other tenses as well.
       <xref linkend="example-random-id-qdwz" />
       through
       <xref linkend="example-random-id-qdxB" />
@@ -1826,22 +1772,16 @@
       Note that in
       <xref linkend="example-random-id-qdwz" />
       and
-      <xref linkend="example-random-id-qdxB" />
-      ,
+      <xref linkend="example-random-id-qdxB" />,
       <valsi>pu'o</valsi>
       and
       <valsi>ba'o</valsi>
       may appear to be reversed:
-      <valsi>pu'o</valsi>
-      , although etymologically connected with
-      <valsi>pu</valsi>
-      , is referring to a future event; whereas
-      <valsi>ba'o</valsi>
-      , connected with
-      <valsi>ba</valsi>
-      , is referring to a past event. This is the natural result of the event-centered view of ZAhO cmavo. The prospective, or
-      <valsi>pu'o</valsi>
-      , part of an event, is in the
+      <valsi>pu'o</valsi>, although etymologically connected with
+      <valsi>pu</valsi>, is referring to a future event; whereas
+      <valsi>ba'o</valsi>, connected with
+      <valsi>ba</valsi>, is referring to a past event. This is the natural result of the event-centered view of ZAhO cmavo. The prospective, or
+      <valsi>pu'o</valsi>, part of an event, is in the
       <quote>pastward</quote>
       portion of that event, when seen from the perspective of the event itself. It is only by inference that we suppose that
       <xref linkend="example-random-id-qdwz" />
@@ -1864,8 +1804,7 @@
       through
       <xref linkend="example-random-id-qdxB" />
       refer to spans of time. There are also two points of time that can be usefully associated with an event: the beginning, marked by
-      <valsi>co'a</valsi>
-      , and the end, marked by
+      <valsi>co'a</valsi>, and the end, marked by
       <valsi>co'u</valsi>. Specifically,
       <valsi>co'a</valsi>
       marks the boundary between the
@@ -1945,10 +1884,8 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-3s6c" />
-      , the meal has reached its natural end; in
-      <xref linkend="example-random-id-qdY5" />
-      , the meal has merely ceased, without necessarily reaching its natural end.
+      <xref linkend="example-random-id-3s6c" />, the meal has reached its natural end; in
+      <xref linkend="example-random-id-qdY5" />, the meal has merely ceased, without necessarily reaching its natural end.
     </para>
 
     <para>
@@ -1969,8 +1906,7 @@
       <indexterm type="general"><primary>stop</primary><secondary>contrasted with pause</secondary>
       </indexterm>
       A process such as eating a meal does not necessarily proceed uninterrupted. If it is interrupted, there are two more relevant point events: the point just before the interruption, marked by
-      <valsi>de'a</valsi>
-      , and the point just after the interruption, marked by
+      <valsi>de'a</valsi>, and the point just after the interruption, marked by
       <valsi>di'a</valsi>. Some examples:
     </para>
 
@@ -2001,8 +1937,7 @@
       <indexterm type="general"><primary>natural end</primary><secondary>continuing beyond</secondary>
       </indexterm>
       In addition, it is possible for a process to continue beyond its natural end. The span of time between the natural and the actual end points is represented by
-      <valsi>za'o</valsi>
-      :
+      <valsi>za'o</valsi>:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-jSQ4">
@@ -2029,8 +1964,7 @@
       <indexterm type="general"><primary>event contours</primary><secondary>achievative</secondary>
       </indexterm>
       An entire event can be treated as a single moment using the cmavo
-      <valsi>co'i</valsi>
-      :
+      <valsi>co'i</valsi>:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-odH5">
@@ -2046,8 +1980,7 @@
       <indexterm type="general"><primary>cycles</primary></indexterm>
       <indexterm type="general"><primary>ordinal tense</primary></indexterm>
       Finally, since an activity is cyclical, an individual cycle can be referred to using a number followed by
-      <valsi>re'u</valsi>
-      , which is the other cmavo of selma'o ROI:
+      <valsi>re'u</valsi>, which is the other cmavo of selma'o ROI:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-msrS">
@@ -2135,8 +2068,7 @@
     </example>
     <para role="indent">
       As shown in
-      <xref linkend="example-random-id-qE1z" />
-      , when a tense comes first in a bridi, rather than in its normal position before the selbri (in this case
+      <xref linkend="example-random-id-qE1z" />, when a tense comes first in a bridi, rather than in its normal position before the selbri (in this case
       <valsi>du</valsi>), it is emphasized.
     </para>
     <para>
@@ -2188,8 +2120,7 @@
       provides an orientation in which the south face is the
       <quote>beginning</quote>
       and the north face is the
-      <quote>end</quote>
-      , since the rock extends from south (near me) to north (away from me).
+      <quote>end</quote>, since the rock extends from south (near me) to north (away from me).
     </para>
     <para>
       <indexterm type="lojban-word"><primary>FAhA selma'o</primary><secondary>use in specifying space/time mapping direction</secondary>
@@ -2253,14 +2184,12 @@
       Here
       <valsi>ca</valsi>
       does not appear before the selbri, nor with
-      <valsi>ku</valsi>
-      ; instead, it governs the following sumti, the
+      <valsi>ku</valsi>; instead, it governs the following sumti, the
       <jbophrase>lo nu</jbophrase>
       construct. What
       <xref linkend="example-random-id-v761" />
       asserts is that the action of the main bridi is happening at the same time as the event mentioned by that sumti. So
-      <valsi>ca</valsi>
-      , which means
+      <valsi>ca</valsi>, which means
       <quote>now</quote>
       when used with a selbri, means
       <quote>simultaneously-with</quote>
@@ -2286,8 +2215,7 @@
       The second
       <valsi>pu</valsi>
       is simply the past tense marker for the event of your going to the house, and says that this event is in the speaker's past. How are we to understand the first
-      <valsi>pu</valsi>
-      , the sumtcita?
+      <valsi>pu</valsi>, the sumtcita?
     </para>
     <para><indexterm type="general"><primary>imaginary journey</primary><secondary>starting at a different point</secondary>
       </indexterm><indexterm type="general"><primary>imaginary journey</primary><secondary>starting point</secondary>
@@ -2460,8 +2388,7 @@
       One point of clarification: although
       <valsi valid="maybe">xelklama</valsi>
       appears to mean simply
-      <quote>is-a-mode-of-transport</quote>
-      , it does not &ndash; the bridi of
+      <quote>is-a-mode-of-transport</quote>, it does not &ndash; the bridi of
       <xref linkend="example-random-id-PABV" />
       has four omitted arguments, and thus has the (physical) journey which goes on too long as part of its meaning.
     </para>
@@ -2550,8 +2477,7 @@
       <indexterm type="general"><primary>tense</primary><secondary>scope of</secondary>
       </indexterm>
       So far we have only considered tenses in isolated bridi. Lojban provides several ways for a tense to continue in effect over more than a single bridi. This property is known as
-      <quote>stickiness</quote>
-      : the tense gets
+      <quote>stickiness</quote>: the tense gets
       <quote>stuck</quote>
       and remains in effect until explicitly
       <quote>unstuck</quote>. In the metaphor of the imaginary journey, the place and time set by a sticky tense may be thought of as a campsite or way-station: it provides a permanent origin with respect to which other tenses are understood. Later imaginary journeys start from that point rather than from the speaker.
@@ -2585,8 +2511,7 @@
       (The last statement does not apply when the two sentences form part of a narrative. See
       <xref linkend="section-story-time" />
       for an explanation of
-      <quote>story time</quote>
-      , which employs a different set of conventions.)
+      <quote>story time</quote>, which employs a different set of conventions.)
     </para>
 
     <para>What if the second sentence has a tense anyway?</para>
@@ -2657,8 +2582,7 @@
     </example>
     <para role="indent">
       Here there are two tenses in the same bridi, the first floating free and specified by
-      <jbophrase>puku</jbophrase>
-      , the second in the usual place and specified by
+      <jbophrase>puku</jbophrase>, the second in the usual place and specified by
       <valsi>ba</valsi>. They are considered cumulative in the same way as the two tenses in separate sentences of
       <xref linkend="example-random-id-N5xa" />.
       <xref linkend="example-random-id-t7YR" />
@@ -2679,12 +2603,10 @@
       Compare
       <xref linkend="example-random-id-qE4G" />
       and
-      <xref linkend="example-random-id-qE4m" />
-      , which have a different meaning from
+      <xref linkend="example-random-id-qE4m" />, which have a different meaning from
       <xref linkend="example-random-id-t7YR" />
       and
-      <xref linkend="example-random-id-mRPV" />
-      :
+      <xref linkend="example-random-id-mRPV" />:
     </para>
     <example xml:id="example-random-id-qE4G" role="interlinear-gloss-example">
       <title><anchor xml:id="c10e13d7" /></title>
@@ -2709,12 +2631,10 @@
       <indexterm type="general"><primary>sticky tenses</primary><secondary>from part of a multiple tense</secondary>
       </indexterm>
       But why bother to allow multiple tense constructs at all? They specify separate portions of the imaginary journey, and can be useful in order to make part of a tense sticky. Consider
-      <xref linkend="example-random-id-gg9C" />
-      , which adds a second bridi and a
+      <xref linkend="example-random-id-gg9C" />, which adds a second bridi and a
       <valsi>ki</valsi>
       to
-      <xref linkend="example-random-id-t7YR" />
-      :
+      <xref linkend="example-random-id-t7YR" />:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-gg9C">
       <title><anchor xml:id="c10e13d9" /></title>
@@ -2730,10 +2650,8 @@
     </example>
     <para role="indent">
       What is the implied tense of the second sentence? Not
-      <valsi>puba</valsi>
-      , but only
-      <valsi>pu</valsi>
-      , since only
+      <valsi>puba</valsi>, but only
+      <valsi>pu</valsi>, since only
       <valsi>pu</valsi>
       was made sticky with
       <valsi>ki</valsi>. So the translation is:
@@ -2770,8 +2688,7 @@
       in
       <xref linkend="example-random-id-yxFP" />
       is that the speaker's destination is described as being
-      <quote>in the aftermath of being a market</quote>
-      ; that is, it is a market no longer. In particular, the time at which it was no longer a market is in the speaker's past, because the
+      <quote>in the aftermath of being a market</quote>; that is, it is a market no longer. In particular, the time at which it was no longer a market is in the speaker's past, because the
       <valsi>ba'o</valsi>
       is interpreted relative to the
       <valsi>pu</valsi>
@@ -2832,8 +2749,7 @@
       <indexterm type="general"><primary>story time</primary><secondary>as a convention for inferring tense</secondary>
       </indexterm>
       Lojban therefore uses a different set of conventions, called
-      <quote>story time</quote>
-      , for inferring tense within a story. It is presumed that the event described by each sentence takes place some time more or less after the previous ones. Therefore, tenseless sentences are implicitly tensed as
+      <quote>story time</quote>, for inferring tense within a story. It is presumed that the event described by each sentence takes place some time more or less after the previous ones. Therefore, tenseless sentences are implicitly tensed as
       <quote>what happens next</quote>. In particular, any sticky time setting is advanced by each sentence.
     </para>
     <para>The following mini-story illustrates the important features of story time. A sentence-by-sentence explication follows:</para>
@@ -2917,8 +2833,7 @@
       </indexterm>
       <xref linkend="example-random-id-qE94" />
       sets both the time (long ago) and the place (in a cave) using
-      <valsi>ki</valsi>
-      , just like the sentence sequences in
+      <valsi>ki</valsi>, just like the sentence sequences in
       <xref linkend="section-sticky-tenses" />. No further space cmavo are used in the rest of the story, so the place is assumed to remain unchanged. The English translation of
       <xref linkend="example-random-id-qE94" />
       is marked for past tense also, as the conventions of English storytelling require: consequently, all other English translation sentences are also in the past tense. (We don't notice how strange this is; even stories about the future are written in past tense!) Lojban story time has no such convention: once the time of the story is set, later sentences need no tense of their own.
@@ -2927,8 +2842,7 @@
     <para>
       <xref linkend="example-random-id-qEa4" />
       is tenseless. Outside story time, it would be assumed that its event happens simultaneously with that of
-      <xref linkend="example-random-id-qE94" />
-      , since a sticky tense is in effect; the rules of story time, however, imply that the event occurs afterwards, and that the story time has advanced (changing the sticky time set in
+      <xref linkend="example-random-id-qE94" />, since a sticky tense is in effect; the rules of story time, however, imply that the event occurs afterwards, and that the story time has advanced (changing the sticky time set in
       <xref linkend="example-random-id-qE94" />).
     </para>
     <para>
@@ -2946,8 +2860,7 @@
 
       <xref linkend="example-random-id-qEao" />
       is again tenseless. Story time was not changed by the flashback in
-      <xref linkend="example-random-id-qEa7" />
-      , so
+      <xref linkend="example-random-id-qEa7" />, so
       <xref linkend="example-random-id-qEao" />
       happens after
       <xref linkend="example-random-id-qEa4" />.
@@ -2994,7 +2907,7 @@
   </section>
   <section xml:id="section-sub-bridi-tenses">
     <title><anchor xml:id="c10s15" />Tenses in subordinate bridi</title>
-    <para>      <indexterm type="general"><primary>subordinate clauses</primary><secondary>tense usage rules in English</secondary>      </indexterm>      English has a set of rules, formally known as      <quote>sequence of tense rules</quote>      , for determining what tense should be used in a subordinate clause, depending on the tense used in the main sentence. Here are some examples:
+    <para>      <indexterm type="general"><primary>subordinate clauses</primary><secondary>tense usage rules in English</secondary>      </indexterm>      English has a set of rules, formally known as      <quote>sequence of tense rules</quote>, for determining what tense should be used in a subordinate clause, depending on the tense used in the main sentence. Here are some examples:
     </para>
 
     <example xml:id="example-random-id-qECX">
@@ -3021,18 +2934,15 @@
       In
       <xref linkend="example-random-id-qECX" />
       and
-      <xref linkend="example-random-id-qeds" />
-      , the tense of the main sentence is the present:
+      <xref linkend="example-random-id-qeds" />, the tense of the main sentence is the present:
       <quote>says</quote>. If George goes when John speaks, we get the present tense
       <quote>is going</quote>
       (
       <quote>goes</quote>
       would be unidiomatic); if George goes before John speaks, we get the past tense
       <quote>went</quote>. But if the tense of the main sentence is the past, with
-      <quote>said</quote>
-      , then the tense required in the subordinate clause is different. If George goes when John speaks, we get the past tense
-      <quote>went</quote>
-      ; if George goes before John speaks, we get the past-perfect tense
+      <quote>said</quote>, then the tense required in the subordinate clause is different. If George goes when John speaks, we get the past tense
+      <quote>went</quote>; if George goes before John speaks, we get the past-perfect tense
       <quote>had gone</quote>.
     </para>
     <para>
@@ -3297,14 +3207,12 @@
       Finally, a third forethought construction expresses a tense relationship between bridi-tails rather than whole bridi. (The construct known as a
       <quote>bridi-tail</quote>
       is explained fully in
-      <xref linkend="section-compound-bridi" />
-      ; roughly speaking, it is a selbri, possibly with following sumti.)
+      <xref linkend="section-compound-bridi" />; roughly speaking, it is a selbri, possibly with following sumti.)
       <xref linkend="example-random-id-vSCv" />
       is equivalent in meaning to
       <xref linkend="example-random-id-9cXU" />
       and
-      <xref linkend="example-random-id-o3Yg" />
-      :
+      <xref linkend="example-random-id-o3Yg" />:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-vSCv">
       <title><anchor xml:id="c10e16d8" /></title>
@@ -3323,8 +3231,7 @@
       In both
       <xref linkend="example-random-id-o3Yg" />
       and
-      <xref linkend="example-random-id-vSCv" />
-      , the underlying sentences
+      <xref linkend="example-random-id-vSCv" />, the underlying sentences
       <jbophrase>mi klama lo zarci</jbophrase>
       and
       <jbophrase>mi klama lo zdani</jbophrase>
@@ -3427,10 +3334,8 @@
     </example>
     <para role="indent">
       Suppose we wish to add a tense relationship to the logical connective
-      <quote>and</quote>
-      ? To say that Terry strokes the cat and later strokes the rabbit, we can combine a logical connective with a tense connective by placing the logical connective first, then the tense, and then the cmavo
-      <valsi>bo</valsi>
-      , thus:
+      <quote>and</quote>? To say that Terry strokes the cat and later strokes the rabbit, we can combine a logical connective with a tense connective by placing the logical connective first, then the tense, and then the cmavo
+      <valsi>bo</valsi>, thus:
     </para>
     <example xml:id="example-random-id-qEiY" role="interlinear-gloss-example">
       <title>
@@ -3483,12 +3388,10 @@
       respectively. The
       <valsi>bo</valsi>
       is required for the same reason as in
-      <xref linkend="example-random-id-9Q0x" />
-      : to prevent the
+      <xref linkend="example-random-id-9Q0x" />: to prevent the
       <valsi>ba</valsi>
       from functioning as a sumtcita for the following sumti (or, in
-      <xref linkend="example-random-id-qEjn" />
-      , from being attached to the following selbri).
+      <xref linkend="example-random-id-qEjn" />, from being attached to the following selbri).
     </para>
     <para>
       <indexterm type="general"><primary>tensed logical connectives</primary><secondary>with &quot;tu'e&quot;…&quot;tu'u&quot;</secondary>
@@ -3500,8 +3403,7 @@
       construction of
       <xref linkend="example-random-id-qEiY" />
       through
-      <xref linkend="example-random-id-qEKa" />
-      , there is also a form of tensed logical connective with
+      <xref linkend="example-random-id-qEKa" />, there is also a form of tensed logical connective with
       <valsi>ke</valsi>
       &hellip;
       <valsi>ke'e</valsi>
@@ -3555,8 +3457,7 @@
       To express that I carry the sack first (earlier in time), and then the dog or the cat or both simultaneously, I can insert tenses to form
       <xref linkend="example-random-id-qeLV" />
       through
-      <xref linkend="example-random-id-qEnd" />
-      :
+      <xref linkend="example-random-id-qEnd" />:
     </para>
     <example xml:id="example-random-id-qeLV" role="interlinear-gloss-example">
       <title><anchor xml:id="c10e17d10" /></title>
@@ -3691,8 +3592,7 @@
       It is also possible to perform scalar negation of whole tense constructs by placing a member of NAhE before them. Unlike contradictory negation, scalar negation asserts a truth: that the bridi is true with some tense other than that specified. The following examples are scalar negation analogues of
       <xref linkend="example-random-id-qXWF" />
       to
-      <xref linkend="example-random-id-qeNT" />
-      :
+      <xref linkend="example-random-id-qeNT" />:
     </para>
     <example xml:id="example-random-id-qEo1" role="interlinear-gloss-example">
       <title><anchor xml:id="c10e18d5" /></title>
@@ -3756,8 +3656,7 @@
       The use of
       -<valsi>nai</valsi>
       on cmavo of TAhE and ROI has already been discussed in
-      <xref linkend="section-interval-properties" />
-      ; this use is also a scalar negation.
+      <xref linkend="section-interval-properties" />; this use is also a scalar negation.
     </para>
   </section>
   <section xml:id="section-caha">
@@ -3809,8 +3708,7 @@
       <indexterm type="general"><primary>tense</primary><secondary>Lojban contrasted with English in implying actuality</secondary>
       </indexterm>
       is a Lojban truth, even though the colloquial English translation is false or at best ambiguous. This is because the tenseless Lojban bridi doesn't necessarily claim that every duck is swimming or floating now or even at a specific time or place. Even if we add a tense marker to
-      <xref linkend="example-random-id-HjjN" />
-      ,
+      <xref linkend="example-random-id-HjjN" />,
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-o9Yu">
       <title><anchor xml:id="c10e19d2" /></title>
@@ -3825,8 +3723,7 @@
       the resulting
       <xref linkend="example-random-id-o9Yu" />
       might still be considered a truth, even though the colloquial English seems even more likely to be false. All ducks have the potential of swimming even if they are not exercising that potential at present. To get the full flavor of
-      <quote>All ducks are now swimming</quote>
-      , we must append a marker from selma'o CAhA to the tense, and say:
+      <quote>All ducks are now swimming</quote>, we must append a marker from selma'o CAhA to the tense, and say:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-hXpB">
       <title><anchor xml:id="c10e19d3" /></title>
@@ -3848,8 +3745,7 @@
       <indexterm type="general"><primary>actual events</primary><secondary>explicitly expressing</secondary>
       </indexterm>
       A CAhA cmavo is always placed after any other tense cmavo, whether for time or for space. However, a CAhA cmavo comes before
-      <valsi>ki</valsi>
-      , so that a CAhA condition can be made sticky.
+      <valsi>ki</valsi>, so that a CAhA condition can be made sticky.
     </para>
     <para>
       <xref linkend="example-random-id-hXpB" />
@@ -3915,8 +3811,7 @@
       <indexterm type="general"><primary>undemonstrated potential</primary><secondary>expressing</secondary>
       </indexterm>
       Consider once again the newly hatched ducks mentioned earlier. They have the potential of swimming, but have not yet demonstrated that potential. This may be expressed using
-      <valsi>nu'o</valsi>
-      , the cmavo of CAhA for undemonstrated potential:
+      <valsi>nu'o</valsi>, the cmavo of CAhA for undemonstrated potential:
     </para>
 
 
@@ -3956,18 +3851,14 @@
       <indexterm type="general"><primary>potential</primary><secondary>expressing in past/future</secondary>
       </indexterm>
       Note that the glosses given at the beginning of this section for
-      <valsi>ca'a</valsi>
-      ,
-      <valsi>nu'o</valsi>
-      , and
+      <valsi>ca'a</valsi>,
+      <valsi>nu'o</valsi>, and
       <valsi>pu'i</valsi>
       incorporate
       <valsi>ca</valsi>
       into their meaning, and are really correct for
-      <jbophrase>ca ca'a</jbophrase>
-      ,
-      <jbophrase>ca nu'o</jbophrase>
-      , and
+      <jbophrase>ca ca'a</jbophrase>,
+      <jbophrase>ca nu'o</jbophrase>, and
       <jbophrase>ca pu'i</jbophrase>. However, the CAhA cmavo are perfectly meaningful with other tenses than the present:
     </para>
 
@@ -4123,8 +4014,7 @@
       does not imply
       <jbophrase>punai</jbophrase>
       or
-      <jbophrase>canai</jbophrase>
-      ; to compel that interpretation, either a logical connection or a ZAhO is needed.
+      <jbophrase>canai</jbophrase>; to compel that interpretation, either a logical connection or a ZAhO is needed.
     </para>
     <para>
       <indexterm type="general"><primary>connected tenses</primary><secondary>negation of compared with negation in connective</secondary>
@@ -4221,8 +4111,7 @@
       directly together. However, the non-logical connective
       <valsi>pi'u</valsi>
       expresses a Cartesian product (also known as a cross product) of two sets. In this case, there is a set of two firings each of which is represented by a set of six shots, for twelve shots in all (hence the name
-      <quote>product</quote>
-      : the product of 2 and 6 is 12). Its use specifies very precisely what occurs.
+      <quote>product</quote>: the product of 2 and 6 is 12). Its use specifies very precisely what occurs.
     </para>
     <para>
       <indexterm type="general"><primary>event contours</primary><secondary>strings of</secondary>
@@ -4320,10 +4209,8 @@
       <indexterm type="general"><primary>tense conversion</primary><secondary>accessing original first place with &quot;fai&quot;</secondary>
       </indexterm>
       In
-      <xref linkend="example-random-id-qEWB" />
-      , the construction JAI+tense converts the location sumti into the first place. The previous first place has nowhere to go, since the location sumti is not a numbered place; however, it can be inserted back into the bridi with
-      <valsi>fai</valsi>
-      , the indefinite member of selma'o FA.
+      <xref linkend="example-random-id-qEWB" />, the construction JAI+tense converts the location sumti into the first place. The previous first place has nowhere to go, since the location sumti is not a numbered place; however, it can be inserted back into the bridi with
+      <valsi>fai</valsi>, the indefinite member of selma'o FA.
     </para>
     <para>(The other members of FA are used to mark the first, second, etc. places of a bridi explicitly:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-YS3i">
@@ -4568,8 +4455,7 @@
       and
       <quote>At what place?</quote>
       In these forms, their Lojban equivalents simply involve a tense plus
-      <valsi>ma</valsi>
-      , the Lojban sumti question:
+      <valsi>ma</valsi>, the Lojban sumti question:
     </para>
     <example xml:id="example-random-id-qEwW" role="interlinear-gloss-example">
       <title><anchor xml:id="c10e24d1" /><indexterm type="general"><primary>when</primary></indexterm></title>
@@ -4598,8 +4484,7 @@
       <indexterm type="general"><primary>tense-or-modal questions</primary><secondary>with &quot;cu'e&quot;</secondary>
       </indexterm>
       There is also a non-specific tense and modal question,
-      <valsi>cu'e</valsi>
-      , belonging to selma'o CUhE. This can be used wherever a tense or modal construct can be used.
+      <valsi>cu'e</valsi>, belonging to selma'o CUhE. This can be used wherever a tense or modal construct can be used.
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-4dAJ">
       <title><anchor xml:id="c10e24d3" /><indexterm type="general"><primary>when/where/how</primary></indexterm></title>
@@ -4711,14 +4596,11 @@
       Answers to
       <xref linkend="example-random-id-I6xI" />
       would be logical connectives such as
-      <valsi>je</valsi>
-      , meaning
-      <quote>both</quote>
-      ,
+      <valsi>je</valsi>, meaning
+      <quote>both</quote>,
       <jbophrase>naje</jbophrase>
       meaning
-      <quote>the latter</quote>
-      , or
+      <quote>the latter</quote>, or
       <valsi>jenai</valsi>
       meaning
       <quote>the former</quote>.
@@ -4748,14 +4630,11 @@
       to the implicit
       <valsi>nu'u</valsi>
       at the end of the sentence, and includes the terms
-      <jbophrase>la .djordj.</jbophrase>
-      , which is the unmarked origin point, and the tagged sumti
-      <jbophrase>lo mitre be li mu</jbophrase>
-      , which the cmavo
+      <jbophrase>la .djordj.</jbophrase>, which is the unmarked origin point, and the tagged sumti
+      <jbophrase>lo mitre be li mu</jbophrase>, which the cmavo
       <valsi>la'u</valsi>
       (of selma'o BAI, and meaning
-      <quote>with quantity</quote>
-      ; see
+      <quote>with quantity</quote>; see
       <xref linkend="section-BAI" />) marks as a quantity. Both terms are governed by the tag
       <valsi>zu'a</valsi>
     </para>
@@ -5272,14 +5151,10 @@
       <indexterm type="lojban-word"><primary>fa'a</primary><secondary>special note on direction orientation</secondary>
       </indexterm>
       Special note on
-      <valsi>fa'a</valsi>
-      ,
-      <valsi>to'o</valsi>
-      ,
-      <valsi>zo'i</valsi>
-      , and
-      <valsi>ze'o</valsi>
-      :
+      <valsi>fa'a</valsi>,
+      <valsi>to'o</valsi>,
+      <valsi>zo'i</valsi>, and
+      <valsi>ze'o</valsi>:
     </para>
     <para>
       <valsi>zo'i</valsi>

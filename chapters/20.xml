@@ -60,8 +60,7 @@
       <xref linkend="BE" />
       is most useful in descriptions formed with
       <xref linkend="LE" />. See
-      <xref linkend="BEI" />
-      ,
+      <xref linkend="BEI" />,
       <xref linkend="BEhO" />.
     </para>
     <interlinear-gloss>
@@ -132,10 +131,8 @@
     <bridgehead>
       <anchor xml:id="BO" xreflabel="BO" />
       selma'o BO (
-      <xref linkend="section-three-part-tanru" />
-      ,
-      <xref linkend="section-sumti-negation" />
-      ,
+      <xref linkend="section-three-part-tanru" />,
+      <xref linkend="section-sumti-negation" />,
       <xref linkend="section-connectives-within-mekso" />)
     </bridgehead>
 
@@ -230,8 +227,7 @@
     <bridgehead>
       <anchor xml:id="CEhE" xreflabel="CEhE" />
       selma'o CEhE (
-      <xref linkend="section-termsets" />
-      ,
+      <xref linkend="section-termsets" />,
       <xref linkend="section-quantifier-grouping" />)
     </bridgehead>
 
@@ -256,8 +252,7 @@
     <bridgehead>
       <anchor xml:id="COI" xreflabel="COI" />
       selma'o COI (
-      <xref linkend="section-vocative-syntax" />
-      ,
+      <xref linkend="section-vocative-syntax" />,
       <xref linkend="section-vocative-scales" />)
     </bridgehead>
 
@@ -289,12 +284,9 @@
 
     <para>
       Forms a question which asks when, where, or in what mode the rest of the bridi is true. See
-      <xref linkend="PU" />
-      ,
-      <xref linkend="CAhA" />
-      ,
-      <xref linkend="TAhE" />
-      , and
+      <xref linkend="PU" />,
+      <xref linkend="CAhA" />,
+      <xref linkend="TAhE" />, and
       <xref linkend="BAI" />.
     </para>
     <interlinear-gloss>
@@ -394,10 +386,8 @@
 
     <para>
       Indicates that the following interval modifier (using
-      <xref linkend="TAhE" />
-      ,
-      <xref linkend="ROI" />
-      , or
+      <xref linkend="TAhE" />,
+      <xref linkend="ROI" />, or
       <xref linkend="ZAhO" />) refers to space rather than time.
     </para>
     <interlinear-gloss>
@@ -557,10 +547,8 @@
 
     <para>
       Separates two logically or non-logically connected sumti, tanru units, bridi-tails, or other things, when the prefix is a forethought connective involving
-      <xref linkend="GA" />
-      ,
-      <xref linkend="GUhA" />
-      , or
+      <xref linkend="GA" />,
+      <xref linkend="GUhA" />, or
       <xref linkend="JOI" />.
     </para>
     <interlinear-gloss>
@@ -666,8 +654,7 @@
 
     <para>
       Specifies a non-logical connection (e.g. together-in-a-group, -set, or -sequence) between two sumti, tanru units, or various other things. When immediately followed by
-      <xref linkend="GI" />
-      , provides forethought non-logical connection analogous to
+      <xref linkend="GI" />, provides forethought non-logical connection analogous to
       <xref linkend="GA" />.
     </para>
     <interlinear-gloss>
@@ -779,8 +766,7 @@
     <bridgehead>
       <anchor xml:id="KU" xreflabel="KU" />
       selma'o KU (
-      <xref linkend="section-basic-descriptors" />
-      ,
+      <xref linkend="section-basic-descriptors" />,
       <xref linkend="section-tenses-introduction" />)
     </bridgehead>
 
@@ -807,8 +793,7 @@
 
     <para>
       Elidable terminator for
-      <xref linkend="PEhO" />
-      : indicates the end of a forethought mathematical expression (one in which the operator precedes the operands).
+      <xref linkend="PEhO" />: indicates the end of a forethought mathematical expression (one in which the operator precedes the operands).
     </para>
     <interlinear-gloss>
       <jbo>li pe'o su'i reboi reboi re[boi] ku'e</jbo>
@@ -1007,8 +992,7 @@
     <bridgehead>
       <anchor xml:id="MAI" xreflabel="MAI" />
       selma'o MAI (
-      <xref linkend="section-other-mekso-uses" />
-      ,
+      <xref linkend="section-other-mekso-uses" />,
       <xref linkend="section-structure-introduction" />)
     </bridgehead>
 
@@ -1039,8 +1023,7 @@
     <bridgehead>
       <anchor xml:id="ME" xreflabel="ME" />
       selma'o ME (
-      <xref linkend="section-me-selbri" />
-      ,
+      <xref linkend="section-me-selbri" />,
       <xref linkend="section-mekso-introduction" />)
     </bridgehead>
 
@@ -1070,8 +1053,7 @@
     <bridgehead>
       <anchor xml:id="MOI" xreflabel="MOI" />
       selma'o MOI (
-      <xref linkend="section-place-conversion" />
-      ,
+      <xref linkend="section-place-conversion" />,
       <xref linkend="section-lojban-within-mekso" />)
     </bridgehead>
 
@@ -1119,8 +1101,7 @@
     <bridgehead>
       <anchor xml:id="NA" xreflabel="NA" />
       selma'o NA (
-      <xref linkend="section-six-types" />
-      ,
+      <xref linkend="section-six-types" />,
       <xref linkend="section-other-negation" />)
     </bridgehead>
 
@@ -1134,8 +1115,7 @@
     <bridgehead>
       <anchor xml:id="NAI" xreflabel="NAI" />
       selma'o NAI (
-      <xref linkend="section-six-types" />
-      ,
+      <xref linkend="section-six-types" />,
       <xref linkend="section-other-negation" />)
     </bridgehead>
 
@@ -1255,8 +1235,7 @@
     <bridgehead>
       <anchor xml:id="NUhI" xreflabel="NUhI" />
       selma'o NUhI (
-      <xref linkend="section-termsets" />
-      ,
+      <xref linkend="section-termsets" />,
       <xref linkend="section-quantifier-grouping" />)
     </bridgehead>
 
@@ -1392,8 +1371,7 @@
     <bridgehead>
       <anchor xml:id="SE" xreflabel="SE" />
       selma'o SE (
-      <xref linkend="section-place-conversion" />
-      ,
+      <xref linkend="section-place-conversion" />,
       <xref linkend="section-SE" />)
     </bridgehead>
 
@@ -1498,14 +1476,10 @@
 
     <para>
       Elidable terminator for
-      <xref linkend="JOhI" />
-      ,
-      <xref linkend="MAhO" />
-      ,
-      <xref linkend="MOhE" />
-      ,
-      <xref linkend="NAhU" />
-      , or
+      <xref linkend="JOhI" />,
+      <xref linkend="MAhO" />,
+      <xref linkend="MOhE" />,
+      <xref linkend="NAhU" />, or
       <xref linkend="NIhE" />. Marks the end of a mathematical conversion construct.
     </para>
     <interlinear-gloss>
@@ -1677,8 +1651,7 @@
 
     <para>
       Elidable terminator for
-      <xref linkend="VEI" />
-      : right mathematical parenthesis.
+      <xref linkend="VEI" />: right mathematical parenthesis.
     </para>
     <interlinear-gloss>
       <jbo>li vei ny. su'i pa ve'o pi'i</jbo>
@@ -1866,8 +1839,7 @@
     <bridgehead>
       <anchor xml:id="ZOhU" xreflabel="ZOhU" />
       selma'o ZOhU (
-      <xref linkend="section-da-and-zohu" />
-      ,
+      <xref linkend="section-da-and-zohu" />,
       <xref linkend="section-topic-comments" />)
     </bridgehead>
 

@@ -33,12 +33,9 @@
       (Don't forget the one within quotation marks.) Using the word
       <quote>letteral</quote>
       avoids confusion with
-      <quote>letter</quote>
-      , the kind you write to someone. Not surprisingly, there is a Lojban gismu for
-      <quote>letteral</quote>
-      , namely
-      <valsi>lerfu</valsi>
-      , and this word will be used in the rest of this chapter.
+      <quote>letter</quote>, the kind you write to someone. Not surprisingly, there is a Lojban gismu for
+      <quote>letteral</quote>, namely
+      <valsi>lerfu</valsi>, and this word will be used in the rest of this chapter.
     </para>
     <para>
       <indexterm type="general"><primary>alphabet</primary><secondary>Latin used for Lojban</secondary>
@@ -63,8 +60,7 @@
       Second, English has names only for the lerfu used in writing English. (There are also English names for Greek and Hebrew lerfu: English-speakers usually refer to the Greek lerfu conventionally spelled
       <quote>phi</quote>
       as
-      <quote>fye</quote>
-      , whereas
+      <quote>fye</quote>, whereas
       <quote>fee</quote>
       would more nearly represent the name used by Greek-speakers. Still, not all English-speakers know these English names.) Lojban, in order to be culturally neutral, needs a more comprehensive system that can handle, at least potentially, all of the world's alphabets and other writing systems.
     </para>
@@ -102,8 +98,7 @@
       has two distinct lerfu words,
       <quote>zee</quote>
       and
-      <quote>zed</quote>
-      , depending on the dialect of English in question.
+      <quote>zed</quote>, depending on the dialect of English in question.
     </para>
     <para>
       <indexterm type="general"><primary>lerfu word</primary><secondary>for &quot;'&quot;</secondary>
@@ -120,15 +115,13 @@
       <listitem>
         <para>
           to get a lerfu word for a vowel, add
-          <valsi>bu</valsi>
-          ;
+          <valsi>bu</valsi>;
         </para>
       </listitem>
       <listitem>
         <para>
           to get a lerfu word for a consonant, add
-          <letteral>y</letteral>
-          ;
+          <letteral>y</letteral>;
         </para>
       </listitem>
       <listitem>
@@ -402,8 +395,7 @@
       sound similar, but just hearing the first lerfu word of either, namely
       <quote>eff</quote>
       or
-      <quote>vee</quote>
-      , is enough to discriminate easily between them &ndash; and even if the first lerfu word were somehow confused, neither
+      <quote>vee</quote>, is enough to discriminate easily between them &ndash; and even if the first lerfu word were somehow confused, neither
       <quote>vail</quote>
       nor
       <quote>fale</quote>
@@ -512,8 +504,7 @@
       means not
       <quote>a</quote>
       but
-      <quote>A</quote>
-      , and Ivan's name may be spelled out thus:
+      <quote>A</quote>, and Ivan's name may be spelled out thus:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-q6pw">
       <title><anchor xml:id="c17e3d2" /></title>
@@ -538,8 +529,7 @@
       <indexterm type="general"><primary>shift word</primary><secondary>for single letter</secondary>
       </indexterm>
       It is often convenient to shift just a single letter to upper case. The cmavo
-      <valsi>tau</valsi>
-      , of selma'o LAU, is useful for the purpose. A LAU cmavo must always be immediately followed by a BY cmavo or its equivalent: the combination is grammatically equivalent to a single BY. (See
+      <valsi>tau</valsi>, of selma'o LAU, is useful for the purpose. A LAU cmavo must always be immediately followed by a BY cmavo or its equivalent: the combination is grammatically equivalent to a single BY. (See
       <xref linkend="section-lerfu-cmavo-summary" />
       for details.)
     </para>
@@ -621,22 +611,14 @@
       Formally,
       <valsi>bu</valsi>
       may be attached to any single Lojban word. Compound cmavo do not count as words for this purpose. The special cmavo
-      <valsi>zei</valsi>
-      ,
-      <valsi>zo</valsi>
-      ,
-      <valsi>zoi</valsi>
-      ,
-      <valsi>la'o</valsi>
-      ,
-      <valsi>lo'u</valsi>
-      ,
-      <valsi>si</valsi>
-      ,
-      <valsi>sa</valsi>
-      ,
-      <valsi>su</valsi>
-      , and
+      <valsi>zei</valsi>,
+      <valsi>zo</valsi>,
+      <valsi>zoi</valsi>,
+      <valsi>la'o</valsi>,
+      <valsi>lo'u</valsi>,
+      <valsi>si</valsi>,
+      <valsi>sa</valsi>,
+      <valsi>su</valsi>, and
       <valsi>fa'o</valsi>
       cannot end up with
       <valsi>bu</valsi>
@@ -732,8 +714,7 @@
       to words is to make names for various logograms and other unusual characters. For example, the Lojban name for the
       <quote>happy face</quote>
       is
-      <jbophrase>me'o .uibu</jbophrase>
-      , based on the attitudinal
+      <jbophrase>me'o .uibu</jbophrase>, based on the attitudinal
       <valsi>.ui</valsi>
       that means
       <quote>happiness</quote>
@@ -741,8 +722,7 @@
       <valsi>me'o</valsi>
       is used here to represent the very character as opposed to a lerfu word; this is explained in
       <xref linkend="section-lerfu-pro-sumti" />). Likewise, the
-      <quote>smiley face</quote>
-      , written
+      <quote>smiley face</quote>, written
       <quote>:-)</quote>
       and used on computer networks to indicate humor, is called
       <jbophrase>me'o .u'ibu</jbophrase>. The existence of these names does not mean that you should insert
@@ -762,8 +742,7 @@
       Likewise,
       <jbophrase>me'o joibu</jbophrase>
       represents the ampersand character,
-      <quote>&amp;</quote>
-      , based on the cmavo
+      <quote>&amp;</quote>, based on the cmavo
       <valsi>joi</valsi>
       meaning
       <quote>mixed “and”</quote>. Many more such lerfu words can be made in the same way.
@@ -800,13 +779,12 @@
       <valsi>denpa</valsi>
       (or
       <valsi>slaka</valsi>) and
-      <valsi>bu</valsi>
-      , though.
+      <valsi>bu</valsi>, though.
     </para>
   </section>
   <section xml:id="section-alien-alphabets">
     <title><anchor xml:id="c17s5" />Alien alphabets</title>
-    <para>      As stated in      <xref linkend="section-letterals-introduction" />      , Lojban's goal of cultural neutrality demands a standard set of lerfu words for the lerfu of as many other writing systems as possible. When we meet these lerfu in written text (particularly, though not exclusively, mathematical text), we need a standard Lojbanic way to pronounce them.    </para>    <para>There are certainly hundreds of alphabets and other writing systems in use around the world, and it is probably an unachievable goal to create a single system which can express all of them, but if perfection is not demanded, a usable system can be created from the raw material which Lojban provides.</para>
+    <para>      As stated in      <xref linkend="section-letterals-introduction" />, Lojban's goal of cultural neutrality demands a standard set of lerfu words for the lerfu of as many other writing systems as possible. When we meet these lerfu in written text (particularly, though not exclusively, mathematical text), we need a standard Lojbanic way to pronounce them.    </para>    <para>There are certainly hundreds of alphabets and other writing systems in use around the world, and it is probably an unachievable goal to create a single system which can express all of them, but if perfection is not demanded, a usable system can be created from the raw material which Lojban provides.</para>
     <para>
 
       <indexterm type="general"><primary>alpha</primary><secondary>example</secondary>
@@ -831,10 +809,8 @@
         <tertiary>representation with consonant-word + bu</tertiary>
       </indexterm>
       Likewise, the easiest way to handle the Latin letters
-      <quote>h</quote>
-      ,
-      <quote>q</quote>
-      , and
+      <quote>h</quote>,
+      <quote>q</quote>, and
       <quote>w</quote>
       that are not used in Lojban is by a consonant lerfu word with
       <valsi>bu</valsi>
@@ -917,8 +893,7 @@
       However, this system is not ideal for all purposes. For one thing, it is verbose. The native lerfu words are often quite long, and with
       <valsi>bu</valsi>
       added they become even longer: the worst-case Greek lerfu word would be
-      <jbophrase>.Omikron. bu</jbophrase>
-      , with four syllables and two mandatory pauses. In addition, alphabets that are used by many languages have separate sets of lerfu words for each language, and which set is Lojban to choose?
+      <jbophrase>.Omikron. bu</jbophrase>, with four syllables and two mandatory pauses. In addition, alphabets that are used by many languages have separate sets of lerfu words for each language, and which set is Lojban to choose?
     </para>
     <para>
       <indexterm type="general"><primary>letters</primary><secondary>non-Lojban</secondary>
@@ -940,16 +915,14 @@
       <quote>t</quote>
       but Greek
       <quote>tau</quote>. Why
-      <quote>tau</quote>
-      ? Because it is, in some sense, the closest counterpart of
+      <quote>tau</quote>? Because it is, in some sense, the closest counterpart of
       <quote>t</quote>
       within the Greek lerfu system. In principle it would be all right to map
       <valsi>ty.</valsi>
       to
       <quote>phi</quote>
       or even
-      <quote>omega</quote>
-      , but such an arbitrary relationship would be extremely hard to remember.
+      <quote>omega</quote>, but such an arbitrary relationship would be extremely hard to remember.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>bu</primary><secondary>interaction with language shift</secondary>
@@ -1147,8 +1120,7 @@
       The cmavo
       <valsi>na'a</valsi>
       (of selma'o BY) is a universal shift-word cancel: it returns the interpretation of lerfu words to the default of lower-case Lojban with no specific font. It is more general than
-      <valsi>lo'a</valsi>
-      , which changes the alphabet only, potentially leaving font and case shifts in place.
+      <valsi>lo'a</valsi>, which changes the alphabet only, potentially leaving font and case shifts in place.
     </para>
 
 
@@ -1186,8 +1158,7 @@
       (of selma'o TEI) and
       <valsi>foi</valsi>
       (of selma'o FOI) must be used. These cmavo are always used in pairs; any number of lerfu words may appear between them, and the whole is treated as a single compound lerfu word. The French word
-      <quote><phrase xml:lang="fr">été</phrase></quote>
-      , with acute accent marks on both
+      <quote><phrase xml:lang="fr">été</phrase></quote>, with acute accent marks on both
       <quote>e</quote>
       lerfu, could be spelled as:
     </para>
@@ -1208,8 +1179,7 @@
       and it does not matter whether
       <jbophrase>.akut. bu</jbophrase>
       appears before or after
-      <valsi>.ebu</valsi>
-      ; the
+      <valsi>.ebu</valsi>; the
       <valsi>tei</valsi>
       &hellip;
       <valsi>foi</valsi>
@@ -1254,8 +1224,7 @@
       or Croatian
       <quote xml:lang="hr">lj</quote>
       could be called
-      <valsi>.ibu</valsi>
-      , but that usage would not necessarily be universally understood.
+      <valsi>.ibu</valsi>, but that usage would not necessarily be universally understood.
     </para>
     <para>
       <xref linkend="section-accents-multiple-letters" />
@@ -1389,8 +1358,7 @@
       <indexterm type="general"><primary>Chinese characters</primary><secondary>representing based on strokes</secondary>
       </indexterm>
       Alternatively, a really ambitious Lojbanist could assign lerfu words to the individual strokes used to write Chinese characters (there are about seven or eight of them if you are a flexible human being, or about 40 if you are a rigid computer program), and then represent each character with a
-      <valsi>tei</valsi>
-      , the stroke lerfu words in the order of writing (which is standardized for each character), and a
+      <valsi>tei</valsi>, the stroke lerfu words in the order of writing (which is standardized for each character), and a
       <valsi>foi</valsi>. The first edition of this book reported that no one had yet attempted this project.
     </para>
   </section>
@@ -1403,10 +1371,8 @@
       <indexterm type="general"><primary>lerfu string</primary><secondary>as pro-sumti</secondary>
       </indexterm>
       A lerfu string may be used as a pro-sumti (a sumti which refers to some previous sumti), just like the pro-sumti
-      <valsi>ko'a</valsi>
-      ,
-      <valsi>ko'e</valsi>
-      , and so on:
+      <valsi>ko'a</valsi>,
+      <valsi>ko'e</valsi>, and so on:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-2wo8">
@@ -1420,8 +1386,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-2wo8" />
-      ,
+      <xref linkend="example-random-id-2wo8" />,
       <valsi>.abu</valsi>
       and
       <valsi>by.</valsi>
@@ -1431,8 +1396,7 @@
       <indexterm type="general"><primary>lerfu string</primary><secondary>as pro-sumti assigned by &quot;goi&quot;</secondary>
       </indexterm>
       Alternatively, lerfu strings may be assigned by
-      <valsi>goi</valsi>
-      , the regular pro-sumti assignment cmavo:
+      <valsi>goi</valsi>, the regular pro-sumti assignment cmavo:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-i7Ny">
@@ -1650,8 +1614,7 @@
       &hellip;
       <valsi>li'u</valsi>
       instead of
-      <valsi>me'o</valsi>
-      , producing:
+      <valsi>me'o</valsi>, producing:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-pbDf">
       <title><anchor xml:id="c17e10d4" /></title>
@@ -1698,8 +1661,7 @@
   <section xml:id="section-math">
     <title><anchor xml:id="c17s11" />Mathematical uses of lerfu strings</title>
     <para>      <indexterm type="general"><primary>lerfu strings</primary><secondary>uses in mathematics</secondary>      </indexterm>      <indexterm type="general"><primary>mathematics</primary><secondary>use of lerfu strings in</secondary>      </indexterm>      This chapter is not about Lojban mathematics, which is explained in
-      <xref linkend="chapter-mekso" />
-      , so the mathematical uses of lerfu strings will be listed and exemplified but not explained.
+      <xref linkend="chapter-mekso" />, so the mathematical uses of lerfu strings will be listed and exemplified but not explained.
     </para>
     <itemizedlist>
       <listitem>
@@ -1860,8 +1822,7 @@
       <valsi>ny.</valsi>
       and
       <jbophrase>lo prenu</jbophrase>. In general, any mathematical expression other than a simple number must be in parentheses when used as a quantifier; the right parenthesis mark, the cmavo
-      <valsi>ve'o</valsi>
-      , can usually be elided.
+      <valsi>ve'o</valsi>, can usually be elided.
     </para>
     <para>
       <indexterm type="general"><primary>lerfu juxtaposition interpretation</primary><secondary>contrasted with mathematical interpretation</secondary>
@@ -1877,12 +1838,9 @@
       </quote>
       but is the variable
       <dbinlinemath>abc</dbinlinemath>. (Of course, a local convention could be employed that made the value of a variable like
-      <dbinlinemath>abc</dbinlinemath>
-      , with a multi-lerfu-word name, equal to the values of the variables
-      <dbinlinemath>a</dbinlinemath>
-      ,
-      <dbinlinemath>b</dbinlinemath>
-      , and
+      <dbinlinemath>abc</dbinlinemath>, with a multi-lerfu-word name, equal to the values of the variables
+      <dbinlinemath>a</dbinlinemath>,
+      <dbinlinemath>b</dbinlinemath>, and
       <dbinlinemath>c</dbinlinemath>
       multiplied together.)
     </para>
@@ -1897,9 +1855,8 @@
   </section>
   <section xml:id="section-acronyms">
     <title><anchor xml:id="c17s12" />Acronyms</title>
-    <para>      <indexterm type="general"><primary>acronym</primary><secondary>definition</secondary>      </indexterm>      An acronym is a name constructed of lerfu. English examples are      <quote>DNA</quote>      ,
-      <quote>NATO</quote>
-      ,
+    <para>      <indexterm type="general"><primary>acronym</primary><secondary>definition</secondary>      </indexterm>      An acronym is a name constructed of lerfu. English examples are      <quote>DNA</quote>,
+      <quote>NATO</quote>,
       <quote>CIA</quote>. In English, some of these are spelled out (like
       <quote>DNA</quote>
       and
@@ -1937,8 +1894,7 @@
       <indexterm type="general"><primary>acronym names from lerfu words</primary><secondary>assigning final consonant</secondary>
       </indexterm>
       There is no fixed convention for assigning the final consonant. In
-      <xref linkend="example-random-id-736i" />
-      , the last consonant of the lerfu string has been replicated into final position.
+      <xref linkend="example-random-id-736i" />, the last consonant of the lerfu string has been replicated into final position.
     </para>
     <para><indexterm type="lojban-word"><primary>bu</primary><secondary>omitting in acronyms names based on lerfu words</secondary>
       </indexterm><indexterm type="general"><primary>acronyms names based on lerfu words</primary><secondary>omitting &quot;bu&quot;</secondary>
@@ -1966,12 +1922,10 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-0sin" />
-      , the final consonant
+      <xref linkend="example-random-id-0sin" />, the final consonant
       <letteral>m</letteral>
       stands for
-      <valsi>merko</valsi>
-      , indicating the source culture of these acronyms.
+      <valsi>merko</valsi>, indicating the source culture of these acronyms.
     </para>
 
     <para>
@@ -1984,8 +1938,7 @@
       character, is to use the consonant
       <letteral>z</letteral>
       instead of
-      <letteral>'</letteral>
-      :
+      <letteral>'</letteral>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Js6m">
       <title><anchor xml:id="c17e12d3" /></title>
@@ -2005,8 +1958,7 @@
       <indexterm type="general"><primary>lerfu strings</primary><secondary>as acronyms using &quot;me&quot;</secondary>
       </indexterm>
       One more alternative to these lengthy cmevla is to use the lerfu string itself prefixed with
-      <valsi>me</valsi>
-      , the cmavo that makes sumti into selbri:
+      <valsi>me</valsi>, the cmavo that makes sumti into selbri:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-iMRB">
@@ -2024,8 +1976,7 @@
     </example>
     <para role="indent">
       This works because
-      <valsi>la</valsi>
-      , the cmavo that normally introduces cmevla used as sumti, may also be used before a predicate to indicate that the predicate is a (meaningful) name:
+      <valsi>la</valsi>, the cmavo that normally introduces cmevla used as sumti, may also be used before a predicate to indicate that the predicate is a (meaningful) name:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-7KLi">
       <title><anchor xml:id="c17e12d5" /></title>
@@ -3312,14 +3263,12 @@
       <indexterm type="general"><primary>lerfu words</primary><secondary>proposed for noisy environments</secondary>
       </indexterm>
       There is a set of English words which are used, by international agreement, as lerfu words (for the English alphabet) over the radio, or in noisy situations where the utmost clarity is required. Formally they are known as the
-      <quote>ICAO Phonetic Alphabet</quote>
-      , and are used even in non-English-speaking countries.
+      <quote>ICAO Phonetic Alphabet</quote>, and are used even in non-English-speaking countries.
     </para>
 
     <para>
       This table presents the standard English spellings and proposed Lojban versions. The Lojbanizations are not straightforward renderings of the English sounds, but make some concessions both to the English spellings of the words and to the Lojban pronunciations of the lerfu (thus
-      <jbophrase>.carlis. bu</jbophrase>
-      , not
+      <jbophrase>.carlis. bu</jbophrase>, not
       <jbophrase>.tcarlis. bu</jbophrase>).
     </para>
     <para role="twocolumn" />

@@ -89,8 +89,7 @@
       Our minds play tricks on us with this one. Because
       <xref linkend="example-random-id-qgyb" />
       is written in what is called the
-      <quote>active voice</quote>
-      , we immediately get confused about whether
+      <quote>active voice</quote>, we immediately get confused about whether
       <quote>the falling rock</quote>
       is a suitable subject for the predicate
       <quote>did kill Sam</quote>.
@@ -141,8 +140,7 @@
       The simplest way to express a bridi negation is to use the cmavo
       <valsi>na</valsi>
       of selma'o NA before the selbri of the affirmative form of the bridi (but after the
-      <valsi>cu</valsi>
-      , if there is one):
+      <valsi>cu</valsi>, if there is one):
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-7nrv">
       <title><anchor xml:id="c15e2d3" /></title>
@@ -163,8 +161,7 @@
     </example>
     <para role="indent">
       Note that we have used a special convention to show in the English that a bridi negation is present. We would like to use the word
-      <quote>not</quote>
-      , because this highlights the naturalness of putting the negation marker just before the selbri, and makes the form easier to learn. But there is a major difference between Lojban's bridi negation with
+      <quote>not</quote>, because this highlights the naturalness of putting the negation marker just before the selbri, and makes the form easier to learn. But there is a major difference between Lojban's bridi negation with
       <valsi>na</valsi>
       and natural language negation with
       <quote>not</quote>. In English, the word
@@ -189,8 +186,7 @@
 
     <para>
       Because of the ambiguity of English
-      <quote>not</quote>
-      , we will use
+      <quote>not</quote>, we will use
       <quote>[false]</quote>
       in the translation of Lojban examples to remind the reader that we are expressing a contradictory negation. Here are more examples of bridi negation:
     </para>
@@ -228,10 +224,8 @@
     </example>
     <para role="indent">
       Although there is this fundamental difference between Lojban's internal bridi negation and English negation, we note that in many cases, especially when there are no existential or quantified variables (the cmavo
-      <valsi>da</valsi>
-      ,
-      <valsi>de</valsi>
-      , and
+      <valsi>da</valsi>,
+      <valsi>de</valsi>, and
       <valsi>di</valsi>
       of selma'o KOhA, explained in
       <xref linkend="chapter-quantifiers" />) in the bridi, you can indeed translate Lojban
@@ -241,8 +235,7 @@
       (or
       <quote>isn't</quote>
       or
-      <quote>doesn't</quote>
-      , as appropriate).
+      <quote>doesn't</quote>, as appropriate).
     </para>
     <para>The most important rule about bridi negation is that if a bridi is true, its negation is false, and vice versa.</para>
     <para>
@@ -425,8 +418,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-R3GU" />
-      , the negation is clearly confined to the event abstraction in the <place>x1</place> sumti, and does not extend to the whole sentence. The English could also have been expressed by two separate sentences joined by a causal connective (which we'll not go into here).
+      <xref linkend="example-random-id-R3GU" />, the negation is clearly confined to the event abstraction in the <place>x1</place> sumti, and does not extend to the whole sentence. The English could also have been expressed by two separate sentences joined by a causal connective (which we'll not go into here).
     </para>
 
     <para>The problem is not confined to obvious causals. In the English:</para>
@@ -447,8 +439,7 @@
       <rafsi>-nar-</rafsi>
       has been reserved for
       <valsi>na</valsi>. However, before using this rafsi, make sure that you intend the contradictory bridi negation, and not the scalar negation described in
-      <xref linkend="section-scalar-negation" />
-      , for which tanru and lujvo use the NAhE cmavo, such as
+      <xref linkend="section-scalar-negation" />, for which tanru and lujvo use the NAhE cmavo, such as
       <valsi>na'e</valsi>
       with its rafsi
       <rafsi>-nal-</rafsi>.
@@ -571,8 +562,7 @@
     </example>
     <para role="noindent">
       although these would clarify the vague negation. Another circumlocution for English scalar negation is
-      <quote>other than</quote>
-      , which works where
+      <quote>other than</quote>, which works where
       <quote>non-</quote>
       does not, but is wordier.
     </para>
@@ -620,30 +610,23 @@
     </para>
     <para>
       We will define the most general form of scalar negation as indicating only that the particular point or value in the scale or range is not valid and that some other (unspecified) point on the scale is correct. This is the intent expressed in most contexts by
-      <quote>not mild</quote>
-      , for example.
+      <quote>not mild</quote>, for example.
     </para>
     <para>Using this paradigm, contradictory negation is less restrictive than scalar negation &ndash; it says that the point or value stated is incorrect (false), and makes no statement about the truth of any other point or value, whether or not on the scale.</para>
     <para>
       In English, scalar negation semantically includes phrases such as
-      <quote>other than</quote>
-      ,
-      <quote>reverse of</quote>
-      , or
+      <quote>other than</quote>,
+      <quote>reverse of</quote>, or
       <quote>opposite from</quote>
       expressions and their equivalents. More commonly, scalar negation is expressed in English by the prefixes
-      <quote>non-</quote>
-      ,
-      <quote>un-</quote>
-      ,
-      <quote>il-</quote>
-      , and
+      <quote>non-</quote>,
+      <quote>un-</quote>,
+      <quote>il-</quote>, and
       <quote>im-</quote>. Just which form and permissible values are implied by a scalar negation is dependent on the semantics of the word or concept which is being negated, and on the context. Much confusion in English results from the uncontrolled variations in meaning of these phrases and prefixes.
     </para>
     <para>
       In the examples of
-      <xref linkend="section-nahe" />
-      , we will translate the general case of scalar negation using the general formula
+      <xref linkend="section-nahe" />, we will translate the general case of scalar negation using the general formula
       <quote>other than</quote>
       when a phrase is scalar-negated, and
       <quote>non-</quote>
@@ -735,8 +718,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-PVct" />
-      , only the
+      <xref linkend="example-random-id-PVct" />, only the
       <jbophrase>sutra cadzu</jbophrase>
       tanru is negated, so the speaker is indeed going to the market, but not by walking quickly.
     </para>
@@ -814,14 +796,12 @@
       Note:
       <rafsi>-kem-</rafsi>
       is the rafsi for
-      <valsi>ke</valsi>
-      , but it is omitted in the final lujvo as superfluous &ndash;
+      <valsi>ke</valsi>, but it is omitted in the final lujvo as superfluous &ndash;
       <valsi>ke'e</valsi>
       is its own rafsi, and its inclusion in the lujvo implies a
       <valsi>ke</valsi>
       after the
-      <rafsi>-nal-</rafsi>
-      , since it needs to close something; only a
+      <rafsi>-nal-</rafsi>, since it needs to close something; only a
       <valsi>ke</valsi>
       immediately after the negation would make the
       <valsi>ke'e</valsi>
@@ -931,7 +911,7 @@
   </section>
   <section xml:id="section-scales-negation">
     <title><anchor xml:id="c15s5" />Expressing scales in selbri negation</title>
-    <para>      In expressing a scalar negation, we can provide some indication of the scale, range, frame-of-reference, or universe of discourse that is being dealt with in an assertion. As stated in      <xref linkend="section-nahe" />      , the default is the set of plausible alternatives. Thus if we say:    </para>    <example role="interlinear-gloss-example" xml:id="example-random-id-mw3B">
+    <para>      In expressing a scalar negation, we can provide some indication of the scale, range, frame-of-reference, or universe of discourse that is being dealt with in an assertion. As stated in      <xref linkend="section-nahe" />, the default is the set of plausible alternatives. Thus if we say:    </para>    <example role="interlinear-gloss-example" xml:id="example-random-id-mw3B">
       <title><anchor xml:id="c15e5d1" /></title>
 
       <interlinear-gloss>
@@ -969,15 +949,12 @@
     </para>
     <para>
       In this case, we use a sumti tagged with the sumtcita
-      <valsi>ci'u</valsi>
-      , which translates roughly as
-      <quote>on a scale of X</quote>
-      , where
+      <valsi>ci'u</valsi>, which translates roughly as
+      <quote>on a scale of X</quote>, where
       <dbinlinemath>X</dbinlinemath>
       is the sumti. For maximal clarity, the tagged sumti can be bound into the negated selbri with
       <valsi>be</valsi>. To clarify
-      <xref linkend="example-random-id-yWSC" />
-      , we might say:
+      <xref linkend="example-random-id-yWSC" />, we might say:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-a8S1">
       <title><anchor xml:id="c15e5d4" /></title>
@@ -989,12 +966,9 @@
     </example>
     <para role="indent">
       We can alternately use the sumtcita
-      <valsi>teci'e</valsi>
-      , based on
-      <valsi>ciste</valsi>
-      , which translates roughly as
-      <quote>of a system of components X</quote>
-      , for universes of discourse; in this case, we would express
+      <valsi>teci'e</valsi>, based on
+      <valsi>ciste</valsi>, which translates roughly as
+      <quote>of a system of components X</quote>, for universes of discourse; in this case, we would express
       <xref linkend="example-random-id-yWSC" />
       as:
     </para>
@@ -1029,8 +1003,7 @@
     </example>
     <para role="indent">
       The cmavo
-      <valsi>le'a</valsi>
-      , also in selma'o BAI, can be used to specify a category:
+      <valsi>le'a</valsi>, also in selma'o BAI, can be used to specify a category:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-5ibb">
       <title><anchor xml:id="c15e5d7" /></title>
@@ -1052,10 +1025,8 @@
       The cmavo
       <valsi>na'e</valsi>
       is not the only member of selma'o NAhE. If we want to express a scalar negation which is a polar opposite, we use the cmavo
-      <valsi>to'e</valsi>
-      , which is grammatically equivalent to
-      <valsi>na'e</valsi>
-      :
+      <valsi>to'e</valsi>, which is grammatically equivalent to
+      <valsi>na'e</valsi>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-RuvP">
       <title><anchor xml:id="c15e5d8" /></title>
@@ -1068,15 +1039,11 @@
     </example>
     <para role="indent">
       Likewise, the midpoint of a scale can be expressed with the cmavo
-      <valsi>no'e</valsi>
-      , also grammatically equivalent to
+      <valsi>no'e</valsi>, also grammatically equivalent to
       <valsi>na'e</valsi>. Here are some parallel examples of
-      <valsi>na'e</valsi>
-      ,
-      <valsi>no'e</valsi>
-      , and
-      <valsi>to'e</valsi>
-      :
+      <valsi>na'e</valsi>,
+      <valsi>no'e</valsi>, and
+      <valsi>to'e</valsi>:
     </para>
     <example xml:id="example-random-id-qH9T" role="interlinear-gloss-example">
       <title><anchor xml:id="c15e5d9" /></title>
@@ -1119,8 +1086,7 @@
       has the assigned rafsi
       <rafsi>-tol-</rafsi>
       and
-      <rafsi>-to'e-</rafsi>
-      ; the cmavo
+      <rafsi>-to'e-</rafsi>; the cmavo
       <valsi>no'e</valsi>
       has the assigned rafsi
       <rafsi>-nor-</rafsi>
@@ -1130,10 +1096,8 @@
       through
       <xref linkend="example-random-id-qHAV" />
       could be replaced by the lujvo
-      <valsi>nalmle</valsi>
-      ,
-      <valsi>normle</valsi>
-      , and
+      <valsi>nalmle</valsi>,
+      <valsi>normle</valsi>, and
       <valsi>tolmle</valsi>
       respectively.
     </para>
@@ -1199,17 +1163,14 @@
     <para role="indent">
       <xref linkend="example-random-id-LebJ" />
       is true provided that something reasonably describable as
-      <quote>other than a current King of France</quote>
-      , such as the King of Saudi Arabia, or a former King of France, is in fact bald.
+      <quote>other than a current King of France</quote>, such as the King of Saudi Arabia, or a former King of France, is in fact bald.
     </para>
     <para>
       In place of
-      <valsi>na'ebo</valsi>
-      , you may also use
+      <valsi>na'ebo</valsi>, you may also use
       <valsi>no'ebo</valsi>
       and
-      <valsi>to'ebo</valsi>
-      , to be more specific about the sumti which would be appropriate in place of the stated sumti. Good examples are hard to come by, but here's a valiant try:
+      <valsi>to'ebo</valsi>, to be more specific about the sumti which would be appropriate in place of the stated sumti. Good examples are hard to come by, but here's a valiant try:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-S4AU">
       <title><anchor xml:id="c15e6d3" /></title>
@@ -1232,7 +1193,7 @@
   </section>
   <section xml:id="section-other-negation">
     <title><anchor xml:id="c15s7" />Negation of minor grammatical constructs</title>
-    <para>      We have a few other constructs that can be negated, all of them based on negating individual words. For such negation, we use the suffix-combining negator, which is      <valsi>nai</valsi>.      <valsi>nai</valsi>      , by the way, may be written as a compound into the previous word that it is negating, although it is a regular separate-word cmavo and the sole member of selma'o NAI.
+    <para>      We have a few other constructs that can be negated, all of them based on negating individual words. For such negation, we use the suffix-combining negator, which is      <valsi>nai</valsi>.      <valsi>nai</valsi>, by the way, may be written as a compound into the previous word that it is negating, although it is a regular separate-word cmavo and the sole member of selma'o NAI.
     </para>
     <para>Most of these negation forms are straightforward, and should be discussed and interpreted in connection with an analysis of the particular construct being negated. Thus, we will not go into much detail here.</para>
     <para>
@@ -1242,10 +1203,8 @@
     </para>
     <para>
       When attached to tenses and modals (see
-      <xref linkend="section-modal-negation" />
-      ,
-      <xref linkend="section-interval-properties" />
-      ,
+      <xref linkend="section-modal-negation" />,
+      <xref linkend="section-interval-properties" />,
       <xref linkend="section-tense-negation" />
       and
       <xref linkend="section-connected-tenses" />), the
@@ -1253,10 +1212,8 @@
       suffix usually indicates a contradictory negation of the tagged bridi. Thus
       <jbophrase>punai</jbophrase>
       as a tense inflection means
-      <quote>not-in-the-past</quote>
-      , or
-      <quote>not-previously</quote>
-      , without making any implication about any other time period unless explicitly stated. As a result,
+      <quote>not-in-the-past</quote>, or
+      <quote>not-previously</quote>, without making any implication about any other time period unless explicitly stated. As a result,
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-PprX">
       <title><anchor xml:id="c15e7d1" /></title>
@@ -1302,8 +1259,7 @@
       means that I dance on the ice either zero or else two or more times within the relevant time interval described by the bridi.
       <xref linkend="example-random-id-4YYQ" />
       is very different from the English use of
-      <quote>not once</quote>
-      , which is an emphatic way of saying
+      <quote>not once</quote>, which is an emphatic way of saying
       <quote>never</quote>
       &ndash; that is, exactly zero times.
     </para>
@@ -1311,8 +1267,7 @@
       In indicators and attitudinals of selma'o UI or CAI,
       <valsi>nai</valsi>
       denotes a polar negation. As discussed in
-      <xref linkend="section-intensity-scale" />
-      , most indicators have an implicit scale, and
+      <xref linkend="section-intensity-scale" />, most indicators have an implicit scale, and
       <valsi>nai</valsi>
       changes the indicator to refer to the opposite end of the scale. Thus
       <valsi>.uinai</valsi>
@@ -1333,23 +1288,20 @@
     </para>
     <para>
       Most of the COI cmavo are suited to what are called protocol situations. These protocols are used, for example, in radio conversations, which often take place in a noisy environment. The negatives of protocol words tend to convey diametrically opposite communications situations (as might be expected). Therefore, only one protocol vocative is dependent on
-      <valsi>nai</valsi>
-      : negative acknowledgement, which is
+      <valsi>nai</valsi>: negative acknowledgement, which is
       <valsi>je'enai</valsi>
       (
       <quote>I didn't get that</quote>).
     </para>
     <para>
       Unlike the attitudinal indicators, which tend to be unimportant in noisy situations, the protocol vocatives become more important. So if, in a noisy environment, a protocol listener makes out only
-      <valsi>nai</valsi>
-      , he or she can presume it is a negative acknowledgement and repeat transmission or otherwise respond accordingly.
+      <valsi>nai</valsi>, he or she can presume it is a negative acknowledgement and repeat transmission or otherwise respond accordingly.
       <xref linkend="section-vocative-scales" />
       provides more detail on this topic.
     </para>
     <para>
       The abstractors of selma'o NU follow the pattern of the tenses and modals. NU allows negative abstractions, especially in compound abstractions connected by logical connectives:
-      <jbophrase>pu'ujeza'inai</jbophrase>
-      , which corresponds to
+      <jbophrase>pu'ujeza'inai</jbophrase>, which corresponds to
       <jbophrase>pu'u jenai za'i</jbophrase>
       just as
       <jbophrase>punai je ca</jbophrase>
@@ -1467,8 +1419,7 @@
     <para>In <xref linkend="example-random-id-2SK0" />, the <valsi>na</valsi> comes after the tense, so the negation lies within the scope of the tense. The sentence places in the future an occasion on which John does not go to both cities. That is a far weaker statement, and probably not what a negative answer to the question intends. So the straightforward negative answer about the future is <xref linkend="example-random-id-rii2" />.</para>
     <para>
       You can also use a scalar negation with
-      <valsi>na'e</valsi>
-      , in which case, it is equivalent to putting a
+      <valsi>na'e</valsi>, in which case, it is equivalent to putting a
       <jbophrase>na'eke</jbophrase>
       immediately after any tense:
     </para>
@@ -1504,8 +1455,7 @@
   <section xml:id="section-affirmations">
     <title><anchor xml:id="c15s9" />Affirmations</title>
     <para>      There is an explicit positive form for both selma'o NA (      <valsi>ja'a</valsi>) and selma'o NAhE (      <valsi>je'a</valsi>), each of which would supplant the corresponding negator in the grammatical position used, allowing one to assert the positive in response to a negative question or statement without confusion. Assuming the same context as in
-      <xref linkend="section-truth-questions" />
-      :
+      <xref linkend="section-truth-questions" />:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-KhoH">
       <title><anchor xml:id="c15e9d1" /></title>
@@ -1541,8 +1491,7 @@
       A plain
       <valsi>go'i</valsi>
       does not mean
-      <quote>Yes it is</quote>
-      ; it merely abbreviates repeating the previous statement unmodified, including any negators present; and
+      <quote>Yes it is</quote>; it merely abbreviates repeating the previous statement unmodified, including any negators present; and
       <xref linkend="example-random-id-F3LE" />
       actually states that it is false that John went to both Paris and Rome.
     </para>
@@ -1557,8 +1506,7 @@
     </example>
     <para role="noindent">
       as a response to a negative question like
-      <xref linkend="example-random-id-8VCt" />
-      , Lojban designers had to choose between two equally plausible interpretations with opposite effects. Does
+      <xref linkend="example-random-id-8VCt" />, Lojban designers had to choose between two equally plausible interpretations with opposite effects. Does
       <xref linkend="example-random-id-Pgrw" />
       create a double negative in the sentence by adding a new
       <valsi>na</valsi>
@@ -1727,8 +1675,7 @@
     </para>
     <para>
       Because one can metalinguistically negate a true statement intending a non-contradictory correction (say, a spelling error), we need a way (or ways) to metalinguistically negate a statement which is independent of our logical negation schemes using
-      <valsi>na</valsi>
-      ,
+      <valsi>na</valsi>,
       <valsi>na'e</valsi>
       and kin. The cmavo
       <valsi>na'i</valsi>
@@ -1764,15 +1711,13 @@
       for details on these constructions.) Remember that if a
       <valsi>le</valsi>
       sumti seems to refer to a non-existent referent, you may not understand what the speaker has in mind &ndash; the appropriate response is then
-      <valsi>ki'a</valsi>
-      , asking for clarification.
+      <valsi>ki'a</valsi>, asking for clarification.
     </para>
     <para>
       Presupposition failure can be marked directly if the presupposition is overt; if not, one can insert a
       <quote>mock presupposition</quote>
       to question with the sumtcita (selma'o BAI) word
-      <valsi>ji'u</valsi>
-      ;
+      <valsi>ji'u</valsi>;
       <jbophrase>ji'uku</jbophrase>
       thus explicitly refers to an unexpressed assumption, and
       <jbophrase>ji'una'iku</jbophrase>
@@ -1783,16 +1728,12 @@
       Scale errors and category errors can be similarly expressed with selma'o BAI.
       <valsi>le'a</valsi>
       has meaning
-      <quote>of category/class/type X</quote>
-      ,
+      <quote>of category/class/type X</quote>,
       <valsi>ci'u</valsi>
       has meaning
-      <quote>on scale X</quote>
-      , and
-      <valsi>ci'e</valsi>
-      , based on
-      <valsi>ciste</valsi>
-      , can be used to talk about universes of discourse defined either as systems or sets of components, as shown in
+      <quote>on scale X</quote>, and
+      <valsi>ci'e</valsi>, based on
+      <valsi>ciste</valsi>, can be used to talk about universes of discourse defined either as systems or sets of components, as shown in
       <xref linkend="section-truth-questions" />.
       <valsi>kai</valsi>
       and
@@ -1843,8 +1784,7 @@
       <xref linkend="section-truth-questions" />).
       <valsi>na'i</valsi>
       will be used when something about the questioned statement is inappropriate, such as in questions like
-      <quote>Have you stopped beating your wife?</quote>
-      :
+      <quote>Have you stopped beating your wife?</quote>:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-SfSU">
       <title><anchor xml:id="c15e10d15" /></title>
@@ -1893,8 +1833,7 @@
     </example>
     <para role="indent">
       Finally, one may metalinguistically affirm a bridi with
-      <valsi>jo'a</valsi>
-      , another cmavo of selma'o UI. One use for
+      <valsi>jo'a</valsi>, another cmavo of selma'o UI. One use for
       <valsi>jo'a</valsi>
       is to affirm that a particular construction, though unusual or counterintuitive, is in fact correct; another is to disagree with &ndash; by overriding &ndash; a respondent's metalinguistic negation.
     </para>

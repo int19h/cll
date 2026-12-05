@@ -13,8 +13,7 @@
       Morphology is the part of grammar that deals with the form of words. Lojban's morphology is fairly simple compared to that of many languages, because Lojban words don't change form depending on how they are used. English has only a small number of such changes compared to languages like Russian, but it does have changes like
       <quote>boys</quote>
       as the plural of
-      <quote>boy</quote>
-      , or
+      <quote>boy</quote>, or
       <quote>walked</quote>
       as the past-tense form of
       <quote>walk</quote>. To make plurals or past tenses in Lojban, you add separate words to the sentence that express the number of boys, or the time when the walking was going on.
@@ -27,8 +26,7 @@
       <indexterm type="general"><primary>morphology</primary><secondary>derivational</secondary>
       </indexterm>
       However, Lojban does have what is called
-      <quote>derivational morphology</quote>
-      : the capability of building new words from old words. In addition, the form of words tells us something about their grammatical uses, and sometimes about the means by which they entered the language. Lojban has very orderly rules for the formation of words of various types, both the words that already exist and new words yet to be created by speakers and writers.
+      <quote>derivational morphology</quote>: the capability of building new words from old words. In addition, the form of words tells us something about their grammatical uses, and sometimes about the means by which they entered the language. Lojban has very orderly rules for the formation of words of various types, both the words that already exist and new words yet to be created by speakers and writers.
     </para>
 
     <para>
@@ -51,16 +49,11 @@
           <indexterm type="general"><primary>morphology</primary><secondary>symbolic conventions for discussing</secondary>
           </indexterm>
           V represents any single Lojban vowel except
-          <letteral>y</letteral>
-          ; that is, it represents
-          <letteral>a</letteral>
-          ,
-          <letteral>e</letteral>
-          ,
-          <letteral>i</letteral>
-          ,
-          <letteral>o</letteral>
-          , or
+          <letteral>y</letteral>; that is, it represents
+          <letteral>a</letteral>,
+          <letteral>e</letteral>,
+          <letteral>i</letteral>,
+          <letteral>o</letteral>, or
           <letteral>u</letteral>.
         </para>
       </listitem>
@@ -244,12 +237,9 @@
               <letteral>z</letteral>
             </member>
           </simplelist>. Syllabic
-          <letteral>l</letteral>
-          ,
-          <letteral>m</letteral>
-          ,
-          <letteral>n</letteral>
-          , and
+          <letteral>l</letteral>,
+          <letteral>m</letteral>,
+          <letteral>n</letteral>, and
           <letteral>r</letteral>
           always count as consonants for the purposes of this chapter.
         </para>
@@ -502,12 +492,9 @@
           </indexterm>
           C/C represents two adjacent consonants which constitute one of the permissible consonant pairs (not necessarily a permissible initial consonant pair). The permissible consonant pairs are explained in
           <xref linkend="section-clusters" />. In brief, any consonant pair is permissible unless it: contains two identical letters, contains both a voiced (excluding
-          <letteral>r</letteral>
-          ,
-          <letteral>l</letteral>
-          ,
-          <letteral>m</letteral>
-          ,
+          <letteral>r</letteral>,
+          <letteral>l</letteral>,
+          <letteral>m</letteral>,
           <letteral>n</letteral>) and a voiceless consonant, or is one of certain specified forbidden pairs.
         </para>
       </listitem>
@@ -534,26 +521,17 @@
 
     <para>
       They are also functionally different: cmavo are the structure words, corresponding to English words like
-      <quote>and</quote>
-      ,
-      <quote>if</quote>
-      ,
+      <quote>and</quote>,
+      <quote>if</quote>,
       <quote>the</quote>
       and
-      <quote>to</quote>
-      ; brivla are the content words, corresponding to English words like
-      <quote>come</quote>
-      ,
-      <quote>red</quote>
-      ,
-      <quote>doctor</quote>
-      , and
-      <quote>freely</quote>
-      ; cmevla are proper names, corresponding to English
-      <quote>James</quote>
-      ,
-      <quote>Afghanistan</quote>
-      , and
+      <quote>to</quote>; brivla are the content words, corresponding to English words like
+      <quote>come</quote>,
+      <quote>red</quote>,
+      <quote>doctor</quote>, and
+      <quote>freely</quote>; cmevla are proper names, corresponding to English
+      <quote>James</quote>,
+      <quote>Afghanistan</quote>, and
       <quote>Pope John Paul II</quote>.
     </para>
   </section>
@@ -577,8 +555,7 @@
       <indexterm type="general"><primary>cmavo</primary><secondary>definition</secondary>
       </indexterm>
       The first group of Lojban words discussed in this chapter are the cmavo. They are the structure words that hold the Lojban language together. They often have no semantic meaning in themselves, though they may affect the semantics of brivla to which they are attached. The cmavo include the equivalent of English articles, conjunctions, prepositions, numbers, and punctuation marks. There are over a hundred subcategories of cmavo, known as
-      <valsi>selma'o</valsi>
-      , each having a specifically defined grammatical usage. The various selma'o are discussed throughout
+      <valsi>selma'o</valsi>, each having a specifically defined grammatical usage. The various selma'o are discussed throughout
       <xref linkend="chapter-selbri" />
       to
       <xref linkend="chapter-structure" />
@@ -753,8 +730,7 @@
     </simplelist>
     <para>
       In addition, cmavo can have the form
-      <morphology>Cy</morphology>
-      , a consonant followed by the letter
+      <morphology>Cy</morphology>, a consonant followed by the letter
       <letteral>y</letteral>. These cmavo represent letters of the Lojban alphabet, and are discussed in detail in
       <xref linkend="chapter-letterals" />.
     </para>
@@ -871,8 +847,7 @@
     </example>
     <para role="noindent">
       since there are no rules forcing stress on either of the first two words; the stress on
-      <valsi>re</valsi>
-      , though, demands that a pause separate
+      <valsi>re</valsi>, though, demands that a pause separate
       <valsi>re</valsi>
       from the following syllable
       <morphology>nan</morphology>
@@ -891,11 +866,9 @@
     </example>
     <para role="noindent">
       is also valid; this would apply secondary stress (used for purposes of emphasis, contrast or sentence rhythm) to
-      <valsi>lo</valsi>
-      , comparable in rhythmical effect to the English phrase
+      <valsi>lo</valsi>, comparable in rhythmical effect to the English phrase
       <quote>THE two men</quote>. In
-      <xref linkend="example-random-id-dfzc" />
-      , the secondary stress on
+      <xref linkend="example-random-id-dfzc" />, the secondary stress on
       <valsi>re</valsi>
       would be similar to that in the English phrase
       <quote>the TWO men</quote>.
@@ -1068,10 +1041,8 @@
       <indexterm type="general"><primary>gismu</primary><secondary>rules for</secondary>
       </indexterm>
       All gismu have very strong form restrictions. Using the conventions defined in
-      <xref linkend="section-morphology-introduction" />
-      , all gismu are of the forms CVC/CV or CCVCV. They must meet the rules for all brivla given in
-      <xref linkend="section-morphology-brivla" />
-      ; furthermore, they:
+      <xref linkend="section-morphology-introduction" />, all gismu are of the forms CVC/CV or CCVCV. They must meet the rules for all brivla given in
+      <xref linkend="section-morphology-brivla" />; furthermore, they:
     </para>
     <orderedlist>
       <listitem>
@@ -1099,26 +1070,17 @@
       <indexterm type="general"><primary>gismu</primary><secondary>special</secondary>
       </indexterm>
       With the exception of five special brivla variables,
-      <valsi>broda</valsi>
-      ,
-      <valsi>brode</valsi>
-      ,
-      <valsi>brodi</valsi>
-      ,
-      <valsi>brodo</valsi>
-      , and
-      <valsi>brodu</valsi>
-      , no two gismu differ only in the final vowel. Furthermore, the set of gismu was specifically designed to reduce the likelihood that two similar sounding gismu could be confused. For example, because
+      <valsi>broda</valsi>,
+      <valsi>brode</valsi>,
+      <valsi>brodi</valsi>,
+      <valsi>brodo</valsi>, and
+      <valsi>brodu</valsi>, no two gismu differ only in the final vowel. Furthermore, the set of gismu was specifically designed to reduce the likelihood that two similar sounding gismu could be confused. For example, because
       <valsi>gismu</valsi>
       is in the set of gismu,
-      <valsi valid="false">kismu</valsi>
-      ,
-      <valsi valid="false">xismu</valsi>
-      ,
-      <valsi valid="false">gicmu</valsi>
-      ,
-      <valsi valid="false">gizmu</valsi>
-      , and
+      <valsi valid="false">kismu</valsi>,
+      <valsi valid="false">xismu</valsi>,
+      <valsi valid="false">gicmu</valsi>,
+      <valsi valid="false">gizmu</valsi>, and
       <valsi valid="false">gisnu</valsi>
       cannot be.
     </para>
@@ -1304,14 +1266,12 @@
       <indexterm type="general"><primary>tanru</primary><secondary>ambiguity in</secondary>
       </indexterm>
       The possibility of semantic ambiguity can easily be seen in the last case. To interpret
-      <xref linkend="example-random-id-KQ4s" />
-      , the listener must determine what type of motherliness pertains to the father being referred to. In an appropriate context,
+      <xref linkend="example-random-id-KQ4s" />, the listener must determine what type of motherliness pertains to the father being referred to. In an appropriate context,
       <jbophrase>mamta patfu</jbophrase>
       could mean not
       <quote>grandfather</quote>
       but simply
-      <quote>father with some motherly attributes</quote>
-      , depending on the culture. If absolute clarity is required, there are ways to expand upon and explain the exact interrelationship between the components; but such detail is usually not needed.
+      <quote>father with some motherly attributes</quote>, depending on the culture. If absolute clarity is required, there are ways to expand upon and explain the exact interrelationship between the components; but such detail is usually not needed.
     </para>
     <para>
       <indexterm type="general"><primary>tanru</primary><secondary>to lujvo</secondary>
@@ -1321,10 +1281,8 @@
       <indexterm type="general"><primary>brivla</primary><secondary>from tanru</secondary>
       </indexterm>
       When a concept expressed in a tanru proves useful, or is frequently expressed, it is desirable to choose one of the possible meanings of the tanru and assign it to a new brivla. For
-      <xref linkend="example-random-id-xhQP" />
-      , we would probably choose
-      <quote>user of computers</quote>
-      , and form the new word
+      <xref linkend="example-random-id-xhQP" />, we would probably choose
+      <quote>user of computers</quote>, and form the new word
     </para>
     <example role="lujvo-example" xml:id="example-random-id-v5YD">
       <title><anchor xml:id="c4e5d5" /></title>
@@ -1336,8 +1294,7 @@
     <para role="indent">
       Such a brivla, built from the rafsi which represent its component words, is called a
       <valsi>lujvo</valsi>. Another example, corresponding to the tanru of
-      <xref linkend="example-random-id-oLE3" />
-      , would be:
+      <xref linkend="example-random-id-oLE3" />, would be:
     </para>
     <example role="lujvo-example" xml:id="example-random-id-aiAR">
       <title><anchor xml:id="c4e5d6" /></title>
@@ -1385,8 +1342,7 @@
       by the rafsi
       <rafsi>mam-</rafsi>
       and
-      <rafsi>-pa'u</rafsi>
-      , respectively; these two rafsi are then concatenated together to form
+      <rafsi>-pa'u</rafsi>, respectively; these two rafsi are then concatenated together to form
       <valsi>mampa'u</valsi>.
     </para>
     <para>
@@ -1403,16 +1359,11 @@
       Like gismu, lujvo have only one meaning. When a lujvo is formally entered into a dictionary of the language, a specific definition will be assigned based on one particular interrelationship between the terms. (See
       <xref linkend="chapter-lujvo" />
       for how this has been done.) Unlike gismu, lujvo may have more than one form. This is because there is no difference in meaning between the various rafsi for a gismu when they are used to build a lujvo. A long rafsi may be used, especially in noisy environments, in place of a short rafsi; the result is considered the same lujvo, even though the word is spelled and pronounced differently. Thus the word
-      <valsi>brivla</valsi>
-      , built from the tanru
-      <jbophrase>bridi valsi</jbophrase>
-      , is the same lujvo as
-      <valsi valid="maybe">brivalsi</valsi>
-      ,
-      <valsi valid="maybe">bridyvla</valsi>
-      , and
-      <valsi valid="maybe">bridyvalsi</valsi>
-      , each of which uses a different combination of rafsi.
+      <valsi>brivla</valsi>, built from the tanru
+      <jbophrase>bridi valsi</jbophrase>, is the same lujvo as
+      <valsi valid="maybe">brivalsi</valsi>,
+      <valsi valid="maybe">bridyvla</valsi>, and
+      <valsi valid="maybe">bridyvalsi</valsi>, each of which uses a different combination of rafsi.
     </para>
     <para><indexterm type="general"><primary>apostrophe</primary><secondary>and consonant cluster determination in lujvo</secondary>
       </indexterm><indexterm type="general"><primary>'</primary><secondary>&quot;'&quot; and consonant cluster determination in lujvo</secondary>
@@ -1479,10 +1430,8 @@
       making up the
       <morphology>rs</morphology>
       consonant pair needed to make the word a brivla. Without the
-      <letteral>r</letteral>
-      , the word would break up into
-      <jbophrase>soi sai</jbophrase>
-      , two cmavo. The pair of cmavo have no relation to their rafsi lookalikes; they will either be ungrammatical (as in this case), or will express a different meaning from what was intended.
+      <letteral>r</letteral>, the word would break up into
+      <jbophrase>soi sai</jbophrase>, two cmavo. The pair of cmavo have no relation to their rafsi lookalikes; they will either be ungrammatical (as in this case), or will express a different meaning from what was intended.
     </para>
 
     <para>Learning rafsi and the rules for assembling them into lujvo is clearly seen to be necessary for fully using the potential Lojban vocabulary.</para>
@@ -1519,8 +1468,7 @@
       Each gismu always has at least two rafsi forms; one is the gismu itself (used only at the end of a lujvo), and one is the gismu without its final vowel (used only at the beginning or middle of a lujvo). These forms are represented as CVC/CV or CCVCV (called
       <quote>the 5-letter rafsi</quote>), and CVC/C or CCVC (called
       <quote>the 4-letter rafsi</quote>) respectively. The dashes in these rafsi form representations show where other rafsi may be attached to form a valid lujvo. When lujvo are formed only from 4-letter and 5-letter rafsi, known collectively as
-      <quote>long rafsi</quote>
-      , they are called
+      <quote>long rafsi</quote>, they are called
       <quote>unreduced lujvo</quote>.
     </para>
 
@@ -1697,8 +1645,7 @@
     </para>
     <para>
       For gismu of the form CCVCV, like
-      <valsi>blaci</valsi>
-      , the only short rafsi forms that can exist are:
+      <valsi>blaci</valsi>, the only short rafsi forms that can exist are:
     </para>
     <informaltable>
       <tr>
@@ -1762,23 +1709,15 @@
       <indexterm type="general"><primary>rafsi</primary><secondary>considerations restricting construction of</secondary>
       </indexterm>
       There are a few restrictions: a CVV-form rafsi without an apostrophe cannot exist unless the vowels make up one of the four diphthongs
-      <diphthong>ai</diphthong>
-      ,
-      <diphthong>ei</diphthong>
-      ,
-      <diphthong>oi</diphthong>
-      , or
-      <diphthong>au</diphthong>
-      ; and a CCV-form rafsi is possible only if the two consonants form a permissible initial consonant pair (see
+      <diphthong>ai</diphthong>,
+      <diphthong>ei</diphthong>,
+      <diphthong>oi</diphthong>, or
+      <diphthong>au</diphthong>; and a CCV-form rafsi is possible only if the two consonants form a permissible initial consonant pair (see
       <xref linkend="section-morphology-introduction" />). Thus
-      <valsi>mamta</valsi>
-      , which has the same form as
-      <valsi>salci</valsi>
-      , can only have
-      <rafsi>mam</rafsi>
-      ,
-      <rafsi>mat</rafsi>
-      , and
+      <valsi>mamta</valsi>, which has the same form as
+      <valsi>salci</valsi>, can only have
+      <rafsi>mam</rafsi>,
+      <rafsi>mat</rafsi>, and
       <rafsi>ma'a</rafsi>
       as possible rafsi: in fact, only
       <rafsi>mam</rafsi>
@@ -1920,16 +1859,14 @@
       <jbophrase>pante tavla</jbophrase>
       (
       <quote>protest talk</quote>) cannot produce the lujvo
-      <valsi valid="false">patta'a</valsi>
-      , because
+      <valsi valid="false">patta'a</valsi>, because
       <morphology>tt</morphology>
       is not a permissible consonant pair; the lujvo must be
       <valsi>patyta'a</valsi>. Similarly, the tanru
       <jbophrase>mudri siclu</jbophrase>
       (
       <quote>wooden whistle</quote>) cannot form the lujvo
-      <valsi valid="false">mudsiclu</valsi>
-      ; instead,
+      <valsi valid="false">mudsiclu</valsi>; instead,
       <valsi>mudysiclu</valsi>
       must be used. (A classical lujvo must have a consonant cluster within its first five letters, and at first sight
       <valsi>mudysiclu</valsi>
@@ -2011,12 +1948,9 @@
     </para>
     <para>
       The lujvo forms
-      <valsi valid="maybe">zunlyjamfu</valsi>
-      ,
-      <valsi valid="maybe">zunlyjma</valsi>
-      ,
-      <valsi valid="maybe">zuljamfu</valsi>
-      , and
+      <valsi valid="maybe">zunlyjamfu</valsi>,
+      <valsi valid="maybe">zunlyjma</valsi>,
+      <valsi valid="maybe">zuljamfu</valsi>, and
       <valsi>zuljma</valsi>
       are all legitimate and equivalent forms made from the tanru
       <jbophrase>zunle jamfu</jbophrase>
@@ -2097,8 +2031,7 @@
       is the exact equivalent of
       <valsi>brivla</valsi>
       (but not necessarily the same as the underlying tanru
-      <jbophrase>bridi valsi</jbophrase>
-      , which could have other meanings). Using
+      <jbophrase>bridi valsi</jbophrase>, which could have other meanings). Using
       <valsi>zei</valsi>
       is the only way to get a cmavo lacking a rafsi, or a cmevla, into a lujvo. (A fu'ivla can form a lujvo directly, as <xref linkend="section-rafsi-fuhivla" /> explains.) Here is an example:
     </para>
@@ -2206,8 +2139,7 @@
       the whole phrase would become a single lujvo. The longer lujvo of
       <xref linkend="example-random-id-Wnaz" />
       may be preferable, because its place structure can be built from that of
-      <valsi>bilma</valsi>
-      , whereas the place structure of a lujvo without a brivla must be constructed ad hoc.
+      <valsi>bilma</valsi>, whereas the place structure of a lujvo without a brivla must be constructed ad hoc.
     </para>
     <para>
       <indexterm type="general"><primary>cmavo</primary><secondary>contrasted with rafsi in usage</secondary>
@@ -2306,8 +2238,7 @@
       The form of a fu'ivla reliably distinguishes it from both the gismu and the cmavo. Like cultural gismu, fu'ivla are generally based on a word from a single non-Lojban language. The word is
       <quote>borrowed</quote>
       (actually
-      <quote>copied</quote>
-      , hence the Lojban tanru
+      <quote>copied</quote>, hence the Lojban tanru
       <jbophrase>fukpi valsi</jbophrase>) from the other language and Lojbanized &ndash; the phonemes are converted to their closest Lojban equivalent and modifications are made as necessary to make the word a legitimate Lojban fu'ivla-form word. All fu'ivla:
     </para>
     <orderedlist>
@@ -2355,8 +2286,7 @@
             <tertiary>prohibition from fu'ivla</tertiary>
           </indexterm>
           cannot contain
-          <letteral>y</letteral>
-          , although they may contain syllabic pronunciations of Lojban consonants;
+          <letteral>y</letteral>, although they may contain syllabic pronunciations of Lojban consonants;
         </para>
       </listitem>
       <listitem>
@@ -2442,8 +2372,7 @@
       <listitem>
         <para>
           Convert all sounds to their closest Lojban equivalents. Lojban
-          <letteral>y</letteral>
-          , however, may not be used in any fu'ivla.
+          <letteral>y</letteral>, however, may not be used in any fu'ivla.
         </para>
       </listitem>
       <listitem>
@@ -2461,8 +2390,7 @@
           Prefix the result of steps 1-4 with a 4-letter rafsi that categorizes the fu'ivla into a
           <quote>topic area</quote>. It is only safe to use a 4-letter rafsi; short rafsi sometimes produce invalid fu'ivla. Hyphenate the rafsi to the rest of the fu'ivla with an 
         r-hyphen; if that would produce a double
-          <letteral>r</letteral>
-          , use an 
+          <letteral>r</letteral>, use an 
         n-hyphen instead; if the rafsi ends in
           <letteral>r</letteral>
           and the rest of the fu'ivla begins with
@@ -2519,10 +2447,8 @@
       where
       <rafsi>cidj-</rafsi>
       is the 4-letter rafsi for
-      <valsi>cidja</valsi>
-      , the Lojban gismu for
-      <quote>food</quote>
-      , thus categorizing
+      <valsi>cidja</valsi>, the Lojban gismu for
+      <quote>food</quote>, thus categorizing
       <valsi>cidjrspageti</valsi>
       as a kind of food. The form with the short rafsi happens to work, but such good fortune cannot be relied on: in any event, it means the same thing.
     </para>
@@ -2577,13 +2503,11 @@
       and
       <rafsi>ric-</rafsi>
       are rafsi for
-      <valsi>tricu</valsi>
-      , the gismu for
+      <valsi>tricu</valsi>, the gismu for
       <quote>tree</quote>. Note that by the same principles,
       <quote>maple sugar</quote>
       could get the fu'ivla
-      <valsi valid="maybe">saktrxaceru</valsi>
-      , or could be represented by the tanru
+      <valsi valid="maybe">saktrxaceru</valsi>, or could be represented by the tanru
       <jbophrase>tricrxaceru sakta</jbophrase>. Technically,
       <valsi>ricrxaceru</valsi>
       and
@@ -2777,8 +2701,7 @@
       For another example,
       <quote>integral</quote>
       has a specific meaning to a mathematician. But the Lojban fu'ivla
-      <valsi valid="maybe">.integrale</valsi>
-      , which is a valid Stage 4 fu'ivla, does not convey that mathematical sense to a non-mathematical listener, even one with an English-speaking background; its source &ndash; the English word
+      <valsi valid="maybe">.integrale</valsi>, which is a valid Stage 4 fu'ivla, does not convey that mathematical sense to a non-mathematical listener, even one with an English-speaking background; its source &ndash; the English word
       <quote>integral</quote>
       &ndash; has various other specialized meanings in other fields.
     </para>
@@ -2787,8 +2710,7 @@
       Left uncontrolled,
       <valsi valid="maybe">.integrale</valsi>
       could eventually come to mean the same collection of loosely related concepts that English associates with
-      <quote>integral</quote>
-      , with only the context to indicate (possibly) that the mathematical term is meant.
+      <quote>integral</quote>, with only the context to indicate (possibly) that the mathematical term is meant.
     </para>
 
     <para>
@@ -2799,14 +2721,12 @@
         <tertiary>example</tertiary>
       </indexterm>
       The prefix method would render the mathematical concept as
-      <valsi valid="maybe">cmacrntegrale</valsi>
-      , if the
+      <valsi valid="maybe">cmacrntegrale</valsi>, if the
       <letteral>i</letteral>
       of
       <valsi valid="maybe">.integrale</valsi>
       is removed, or something like
-      <valsi valid="maybe">cmacrnintegrale</valsi>
-      , if a new consonant is added to the beginning;
+      <valsi valid="maybe">cmacrnintegrale</valsi>, if a new consonant is added to the beginning;
       <rafsi>cmac-</rafsi>
       is the rafsi for
       <valsi>cmaci</valsi>
@@ -2816,8 +2736,7 @@
       might be conveyed with
       <valsi valid="maybe">dinjrnintegrale</valsi>
       or
-      <valsi valid="maybe">tarmrnintegrale</valsi>
-      , where
+      <valsi valid="maybe">tarmrnintegrale</valsi>, where
       <valsi>dinju</valsi>
       and
       <valsi>tarmi</valsi>
@@ -2950,8 +2869,7 @@
       <xref linkend="chapter-phonology" />.) Arguably, some form of the native name
       <quote>Chosen</quote>
       should have been used instead of the internationally known
-      <quote>Korea</quote>
-      ; this is a recurring problem in all borrowings. In general, it is better to use the native name unless using it will severely impede understanding:
+      <quote>Korea</quote>; this is a recurring problem in all borrowings. In general, it is better to use the native name unless using it will severely impede understanding:
       <quote>Navajo</quote>
       is far more widely known than
       <quote><phrase xml:lang="nv">Dine'e</phrase></quote>.
@@ -2963,8 +2881,7 @@
       <indexterm type="general"><primary>cmevla</primary><secondary>purpose of</secondary>
       </indexterm>
       Lojbanized names, called
-      <valsi>cmevla</valsi>
-      , are very much like their counterparts in other languages. They are labels applied to things (or people) to stand for them in descriptions or in direct address. They may convey meaning in themselves, but do not necessarily do so.
+      <valsi>cmevla</valsi>, are very much like their counterparts in other languages. They are labels applied to things (or people) to stand for them in descriptions or in direct address. They may convey meaning in themselves, but do not necessarily do so.
     </para>
 
     <para>
@@ -3160,17 +3077,12 @@
       The final arbiter of the correct form of a name is the person doing the naming, although most cultures grant people the right to determine how they want their own name to be spelled and pronounced. The English name
       <quote>Mary</quote>
       can thus be Lojbanized as
-      <cmevla>.meris.</cmevla>
-      ,
-      <cmevla>.maris.</cmevla>
-      ,
-      <cmevla>.meiris.</cmevla>
-      ,
-      <cmevla>.merix.</cmevla>
-      , or even
+      <cmevla>.meris.</cmevla>,
+      <cmevla>.maris.</cmevla>,
+      <cmevla>.meiris.</cmevla>,
+      <cmevla>.merix.</cmevla>, or even
       <cmevla>.marys.</cmevla>. The last alternative is not pronounced much like its English equivalent, but may be desirable to someone who values spelling over pronunciation. The final consonant need not be an
-      <letteral>s</letteral>
-      ; there must, however, be some Lojban consonant at the end.
+      <letteral>s</letteral>; there must, however, be some Lojban consonant at the end.
     </para>
     <para>
       <indexterm type="general"><primary>cmevla</primary><secondary>rules for</secondary>
@@ -3243,10 +3155,8 @@
       </interlinear-gloss>
       <para>
         from the cmavo
-        <valsi>pa</valsi>
-        , with rafsi
-        <rafsi>pav</rafsi>
-        , meaning
+        <valsi>pa</valsi>, with rafsi
+        <rafsi>pav</rafsi>, meaning
         <quote>one</quote>
       </para>
     </example>
@@ -3263,10 +3173,8 @@
       </interlinear-gloss>
       <para>
         from the gismu
-        <valsi>solri</valsi>
-        , meaning
-        <quote>solar</quote>
-        , or actually
+        <valsi>solri</valsi>, meaning
+        <quote>solar</quote>, or actually
         <quote>pertaining to the Sun</quote>
       </para>
     </example>
@@ -3289,8 +3197,7 @@
       </interlinear-gloss>
       <para>
         from the gismu
-        <valsi>ralju</valsi>
-        , meaning
+        <valsi>ralju</valsi>, meaning
         <quote>principal</quote>.
       </para>
     </example>
@@ -3313,10 +3220,8 @@
       </interlinear-gloss>
       <para>
         from the gismu
-        <valsi>nobli</valsi>
-        , with rafsi
-        <rafsi>nol</rafsi>
-        , meaning
+        <valsi>nobli</valsi>, with rafsi
+        <rafsi>nol</rafsi>, meaning
         <quote>noble</quote>.
       </para>
     </example>
@@ -3366,23 +3271,17 @@
       There are some additional rules for Lojbanizing the scientific names (technically known as
       <quote>Linnaean binomials</quote>
       after their inventor) which are internationally applied to each species of animal or plant. Where precision is essential, these names need not be Lojbanized, but can be directly inserted into Lojban text using the cmavo
-      <valsi>la'o</valsi>
-      , explained in
+      <valsi>la'o</valsi>, explained in
       <xref linkend="section-more-quotations" />. Using this cmavo makes the already lengthy Latinized names at least four syllables longer, however, and leaves the pronunciation in doubt. The following suggestions, though incomplete, will assist in converting Linnaean binomals to valid Lojban names. They can also help to create fu'ivla based on Linnaean binomials or other words of the international scientific vocabulary. The term
       <quote>back vowel</quote>
       in the following list refers to any of the letters
-      <letteral>a</letteral>
-      ,
-      <letteral>o</letteral>
-      , or
-      <letteral>u</letteral>
-      ; the term
+      <letteral>a</letteral>,
+      <letteral>o</letteral>, or
+      <letteral>u</letteral>; the term
       <quote>front vowel</quote>
       correspondingly refers to any of the letters
-      <letteral>e</letteral>
-      ,
-      <letteral>i</letteral>
-      , or
+      <letteral>e</letteral>,
+      <letteral>i</letteral>, or
       <letteral>y</letteral>.
     </para>
     <orderedlist>
@@ -3398,8 +3297,7 @@
           Change
           <morphology>cc</morphology>
           before a front vowel to
-          <morphology>kc</morphology>
-          , but otherwise to
+          <morphology>kc</morphology>, but otherwise to
           <letteral>k</letteral>.
         </para>
       </listitem>
@@ -3524,8 +3422,7 @@
           Change
           <quote>h</quote>
           between two vowels to
-          <letteral>'</letteral>
-          , but otherwise remove it completely. If preservation of the
+          <letteral>'</letteral>, but otherwise remove it completely. If preservation of the
           <quote>h</quote>
           seems essential, change it to
           <letteral>x</letteral>
@@ -3901,8 +3798,7 @@
       <indexterm type="general"><primary>lujvo</primary><secondary>and the listener</secondary>
       </indexterm>
       And of course, we have to consider the listener. On hearing an unknown word, the listener will decompose it and get a tanru that makes no sense or the wrong sense for the context. If the listener realizes that the grouping operators may have been dropped out, he or she may try alternate groupings, or try inserting an abstraction operator if that seems plausible. (The grouping of tanru is explained in
-      <xref linkend="chapter-selbri" />
-      ; abstraction is explained in
+      <xref linkend="chapter-selbri" />; abstraction is explained in
       <xref linkend="chapter-abstractions" />.) Plausibility is the key to learning new ideas and to evaluating unfamiliar lujvo.
     </para>
   </section>
@@ -3938,8 +3834,7 @@
               <valsi valid="maybe">saicli</valsi>
               requires no hyphen). Use an 
         r-hyphen unless the letter after the hyphen is
-              <letteral>r</letteral>
-              , in which case use an 
+              <letteral>r</letteral>, in which case use an 
         n-hyphen. Never use an 
         n-hyphen unless it is required.
             </para>
@@ -4000,10 +3895,8 @@
       <listitem>
         <para>
           Count the number of
-          <letteral>y-</letteral>
-          ,
-          <letteral>r-</letteral>
-          , and 
+          <letteral>y-</letteral>,
+          <letteral>r-</letteral>, and 
           n-hyphens; call it
           <dbinlinemath>H</dbinlinemath>.
         </para>
@@ -4011,8 +3904,7 @@
       <listitem>
         <para>
           For each rafsi, find the value in the following table. Sum this value over all rafsi; call it
-          <dbinlinemath>R</dbinlinemath>
-          :
+          <dbinlinemath>R</dbinlinemath>:
           <informaltable>
             <tr>
               <td>CVC/CV (final)</td>
@@ -4084,8 +3976,7 @@
       <listitem>
         <para>
           Count the number of vowels, not including
-          <letteral>y</letteral>
-          ; call it
+          <letteral>y</letteral>; call it
           <dbinlinemath>V</dbinlinemath>.
         </para>
       </listitem>
@@ -4163,16 +4054,13 @@
     </para>
     <simplelist type="horiz" columns="4">
       <member>
-        <rafsi>-ger-</rafsi>
-        ,
+        <rafsi>-ger-</rafsi>,
       </member>
       <member>
-        <rafsi>-ge'u-</rafsi>
-        ,
+        <rafsi>-ge'u-</rafsi>,
       </member>
       <member>
-        <rafsi>-gerk-</rafsi>
-        ,
+        <rafsi>-gerk-</rafsi>,
       </member>
       <member>
         <rafsi>-gerku</rafsi>
@@ -4185,12 +4073,10 @@
     </para>
     <simplelist type="horiz" columns="3">
       <member>
-        <rafsi>-zda-</rafsi>
-        ,
+        <rafsi>-zda-</rafsi>,
       </member>
       <member>
-        <rafsi>-zdan-</rafsi>
-        ,
+        <rafsi>-zdan-</rafsi>,
       </member>
       <member>
         <rafsi>-zdani</rafsi>.
@@ -4198,14 +4084,12 @@
     </simplelist>
     <para>
       Step 1 of the algorithm directs us to use
-      <rafsi>-ger-</rafsi>
-      ,
+      <rafsi>-ger-</rafsi>,
       <rafsi>-ge'u-</rafsi>
       and
       <rafsi>-gerk-</rafsi>
       as possible rafsi for
-      <valsi>gerku</valsi>
-      ; Step 2 directs us to use
+      <valsi>gerku</valsi>; Step 2 directs us to use
       <rafsi>-zda-</rafsi>
       and
       <rafsi>-zdani</rafsi>
@@ -4320,18 +4204,13 @@
       The available rafsi are
       <rafsi>-loj-</rafsi>
       and
-      <rafsi>-logj-</rafsi>
-      ;
-      <rafsi>-ban-</rafsi>
-      ,
-      <rafsi>-bau-</rafsi>
-      , and
-      <rafsi>-bang-</rafsi>
-      ; and
+      <rafsi>-logj-</rafsi>;
+      <rafsi>-ban-</rafsi>,
+      <rafsi>-bau-</rafsi>, and
+      <rafsi>-bang-</rafsi>; and
       <rafsi>-gri-</rafsi>
       and
-      <rafsi>-girzu</rafsi>
-      , and (for cmevla purposes only)
+      <rafsi>-girzu</rafsi>, and (for cmevla purposes only)
       <rafsi>-gir-</rafsi>
       and
       <rafsi>-girz-</rafsi>. The resulting 12 lujvo possibilities are:
@@ -4560,8 +4439,7 @@
       <quote>male (sexual teacher)</quote>. The
       <valsi>ke</valsi>
       cmavo ensures the interpretation
-      <quote>teacher of sexuality who is male</quote>
-      , rather than
+      <quote>teacher of sexuality who is male</quote>, rather than
       <quote>teacher of male sexuality</quote>. Here are the possible forms of the lujvo, both before and after hyphenation:
     </para>
     <simplelist type="horiz" columns="2">
@@ -4665,8 +4543,7 @@
           At least one word was found in each of the six source languages (Chinese, English, Hindi, Spanish, Russian, Arabic) corresponding to the proposed gismu. This word was rendered into Lojban phonetics rather liberally: consonant clusters consisting of a stop and the corresponding fricative were simplified to just the fricative (
           <morphology>tc</morphology>
           became
-          <letteral>c</letteral>
-          ,
+          <letteral>c</letteral>,
           <morphology>dj</morphology>
           became
           <letteral>j</letteral>) and non-Lojban vowels were mapped onto Lojban ones. Furthermore, morphological endings were dropped. The same mapping rules were applied to all six languages for the sake of consistency.
@@ -4723,8 +4600,7 @@
               <letteral>b</letteral>
             </td>
             <td>
-              <letteral>p</letteral>
-              ,
+              <letteral>p</letteral>,
               <letteral>v</letteral>
             </td>
           </tr>
@@ -4733,8 +4609,7 @@
               <letteral>c</letteral>
             </td>
             <td>
-              <letteral>j</letteral>
-              ,
+              <letteral>j</letteral>,
               <letteral>s</letteral>
             </td>
           </tr>
@@ -4751,8 +4626,7 @@
               <letteral>f</letteral>
             </td>
             <td>
-              <letteral>p</letteral>
-              ,
+              <letteral>p</letteral>,
               <letteral>v</letteral>
             </td>
           </tr>
@@ -4761,8 +4635,7 @@
               <letteral>g</letteral>
             </td>
             <td>
-              <letteral>k</letteral>
-              ,
+              <letteral>k</letteral>,
               <letteral>x</letteral>
             </td>
           </tr>
@@ -4771,8 +4644,7 @@
               <letteral>j</letteral>
             </td>
             <td>
-              <letteral>c</letteral>
-              ,
+              <letteral>c</letteral>,
               <letteral>z</letteral>
             </td>
           </tr>
@@ -4781,8 +4653,7 @@
               <letteral>k</letteral>
             </td>
             <td>
-              <letteral>g</letteral>
-              ,
+              <letteral>g</letteral>,
               <letteral>x</letteral>
             </td>
           </tr>
@@ -4815,8 +4686,7 @@
               <letteral>p</letteral>
             </td>
             <td>
-              <letteral>b</letteral>
-              ,
+              <letteral>b</letteral>,
               <letteral>f</letteral>
             </td>
           </tr>
@@ -4833,8 +4703,7 @@
               <letteral>s</letteral>
             </td>
             <td>
-              <letteral>c</letteral>
-              ,
+              <letteral>c</letteral>,
               <letteral>z</letteral>
             </td>
           </tr>
@@ -4851,8 +4720,7 @@
               <letteral>v</letteral>
             </td>
             <td>
-              <letteral>b</letteral>
-              ,
+              <letteral>b</letteral>,
               <letteral>f</letteral>
             </td>
           </tr>
@@ -4861,8 +4729,7 @@
               <letteral>x</letteral>
             </td>
             <td>
-              <letteral>g</letteral>
-              ,
+              <letteral>g</letteral>,
               <letteral>k</letteral>
             </td>
           </tr>
@@ -4871,8 +4738,7 @@
               <letteral>z</letteral>
             </td>
             <td>
-              <letteral>j</letteral>
-              ,
+              <letteral>j</letteral>,
               <letteral>s</letteral>
             </td>
           </tr>
@@ -4890,8 +4756,7 @@
           The gismu form with the highest score usually became the actual gismu. Sometimes a lower-scoring form was used to provide a better rafsi. A few gismu were changed in error as a result of transcription blunders (for example, the gismu
           <valsi>gismu</valsi>
           should have been
-          <valsi valid="maybe">gicmu</valsi>
-          , but it's too late to fix it now).
+          <valsi valid="maybe">gicmu</valsi>, but it's too late to fix it now).
         </para>
         <para>The language weights used to make most of the gismu were as follows:</para>
         <informaltable>
@@ -4960,12 +4825,9 @@
       <indexterm type="general"><primary>gismu</primary><secondary>Lojban-specific</secondary>
       </indexterm>
       Note that the stressed vowel of the gismu was considered sufficiently distinctive that two or more gismu may differ only in this vowel; as an extreme example,
-      <valsi>bradi</valsi>
-      ,
-      <valsi>bredi</valsi>
-      ,
-      <valsi>bridi</valsi>
-      , and
+      <valsi>bradi</valsi>,
+      <valsi>bredi</valsi>,
+      <valsi>bridi</valsi>, and
       <valsi>brodi</valsi>
       (but fortunately not
       <valsi valid="false">brudi</valsi>) are all existing gismu.
@@ -4973,7 +4835,7 @@
   </section>
   <section xml:id="section-cultural-gismu">
     <title><anchor xml:id="c4s15" />Cultural and other non-algorithmic gismu</title>
-    <para>      The following gismu were not made by the gismu creation algorithm. They are, in effect, coined words similar to fu'ivla. They are exceptions to the otherwise mandatory gismu creation algorithm where there was sufficient justification for such exceptions. Except for the small metric prefixes and the assignable predicates beginning with      <rafsi>brod-</rafsi>      , they all end in the letter      <letteral>o</letteral>      , which is otherwise a rare letter in Lojban gismu.
+    <para>      The following gismu were not made by the gismu creation algorithm. They are, in effect, coined words similar to fu'ivla. They are exceptions to the otherwise mandatory gismu creation algorithm where there was sufficient justification for such exceptions. Except for the small metric prefixes and the assignable predicates beginning with      <rafsi>brod-</rafsi>, they all end in the letter      <letteral>o</letteral>, which is otherwise a rare letter in Lojban gismu.
     </para>
     <para>
       <indexterm type="general"><primary>gismu</primary><secondary>scientific-mathematical</secondary>
@@ -5066,10 +4928,8 @@
     </informaltable>
     <para>
       It is important to understand that even though
-      <valsi>cmavo</valsi>
-      ,
-      <valsi>lojbo</valsi>
-      , and
+      <valsi>cmavo</valsi>,
+      <valsi>lojbo</valsi>, and
       <valsi>lujvo</valsi>
       were made up from parts of other gismu, they are now full-fledged gismu used in exactly the same way as all other gismu, both in grammar and in word formation.
     </para>

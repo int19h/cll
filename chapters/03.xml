@@ -49,8 +49,8 @@
         <member>z</member>
       </simplelist>
       omitting the letters
-      <quote>h</quote>      ,
-      <quote>q</quote>      , and
+      <quote>h</quote>,
+      <quote>q</quote>, and
       <quote>w</quote>.
     </para>
     <para>
@@ -65,14 +65,12 @@
       <indexterm type="general"><primary>capital letters</primary><secondary>use of</secondary>
       </indexterm>
       Capital letters are used only to represent non-standard stress, which can appear only in the representation of Lojbanized names. Thus the English name
-      <quote>Josephine</quote>      , as normally pronounced, is Lojbanized as
-      <cmevla>.DJOsefin.</cmevla>
-      , pronounced
+      <quote>Josephine</quote>, as normally pronounced, is Lojbanized as
+      <cmevla>.DJOsefin.</cmevla>, pronounced
       <phrase role="IPA">['ʔdʒosɛfinʔ]</phrase>. (See
       <xref linkend="section-basic-phonetics" />
       for an explanation of the symbols within square brackets.) Technically, it is sufficient to capitalize the vowel letter, in this case
-      <letteral>O</letteral>
-      , but it is easier on the reader to capitalize the whole syllable.
+      <letteral>O</letteral>, but it is easier on the reader to capitalize the whole syllable.
     </para>
     <para>
       Without the capitalization, the ordinary rules of Lojban stress would cause the
@@ -103,8 +101,7 @@
       The standard pronunciations and permitted variants of the Lojban letters are listed in the table below. The descriptions have deliberately been made a bit ambiguous to cover variations in pronunciation by speakers of different native languages and dialects. In all cases except
       <letteral>r</letteral>
       the first IPA symbol shown represents the preferred pronunciation; for
-      <letteral>r</letteral>
-      , all of the variations (and any other rhotic sound) are equally acceptable.
+      <letteral>r</letteral>, all of the variations (and any other rhotic sound) are equally acceptable.
     </para>
     <informaltable class="vertsep">
       <thead>
@@ -152,13 +149,11 @@
           <letteral>a</letteral>
         </td>
         <td>
-          <phrase role="IPA">[a]</phrase>
-          ,
+          <phrase role="IPA">[a]</phrase>,
           <phrase role="IPA">[ɑ]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[a]</phrase>
-          ,
+          <phrase role="X-SAMPA">[a]</phrase>,
           <phrase role="X-SAMPA">[A]</phrase>
         </td>
         <td>an open vowel</td>
@@ -180,13 +175,11 @@
           <letteral>c</letteral>
         </td>
         <td>
-          <phrase role="IPA">[ʃ]</phrase>
-          ,
+          <phrase role="IPA">[ʃ]</phrase>,
           <phrase role="IPA">[ʂ]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[S]</phrase>
-          ,
+          <phrase role="X-SAMPA">[S]</phrase>,
           <phrase role="X-SAMPA">[s`]</phrase>
         </td>
         <td>a voiceless postalveolar fricative</td>
@@ -208,13 +201,11 @@
           <letteral>e</letteral>
         </td>
         <td>
-          <phrase role="IPA">[ɛ]</phrase>
-          ,
+          <phrase role="IPA">[ɛ]</phrase>,
           <phrase role="IPA">[e]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[E]</phrase>
-          ,
+          <phrase role="X-SAMPA">[E]</phrase>,
           <phrase role="X-SAMPA">[e]</phrase>
         </td>
         <td>a front mid vowel</td>
@@ -224,13 +215,11 @@
           <letteral>f</letteral>
         </td>
         <td>
-          <phrase role="IPA">[f]</phrase>
-          ,
+          <phrase role="IPA">[f]</phrase>,
           <phrase role="IPA">[ɸ]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[f]</phrase>
-          ,
+          <phrase role="X-SAMPA">[f]</phrase>,
           <phrase role="X-SAMPA">[p\]</phrase>
         </td>
         <td>a voiceless labial fricative</td>
@@ -264,13 +253,11 @@
           <letteral>j</letteral>
         </td>
         <td>
-          <phrase role="IPA">[ʒ]</phrase>
-          ,
+          <phrase role="IPA">[ʒ]</phrase>,
           <phrase role="IPA">[ʐ]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[Z]</phrase>
-          ,
+          <phrase role="X-SAMPA">[Z]</phrase>,
           <phrase role="X-SAMPA">[z`]</phrase>
         </td>
         <td>a voiced postalveolar fricative</td>
@@ -292,13 +279,11 @@
           <letteral>l</letteral>
         </td>
         <td>
-          <phrase role="IPA">[l]</phrase>
-          ,
+          <phrase role="IPA">[l]</phrase>,
           <phrase role="IPA">[l̩]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[l]</phrase>
-          ,
+          <phrase role="X-SAMPA">[l]</phrase>,
           <phrase role="X-SAMPA">[l=]</phrase>
         </td>
         <td>a voiced lateral approximant (may be syllabic)</td>
@@ -308,13 +293,11 @@
           <letteral>m</letteral>
         </td>
         <td>
-          <phrase role="IPA">[m]</phrase>
-          ,
+          <phrase role="IPA">[m]</phrase>,
           <phrase role="IPA">[m̩]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[m]</phrase>
-          ,
+          <phrase role="X-SAMPA">[m]</phrase>,
           <phrase role="X-SAMPA">[m=]</phrase>
         </td>
         <td>a voiced bilabial nasal (may be syllabic)</td>
@@ -324,21 +307,15 @@
           <letteral>n</letteral>
         </td>
         <td>
-          <phrase role="IPA">[n]</phrase>
-          ,
-          <phrase role="IPA">[n̩]</phrase>
-          ,
-          <phrase role="IPA">[ŋ]</phrase>
-          ,
+          <phrase role="IPA">[n]</phrase>,
+          <phrase role="IPA">[n̩]</phrase>,
+          <phrase role="IPA">[ŋ]</phrase>,
           <phrase role="IPA">[ŋ̍]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[n]</phrase>
-          ,
-          <phrase role="X-SAMPA">[n=]</phrase>
-          ,
-          <phrase role="X-SAMPA">[N]</phrase>
-          ,
+          <phrase role="X-SAMPA">[n]</phrase>,
+          <phrase role="X-SAMPA">[n=]</phrase>,
+          <phrase role="X-SAMPA">[N]</phrase>,
           <phrase role="X-SAMPA">[N=]</phrase>
         </td>
         <td>a voiced dental or velar nasal (may be syllabic)</td>
@@ -348,13 +325,11 @@
           <letteral>o</letteral>
         </td>
         <td>
-          <phrase role="IPA">[o]</phrase>
-          ,
+          <phrase role="IPA">[o]</phrase>,
           <phrase role="IPA">[ɔ]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[o]</phrase>
-          ,
+          <phrase role="X-SAMPA">[o]</phrase>,
           <phrase role="X-SAMPA">[O]</phrase>
         </td>
         <td>a back mid vowel</td>
@@ -376,33 +351,21 @@
           <letteral>r</letteral>
         </td>
         <td>
-          <phrase role="IPA">[r]</phrase>
-          ,
-          <phrase role="IPA">[ɹ]</phrase>
-          ,
-          <phrase role="IPA">[ɾ]</phrase>
-          ,
-          <phrase role="IPA">[ʀ]</phrase>
-          ,
-          <phrase role="IPA">[r̩]</phrase>
-          ,
-          <phrase role="IPA">[ɹ̩]</phrase>
-          ,
+          <phrase role="IPA">[r]</phrase>,
+          <phrase role="IPA">[ɹ]</phrase>,
+          <phrase role="IPA">[ɾ]</phrase>,
+          <phrase role="IPA">[ʀ]</phrase>,
+          <phrase role="IPA">[r̩]</phrase>,
+          <phrase role="IPA">[ɹ̩]</phrase>,
           <phrase role="IPA">[ʀ̩]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[r]</phrase>
-          ,
-          <phrase role="X-SAMPA">[r\]</phrase>
-          ,
-          <phrase role="X-SAMPA">[4]</phrase>
-          ,
-          <phrase role="X-SAMPA">[R\]</phrase>
-          ,
-          <phrase role="X-SAMPA">[r=]</phrase>
-          ,
-          <phrase role="X-SAMPA">[r\=]</phrase>
-          ,
+          <phrase role="X-SAMPA">[r]</phrase>,
+          <phrase role="X-SAMPA">[r\]</phrase>,
+          <phrase role="X-SAMPA">[4]</phrase>,
+          <phrase role="X-SAMPA">[R\]</phrase>,
+          <phrase role="X-SAMPA">[r=]</phrase>,
+          <phrase role="X-SAMPA">[r\=]</phrase>,
           <phrase role="X-SAMPA">[R\=]</phrase>
         </td>
         <td>a rhotic sound</td>
@@ -448,13 +411,11 @@
           <letteral>v</letteral>
         </td>
         <td>
-          <phrase role="IPA">[v]</phrase>
-          ,
+          <phrase role="IPA">[v]</phrase>,
           <phrase role="IPA">[β]</phrase>
         </td>
         <td>
-          <phrase role="X-SAMPA">[v]</phrase>
-          ,
+          <phrase role="X-SAMPA">[v]</phrase>,
           <phrase role="X-SAMPA">[B]</phrase>
         </td>
         <td>a voiced labial fricative</td>
@@ -526,25 +487,17 @@
       <indexterm type="general"><primary>sounds</primary><secondary>difficult</secondary>
       </indexterm>
       The sounds represented by the letters
-      <letteral>c</letteral>
-      ,
-      <letteral>g</letteral>
-      ,
-      <letteral>j</letteral>
-      ,
-      <letteral>s</letteral>
-      , and
+      <letteral>c</letteral>,
+      <letteral>g</letteral>,
+      <letteral>j</letteral>,
+      <letteral>s</letteral>, and
       <letteral>x</letteral>
       require special attention for speakers of English, either because they are ambiguous in the orthography of English (
-      <letteral>c</letteral>
-      ,
-      <letteral>g</letteral>
-      ,
+      <letteral>c</letteral>,
+      <letteral>g</letteral>,
       <letteral>s</letteral>), or because they are strikingly different in Lojban (
-      <letteral>c</letteral>
-      ,
-      <letteral>j</letteral>
-      ,
+      <letteral>c</letteral>,
+      <letteral>j</letteral>,
       <letteral>x</letteral>). The English
       <quote>c</quote>      represents three different sounds,
       <phrase role="IPA">[k]</phrase>
@@ -552,30 +505,30 @@
       <quote>cat</quote>      and
       <phrase role="IPA">[s]</phrase>
       in
-      <quote>cent</quote>      , as well as the
+      <quote>cent</quote>, as well as the
       <phrase role="IPA">[ʃ]</phrase>
       of
       <quote>ocean</quote>. Similarly, English
       <quote>g</quote>      can represent
       <phrase role="IPA">[ɡ]</phrase>
       as in
-      <quote>go</quote>      ,
+      <quote>go</quote>,
       <phrase role="IPA">[dʒ]</phrase>
       as in
-      <quote>gentle</quote>      , and
+      <quote>gentle</quote>, and
       <phrase role="IPA">[ʒ]</phrase>
       as in the second "g" in
       <quote>garage</quote>      (in some pronunciations). English
       <quote>s</quote>      can be either
       <phrase role="IPA">[s]</phrase>
       as in
-      <quote>cats</quote>      ,
+      <quote>cats</quote>,
       <phrase role="IPA">[z]</phrase>
       as in
-      <quote>cards</quote>      ,
+      <quote>cards</quote>,
       <phrase role="IPA">[ʃ]</phrase>
       as in
-      <quote>tension</quote>      , or
+      <quote>tension</quote>, or
       <phrase role="IPA">[ʒ]</phrase>
       as in
       <quote>measure</quote>. The sound of Lojban
@@ -615,7 +568,7 @@
       <indexterm type="general"><primary>apostrophe</primary><secondary>definition of</secondary>
       </indexterm>
       The apostrophe represents a phoneme similar to a short, breathy English
-      <quote>h</quote>      , (IPA
+      <quote>h</quote>, (IPA
       <phrase role="IPA">[h]</phrase>). The letter
       <quote>h</quote>      is not used to represent this sound for two reasons: primarily in order to simplify explanations of the morphology, but also because the sound is very common, and the apostrophe is a visually lightweight representation of it. The apostrophe sound is a consonant in nature, but is not treated as either a consonant or a vowel for purposes of Lojban morphology (word-formation), which is explained in
       <xref linkend="chapter-morphology" />. In addition, the apostrophe visually parallels the comma and the period, which are also used (in different ways) to separate syllables.
@@ -680,12 +633,9 @@
       <indexterm type="general"><primary>comma</primary><secondary>showing syllabic consonants</secondary>
       </indexterm>
       A comma can also show the reader where a syllabic
-      <letteral>l</letteral>
-      ,
-      <letteral>m</letteral>
-      ,
-      <letteral>n</letteral>
-      , or
+      <letteral>l</letteral>,
+      <letteral>m</letteral>,
+      <letteral>n</letteral>, or
       <letteral>r</letteral>
       (discussed later) falls. A consonant is syllabic only where the rules of word form make it so, as in a fu'ivla: in <valsi valid="maybe">bangrkore'a</valsi>, the <letteral>r</letteral> is the nucleus of the syllable <morphology>gr</morphology>, and the spelling <quote>ban,gr,kore'a</quote> only shows that existing division. Commas are never required.
     </para>
@@ -745,16 +695,11 @@
       <indexterm type="general"><primary>vowels</primary><secondary>definition of</secondary>
       </indexterm>
       The six Lojban vowels are
-      <letteral>a</letteral>
-      ,
-      <letteral>e</letteral>
-      ,
-      <letteral>i</letteral>
-      ,
-      <letteral>o</letteral>
-      ,
-      <letteral>u</letteral>
-      , and
+      <letteral>a</letteral>,
+      <letteral>e</letteral>,
+      <letteral>i</letteral>,
+      <letteral>o</letteral>,
+      <letteral>u</letteral>, and
       <letteral>y</letteral>. The first five vowels appear freely in all kinds of Lojban words. The vowel
       <letteral>y</letteral>
       has a limited distribution: it appears only in Lojbanized names, in the Lojban names of the letters of the alphabet, as a glue vowel in compound words, and standing alone as a space-filler word (like English
@@ -769,8 +714,7 @@
       The table below shows the four Lojban diphthongs, and the next table shows the glide-initial syllables. (Variant pronunciations have been omitted, but are much as one would expect based on the variant pronunciations of the separate vowel letters:
       <diphthong>ai</diphthong>
       may be pronounced
-      <phrase role="IPA">[ɑj]</phrase>
-      , for example.)
+      <phrase role="IPA">[ɑj]</phrase>, for example.)
     </para>
     <informaltable class="vertsep">
       <thead>
@@ -988,37 +932,24 @@
       <indexterm type="general"><primary>consonants</primary><secondary>syllabic</secondary>
       </indexterm>
       The syllabic consonants of Lojban,
-      <phrase role="IPA">[l̩]</phrase>
-      ,
-      <phrase role="IPA">[m̩]</phrase>
-      ,
-      <phrase role="IPA">[n̩]</phrase>
-      , and
-      <phrase role="IPA">[r̩]</phrase>
-      , are variants of the non-syllabic
-      <phrase role="IPA">[l]</phrase>
-      ,
-      <phrase role="IPA">[m]</phrase>
-      ,
-      <phrase role="IPA">[n]</phrase>
-      , and
+      <phrase role="IPA">[l̩]</phrase>,
+      <phrase role="IPA">[m̩]</phrase>,
+      <phrase role="IPA">[n̩]</phrase>, and
+      <phrase role="IPA">[r̩]</phrase>, are variants of the non-syllabic
+      <phrase role="IPA">[l]</phrase>,
+      <phrase role="IPA">[m]</phrase>,
+      <phrase role="IPA">[n]</phrase>, and
       <phrase role="IPA">[r]</phrase>
       respectively. They appear only in Lojbanized names and in borrowings (fu'ivla and the lujvo built from them). <phrase role="status-mark" condition="status:de-facto;also:historical">In a fu'ivla, the rules of word form decide which consonants are syllabic</phrase> (see
       <xref linkend="section-fuhivla" />), and an
-      <letteral>l</letteral>
-      ,
-      <letteral>m</letteral>
-      ,
-      <letteral>n</letteral>
-      , or
+      <letteral>l</letteral>,
+      <letteral>m</letteral>,
+      <letteral>n</letteral>, or
       <letteral>r</letteral>
       anywhere else in a brivla or cmavo is an ordinary consonant. Names have more freedom. If a syllabic consonant appears next to a
-      <letteral>l</letteral>
-      ,
-      <letteral>m</letteral>
-      ,
-      <letteral>n</letteral>
-      , or
+      <letteral>l</letteral>,
+      <letteral>m</letteral>,
+      <letteral>n</letteral>, or
       <letteral>r</letteral>
       that is not syllabic, it may not be clear which is which:
     </para>
@@ -1041,9 +972,8 @@
       <indexterm type="general"><primary>syllabic consonants</primary><secondary>final in word</secondary>
       </indexterm>
       Syllabic consonants are treated as consonants rather than vowels from the standpoint of Lojban morphology. Thus Lojbanized names, which are generally required to end in a consonant, are allowed to end with a syllabic consonant. An example is
-      <cmevla>.rl.</cmevla>
-      , which is an approximation of the English name
-      <quote>Earl</quote>      , and has two syllabic consonants.
+      <cmevla>.rl.</cmevla>, which is an approximation of the English name
+      <quote>Earl</quote>, and has two syllabic consonants.
     </para>
 
 
@@ -1316,14 +1246,10 @@
       The consonant
       <letteral>x</letteral>
       has no voiced counterpart in Lojban. The remaining consonants,
-      <letteral>l</letteral>
-      ,
-      <letteral>m</letteral>
-      ,
-      <letteral>n</letteral>
-      , and
-      <letteral>r</letteral>
-      , are typically pronounced with voice, but can be pronounced voiceless.
+      <letteral>l</letteral>,
+      <letteral>m</letteral>,
+      <letteral>n</letteral>, and
+      <letteral>r</letteral>, are typically pronounced with voice, but can be pronounced voiceless.
     </para>
     <para>
       <indexterm type="general"><primary>consonant clusters</primary><secondary>contrasted with single consonants</secondary>
@@ -1343,7 +1269,7 @@
       Consonant sounds occur in languages as single consonants, or as doubled, or as clustered combinations. Single consonant sounds are isolated by word boundaries or by intervening vowel sounds from other consonant sounds. Doubled consonant sounds are either lengthened like
       <phrase role="IPA">[s]</phrase>
       in English
-      <quote>hiss</quote>      , or repeated like
+      <quote>hiss</quote>, or repeated like
       <phrase role="IPA">[k]</phrase>
       in English
       <quote>backcourt</quote>. Consonant clusters consist of two or more single or doubled consonant sounds in a group, each of which is different from its immediate neighbor. In Lojban, doubled consonants are excluded altogether, and clusters are limited to two or three members, except in Lojbanized names.
@@ -1379,51 +1305,38 @@
           <indexterm type="general"><primary>voiced/voiceless consonants</primary><secondary>restrictions on</secondary>
           </indexterm>
           It is forbidden for one consonant to be voiced and the other voiceless. The consonants
-          <letteral>l</letteral>
-          ,
-          <letteral>m</letteral>
-          ,
-          <letteral>n</letteral>
-          , and
+          <letteral>l</letteral>,
+          <letteral>m</letteral>,
+          <letteral>n</letteral>, and
           <letteral>r</letteral>
           are exempt from this restriction. As a result,
           <morphology>bf</morphology>
           is forbidden, and so is
-          <morphology>sd</morphology>
-          , but both
+          <morphology>sd</morphology>, but both
           <morphology>fl</morphology>
           and
-          <morphology>vl</morphology>
-          , and both
+          <morphology>vl</morphology>, and both
           <morphology>ls</morphology>
           and
-          <morphology>lz</morphology>
-          , are permitted.
+          <morphology>lz</morphology>, are permitted.
         </para>
       </listitem>
       <listitem>
         <para>
           It is forbidden for both consonants to be drawn from the set
-          <letteral>c</letteral>
-          ,
-          <letteral>j</letteral>
-          ,
-          <letteral>s</letteral>
-          ,
+          <letteral>c</letteral>,
+          <letteral>j</letteral>,
+          <letteral>s</letteral>,
           <letteral>z</letteral>.
         </para>
       </listitem>
       <listitem>
         <para>
           The specific pairs
-          <morphology>cx</morphology>
-          ,
-          <morphology>kx</morphology>
-          ,
-          <morphology>xc</morphology>
-          ,
-          <morphology>xk</morphology>
-          , and
+          <morphology>cx</morphology>,
+          <morphology>kx</morphology>,
+          <morphology>xc</morphology>,
+          <morphology>xk</morphology>, and
           <morphology>mz</morphology>
           are forbidden.
         </para>
@@ -1453,11 +1366,9 @@
     </example>
     <para role="indent">
       The regular English pronunciation of
-      <quote>James</quote>      , which is
-      <phrase role="IPA">[dʒɛjmz]</phrase>
-      , would Lojbanize as
-      <cmevla valid="false">.djeimz.</cmevla>
-      , which contains a forbidden consonant pair.
+      <quote>James</quote>, which is
+      <phrase role="IPA">[dʒɛjmz]</phrase>, would Lojbanize as
+      <cmevla valid="false">.djeimz.</cmevla>, which contains a forbidden consonant pair.
     </para>
   </section>
   <section xml:id="section-initial-pairs">
@@ -1914,12 +1825,9 @@
       <listitem>
         <para>
           The triples
-          <morphology>ndj</morphology>
-          ,
-          <morphology>ndz</morphology>
-          ,
-          <morphology>ntc</morphology>
-          , and
+          <morphology>ndj</morphology>,
+          <morphology>ndz</morphology>,
+          <morphology>ntc</morphology>, and
           <morphology>nts</morphology>
           are forbidden.
         </para>
@@ -1949,14 +1857,10 @@
       <indexterm type="general"><primary>consonant clusters</primary><secondary>buffering of</secondary>
       </indexterm>
       Many languages do not have consonant clusters at all, and even those languages that do have them often allow only a subset of the full Lojban set. As a result, the Lojban design allows the use of a buffer sound between consonant combinations which a speaker finds unpronounceable. This sound may be any non-Lojbanic vowel which is clearly separable by the listener from the Lojban vowels. Some possibilities are IPA
-      <phrase role="IPA">[ɪ]</phrase>
-      ,
-      <phrase role="IPA">[ɨ]</phrase>
-      ,
-      <phrase role="IPA">[ʊ]</phrase>
-      , or even
-      <phrase role="IPA">[ʏ]</phrase>
-      , but there probably is no universally acceptable buffer sound. When using a consonant buffer, the sound should be made as short as possible. Two examples showing such buffering (we will use
+      <phrase role="IPA">[ɪ]</phrase>,
+      <phrase role="IPA">[ɨ]</phrase>,
+      <phrase role="IPA">[ʊ]</phrase>, or even
+      <phrase role="IPA">[ʏ]</phrase>, but there probably is no universally acceptable buffer sound. When using a consonant buffer, the sound should be made as short as possible. Two examples showing such buffering (we will use
       <phrase role="IPA">[ɪ]</phrase>
       in this chapter) are:
     </para>
@@ -2010,8 +1914,7 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-k2Gg" />
-      , we see that buffering vowels can be used in just some, rather than all, of the possible places: the second pronunciation buffers the
+      <xref linkend="example-random-id-k2Gg" />, we see that buffering vowels can be used in just some, rather than all, of the possible places: the second pronunciation buffers the
       <morphology>pc</morphology>
       consonant pair but not the
       <morphology>ck</morphology>. The third pronunciation buffers both.
@@ -2031,10 +1934,8 @@
       </indexterm>
       <xref linkend="example-random-id-k2hN" />
       cannot contain any buffering vowel. It is important not to confuse the vowel
-      <letteral>y</letteral>
-      , which is pronounced
-      <phrase role="IPA">[ə]</phrase>
-      , with the buffer, which has a variety of possible pronunciations and is never written. Consider the contrast between
+      <letteral>y</letteral>, which is pronounced
+      <phrase role="IPA">[ə]</phrase>, with the buffer, which has a variety of possible pronunciations and is never written. Consider the contrast between
     </para>
     <example role="pronunciation-example" xml:id="example-random-id-k2jU">
       <title>
@@ -2218,23 +2119,18 @@
       Most Lojban words are stressed on the next-to-the-last, or penultimate, syllable. In counting syllables, however, syllables whose vowel is
       <letteral>y</letteral>
       or which contain a syllabic consonant (
-      <letteral>l</letteral>
-      ,
-      <letteral>m</letteral>
-      ,
-      <letteral>n</letteral>
-      , or
+      <letteral>l</letteral>,
+      <letteral>m</letteral>,
+      <letteral>n</letteral>, or
       <letteral>r</letteral>) are never counted. (The Lojban term for penultimate stress is
       <jbophrase>da'amoi terbasna</jbophrase>.) Similarly, syllables created solely by adding a buffer vowel, such as
-      <phrase role="IPA">[ɪ]</phrase>
-      , are not counted.
+      <phrase role="IPA">[ɪ]</phrase>, are not counted.
     </para>
     <para>
       <indexterm type="general"><primary>stress</primary><secondary>levels of</secondary>
       </indexterm>
       There are actually three levels of stress &ndash; primary, secondary, and weak. Weak stress is the lowest level, so it really means no stress at all. Weak stress is required for syllables containing
-      <letteral>y</letteral>
-      , a syllabic consonant, or a buffer vowel.
+      <letteral>y</letteral>, a syllabic consonant, or a buffer vowel.
     </para>
     <para>
       <indexterm type="general"><primary>cmevla</primary><secondary>stress on</secondary>
@@ -2305,15 +2201,14 @@
       <indexterm type="general"><primary>-ng</primary><secondary>Lojban contrasted with English</secondary>
       </indexterm>
       The English pronunciation of
-      <quote>Armstrong</quote>      , as spelled in English, is not correct by Lojban standards; the letters
+      <quote>Armstrong</quote>, as spelled in English, is not correct by Lojban standards; the letters
       <quote>ng</quote>      in English represent a velar nasal (IPA
       <phrase role="IPA">[ŋ]</phrase>) which is a single consonant. In Lojban,
       <morphology>ng</morphology>
       represents two separate consonants that must both be pronounced; you may not use
       <phrase role="IPA">[ŋ]</phrase>
       to pronounce Lojban
-      <morphology>ng</morphology>
-      , although
+      <morphology>ng</morphology>, although
       <phrase role="IPA">[ŋg]</phrase>
       is acceptable. English speakers are likely to have to pronounce the ending with a buffer, as one of the following:
     </para>
@@ -2348,8 +2243,7 @@
     </para>
     <para>
       Here is another example showing the use of
-      <letteral>y</letteral>
-      :
+      <letteral>y</letteral>:
     </para>
     <example role="pronunciation-example" xml:id="example-random-id-hNb7">
       <title><anchor xml:id="c3e9d11" /></title>
@@ -2365,8 +2259,7 @@
       and
       <rafsi>dja</rafsi>. When they are joined, an impermissible consonant pair results:
       <morphology>sd</morphology>. In accordance with the algorithm for making lujvo, explained in
-      <xref linkend="section-lujvo-making" />
-      , a
+      <xref linkend="section-lujvo-making" />, a
       <letteral>y</letteral>
       is inserted to separate the impermissible consonant pair; the
       <letteral>y</letteral>
@@ -2397,14 +2290,12 @@
     </example>
     <para role="indent">
       In
-      <xref linkend="example-random-id-Ki4a" />
-      ,
+      <xref linkend="example-random-id-Ki4a" />,
       <valsi>.e'u</valsi>
       is a cmavo and
       <valsi>bridi</valsi>
       is a brivla. Either of the first two pronunciations is permitted: no primary stress on either syllable of
-      <valsi>.e'u</valsi>
-      , or primary stress on the first syllable. The third pronunciation, which places primary stress on the second syllable of the cmavo, requires that &ndash; since the following word is a brivla &ndash; the two words must be separated by a pause. Consider the following two cases:
+      <valsi>.e'u</valsi>, or primary stress on the first syllable. The third pronunciation, which places primary stress on the second syllable of the cmavo, requires that &ndash; since the following word is a brivla &ndash; the two words must be separated by a pause. Consider the following two cases:
     </para>
     <example xml:id="example-random-id-qIXo" role="pronunciation-example">
       <title><anchor xml:id="c3e9d14" /></title>
@@ -2428,8 +2319,7 @@
       in
       <xref linkend="example-random-id-qiXR" />
       were to be stressed, the phrase would sound exactly like the given pronunciation of
-      <xref linkend="example-random-id-qIXo" />
-      , which is unacceptable in Lojban: a single pronunciation cannot represent both.
+      <xref linkend="example-random-id-qIXo" />, which is unacceptable in Lojban: a single pronunciation cannot represent both.
     </para>
   </section>
   <section xml:id="section-anglophone-phonetics">
@@ -2457,7 +2347,7 @@
         <td>
           An allowed variant of Lojban
           <letteral>.</letteral>. This sound is not usually considered part of English. It is the catch in your throat that sometimes occurs prior to the beginning of a word (and sometimes a syllable) which starts with a vowel. In some dialects, like Cockney and some kinds of American English, it is used between vowels instead of
-          <quote>t</quote>          :
+          <quote>t</quote>:
           <quote>bottle</quote>          <phrase role="IPA">[boʔl̩]</phrase>. The English interjection
           <quote>uh-oh!</quote>          almost always has it between the syllables.
         </td>
@@ -2478,7 +2368,7 @@
           The preferred pronunciation of Lojban
           <letteral>a</letteral>. This sound doesn't occur in GA, but sounds somewhat like the
           <quote>ar</quote>          of
-          <quote>park</quote>          , as spoken in RP or New England American. It is pronounced further forward in the mouth than
+          <quote>park</quote>, as spoken in RP or New England American. It is pronounced further forward in the mouth than
           <phrase role="IPA">[ɑ]</phrase>.
         </td>
       </tr>
@@ -2495,15 +2385,13 @@
           is preferred because GA speakers often relax an unstressed
           <phrase role="IPA">[ɑ]</phrase>
           into a schwa
-          <phrase role="IPA">[ə]</phrase>
-          , as in the usual pronunciations of
+          <phrase role="IPA">[ə]</phrase>, as in the usual pronunciations of
           <quote>about</quote>          and
           <quote>sofa</quote>. Because schwa is a distinct vowel in Lojban, English speakers must either learn to avoid this shift or to use
           <phrase role="IPA">[a]</phrase>
           instead: the Lojban word for
           <quote>sofa</quote>          is
-          <valsi>sfofa</valsi>
-          , pronounced
+          <valsi>sfofa</valsi>, pronounced
           <phrase role="IPA">[sfofa]</phrase>
           or
           <phrase role="IPA">[sfofɑ]</phrase>
@@ -2530,8 +2418,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>b</letteral>. As in English
-          <quote>boy</quote>          ,
-          <quote>sober</quote>          , or
+          <quote>boy</quote>,
+          <quote>sober</quote>, or
           <quote>job</quote>.
         </td>
       </tr>
@@ -2554,8 +2442,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>d</letteral>. As in English
-          <quote>dog</quote>          ,
-          <quote>soda</quote>          , or
+          <quote>dog</quote>,
+          <quote>soda</quote>, or
           <quote>mad</quote>.
         </td>
       </tr>
@@ -2577,7 +2465,7 @@
         <td>
           An allowed variant of Lojban
           <letteral>e</letteral>. This sound is not found in English, but is the Spanish
-          <quote xml:lang="es">e</quote>          , or the tense
+          <quote xml:lang="es">e</quote>, or the tense
           <quote xml:lang="it">e</quote>          of Italian. The vowel of English
           <quote>say</quote>          is similar except for the off-glide: you can learn to make this sound by holding your tongue steady while saying the first part of the English vowel.
         </td>
@@ -2601,8 +2489,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>f</letteral>. As in
-          <quote>fee</quote>          ,
-          <quote>loafer</quote>          , or
+          <quote>fee</quote>,
+          <quote>loafer</quote>, or
           <quote>chef</quote>.
         </td>
       </tr>
@@ -2625,8 +2513,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>g</letteral>. As in English
-          <quote>go</quote>          ,
-          <quote>eagle</quote>          , or
+          <quote>go</quote>,
+          <quote>eagle</quote>, or
           <quote>dog</quote>.
         </td>
       </tr>
@@ -2648,7 +2536,7 @@
           The preferred pronunciation of Lojban
           <letteral>i</letteral>. Essentially like the English vowel of
           <quote>pizza</quote>          or
-          <quote>machine</quote>          , although the English vowel is sometimes pronounced with an off-glide, which should not be present in Lojban.
+          <quote>machine</quote>, although the English vowel is sometimes pronounced with an off-glide, which should not be present in Lojban.
         </td>
       </tr>
       <tr>
@@ -2672,8 +2560,7 @@
           <quote>jist</quote>. Also Russian
           <quote xml:lang="ru-Latn">y</quote>          as in
           <quote xml:lang="ru-Latn">byt'</quote>          (to be); like a schwa
-          <phrase role="IPA">[ə]</phrase>
-          , but higher in the mouth.
+          <phrase role="IPA">[ə]</phrase>, but higher in the mouth.
         </td>
       </tr>
       <tr>
@@ -2696,8 +2583,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>k</letteral>. As in English
-          <quote>kill</quote>          ,
-          <quote>token</quote>          , or
+          <quote>kill</quote>,
+          <quote>token</quote>, or
           <quote>flak</quote>.
         </td>
       </tr>
@@ -2708,8 +2595,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>l</letteral>. As in English
-          <quote>low</quote>          ,
-          <quote>nylon</quote>          , or
+          <quote>low</quote>,
+          <quote>nylon</quote>, or
           <quote>excel</quote>.
         </td>
       </tr>
@@ -2717,8 +2604,7 @@
         <td>[l̩]</td>
         <td>
           The syllabic version of Lojban
-          <letteral>l</letteral>
-          , as in English
+          <letteral>l</letteral>, as in English
           <quote>bottle</quote>          or
           <quote>middle</quote>.
         </td>
@@ -2730,8 +2616,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>m</letteral>. As in English
-          <quote>me</quote>          ,
-          <quote>humor</quote>          , or
+          <quote>me</quote>,
+          <quote>humor</quote>, or
           <quote>ham</quote>.
         </td>
       </tr>
@@ -2751,9 +2637,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>n</letteral>. As in English
-          <valsi>no</valsi>
-          ,
-          <quote>honor</quote>          , or
+          <valsi>no</valsi>,
+          <quote>honor</quote>, or
           <quote>son</quote>.
         </td>
       </tr>
@@ -2771,8 +2656,7 @@
         </td>
         <td>
           An allowed variant of Lojban
-          <letteral>n</letteral>
-          , especially in Lojbanized names and before
+          <letteral>n</letteral>, especially in Lojbanized names and before
           <letteral>g</letteral>
           or
           <letteral>k</letteral>. As in English
@@ -2786,8 +2670,7 @@
         <td>[ŋ̍]</td>
         <td>
           An allowed variant of Lojban syllabic
-          <letteral>n</letteral>
-          , especially in Lojbanized names.
+          <letteral>n</letteral>, especially in Lojbanized names.
         </td>
       </tr>
       <tr>
@@ -2801,7 +2684,7 @@
           <quote xml:lang="es">como</quote>. There is no exact English equivalent of this sound. The nearest GA equivalent is the
           <quote>o</quote>          of
           <quote>dough</quote>          or
-          <quote>joke</quote>          , but it is essential that the off-glide (a
+          <quote>joke</quote>, but it is essential that the off-glide (a
           <phrase role="IPA">[w]</phrase>
           -like sound) at the end of the vowel is not pronounced when speaking Lojban. The RP sound in these words is
           <phrase role="IPA">[əw]</phrase>
@@ -2816,8 +2699,7 @@
         </td>
         <td>
           An allowed variant of Lojban
-          <letteral>o</letteral>
-          , especially before
+          <letteral>o</letteral>, especially before
           <letteral>r</letteral>. This sound is a shortened form of the
           <quote>aw</quote>          in GA
           <quote>dawn</quote>          (for those people who don't pronounce
@@ -2834,8 +2716,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>p</letteral>. As in English
-          <quote>pay</quote>          ,
-          <quote>super</quote>          , or
+          <quote>pay</quote>,
+          <quote>super</quote>, or
           <quote>up</quote>.
         </td>
       </tr>
@@ -2847,7 +2729,7 @@
           One version of Lojban
           <letteral>r</letteral>. Not an English sound. The Spanish
           <quote xml:lang="es">rr</quote>          and the Scots
-          <quote><phrase xml:lang="sco">r</phrase></quote>          , a tongue-tip trill.
+          <quote><phrase xml:lang="sco">r</phrase></quote>, a tongue-tip trill.
         </td>
       </tr>
       <tr>
@@ -2857,8 +2739,8 @@
         <td>
           One version of Lojban
           <letteral>r</letteral>. As in GA
-          <quote>right</quote>          ,
-          <quote>baron</quote>          , or
+          <quote>right</quote>,
+          <quote>baron</quote>, or
           <quote>car</quote>. Not found in RP.
         </td>
       </tr>
@@ -2892,10 +2774,8 @@
       </tr>
       <tr>
         <td>
-          <phrase role="IPA">[r̩]</phrase>
-          ,
-          <phrase role="IPA">[ɹ̩]</phrase>
-          ,
+          <phrase role="IPA">[r̩]</phrase>,
+          <phrase role="IPA">[ɹ̩]</phrase>,
           <phrase role="IPA">[ʀ̩]</phrase>
         </td>
         <td>
@@ -2912,8 +2792,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>s</letteral>. As in English
-          <quote>so</quote>          ,
-          <quote>basin</quote>          , or
+          <quote>so</quote>,
+          <quote>basin</quote>, or
           <quote>yes</quote>.
         </td>
       </tr>
@@ -2925,8 +2805,8 @@
           The preferred pronunciation of Lojban
           <letteral>c</letteral>. The
           <quote>sh</quote>          of English
-          <quote>ship</quote>          ,
-          <quote>ashen</quote>          , or
+          <quote>ship</quote>,
+          <quote>ashen</quote>, or
           <quote>dish</quote>.
         </td>
       </tr>
@@ -2948,8 +2828,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>t</letteral>. As in English
-          <quote>tea</quote>          ,
-          <quote>later</quote>          , or
+          <quote>tea</quote>,
+          <quote>later</quote>, or
           <quote>not</quote>. It is important to avoid the GA habit of pronouncing the
           <quote>t</quote>          between vowels as
           <phrase role="IPA">[d]</phrase>
@@ -2987,8 +2867,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>v</letteral>. As in English
-          <quote>voice</quote>          ,
-          <quote>savor</quote>          , or
+          <quote>voice</quote>,
+          <quote>savor</quote>, or
           <quote>live</quote>.
         </td>
       </tr>
@@ -3014,13 +2894,12 @@
           The preferred pronunciation of Lojban
           <letteral>x</letteral>. Not normally an English sound, but used in some pronunciations of
           <quote>loch</quote>          and
-          <quote><phrase xml:lang="de">Bach</phrase></quote>          ;
+          <quote><phrase xml:lang="de">Bach</phrase></quote>;
           <quote><phrase xml:lang="sco">gh</phrase></quote>          in Scots
           <quote><phrase xml:lang="sco">might</phrase></quote>          and
           <quote><phrase xml:lang="sco">night</phrase></quote>. The German
           <quote xml:lang="de">Ach-Laut</quote>. To pronounce
-          <phrase role="IPA">[x]</phrase>
-          , force air through your throat without vibrating your vocal chords; there should be lots of scrape.
+          <phrase role="IPA">[x]</phrase>, force air through your throat without vibrating your vocal chords; there should be lots of scrape.
         </td>
       </tr>
       <tr>
@@ -3040,8 +2919,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>z</letteral>. As in English
-          <quote>zoo</quote>          ,
-          <quote>hazard</quote>          , or
+          <quote>zoo</quote>,
+          <quote>hazard</quote>, or
           <quote>fizz</quote>.
         </td>
       </tr>
@@ -3053,7 +2932,7 @@
           The preferred pronunciation of Lojban
           <letteral>j</letteral>. The
           <quote>si</quote>          of English
-          <quote>vision</quote>          , or the consonant at the end of GA
+          <quote>vision</quote>, or the consonant at the end of GA
           <quote>garage</quote>.
         </td>
       </tr>
@@ -3484,20 +3363,14 @@
     <itemizedlist role="bullets">
       <listitem>
         <para>
-          <diphthong>ai</diphthong>
-          ,
-          <diphthong>ei</diphthong>
-          ,
-          <diphthong>oi</diphthong>
-          ,
+          <diphthong>ai</diphthong>,
+          <diphthong>ei</diphthong>,
+          <diphthong>oi</diphthong>,
           <diphthong>au</diphthong>
           become
-          <diphthong>ai</diphthong>
-          ,
-          <diphthong>ei</diphthong>
-          ,
-          <diphthong>oi</diphthong>
-          ,
+          <diphthong>ai</diphthong>,
+          <diphthong>ei</diphthong>,
+          <diphthong>oi</diphthong>,
           <morphology>ao</morphology>.
         </para>
       </listitem>
@@ -3515,18 +3388,14 @@
       </listitem>
       <listitem>
         <para>
-          <morphology>a'i</morphology>
-          ,
-          <morphology>e'i</morphology>
-          ,
+          <morphology>a'i</morphology>,
+          <morphology>e'i</morphology>,
           <morphology>o'i</morphology>
           and
           <morphology>a'o</morphology>
           become
-          <morphology>a,i</morphology>
-          ,
-          <morphology>e,i</morphology>
-          ,
+          <morphology>a,i</morphology>,
+          <morphology>e,i</morphology>,
           <morphology>o,i</morphology>
           and
           <morphology>a,o</morphology>.

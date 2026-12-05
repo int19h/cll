@@ -40,8 +40,7 @@
       <valsi>.i</valsi>
       is not needed after the last sentence or before the first one, although both positions are technically grammatical.
       <valsi>.i</valsi>
-      signals a new sentence on the same topic, not necessarily by the same speaker. The relationship between the sentences is left vague, except in stories, where, under the conventions of story time (
-      <xref linkend="section-story-time" />), a sentence with no tense of its own tells what happens next at the current point in the story.
+      signals a new sentence on the same topic, not necessarily by the same speaker. The relationship between the sentences is left vague, except in stories, where, under the conventions of story time (<xref linkend="section-story-time" />), a sentence with no tense of its own tells what happens next at the current point in the story.
     </para>
 
     <para>
@@ -876,8 +875,7 @@
       <valsi>klama</valsi>
       plus a new one (placed first) for the event itself. Performing transformations similar to that of
       <xref linkend="example-random-id-QPGC" />
-      requires an additional conversion cmavo that exchanges the <place>x1</place> and <place>x6</place> places. The solution is to use any cmavo of SE with a subscript "6" (
-      <xref linkend="section-subscripts-general" />):
+      requires an additional conversion cmavo that exchanges the <place>x1</place> and <place>x6</place> places. The solution is to use any cmavo of SE with a subscript "6" (<xref linkend="section-subscripts-general" />):
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-zGhw">
       <title><anchor xml:id="c19e6d5" /></title>
@@ -1365,9 +1363,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      Note the topic-comment formulation (
-      <xref linkend="section-topic-comments" />) and the indicator applying to the selbri only (
-      <xref linkend="section-attitudinal-scope" />). Neither
+      Note the topic-comment formulation (<xref linkend="section-topic-comments" />) and the indicator applying to the selbri only (<xref linkend="section-attitudinal-scope" />). Neither
       <jbophrase>viska le</jbophrase>
       nor
       <jbophrase>viska lo</jbophrase>
@@ -2375,8 +2371,7 @@
     </para>
     <para>
       <indexterm type="general"><primary>hesitation sound</primary></indexterm>
-      Since the hesitation sound in English is outside the formal language, English-speakers may question the need for a formal cmavo. Speakers of other languages, however, often hesitate by saying (or, if necessary, repeating) a word (
-      <quote><phrase xml:lang="es">este</phrase></quote>
+      Since the hesitation sound in English is outside the formal language, English-speakers may question the need for a formal cmavo. Speakers of other languages, however, often hesitate by saying (or, if necessary, repeating) a word (<quote><phrase xml:lang="es">este</phrase></quote>
       in some dialects of Spanish, roughly meaning
       <quote>that is</quote>), and Lojban's audio-visual isomorphism requires a written representation of all meaningful spoken behavior. Of course,
       <valsi>.y.</valsi>

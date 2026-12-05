@@ -269,8 +269,7 @@
       Note that the lack of an explicit NU cmavo in a sumti can sometimes hide an implicit abstraction. In the context of
       <xref linkend="example-random-id-Ys8w" />, the appearance of
       <jbophrase>lo se nelci</jbophrase>
-      (
-      <quote>that which is liked</quote>) is in effect an abstraction:
+      (<quote>that which is liked</quote>) is in effect an abstraction:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-sMsx">
       <title><anchor xml:id="c11e2d11" /></title>
@@ -1233,8 +1232,7 @@
       <jbophrase>lo du'u</jbophrase>
       abstraction, but rather than using a question word like
       <quote>who</quote>
-      (
-      <valsi>ma</valsi>
+      (<valsi>ma</valsi>
       in Lojban), we use any word that will fit grammatically and mark it with the suffix particle
       <valsi>kau</valsi>. This cmavo belongs to selma'o UI, so grammatically it can appear anywhere. The simplest Lojban translation of
       <xref linkend="example-random-id-N4Ja" />

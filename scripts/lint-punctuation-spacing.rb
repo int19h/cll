@@ -29,12 +29,18 @@ module PunctuationSpacingLint
   ].freeze
   PROSE_IN_EQUATIONS = %w[title caption].freeze
 
-  PUNCTUATION_RE = /\A([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)([,.;:)!?])(.*)\z/m
+  CLOSE_PUNCTUATION_RE = /\A([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)([,.;:)\]\u201d\u2019!?])(.*)\z/m
+  OPEN_PUNCTUATION_RE = /\A(.*)([\(\[\u201c\u2018])([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)\z/m
+  NEXT_ELEMENT_RE = /(?:<!--.*?-->|<\?.*?\?>)*<([A-Za-z_][\w:.-]*)/m
 
-  Violation = Struct.new(:path, :line, :prev_elem, :parent, :punct, :newline, keyword_init: true) do
+  Violation = Struct.new(:path, :line, :side, :elem, :parent, :punct, :newline, keyword_init: true) do
     def format
       kind = newline ? 'newline' : 'space'
-      "#{path}:#{line}: #{kind} before #{punct.inspect} after <#{prev_elem}> (inside <#{parent}>)"
+      if side == :before
+        "#{path}:#{line}: #{kind} before #{punct.inspect} after <#{elem}> (inside <#{parent}>)"
+      else
+        "#{path}:#{line}: #{kind} after #{punct.inspect} before <#{elem}> (inside <#{parent}>)"
+      end
     end
   end
 
@@ -111,22 +117,44 @@ module PunctuationSpacingLint
         line += token.count("\n")
       elsif (token = scanner.scan(/[^<]+/))
         fixed_token = token
-        if after_element_end && !excluded?(stack) && (match = PUNCTUATION_RE.match(token))
-          ws = match[1]
-          punct = match[2]
-          rest = match[3]
-          ellipsis = (punct == '.' && rest.start_with?('.'))
-          lojban_dot = (punct == '.' && rest.match?(/\A[A-Za-z]/))
-          unless ellipsis || lojban_dot
+        parent_name = stack.last ? stack.last[:name] : '(root)'
+        if !excluded?(stack)
+          if after_element_end && (match = CLOSE_PUNCTUATION_RE.match(fixed_token))
+            ws = match[1]
+            punct = match[2]
+            rest = match[3]
+            ellipsis = (punct == '.' && rest.start_with?('.'))
+            lojban_dot = (punct == '.' && rest.match?(/\A[A-Za-z]/))
+            unless ellipsis || lojban_dot
+              violations << Violation.new(
+                path: path,
+                line: line + ws.count("\n"),
+                side: :before,
+                elem: prev_elem,
+                parent: parent_name,
+                punct: punct,
+                newline: ws.include?("\n")
+              )
+              fixed_token = punct + rest if fix
+            end
+          end
+
+          if scanner.check(NEXT_ELEMENT_RE) && (open_match = OPEN_PUNCTUATION_RE.match(fixed_token))
+            next_elem = scanner[1].sub(/\A.*:/, '')
+            prefix = open_match[1]
+            punct = open_match[2]
+            ws = open_match[3]
+            open_line = line + token.byteslice(0, token.bytesize - ws.bytesize).count("\n")
             violations << Violation.new(
               path: path,
-              line: line + ws.count("\n"),
-              prev_elem: prev_elem,
-              parent: stack.last ? stack.last[:name] : '(root)',
+              line: open_line,
+              side: :after,
+              elem: next_elem,
+              parent: parent_name,
               punct: punct,
               newline: ws.include?("\n")
             )
-            fixed_token = punct + rest if fix
+            fixed_token = prefix + punct if fix
           end
         end
         output << fixed_token if fix

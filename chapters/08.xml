@@ -573,8 +573,7 @@
       As a result, the relationship expressed between two sumti by
       <valsi>po</valsi>
       is usually called
-      <quote>possession</quote>, although it does not necessarily imply ownership, legal or otherwise. The central concept is that of specificity (
-      <valsi>steci</valsi>
+      <quote>possession</quote>, although it does not necessarily imply ownership, legal or otherwise. The central concept is that of specificity (<valsi>steci</valsi>
       in Lojban).
     </para>
     <para>
@@ -1133,7 +1132,7 @@
   </section>
   <section xml:id="section-descriptors">
     <title><anchor xml:id="c8s6" />Relative clauses and descriptors</title>
-    <para>So far, this chapter has described the various kinds of relative clauses (including relative phrases). The list is now complete, and the rest of the chapter will be concerned with the syntax of sumti that include relative clauses. Up to now, every relative clause has appeared directly after the sumti to which it is attached. This is the basic position (and originally the only one), but a variety of other placements are also possible, and they produce a variety of semantic effects.</para>    <para>      There are actually three places where a relative clause can be attached to a description sumti: after the descriptor (      <valsi>le</valsi>,      <valsi>lo</valsi>, or whatever), after the embedded selbri but before the elidable terminator (which is
+    <para>So far, this chapter has described the various kinds of relative clauses (including relative phrases). The list is now complete, and the rest of the chapter will be concerned with the syntax of sumti that include relative clauses. Up to now, every relative clause has appeared directly after the sumti to which it is attached. This is the basic position (and originally the only one), but a variety of other placements are also possible, and they produce a variety of semantic effects.</para>    <para>      There are actually three places where a relative clause can be attached to a description sumti: after the descriptor (<valsi>le</valsi>,      <valsi>lo</valsi>, or whatever), after the embedded selbri but before the elidable terminator (which is
       <valsi>ku</valsi>), and after the
       <valsi>ku</valsi>. The relative clauses attached to descriptors that we have seen have occupied the second position. Thus
       <xref linkend="example-random-id-pcvP" />, if written out with all elidable terminators, would appear as:

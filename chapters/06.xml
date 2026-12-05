@@ -1963,8 +1963,7 @@
     </para>
     <para>
       <indexterm type="general"><primary>personal pro-sumti</primary></indexterm>
-      Personal pro-sumti (
-      <valsi>mi</valsi>,
+      Personal pro-sumti (<valsi>mi</valsi>,
       <valsi>do</valsi>,
       <valsi>mi'o</valsi>,
       <valsi>mi'a</valsi>,
@@ -1996,8 +1995,7 @@
 
     <para>
       <indexterm type="general"><primary>definable pro-sumti</primary></indexterm>
-      Definable pro-sumti (
-      <valsi>ko'a</valsi>,
+      Definable pro-sumti (<valsi>ko'a</valsi>,
       <valsi>ko'e</valsi>,
       <valsi>ko'i</valsi>,
       <valsi>ko'o</valsi>,
@@ -2021,8 +2019,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>quantificational pro-sumti</primary></indexterm>
-      Quantificational pro-sumti (
-      <valsi>da</valsi>,
+      Quantificational pro-sumti (<valsi>da</valsi>,
       <valsi>de</valsi>,
       <valsi>di</valsi>) are used as variables in bridi involving predicate logic:
     </para>
@@ -2049,8 +2046,7 @@
     </para>
     <para>
       <indexterm type="general"><primary>reflexive pro-sumti</primary></indexterm>
-      Reflexive pro-sumti (
-      <valsi>vo'a</valsi>,
+      Reflexive pro-sumti (<valsi>vo'a</valsi>,
       <valsi>vo'e</valsi>,
       <valsi>vo'i</valsi>,
       <valsi>vo'o</valsi>,
@@ -2067,8 +2063,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>back-counting pro-sumti</primary></indexterm>
-      Back-counting pro-sumti (
-      <valsi>ri</valsi>,
+      Back-counting pro-sumti (<valsi>ri</valsi>,
       <valsi>ra</valsi>,
       <valsi>ru</valsi>) refer to the referents of previous sumti counted backwards from the pro-sumti:
     </para>
@@ -2083,8 +2078,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>indefinite pro-sumti</primary></indexterm>
-      Indefinite pro-sumti (
-      <valsi>zo'e</valsi>,
+      Indefinite pro-sumti (<valsi>zo'e</valsi>,
       <valsi>zu'i</valsi>,
       <valsi>zi'o</valsi>) refer to something which is unspecified:
     </para>
@@ -2104,8 +2098,7 @@
       </indexterm>The word <valsi>zo'e</valsi> refers to whatever unspecified thing or things make the bridi sensible in the context. It is the value the speaker didn't bother to spell out, and it is a referring expression like any other. In fact, you can think of every description as a <valsi>zo'e</valsi> with an explanation attached: <jbophrase>lo zarci</jbophrase> is, in effect, <quote><valsi>zo'e</valsi> which is a market</quote>.</para>
     <para>
       <indexterm type="general"><primary>demonstrative pro-sumti</primary></indexterm>
-      Demonstrative pro-sumti (
-      <valsi>ti</valsi>,
+      Demonstrative pro-sumti (<valsi>ti</valsi>,
       <valsi>ta</valsi>,
       <valsi>tu</valsi>) refer to things pointed at by the speaker, or when pointing is not possible, to things near or far from the speaker:
     </para>
@@ -2124,8 +2117,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>metalinguistic pro-sumti</primary></indexterm>
-      Metalinguistic pro-sumti (
-      <valsi>di'u</valsi>,
+      Metalinguistic pro-sumti (<valsi>di'u</valsi>,
       <valsi>de'u</valsi>,
       <valsi>da'u</valsi>,
       <valsi>di'e</valsi>,
@@ -2148,8 +2140,7 @@
     </example>
     <para>
       <indexterm type="general"><primary>relative pro-sumti</primary></indexterm>
-      The relative pro-sumti (
-      <valsi>ke'a</valsi>) is used within relative clauses (see
+      The relative pro-sumti (<valsi>ke'a</valsi>) is used within relative clauses (see
       <xref linkend="chapter-relative-clauses" />
       for a discussion of relative clauses) to refer to whatever sumti the relative clause is attached to.
     </para>
@@ -2168,8 +2159,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>question pro-sumti</primary></indexterm>
-      The question pro-sumti (
-      <valsi>ma</valsi>) is used to ask questions which request the listener to supply a sumti which will make the question into a truth:
+      The question pro-sumti (<valsi>ma</valsi>) is used to ask questions which request the listener to supply a sumti which will make the question into a truth:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9tSb">
       <title><anchor xml:id="c6e13d10" /></title>

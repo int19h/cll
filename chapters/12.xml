@@ -460,8 +460,7 @@
       Some symmetrical veljvo have further equivalent places in addition to the respective first places. Consider the lujvo
       <valsi>tinju'i</valsi>,
       <quote>to listen</quote>
-      (
-      <quote>to hear attentively, to hear and pay attention</quote>). The place structures of the gismu
+      (<quote>to hear attentively, to hear and pay attention</quote>). The place structures of the gismu
       <valsi>tirna</valsi>
       and
       <valsi>jundi</valsi>
@@ -504,8 +503,7 @@
       </indexterm>
       <indexterm type="general"><primary>lujvo</primary><secondary>asymmetrical</secondary>
       </indexterm>
-      A substantial minority of lujvo have the property that the first place of the seltau (
-      <valsi>gerku</valsi>
+      A substantial minority of lujvo have the property that the first place of the seltau (<valsi>gerku</valsi>
       in this case) is equivalent to a place other than the first place of the tertau; such lujvo are said to be
       <quote>asymmetrical</quote>. (There is a deliberate parallel here with the terms
       <quote>asymmetrical tanru</quote>
@@ -605,8 +603,7 @@
   </section>
   <section xml:id="section-dependent-places">
     <title><anchor xml:id="c12s6" />Dependent places</title>
-    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dependent places</secondary>      </indexterm>      In order to understand which places, if any, should be completely removed from a lujvo place structure, we need to understand the concept of dependent places. One place of a brivla is said to be dependent on another if its value can be predicted from the values of one or more of the other places. For example, the g2 place of      <valsi>gerku</valsi>      is dependent on the g1 place. Why? Because when we know what fits in the g1 place (Spot, let us say, a well-known dog), then we know what fits in the g2 place (
-      <quote>St. Bernard</quote>, let us say). In other words, when the value of the g1 place has been specified, the value of the g2 place is determined by it. Conversely, since each dog has only one breed, but each breed contains many dogs, the g1 place is not dependent on the g2 place; if we know only that some dog is a St. Bernard, we cannot tell by that fact alone which dog is meant.
+    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dependent places</secondary>      </indexterm>      In order to understand which places, if any, should be completely removed from a lujvo place structure, we need to understand the concept of dependent places. One place of a brivla is said to be dependent on another if its value can be predicted from the values of one or more of the other places. For example, the g2 place of      <valsi>gerku</valsi>      is dependent on the g1 place. Why? Because when we know what fits in the g1 place (Spot, let us say, a well-known dog), then we know what fits in the g2 place (<quote>St. Bernard</quote>, let us say). In other words, when the value of the g1 place has been specified, the value of the g2 place is determined by it. Conversely, since each dog has only one breed, but each breed contains many dogs, the g1 place is not dependent on the g2 place; if we know only that some dog is a St. Bernard, we cannot tell by that fact alone which dog is meant.
     </para>
     <para>
       For
@@ -872,8 +869,7 @@
 
     </example>
     <para role="indent">
-      We could resolve such problems on a case-by-case basis for each lujvo (
-      <xref linkend="section-anomalous-lujvo" />
+      We could resolve such problems on a case-by-case basis for each lujvo (<xref linkend="section-anomalous-lujvo" />
       discusses when this is actually necessary), but case-by-case resolution for run-of-the-mill lujvo makes the task of learning lujvo place structures unmanageable. People need consistent patterns to make sense of what they learn. Such patterns can be found across gismu place structures (see
       <xref linkend="section-gismu-place-structures" />), and are even more necessary in lujvo place structures. Case-by-case consideration is still necessary; lujvo creation is a subtle art, after all. But it is helpful to take advantage of any available regularities.
     </para>
@@ -1338,8 +1334,7 @@
     </example>
     <para role="noindent">
       <indexterm type="general"><primary>invertebrate</primary></indexterm>
-      (
-      <quote>worm</quote>
+      (<quote>worm</quote>
       in Lojban refers to any invertebrate), but
       <valsi valid="maybe">xasycakcurnu</valsi>
       has the veljvo
@@ -1451,8 +1446,7 @@
       But we can also say it is
       <valsi valid="maybe">selselgekmau</valsi>. Two
       <valsi>se</valsi>
-      cmavo in a row cancel each other (
-      <jbophrase>se se gleki</jbophrase>
+      cmavo in a row cancel each other (<jbophrase>se se gleki</jbophrase>
       means the same as just
       <valsi>gleki</valsi>), so there would be no good reason to have
       <rafsi>selsel</rafsi>
@@ -1499,8 +1493,7 @@
       and
       <valsi>kei</valsi>, since a full bridi with all sumti may be placed there. In a lujvo, there is no room for such inside places, and consequently the lujvo
       <valsi>nunkla</valsi>
-      (
-      <rafsi>nun-</rafsi>
+      (<rafsi>nun-</rafsi>
       is the rafsi for
       <valsi>nu</valsi>), needs to have six places:
     </para>
@@ -1604,8 +1597,7 @@
       <quote>-dom</quote>
       are often representable with
       <rafsi>kam-</rafsi>
-      lujvo (
-      <rafsi>kam-</rafsi>
+      lujvo (<rafsi>kam-</rafsi>
       is the rafsi for
       <valsi>ka</valsi>);
       <valsi>kambla</valsi>
@@ -1756,8 +1748,7 @@
       are only telling us what we would already have guessed &ndash; that the seltau of a
       <valsi>gasnu</valsi>
       lujvo is an event. If we drop these rafsi out, and use instead the shorter lujvo
-      <valsi>ctigau</valsi>, rejecting its symmetrical interpretation (
-      <quote>someone who both does and eats</quote>;
+      <valsi>ctigau</valsi>, rejecting its symmetrical interpretation (<quote>someone who both does and eats</quote>;
       <quote>an eating doer</quote>), we can still deduce that the seltau refers to an event.
     </para>
     <para>
@@ -2520,8 +2511,7 @@
       <valsi>xekri</valsi>
       is explicitly subjective. Objective color standards can be brought in by an appropriate BAI tag such as
       <valsi>ci'u</valsi>
-      (
-      <quote>on scale</quote>; see
+      (<quote>on scale</quote>; see
       <xref linkend="section-BAI" />) or by making a lujvo.
     </para>
     <example xml:id="example-random-id-cuYP">

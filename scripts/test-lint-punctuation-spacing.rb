@@ -15,13 +15,15 @@ class PunctuationSpacingLintTest < Minitest::Test
     end
   end
 
-  def test_flags_newline_and_same_line_space_before_punctuation
+  def test_flags_newline_and_same_line_space_before_closing_punctuation
     _, errors, status, = lint(<<~XML)
       <para>In sentences like
       <xref linkend="ex1" />
       , it is easy.</para>
       <para>The cmavo <valsi>fa</valsi> , <valsi>fe</valsi> ; and <quote>hi</quote> : yes.</para>
-      <para>Done (<valsi>ku</valsi> ). Loud <valsi>oi</valsi> ! Really <valsi>xu</valsi> ? End <valsi>vau</valsi>
+      <para>Done (<valsi>ku</valsi> ). Bracket [<valsi>galtu</valsi>
+      ]. Quotes “<valsi>ni</valsi>
+      ” and ‘<valsi>ka</valsi> ’. Loud <valsi>oi</valsi> ! Really <valsi>xu</valsi> ? End <valsi>vau</valsi>
       .</para>
       <para>See <link xlink:href="https://example.com/a/b">here</link> , and <xref linkend="ex1" />
       :</para>
@@ -32,18 +34,39 @@ class PunctuationSpacingLintTest < Minitest::Test
     assert_includes errors, 'space before ";" after <valsi>'
     assert_includes errors, 'space before ":" after <quote>'
     assert_includes errors, 'space before ")" after <valsi>'
+    assert_includes errors, 'newline before "]" after <valsi>'
+    assert_includes errors, 'newline before "”" after <valsi>'
+    assert_includes errors, 'space before "’" after <valsi>'
     assert_includes errors, 'space before "!" after <valsi>'
     assert_includes errors, 'space before "?" after <valsi>'
     assert_includes errors, 'newline before "." after <valsi>'
     assert_includes errors, 'space before "," after <link>'
     assert_includes errors, 'newline before ":" after <xref>'
-    assert_includes errors, 'Found 10 punctuation spacing issues (3 newline, 7 same-line)'
+    assert_includes errors, 'Found 13 punctuation spacing issues (5 newline, 8 same-line)'
+  end
+
+  def test_flags_newline_and_same_line_space_after_opening_punctuation
+    _, errors, status, = lint(<<~XML)
+      <bridgehead>selma'o NIhE (
+        <xref linkend="sec1" />)
+      </bridgehead>
+      <para>Descriptor (      <valsi>le</valsi>, or [
+        <valsi>pritu</valsi>]) and a “
+        <valsi>ni</valsi>” or ‘ <valsi>ka</valsi>’.</para>
+    XML
+    refute status.success?
+    assert_includes errors, 'newline after "(" before <xref> (inside <bridgehead>)'
+    assert_includes errors, 'space after "(" before <valsi> (inside <para>)'
+    assert_includes errors, 'newline after "[" before <valsi> (inside <para>)'
+    assert_includes errors, 'newline after "“" before <valsi> (inside <para>)'
+    assert_includes errors, 'space after "‘" before <valsi> (inside <para>)'
+    assert_includes errors, 'Found 5 punctuation spacing issues (3 newline, 2 same-line)'
   end
 
   def test_allows_clean_punctuation_and_normal_word_spaces
     stdout, errors, status, = lint(<<~XML)
-      <para>In sentences like <xref linkend="ex1" />, it is easy.</para>
-      <para>The cmavo <valsi>fa</valsi>, <valsi>fe</valsi>, and <valsi>fi</valsi> are tags.</para>
+      <para>In sentences like (<xref linkend="ex1" />), it is easy.</para>
+      <para>The cmavo [<valsi>fa</valsi>], “<valsi>fe</valsi>”, and ‘<valsi>fi</valsi>’ are tags.</para>
       <para><valsi>klama</valsi>
       means go.</para>
     XML
@@ -55,17 +78,18 @@ class PunctuationSpacingLintTest < Minitest::Test
     _, errors, status, = lint(<<~XML)
       <interlinear-gloss>
         <jbo><phrase>foo</phrase> .gy. , bar</jbo>
-        <gloss><quote>foo</quote> , bar</gloss>
+        <gloss>The-number (
+          <dbinlinemath>n</dbinlinemath> ) , <quote>foo</quote> , bar</gloss>
       </interlinear-gloss>
       <para><jbophrase>zoi gy. <phrase>John</phrase> .gy. cu jufra</jbophrase>.</para>
       <para><foreignphrase xml:lang="jbo"><phrase>John</phrase> .gy.</foreignphrase>.</para>
-      <literallayout><valsi>foo</valsi>
-      , bar</literallayout>
-      <programlisting><literal>x</literal> , y</programlisting>
-      <para><grammar-template><valsi>ke</valsi> , <valsi>ke'e</valsi></grammar-template></para>
-      <dbmath><emphasis>a</emphasis> , b</dbmath>
-      <para><dbinlinemath><emphasis>a</emphasis> , b</dbinlinemath></para>
-      <informalequation><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi> , <mi>y</mi></math></informalequation>
+      <literallayout>( <valsi>foo</valsi>
+      , bar )</literallayout>
+      <programlisting>( <literal>x</literal> , y )</programlisting>
+      <para><grammar-template>( <valsi>ke</valsi> , <valsi>ke'e</valsi> )</grammar-template></para>
+      <dbmath>( <emphasis>a</emphasis> , b )</dbmath>
+      <para><dbinlinemath>( <emphasis>a</emphasis> , b )</dbinlinemath></para>
+      <informalequation><math xmlns="http://www.w3.org/1998/Math/MathML">( <mi>x</mi> , <mi>y</mi> )</math></informalequation>
     XML
     assert status.success?, errors
   end
@@ -74,18 +98,21 @@ class PunctuationSpacingLintTest < Minitest::Test
     _, errors, status, = lint(<<~XML)
       <interlinear-gloss>
         <jbo>coi</jbo>
-        <natlang><quote>Hello</quote>
+        <natlang>The selbri (
+          <valsi>sisti</valsi>) <quote>Hello</quote>
         , she said.</natlang>
       </interlinear-gloss>
-      <equation><title>Using <valsi>li</valsi> , here</title><mathphrase><emphasis>a</emphasis> , b</mathphrase></equation>
-      <para>Value <dbinlinemath>1 - B</dbinlinemath>
-      , where B is a number.</para>
+      <equation><title>Using ( <valsi>li</valsi> , here)</title><mathphrase>( <emphasis>a</emphasis> , b )</mathphrase></equation>
+      <para>Value (<dbinlinemath>1 - B</dbinlinemath>
+      , where B is a number).</para>
     XML
     refute status.success?
+    assert_includes errors, 'newline after "(" before <valsi> (inside <natlang>)'
     assert_includes errors, 'newline before "," after <quote> (inside <natlang>)'
+    assert_includes errors, 'space after "(" before <valsi> (inside <title>)'
     assert_includes errors, 'space before "," after <valsi> (inside <title>)'
     assert_includes errors, 'newline before "," after <dbinlinemath> (inside <para>)'
-    assert_includes errors, 'Found 3 punctuation spacing issues (2 newline, 1 same-line)'
+    assert_includes errors, 'Found 5 punctuation spacing issues (3 newline, 2 same-line)'
   end
 
   def test_exempts_ellipsis_and_lojban_pause_dot_words
@@ -97,24 +124,30 @@ class PunctuationSpacingLintTest < Minitest::Test
     assert status.success?, errors
   end
 
-  def test_fix_mode_removes_only_whitespace_before_punctuation
+  def test_fix_mode_handles_both_sides_in_one_text_node_and_preserves_other_text
     input = <<~XML
-      <para>See
+      <para>See (
         <xref linkend="ex1" />
-        , and <valsi>fa</valsi>   ; keep &hellip; and <valsi>tu'e</valsi> ... <valsi>tu'u</valsi>.
+        , (
+        <valsi>fa</valsi>   )); [
+        <valsi>pritu</valsi>
+        <valsi>galtu</valsi>
+        ]; “
+        <valsi>ni</valsi>
+        ”; keep &hellip; and <valsi>tu'e</valsi> ... <valsi>tu'u</valsi>.
       </para>
       <para><jbophrase>zoi gy. <phrase>Hi</phrase> .gy.</jbophrase>
       .</para>
     XML
     expected = "<chapter>" + <<~XML + "</chapter>"
-      <para>See
-        <xref linkend="ex1" />, and <valsi>fa</valsi>; keep &hellip; and <valsi>tu'e</valsi> ... <valsi>tu'u</valsi>.
+      <para>See (<xref linkend="ex1" />, (<valsi>fa</valsi>)); [<valsi>pritu</valsi>
+        <valsi>galtu</valsi>]; “<valsi>ni</valsi>”; keep &hellip; and <valsi>tu'e</valsi> ... <valsi>tu'u</valsi>.
       </para>
       <para><jbophrase>zoi gy. <phrase>Hi</phrase> .gy.</jbophrase>.</para>
     XML
     stdout, errors, status, after = lint(input, '--fix')
     assert status.success?, errors
-    assert_includes stdout, 'Fixed 3 punctuation spacing issues (2 newline, 1 same-line)'
+    assert_includes stdout, 'Fixed 9 punctuation spacing issues (8 newline, 1 same-line)'
     assert_equal expected, after
   end
 end

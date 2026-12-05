@@ -13,8 +13,7 @@
       </indexterm>The following paragraphs list all the selma'o of Lojban, with a brief explanation of what each one is about, and a reference to the chapter number where each is explained more fully. As usual, all selma'o names are given in capital letters (with “h” serving as the capital of “'”) and are the names of a representative cmavo. Most entries also give an example.</para>
     <bridgehead>
       <anchor xml:id="A" xreflabel="A" />
-      selma'o A (
-      <xref linkend="section-sumti-connection" />)
+      selma'o A (<xref linkend="section-sumti-connection" />)
     </bridgehead>
     <para>Specifies a logical connection (e.g. “and”, “or”, “if”) between sumti or between mekso operands.</para>
     <interlinear-gloss>
@@ -25,8 +24,7 @@
     <para>Also used to create vowel lerfu words when followed with “bu”.</para>
     <bridgehead>
       <anchor xml:id="BAI" xreflabel="BAI" />
-      selma'o BAI (
-      <xref linkend="section-BAI" />)
+      selma'o BAI (<xref linkend="section-BAI" />)
     </bridgehead>
 
     <para>May be prefixed to a sumti to specify an additional place, not otherwise present in the place structure of the selbri, and derived from a single place of some other selbri.</para>
@@ -36,8 +34,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BAhE" xreflabel="BAhE" />
-      selma'o BAhE (
-      <xref linkend="section-bahe" />)
+      selma'o BAhE (<xref linkend="section-bahe" />)
     </bridgehead>
 
     <para>Emphasizes the next single word, or marks it as a nonce word (one invented for the occasion).</para>
@@ -51,8 +48,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BE" xreflabel="BE" />
-      selma'o BE (
-      <xref linkend="section-be-sumti" />)
+      selma'o BE (<xref linkend="section-be-sumti" />)
     </bridgehead>
 
     <para>
@@ -70,8 +66,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BEI" xreflabel="BEI" />
-      selma'o BEI (
-      <xref linkend="section-be-sumti" />)
+      selma'o BEI (<xref linkend="section-be-sumti" />)
     </bridgehead>
 
     <para>
@@ -86,8 +81,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BEhO" xreflabel="BEhO" />
-      selma'o BEhO (
-      <xref linkend="section-be-sumti" />)
+      selma'o BEhO (<xref linkend="section-be-sumti" />)
     </bridgehead>
 
     <para>
@@ -101,8 +95,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BIhE" xreflabel="BIhE" />
-      selma'o BIhE (
-      <xref linkend="section-simple-infix" />)
+      selma'o BIhE (<xref linkend="section-simple-infix" />)
     </bridgehead>
 
     <para>Prefixed to a mathematical operator to mark it as higher priority than other mathematical operators, binding its operands more closely.</para>
@@ -115,8 +108,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BIhI" xreflabel="BIhI" />
-      selma'o BIhI (
-      <xref linkend="section-non-logical-continued-continued" />)
+      selma'o BIhI (<xref linkend="section-non-logical-continued-continued" />)
     </bridgehead>
 
     <para>
@@ -130,8 +122,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BO" xreflabel="BO" />
-      selma'o BO (
-      <xref linkend="section-three-part-tanru" />,
+      selma'o BO (<xref linkend="section-three-part-tanru" />,
       <xref linkend="section-sumti-negation" />,
       <xref linkend="section-connectives-within-mekso" />)
     </bridgehead>
@@ -148,8 +139,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BOI" xreflabel="BOI" />
-      selma'o BOI (
-      <xref linkend="section-forethought" />)
+      selma'o BOI (<xref linkend="section-forethought" />)
     </bridgehead>
 
     <para>
@@ -164,8 +154,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BU" xreflabel="BU" />
-      selma'o BU (
-      <xref linkend="section-bu" />)
+      selma'o BU (<xref linkend="section-bu" />)
     </bridgehead>
 
     <para>A suffix which can be attached to almost any word (for the exceptions, see <xref linkend="section-bu" />), such as a word representing a letter of the alphabet or a name, to make a word for a symbol or a different letter of the alphabet. In particular, attached to single-vowel cmavo to make words for vowel letters.</para>
@@ -175,8 +164,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="BY" xreflabel="BY" />
-      selma'o BY (
-      <xref linkend="section-lerfu-liste" />)
+      selma'o BY (<xref linkend="section-lerfu-liste" />)
     </bridgehead>
 
     <para>Words representing the letters of the Lojban alphabet, plus various shift words which alter the interpretation of other letter words. Terminated by BOI.</para>
@@ -187,8 +175,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="CAI" xreflabel="CAI" />
-      selma'o CAI (
-      <xref linkend="section-intensity-scale" />)
+      selma'o CAI (<xref linkend="section-intensity-scale" />)
     </bridgehead>
 
     <para>Indicates the intensity of an emotion: maximum, strong, weak, or not at all. Can follow another particle which specifies the emotion, or stand alone.</para>
@@ -199,8 +186,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="CAhA" xreflabel="CAhA" />
-      selma'o CAhA (
-      <xref linkend="section-caha" />)
+      selma'o CAhA (<xref linkend="section-caha" />)
     </bridgehead>
 
     <para>Specifies whether a bridi refers to an actual fact, a potential (achieved or not), or merely an innate capability.</para>
@@ -211,8 +197,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="CEI" xreflabel="CEI" />
-      selma'o CEI (
-      <xref linkend="section-koha-broda-series" />)
+      selma'o CEI (<xref linkend="section-koha-broda-series" />)
     </bridgehead>
 
     <para>Assigns a selbri definition to one of the five pro-bridi gismu: “broda”, “brode”, “brodi”, “brodo”, or “brodu”, for later use.</para>
@@ -226,8 +211,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="CEhE" xreflabel="CEhE" />
-      selma'o CEhE (
-      <xref linkend="section-termsets" />,
+      selma'o CEhE (<xref linkend="section-termsets" />,
       <xref linkend="section-quantifier-grouping" />)
     </bridgehead>
 
@@ -239,8 +223,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="CO" xreflabel="CO" />
-      selma'o CO (
-      <xref linkend="section-co-inversion" />)
+      selma'o CO (<xref linkend="section-co-inversion" />)
     </bridgehead>
 
     <para>When inserted between the components of a tanru, inverts it, so that the following tanru unit modifies the previous one.</para>
@@ -251,8 +234,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="COI" xreflabel="COI" />
-      selma'o COI (
-      <xref linkend="section-vocative-syntax" />,
+      selma'o COI (<xref linkend="section-vocative-syntax" />,
       <xref linkend="section-vocative-scales" />)
     </bridgehead>
 
@@ -267,8 +249,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="CU" xreflabel="CU" />
-      selma'o CU (
-      <xref linkend="section-cu" />)
+      selma'o CU (<xref linkend="section-cu" />)
     </bridgehead>
 
     <para>Separates the selbri of a bridi from any sumti which precede it. Never strictly necessary, but often useful to eliminate various elidable terminators.</para>
@@ -278,8 +259,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="CUhE" xreflabel="CUhE" />
-      selma'o CUhE (
-      <xref linkend="section-tense-questions" />)
+      selma'o CUhE (<xref linkend="section-tense-questions" />)
     </bridgehead>
 
     <para>
@@ -296,8 +276,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="DAhO" xreflabel="DAhO" />
-      selma'o DAhO (
-      <xref linkend="section-daho" />)
+      selma'o DAhO (<xref linkend="section-daho" />)
     </bridgehead>
 
     <para>
@@ -307,8 +286,7 @@
     </para>
     <bridgehead>
       <anchor xml:id="DOI" xreflabel="DOI" />
-      selma'o DOI (
-      <xref linkend="section-vocative-scales" />)
+      selma'o DOI (<xref linkend="section-vocative-scales" />)
     </bridgehead>
 
     <para>
@@ -322,8 +300,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="DOhU" xreflabel="DOhU" />
-      selma'o DOhU (
-      <xref linkend="section-vocative-scales" />)
+      selma'o DOhU (<xref linkend="section-vocative-scales" />)
     </bridgehead>
 
     <para>
@@ -339,8 +316,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FA" xreflabel="FA" />
-      selma'o FA (
-      <xref linkend="section-FA" />)
+      selma'o FA (<xref linkend="section-FA" />)
     </bridgehead>
 
     <para>Prefix for a sumti, indicating which numbered place in the place structure the sumti belongs in; overrides word order.</para>
@@ -355,8 +331,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FAhA" xreflabel="FAhA" />
-      selma'o FAhA (
-      <xref linkend="section-spatial-tenses" />)
+      selma'o FAhA (<xref linkend="section-spatial-tenses" />)
     </bridgehead>
 
     <para>
@@ -373,15 +348,13 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FAhO" xreflabel="FAhO" />
-      selma'o FAhO (
-      <xref linkend="section-faho" />)
+      selma'o FAhO (<xref linkend="section-faho" />)
     </bridgehead>
 
     <para>A mechanical signal, outside the grammar, indicating that there is no more text. Useful in talking to computers.</para>
     <bridgehead>
       <anchor xml:id="FEhE" xreflabel="FEhE" />
-      selma'o FEhE (
-      <xref linkend="section-fehe" />)
+      selma'o FEhE (<xref linkend="section-fehe" />)
     </bridgehead>
 
     <para>
@@ -397,8 +370,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FEhU" xreflabel="FEhU" />
-      selma'o FEhU (
-      <xref linkend="section-selbri-modals" />)
+      selma'o FEhU (<xref linkend="section-selbri-modals" />)
     </bridgehead>
 
     <para>
@@ -412,8 +384,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FIhO" xreflabel="FIhO" />
-      selma'o FIhO (
-      <xref linkend="section-selbri-modals" />)
+      selma'o FIhO (<xref linkend="section-selbri-modals" />)
     </bridgehead>
 
     <para>
@@ -428,8 +399,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FOI" xreflabel="FOI" />
-      selma'o FOI (
-      <xref linkend="section-accents" />)
+      selma'o FOI (<xref linkend="section-accents" />)
     </bridgehead>
 
     <para>
@@ -443,8 +413,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FUhA" xreflabel="FUhA" />
-      selma'o FUhA (
-      <xref linkend="section-reverse-polish-notation" />)
+      selma'o FUhA (<xref linkend="section-reverse-polish-notation" />)
     </bridgehead>
 
     <para>Indicates that the following mathematical expression is to be interpreted as reverse Polish (RP), a mode in which mathematical operators follow their operands.</para>
@@ -457,8 +426,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FUhE" xreflabel="FUhE" />
-      selma'o FUhE (
-      <xref linkend="section-attitudinal-scope" />)
+      selma'o FUhE (<xref linkend="section-attitudinal-scope" />)
     </bridgehead>
 
     <para>
@@ -474,8 +442,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="FUhO" xreflabel="FUhO" />
-      selma'o FUhO (
-      <xref linkend="section-attitudinal-scope" />)
+      selma'o FUhO (<xref linkend="section-attitudinal-scope" />)
     </bridgehead>
 
     <para>
@@ -490,8 +457,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="GA" xreflabel="GA" />
-      selma'o GA (
-      <xref linkend="section-forethought-bridi-connection" />)
+      selma'o GA (<xref linkend="section-forethought-bridi-connection" />)
     </bridgehead>
 
     <para>
@@ -504,8 +470,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="GAhO" xreflabel="GAhO" />
-      selma'o GAhO (
-      <xref linkend="section-non-logical-continued-continued" />)
+      selma'o GAhO (<xref linkend="section-non-logical-continued-continued" />)
     </bridgehead>
 
     <para>
@@ -526,8 +491,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="GEhU" xreflabel="GEhU" />
-      selma'o GEhU (
-      <xref linkend="section-relative-phrases" />)
+      selma'o GEhU (<xref linkend="section-relative-phrases" />)
     </bridgehead>
 
     <para>
@@ -541,8 +505,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="GI" xreflabel="GI" />
-      selma'o GI (
-      <xref linkend="section-forethought-bridi-connection" />)
+      selma'o GI (<xref linkend="section-forethought-bridi-connection" />)
     </bridgehead>
 
     <para>
@@ -557,8 +520,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="GIhA" xreflabel="GIhA" />
-      selma'o GIhA (
-      <xref linkend="section-six-types" />)
+      selma'o GIhA (<xref linkend="section-six-types" />)
     </bridgehead>
 
     <para>Specifies a logical connective (e.g. “and”, “or”, “if”) between two bridi-tails: a bridi-tail is a selbri with any associated following sumti, but not including any preceding sumti.</para>
@@ -568,8 +530,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="GOI" xreflabel="GOI" />
-      selma'o GOI (
-      <xref linkend="section-relative-phrases" />)
+      selma'o GOI (<xref linkend="section-relative-phrases" />)
     </bridgehead>
 
     <para>
@@ -584,8 +545,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="GOhA" xreflabel="GOhA" />
-      selma'o GOhA (
-      <xref linkend="section-ri-gohi-series" />)
+      selma'o GOhA (<xref linkend="section-ri-gohi-series" />)
     </bridgehead>
 
     <para>A general selma'o for all cmavo which can take the place of brivla. There are several groups of these.</para>
@@ -597,8 +557,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="GUhA" xreflabel="GUhA" />
-      selma'o GUhA (
-      <xref linkend="section-six-types" />)
+      selma'o GUhA (<xref linkend="section-six-types" />)
     </bridgehead>
 
     <para>
@@ -613,8 +572,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="I" xreflabel="I" />
-      selma'o I (
-      <xref linkend="section-i" />)
+      selma'o I (<xref linkend="section-i" />)
     </bridgehead>
 
     <para>Separates two sentences from each other.</para>
@@ -624,8 +582,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="JA" xreflabel="JA" />
-      selma'o JA (
-      <xref linkend="section-six-types" />)
+      selma'o JA (<xref linkend="section-six-types" />)
     </bridgehead>
 
     <para>Specifies a logical connection (e.g. “and”, “or”, “if”) between two tanru units, mathematical operands, tenses, or abstractions.</para>
@@ -635,8 +592,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="JAI" xreflabel="JAI" />
-      selma'o JAI (
-      <xref linkend="section-modal-jai" />)
+      selma'o JAI (<xref linkend="section-modal-jai" />)
     </bridgehead>
 
     <para>When followed by a tense or modal, creates a conversion operator attachable to a selbri which exchanges the modal place with the <place>x1</place> place of the selbri. When alone, is a conversion operator exchanging the <place>x1</place> place of the selbri (which should be an abstract sumti) with one of the places of the abstracted-over bridi.</para>
@@ -648,8 +604,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="JOI" xreflabel="JOI" />
-      selma'o JOI (
-      <xref linkend="section-non-logical-connectives" />)
+      selma'o JOI (<xref linkend="section-non-logical-connectives" />)
     </bridgehead>
 
     <para>
@@ -663,8 +618,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="JOhI" xreflabel="JOhI" />
-      selma'o JOhI (
-      <xref linkend="section-vectors-matrices" />)
+      selma'o JOhI (<xref linkend="section-vectors-matrices" />)
     </bridgehead>
 
     <para>
@@ -684,8 +638,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="KE" xreflabel="KE" />
-      selma'o KE (
-      <xref linkend="section-ke-grouping" />)
+      selma'o KE (<xref linkend="section-ke-grouping" />)
     </bridgehead>
 
     <para>
@@ -710,8 +663,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="KEI" xreflabel="KEI" />
-      selma'o KEI (
-      <xref linkend="section-syntax" />)
+      selma'o KEI (<xref linkend="section-syntax" />)
     </bridgehead>
 
     <para>
@@ -725,8 +677,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="KEhE" xreflabel="KEhE" />
-      selma'o KEhE (
-      <xref linkend="section-ke-grouping" />)
+      selma'o KEhE (<xref linkend="section-ke-grouping" />)
     </bridgehead>
 
     <para>
@@ -740,8 +691,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="KI" xreflabel="KI" />
-      selma'o KI (
-      <xref linkend="section-sticky-tenses" />)
+      selma'o KI (<xref linkend="section-sticky-tenses" />)
     </bridgehead>
 
     <para>
@@ -750,8 +700,7 @@
     </para>
     <bridgehead>
       <anchor xml:id="KOhA" xreflabel="KOhA" />
-      selma'o KOhA (
-      <xref linkend="section-anaphoric-cmavo-introduction" />)
+      selma'o KOhA (<xref linkend="section-anaphoric-cmavo-introduction" />)
     </bridgehead>
 
     <para>A general selma'o which contains all cmavo which can substitute for sumti. These cmavo are divided into several groups.</para>
@@ -765,8 +714,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="KU" xreflabel="KU" />
-      selma'o KU (
-      <xref linkend="section-basic-descriptors" />,
+      selma'o KU (<xref linkend="section-basic-descriptors" />,
       <xref linkend="section-tenses-introduction" />)
     </bridgehead>
 
@@ -787,8 +735,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="KUhE" xreflabel="KUhE" />
-      selma'o KUhE (
-      <xref linkend="section-forethought" />)
+      selma'o KUhE (<xref linkend="section-forethought" />)
     </bridgehead>
 
     <para>
@@ -805,8 +752,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="KUhO" xreflabel="KUhO" />
-      selma'o KUhO (
-      <xref linkend="section-poi" />)
+      selma'o KUhO (<xref linkend="section-poi" />)
     </bridgehead>
 
     <para>
@@ -819,8 +765,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LA" xreflabel="LA" />
-      selma'o LA (
-      <xref linkend="section-basic-descriptors" />)
+      selma'o LA (<xref linkend="section-basic-descriptors" />)
     </bridgehead>
 
     <para>
@@ -835,8 +780,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LAU" xreflabel="LAU" />
-      selma'o LAU (
-      <xref linkend="section-lerfu-cmavo-summary" />)
+      selma'o LAU (<xref linkend="section-lerfu-cmavo-summary" />)
     </bridgehead>
 
     <para>Combines with the following alphabetic letter to represent a single marker: change from lower to upper case, change of font, punctuation, etc.</para>
@@ -847,8 +791,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LAhE" xreflabel="LAhE" />
-      selma'o LAhE (
-      <xref linkend="section-sumti-qualifiers" />)
+      selma'o LAhE (<xref linkend="section-sumti-qualifiers" />)
     </bridgehead>
 
     <para>
@@ -865,8 +808,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LE" xreflabel="LE" />
-      selma'o LE (
-      <xref linkend="section-basic-descriptors" />)
+      selma'o LE (<xref linkend="section-basic-descriptors" />)
     </bridgehead>
 
     <para>
@@ -880,8 +822,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LEhU" xreflabel="LEhU" />
-      selma'o LEhU (
-      <xref linkend="section-quotations" />)
+      selma'o LEhU (<xref linkend="section-quotations" />)
     </bridgehead>
 
     <para>
@@ -895,8 +836,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LI" xreflabel="LI" />
-      selma'o LI (
-      <xref linkend="section-simple-infix" />)
+      selma'o LI (<xref linkend="section-simple-infix" />)
     </bridgehead>
 
     <para>
@@ -912,8 +852,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LIhU" xreflabel="LIhU" />
-      selma'o LIhU (
-      <xref linkend="section-quotations" />)
+      selma'o LIhU (<xref linkend="section-quotations" />)
     </bridgehead>
 
     <para>
@@ -926,8 +865,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LOhO" xreflabel="LOhO" />
-      selma'o LOhO (
-      <xref linkend="section-connectives-within-mekso" />)
+      selma'o LOhO (<xref linkend="section-connectives-within-mekso" />)
     </bridgehead>
 
     <para>
@@ -943,8 +881,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LOhU" xreflabel="LOhU" />
-      selma'o LOhU (
-      <xref linkend="section-quotations" />)
+      selma'o LOhU (<xref linkend="section-quotations" />)
     </bridgehead>
 
     <para>
@@ -958,8 +895,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LU" xreflabel="LU" />
-      selma'o LU (
-      <xref linkend="section-quotations" />)
+      selma'o LU (<xref linkend="section-quotations" />)
     </bridgehead>
 
     <para>
@@ -972,8 +908,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LUhU" xreflabel="LUhU" />
-      selma'o LUhU (
-      <xref linkend="section-sumti-qualifiers" />)
+      selma'o LUhU (<xref linkend="section-sumti-qualifiers" />)
     </bridgehead>
 
     <para>
@@ -991,8 +926,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="MAI" xreflabel="MAI" />
-      selma'o MAI (
-      <xref linkend="section-other-mekso-uses" />,
+      selma'o MAI (<xref linkend="section-other-mekso-uses" />,
       <xref linkend="section-structure-introduction" />)
     </bridgehead>
 
@@ -1004,8 +938,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="MAhO" xreflabel="MAhO" />
-      selma'o MAhO (
-      <xref linkend="section-forethought" />)
+      selma'o MAhO (<xref linkend="section-forethought" />)
     </bridgehead>
 
     <para>
@@ -1022,8 +955,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ME" xreflabel="ME" />
-      selma'o ME (
-      <xref linkend="section-me-selbri" />,
+      selma'o ME (<xref linkend="section-me-selbri" />,
       <xref linkend="section-mekso-introduction" />)
     </bridgehead>
 
@@ -1038,8 +970,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="MEhU" xreflabel="MEhU" />
-      selma'o MEhU (
-      <xref linkend="section-place-conversion" />)
+      selma'o MEhU (<xref linkend="section-place-conversion" />)
     </bridgehead>
 
     <para>
@@ -1052,8 +983,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="MOI" xreflabel="MOI" />
-      selma'o MOI (
-      <xref linkend="section-place-conversion" />,
+      selma'o MOI (<xref linkend="section-place-conversion" />,
       <xref linkend="section-lojban-within-mekso" />)
     </bridgehead>
 
@@ -1065,8 +995,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="MOhE" xreflabel="MOhE" />
-      selma'o MOhE (
-      <xref linkend="section-lojban-within-mekso" />)
+      selma'o MOhE (<xref linkend="section-lojban-within-mekso" />)
     </bridgehead>
 
     <para>
@@ -1084,8 +1013,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="MOhI" xreflabel="MOhI" />
-      selma'o MOhI (
-      <xref linkend="section-movement" />)
+      selma'o MOhI (<xref linkend="section-movement" />)
     </bridgehead>
 
     <para>
@@ -1100,8 +1028,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NA" xreflabel="NA" />
-      selma'o NA (
-      <xref linkend="section-six-types" />,
+      selma'o NA (<xref linkend="section-six-types" />,
       <xref linkend="section-other-negation" />)
     </bridgehead>
 
@@ -1114,16 +1041,14 @@
     <para>Also used to construct logical connective compound cmavo.</para>
     <bridgehead>
       <anchor xml:id="NAI" xreflabel="NAI" />
-      selma'o NAI (
-      <xref linkend="section-six-types" />,
+      selma'o NAI (<xref linkend="section-six-types" />,
       <xref linkend="section-other-negation" />)
     </bridgehead>
 
     <para>Negates the previous word, but can only be used with certain selma'o as specified by the grammar.</para>
     <bridgehead>
       <anchor xml:id="NAhE" xreflabel="NAhE" />
-      selma'o NAhE (
-      <xref linkend="section-nahe" />)
+      selma'o NAhE (<xref linkend="section-nahe" />)
     </bridgehead>
 
     <para>
@@ -1139,8 +1064,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NAhU" xreflabel="NAhU" />
-      selma'o NAhU (
-      <xref linkend="section-lojban-within-mekso" />)
+      selma'o NAhU (<xref linkend="section-lojban-within-mekso" />)
     </bridgehead>
 
     <para>
@@ -1159,14 +1083,11 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NIhE" xreflabel="NIhE" />
-      selma'o NIhE (
-      <xref linkend="section-lojban-within-mekso" />)
+      selma'o NIhE (<xref linkend="section-lojban-within-mekso" />)
     </bridgehead>
 
     <para>
-      Creates a mathematical operand from a selbri, such as a “
-      <valsi>ni</valsi>
-      ” abstraction. Terminated by
+      Creates a mathematical operand from a selbri, such as a “<valsi>ni</valsi>” abstraction. Terminated by
       <xref linkend="TEhU" />.
     </para>
     <interlinear-gloss>
@@ -1184,15 +1105,13 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NIhO" xreflabel="NIhO" />
-      selma'o NIhO (
-      <xref linkend="section-niho" />)
+      selma'o NIhO (<xref linkend="section-niho" />)
     </bridgehead>
 
     <para>Marks the beginning of a new paragraph, and indicates whether it contains old or new subject matter.</para>
     <bridgehead>
       <anchor xml:id="NOI" xreflabel="NOI" />
-      selma'o NOI (
-      <xref linkend="section-poi" />)
+      selma'o NOI (<xref linkend="section-poi" />)
     </bridgehead>
 
     <para>
@@ -1206,8 +1125,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NU" xreflabel="NU" />
-      selma'o NU (
-      <xref linkend="section-syntax" />)
+      selma'o NU (<xref linkend="section-syntax" />)
     </bridgehead>
 
     <para>
@@ -1220,8 +1138,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NUhA" xreflabel="NUhA" />
-      selma'o NUhA (
-      <xref linkend="section-other-mekso-uses" />)
+      selma'o NUhA (<xref linkend="section-other-mekso-uses" />)
     </bridgehead>
 
     <para>
@@ -1234,8 +1151,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NUhI" xreflabel="NUhI" />
-      selma'o NUhI (
-      <xref linkend="section-termsets" />,
+      selma'o NUhI (<xref linkend="section-termsets" />,
       <xref linkend="section-quantifier-grouping" />)
     </bridgehead>
 
@@ -1253,8 +1169,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NUhU" xreflabel="NUhU" />
-      selma'o NUhU (
-      <xref linkend="section-termsets" />)
+      selma'o NUhU (<xref linkend="section-termsets" />)
     </bridgehead>
 
     <para>
@@ -1271,8 +1186,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="PA" xreflabel="PA" />
-      selma'o PA (
-      <xref linkend="section-mekso-numbers" />)
+      selma'o PA (<xref linkend="section-mekso-numbers" />)
     </bridgehead>
 
     <para>
@@ -1285,8 +1199,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="PEhE" xreflabel="PEhE" />
-      selma'o PEhE (
-      <xref linkend="section-termsets" />)
+      selma'o PEhE (<xref linkend="section-termsets" />)
     </bridgehead>
 
     <para>
@@ -1300,8 +1213,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="PEhO" xreflabel="PEhO" />
-      selma'o PEhO (
-      <xref linkend="section-forethought" />)
+      selma'o PEhO (<xref linkend="section-forethought" />)
     </bridgehead>
 
     <para>
@@ -1314,8 +1226,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="PU" xreflabel="PU" />
-      selma'o PU (
-      <xref linkend="section-temporal-tenses" />)
+      selma'o PU (<xref linkend="section-temporal-tenses" />)
     </bridgehead>
 
     <para>Specifies simple time directions (future, past, or neither).</para>
@@ -1326,8 +1237,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="RAhO" xreflabel="RAhO" />
-      selma'o RAhO (
-      <xref linkend="section-ri-gohi-series" />)
+      selma'o RAhO (<xref linkend="section-ri-gohi-series" />)
     </bridgehead>
 
     <para>
@@ -1346,8 +1256,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ROI" xreflabel="ROI" />
-      selma'o ROI (
-      <xref linkend="section-interval-properties" />)
+      selma'o ROI (<xref linkend="section-interval-properties" />)
     </bridgehead>
 
     <para>When suffixed to a number, makes an extensional tense (e.g. once, twice, many times).</para>
@@ -1357,8 +1266,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="SA" xreflabel="SA" />
-      selma'o SA (
-      <xref linkend="section-erasure" />)
+      selma'o SA (<xref linkend="section-erasure" />)
     </bridgehead>
 
     <para>Erases the previous phrase or sentence. (No official decision ever settled the precise rule for
@@ -1370,8 +1278,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="SE" xreflabel="SE" />
-      selma'o SE (
-      <xref linkend="section-place-conversion" />,
+      selma'o SE (<xref linkend="section-place-conversion" />,
       <xref linkend="section-SE" />)
     </bridgehead>
 
@@ -1384,8 +1291,7 @@
     <para>Also used in constructing connective and modal compound cmavo.</para>
     <bridgehead>
       <anchor xml:id="SEI" xreflabel="SEI" />
-      selma'o SEI (
-      <xref linkend="section-parentheses" />)
+      selma'o SEI (<xref linkend="section-parentheses" />)
     </bridgehead>
 
     <para>
@@ -1398,8 +1304,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="SEhU" xreflabel="SEhU" />
-      selma'o SEhU (
-      <xref linkend="section-parentheses" />)
+      selma'o SEhU (<xref linkend="section-parentheses" />)
     </bridgehead>
 
     <para>
@@ -1414,8 +1319,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="SI" xreflabel="SI" />
-      selma'o SI (
-      <xref linkend="section-erasure" />)
+      selma'o SI (<xref linkend="section-erasure" />)
     </bridgehead>
 
     <para>Erases the previous single word.</para>
@@ -1425,8 +1329,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="SOI" xreflabel="SOI" />
-      selma'o SOI (
-      <xref linkend="section-voha-series" />)
+      selma'o SOI (<xref linkend="section-voha-series" />)
     </bridgehead>
 
     <para>Marks reciprocity between two sumti (like “vice versa” in English).</para>
@@ -1437,15 +1340,13 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="SU" xreflabel="SU" />
-      selma'o SU (
-      <xref linkend="section-erasure" />)
+      selma'o SU (<xref linkend="section-erasure" />)
     </bridgehead>
 
     <para>Closes and erases the entire previous discourse.</para>
     <bridgehead>
       <anchor xml:id="TAhE" xreflabel="TAhE" />
-      selma'o TAhE (
-      <xref linkend="section-interval-properties" />)
+      selma'o TAhE (<xref linkend="section-interval-properties" />)
     </bridgehead>
 
     <para>A tense modifier specifying frequencies within an interval of time or space (regularly, habitually, etc.).</para>
@@ -1455,8 +1356,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="TEI" xreflabel="TEI" />
-      selma'o TEI (
-      <xref linkend="section-accents" />)
+      selma'o TEI (<xref linkend="section-accents" />)
     </bridgehead>
 
     <para>
@@ -1470,8 +1370,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="TEhU" xreflabel="TEhU" />
-      selma'o TEhU (
-      <xref linkend="section-vectors-matrices" />)
+      selma'o TEhU (<xref linkend="section-vectors-matrices" />)
     </bridgehead>
 
     <para>
@@ -1495,8 +1394,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="TO" xreflabel="TO" />
-      selma'o TO (
-      <xref linkend="section-parentheses" />)
+      selma'o TO (<xref linkend="section-parentheses" />)
     </bridgehead>
 
     <para>
@@ -1514,8 +1412,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="TOI" xreflabel="TOI" />
-      selma'o TOI (
-      <xref linkend="section-parentheses" />)
+      selma'o TOI (<xref linkend="section-parentheses" />)
     </bridgehead>
 
     <para>
@@ -1533,8 +1430,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="TUhE" xreflabel="TUhE" />
-      selma'o TUhE (
-      <xref linkend="section-i" />)
+      selma'o TUhE (<xref linkend="section-i" />)
     </bridgehead>
 
     <para>
@@ -1552,8 +1448,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="TUhU" xreflabel="TUhU" />
-      selma'o TUhU (
-      <xref linkend="section-i" />)
+      selma'o TUhU (<xref linkend="section-i" />)
     </bridgehead>
 
     <para>
@@ -1562,8 +1457,7 @@
     </para>
     <bridgehead>
       <anchor xml:id="UI" xreflabel="UI" />
-      selma'o UI (
-      <xref linkend="section-attitudinals-introduction" />)
+      selma'o UI (<xref linkend="section-attitudinals-introduction" />)
     </bridgehead>
 
     <para>Particles which indicate the speaker's emotional state or source of knowledge, or the present stage of discourse.</para>
@@ -1574,8 +1468,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="VA" xreflabel="VA" />
-      selma'o VA (
-      <xref linkend="section-spatial-tenses" />)
+      selma'o VA (<xref linkend="section-spatial-tenses" />)
     </bridgehead>
 
     <para>A tense indicating distance in space (near, far, or neither).</para>
@@ -1586,8 +1479,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="VAU" xreflabel="VAU" />
-      selma'o VAU (
-      <xref linkend="section-compound-bridi" />)
+      selma'o VAU (<xref linkend="section-compound-bridi" />)
     </bridgehead>
 
     <para>
@@ -1605,8 +1497,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="VEI" xreflabel="VEI" />
-      selma'o VEI (
-      <xref linkend="section-simple-infix" />)
+      selma'o VEI (<xref linkend="section-simple-infix" />)
     </bridgehead>
 
     <para>
@@ -1638,15 +1529,13 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="VEhA" xreflabel="VEhA" />
-      selma'o VEhA (
-      <xref linkend="section-interval-sizes" />)
+      selma'o VEhA (<xref linkend="section-interval-sizes" />)
     </bridgehead>
 
     <para>A tense indicating the size of an interval in space (long, medium, or short).</para>
     <bridgehead>
       <anchor xml:id="VEhO" xreflabel="VEhO" />
-      selma'o VEhO (
-      <xref linkend="section-questions-and-answers" />)
+      selma'o VEhO (<xref linkend="section-questions-and-answers" />)
     </bridgehead>
 
     <para>
@@ -1678,8 +1567,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="VIhA" xreflabel="VIhA" />
-      selma'o VIhA (
-      <xref linkend="section-dimensionality" />)
+      selma'o VIhA (<xref linkend="section-dimensionality" />)
     </bridgehead>
 
     <para>A tense indicating dimensionality in space (line, plane, volume, or space-time interval).</para>
@@ -1694,8 +1582,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="VUhO" xreflabel="VUhO" />
-      selma'o VUhO (
-      <xref linkend="section-vuho" />)
+      selma'o VUhO (<xref linkend="section-vuho" />)
     </bridgehead>
 
     <para>Attaches relative clauses or phrases to a whole (possibly connected) sumti, rather than simply to the leftmost portion of the sumti.</para>
@@ -1706,8 +1593,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="VUhU" xreflabel="VUhU" />
-      selma'o VUhU (
-      <xref linkend="section-simple-infix" />)
+      selma'o VUhU (<xref linkend="section-simple-infix" />)
     </bridgehead>
 
     <para>
@@ -1723,8 +1609,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="XI" xreflabel="XI" />
-      selma'o XI (
-      <xref linkend="section-subscripts-math" />)
+      selma'o XI (<xref linkend="section-subscripts-math" />)
     </bridgehead>
 
     <para>The subscript marker: the following number or lerfu string is a subscript for whatever precedes it.</para>
@@ -1740,8 +1625,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="Y" xreflabel="Y" />
-      selma'o Y (
-      <xref linkend="section-hesitation" />)
+      selma'o Y (<xref linkend="section-hesitation" />)
     </bridgehead>
 
     <para>Hesitation noise: content-free, but holds the floor or continues the conversation. It is different from silence in that silence may be interpreted as having nothing more to say.</para>
@@ -1751,8 +1635,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZAhO" xreflabel="ZAhO" />
-      selma'o ZAhO (
-      <xref linkend="section-event-contours" />)
+      selma'o ZAhO (<xref linkend="section-event-contours" />)
     </bridgehead>
 
     <para>A tense modifier specifying the contour of an event (e.g. beginning, ending, continuing).</para>
@@ -1763,8 +1646,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZEI" xreflabel="ZEI" />
-      selma'o ZEI (
-      <xref linkend="section-rafsi" />)
+      selma'o ZEI (<xref linkend="section-rafsi" />)
     </bridgehead>
 
     <para>A morphological glue word, which joins the two words it stands between into the equivalent of a lujvo.</para>
@@ -1775,8 +1657,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZEhA" xreflabel="ZEhA" />
-      selma'o ZEhA (
-      <xref linkend="section-interval-sizes" />)
+      selma'o ZEhA (<xref linkend="section-interval-sizes" />)
     </bridgehead>
 
     <para>A tense indicating the size of an interval in time (long, medium, or short).</para>
@@ -1787,8 +1668,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZI" xreflabel="ZI" />
-      selma'o ZI (
-      <xref linkend="section-temporal-tenses" />)
+      selma'o ZI (<xref linkend="section-temporal-tenses" />)
     </bridgehead>
 
     <para>A tense indicating distance in time (a long, medium or short time ago or in the future).</para>
@@ -1799,8 +1679,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZIhE" xreflabel="ZIhE" />
-      selma'o ZIhE (
-      <xref linkend="section-zihe" />)
+      selma'o ZIhE (<xref linkend="section-zihe" />)
     </bridgehead>
 
     <para>Joins multiple relative phrases or clauses which apply to the same sumti. Although generally translated with “and”, it is not considered a logical connective.</para>
@@ -1816,8 +1695,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZO" xreflabel="ZO" />
-      selma'o ZO (
-      <xref linkend="section-more-quotations" />)
+      selma'o ZO (<xref linkend="section-more-quotations" />)
     </bridgehead>
 
     <para>Single-word quotation: quotes the following single Lojban word.</para>
@@ -1827,8 +1705,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZOI" xreflabel="ZOI" />
-      selma'o ZOI (
-      <xref linkend="section-more-quotations" />)
+      selma'o ZOI (<xref linkend="section-more-quotations" />)
     </bridgehead>
 
     <para>Non-Lojban quotation: quotes any text using a delimiting word (which can be any single Lojban word) placed before and after the text. The delimiting word must not appear in the text, and must be separated from the text by pauses.</para>
@@ -1838,8 +1715,7 @@
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZOhU" xreflabel="ZOhU" />
-      selma'o ZOhU (
-      <xref linkend="section-da-and-zohu" />,
+      selma'o ZOhU (<xref linkend="section-da-and-zohu" />,
       <xref linkend="section-topic-comments" />)
     </bridgehead>
 

@@ -42,7 +42,7 @@ jobs:
         run: |
           ruby scripts/test-lint-place-names.rb
           ruby scripts/lint-place-names.rb chapters/*.xml
-      - name: No space before punctuation after inline elements
+      - name: No space between punctuation and inline elements
         run: |
           ruby scripts/test-lint-punctuation-spacing.rb
           ruby scripts/lint-punctuation-spacing.rb chapters/*.xml

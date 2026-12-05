@@ -1230,11 +1230,9 @@
       </indexterm>
       The binary metaphor
       <quote>father mother</quote>
-      can refer to a paternal grandmother (
-      <quote>a father-ly type of mother</quote>), while
+      can refer to a paternal grandmother (<quote>a father-ly type of mother</quote>), while
       <quote>mother father</quote>
-      can refer to a maternal grandfather (
-      <quote>a mother-ly type of father</quote>). In Lojban, these become the tanru
+      can refer to a maternal grandfather (<quote>a mother-ly type of father</quote>). In Lojban, these become the tanru
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-4wK9">
       <title>
@@ -1557,8 +1555,7 @@
       </indexterm>
       For example,
       <valsi>zmadu</valsi>
-      (
-      <quote>more than</quote>) has the two short rafsi
+      (<quote>more than</quote>) has the two short rafsi
       <rafsi>zma</rafsi>
       and
       <rafsi>mau</rafsi>
@@ -1574,8 +1571,7 @@
       (Lojban
       <valsi>labmau</valsi>). On the other hand,
       <valsi>bakri</valsi>
-      (
-      <quote>chalk</quote>) has no short rafsi, so a lujvo built on it, such as
+      (<quote>chalk</quote>) has no short rafsi, so a lujvo built on it, such as
       <valsi valid="maybe">bakryta'o</valsi>
       (<quote>chalkboard</quote>), must use a long rafsi.
     </para>
@@ -1857,15 +1853,13 @@
       </indexterm>
       Thus, the tanru
       <jbophrase>pante tavla</jbophrase>
-      (
-      <quote>protest talk</quote>) cannot produce the lujvo
+      (<quote>protest talk</quote>) cannot produce the lujvo
       <valsi valid="false">patta'a</valsi>, because
       <morphology>tt</morphology>
       is not a permissible consonant pair; the lujvo must be
       <valsi>patyta'a</valsi>. Similarly, the tanru
       <jbophrase>mudri siclu</jbophrase>
-      (
-      <quote>wooden whistle</quote>) cannot form the lujvo
+      (<quote>wooden whistle</quote>) cannot form the lujvo
       <valsi valid="false">mudsiclu</valsi>; instead,
       <valsi>mudysiclu</valsi>
       must be used. (A classical lujvo must have a consonant cluster within its first five letters, and at first sight
@@ -1954,8 +1948,7 @@
       <valsi>zuljma</valsi>
       are all legitimate and equivalent forms made from the tanru
       <jbophrase>zunle jamfu</jbophrase>
-      (
-      <quote>left foot</quote>). Of these,
+      (<quote>left foot</quote>). Of these,
       <valsi>zuljma</valsi>
       is the preferred one since it is the shortest; it thus is likely to be the form listed in a Lojban dictionary.
     </para>
@@ -1983,8 +1976,7 @@
     r-hyphen when the following rafsi begins with
       <letteral>r</letteral>. For example, the tanru
       <jbophrase>rokci renro</jbophrase>
-      (
-      <quote>rock throw</quote>) cannot be expressed as
+      (<quote>rock throw</quote>) cannot be expressed as
       <valsi valid="false">ro'ire'o</valsi>
       (which breaks up into two cmavo), nor can it be
       <valsi valid="false">ro'irre'o</valsi>
@@ -2549,8 +2541,7 @@
       <rafsi>cirl-</rafsi>
       represents
       <valsi>cirla</valsi>
-      (
-      <quote>cheese</quote>).
+      (<quote>cheese</quote>).
     </para>
     <example role="lojbanization-example" xml:id="example-random-id-DQju">
       <title>
@@ -2584,8 +2575,7 @@
       <rafsi>sinc-</rafsi>
       represents
       <valsi>since</valsi>
-      (
-      <quote>snake</quote>).
+      (<quote>snake</quote>).
     </para>
     <example role="lojbanization-example" xml:id="example-random-id-TFzH">
       <title>
@@ -2676,8 +2666,7 @@
       <rafsi>ler-</rafsi>
       represents
       <valsi>lerfu</valsi>
-      (
-      <quote>letter</quote>). Note the l-hyphen in "lerldjamo", since "lerndjamo" contains the forbidden cluster "ndj".
+      (<quote>letter</quote>). Note the l-hyphen in "lerldjamo", since "lerndjamo" contains the forbidden cluster "ndj".
     </para>
 
     <para>
@@ -2730,8 +2719,7 @@
       <rafsi>cmac-</rafsi>
       is the rafsi for
       <valsi>cmaci</valsi>
-      (
-      <quote>mathematics</quote>). The architectural sense of
+      (<quote>mathematics</quote>). The architectural sense of
       <quote>integral</quote>
       might be conveyed with
       <valsi valid="maybe">dinjrnintegrale</valsi>
@@ -3909,64 +3897,56 @@
             <tr>
               <td>CVC/CV (final)</td>
               <td>
-                (
-                <rafsi>-sarji</rafsi>)
+                (<rafsi>-sarji</rafsi>)
               </td>
               <td>1</td>
             </tr>
             <tr>
               <td>CVC/C</td>
               <td>
-                (
-                <rafsi>-sarj-</rafsi>)
+                (<rafsi>-sarj-</rafsi>)
               </td>
               <td>2</td>
             </tr>
             <tr>
               <td>CCVCV (final)</td>
               <td>
-                (
-                <rafsi>-zbasu</rafsi>)
+                (<rafsi>-zbasu</rafsi>)
               </td>
               <td>3</td>
             </tr>
             <tr>
               <td>CCVC</td>
               <td>
-                (
-                <rafsi>-zbas-</rafsi>)
+                (<rafsi>-zbas-</rafsi>)
               </td>
               <td>4</td>
             </tr>
             <tr>
               <td>CVC</td>
               <td>
-                (
-                <rafsi>-nun-</rafsi>)
+                (<rafsi>-nun-</rafsi>)
               </td>
               <td>5</td>
             </tr>
             <tr>
               <td>CVV with an apostrophe</td>
               <td>
-                (
-                <rafsi>-ta'u-</rafsi>)
+                (<rafsi>-ta'u-</rafsi>)
               </td>
               <td>6</td>
             </tr>
             <tr>
               <td>CCV</td>
               <td>
-                (
-                <rafsi>-zba-</rafsi>)
+                (<rafsi>-zba-</rafsi>)
               </td>
               <td>7</td>
             </tr>
             <tr>
               <td>CVV with no apostrophe</td>
               <td>
-                (
-                <rafsi>-sai-</rafsi>)
+                (<rafsi>-sai-</rafsi>)
               </td>
               <td>8</td>
             </tr>
@@ -4540,8 +4520,7 @@
           <indexterm type="general"><primary>gismu</primary><secondary>creation</secondary>
             <tertiary>scoring rules</tertiary>
           </indexterm>
-          At least one word was found in each of the six source languages (Chinese, English, Hindi, Spanish, Russian, Arabic) corresponding to the proposed gismu. This word was rendered into Lojban phonetics rather liberally: consonant clusters consisting of a stop and the corresponding fricative were simplified to just the fricative (
-          <morphology>tc</morphology>
+          At least one word was found in each of the six source languages (Chinese, English, Hindi, Spanish, Russian, Arabic) corresponding to the proposed gismu. This word was rendered into Lojban phonetics rather liberally: consonant clusters consisting of a stop and the corresponding fricative were simplified to just the fricative (<morphology>tc</morphology>
           became
           <letteral>c</letteral>,
           <morphology>dj</morphology>

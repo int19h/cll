@@ -7,7 +7,7 @@
   </mediaobject>
   <section xml:id="section-mekso-introduction">
     <title><anchor xml:id="c18s1" />Introductory</title>
-    <para>      lojbau mekso (      <quote>Lojbanic mathematical-expression</quote>) is the part of the Lojban language that is tailored for expressing statements of a mathematical character, or for adding numerical information to non-mathematical statements. Its formal design goals include:    </para>    <orderedlist>
+    <para>      lojbau mekso (<quote>Lojbanic mathematical-expression</quote>) is the part of the Lojban language that is tailored for expressing statements of a mathematical character, or for adding numerical information to non-mathematical statements. Its formal design goals include:    </para>    <orderedlist>
       <listitem>
         <para>
           <indexterm type="general"><primary>mekso goal</primary><secondary>for mathematical writing</secondary>
@@ -1369,8 +1369,7 @@
         <td>
           <definition>
             <content>
-              <place>x1</place> is less than or equal to <place>x2</place> [
-              <valsi>du</valsi>
+              <place>x1</place> is less than or equal to <place>x2</place> [<valsi>du</valsi>
               <valsi>ja</valsi>
               <valsi>mleca</valsi>, equal or less]
             </content>
@@ -1384,8 +1383,7 @@
         <td>
           <definition>
             <content>
-              <place>x1</place> is greater than or equal to <place>x2</place> [
-              <valsi>du</valsi>
+              <place>x1</place> is greater than or equal to <place>x2</place> [<valsi>du</valsi>
               <valsi>ja</valsi>
               <valsi>zmadu</valsi>, equal or greater]
             </content>
@@ -1399,8 +1397,7 @@
         <td>
           <definition>
             <content>
-              <place>x1</place> is similar to <place>x2</place> [
-              <valsi>tarmi</valsi>
+              <place>x1</place> is similar to <place>x2</place> [<valsi>tarmi</valsi>
               <valsi>dunli</valsi>, shape-equal]
             </content>
           </definition>
@@ -1413,8 +1410,7 @@
         <td>
           <definition>
             <content>
-              <place>x1</place> is isomorphic to <place>x2</place> [
-              <valsi>stura</valsi>
+              <place>x1</place> is isomorphic to <place>x2</place> [<valsi>stura</valsi>
               <valsi>dunli</valsi>, structure-equal]
             </content>
           </definition>
@@ -1437,8 +1433,7 @@
         <td>
           <definition>
             <content>
-              <place>x1</place> is a subset of set <place>x2</place> [
-              <valsi>girzu</valsi>
+              <place>x1</place> is a subset of set <place>x2</place> [<valsi>girzu</valsi>
               <valsi>pagbu</valsi>, set-part]
             </content>
           </definition>
@@ -1451,8 +1446,7 @@
         <td>
           <definition>
             <content>
-              <place>x1</place> is approximately equal to <place>x2</place> [
-              <valsi>namcu</valsi>
+              <place>x1</place> is approximately equal to <place>x2</place> [<valsi>namcu</valsi>
               <valsi>jibni</valsi>, number-near]
             </content>
           </definition>
@@ -1996,8 +1990,7 @@
       </indexterm>
       If
       <valsi>ji'i</valsi>
-      appears at the end of a number, it indicates that the number has been rounded. In addition, it can then be followed by a sign cmavo (
-      <valsi>ma'u</valsi>
+      appears at the end of a number, it indicates that the number has been rounded. In addition, it can then be followed by a sign cmavo (<valsi>ma'u</valsi>
       or
       <valsi>ni'u</valsi>), which indicate truncation towards positive or negative infinity respectively.
     </para>
@@ -4847,8 +4840,7 @@
       <cmavo-entry>
         <selmaho>LI</selmaho>
         <description>
-          mekso articles (
-          <valsi>li</valsi>
+          mekso articles (<valsi>li</valsi>
           and
           <valsi>me'o</valsi>)
         </description>
@@ -4861,8 +4853,7 @@
       <cmavo-entry>
         <selmaho>MOI</selmaho>
         <description>
-          creates mekso selbri (
-          <valsi>moi</valsi>,
+          creates mekso selbri (<valsi>moi</valsi>,
           <valsi>mei</valsi>,
           <valsi>si'e</valsi>, and
           <valsi>cu'o</valsi>, see

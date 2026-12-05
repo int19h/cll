@@ -492,11 +492,9 @@
       <letteral>j</letteral>,
       <letteral>s</letteral>, and
       <letteral>x</letteral>
-      require special attention for speakers of English, either because they are ambiguous in the orthography of English (
-      <letteral>c</letteral>,
+      require special attention for speakers of English, either because they are ambiguous in the orthography of English (<letteral>c</letteral>,
       <letteral>g</letteral>,
-      <letteral>s</letteral>), or because they are strikingly different in Lojban (
-      <letteral>c</letteral>,
+      <letteral>s</letteral>), or because they are strikingly different in Lojban (<letteral>c</letteral>,
       <letteral>j</letteral>,
       <letteral>x</letteral>). The English
       <quote>c</quote>      represents three different sounds,
@@ -2118,8 +2116,7 @@
       </indexterm>
       Most Lojban words are stressed on the next-to-the-last, or penultimate, syllable. In counting syllables, however, syllables whose vowel is
       <letteral>y</letteral>
-      or which contain a syllabic consonant (
-      <letteral>l</letteral>,
+      or which contain a syllabic consonant (<letteral>l</letteral>,
       <letteral>m</letteral>,
       <letteral>n</letteral>, or
       <letteral>r</letteral>) are never counted. (The Lojban term for penultimate stress is

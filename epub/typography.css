@@ -6,6 +6,13 @@ body {
   font-size: inherit;
 }
 
+/* The EPUB glossary has one column. Keep its heading and introduction
+   from spanning the reader's page columns. */
+body.epub section.glossary .titlepage *,
+body.epub section.glossary > p {
+  column-span: none;
+}
+
 h1 {
   font-size: 1.5em;
 }

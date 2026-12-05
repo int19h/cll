@@ -41,6 +41,8 @@ ruby scripts/lint-mathml-tokens.rb chapters/*.xml
 ruby scripts/test-inline-math.rb
 ruby scripts/test-lint-place-names.rb
 ruby scripts/lint-place-names.rb chapters/*.xml
+ruby scripts/test-lint-selmaho-markup.rb
+ruby scripts/lint-selmaho-markup.rb chapters/*.xml
 ruby scripts/test-lint-punctuation-spacing.rb
 ruby scripts/lint-punctuation-spacing.rb chapters/*.xml
 python3 scripts/test-lint-undotted-cmevla.py
@@ -108,6 +110,7 @@ node tests/test-prince-index.js
 | Chapter artwork | Chapters 1 to 21 each use one chapter picture. Each picture is a large RGBA PNG in `assets/media/`. No unreferenced chapter picture is shipped. The chapter 2 diagram keeps its size and padding. `orig/` holds the diagram source `chapter-2-diagram.svg` and no other `chapter-*.svg`. | `python3 scripts/test-chapter-pictures.py` |
 | MathML glyphs | Chapter math uses explicit glyphs for minus signs, primes, and multiplication stars. | `ruby scripts/lint-mathml-tokens.rb chapters/*.xml` |
 | Place names | Chapter place names use `<place>x1</place>`. | `ruby scripts/lint-place-names.rb chapters/*.xml` |
+| selma'o and cmavo markup | Every `<selmaho>` holds a selma'o name (or `+`/`/` combination, or the chapter 19 terminator placeholders `various` and `(none)`), and no Lojban `<cmavo>` holds a selma'o name. | `ruby scripts/test-lint-selmaho-markup.rb` and `ruby scripts/lint-selmaho-markup.rb chapters/*.xml` |
 | Punctuation spacing | No whitespace (newline or spaces) separates an inline element end (`/>` or `</…>`) from following prose punctuation (`,`, `.`, `;`, `:`, `)`, `]`, `!`, `?`, `”`, `’`), or opening punctuation (`(`, `[`, `“`, `‘`) from a following inline element, or sits at the inner leading/trailing edges of punctuation-wrapping elements (`<quote>`, `<citetitle>`, inline `<simplelist>/<member>`, `<elidable>`), skipping Lojban/interlinear, verbatim/literal, and math elements, quoted Lojban (`xml:lang="jbo"`), ellipses (`...`), and Lojban pause-dot words. `--fix` joins matching punctuation in place. | `ruby scripts/test-lint-punctuation-spacing.rb` and `ruby scripts/lint-punctuation-spacing.rb chapters/*.xml` |
 | Guarded recursive delete | `scripts/safe_rmtree.py` refuses an empty root or path, a root or path with a control character, `/`, the home folder, a repository root, a glob, a path outside the root, and a path that escapes through `..` or a symbolic link. A symbolic-link path is unlinked without touching its target. | `python3 scripts/test-safe-rmtree.py` |
 | Well-formed book | The book header and all chapters together are well-formed XML, with no undefined entity and no duplicate ID | See [Quick run](#quick-run) |

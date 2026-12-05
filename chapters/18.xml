@@ -4921,35 +4921,35 @@
     <para role="allowbreaks" />
     <cmavo-list>
       <cmavo-entry>
-        <selmaho>su'i</selmaho>
+        <cmavo>su'i</cmavo>
         <description>plus</description>
         <description>
           <dbinlinemath>(((a + b) + c) + ...)</dbinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>pi'i</selmaho>
+        <cmavo>pi'i</cmavo>
         <description>times</description>
         <description>
           <dbinlinemath>(((a × b) × c) × ...)</dbinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>vu'u</selmaho>
+        <cmavo>vu'u</cmavo>
         <description>minus</description>
         <description>
           <dbinlinemath>(((a − b) − c) − ...)</dbinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>fe'i</selmaho>
+        <cmavo>fe'i</cmavo>
         <description>divided by</description>
         <description>
           <dbinlinemath>(((a / b) / c) / ...)</dbinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>ju'u</selmaho>
+        <cmavo>ju'u</cmavo>
         <description>number base</description>
         <description>
           numeral string
@@ -4959,7 +4959,7 @@
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>pa'i</selmaho>
+        <cmavo>pa'i</cmavo>
         <description>ratio</description>
         <description>
           the ratio of
@@ -4970,14 +4970,14 @@
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>fa'i</selmaho>
+        <cmavo>fa'i</cmavo>
         <description>reciprocal of/multiplicative inverse</description>
         <description>
           <dbinlinemath>1 / a</dbinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>gei</selmaho>
+        <cmavo>gei</cmavo>
         <description>scientific notation</description>
         <description>
           b × (c [default 10] to the
@@ -4986,13 +4986,13 @@
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>ge'a</selmaho>
+        <cmavo>ge'a</cmavo>
         <description>null operator</description>
         <description>(no operands)</description>
       </cmavo-entry>
 
       <cmavo-entry>
-        <selmaho>de'o</selmaho>
+        <cmavo>de'o</cmavo>
         <description>logarithm</description>
         <description>
           log
@@ -5005,7 +5005,7 @@
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>te'a</selmaho>
+        <cmavo>te'a</cmavo>
         <description>to the power/exponential</description>
         <description>
           <dbinlinemath>a</dbinlinemath>
@@ -5015,7 +5015,7 @@
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>fe'a</selmaho>
+        <cmavo>fe'a</cmavo>
         <description>nth root of/inverse power</description>
         <description>
           b
@@ -5024,57 +5024,57 @@
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>cu'a</selmaho>
+        <cmavo>cu'a</cmavo>
         <description>absolute value/norm</description>
         <description>
           <dbinlinemath>| a |</dbinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>ne'o</selmaho>
+        <cmavo>ne'o</cmavo>
         <description>factorial</description>
         <description>a!</description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>pi'a</selmaho>
+        <cmavo>pi'a</cmavo>
         <description>matrix row vector combiner</description>
         <description>(all operands are row vectors)</description>
       </cmavo-entry>
 
       <cmavo-entry>
-        <selmaho>sa'i</selmaho>
+        <cmavo>sa'i</cmavo>
         <description>matrix column vector combiner</description>
         <description>(all operands are column vectors)</description>
       </cmavo-entry>
 
       <cmavo-entry>
-        <selmaho>ri'o</selmaho>
+        <cmavo>ri'o</cmavo>
         <description>integral</description>
         <description>integral of a with respect to b over range c</description>
       </cmavo-entry>
 
       <cmavo-entry>
-        <selmaho>sa'o</selmaho>
+        <cmavo>sa'o</cmavo>
         <description>derivative</description>
         <description>derivative of a with respect to b of degree c (default 1)</description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>fu'u</selmaho>
+        <cmavo>fu'u</cmavo>
         <description>non-specific operator</description>
         <description>(variable)</description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>si'i</selmaho>
+        <cmavo>si'i</cmavo>
         <description>sigma (Σ) summation</description>
         <description>summation of a using variable b over range c</description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>va'a</selmaho>
+        <cmavo>va'a</cmavo>
         <description>negation of/additive inverse</description>
         <description>-a</description>
       </cmavo-entry>
       <cmavo-entry>
-        <selmaho>re'a</selmaho>
+        <cmavo>re'a</cmavo>
         <description>matrix transpose/dual</description>
         <description>
           <dbinlinemath>

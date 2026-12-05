@@ -2325,10 +2325,8 @@
         <jbo>do me la--.djan.</jbo>
         <gloss>
           You are-the-referent-of
-          <quote>
-            that-named
-            <quote>John</quote>.
-          </quote>
+          <quote>that-named
+            <quote>John</quote>.</quote>
         </gloss>
         <natlang>You are John.</natlang>
       </interlinear-gloss>
@@ -2356,10 +2354,8 @@
         <jbo>ta me lai--.kraislr. [me'u] karce</jbo>
         <gloss>
           That (is-a-referent-of
-          <quote>
-            the-group-named
-            <quote>Chrysler</quote>
-          </quote>) car.
+          <quote>the-group-named
+            <quote>Chrysler</quote></quote>) car.
         </gloss>
 
         <natlang>That is a Chrysler car.</natlang>

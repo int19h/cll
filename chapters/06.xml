@@ -2214,9 +2214,7 @@
         </gloss>
         <natlang>
           I say
-          <quote>
-            <jbophrase valid="false">li mi</jbophrase>
-          </quote>.
+          <quote><jbophrase valid="false">li mi</jbophrase></quote>.
         </natlang>
       </interlinear-gloss>
     </example>
@@ -2325,9 +2323,7 @@
         <jbo>me'o vo</jbo>
         <gloss>the-expression four</gloss>
         <natlang>
-          <quote>
-            <dbinlinemath>4</dbinlinemath>
-          </quote>
+          <quote><dbinlinemath>4</dbinlinemath></quote>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -2339,9 +2335,7 @@
         <jbo>me'o re su'i re</jbo>
         <gloss>the-expression two plus two</gloss>
         <natlang>
-          <quote>
-            <dbinlinemath>2+2</dbinlinemath>
-          </quote>
+          <quote><dbinlinemath>2+2</dbinlinemath></quote>
         </natlang>
       </interlinear-gloss>
     </example>

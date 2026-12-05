@@ -4692,10 +4692,8 @@
       if
       <valsi>fy.</valsi>
       is already in use as a variable: it comes to mean
-      <quote>
-        the function whose value is always
-        <dbinlinemath>f</dbinlinemath>
-      </quote>. However, mathematicians do not normally use the same lerfu words or strings as both functions and variables, so this case should not arise in practice.
+      <quote>the function whose value is always
+        <dbinlinemath>f</dbinlinemath></quote>. However, mathematicians do not normally use the same lerfu words or strings as both functions and variables, so this case should not arise in practice.
     </para>
   </section>
   <section xml:id="section-four-score-and-seven">

@@ -1305,12 +1305,10 @@
       for Chinese and
       <quote><phrase xml:lang="ja-Latn">romaji</phrase></quote>
       for Japanese, and these can be used. Thus, the word
-      <quote><phrase xml:lang="cmn-Latn">
-        han
+      <quote><phrase xml:lang="cmn-Latn">han
         <superscript>4</superscript>
         zi
-        <superscript>4</superscript>
-      </phrase></quote>
+        <superscript>4</superscript></phrase></quote>
       (<quote><phrase xml:lang="cmn-Latn">hànzì</phrase></quote>) is conventionally written with two characters, but it may be spelled out as:
     </para>
 
@@ -1831,9 +1829,7 @@
       All the examples above have exhibited single lerfu words rather than lerfu strings, in accordance with the conventions of ordinary mathematics. A longer lerfu string would still be treated as a single variable or function name: in Lojban,
       <jbophrase>.abu by. cy.</jbophrase>
       is not the multiplication
-      <quote>
-        <dbinlinemath>a × b × c</dbinlinemath>
-      </quote>
+      <quote><dbinlinemath>a × b × c</dbinlinemath></quote>
       but is the variable
       <dbinlinemath>abc</dbinlinemath>. (Of course, a local convention could be employed that made the value of a variable like
       <dbinlinemath>abc</dbinlinemath>, with a multi-lerfu-word name, equal to the values of the variables

@@ -1550,13 +1550,9 @@
       <interlinear-gloss>
         <jbophrase>zoi ry. sku .ry. cu rafsi zo cusku</jbophrase>
         <natlang>
-          <quote>
-            <rafsi>sku</rafsi>
-          </quote>
+          <quote><rafsi>sku</rafsi></quote>
           is a rafsi of
-          <quote>
-            <valsi>cusku</valsi>
-          </quote>.
+          <quote><valsi>cusku</valsi></quote>.
         </natlang>
       </interlinear-gloss>
     </example>
@@ -1697,9 +1693,7 @@
     </example>
     <para role="indent">
       The heavy stress on
-      <quote>
-        <emphasis>George</emphasis>
-      </quote>
+      <quote><emphasis>George</emphasis></quote>
       (represented in writing by
       <emphasis>italics</emphasis>) indicates that I saw George rather than someone else. Lojban does not use stress in this way: stress is used only to help separate words (because every brivla is stressed on the penultimate syllable) and in names to match other languages' stress patterns. Note that many other languages do not use stress in this way either; typically word order is rearranged, producing something like
     </para>

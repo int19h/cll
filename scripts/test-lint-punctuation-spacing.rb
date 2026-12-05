@@ -63,12 +63,55 @@ class PunctuationSpacingLintTest < Minitest::Test
     assert_includes errors, 'Found 5 punctuation spacing issues (3 newline, 2 same-line)'
   end
 
-  def test_allows_clean_punctuation_and_normal_word_spaces
+  def test_flags_whitespace_at_inner_edges_of_quote_and_inline_simplelist_member
+    _, errors, status, = lint(<<~XML)
+      <para>Stress on <quote>
+        <emphasis>George</emphasis>
+      </quote> and <quote><phrase xml:lang="cmn-Latn">
+        han <superscript>4</superscript>
+      </phrase></quote> and <citetitle pubwork="article"> Title </citetitle>.</para>
+      <para>One of <simplelist type="inline">
+        <member>
+          <letteral>b</letteral>
+        </member>
+        <member>
+          or <letteral>z</letteral>
+        </member>
+      </simplelist>.</para>
+      <interlinear-gloss>
+        <jbo>do me la--.djan.</jbo>
+        <gloss>You are <quote>
+          that-named <quote>John</quote>.
+        </quote></gloss>
+      </interlinear-gloss>
+    XML
+    refute status.success?
+    assert_includes errors, 'leading newline inside <quote> (inside <para>)'
+    assert_includes errors, 'trailing newline inside <quote> (inside <para>)'
+    assert_includes errors, 'leading space inside <citetitle> (inside <para>)'
+    assert_includes errors, 'trailing space inside <citetitle> (inside <para>)'
+    assert_includes errors, 'leading newline inside <member> (inside <simplelist>)'
+    assert_includes errors, 'trailing newline inside <member> (inside <simplelist>)'
+    assert_includes errors, 'leading newline inside <quote> (inside <gloss>)'
+    assert_includes errors, 'trailing newline inside <quote> (inside <gloss>)'
+    assert_includes errors, 'Found 12 punctuation spacing issues (10 newline, 2 same-line)'
+  end
+
+  def test_allows_clean_punctuation_non_inline_simplelists_and_quoted_lojban
     stdout, errors, status, = lint(<<~XML)
       <para>In sentences like (<xref linkend="ex1" />), it is easy.</para>
       <para>The cmavo [<valsi>fa</valsi>], “<valsi>fe</valsi>”, and ‘<valsi>fi</valsi>’ are tags.</para>
-      <para><valsi>klama</valsi>
-      means go.</para>
+      <para>One of <simplelist type="inline"><member><letteral>b</letteral></member><member>or <letteral>z</letteral></member></simplelist>.</para>
+      <para><simplelist type="horiz" columns="2">
+        <member>
+          <rafsi>-ger-</rafsi>,
+        </member>
+        <member>
+          <rafsi>-gerku</rafsi>
+        </member>
+      </simplelist></para>
+      <para><quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo">  abc  </foreignphrase></quote>.</para>
+      <para><quote xml:lang="jbo">zoi <emphasis>gy</emphasis> . .gy.</quote></para>
     XML
     assert status.success?, errors
     assert_includes stdout, 'Punctuation spacing passes'
@@ -84,7 +127,7 @@ class PunctuationSpacingLintTest < Minitest::Test
       <para><jbophrase>zoi gy. <phrase>John</phrase> .gy. cu jufra</jbophrase>.</para>
       <para><foreignphrase xml:lang="jbo"><phrase>John</phrase> .gy.</foreignphrase>.</para>
       <literallayout>( <valsi>foo</valsi>
-      , bar )</literallayout>
+      , bar ) <quote> x </quote></literallayout>
       <programlisting>( <literal>x</literal> , y )</programlisting>
       <para><grammar-template>( <valsi>ke</valsi> , <valsi>ke'e</valsi> )</grammar-template></para>
       <dbmath>( <emphasis>a</emphasis> , b )</dbmath>
@@ -99,7 +142,9 @@ class PunctuationSpacingLintTest < Minitest::Test
       <interlinear-gloss>
         <jbo>coi</jbo>
         <natlang>The selbri (
-          <valsi>sisti</valsi>) <quote>Hello</quote>
+          <valsi>sisti</valsi>) <quote>
+            <emphasis>Hello</emphasis>
+          </quote>
         , she said.</natlang>
       </interlinear-gloss>
       <equation><title>Using ( <valsi>li</valsi> , here)</title><mathphrase>( <emphasis>a</emphasis> , b )</mathphrase></equation>
@@ -108,11 +153,13 @@ class PunctuationSpacingLintTest < Minitest::Test
     XML
     refute status.success?
     assert_includes errors, 'newline after "(" before <valsi> (inside <natlang>)'
+    assert_includes errors, 'leading newline inside <quote> (inside <natlang>)'
+    assert_includes errors, 'trailing newline inside <quote> (inside <natlang>)'
     assert_includes errors, 'newline before "," after <quote> (inside <natlang>)'
     assert_includes errors, 'space after "(" before <valsi> (inside <title>)'
     assert_includes errors, 'space before "," after <valsi> (inside <title>)'
     assert_includes errors, 'newline before "," after <dbinlinemath> (inside <para>)'
-    assert_includes errors, 'Found 5 punctuation spacing issues (3 newline, 2 same-line)'
+    assert_includes errors, 'Found 7 punctuation spacing issues (5 newline, 2 same-line)'
   end
 
   def test_exempts_ellipsis_and_lojban_pause_dot_words
@@ -124,7 +171,7 @@ class PunctuationSpacingLintTest < Minitest::Test
     assert status.success?, errors
   end
 
-  def test_fix_mode_handles_both_sides_in_one_text_node_and_preserves_other_text
+  def test_fix_mode_handles_adjacent_and_wrapper_inner_edges
     input = <<~XML
       <para>See (
         <xref linkend="ex1" />
@@ -134,20 +181,35 @@ class PunctuationSpacingLintTest < Minitest::Test
         <valsi>galtu</valsi>
         ]; “
         <valsi>ni</valsi>
-        ”; keep &hellip; and <valsi>tu'e</valsi> ... <valsi>tu'u</valsi>.
+        ”; <quote>
+        <emphasis>George</emphasis>
+      </quote>; <quote><phrase xml:lang="cmn-Latn">
+        han
+        <superscript>4</superscript>
+      </phrase></quote>; <simplelist type="inline">
+        <member>
+          <letteral>b</letteral>
+        </member>
+        <member>
+          or
+          <letteral>z</letteral>
+        </member>
+      </simplelist>.
       </para>
-      <para><jbophrase>zoi gy. <phrase>Hi</phrase> .gy.</jbophrase>
-      .</para>
     XML
     expected = "<chapter>" + <<~XML + "</chapter>"
       <para>See (<xref linkend="ex1" />, (<valsi>fa</valsi>)); [<valsi>pritu</valsi>
-        <valsi>galtu</valsi>]; “<valsi>ni</valsi>”; keep &hellip; and <valsi>tu'e</valsi> ... <valsi>tu'u</valsi>.
+        <valsi>galtu</valsi>]; “<valsi>ni</valsi>”; <quote><emphasis>George</emphasis></quote>; <quote><phrase xml:lang="cmn-Latn">han
+        <superscript>4</superscript></phrase></quote>; <simplelist type="inline">
+        <member><letteral>b</letteral></member>
+        <member>or
+          <letteral>z</letteral></member>
+      </simplelist>.
       </para>
-      <para><jbophrase>zoi gy. <phrase>Hi</phrase> .gy.</jbophrase>.</para>
     XML
     stdout, errors, status, after = lint(input, '--fix')
     assert status.success?, errors
-    assert_includes stdout, 'Fixed 9 punctuation spacing issues (8 newline, 1 same-line)'
+    assert_includes stdout, 'Fixed 16 punctuation spacing issues (15 newline, 1 same-line)'
     assert_equal expected, after
   end
 end

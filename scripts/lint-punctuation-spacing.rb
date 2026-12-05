@@ -29,28 +29,41 @@ module PunctuationSpacingLint
   ].freeze
   PROSE_IN_EQUATIONS = %w[title caption].freeze
 
+  # Elements whose renderer supplies surrounding quotation marks.
+  QUOTE_WRAPPERS = %w[quote citetitle].freeze
+
   CLOSE_PUNCTUATION_RE = /\A([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)([,.;:)\]\u201d\u2019!?])(.*)\z/m
   OPEN_PUNCTUATION_RE = /\A(.*)([\(\[\u201c\u2018])([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)\z/m
-  NEXT_ELEMENT_RE = /(?:<!--.*?-->|<\?.*?\?>)*<([A-Za-z_][\w:.-]*)/m
+  LEADING_WS_RE = /\A([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)(.*)\z/m
+  TRAILING_WS_RE = /\A(.*?)([ \t]*(?:\r?\n[ \t]*)+|[ \t]+)\z/m
+
+  Token = Struct.new(:type, :raw, :fixed, :line, :name, :lang, :type_attr, :stack, :match_idx, keyword_init: true)
 
   Violation = Struct.new(:path, :line, :side, :elem, :parent, :punct, :newline, keyword_init: true) do
     def format
       kind = newline ? 'newline' : 'space'
-      if side == :before
+      case side
+      when :before
         "#{path}:#{line}: #{kind} before #{punct.inspect} after <#{elem}> (inside <#{parent}>)"
-      else
+      when :after
         "#{path}:#{line}: #{kind} after #{punct.inspect} before <#{elem}> (inside <#{parent}>)"
+      when :inner_start
+        "#{path}:#{line}: leading #{kind} inside <#{elem}> (inside <#{parent}>)"
+      when :inner_end
+        "#{path}:#{line}: trailing #{kind} inside <#{elem}> (inside <#{parent}>)"
       end
     end
   end
 
-  def self.excluded?(stack)
+  def self.excluded?(stack, allow_gloss: false)
     in_math = false
     stack.each do |frame|
       name = frame[:name]
-      return true if LOJBAN_ELEMENTS.include?(name)
+      if LOJBAN_ELEMENTS.include?(name)
+        return true unless allow_gloss && name == 'gloss'
+      end
       return true if VERBATIM_ELEMENTS.include?(name)
-      return true if name == 'foreignphrase' && frame[:lang] == 'jbo'
+      return true if %w[foreignphrase quote].include?(name) && frame[:lang] == 'jbo'
 
       if MATH_ELEMENTS.include?(name)
         in_math = true
@@ -61,110 +74,241 @@ module PunctuationSpacingLint
     in_math
   end
 
-  def self.extract_lang(attrs)
-    return nil unless attrs && attrs.include?('lang')
+  def self.extract_attr(attrs, *names)
+    return nil unless attrs && !attrs.empty?
 
-    match = attrs.match(/(?:\bxml:lang|\blang)\s*=\s*(?:"([^"]*)"|'([^']*)')/)
+    pattern = names.map { |n| Regexp.escape(n) }.join('|')
+    match = attrs.match(/(?:^|\s)(?:#{pattern})\s*=\s*(?:"([^"]*)"|'([^']*)')/)
     match ? (match[1] || match[2]) : nil
   end
 
-  def self.scan(raw, path: '<input>', fix: false)
-    ChapterLint.parse_string(raw)
+  def self.wrapper_element?(token)
+    case token.name
+    when *QUOTE_WRAPPERS
+      token.lang != 'jbo' && !excluded?(token.stack, allow_gloss: true)
+    when 'member'
+      parent = token.stack.last
+      parent && parent[:name] == 'simplelist' && parent[:type_attr] == 'inline' && !excluded?(token.stack)
+    when 'elidable'
+      true
+    else
+      false
+    end
+  end
 
+  def self.descend_blocked?(token)
+    return true if wrapper_element?(token)
+    return true if LOJBAN_ELEMENTS.include?(token.name)
+    return true if VERBATIM_ELEMENTS.include?(token.name)
+    return true if MATH_ELEMENTS.include?(token.name)
+    return true if token.lang == 'jbo'
+
+    false
+  end
+
+  def self.tokenize(raw, path:)
     scanner = StringScanner.new(raw)
+    tokens = []
     stack = []
-    after_element_end = false
-    prev_elem = nil
+    open_indices = []
     line = 1
-    violations = []
-    output = fix ? +'' : nil
 
     until scanner.eos?
-      if (token = scanner.scan(/<\?.*?\?>/m))
-        output << token if fix
-        line += token.count("\n")
-      elsif (token = scanner.scan(/<!--.*?-->/m))
-        output << token if fix
-        line += token.count("\n")
-      elsif (token = scanner.scan(/<!\[CDATA\[.*?\]\]>/m))
-        output << token if fix
-        line += token.count("\n")
-        after_element_end = false
-      elsif (token = scanner.scan(/<!DOCTYPE\s+[^>\[]+(?:\[.*?\])?\s*>/m))
-        output << token if fix
-        line += token.count("\n")
-        after_element_end = false
-      elsif (token = scanner.scan(/<\/([A-Za-z_][\w:.-]*)\s*>/))
+      if (text = scanner.scan(/<\?.*?\?>/m))
+        tokens << Token.new(type: :pi, raw: text, fixed: text.dup, line: line)
+        line += text.count("\n")
+      elsif (text = scanner.scan(/<!--.*?-->/m))
+        tokens << Token.new(type: :comment, raw: text, fixed: text.dup, line: line)
+        line += text.count("\n")
+      elsif (text = scanner.scan(/<!\[CDATA\[.*?\]\]>/m))
+        tokens << Token.new(type: :cdata, raw: text, fixed: text.dup, line: line)
+        line += text.count("\n")
+      elsif (text = scanner.scan(/<!DOCTYPE\s+[^>\[]+(?:\[.*?\])?\s*>/m))
+        tokens << Token.new(type: :doctype, raw: text, fixed: text.dup, line: line)
+        line += text.count("\n")
+      elsif (text = scanner.scan(/<\/([A-Za-z_][\w:.-]*)\s*>/))
         local = scanner[1].sub(/\A.*:/, '')
-        stack.pop if stack.last && stack.last[:name] == local
-        output << token if fix
-        line += token.count("\n")
-        after_element_end = true
-        prev_elem = local
-      elsif (token = scanner.scan(/<([A-Za-z_][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'\/])*)(\/?)>/m))
+        open_idx = nil
+        if stack.last && stack.last[:name] == local
+          stack.pop
+          open_idx = open_indices.pop
+        end
+        idx = tokens.size
+        tok = Token.new(type: :close, raw: text, fixed: text.dup, line: line, name: local, match_idx: open_idx)
+        tokens << tok
+        tokens[open_idx].match_idx = idx if open_idx
+        line += text.count("\n")
+      elsif (text = scanner.scan(/<([A-Za-z_][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'\/])*)(\/?)>/m))
         local = scanner[1].sub(/\A.*:/, '')
         attrs = scanner[2]
         self_closing = (scanner[3] == '/')
+        lang = extract_attr(attrs, 'xml:lang', 'lang')
+        type_attr = (local == 'simplelist') ? extract_attr(attrs, 'type') : nil
         if self_closing
-          after_element_end = true
-          prev_elem = local
+          tokens << Token.new(type: :self_close, raw: text, fixed: text.dup, line: line, name: local, lang: lang)
         else
-          stack.push(name: local, lang: extract_lang(attrs))
-          after_element_end = false
-          prev_elem = nil
+          idx = tokens.size
+          tok = Token.new(
+            type: :open, raw: text, fixed: text.dup, line: line,
+            name: local, lang: lang, type_attr: type_attr, stack: stack.dup
+          )
+          tokens << tok
+          stack.push(name: local, lang: lang, type_attr: type_attr)
+          open_indices.push(idx)
         end
-        output << token if fix
-        line += token.count("\n")
-      elsif (token = scanner.scan(/[^<]+/))
-        fixed_token = token
-        parent_name = stack.last ? stack.last[:name] : '(root)'
-        if !excluded?(stack)
-          if after_element_end && (match = CLOSE_PUNCTUATION_RE.match(fixed_token))
-            ws = match[1]
-            punct = match[2]
-            rest = match[3]
-            ellipsis = (punct == '.' && rest.start_with?('.'))
-            lojban_dot = (punct == '.' && rest.match?(/\A[A-Za-z]/))
-            unless ellipsis || lojban_dot
-              violations << Violation.new(
-                path: path,
-                line: line + ws.count("\n"),
-                side: :before,
-                elem: prev_elem,
-                parent: parent_name,
-                punct: punct,
-                newline: ws.include?("\n")
-              )
-              fixed_token = punct + rest if fix
-            end
-          end
-
-          if scanner.check(NEXT_ELEMENT_RE) && (open_match = OPEN_PUNCTUATION_RE.match(fixed_token))
-            next_elem = scanner[1].sub(/\A.*:/, '')
-            prefix = open_match[1]
-            punct = open_match[2]
-            ws = open_match[3]
-            open_line = line + token.byteslice(0, token.bytesize - ws.bytesize).count("\n")
-            violations << Violation.new(
-              path: path,
-              line: open_line,
-              side: :after,
-              elem: next_elem,
-              parent: parent_name,
-              punct: punct,
-              newline: ws.include?("\n")
-            )
-            fixed_token = prefix + punct if fix
-          end
-        end
-        output << fixed_token if fix
-        line += token.count("\n")
-        after_element_end = false
+        line += text.count("\n")
+      elsif (text = scanner.scan(/[^<]+/))
+        tokens << Token.new(type: :text, raw: text, fixed: text.dup, line: line, stack: stack.dup)
+        line += text.count("\n")
       else
         abort "#{path}:#{line}: unexpected XML character near #{scanner.peek(20).inspect}"
       end
     end
 
+    tokens
+  end
+
+  def self.prev_significant(tokens, idx)
+    i = idx - 1
+    i -= 1 while i >= 0 && %i[comment pi].include?(tokens[i].type)
+    i >= 0 ? tokens[i] : nil
+  end
+
+  def self.next_significant(tokens, idx)
+    i = idx + 1
+    i += 1 while i < tokens.size && %i[comment pi].include?(tokens[i].type)
+    i < tokens.size ? tokens[i] : nil
+  end
+
+  def self.scan(raw, path: '<input>', fix: false)
+    ChapterLint.parse_string(raw)
+
+    tokens = tokenize(raw, path: path)
+    violations = []
+
+    # Pass 1: Whitespace between inline element boundaries and adjacent punctuation.
+    tokens.each_with_index do |tok, idx|
+      next unless tok.type == :text
+      next if excluded?(tok.stack)
+
+      parent_name = tok.stack.last ? tok.stack.last[:name] : '(root)'
+      prev_tok = prev_significant(tokens, idx)
+      if prev_tok && %i[close self_close].include?(prev_tok.type) && (match = CLOSE_PUNCTUATION_RE.match(tok.fixed))
+        ws = match[1]
+        punct = match[2]
+        rest = match[3]
+        ellipsis = (punct == '.' && rest.start_with?('.'))
+        lojban_dot = (punct == '.' && rest.match?(/\A[A-Za-z]/))
+        unless ellipsis || lojban_dot
+          violations << Violation.new(
+            path: path,
+            line: tok.line + ws.count("\n"),
+            side: :before,
+            elem: prev_tok.name,
+            parent: parent_name,
+            punct: punct,
+            newline: ws.include?("\n")
+          )
+          tok.fixed = punct + rest if fix
+        end
+      end
+
+      next_tok = next_significant(tokens, idx)
+      if next_tok && %i[open self_close].include?(next_tok.type) && (open_match = OPEN_PUNCTUATION_RE.match(tok.fixed))
+        prefix = open_match[1]
+        punct = open_match[2]
+        ws = open_match[3]
+        open_line = tok.line + tok.raw.byteslice(0, tok.raw.bytesize - ws.bytesize).count("\n")
+        violations << Violation.new(
+          path: path,
+          line: open_line,
+          side: :after,
+          elem: next_tok.name,
+          parent: parent_name,
+          punct: punct,
+          newline: ws.include?("\n")
+        )
+        tok.fixed = prefix + punct if fix
+      end
+    end
+
+    # Pass 2: Leading/trailing whitespace inside punctuation-wrapping elements
+    # (<quote>, <citetitle>, inline <simplelist>/<member>, <elidable>).
+    tokens.each_with_index do |open_tok, open_idx|
+      next unless open_tok.type == :open && open_tok.match_idx
+      next unless wrapper_element?(open_tok)
+
+      close_idx = open_tok.match_idx
+      parent_name = open_tok.stack.last ? open_tok.stack.last[:name] : '(root)'
+
+      # Leading inner edge
+      i = open_idx + 1
+      while i < close_idx
+        t = tokens[i]
+        case t.type
+        when :comment, :pi
+          i += 1
+        when :open
+          break if descend_blocked?(t)
+          i += 1
+        when :text
+          if (m = LEADING_WS_RE.match(t.fixed))
+            ws = m[1]
+            rest = m[2]
+            violations << Violation.new(
+              path: path,
+              line: t.line,
+              side: :inner_start,
+              elem: open_tok.name,
+              parent: parent_name,
+              punct: nil,
+              newline: ws.include?("\n")
+            )
+            t.fixed = rest if fix
+          end
+          break
+        else
+          break
+        end
+      end
+
+      # Trailing inner edge
+      i = close_idx - 1
+      while i > open_idx
+        t = tokens[i]
+        case t.type
+        when :comment, :pi
+          i -= 1
+        when :close
+          child_open = t.match_idx ? tokens[t.match_idx] : nil
+          break unless child_open
+          break if descend_blocked?(child_open)
+          i -= 1
+        when :text
+          if (m = TRAILING_WS_RE.match(t.fixed))
+            prefix = m[1]
+            ws = m[2]
+            trail_line = t.line + t.raw.byteslice(0, t.raw.bytesize - ws.bytesize).count("\n")
+            violations << Violation.new(
+              path: path,
+              line: trail_line,
+              side: :inner_end,
+              elem: open_tok.name,
+              parent: parent_name,
+              punct: nil,
+              newline: ws.include?("\n")
+            )
+            t.fixed = prefix if fix
+          end
+          break
+        else
+          break
+        end
+      end
+    end
+
+    violations.sort_by! { |v| [v.line, v.side.to_s] }
+    output = fix ? tokens.map(&:fixed).join : nil
     [violations, output]
   end
 

@@ -158,10 +158,8 @@
       <xref linkend="section-zohe-cohe-series" />) and the listener must fill in the correct value from context. In other words,
       <xref linkend="example-random-id-b9pV" />
       means
-      <quote>
-        <quote>You-know-what</quote>
-        sees me.
-      </quote>
+      <quote><quote>You-know-what</quote>
+        sees me.</quote>
     </para>
     <para>
       However,

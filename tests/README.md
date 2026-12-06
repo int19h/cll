@@ -50,6 +50,12 @@ node "$PLAYWRIGHT_CORE/cli.js" install chromium firefox webkit
 ./cll_build -n -T xhtml_nochunks
 ```
 
+Check that each page fits on a phone in both HTML editions. The test opens the files directly. Pass a comparison page's HTML file to check it with its published assets.
+
+```sh
+node tests/browser-page-width.cjs 360 build/xhtml_no_chunks build/xhtml_section_chunks
+```
+
 For the word-card suite, start this HTTP server in a separate terminal. Port 18906 must be free.
 
 ```sh

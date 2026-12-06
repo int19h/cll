@@ -1,0 +1,13 @@
+@media screen and (max-width: 512px) {
+  table.simplelist {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Adjacent comparison edits can form a single unbroken run. */
+  span.added,
+  span.deleted {
+    overflow-wrap: anywhere;
+  }
+}

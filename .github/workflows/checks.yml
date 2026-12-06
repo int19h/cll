@@ -108,14 +108,14 @@ jobs:
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
       - name: Build the HTML and ePub fixtures
         run: |
-          ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub epub_rich' \
+          ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml
-      - name: Check the MathML structure in HTML and both ePub packages
+      - name: Check the MathML and glossary in HTML and EPUB
         run: |
           python3 scripts/test-check-mathml-output.py
           python3 scripts/check-mathml-output.py --expect-cards build/xhtml_no_chunks build/xhtml_section_chunks
-          python3 scripts/check-mathml-output.py build/cll.epub
-          python3 scripts/check-mathml-output.py --expect-notes build/cll-rich.epub
+          python3 scripts/check-mathml-output.py --expect-glossary build/cll.epub
+          python3 scripts/check-glossary-popups.py build/cll.epub build/words-data.js
       - name: Test word cards, the theme switch and screen font sizes in HTML
         run: |
           cp tests/fixtures/screen-font-size.html build/xhtml_section_chunks/
@@ -132,22 +132,22 @@ jobs:
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-screen-font-size.cjs "$fixture" "$sections/chapter-screen-font-size.html" \
               "$sections/go01.html" "$sections/ix02.html" "$sections/index.html" "$sections/screen-font-size.html"
-      - name: Check ePub word notes copied without their stylesheet
+      - name: Check glossary pop-ups with and without the publication stylesheet
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
-            node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich chapter-word-card-test.html
+            node tests/browser-epub-stripped-notes.cjs chromium build/epub chapter-word-card-test.html build/xhtml_no_chunks/index.html
       - name: Check ePub ink diagram backing and Thorium inversion
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
-            node tests/browser-epub-diagrams.cjs build/epub-rich "$RUNNER_TEMP/epub-diagrams" chapter-word-card-test.html chromium
+            node tests/browser-epub-diagrams.cjs build/epub "$RUNNER_TEMP/epub-diagrams" chapter-word-card-test.html chromium
       - name: Check ePub title page wrapping and text size
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
-            node tests/browser-epub-titlepage.cjs build/epub-rich chromium
+            node tests/browser-epub-titlepage.cjs build/epub chromium
       - name: Check ePub glossary pagination in WebKit
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
-            node tests/browser-epub-glossary.cjs build/epub-rich 320
+            node tests/browser-epub-glossary.cjs build/epub 320
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest

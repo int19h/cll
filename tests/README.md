@@ -68,7 +68,7 @@ for engine in chromium firefox webkit; do
 done
 ```
 
-The `word-cards-browser` CI job builds a small chapter and runs the notes and hover checks in Chromium. Run this command to make the same checks against the full section edition.
+The `word-cards-browser` CI job builds a small chapter and runs the definition and hover checks in Chromium. Run this command to make the same checks against the full section edition.
 
 ```sh
 node tests/browser-word-cards.cjs chromium --layout-only http://127.0.0.1:18906/xhtml_section_chunks/section-BAI.html
@@ -84,38 +84,26 @@ node tests/browser-offline.mjs firefox
 
 If the build folders or port differ, set `CLL_SECTION`, `CLL_SINGLE`, or `CLL_PORT`. [Offline reading checks](../docs/checks.md#offline-reading-in-a-browser)
 
-### EPUB word-note contrast
+### Glossary pop-ups
 
-Set the Playwright variables shown above. Run these commands from the repository root. Use an empty directory for the unpacked book.
-
-```sh
-./cll_build -n -T epub_rich
-unzip -q build/cll-rich.epub -d build/epub-word-notes-test
-node tests/browser-epub-word-notes.cjs build/epub-word-notes-test build/epub-word-notes-screenshots
-```
-
-`browser-epub-word-notes.cjs` opens the packaged pages in WebKit with JavaScript disabled. It varies the page colors and the Thorium and Calibre footnote themes separately from the system preference. To compare with round 4 of PR #388, add the path to an unpacked rich EPUB from commit `f0e50135` as the third argument.
-
-Test notes copied without the publication stylesheet with a full rich ePub or
-with the same small fixture CI builds. Install Liberation Serif and DejaVu
-Sans (packages `fonts-liberation` and `fonts-dejavu-core` on Ubuntu):
+Set the Playwright variables shown above. Run the commands from the repository root. The browser test opens the HTML edition from disk and compares the card with a copy of the EPUB target.
 
 ```sh
-node tests/browser-epub-stripped-notes.cjs chromium build/epub-word-notes-test
-
-./cll_build -n -s -T epub_rich tests/fixtures/word-card-chapter.xml
-node tests/browser-epub-stripped-notes.cjs chromium build/epub-rich chapter-word-card-test.html
+./cll_build -n -s -T 'epub xhtml_nochunks' tests/fixtures/word-card-chapter.xml
+python3 scripts/check-glossary-popups.py build/cll.epub build/words-data.js
+for engine in chromium webkit; do
+  node tests/browser-epub-stripped-notes.cjs "$engine" build/epub chapter-word-card-test.html \
+    build/xhtml_no_chunks/index.html build/glossary-popup-screenshots
+done
 ```
-
-Use `webkit` in place of `chromium` to run the same checks in WebKit.
 
 ### EPUB diagrams and raster cover
 
 Set the Playwright variables shown above. Run these commands from the repository root. Use a new directory for each unpacked book.
 
 ```sh
-./cll_build -n -T 'epub epub_rich'
-unzip -q build/cll-rich.epub -d build/epub-diagrams-test
+./cll_build -n -T epub
+unzip -q build/cll.epub -d build/epub-diagrams-test
 node tests/browser-epub-diagrams.cjs build/epub-diagrams-test build/epub-diagrams-screenshots
 ```
 
@@ -123,10 +111,10 @@ WebKit opens the packaged pages with JavaScript disabled. The test varies the re
 
 
 To check the fixture chapter in Chromium, run this command after building the
-rich EPUB fixture above:
+EPUB fixture above:
 
 ```sh
-node tests/browser-epub-diagrams.cjs build/epub-rich build/epub-diagrams-screenshots chapter-word-card-test.html chromium
+node tests/browser-epub-diagrams.cjs build/epub build/epub-diagrams-screenshots chapter-word-card-test.html chromium
 ```
 
 ### EPUB title page
@@ -139,5 +127,5 @@ and Readium's zero gutter. It tests 100%, 150%, and 200% through reader root
 and body settings. Pass `chromium` to use the CI browser.
 
 ```sh
-node tests/browser-epub-titlepage.cjs build/epub-rich webkit build/epub-titlepage-screenshots
+node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-screenshots
 ```

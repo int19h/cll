@@ -116,13 +116,7 @@ spine.each { |id| bad "spine names the unknown manifest id #{id}" unless items.k
 spine_files = spine.map { |id| items[id] && items[id]['href'] }.compact
 expected = File.readlines(list, chomp: true).reject(&:empty?)
 bad 'the file list is empty' if expected.empty?
-if File.file?(File.join(dir, 'word-notes.xhtml'))
-  expected << 'word-notes.xhtml'
-  unless spine_files.last == 'word-notes.xhtml' && itemrefs.last['linear'] == 'no'
-    bad 'word-notes.xhtml must be the last spine item and non-linear'
-  end
-  bad 'word-notes.xhtml is listed in the table of contents' if entries.any? { |e| e[:href].split('#', 2).first == 'word-notes.xhtml' }
-end
+
 unless spine_files == ['cover.html'] + expected
   bad 'the spine differs from cover.html plus the file list'
   ((['cover.html'] + expected) - spine_files).first(5).each { |f| bad "  not in the spine: #{f}" }

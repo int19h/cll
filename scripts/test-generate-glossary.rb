@@ -135,60 +135,22 @@ Dir.mktmpdir do |dir|
     check.(repaired == %w[x c m], "missing underscores were not repaired: #{repaired.inspect}")
     check.(doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.include?(' & '), 'prose was not XML-escaped')
     check.(doc.xpath('//@data-latex | //@data-mjx-texclass').empty?, 'MathJax-only metadata leaked into DocBook')
-    script, log, result = run_generator(scripts, build, '--word-cards')
-    check.(result.success? && script.start_with?('window.CLL_WORDS = '), "word card data failed:\n#{log}")
-    if result.success?
-      cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
-      check.(cards.keys.sort == %w[valsi-alis valsi-by valsi-ce valsi-cinctu valsi-cmatce valsi-do valsi-ki valsi-lohu valsi-lonu valsi-lujvo valsi-to], 'card IDs differ from glossary IDs')
-      check.(cards.values.none? { |entry| entry.key?('longNotes') }, 'card data must leave layout to the browser')
-      card = cards.fetch('valsi-cinctu')
-      definition = Nokogiri::XML::DocumentFragment.parse(card.fetch('definition'))
-      check.(definition.text.gsub(/\s+/, '') ==
-             doc.at_xpath('//glossentry[@xml:id="valsi-cinctu"]//para').text.gsub(/\s+/, ''),
-             'card definition differs from the glossary')
-      check.(definition.xpath('.//m:math', ns).size == 5, 'card definition lost glossary MathML')
-      check.(definition.xpath('.//span[@class="math-nobreak" and count(*) = 1 and m:math and not(text())]', ns).size == 5,
-             'card math boxes must contain only one formula')
-      notes = Nokogiri::XML("<notes>#{card.fetch('notes')}</notes>")
-      check.(notes.xpath('.//m:math', ns).size == 1, 'card notes lost MathML')
-      check.(notes.at_xpath('//a[@href="#valsi-cmatce"]')&.text == 'cmatce' &&
-             notes.at_xpath('//em')&.text == 'unknown', 'note links do not match the glossary')
-      links = notes.xpath('//a').to_h { |ref| [ref['href'], [ref.text, ref['lang']]] }
-      check.(links == {'#valsi-cmatce' => %w[cmatce jbo], '#valsi-alis' => %w[.alis. jbo],
-                       '#valsi-lohu' => %w[lo’u jbo], '#valsi-lonu' => %w[lonu jbo]},
-             "dotted name, apostrophe or compound links differ: #{links.inspect}")
-      emphasis = notes.xpath('//em').map { |ref| [ref.text, ref['lang']] }
-      check.(emphasis == [['unknown', 'jbo'], ['lo broda', 'jbo'],
-                          ["lo ke'oi (((ckule nixli) cmalu) melbi)", 'jbo'], ['LSD', 'en'],
-                          ['cmatce', 'en'], ['cmatce', 'jbo'], ['mot', 'fra']] &&
-             !notes.root.text.match?(/[{}]/), 'phrase references or language suffix leaked')
-      check.(card.fetch('glosses') == 'teach; generic lujvo; ce ki; lo’u; do to by; <b> & term',
-             "glosses should be plain text: #{card.fetch('glosses')}")
-      check.(notes.xpath('//span[@lang]').empty? && notes.root.text.end_with?('Reply to lujvo.'),
-             'plain note text should inherit the page language')
-      check.(card.values_at('type', 'rafsi', 'examples') == ['gismu', ['cit'], 1],
-             'card shows incorrect dictionary metadata')
-      cmatce = cards.fetch('valsi-cmatce')
-      check.(cmatce['type'] == "zi'evla" && !cmatce.key?('notes'),
-             'card translated the type incorrectly or invented notes')
-
-      partial = File.join(dir, 'partial')
-      FileUtils.mkdir_p(partial)
-      File.write(File.join(partial, 'cll_preglossary.xml'), '<book><para><valsi>cinctu</valsi></para></book>')
-      script, log, result = run_generator(scripts, partial, '--word-cards')
-      check.(result.success?, "partial word card data failed:\n#{log}")
-      if result.success?
-        partial_cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
-        check.(partial_cards.keys == ['valsi-cinctu'], 'partial build included unselected glossary entries')
-        partial_card = partial_cards.fetch('valsi-cinctu')
-        check.(partial_card['glosses'] == card['glosses'], 'gloss languages depend on the selected glossary')
-        partial_notes = Nokogiri::XML("<notes>#{partial_card.fetch('notes')}</notes>")
-        check.(partial_notes.xpath('//a').empty? &&
-               partial_notes.xpath('//*[@lang]').map { |ref| [ref.text, ref['lang']] } ==
-               notes.xpath('//*[@lang]').map { |ref| [ref.text, ref['lang']] },
-               'note languages depend on the selected glossary')
-      end
-    end
+    script = WordCards.script(doc.root)
+    cards = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
+    check.(cards.keys.sort == doc.xpath('//glossentry').map { |entry| entry['xml:id'] }.sort,
+           'card IDs differ from glossary IDs')
+    card = cards.fetch('valsi-cinctu')
+    check.(card.keys.sort == %w[definition word], 'cards must contain only the definition and its accessible name')
+    definition = Nokogiri::XML("<definition>#{card.fetch('definition')}</definition>")
+    check.(definition.xpath('.//m:math', ns).size == 5, 'card definition lost glossary MathML')
+    check.(definition.xpath('.//span[contains(concat(" ", @class, " "), " math-nobreak ") and count(*) = 1 and m:math and not(text())]', ns).size == 5,
+           'card math boxes must contain only one formula')
+    paragraphs = doc.xpath('//glossentry[@xml:id="valsi-cinctu"]/glossdef/para')
+    normalize = ->(text) { text.gsub(/\s+/, '') }
+    check.(definition.xpath('//p').map { |para| normalize.call(para.text) } == paragraphs.map { |para| normalize.call(para.text) },
+           'card paragraphs must match the glossary, including the example')
+    check.(definition.at_xpath('//p[2]/em[@lang="jbo"]')&.text == 'mi cinctu',
+           'card example lost its source language')
     # A checkout prepared by the old native installer can build offline.
     packages, log, result = Open3.capture3('ruby', File.join(scripts, 'mathjax_packages.rb'), build)
     check.(result.success?, "could not locate fixture packages:\n#{log}")
@@ -267,11 +229,10 @@ Dir.mktmpdir do |dir|
   File.write(dictionary, source.sub('$2 &lt; 10^{-2}$') { "$#{token}$" }.sub('<notes>$x_2$') { "<notes>$#{token}$" })
   xml, stderr, status = run_generator(scripts, build)
   check.(status.success?, "failed to filter a glossary token:\n#{stderr}")
-  script, stderr, status = run_generator(scripts, build, '--word-cards')
-  check.(status.success?, "failed to filter a card token:\n#{stderr}")
   if status.success?
+    script = WordCards.script(Nokogiri::XML(xml).root)
     card = JSON.parse(script.strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';')).fetch('valsi-cinctu')
-    [xml, card.fetch('definition'), card.fetch('notes')].each do |markup|
+    [xml, card.fetch('definition')].each do |markup|
       fragment = Nokogiri::XML::DocumentFragment.parse(markup)
       stylized = fragment.xpath('.//*[local-name()="mi" and text()="z"]')
       check.(stylized.size == 1 && stylized.first.keys == ['mathvariant'] && stylized.first['mathvariant'] == 'bold',

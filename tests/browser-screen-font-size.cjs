@@ -11,7 +11,7 @@ const requiredSelectors = [
   'p', '.interlinear-gloss-example span.comment', '.varname', 'table.cmavo-list td',
   '.glossary dt', '.indexdiv dt', '.book > .titlepage h1.title',
   '.navheader a', '.back-to-info-link a', '.hangul', 'code.filename',
-  'button.tutci', '.word-card-headword', '.word-card-more[aria-expanded="true"]',
+  'button.tutci', '.word-card > p',
   '.theme-switch button[aria-pressed="true"]',
 ];
 
@@ -21,11 +21,11 @@ function readSizes({scope, rules, requiredSelectors}) {
   if (scope === 'html') nodes.unshift(document.documentElement);
   const samples = [];
   const measured = new Map();
-  function add(node, index, pseudo, style, visible, clipped = false) {
+  function add(node, index, pseudo, style, visible) {
     const classes = Array.from(node.classList, name => `.${name}`).join('');
     const label = node.localName + (node.id ? `#${node.id}` : '') + classes + pseudo;
     samples.push([`${index}${pseudo}`, {
-      label, visible, clipped, size: parseFloat(style.fontSize),
+      label, visible, size: parseFloat(style.fontSize),
       compactTitle: Boolean(node.closest('.book > .titlepage .title')),
     }]);
     if (visible) {
@@ -35,15 +35,10 @@ function readSizes({scope, rules, requiredSelectors}) {
   }
 
   for (const [index, node] of nodes.entries()) {
-    // Text past the collapsed excerpt is tested in the expanded card state.
-    const excerpt = node.closest('.word-card-clamped');
-    const clipped = excerpt && node !== excerpt && !Array.from(node.getClientRects()).some(rect => {
-      const bounds = excerpt.getBoundingClientRect();
-      return rect.height > 0 && rect.bottom > bounds.top && rect.top < bounds.bottom;
-    });
+
     const visible = node.checkVisibility({visibilityProperty: true, opacityProperty: true}) &&
-      node.getClientRects().length > 0 && !clipped;
-    add(node, index, '', getComputedStyle(node), visible, clipped);
+      node.getClientRects().length > 0;
+    add(node, index, '', getComputedStyle(node), visible);
     if (!visible) continue;
     for (const pseudo of ['::before', '::after']) {
       const style = getComputedStyle(node, pseudo);
@@ -71,7 +66,7 @@ function compareSizes(readings) {
       const before = from.get(key);
       const after = to.get(key);
       const sample = before?.visible ? before : after;
-      if (!sample?.visible || before?.clipped || after?.clipped || phone && sample.compactTitle) continue;
+      if (!sample?.visible || phone && sample.compactTitle) continue;
       // A generated glyph can exist at only one width. At that width it still
       // needs to exist and scale at both reader defaults.
       if (ratio === 1 && (!before || !after)) continue;
@@ -155,9 +150,6 @@ async function measurePage(page, cdp, url, coverage) {
         const card = page.getByRole('dialog', {name: 'klama: glossary entry'});
         await card.waitFor();
         await sample('word card', size, width, '#cll-word-card');
-        await card.getByRole('button', {name: 'Show all notes'}).press('Enter');
-        await card.getByRole('button', {name: 'Show fewer notes'}).waitFor();
-        await sample('word card with expanded notes', size, width, '#cll-word-card');
         await page.keyboard.press('Escape');
         await card.waitFor({state: 'detached'});
       }

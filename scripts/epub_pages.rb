@@ -7,6 +7,7 @@
 require 'nokogiri'
 require_relative 'util'
 require_relative 'epub_diagrams'
+require_relative 'epub_glossary'
 
 XHTML = 'http://www.w3.org/1999/xhtml'
 EPUB_NS = 'http://www.idpf.org/2007/ops'
@@ -19,7 +20,7 @@ end
 
 fail!('usage: ruby scripts/epub_pages.rb PAGE.html ...') if ARGV.empty?
 
-ARGV.each do |path|
+documents = ARGV.to_h do |path|
   begin
     document = Nokogiri::XML(File.read(path)) { |config| config.options = PARSE }
   rescue Nokogiri::XML::SyntaxError => error
@@ -54,5 +55,10 @@ ARGV.each do |path|
     node['class'] = current.nil? || current.empty? ? old_name : "#{old_name} #{current}"
   end
   EpubDiagrams.mark(body)
+  [path, document]
+end
+
+EpubGlossary.apply(documents)
+documents.each do |path, document|
   File.write(path, serialize_page(document, mode: :epub))
 end

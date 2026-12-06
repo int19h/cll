@@ -211,8 +211,8 @@ ifdef copydir
 	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js"
 endif
 
-$(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb
-	scripts/generate_glossary.rb -b "$(builddir)" $(fast_glossary_flag) --word-cards > "$@.tmp" && mv "$@.tmp" "$@"
+$(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glossary_definition.rb
+	$(if $(fast_glossary_flag),printf '%s\n' 'window.CLL_WORDS = {};',ruby scripts/word_cards.rb "$<") > "$@.tmp" && mv "$@.tmp" "$@"
 
 # Do the actual chunking work.
 # offline=no skips sw.js. Any other value writes it.
@@ -341,7 +341,7 @@ $(builddir)/cll-typst.pdf: $(builddir)/cll_processed_xhtml.xml scripts/docbook_t
 #*******
 # EPUB
 #*******
-.PHONY: epub epub_rich
+.PHONY: epub
 epub: $(builddir)/cll.epub
 ifdef copydir
 	mkdir -p $(copydir)
@@ -353,31 +353,16 @@ epub_cover_fonts := $(addprefix assets/fonts/linux-libertine/,LinLibertine_R.otf
 $(builddir)/epub-cover.png: .env scripts/build_epub.sh scripts/epub_branding.rb epub/cover-fonts.conf $(epub_cover_fonts)
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)" --cover
 
-epub_package_inputs := $(builddir)/epub-xhtml/index.html $(builddir)/epub-cover.png scripts/build_epub.sh scripts/epub_css.py scripts/epub_fonts.py scripts/epub-font-requirements.txt scripts/install-epub-font-tools.sh scripts/epub_pages.rb scripts/epub_diagrams.rb scripts/check_epub_nav.rb scripts/epub_branding.rb scripts/run-epubcheck.sh scripts/install-epubcheck.sh .env epub/mimetype epub/* epub/META-INF/container.xml $(mathml_checker)
+epub_package_inputs := $(builddir)/epub-xhtml/index.html $(builddir)/epub-cover.png scripts/build_epub.sh scripts/epub_css.py scripts/epub_fonts.py scripts/epub-font-requirements.txt scripts/install-epub-font-tools.sh scripts/epub_pages.rb scripts/epub_glossary.rb scripts/glossary_definition.rb scripts/epub_diagrams.rb scripts/check_epub_nav.rb scripts/epub_branding.rb scripts/run-epubcheck.sh scripts/install-epubcheck.sh .env epub/mimetype epub/* epub/META-INF/container.xml $(mathml_checker)
 
 $(builddir)/cll.epub: $(epub_package_inputs)
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)"
 	mv $(builddir)/cll.epub $(builddir)/cll.tmp.epub
 	ruby scripts/check_epub_nav.rb $(builddir)/epub $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
-	$(if $(mathml_checker),python3 $(mathml_checker) "$(builddir)/cll.tmp.epub")
+	$(if $(mathml_checker),python3 $(mathml_checker) --expect-glossary "$(builddir)/cll.tmp.epub")
 	scripts/run-epubcheck.sh $(builddir)/cll.tmp.epub
 # Warnings stay in the log. An error stops the build before this move.
 	mv $(builddir)/cll.tmp.epub $(builddir)/cll.epub
-
-epub_rich: $(builddir)/cll-rich.epub
-ifdef copydir
-	mkdir -p $(copydir)
-	cp $(builddir)/cll-rich.epub $(copydir)/cll-rich.epub
-endif
-
-$(builddir)/cll-rich.epub: $(epub_package_inputs) $(builddir)/words-data.js scripts/epub_word_cards.rb
-	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)" --word-cards $(fast_glossary_flag)
-	mv $(builddir)/cll-rich.epub $(builddir)/cll-rich.tmp.epub
-	ruby scripts/check_epub_nav.rb $(builddir)/epub-rich $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
-	$(if $(mathml_checker),python3 $(mathml_checker) --expect-notes "$(builddir)/cll-rich.tmp.epub")
-	scripts/run-epubcheck.sh $(builddir)/cll-rich.tmp.epub
-# Warnings stay in the log. An error stops the build before this move.
-	mv $(builddir)/cll-rich.tmp.epub $(builddir)/cll-rich.epub
 
 # Note that the epub doesn't rely on the PDF, but rather on the HTML
 # that is used to build the PDF, but it amounts to the same thing

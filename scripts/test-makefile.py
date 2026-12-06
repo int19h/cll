@@ -411,7 +411,7 @@ html_check:
 
     def test_full_book_outputs_run_the_mathml_checker(self):
         targets = ('xhtml_chapters', 'xhtml_sections', 'xhtml_nochunks', 'epub',
-                   'epub_rich', 'pdf', 'pdf_weasyprint')
+                   'pdf', 'pdf_weasyprint')
         book_chapters = ' '.join(sorted(str(path.relative_to(SOURCE))
                                         for path in (SOURCE / 'chapters').glob('*.xml')))
         full = self.make('-n', f'chapters={book_chapters}', 'offline=no', *targets)
@@ -422,8 +422,7 @@ html_check:
             f'--expect-cards "{self.build}/xhtml_chapter_chunks"',
             f'--expect-cards "{self.build}/xhtml_section_chunks"',
             f'--expect-cards "{self.build}/xhtml_no_chunks"',
-            f'"{self.build}/cll.tmp.epub"',
-            f'--expect-notes "{self.build}/cll-rich.tmp.epub"',
+            f'--expect-glossary "{self.build}/cll.tmp.epub"',
             f'"{self.build}/pdf/cll_processed_xhtml_pdf.html"',
             f'"{self.build}/weasyprint/cll_processed_xhtml_pdf.html.tmp"',
         ):
@@ -435,7 +434,7 @@ html_check:
             with self.subTest(fast=flags):
                 fast = self.make('-n', f'chapters={book_chapters}', f'test={flags}', *targets)
                 self.assertNotIn(checker, fast)
-                self.assertIn('-t --word-cards', fast)
+                self.assertIn('window.CLL_WORDS = {};', fast)
         for flags in ('-s', '-t -s', '-ts'):
             with self.subTest(full=flags):
                 solo = self.make('-n', f'chapters={book_chapters}', f'test={flags}', *targets)
@@ -538,8 +537,11 @@ print('xmlto fixture')
                 self.assertIn('scripts/run-epubcheck.sh', output)
                 self.assertNotIn('is up to date', output)
 
-    def test_both_epub_formats_share_one_cover_render(self):
-        output = self.make('-n', '-j2', 'epub', 'epub_rich')
+    def test_only_one_epub_target_remains(self):
+        output = self.make('-n', 'epub')
+        removed = self.make('-n', 'epub_rich', expected=2)
+        self.assertIn("No rule to make target 'epub_rich'", removed)
+        self.assertNotIn('cll-rich.epub', output)
         commands = [line for line in output.splitlines() if line.endswith(' --cover')]
         self.assertEqual(len(commands), 1, output)
         self.assertIn(f'CLL_EPUB_BUILD_DIR="{self.build}"', commands[0])

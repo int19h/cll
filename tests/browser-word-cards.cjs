@@ -49,7 +49,7 @@ async function placement(page, save) {
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       for (const [vertical, horizontal] of [['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']]) {
         const id = 'corner';
-        const inset = height === 300 ? 45 : 1;
+        const inset = height === 300 ? 80 : 1;
         const trigger = await fixture(page, id, 'klama', `${vertical}:${inset}px;${horizontal}:1px`);
         if (width === 390) await trigger.tap();
         else {
@@ -86,20 +86,9 @@ async function placement(page, save) {
   }
 }
 
-async function assertFieldLabels(card) {
-  for (const field of ['glosses', 'notes']) {
-    const label = card.locator(`.word-card-${field} > .word-card-label`);
-    assert.equal(await label.count(), 1, field);
-    assert.equal((await label.ariaSnapshot()).trim(), `- text: ${field}`);
-  }
-}
-
 async function keyboardAndLanguage(page, save, snapshots) {
   const trigger = await fixture(page, 'card-first', 'klama', 'top:25px;left:8px');
   const other = await fixture(page, 'card-other', 'kihu', 'top:25px;right:8px', "ki'u");
-  const gloss = await fixture(page, 'card-gloss', 'zihevla', 'top:55px;right:8px', "zi'evla");
-  const dialect = await fixture(page, 'card-dialect', 'tcekitaujau', 'top:85px;right:8px');
-  const homograph = await fixture(page, 'card-homograph', 'gasnu', 'top:115px;right:8px');
   const cardsData = '**/words-data.js';
   let resume;
   const delayed = new Promise(resolve => { resume = resolve; });
@@ -126,101 +115,27 @@ async function keyboardAndLanguage(page, save, snapshots) {
   await page.waitForTimeout(360);
   assert(await focused(trigger));
   assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
-  const toggle = card.getByRole('button', {name: 'Show all notes'});
-  const footer = card.getByRole('link', {name: 'Open in the glossary'});
-  await page.keyboard.press('Tab');
-  assert(await focused(toggle));
-  await assertFieldLabels(card);
-  const original = await card.ariaSnapshot();
-  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-  let cursor = -1;
-  for (const text of ['cadzu', 'marce', 'pluta', 'bevri', 'farlu', 'limna', 'vitke']) {
-    cursor = original.indexOf(text, cursor + 1);
-    assert(cursor !== -1, `collapsed notes lost ${text}:\n${original}`);
-  }
-  const available = await card.locator('.word-card-note-text a[href]').count();
-  const references = await card.locator('.word-card-note-text a').count();
-  assert(available > 0 && references > available);
-  assert.equal(await card.locator('[aria-hidden]').count(), 0);
-  await page.keyboard.press('Space');
-  await assertFieldLabels(card);
-  const expanded = await card.ariaSnapshot();
-  assert.equal(await card.locator('.word-card-note-text a[href]').count(), references);
-  assert(expanded.includes('Show fewer notes') && expanded.includes('vitke'));
-  snapshots(original, expanded);
-  const languages = await card.evaluate(root => [...root.querySelectorAll('*')].map(node => ({
-    own: node.getAttribute('lang'), effective: node.closest('[lang]')?.lang,
-    isLojban: Boolean(node.closest(`.word-card-headword, .word-card-definition .foreignphrase,
-      .word-card-meta em, .word-card-note-text a, .word-card-note-text em`)) ||
-      (!node.childElementCount && node.textContent.trim() === 'rafsi'),
-    tag: node.nodeName,
-  })));
-  const lang = await page.locator('html').getAttribute('lang');
-  assert.equal(await card.getAttribute('lang'), lang);
-  assert(languages.some(node => node.own === 'jbo'));
-  for (const node of languages) assert.equal(node.effective, node.isLojban ? 'jbo' : lang, JSON.stringify(node));
-  await save(page, 'language-and-focus');
-  await other.hover();
-  await page.waitForTimeout(360);
-  assert(await focused(card.getByRole('button', {name: 'Show fewer notes'})));
-  assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
-  await footer.focus();
+  const paragraphs = card.locator('p');
+  assert.equal(await paragraphs.count(), 6);
+  assert(await paragraphs.first().locator('math').count() > 0);
+  assert.equal(await card.locator('p em[lang=jbo]').count(), 5);
+  assert.equal(await card.getAttribute('lang'), await page.locator('html').getAttribute('lang'));
+  const snapshot = await card.ariaSnapshot();
+  assert(snapshot.includes('destination') && !snapshot.includes('Show all notes'));
+  snapshots(snapshot);
+  await save(page, 'keyboard-definition');
   await page.keyboard.press('Escape');
   await closed(page);
   assert(await focused(trigger));
 
-  for (const [name, action] of Object.entries({
-    scroll: () => page.evaluate(() => window.scrollBy(0, 50)),
-    resize: () => page.setViewportSize({width: 1430, height: 890}),
-    'outside tap': () => page.touchscreen.tap(2, 2),
-    'outside click': () => page.mouse.click(2, 2),
-    'tap without click': () => page.evaluate(() => {
-      const target = document.elementFromPoint(2, 2);
-      const options = {bubbles: true, pointerId: 10, pointerType: 'touch'};
-      target.dispatchEvent(new PointerEvent('pointerdown', options));
-      target.dispatchEvent(new PointerEvent('pointerup', options));
-    }),
-  })) {
-    await atKeyboard(page, trigger);
-    await footer.focus();
-    assert(await focused(footer));
-    await action();
-    await closed(page).catch(cause => { throw new Error(`Card stayed open after ${name}`, {cause}); });
-    assert(await focused(trigger), `Closing after ${name} did not return focus`);
-  }
-
   await atKeyboard(page, trigger);
-  await footer.focus();
   await page.keyboard.press('Tab');
   await page.getByRole('dialog', {name: 'klama: glossary entry'}).waitFor({state: 'detached'});
-  assert(await focused(other), 'Tab did not keep the reader on the next word');
+  assert(await focused(other));
   await dialog(page).waitFor();
   assert.equal(await card.getAttribute('aria-label'), "ki'u: glossary entry");
-  for (const selector of ['.word-card-definition', '.word-card-glosses', '.word-card-footer']) {
-    assert.equal(await card.locator(selector).evaluate(node => node.closest('[lang]').lang), lang);
-  }
-  assert.equal(await card.locator('.word-card-notes').count(), 0);
-  assert.deepEqual((await card.locator('.word-card-meta [lang=jbo]').allTextContents()).map(text => text.trim()),
-                   ["selma'o", 'BAI']);
   await page.keyboard.press('Escape');
-  for (const [word, text] of [
-    [gloss, "free word; fu'ivla; morphologically fu'ivla"],
-    [dialect, 'ce ki tau jau'],
-    [homograph, 'bring about; do'],
-  ]) {
-    await atKeyboard(page, word);
-    const glossText = card.locator('.word-card-glosses > span:last-child');
-    assert.equal(await glossText.textContent(), text);
-    assert.equal(await glossText.locator('*').count(), 0, 'gloss must be plain text');
-    assert.equal(await glossText.evaluate(node => node.closest('[lang]').lang), lang);
-    if (word === dialect) {
-      assert.equal(await card.locator('.word-card-meta [lang]').count(), 0);
-      const noteLanguages = await card.locator('.word-card-note-text [lang=jbo]').allTextContents();
-      assert(noteLanguages.includes("jo'au") && !noteLanguages.includes('tcekitaujau'));
-    }
-    await page.keyboard.press('Escape');
-    await closed(page);
-  }
+  await closed(page);
 
   const activationUrl = page.url();
   const tapHandled = await trigger.evaluate(async link => {
@@ -251,7 +166,6 @@ async function keyboardAndLanguage(page, save, snapshots) {
   await trigger.tap();
   await card.waitFor();
   assert.equal(page.url(), activationUrl);
-  assert((await footer.boundingBox()).height >= 43.5, 'the visible hover card did not switch to touch');
   await page.mouse.click(2, 2);
   await closed(page);
   await trigger.hover();
@@ -263,7 +177,7 @@ async function keyboardAndLanguage(page, save, snapshots) {
   assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
   await page.keyboard.press('Escape');
   await closed(page);
-  for (const link of [trigger, other, gloss, dialect, homograph]) await link.evaluate(node => node.parentElement.remove());
+  for (const link of [trigger, other]) await link.evaluate(node => node.parentElement.remove());
 }
 
 async function cardTextBounds(content, phrase) {
@@ -313,7 +227,7 @@ async function insideInteractions(page, layout) {
   });
 
   const card = dialog(page);
-  const definition = card.locator('.word-card-definition');
+  const definition = card.locator('p').first();
   const open = async () => {
     await atKeyboard(page, trigger);
     assert(await focused(trigger));
@@ -334,16 +248,9 @@ async function insideInteractions(page, layout) {
 
   try {
     const clicks = {
-      headword: () => card.locator('.word-card-headword').click(),
-      metadata: () => card.locator('.word-card-meta').click(),
       definition: () => clickText(definition, 'comes/goes'),
       MathML: () => definition.locator('math').first().click(),
-      glosses: () => clickText(card.locator('.word-card-glosses'), 'come'),
-      note: () => clickText(card.locator('.word-card-note-text'), 'Also travels'),
-      'note reference': () => card.locator('.word-card-note-text a[href]').first().click(),
-      'notes button': () => card.getByRole('button', {name: 'Show all notes'}).click(),
-      'footer link': () => card.getByRole('link', {name: 'Open in the glossary'}).click(),
-      'example count': () => card.locator('.word-card-footer > span').click(),
+      example: () => card.locator('p em[lang=jbo]').first().click(),
       padding: async () => {
         const box = await card.boundingBox();
         await page.mouse.click(box.x + 4, box.y + 5);
@@ -353,9 +260,6 @@ async function insideInteractions(page, layout) {
       await open();
       await click();
       await check(part);
-      if (part === 'notes button') {
-        assert.equal(await card.getByRole('button', {name: 'Show fewer notes'}).getAttribute('aria-expanded'), 'true');
-      }
       await escape();
     }
 
@@ -407,7 +311,7 @@ async function insideInteractions(page, layout) {
 
     await open();
     await trigger.evaluate(link => {
-      const definition = document.querySelector('.word-card-definition');
+      const definition = document.querySelector('.word-card > p');
       definition.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
       link.blur();
     });
@@ -416,7 +320,7 @@ async function insideInteractions(page, layout) {
 
     await open();
     await trigger.evaluate(link => {
-      const definition = document.querySelector('.word-card-definition');
+      const definition = document.querySelector('.word-card > p');
       const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
       definition.dispatchEvent(new PointerEvent('pointerdown', touch));
       link.blur();
@@ -510,7 +414,6 @@ async function retargetedTaps(browser, url) {
 
   const word = page.locator('a.glossterm[href$="#valsi-klama"]').first();
   const card = dialog(page);
-  const toggle = card.locator('button');
   const placeWord = async y => {
     await word.evaluate((link, y) => {
       link.scrollIntoView({block: 'center'});
@@ -542,75 +445,22 @@ async function retargetedTaps(browser, url) {
       assert.equal(await card.evaluate(node => node.getBoundingClientRect().bottom <
         node.previousElementSibling.getBoundingClientRect().top), side === 'above');
 
-      const edgePoints = async (includeControls) => card.evaluate((root, includeControls) => {
+      const edges = await card.evaluate(root => {
         const box = root.getBoundingClientRect();
-        const trigger = root.previousElementSibling;
-        const controls = includeControls ? [...root.querySelectorAll('a[href], button')] : [];
-        return [trigger, ...controls].flatMap(control => {
-          const target = control.getBoundingClientRect();
-          const limit = (middle, min, max) => Math.max(min + 4, Math.min(max - 4, middle));
-          const cx = limit((target.left + target.right) / 2, box.left, box.right);
-          const cy = limit((target.top + target.bottom) / 2, box.top, box.bottom);
-          return [1, 2].flatMap(inset => {
-            const points = [
-              ['top', cx, box.top + inset],
-              ['bottom', cx, box.bottom - inset],
-              ['left', box.left + inset, cy],
-              ['right', box.right - inset, cy],
-            ];
-            if (control !== trigger) {
-              const mx = (target.left + target.right) / 2;
-              const my = (target.top + target.bottom) / 2;
-              points.push(
-                ['control top', mx, target.top - inset],
-                ['control bottom', mx, target.bottom + inset],
-                ['control left', target.left - inset, my],
-                ['control right', target.right + inset, my],
-              );
-            }
-            // The touchscreen drivers send whole-pixel coordinates. Hit-test
-            // the same position so a neighboring link is not a padding probe.
-            return points.map(([edge, x, y]) => [edge, Math.round(x), Math.round(y)]).filter(([, x, y]) => {
-              const hit = document.elementFromPoint(x, y);
-              return root.contains(hit) && !hit.closest('a[href], button');
-            }).map(([edge, x, y]) => ({x, y, label: `${edge} ${inset}px by ${control.textContent.trim()}`}));
-          });
-        });
-      }, includeControls);
-
-      const adjusted = [];
-      const collapsed = await edgePoints(false);
-      assert.equal(collapsed.length, 8, 'expected both insets at each outer edge');
-      for (const point of collapsed) {
-        const hit = await safeTap(point);
-        if (hit) adjusted.push([point.label, hit]);
-      }
-      console.log('native collapsed card edges', side, JSON.stringify(adjusted));
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-      // Boundary taps are also harmless after a deliberate first tap has
-      // made the trigger eligible for second-tap navigation.
+        const word = root.previousElementSibling.getBoundingClientRect();
+        const cx = Math.max(box.left + 4, Math.min(box.right - 4, (word.left + word.right) / 2));
+        return [1, 2].flatMap(inset => [
+          [cx, box.top + inset], [cx, box.bottom - inset],
+          [box.left + inset, box.top + box.height / 2],
+          [box.right - inset, box.top + box.height / 2],
+        ].map(([x, y], edge) => ({x: Math.round(x), y: Math.round(y), label: `${edge} ${inset}px`})));
+      });
+      for (const point of edges) await safeTap(point);
       await word.tap();
       assert.equal(page.url(), address);
-      assert(await card.evaluate(node => node.classList.contains('word-card-touch')));
-      // Also verify that a valid tap on the same button performs its action.
-      await toggle.tap();
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
-      const expanded = await edgePoints(true);
-      for (const name of await card.locator('a[href], button').allTextContents()) {
-        for (const inset of [1, 2]) {
-          assert(expanded.some(point => point.label.startsWith('control ') &&
-            point.label.endsWith(` ${inset}px by ${name.trim()}`)), `missing adjacent tap by ${name}`);
-        }
-      }
-      // Several controls project to the same outer-edge pixel.
-      const unique = new Map(expanded.map(point => [`${point.x},${point.y}`, point]));
-      for (const point of unique.values()) {
-        const hit = await safeTap(point);
-        if (hit) adjusted.push([point.label, hit]);
-      }
-      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      for (const point of edges) await safeTap(point);
       assert(await card.isVisible());
-      console.log('native card edge taps', side, collapsed.length + unique.size, 'adjusted', JSON.stringify(adjusted));
+      console.log('card edge taps', side, edges.length);
       await page.keyboard.press('Escape');
       await closed(page);
     }
@@ -621,7 +471,6 @@ async function retargetedTaps(browser, url) {
     // Force the same retargeting for every kind of activation in every engine.
     const decisions = await card.evaluate(root => {
       const trigger = root.previousElementSibling;
-      const controls = [...root.querySelectorAll('a[href], button')];
       const gesture = (start, end, click) => {
         const touch = {bubbles: true, pointerId: 20, pointerType: 'touch'};
         start.dispatchEvent(new PointerEvent('pointerdown', touch));
@@ -630,19 +479,16 @@ async function retargetedTaps(browser, url) {
           bubbles: true, cancelable: true, detail: 1, pointerType: 'mouse',
         }));
       };
-      return [trigger, ...controls].map(control => ({
+      return [trigger].map(control => ({
         control: control.textContent.trim(),
         fromPadding: gesture(root, root, control),
         endsOnPadding: gesture(control, root, control),
         startsOnPadding: gesture(root, control, control),
-        fromAnotherControl: gesture(control === trigger ? controls[0] : trigger,
-                                   control === trigger ? controls[0] : trigger, control),
       }));
     });
     for (const {control, ...result} of decisions) {
       assert(Object.values(result).every(value => value === false), JSON.stringify({control, result}));
     }
-    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     assert.equal(page.url(), address);
 
     // The earlier edge adjustment can open a card, but can never act as the
@@ -674,34 +520,11 @@ async function retargetedTaps(browser, url) {
     assert(await card.isVisible());
     assert.equal(page.url(), address);
     await Promise.all([page.waitForURL('**/go01.html#valsi-klama'), word.tap()]);
-    for (const [selector, input] of [
-      ['.word-card-note-text a[href]', 'touch'],
-      ['.word-card-footer a', 'touch'],
-      [null, 'keyboard'],
-      ['.word-card-note-text a[href]', 'keyboard'],
-      ['.word-card-footer a', 'keyboard'],
-    ]) {
-      // A glossary navigation ends a case. Start the next one with its own
-      // page and data load, as with the held-response tests.
-      const fresh = await browser.newContext(contextOptions);
-      try {
-        const chapter = await fresh.newPage();
-        await chapter.route('**/go01.html', glossaryPage);
-        await chapter.goto(address);
-        await chapter.evaluate(() => document.fonts.ready);
-        const trigger = chapter.locator('a.glossterm[href$="#valsi-klama"]').first();
-        await trigger.scrollIntoViewIfNeeded();
-        await atKeyboard(chapter, trigger);
-        const target = selector ? dialog(chapter).locator(selector).first() : trigger;
-        const hash = await target.evaluate(link => link.hash.slice(1));
-        await Promise.all([
-          chapter.waitForURL(`**/go01.html#${hash}`, {waitUntil: 'commit'}),
-          input === 'touch' ? target.tap() : target.press('Enter'),
-        ]);
-      } finally {
-        await fresh.close();
-      }
-    }
+    await page.goto(address);
+    await page.evaluate(() => document.fonts.ready);
+    await word.scrollIntoViewIfNeeded();
+    await atKeyboard(page, word);
+    await Promise.all([page.waitForURL('**/go01.html#valsi-klama', {waitUntil: 'commit'}), word.press('Enter')]);
     console.log('retargeted pointer sequences passed', decisions.map(({control}) => control));
   } finally {
     await context.close();
@@ -1014,12 +837,12 @@ async function fallbackChecks(browser, url, layout) {
     mouse: link => link.click(),
     keyboard: link => link.press('Enter'),
   };
-  const validEntry = JSON.stringify({word: 'klama', definition: 'go', rafsi: []});
+  const validEntry = JSON.stringify({word: 'klama', definition: '<p>go</p>'});
   const badScripts = {
     syntax: 'window.CLL_WORDS = {',
     execution: `window.CLL_WORDS = {"valsi-klama":${validEntry}}; throw new Error("data execution fixture");`,
     missing: 'window.CLL_WORDS = {};',
-    malformed: 'window.CLL_WORDS = {"valsi-klama": {"word": "klama", "rafsi": []}};',
+    malformed: 'window.CLL_WORDS = {"valsi-klama": {"word": "klama"}};',
   };
   const cases = single
     ? [['offline', ['touch', 'mouse', 'keyboard', 'touch']]]
@@ -1181,8 +1004,8 @@ async function regressionChecks(browser, url, layout, output) {
   page.setDefaultTimeout(10000);
   page.setDefaultNavigationTimeout(120000);
   const save = (page, sample) => output && page.screenshot({path: path.join(output, `${layout}-${sample}.png`)});
-  const snapshots = (collapsed, expanded) => {
-    if (output) fs.writeFileSync(path.join(output, `${layout}-aria.txt`), `Collapsed\n${collapsed}\nExpanded\n${expanded}\n`);
+  const snapshots = snapshot => {
+    if (output) fs.writeFileSync(path.join(output, `${layout}-aria.txt`), snapshot);
   };
   try {
     await page.goto(layout === 'single' ? url : new URL('section-BAI.html', url).href);
@@ -1191,7 +1014,7 @@ async function regressionChecks(browser, url, layout, output) {
     await insideInteractions(page, layout);
     await tapAtWordEdge(page, browser.browserType().name(), layout);
     await placement(page, save);
-    console.log(layout, 'viewport edges, focus and language tree, complete collapsed and expanded accessibility snapshots');
+    console.log(layout, 'viewport edges, keyboard focus and accessible definition');
   } finally {
     await context.close();
   }
@@ -1203,109 +1026,19 @@ async function regressionChecks(browser, url, layout, output) {
   }
 }
 
-async function notesLayout(page) {
-  const card = dialog(page);
-  const word = await fixture(page, 'notes-layout-word', 'klama', 'top:25px;left:16px');
-  const samples = ['bapli', 'gismu', 'gunma', 'lerfu', 'cmevla', 'xampo', 'smela',
-    'gadri', 'klama', 'lijda', 'vecnu', 'kihu', 'mulno', 'lo'];
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({width, height: 900});
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const overflow = [];
-    for (const slug of samples) {
-      await word.evaluate((link, slug) => { link.hash = '#valsi-' + slug; }, slug);
-      await atKeyboard(page, word);
-      const result = await card.evaluate(root => {
-        const fields = [...root.querySelectorAll('.word-card-glosses, .word-card-notes')].map(row => {
-          const [label, text] = row.children;
-          const left = label.getBoundingClientRect();
-          const start = text.getBoundingClientRect().left;
-          const em = parseFloat(getComputedStyle(row).fontSize);
-          return {
-            label: label.textContent, start, inset: (start - left.left) / em,
-            size: parseFloat(getComputedStyle(label).fontSize) / em, width: left.width / em,
-          };
-        });
-        const notes = root.querySelector('.word-card-note-text');
-        const button = root.querySelector('.word-card-more');
-        if (!notes) return {fields, button: Boolean(button), clamped: false, hidden: false};
-        const clamped = notes.classList.contains('word-card-clamped');
-        notes.classList.add('word-card-clamped');
-        const {scrollHeight, clientHeight} = notes;
-        // Integer scroll metrics can report one extra pixel on an unclipped line.
-        const hidden = scrollHeight > clientHeight + 1;
-        notes.classList.toggle('word-card-clamped', clamped);
-        return {fields, button: Boolean(button), clamped, hidden, scrollHeight, clientHeight,
-          labelOutside: !notes.querySelector('.word-card-label'), lines: getComputedStyle(notes).webkitLineClamp};
-      });
-      for (const field of result.fields) {
-        assert(['glosses', 'notes'].includes(field.label));
-        assert(Math.abs(field.width - 3.6) < 0.02, JSON.stringify(field));
-        assert(Math.abs(field.inset - 4.2) < 0.02, JSON.stringify(field));
-        assert(Math.abs(field.size - 0.94) < 0.02, JSON.stringify(field));
-        assert(Math.abs(field.start - result.fields[0].start) < 0.5, JSON.stringify(result.fields));
-      }
-      if (result.lines) assert(result.labelOutside);
-      if (result.clamped) assert.equal(result.lines, '4');
-      assert.equal(result.button, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
-      assert.equal(result.clamped, result.hidden, `${width}px ${slug} ${JSON.stringify(result)}`);
-      if (result.hidden) overflow.push(slug);
-      await page.keyboard.press('Escape');
-      await closed(page);
-    }
-    console.log('measured notes at', width, 'px:', overflow.join(', '), 'overflow among', samples.length, 'cards');
-    assert(overflow.includes('gadri') && !overflow.includes('lo'));
-  }
-  await word.evaluate(node => node.parentElement.remove());
-}
-
-async function narrowNotes(page) {
-  await page.setViewportSize({width: 320, height: 800});
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  const trigger = await fixture(page, 'narrow-notes-word', 'ckaji', 'top:25px;left:16px');
-  const card = dialog(page);
-  const notes = card.locator('.word-card-note-text');
-  const toggle = card.getByRole('button', {name: 'Show all notes'});
-  await atKeyboard(page, trigger);
-  assert.match(await notes.textContent(), /Manifested\/property\/quality/);
-
-  const checkWidth = async state => {
-    const bounds = await card.boundingBox();
-    assert(bounds.x >= 15.5 && bounds.x + bounds.width <= 304.5, `ckaji ${state} card placement`);
-    for (const [name, element] of [['card', card], ['notes', notes]]) {
-      const {scrollWidth, clientWidth} = await element.evaluate(node => ({
-        scrollWidth: node.scrollWidth, clientWidth: node.clientWidth,
-      }));
-      assert(scrollWidth <= clientWidth + 1, `ckaji ${state} ${name}: ${scrollWidth}px in ${clientWidth}px`);
-    }
-  };
-  const collapsedLines = await notes.evaluate(node =>
-    node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight));
-  assert(Math.abs(collapsedLines - 4) < 0.1, `ckaji note excerpt: ${collapsedLines} lines`);
-  await checkWidth('collapsed');
-  await toggle.press('Space');
-  assert.equal(await card.getByRole('button', {name: 'Show fewer notes'}).getAttribute('aria-expanded'), 'true');
-  await checkWidth('expanded');
-  await page.keyboard.press('Escape');
-  await closed(page);
-  await trigger.evaluate(node => node.parentElement.remove());
-  console.log('ckaji notes fit at 320 px before and after expansion');
-}
-
 async function hoverExpiry(page) {
   await page.setViewportSize({width: 1440, height: 900});
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const word = await fixture(page, 'hover-expiry-first', 'klama', 'top:25px;left:16px');
   const other = await fixture(page, 'hover-expiry-other', 'kaha', 'top:25px;right:16px', "ka'a");
   const card = dialog(page);
-  const expand = async () => {
+  const press = async () => {
     await word.hover();
     await expectCard(page, 'klama');
-    await card.getByRole('button', {name: 'Show all notes'}).click();
-    assert.equal(await card.getByRole('button', {name: 'Show fewer notes'}).getAttribute('aria-expanded'), 'true');
+    await card.locator('p').first().click();
   };
   await page.mouse.move(2, 2);
-  await expand();
+  await press();
   await card.evaluate(node => {
     const timing = window.cardHoverExpiry = {};
     node.addEventListener('pointerout', event => {
@@ -1322,12 +1055,12 @@ async function hoverExpiry(page) {
   await closed(page);
   const times = await page.evaluate(() => window.cardHoverExpiry);
   assert(times.closed - times.left >= 235, JSON.stringify(times));
-  await expand();
+  await press();
   await other.hover();
   await page.getByRole('dialog', {name: "ka'a: glossary entry"}).waitFor();
   await page.mouse.move(2, 2);
   await closed(page);
-  console.log('mouse expansion leaves after', Math.round(times.closed - times.left), 'ms and allows hover replacement');
+  console.log('card closes after', Math.round(times.closed - times.left), 'ms and allows hover replacement');
 }
 
 async function loadGate(browser, url) {
@@ -1416,7 +1149,7 @@ async function dragRelease(browser, url) {
     const trigger = await fixture(page, 'drag-source', 'klama', 'top:25px;left:16px');
     const other = await fixture(page, 'drag-next', 'kaha', 'top:25px;right:16px', "ka'a");
     const card = dialog(page);
-    const definition = card.locator('.word-card-definition');
+    const definition = card.locator('p').first();
     await page.evaluate(() => {
       window.cardDragEvents = [];
       for (const type of ['dragstart', 'dragend', 'pointerup', 'pointercancel']) {
@@ -1446,12 +1179,6 @@ async function dragRelease(browser, url) {
       await closed(page);
     };
     await open();
-    await card.getByRole('button', {name: 'Show all notes'}).click();
-    const reference = await card.locator('.word-card-note-text a[href]').first().boundingBox();
-    await dragOut(reference.x + reference.width / 2, reference.y + reference.height / 2, 'note link');
-    await replace();
-
-    await open();
     const {left, right, y} = await cardTextBounds(definition, 'destination');
     await page.mouse.move(left + 0.5, y);
     await page.mouse.down();
@@ -1475,7 +1202,7 @@ async function dragRelease(browser, url) {
       }, event);
       await replace();
     }
-    console.log('Native note-link and selected-text drags release press protection. Lost capture, context menu and blur also pass.');
+    console.log('Selected-text drags release press protection. Lost capture, context menu and blur also pass.');
   } finally {
     await page.close();
   }
@@ -1486,8 +1213,6 @@ async function layoutChecks(browser, chapterUrl) {
   try {
     await page.goto(chapterUrl);
     await page.evaluate(() => document.fonts.ready);
-    await notesLayout(page);
-    await narrowNotes(page);
     await hoverExpiry(page);
   } finally {
     await page.close();

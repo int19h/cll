@@ -1,0 +1,48 @@
+# frozen_string_literal: true
+
+# The same presentation travels with a definition into an HTML card and
+# into readers that copy an EPUB target without the publication stylesheet.
+require 'nokogiri'
+require_relative 'inline_math'
+
+module GlossaryDefinition
+  XML = Nokogiri::XML::Node::SaveOptions::AS_XML
+  STYLES = {
+    'p' => 'margin: 0; line-height: 1.35; text-align: start; text-indent: 0; overflow-wrap: anywhere',
+    'p + p' => 'margin-top: 0.4em',
+    'a' => 'color: inherit',
+    'a.lang-jbo' => 'font-style: italic',
+    '.math-nobreak' => 'display: inline-block; text-indent: 0; white-space: nowrap',
+    '.math-keep' => 'white-space: nowrap'
+  }.freeze
+
+  def self.style(node)
+    node.css('a[lang="jbo"]').each do |link|
+      link['class'] = (link['class'].to_s.split | ['lang-jbo']).join(' ')
+    end
+    STYLES.each do |selector, declarations|
+      node.css(selector).each do |element|
+        element['style'] = [element['style'], declarations].compact.join('; ')
+      end
+    end
+  end
+
+  def self.card_html(definition)
+    fragment = Nokogiri::XML::DocumentFragment.parse(definition.inner_html) { |c| c.strict.nonet }
+    fragment.xpath('.//para').each { |para| para.name = 'p' }
+    fragment.xpath('.//inlineequation').each { |equation| equation.replace(equation.children) }
+    fragment.xpath('.//phrase').each do |phrase|
+      phrase.name = 'span'
+      phrase['class'] = phrase.remove_attribute('role').value if phrase['role']
+    end
+    fragment.xpath('.//foreignphrase').each do |phrase|
+      phrase.name = 'em'
+      phrase['lang'] = phrase.attribute_with_ns('lang', 'http://www.w3.org/XML/1998/namespace').remove.value if phrase['xml:lang']
+    end
+    # Indentation is not token text. Keep it out of a math-only box.
+    fragment.xpath('.//*[local-name()="math"]//*[./*]/text()[normalize-space(.) = ""]').unlink
+    fragment.xpath('.//*[local-name()="math"]/text()[normalize-space(.) = ""]').unlink
+    style(fragment)
+    fragment.to_xml(save_with: XML)
+  end
+end

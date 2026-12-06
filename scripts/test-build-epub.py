@@ -325,7 +325,6 @@ class EpubAssets(unittest.TestCase):
 
     def test_reader_assets_survive_and_renderer_sources_do_not(self):
         from fontTools.ttLib import TTFont
-        from epub_css import edit_css
         from epub_fonts import CJK_FONTS, CRISA, process as process_fonts
 
         with tempfile.TemporaryDirectory(prefix='cll-epub-') as temporary:
@@ -333,13 +332,14 @@ class EpubAssets(unittest.TestCase):
             for relative in (
                 '.env', 'scripts/build_epub.sh', 'scripts/safe-rm-tree.sh',
                 'scripts/epub_branding.rb',
-                'scripts/epub_pages.rb', 'scripts/epub_word_cards.rb', 'scripts/epub_diagrams.rb',
+                'scripts/epub_pages.rb', 'scripts/epub_glossary.rb', 'scripts/epub_diagrams.rb',
+                'scripts/glossary_definition.rb', 'scripts/inline_math.rb',
                 'scripts/util.rb', 'scripts/epub_css.py', 'scripts/epub_fonts.py',
                 'scripts/epub-font-requirements.txt',
                 'scripts/install-epub-font-tools.sh',
                 'epub/mimetype', 'epub/META-INF/container.xml',
                 'epub/content.opf.s1', 'epub/content.opf.s2',
-                'epub/content.opf.s3', 'epub/cover.html', 'epub/word-notes.css',
+                'epub/content.opf.s3', 'epub/cover.html',
                 'epub/cover-fonts.conf', 'epub/diagrams.css', 'epub/reading-colors.css',
                 'epub/typography.css',
             ):
@@ -414,7 +414,7 @@ class EpubAssets(unittest.TestCase):
 <p>Reader content.
 <a class="glossterm" href="glossary.html#valsi-klama">klama</a>
 <a class="glossterm" aria-hidden="false" href="glossary.html#valsi-klama">klama</a>
-<a class="glossterm" href="chapter.html#valsi-bridi">bridi</a>
+<a class="xref" href="chapter.html#valsi-bridi">bridi</a>
 <a href="glossary.html#valsi-klama">Read the glossary</a>
 </p>
 <div class="display-none supplemental">
@@ -449,21 +449,14 @@ class EpubAssets(unittest.TestCase):
             (xhtml / 'glossary.html').write_text('''<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"><head><title>Glossary</title></head>
 <body><section class="glossary"><h1>Glossary</h1>
-<p id="valsi-cadzu">cadzu</p><p id="valsi-klama">klama</p><p id="valsi-zasti">zasti</p>
+<dl><dt id="valsi-cadzu">cadzu</dt><dd class="glossdef"><p>walks</p></dd>
+<dt id="valsi-klama">klama</dt><dd class="glossdef">
+<p><span class="math-keep"><span class="math-nobreak"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math></span>-way</span> comes/goes</p>
+<p><em lang="jbo">mi klama</em> — I go.</p></dd>
+<dt id="valsi-zasti">zasti</dt><dd class="glossdef"><p>exists</p></dd></dl>
 <p><a class="glossterm" href="#valsi-klama">klama</a></p>
 </section></body></html>
 ''')
-            math = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
-            cards = {'valsi-cadzu': {'word': 'cadzu', 'definition': 'walks', 'rafsi': ['dzu']}, 'valsi-klama': {
-                'word': 'klama', 'type': 'gismu', 'rafsi': ['kla'],
-                'definition': '<span class="math-keep"><span class="math-nobreak">' + math + '</span>-way</span> comes/goes',
-                'glosses': 'come & go',
-                'notes': 'See <a href="#valsi-cadzu" lang="jbo">cadzu</a>.'
-                         '<span lang="zh">龘</span>'
-                         '<img src="./assets/media/chapter-tour.png" alt="Diagram"/>',
-            }}
-            data_path = build / 'words-data.js'
-            data_path.write_text(f'window.CLL_WORDS = {json.dumps(cards)};\n')
             (build / 'cll.xml').write_text('''<book xmlns="http://docbook.org/ns/docbook">
 <info><releaseinfo>fixture-version</releaseinfo></info></book>''')
             # The stylesheets write these. The packager copies the navigation
@@ -657,142 +650,53 @@ class EpubAssets(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, r'missing glyphs for U\+9F9F'):
                 process_fonts(fonts, root, check=True)
 
-            basic = (build / 'cll.epub').read_bytes()
-            result = package('--word-cards')
+            result = package()
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertEqual(tool_stamp.stat().st_mtime_ns, prepared_at)
-            self.assertEqual((build / 'cll.epub').read_bytes(), basic)
-            with zipfile.ZipFile(build / 'cll-rich.epub') as rich, zipfile.ZipFile(build / 'cll.epub') as plain:
-                self.assertEqual(rich.read('glossary.html'), plain.read('glossary.html'))
-                self.assertEqual(rich.read('toc.xhtml'), plain.read('toc.xhtml'))
-                expected = shared_css.replace(b'img[src$="/chapter-2-diagram.svg.png"]',
-                                              b'img.epub-predication-diagram')
-                self.check_stylesheets(rich)
-                self.assertEqual(plain.read('final.css'), edit_css(
-                    (expected + (SOURCE / 'epub/reading-colors.css').read_bytes() +
-                     (SOURCE / 'epub/diagrams.css').read_bytes() +
-                     typography_input).decode(), chinese_font=True).encode())
-                self.assertNotIn(b'typography fixture comment', plain.read('final.css'))
-                self.assertEqual((xhtml / 'final.css').read_bytes(), shared_css)
-                self.assertEqual(rich.read('final.css'), plain.read('final.css') +
-                                 edit_css((SOURCE / 'epub/word-notes.css').read_text()).encode())
-                self.assertIn(b'.epub-word-note-notes a.lang-jbo', rich.read('final.css'))
-                self.assertFalse(any(name.endswith('words-data.js') for name in rich.namelist()))
-                chapter = ET.fromstring(rich.read('chapter.html'))
-                self.assertNotIn('龘', ''.join(chapter.itertext()))
+            self.assertEqual(list(build.glob('*.epub')), [build / 'cll.epub'])
+            with zipfile.ZipFile(build / 'cll.epub') as archive:
+                self.assertNotIn('word-notes.xhtml', archive.namelist())
+                self.assertFalse(any(name.endswith('words-data.js') for name in archive.namelist()))
+                chapter = ET.fromstring(archive.read('chapter.html'))
                 epub_type = '{http://www.idpf.org/2007/ops}type'
-                note_id = 'word-card-valsi-klama'
                 refs = [link for link in chapter.findall('.//{*}a') if link.get(epub_type) == 'noteref']
-                self.assertEqual([link.get('href') for link in refs], [f'word-notes.xhtml#{note_id}'] * 2)
+                self.assertEqual([link.get('href') for link in refs], ['glossary.html#def-valsi-klama'] * 2)
                 for ident in ('hidden-duplicate', 'hidden-only', 'hidden-attribute', 'aria-hidden',
                               'hidden-button', 'hidden-index', 'hidden-display', 'hidden-visibility',
                               'hidden-content', 'inert-link', 'template-link', 'dialog-link'):
                     with self.subTest(hidden=ident):
-                        original = ET.fromstring(plain.read('chapter.html')).find(f'.//{{*}}a[@id="{ident}"]')
-                        link = chapter.find(f'.//{{*}}a[@id="{ident}"]')
-                        self.assertEqual(link.attrib, original.attrib)
-                self.assertEqual(len(chapter.findall('.//{*}a[@href="chapter.html#valsi-bridi"]')), 1)
-                notes_file = 'word-notes.xhtml'
-                self.assertNotIn(notes_file, rich.read('toc.xhtml').decode())
-                self.assertNotIn(notes_file, rich.read('index.html').decode())
-                notes_page = ET.fromstring(rich.read(notes_file))
-                self.assertIn('龘', ''.join(notes_page.itertext()))
-                with TTFont(BytesIO(rich.read(CJK_FONTS['zh'].as_posix()))) as font:
-                    self.assertIn(ord('龘'), font.getBestCmap())
-                section = notes_page.find('.//{*}section')
-                self.assertEqual(section.get(epub_type), 'endnotes')
-                self.assertEqual(section.get('role'), 'doc-endnotes')
-                self.assertEqual(section.findtext('{*}h1'), 'Word notes')
-                notes = section.findall('{*}aside')
-                self.assertEqual([note.get('id') for note in notes],
-                                 ['word-card-valsi-cadzu', note_id])
-                self.assertTrue(all(note.get(epub_type) == 'footnote' for note in notes))
+                        self.assertIsNotNone(chapter.find(f'.//{{*}}span[@id="{ident}"]'))
+                self.assertIsNotNone(chapter.find('.//{*}a[@href="glossary.html#valsi-klama"]'))
+                glossary = ET.fromstring(archive.read('glossary.html'))
+                self.assertIsNotNone(glossary.find('.//{*}a[@href="#def-valsi-klama"]'))
+                targets = [node for node in glossary.iter() if node.get(epub_type) == 'footnote']
+                self.assertEqual([n.get('id') for n in targets], ['def-valsi-cadzu', 'def-valsi-klama'])
+                self.assertIsNotNone(glossary.find('.//{*}li[@id="valsi-zasti"]'))
+                definition = targets[1]
+                self.assertEqual(definition.tag.split('}')[-1], 'div')
+                self.assertIsNone(definition.get('class'))
+                self.assertIsNone(definition.get('style'))
+                self.assertEqual([''.join(p.itertext()).strip() for p in definition],
+                                 ['x-way comes/goes', 'mi klama — I go.'])
+                for paragraph in definition:
+                    self.assertIn('overflow-wrap: anywhere', paragraph.get('style', ''))
+                    self.assertIn('text-indent: 0', paragraph.get('style', ''))
+                box = definition.find('.//{*}span[@class="math-nobreak"]')
+                self.assertIn('display: inline-block', box.get('style', ''))
+                self.assertEqual(box.tail, '-way')
+                self.assertIn('white-space: nowrap',
+                              definition.find('.//{*}span[@class="math-keep"]').get('style', ''))
+                manifest = ET.fromstring(archive.read('content.opf'))
+                self.assertEqual(manifest.find('.//{*}item[@href="glossary.html"]').get('properties'), 'mathml')
+                self.assertTrue(all(item.get('linear') != 'no' for item in manifest.findall('{*}spine/{*}itemref')))
 
-                destinations = {f"{notes_file}#{note.get('id')}" for note in notes}
-                incoming = []
-                for file in rich.namelist():
-                    if not file.endswith(('.html', '.xhtml')) or file == notes_file:
-                        continue
-                    page = ET.fromstring(rich.read(file))
-                    self.assertFalse(page.findall('.//{*}aside[@class="epub-word-note"]'), file)
-                    incoming.extend(link.get('href') for link in page.findall('.//{*}a')
-                                    if link.get(epub_type) == 'noteref')
-                self.assertEqual(set(incoming), destinations)
-                self.assertEqual(incoming.count(f'{notes_file}#{note_id}'), 3)
-                self.assertEqual(incoming.count(f'{notes_file}#word-card-valsi-cadzu'), 1)
-                last_index = ET.fromstring(rich.read('last-index.html'))
-                self.assertIsNotNone(last_index.find('.//{*}a[@href="glossary.html#valsi-zasti"]'))
-                note = section.find(f'{{*}}aside[@id="{note_id}"]')
-                self.assertEqual(note.get(epub_type), 'footnote')
-                self.assertEqual(note.findtext('.//{*}strong[@class="epub-word-note-headword"]'), 'klama')
-                self.assertEqual(note.findtext('.//{*}span[@class="epub-word-note-label epub-word-note-type"]'), 'gismu')
-                self.assertEqual(note.findtext('.//{*}em[@class="epub-word-note-value"]'), 'kla')
-                self.assertEqual([label.text for label in note.findall('.//{*}strong[@class="epub-word-note-label"]')],
-                                 ['Glosses', 'Notes'])
-                labels = [node for node in note.iter()
-                          if 'epub-word-note-label' in node.get('class', '').split()]
-                self.assertEqual(len(labels), 4)
-                for label in labels:
-                    self.assertIn('font-variant: small-caps', label.get('style', ''))
-                    self.assertIn('font-weight: normal', label.get('style', ''))
-                for field in note.findall('./{*}p'):
-                    self.assertIn('overflow-wrap: anywhere', field.get('style', ''))
-                for name in ('glosses', 'notes'):
-                    field = note.find(f'./{{*}}p[@class="epub-word-note-{name}"]')
-                    declarations = field.get('style', '').split('; ')
-                    self.assertIn('display: grid', declarations)
-                    self.assertIn('grid-template-columns: 3.6em minmax(0, 1fr)', declarations)
-                    self.assertIn('column-gap: 0.6em', declarations)
-                    self.assertIn('align-items: baseline', declarations)
-                for name in ('notes', 'footer'):
-                    field = note.find(f'./{{*}}p[@class="epub-word-note-{name}"]')
-                    self.assertIn('padding-top: 0.35em', field.get('style', ''))
-                    self.assertIn('border-top: 1px dotted', field.get('style', ''))
-                for link in note.findall('.//{*}a'):
-                    expected_style = 'color: inherit; font-style: italic' if link.get('lang') == 'jbo' else 'color: inherit'
-                    self.assertEqual(link.get('style'), expected_style)
-                    self.assertEqual('lang-jbo' in link.get('class', '').split(), link.get('lang') == 'jbo')
-                wrapper = note.find('.//{*}span[@class="math-nobreak"]')
-                self.assertEqual(wrapper.get('style'), 'display: inline-block; text-indent: 0; white-space: nowrap')
-                group = note.find('.//{*}span[@class="math-keep"]')
-                self.assertEqual(group.get('style'), 'white-space: nowrap')
-                self.assertEqual(wrapper.tail, '-way')
-                self.assertIsNotNone(note.find('.//{*}span[@class="epub-word-note-meta"]'))
-                self.assertIn('rafsi kla', ''.join(note.itertext()))
-                self.assertIn('come & go', ''.join(note.itertext()))
-                image = note.find('.//{*}img')
-                self.assertEqual(image.get('class'), 'epub-ink-diagram')
-                self.assertIn('background-color: #fff', image.get('style', ''))
-                self.assertIn('background-image: linear-gradient(#fff, #fff)', image.get('style', ''))
-                self.assertIsNotNone(note.find('.//{http://www.w3.org/1998/Math/MathML}math'))
-                self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-cadzu"]'))
-                self.assertIsNotNone(note.find('.//{*}a[@href="glossary.html#valsi-klama"]'))
-                manifest = ET.fromstring(rich.read('content.opf'))
-                item = manifest.find('.//{*}item[@href="word-notes.xhtml"]')
-                self.assertEqual(item.get('media-type'), 'application/xhtml+xml')
-                self.assertEqual(item.get('properties'), 'mathml')
-                itemrefs = manifest.findall('{*}spine/{*}itemref')
-                self.assertEqual([ref.get('idref') for ref in itemrefs],
-                                 ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml', 'lastindexhtml', item.get('id')])
-                self.assertEqual(itemrefs[-1].get('linear'), 'no')
-                self.check_cover(rich)
-                self.assertEqual(rich.read('assets/media/cover.png'), plain.read('assets/media/cover.png'))
-
-            # This is the exact table generate_glossary.rb -t --word-cards emits.
-            data_path.write_text('window.CLL_WORDS = {};\n')
-            result = package('--word-cards', '-t')
-            self.assertEqual(result.returncode, 0, result.stdout)
-            with zipfile.ZipFile(build / 'cll-rich.epub') as fast, zipfile.ZipFile(build / 'cll.epub') as plain:
-                self.assertEqual(fast.read('chapter.html'), plain.read('chapter.html'))
-                self.assertEqual(fast.read('glossary.html'), plain.read('glossary.html'))
-                self.assertEqual(fast.read('final.css'), plain.read('final.css'))
-                self.assertNotIn('word-notes.xhtml', fast.namelist())
-                self.check_cover(fast)
-
-            # Only fast mode tolerates missing cards for a visible glossary link.
-            result = package('--word-cards')
+            chapter_source = xhtml / 'chapter.html'
+            original_chapter = chapter_source.read_text()
+            chapter_source.write_text(original_chapter.replace('glossary.html#valsi-klama', 'glossary.html#valsi-missing'))
+            result = package()
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('no word card for glossary entry valsi-klama', result.stdout)
+            self.assertIn('no glossary definition for glossary.html#valsi-missing', result.stdout)
+            chapter_source.write_text(original_chapter)
 
             # A page named by the stylesheet list must be in the package.
             (nav / 'spine.txt').write_text('index.html\nchapter.html\nmissing.html\n')

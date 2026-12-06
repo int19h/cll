@@ -8,6 +8,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+EPUB_TYPE = '{http://www.idpf.org/2007/ops}type'
 MATH = '{http://www.w3.org/1998/Math/MathML}math'
 PAGE_EXTENSIONS = {'.html', '.xhtml'}
 INLINE = set('a abbr b bdi bdo cite code del em i ins kbd q s samp small span strong sub sup time u var'.split())
@@ -45,8 +46,7 @@ def documents(path):
             for member in sorted(archive.namelist()):
                 member_path = Path(member)
                 if member_path.suffix in PAGE_EXTENSIONS:
-                    source = 'notes' if member_path.name == 'word-notes.xhtml' else 'pages'
-                    yield source, member, archive.read(member)
+                    yield 'pages', member, archive.read(member)
     else:
         yield 'pages', path.name, path.read_bytes()
 
@@ -112,6 +112,10 @@ def check(path, required):
         except ET.ParseError as error:
             raise SystemExit(f'{path}:{name}: {error}') from error
         parents = {child: parent for parent in root.iter() for child in parent}
+        if 'glossary' in required:
+            for target in root.iter():
+                if target.get('id', '').startswith('def-valsi-') and target.get(EPUB_TYPE) == 'footnote':
+                    sources['glossary'] += sum(inline_math(node) for node in target.iter(MATH))
         for node in root.iter():
             if node.tag == MATH:
                 counts['MathML'] += 1
@@ -133,7 +137,7 @@ def check(path, required):
                     if detached_text(events, i, direction):
                         problem('attached text beside inline MathML without a shared math-keep group')
     print(f"{path}: {counts['MathML']} MathML expressions and {counts['math-nobreak']} inline boxes"
-          f" ({sources['pages']} page, {sources['cards']} card and {sources['notes']} note inline formulas)")
+          f" ({sources['pages']} page, {sources['cards']} card and {sources['glossary']} glossary pop-up inline formulas)")
     for label, name in first.items():
         print(f'  {counts[label]} × {label} (first in {name})')
     missing = [source for source in required if not sources[source]]
@@ -145,12 +149,12 @@ def check(path, required):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--expect-cards', action='store_true', help='require math in the HTML card table')
-    cli.add_argument('--expect-notes', action='store_true', help='require math in the rich EPUB notes')
+    cli.add_argument('--expect-glossary', action='store_true', help='require math in EPUB glossary pop-up targets')
     cli.add_argument('output', type=Path, nargs='+')
     args = cli.parse_args()
     required = ['pages']
     if args.expect_cards:
         required.append('cards')
-    if args.expect_notes:
-        required.append('notes')
+    if args.expect_glossary:
+        required.append('glossary')
     raise SystemExit(0 if all([check(path, required) for path in args.output]) else 1)

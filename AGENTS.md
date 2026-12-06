@@ -134,7 +134,7 @@ A release uses tag `vX.Y.Z` at the exact published commit on `edition/X.Y.Z`. Th
 The formats select these release files:
 
 - `html` selects the online book, comparison pages, and `cll-<version>-html.tar.gz`.
-- `epub` selects `cll.epub`.
+- `epub` selects `cll.epub`. Word pop-ups use definitions from its glossary.
 - `pdf` selects Prince's `cll.pdf`.
 - `pdf-weasyprint` selects `cll-weasyprint.pdf`.
 - `pdf-typst` selects `cll-typst.pdf`.

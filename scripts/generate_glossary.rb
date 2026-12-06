@@ -8,6 +8,7 @@ require 'nokogiri'
 require 'fileutils'
 require 'digest'
 require 'set'
+require 'cgi'
 require_relative 'glossary_mathml'
 
 # Initialize our own variables:
@@ -25,7 +26,6 @@ parser = Optimist::Parser.new do
   text "\n\nblah blah blah\n\n---"
 
   opt :testing, %q{testing mode: will replace all external xrefs in each chapter and turn off the glossary}, :short => 't'
-  opt :word_cards, 'Write the HTML word card data', :short => :none
   opt :build_dir, %q{The path of the build dir}, :type => String, :short => 'b'
 
   stop_on_unknown
@@ -245,9 +245,9 @@ group: the <foreignphrase xml:lang="jbo">gunma</foreignphrase> that
           $stderr.puts %Q{\n"NO JBOVLASTE DEFINITION FOUND FOR WORD "#{word}"}
         end
         dictionary_entries.fetch(index).last.xpath('.//examples/example').each do |example|
-          source = Nokogiri::XML.parse(example.to_s).xpath("//source").text.strip
-          translation = Nokogiri::XML.parse(example.to_s).xpath(%Q{//target[@language="English"]/translation}).text.strip
-          examples.push("<para>#{source} — #{translation}</para>")
+          source = CGI.escapeHTML(example.xpath("source").text.strip)
+          translation = CGI.escapeHTML(example.xpath(%q{target[@language="English"]/translation}).text.strip)
+          examples.push(%Q{<para><foreignphrase xml:lang="jbo">#{source}</foreignphrase> — #{translation}</para>})
         end
       end
       if examples.length() > 0
@@ -289,14 +289,4 @@ group: the <foreignphrase xml:lang="jbo">gunma</foreignphrase> that
   File.rename(glossfile + ".tmp", glossfile)
 end
 
-glossary = File.read(glossfile)
-if opts[:word_cards]
-  if opts[:testing]
-    puts 'window.CLL_WORDS = {};'
-  else
-    require_relative 'word_cards'
-    print WordCards.script(glossary, entries_by_word, build_dir: builddir, packages_dir: packages_dir)
-  end
-else
-  puts glossary
-end
+puts File.read(glossfile)

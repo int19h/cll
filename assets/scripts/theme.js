@@ -35,6 +35,21 @@
           list.scrollTop += offset - (list.clientHeight - current.offsetHeight) / 2;
         }
       });
+      // Some browsers leave a partly visible row in place when it gets focus.
+      // Check after native focus scrolling and adjust only the list.
+      list.addEventListener('focusin', ({target}) => {
+        if (target === list) return;
+        requestAnimationFrame(() => {
+          if (document.activeElement !== target) return;
+          const row = target.getBoundingClientRect();
+          const viewport = list.getBoundingClientRect();
+          if (row.top < viewport.top) {
+            list.scrollTop += Math.floor(row.top - viewport.top);
+          } else if (row.bottom > viewport.bottom) {
+            list.scrollTop += Math.ceil(row.bottom - viewport.bottom);
+          }
+        });
+      });
       contents.addEventListener('click', event => {
         if (event.target.closest('a[href^="#"]')) contents.hidePopover();
       });

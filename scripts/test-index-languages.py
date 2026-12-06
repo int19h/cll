@@ -15,7 +15,7 @@ WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")
 CONNECTIVES = frozenset('ek gek gihek gik guhek ijek ijoik jek joigik joik'.split())
 CONNECTIVE_PLURALS = {stem + 's' for stem in CONNECTIVES}
 TECHNICAL_TERMS = frozenset("""
-    bridi brivla cmavo cmevla fu'ivla gadri gismu lerfu lervla lujvo mekso
+    bridi brivla cmavo cmevla fu'ivla gadri gismu lerfu lujvo mekso
     rafsi selbri selma'o seltau sumtcita sumti tanru tertau veljvo
 """.split())
 SELMAHO = re.compile(r"[A-Z][A-Zh]+")

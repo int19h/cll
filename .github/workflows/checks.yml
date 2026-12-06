@@ -117,6 +117,12 @@ jobs:
             CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,513 \
               build/xhtml_no_chunks build/xhtml_section_chunks
           done
+      - name: Check that desktop comparison edits preserve table wrapping
+        run: |
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
+          for browser in chromium webkit; do
+            node tests/browser-comparison-wrap.cjs build/xhtml_no_chunks/index.html "$browser"
+          done
       - name: Check the MathML and glossary in HTML and EPUB
         run: |
           python3 scripts/test-check-mathml-output.py

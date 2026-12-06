@@ -59,6 +59,14 @@ for engine in chromium webkit; do
 done
 ```
 
+Check that comparison edits leave the line count of a fitting desktop table cell alone, using the built HTML stylesheet. PR CI runs this fixture in both engines.
+
+```sh
+for engine in chromium webkit; do
+  node tests/browser-comparison-wrap.cjs build/xhtml_no_chunks/index.html "$engine" || exit
+done
+```
+
 For the word-card suite, start this HTTP server in a separate terminal. Port 18906 must be free.
 
 ```sh

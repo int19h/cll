@@ -1,0 +1,28 @@
+<chapter xml:id="chapter-page-width">
+  <title>Wide content</title>
+  <section xml:id="section-page-width-table">
+    <title>Compound indicators</title>
+    <!-- The nine-column table from section 13.8. -->
+    <simplelist type="horiz" columns="9">
+      <member>attitudinal</member>
+      <member><valsi>nai</valsi></member>
+      <member>intensity-word</member>
+      <member><valsi>nai</valsi></member>
+      <member>modifier</member>
+      <member><valsi>nai</valsi></member>
+      <member>intensity-word</member>
+      <member><valsi>nai</valsi></member>
+      <member>(possiblyrepeated)</member>
+    </simplelist>
+  </section>
+  <section xml:id="section-page-width-diagram">
+    <title>Scalar negation</title>
+    <!-- The fixed-column scale from section 15.3. -->
+    <literallayout>
+      Affirmations (positive)      Negations (negative)
+      |-----------|-----------|-----------|-----------|
+      All       Most        Some         Few       None
+      Excellent Good        Fair         Poor     Awful
+    </literallayout>
+  </section>
+</chapter>

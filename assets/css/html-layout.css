@@ -1,0 +1,29 @@
+@media screen {
+  .simplelist-scroll,
+  .literallayout > p,
+  pre {
+    overflow-x: auto;
+  }
+
+  /* Keep the table's usual spacing outside the scroll box. */
+  .simplelist-scroll {
+    margin-bottom: 0.4em;
+  }
+
+  .simplelist-scroll > table {
+    margin-bottom: 0;
+  }
+
+  /* Adjacent comparison edits can form a single unbroken run in prose.
+     Keep the usual minimum content width inside tables and scroll boxes. */
+  span:is(.added, .deleted):not(:is(table, div.example, div.informaltable, div.table,
+                                  .simplelist-scroll, .literallayout > p, pre, .word-card) *) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media print {
+  .simplelist-scroll {
+    display: contents;
+  }
+}

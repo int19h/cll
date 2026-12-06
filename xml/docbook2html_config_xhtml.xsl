@@ -1,5 +1,25 @@
 <?xml version='1.0'?>
-<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:docbook="http://docbook.org/ns/docbook" xmlns="http://www.w3.org/1999/xhtml" exclude-result-prefixes="fo docbook" version="1.0">
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:docbook="http://docbook.org/ns/docbook" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:exsl="http://exslt.org/common" exclude-result-prefixes="fo docbook h exsl" version="1.0">
+
+  <!-- Examples and formal or informal tables already have scroll boxes. -->
+  <xsl:template match="simplelist[not(@type = 'inline' or ancestor::example
+                          or ancestor::table or ancestor::informaltable or ancestor::simplelist)]">
+    <xsl:variable name="rendered"><xsl:apply-imports /></xsl:variable>
+    <xsl:apply-templates select="exsl:node-set($rendered)/node()" mode="cll.scroll-simplelist" />
+  </xsl:template>
+
+  <!-- Keep the comparison marker outside the scroll box. -->
+  <xsl:template match="h:table" mode="cll.scroll-simplelist">
+    <div class="simplelist-scroll">
+      <xsl:copy-of select="." />
+    </div>
+  </xsl:template>
+
+  <xsl:template match="@*|node()" mode="cll.scroll-simplelist">
+    <xsl:copy>
+      <xsl:apply-templates select="@*|node()" mode="cll.scroll-simplelist" />
+    </xsl:copy>
+  </xsl:template>
 
   <xsl:include href="docbook2html_reading_bar.xsl"/>
   <xsl:param name="reading.bar" select="false()"/>

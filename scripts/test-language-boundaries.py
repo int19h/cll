@@ -64,14 +64,16 @@ def normalized_runs(node, inherited, attribute):
 
 def index_label_runs(node, attribute):
     label = deepcopy(node)
+    references = False
     for child in tuple(label):
         if 'indexterm' in child.get('class', '').split():
             label.remove(child)
+            references = True
     runs = normalized_runs(label, 'en', attribute)
-    # DocBook adds a comma before the first reference in a leaf entry.
-    if runs:
+    # Exclude DocBook's separator before the first generated reference.
+    if references and runs:
         value, lang = runs[-1]
-        runs[-1] = (value.rstrip(' ,'), lang)
+        runs[-1] = (value.rstrip(' ,:'), lang)
     return [(value, lang) for value, lang in runs if value]
 
 

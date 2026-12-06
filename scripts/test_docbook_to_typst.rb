@@ -60,11 +60,13 @@ class DocBookTypstTest < Minitest::Test
           <td>zoi gy. <phrase xml:lang="en">hello</phrase> .gy.</td>
         </tr><tr class="gloss"><td>an English greeting</td></tr></informaltable>
         <para>English <quote><phrase xml:lang="fr">été</phrase></quote> again.</para>
+        <para><phrase xml:lang="jbo" role="rafsi">sor</phrase></para>
       </chapter>
     XML
     assert_includes source, '#emph[#text(lang: "jbo")[#text("zoi gy. ")#text(lang: "en")[#text("hello")]#text(" .gy.")]]'
     assert_includes source, '#strong[#text("an English greeting")]'
     assert_includes source, '#text("English ")#text("“")#text(lang: "fr")[#text("été")]#text("”")#text(" again.")'
+    assert_includes source, '#emph[#text(lang: "jbo")[#text("sor")]]'
   end
 
   def test_ids_numbering_and_custom_reference_labels

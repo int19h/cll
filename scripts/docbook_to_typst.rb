@@ -151,13 +151,15 @@ class DocBookTypst
   def styled(node, body)
     roles = node['role'].to_s.split
     lang = node['lang'].to_s
+    lojban_form = lang == 'jbo' &&
+      (node.name == 'foreignphrase' || (node.name == 'phrase' && roles.include?('rafsi')))
     if roles.include?('zbalermorna')
       body = "#text(font: \"Crisa\", size: 1.1em, weight: \"regular\", style: \"normal\", ligatures: true)[#{body}]"
     elsif lang == 'ko'
       body = "#text(font: \"Noto Serif KR\")[#{body}]"
     elsif lang.start_with?('zh')
       body = "#text(font: \"Noto Serif SC\")[#{body}]"
-    elsif (lang == 'jbo' && node.name == 'foreignphrase') || (roles & %w[jbo jbophrase pronunciation-jbo compound-cmavo-jbo]).any?
+    elsif lojban_form || (roles & %w[jbo jbophrase pronunciation-jbo compound-cmavo-jbo]).any?
       body = "#emph[#{body}]"
     end
     body = "#strong[#{body}]" if (roles & %w[selbri gloss bold]).any?

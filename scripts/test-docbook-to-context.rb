@@ -438,12 +438,14 @@ class ContextBookTest < Minitest::Test
           <td>zoi gy. <phrase xml:lang="en">hello</phrase> .gy.</td>
         </tr><tr class="gloss"><td>an English greeting</td></tr></informaltable>
         <para>English <quote><phrase xml:lang="fr">été</phrase></quote> again.</para>
+        <para><phrase xml:lang="jbo" role="rafsi">sor</phrase></para>
       </chapter>
     XML
     assert_includes output, '\CLLinstalllanguage{jbo}'
     assert_includes output, '{\it {\language[jbo]zoi gy. {\language[en]hello} .gy.}}'
     assert_includes output, '{\bf an English greeting}'
     assert_includes output, 'English “{\language[fr]été}” again.'
+    assert_includes output, '{\it {\language[jbo]sor}}'
   end
 
   def test_crisa_font_enables_ligatures

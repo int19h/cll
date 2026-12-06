@@ -26,12 +26,13 @@
   document.addEventListener('DOMContentLoaded', () => {
     const contents = document.getElementById('reading-contents');
     if (contents && typeof contents.hidePopover === 'function') {
+      const list = contents.querySelector('ol');
       contents.addEventListener('toggle', event => {
         if (event.newState !== 'open') return;
         const current = contents.querySelector('[aria-current]');
         if (current && current.getClientRects().length) {
-          const offset = current.getBoundingClientRect().top - contents.getBoundingClientRect().top;
-          contents.scrollTop += offset - (contents.clientHeight - current.offsetHeight) / 2;
+          const offset = current.getBoundingClientRect().top - list.getBoundingClientRect().top;
+          list.scrollTop += offset - (list.clientHeight - current.offsetHeight) / 2;
         }
       });
       contents.addEventListener('click', event => {

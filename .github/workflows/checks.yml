@@ -135,6 +135,9 @@ jobs:
               node tests/browser-reading-bar.cjs "$browser" "$sections/section-reading-navigation.html" \
                 http://127.0.0.1:18906/xhtml_no_chunks/index.html \
                 build/xhtml_section_chunks/section-reading-navigation.html build/xhtml_no_chunks/index.html
+            PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+              node tests/browser-contents-focus.cjs "$browser" "$sections/section-reading-navigation.html" \
+                http://127.0.0.1:18906/xhtml_no_chunks/index.html
           done
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-screen-font-size.cjs "$fixture" "$sections/chapter-screen-font-size.html" \

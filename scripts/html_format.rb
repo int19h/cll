@@ -66,7 +66,7 @@ module HtmlFormat
   EXCLUSION_TAGS = %w[br h3 hr].freeze
   EXCLUSION_CLASSES = %w[
     display-none example-break guibutton math-nobreak
-    reading-bar reading-chapter-toggle reading-end-links reading-entry reading-icon
+    reading-bar reading-chapter-toggle reading-contents-layout reading-end-links reading-entry reading-icon
     reading-menu-link reading-middle reading-more-menu reading-more-toggle reading-nav
     reading-option reading-popover reading-popover-head reading-quiet reading-right
     reading-settings reading-skip reading-theme-menu reading-theme-ready reading-wide

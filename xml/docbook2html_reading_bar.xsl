@@ -208,57 +208,59 @@
     <xsl:param name="chapter"/>
     <xsl:variable name="here" select="."/>
     <nav id="reading-contents" class="reading-popover" role="doc-toc" aria-labelledby="reading-contents-label" popover="auto">
-      <div class="reading-popover-head">
-        <span id="reading-contents-label">Contents</span>
-        <button type="button" class="reading-icon" popovertarget="reading-contents" popovertargetaction="hide" title="Close contents">
-          <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'close'"/></xsl:call-template>
-          <span class="reading-quiet">Close contents</span>
-        </button>
-      </div>
-      <ol>
-        <li>
-          <xsl:for-each select="/*">
-            <xsl:call-template name="reading-contents-link">
-              <xsl:with-param name="here" select="$here[not($single)]"/>
-              <xsl:with-param name="label"><xsl:choose><xsl:when test="$single">Title page</xsl:when><xsl:otherwise>Title page and full contents</xsl:otherwise></xsl:choose></xsl:with-param>
-            </xsl:call-template>
+      <div class="reading-contents-layout">
+        <div class="reading-popover-head">
+          <span id="reading-contents-label">Contents</span>
+          <button type="button" class="reading-icon" popovertarget="reading-contents" popovertargetaction="hide" title="Close contents">
+            <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'close'"/></xsl:call-template>
+            <span class="reading-quiet">Close contents</span>
+          </button>
+        </div>
+        <ol>
+          <li>
+            <xsl:for-each select="/*">
+              <xsl:call-template name="reading-contents-link">
+                <xsl:with-param name="here" select="$here[not($single)]"/>
+                <xsl:with-param name="label"><xsl:choose><xsl:when test="$single">Title page</xsl:when><xsl:otherwise>Title page and full contents</xsl:otherwise></xsl:choose></xsl:with-param>
+              </xsl:call-template>
+            </xsl:for-each>
+          </li>
+          <xsl:for-each select="/*/*[self::chapter or self::appendix or self::preface]">
+            <li>
+              <xsl:choose>
+                <xsl:when test="section and ($single or generate-id(.) = generate-id($chapter))">
+                  <details>
+                    <xsl:if test="not($single)"><xsl:attribute name="open">open</xsl:attribute></xsl:if>
+                    <summary class="reading-chapter-toggle">
+                      <xsl:if test="not($single) and generate-id(.) = generate-id($here)"><xsl:attribute name="aria-current">page</xsl:attribute></xsl:if>
+                      <xsl:call-template name="reading-contents-label"/>
+                    </summary>
+                    <ol>
+                      <xsl:if test="$single">
+                        <li><xsl:call-template name="reading-contents-link"><xsl:with-param name="label" select="'Start of chapter'"/></xsl:call-template></li>
+                      </xsl:if>
+                      <xsl:for-each select=".//section">
+                        <li>
+                          <xsl:call-template name="reading-contents-link"><xsl:with-param name="here" select="$here[not($single)]"/></xsl:call-template>
+                        </li>
+                      </xsl:for-each>
+                    </ol>
+                  </details>
+                </xsl:when>
+                <xsl:otherwise>
+                  <xsl:call-template name="reading-contents-link"><xsl:with-param name="here" select="$here[not($single)]"/></xsl:call-template>
+                </xsl:otherwise>
+              </xsl:choose>
+            </li>
           </xsl:for-each>
-        </li>
-        <xsl:for-each select="/*/*[self::chapter or self::appendix or self::preface]">
-          <li>
-            <xsl:choose>
-              <xsl:when test="section and ($single or generate-id(.) = generate-id($chapter))">
-                <details>
-                  <xsl:if test="not($single)"><xsl:attribute name="open">open</xsl:attribute></xsl:if>
-                  <summary class="reading-chapter-toggle">
-                    <xsl:if test="not($single) and generate-id(.) = generate-id($here)"><xsl:attribute name="aria-current">page</xsl:attribute></xsl:if>
-                    <xsl:call-template name="reading-contents-label"/>
-                  </summary>
-                  <ol>
-                    <xsl:if test="$single">
-                      <li><xsl:call-template name="reading-contents-link"><xsl:with-param name="label" select="'Start of chapter'"/></xsl:call-template></li>
-                    </xsl:if>
-                    <xsl:for-each select=".//section">
-                      <li>
-                        <xsl:call-template name="reading-contents-link"><xsl:with-param name="here" select="$here[not($single)]"/></xsl:call-template>
-                      </li>
-                    </xsl:for-each>
-                  </ol>
-                </details>
-              </xsl:when>
-              <xsl:otherwise>
-                <xsl:call-template name="reading-contents-link"><xsl:with-param name="here" select="$here[not($single)]"/></xsl:call-template>
-              </xsl:otherwise>
-            </xsl:choose>
-          </li>
-        </xsl:for-each>
-        <xsl:for-each select="/*/*[self::glossary or self::index]">
-          <li>
-            <xsl:if test="position() = 1"><xsl:attribute name="class">reading-contents-back</xsl:attribute></xsl:if>
-            <xsl:call-template name="reading-contents-link"><xsl:with-param name="here" select="$here[not($single)]"/></xsl:call-template>
-          </li>
-        </xsl:for-each>
-      </ol>
+          <xsl:for-each select="/*/*[self::glossary or self::index]">
+            <li>
+              <xsl:if test="position() = 1"><xsl:attribute name="class">reading-contents-back</xsl:attribute></xsl:if>
+              <xsl:call-template name="reading-contents-link"><xsl:with-param name="here" select="$here[not($single)]"/></xsl:call-template>
+            </li>
+          </xsl:for-each>
+        </ol>
+      </div>
     </nav>
   </xsl:template>
 

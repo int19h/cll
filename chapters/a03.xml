@@ -171,8 +171,8 @@
         <para>The first edition allowed a comma to sound like an apostrophe, <phrase role="IPA">[h]</phrase>. But it also said that commas never distinguish words, and no official decision ever settled that conflict. The working grammar of word forms resolves it: it ignores commas entirely.</para>
         <para>
           The first edition also allowed three other uses of the comma. It let a comma force a division between syllables, or another grouping of syllables. It let names contain commas with a sound, as in
-          <quote>.i,ai,i,ai,on.</quote>. And it let a comma separate syllables in a borrowing, to permit a sequence of vowels. For example,
-          <quote>bang,r,kore,a</quote>
+          <quote><phrase xml:lang="jbo">.i,ai,i,ai,on.</phrase></quote>. And it let a comma separate syllables in a borrowing, to permit a sequence of vowels. For example,
+          <quote><phrase xml:lang="jbo">bang,r,kore,a</phrase></quote>
           is now
           <valsi valid="maybe">bangrkore'a</valsi>, with an apostrophe.
         </para>

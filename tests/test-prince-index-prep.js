@@ -6,22 +6,40 @@ const vm = require('node:vm');
 function target(className, parentNode = null) {
   return { parentNode, getAttribute: name => name === 'class' ? className : null };
 }
-function link(href) { return { getAttribute: name => name === 'href' ? href : null }; }
-// Prince 16.2 has no outerHTML, so this double has none either: a script
-// that serializes a node gets "undefined", as Prince prints it.
 function span(className, text) {
-  return { nodeName: 'SPAN', getAttribute: name => name === 'class' ? className : null, text };
-}
-function entry(label, hrefs, spans = []) {
+  const attrs = {class: className};
   return {
-    nodeName: 'DT', html: null, text: label, appended: [],
-    childNodes: [{ nodeName: '#text', nodeValue: label }],
-    getElementsByTagName: tag => tag === 'a' ? hrefs.map(link) : tag === 'span' ? spans : [],
-    get textContent() { return this.text; },
-    // Replacing the content drops the old child nodes, spans included.
-    set textContent(text) { this.text = text; this.html = null; this.appended = []; },
-    appendChild(node) { this.appended.push(node); return node; },
-    set innerHTML(html) { this.html = html; this.text = null; this.appended = []; },
+    nodeName: 'SPAN', text, setAttribute: (name, value) => { attrs[name] = value; },
+    getAttribute: name => attrs[name] ?? null
+  };
+}
+function link(href) { return { nodeName: 'A', getAttribute: name => name === 'href' ? href : null }; }
+function textNode(text) { return { nodeName: '#text', nodeType: 3, nodeValue: text }; }
+function entry(label, hrefs, spans = []) {
+  const term = span('', label.trim().replace(/[:,]$/, ''));
+  term.setAttribute('lang', 'jbo');
+  const separator = label.slice(term.text.length);
+  const nodes = [term, textNode(separator), ...hrefs.map(link), ...spans];
+  for (const node of nodes) {
+    Object.defineProperty(node, 'nextSibling', {
+      get: () => nodes[nodes.indexOf(node) + 1] ?? null
+    });
+  }
+  return {
+    nodeName: 'DT', term, childNodes: nodes,
+    getElementsByTagName: tag => nodes.filter(node => node.nodeName.toLowerCase() === tag),
+    get textContent() { return nodes.map(node => node.nodeValue ?? node.text ?? '').join(''); },
+    get lastChild() { return nodes.at(-1); },
+    appendChild(node) {
+      if (nodes.includes(node)) this.removeChild(node);
+      nodes.push(node);
+      return node;
+    },
+    removeChild(node) {
+      const at = nodes.indexOf(node);
+      assert.notEqual(at, -1);
+      nodes.splice(at, 1);
+    },
     get nextElementSibling() {
       const siblings = this.parentNode.children;
       return siblings[siblings.indexOf(this) + 1] || null;
@@ -47,7 +65,7 @@ const context = {
   Prince: { addScriptFunc() {} }, window: { addEventListener() {} },
   document: {
     getElementById: id => targets[id] || null, getElementsByClassName: () => [first, second],
-    createTextNode: text => ({ nodeName: '#text', nodeValue: text })
+    createTextNode: textNode, createElement: () => span('', '')
   }
 };
 vm.createContext(context);
@@ -59,12 +77,15 @@ assert.equal(context.hidden_index_target(link('#missing')), false, 'unknown targ
 assert.equal(context.hidden_index_target(link('other.html#hidden')), false);
 context.prep_index();
 assert.deepEqual(first.list.children, [mixed, missing, zero]);
-assert.ok(mixed.html.includes('url(#visible)'));
-assert.ok(!mixed.html.includes('#hidden'));
-assert.ok(mixed.html.includes('class="index-pages"'));
-assert.ok(missing.html.includes('#missing'));
-assert.ok(zero.html.includes('#zero'));
-assert.ok(secondVisible.html.includes('#visible'));
+const pages = row => row.getElementsByTagName('span').find(node => node.getAttribute('class') === 'index-pages');
+const counters = row => pages(row).getAttribute('style');
+assert.ok(counters(mixed).includes('url(#visible)'));
+assert.ok(!counters(mixed).includes('#hidden'));
+assert.equal(mixed.childNodes[0], mixed.term);
+assert.equal(mixed.term.getAttribute('lang'), 'jbo');
+assert.ok(counters(missing).includes('#missing'));
+assert.ok(counters(zero).includes('#zero'));
+assert.ok(counters(secondVisible).includes('#visible'));
 
 const heading = entry('heading, ', ['#hidden']);
 const details = { nodeName: 'DD', textContent: 'visible subentry' };
@@ -89,17 +110,14 @@ context.document.getElementsByClassName = () => [crossRefs];
 context.prep_index();
 assert.deepEqual(crossRefs.list.children.filter(row => row.nodeName === 'DT'), [see, seeAlso], 'see entries stay, an empty entry goes');
 assert.equal(crossRefs.list.children.length, 4);
-assert.equal(see.html, null, 'a see entry without page links is left as written');
+assert.equal(pages(see), undefined, 'a see entry without page links is left as written');
 const pagesAndSee = entry('groups: ', ['#visible'], [span('index-see', '(see sets)')]);
 const hiddenAndSee = entry('hidden see: ', ['#hidden'], [span('index-see', '(see visible)')]);
+const seeText = pagesAndSee.lastChild;
 context.document.getElementsByClassName = () => [index([pagesAndSee, hiddenAndSee])];
 context.prep_index();
-// What the entry shows after the script: its HTML or text, then the
-// nodes appended to it.
-const shown = row => (row.html ?? row.text) + row.appended.map(node => node.nodeValue ?? `<${node.text}>`).join('');
-assert.ok(pagesAndSee.html.includes('url(#visible)'));
-assert.ok(pagesAndSee.html.endsWith(')"></span>'), `nothing serialized after the pages (Prince prints "undefined"): ${pagesAndSee.html}`);
-assert.deepEqual(pagesAndSee.appended[1], pagesAndSee.getElementsByTagName('span')[0], 'the see span itself goes back into the entry');
-assert.ok(shown(pagesAndSee).endsWith(')"></span> <(see sets)>'), 'page collapsing keeps the see text');
-assert.equal(shown(hiddenAndSee), 'hidden see <(see visible)>', 'hidden pages go, the see text stays');
+assert.ok(counters(pagesAndSee).endsWith('url(#visible), page))'));
+assert.equal(pagesAndSee.lastChild, seeText, 'the see span itself goes back into the entry');
+assert.equal(pagesAndSee.textContent, 'groups:  (see sets)');
+assert.equal(hiddenAndSee.textContent, 'hidden see (see visible)', 'hidden pages go, the see text stays');
 console.log('Prince index preparation tests passed');

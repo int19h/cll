@@ -37,7 +37,7 @@ async function open(page, x, side, mode = '', input = 'keyboard') {
     link.href = '#valsi-bridi';
     link.textContent = mode === 'outside-card' ? 'a' : 'bridi';
     if (mode === 'edited') {
-      link.innerHTML = `<em lang="jbo"><del>kla</del><ins>ma</ins><span class="deleted">nu</span><span class="added"><span lang="jbo" style="color: red; background: orange">cu</span><math mathcolor="red" mathbackground="orange"><mi>x</mi></math></span></em>`;
+      link.innerHTML = `<em lang="jbo"><del>kla</del><ins>ma</ins><span class="deleted">nu</span><span class="added"><span lang="jbo" style="color: red; background: orange">cu</span><math mathcolor="red" mathbackground="orange"><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>y</mi></mrow></math></span></em>`;
     }
     host.append(link);
     if (mode === 'wrap') {

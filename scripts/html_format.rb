@@ -69,8 +69,8 @@ module HtmlFormat
     reading-bar reading-chapter-toggle reading-end-links reading-entry reading-icon
     reading-menu-link reading-middle reading-more-menu reading-more-toggle reading-nav
     reading-option reading-popover reading-popover-head reading-quiet reading-right
-    reading-settings reading-skip reading-theme-menu reading-wide
-    release-date release-separator release-version table-break theme-switch-ready tutci word-card
+    reading-settings reading-skip reading-theme-menu reading-theme-ready reading-wide
+    release-date release-separator release-version table-break tutci word-card
   ].freeze
   # Subjects of a whitespace-preserving rule. The property is inherited, so
   # the whole subtree is verbatim. The book's stylesheets have none: nowrap

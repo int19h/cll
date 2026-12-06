@@ -9,7 +9,9 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 EPUB_TYPE = '{http://www.idpf.org/2007/ops}type'
-MATH = '{http://www.w3.org/1998/Math/MathML}math'
+XHTML_BODY = '{http://www.w3.org/1999/xhtml}body'
+MATHML = '{http://www.w3.org/1998/Math/MathML}'
+MATH = MATHML + 'math'
 PAGE_EXTENSIONS = {'.html', '.xhtml'}
 INLINE = set('a abbr b bdi bdo cite code del em i ins kbd q s samp small span strong sub sup time u var'.split())
 XML_WHITESPACE = " \t\r\n"
@@ -59,14 +61,22 @@ def inline_math(node):
     return node.tag == MATH and node.get('display') != 'block'
 
 
-def flow(node, groups=()):
+def in_display_equation(node, parents):
+    while node is not None:
+        if 'informalequation' in classes(node):
+            return True
+        node = parents.get(node)
+    return False
+
+
+def flow(node, epub_displays, groups=()):
     """Yield text and atomic formulas in reading order, with their keep groups."""
     if not isinstance(node.tag, str):
         return
     if 'math-keep' in classes(node):
         groups += (node,)
     if node.tag == MATH:
-        yield node if inline_math(node) else None, groups
+        yield node if inline_math(node) and node not in epub_displays else None, groups
         return
     boundary = node.tag.rsplit('}', 1)[-1] not in INLINE
     if boundary:
@@ -74,7 +84,7 @@ def flow(node, groups=()):
     if node.text:
         yield node.text, groups
     for child in node:
-        yield from flow(child, groups)
+        yield from flow(child, epub_displays, groups)
         if child.tail:
             yield child.tail, groups
     if boundary:
@@ -111,7 +121,9 @@ def check(path, required):
                 target=ET.TreeBuilder(insert_comments=True, insert_pis=True)))
         except ET.ParseError as error:
             raise SystemExit(f'{path}:{name}: {error}') from error
+        epub_page = path.suffix == '.epub' or 'epub' in classes(root.find(XHTML_BODY))
         parents = {child: parent for parent in root.iter() for child in parent}
+        epub_displays = set()
         if 'glossary' in required:
             for target in root.iter():
                 if target.get('id', '').startswith('def-valsi-') and target.get(EPUB_TYPE) == 'footnote':
@@ -121,23 +133,37 @@ def check(path, required):
                 counts['MathML'] += 1
                 if sum(isinstance(child.tag, str) for child in node) > 1:
                     problem('MathML with multiple top-level children')
-                if inline_math(node):
+                box = 'math-nobreak' in classes(parents.get(node))
+                if epub_page and (not inline_math(node) or in_display_equation(node, parents)):
+                    epub_displays.add(node)
+                    if not box:
+                        problem('EPUB block MathML without a math-nobreak box')
+                    if node.get('display') not in (None, 'inline') or node.get('displaystyle') != 'true':
+                        problem('EPUB block MathML without inline display-style layout')
+                    if node.find(f'.//{MATHML}mfrac/{MATHML}mrow') is not None:
+                        problem('EPUB block MathML with an unboxed fraction row')
+                    if any((op.text or '').strip() == ', then'
+                           for op in node.findall(f'{MATHML}mrow/{MATHML}mo')):
+                        problem('EPUB block MathML with an unsplit if/then boundary')
+                elif inline_math(node):
                     sources[source] += 1
-                    if 'math-nobreak' not in classes(parents.get(node)):
+                    if not box:
                         problem('inline MathML without a math-nobreak box')
             if 'math-nobreak' in classes(node):
                 counts['math-nobreak'] += 1
                 if (len(node) != 1 or node[0].tag != MATH or (node.text or '').strip(XML_WHITESPACE)
                         or (node[0].tail or '').strip(XML_WHITESPACE)):
                     problem('math-nobreak with content other than one math element')
-        events = list(flow(root))
+        counts['EPUB display'] += len(epub_displays)
+        events = list(flow(root, epub_displays))
         for i, (node, _) in enumerate(events):
             if isinstance(node, ET.Element):
                 for direction in (-1, 1):
                     if detached_text(events, i, direction):
                         problem('attached text beside inline MathML without a shared math-keep group')
-    print(f"{path}: {counts['MathML']} MathML expressions and {counts['math-nobreak']} inline boxes"
-          f" ({sources['pages']} page, {sources['cards']} card and {sources['glossary']} glossary pop-up inline formulas)")
+    print(f"{path}: {counts['MathML']} MathML expressions and {counts['math-nobreak']} math-only boxes"
+          f" ({sources['pages']} page, {sources['cards']} card and {sources['glossary']} glossary pop-up inline formulas"
+          f", {counts['EPUB display']} EPUB display lines)")
     for label, name in first.items():
         print(f'  {counts[label]} × {label} (first in {name})')
     missing = [source for source in required if not sources[source]]

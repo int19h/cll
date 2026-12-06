@@ -64,6 +64,42 @@ class MathMLCheckTest(unittest.TestCase):
         self.page(f'<span class="math-keep">{BOX}(</span><em>s)</em>')
         self.check(self.root, failure='without a shared math-keep group')
 
+    def test_epub_block_math_must_be_in_a_math_only_box(self):
+        display = MATH.replace('<math ', '<math display="block" ')
+        inline_display = MATH.replace('<math ', '<math displaystyle="true" ')
+        box = BOX.replace(MATH, inline_display)
+        for expression, failure in [
+            (display, 'EPUB block MathML without a math-nobreak box'),
+            (inline_display, 'EPUB block MathML without a math-nobreak box'),
+            (BOX.replace(MATH, display), 'without inline display-style layout'),
+            (box.replace('</math>', '</math>,'), 'content other than one math element'),
+            (box, None),
+        ]:
+            with self.subTest(expression=expression):
+                for name in ('book.epub', 'page.xhtml'):
+                    markup = HTML.replace('<p>{}</p>', '{}').format(
+                        f'<p>{GROUP}</p><div class="informalequation">{expression}</div>')
+                    path = self.root / name
+                    if path.suffix == '.epub':
+                        with ZipFile(path, 'w') as epub:
+                            epub.writestr('chapter.xhtml', markup)
+                    else:
+                        path.write_text(markup.replace('<body>', '<body class="epub">'), encoding='utf-8')
+                    self.check(path, failure=failure)
+
+    def test_epub_display_fraction_rows_and_clause_boundaries(self):
+        path = self.root / 'page.xhtml'
+        layout = HTML.replace('<body><p>{}</p>', f'<body class="epub"><p>{GROUP}</p>{{}}')
+        for content, failure in (
+            ('<mfrac><mrow><mi>x</mi><mi>y</mi></mrow><mn>2</mn></mfrac>', 'with an unboxed fraction row'),
+            ('<mfrac><mpadded><mrow><mi>x</mi><mi>y</mi></mrow></mpadded><mn>2</mn></mfrac>', None),
+            ('<mrow><mn>1</mn><mo>, then </mo><mn>2</mn></mrow>', 'with an unsplit if/then boundary'),
+        ):
+            with self.subTest(content=content):
+                formula = BOX.replace('<math ', '<math displaystyle="true" ').replace('<mi>x</mi>', content)
+                path.write_text(layout.format(f'<div class="informalequation">{formula}</div>'), encoding='utf-8')
+                self.check(path, failure=failure)
+
     def test_equals_sign_must_share_a_group_with_both_formulas(self):
         other = BOX.replace('<mi>x</mi>', '<mi>y</mi>')
         self.page(f'<span class="math-keep">{BOX}={other}</span>')

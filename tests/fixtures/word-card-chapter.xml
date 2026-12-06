@@ -17,5 +17,11 @@
     </mediaobject>
     <para>For <valsi>cmatce</valsi>, compare (<place>x1</place>), and <mmlinlinemath><mi>p</mi><mo>=</mo><mi>q</mi></mmlinlinemath>-like notation.</para>
     <para>The quoted example is <quote><place>x1</place> is mathematically equal to <place>x2</place></quote>.</para>
+    <mmlmath>
+      <mrow>
+        <mi>x</mi><mo>=</mo><mn>0</mn><mo>, then </mo>
+        <mi>y</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>7</mn></mfrac>
+      </mrow>
+    </mmlmath>
   </section>
 </chapter>

@@ -202,13 +202,17 @@ async function checkPersistence(context, [chapter, single], scheme) {
 }
 
 async function checkStylesheetFallback(context, url, mode, scheme, forced) {
-  await context.route('**/assets/css/theme.css', async route => {
-    if (mode === 'missing stylesheet') return route.abort();
-    const response = await route.fetch();
-    const css = await response.text();
-    assert.ok(css.includes('light-dark('));
-    await route.fulfill({response, body: css.replaceAll('light-dark(', 'unsupported-color(')});
-  });
+  const missingTheme = mode === 'missing stylesheet';
+  if (missingTheme) {
+    await context.route('**/assets/css/theme.css', route => route.abort());
+  } else {
+    await context.route(/\/assets\/css\/(theme|word-cards)\.css$/, async route => {
+      const response = await route.fetch();
+      const css = await response.text();
+      assert.ok(css.includes('light-dark('));
+      await route.fulfill({response, body: css.replaceAll('light-dark(', 'unsupported-color(')});
+    });
+  }
   const page = await context.newPage();
   await page.goto(url);
   assert.equal(await page.locator(switchMarkup).isVisible(), false);
@@ -229,7 +233,7 @@ async function checkStylesheetFallback(context, url, mode, scheme, forced) {
     assert.deepEqual(await card.evaluate(element => {
       const style = getComputedStyle(element);
       return [style.backgroundColor, style.color];
-    }), palette.light);
+    }), palette[missingTheme ? scheme : 'light']);
   }
   if (screenshots) {
     const label = [mode.replaceAll(' ', '-'), forced ? 'forced' : 'normal', scheme].join('-');

@@ -4,13 +4,37 @@
     --word-card-text: #000;
     --word-card-edge: #8c8c8c;
     --word-card-link: #0b486b;
-    --word-card-tint: rgba(11, 72, 107, 0.08);
+    --word-card-tint: rgba(11, 72, 107, 0.16);
     --word-card-shadow-near: rgba(0, 0, 0, 0.10);
     --word-card-shadow-far: rgba(0, 0, 0, 0.12);
   }
 
   .word-card-active {
     background: var(--word-card-tint);
+  }
+
+  /* Draw on the word so the card's scroll box does not clip the arrow. */
+  .word-card-active[data-word-card-pointer]::after {
+    content: '';
+    position: fixed;
+    z-index: 6;
+    pointer-events: none;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    left: var(--word-card-pointer-x);
+    top: var(--word-card-pointer-y);
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: var(--word-card-paper);
+    border: solid var(--word-card-edge);
+  }
+
+  .word-card-active[data-word-card-pointer="top"]::after {
+    border-width: 1px 0 0 1px;
+  }
+
+  .word-card-active[data-word-card-pointer="bottom"]::after {
+    border-width: 0 1px 1px 0;
   }
 
   .word-card {

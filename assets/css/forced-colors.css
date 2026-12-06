@@ -6,8 +6,18 @@
   }
 
   .word-card-active {
+    forced-color-adjust: none;
     background-color: Highlight;
     color: HighlightText;
+  }
+
+  .word-card-active[data-word-card-pointer]::after {
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
+
+  .word-card-active:focus-visible {
+    outline-color: CanvasText;
   }
 }
 

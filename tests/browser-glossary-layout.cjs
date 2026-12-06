@@ -77,7 +77,10 @@ async function main() {
       const page = await browser.newPage({viewport: {width, height: 900}, javaScriptEnabled: false});
       for (const [format, file, withoutGrid = false] of [['epub', epub], ['epub', epub, true], ['html', html]]) {
         await page.goto(pathToFileURL(resolve(file)).href);
-        if (withoutGrid) await page.addStyleTag({content: 'ul.epub-glossary-entries { display: block !important; }'});
+        if (withoutGrid) {
+          await page.evaluate(() => document.querySelectorAll('ul.epub-glossary-entries')
+            .forEach(list => list.style.setProperty('display', 'block', 'important')));
+        }
         await page.evaluate(() => document.fonts.ready);
         const result = await page.evaluate(glossaryGeometry, format === 'epub');
         console.log(JSON.stringify({engine, format, width, withoutGrid, ...result}));

@@ -25,7 +25,7 @@ function glossaryGeometry(epub) {
     const target = document.querySelector(`#def-valsi-${word}`);
     const list = target.closest('ul');
     const term = target.parentElement.previousElementSibling;
-    const previous = term.previousElementSibling;
+    const previous = term.closest('.glossary-entry').previousElementSibling;
     const paragraph = target.querySelector('p');
     const attributes = ['marginInlineStart', 'marginInlineEnd', 'paddingInlineStart', 'paddingInlineEnd',
       'textIndent', 'columnCount', 'columnGap', 'listStyleType', 'listStylePosition'];

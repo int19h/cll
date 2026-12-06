@@ -79,14 +79,6 @@
     return event.target;
   }
 
-  function part(parent, name, className, text) {
-    const element = document.createElement(name);
-    if (className) element.className = className;
-    if (text) element.textContent = text;
-    parent.append(element);
-    return element;
-  }
-
   function makeCard(entry) {
     const card = document.createElement('span');
     // Keep the fixed-position box next to the trigger in the DOM.
@@ -154,10 +146,11 @@
     const middle = line && (line.left + line.right) / 2;
     let left = phone ? minX + margin : bounds.left;
     // Keep the full-width card centered unless the inset would miss the word.
-    if (line && (!phone || line.right < left + pointerInset)) {
+    if (line) {
       left = Math.min(left, middle - pointerInset);
+      if (phone) left = Math.max(left, middle + pointerInset - cardWidth);
     }
-    left = Math.max(minX + edge, Math.min(left, minX + viewWidth - margin - cardWidth));
+    left = Math.max(minX + edge, Math.min(left, minX + viewWidth - edge - cardWidth));
     const top = state.above ? aboveEnd - cardHeight : belowStart;
     card.style.left = `${left}px`;
     card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;

@@ -15,6 +15,7 @@ async function main() {
     const word = page.locator('a.glossterm[href$="#valsi-klama"]').first();
     const card = page.getByRole('dialog', {name: 'klama: glossary entry'});
     const open = async () => {
+      await page.keyboard.press('Shift');
       await word.evaluate(link => {
         link.scrollIntoView({block: 'center'});
         link.blur();

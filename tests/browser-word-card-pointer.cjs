@@ -6,10 +6,17 @@ const {pathToFileURL} = require('node:url');
 async function open(page, x, side, mode = '') {
   const word = page.locator('#pointer-word');
   await page.evaluate(({x, side, mode}) => {
-    const host = document.createElement('span');
-    host.style.position = 'fixed';
-    host.style[x] = '8px';
-    host.style[side === 'top' ? 'top' : 'bottom'] = '35px';
+    const host = document.createElement(mode === 'column' ? 'p' : 'span');
+    if (mode === 'column') {
+      host.style.textAlign = x;
+      host.style.textIndent = '0';
+      document.querySelector('section.section').prepend(host);
+    } else {
+      host.style.position = 'fixed';
+      host.style[x] = '8px';
+      host.style[side === 'top' ? 'top' : 'bottom'] = '35px';
+      document.body.append(host);
+    }
     if (mode === 'wrap') {
       host.style[x] = '35px';
     }
@@ -23,7 +30,6 @@ async function open(page, x, side, mode = '') {
     link.href = '#valsi-bridi';
     link.textContent = mode === 'outside-card' ? 'a' : 'bridi';
     host.append(link);
-    document.body.append(host);
     if (mode === 'wrap') {
       host.style.width = `${Math.ceil(link.getBoundingClientRect().width)}px`;
       link.append(' i');
@@ -69,7 +75,7 @@ async function checkPointer({word, card}, side, mode, palette) {
       cardPaper: getComputedStyle(document.querySelector('.word-card')).backgroundColor,
       highlight: [getComputedStyle(link).backgroundColor, getComputedStyle(link).color],
       systemHighlight: sample('Highlight', 'HighlightText'), systemArrow: sample('Canvas', 'CanvasText'),
-      dark: getComputedStyle(document.documentElement).colorScheme,
+      column: document.querySelector('section.section').getBoundingClientRect().toJSON(),
       forced: matchMedia('(forced-colors: active)').matches,
     };
   });
@@ -88,6 +94,9 @@ async function checkPointer({word, card}, side, mode, palette) {
   assert.equal(result.lines.length, mode === 'wrap' ? 2 : 1);
   const line = side === 'top' ? result.lines.at(-1) : result.lines[0];
   const midpoint = (line.left + line.right) / 2;
+  if (mode === 'column') {
+    assert(Math.min(Math.abs(line.left - result.column.left), Math.abs(line.right - result.column.right)) < 1);
+  }
   assert(Math.abs(result.x - midpoint) <= (mode === 'wrap' ? 1 : 7), JSON.stringify({box, midpoint, result}));
   assert(result.x >= box.x + 9 && result.x <= box.x + box.width - 9, JSON.stringify({box, result}));
   assert(Math.abs(result.y - (side === 'top' ? box.y : box.y + box.height)) < 1);
@@ -126,11 +135,6 @@ async function main() {
   }
   async function position(width, x, side, mode = '', palette = 'light') {
     await visit(width, palette, async page => {
-      if (palette === 'forced' && !await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) {
-        assert.equal(engine, 'webkit');
-        console.log('WebKit does not expose forced-colors emulation');
-        return;
-      }
       const card = await open(page, x, side, mode);
       await checkPointer(card, side, mode, palette);
       const label = [engine, width, x, side, mode || 'single-line', palette].join('-');
@@ -151,6 +155,8 @@ async function main() {
     await position(320, 'left', 'top', 'offscreen');
     await position(320, 'left', 'top', 'outside-card');
     for (const width of [320, 1280]) {
+      await position(width, 'left', 'top', 'column');
+      await position(width, 'right', 'top', 'column');
       await position(width, 'right', 'top', '', 'dark');
       await position(width, 'left', 'bottom', '', 'forced');
     }

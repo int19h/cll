@@ -115,6 +115,7 @@ jobs:
           python3 scripts/test-check-mathml-output.py
           python3 scripts/check-mathml-output.py --expect-cards build/xhtml_no_chunks build/xhtml_section_chunks
           python3 scripts/check-mathml-output.py --expect-glossary build/cll.epub
+          python3 scripts/test-glossary-popups.py
           python3 scripts/check-glossary-popups.py build/cll.epub build/words-data.js
       - name: Test word cards, the theme switch and screen font sizes in HTML
         run: |
@@ -136,6 +137,13 @@ jobs:
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-epub-stripped-notes.cjs chromium build/epub chapter-word-card-test.html build/xhtml_no_chunks/index.html
+      - name: Check glossary wrapping, pop-up inset and keyboard scrolling
+        run: |
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
+          for browser in chromium webkit; do
+            node tests/browser-glossary-layout.cjs "$browser" build/epub/go01.html build/xhtml_no_chunks/index.html
+            node tests/browser-word-card-scroll.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
+          done
       - name: Check ePub ink diagram backing and Thorium inversion
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \

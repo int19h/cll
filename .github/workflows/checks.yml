@@ -143,6 +143,7 @@ jobs:
           for browser in chromium webkit; do
             node tests/browser-glossary-layout.cjs "$browser" build/epub/go01.html build/xhtml_no_chunks/index.html
             node tests/browser-word-card-scroll.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
+            node tests/browser-word-card-pointer.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
             node tests/browser-word-audio.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
           done
       - name: Check ePub ink diagram backing and Thorium inversion

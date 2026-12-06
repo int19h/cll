@@ -1,13 +1,7 @@
-/* The browser supplies the canvas and text colours. Match the image ink
-   to that canvas and use the system highlight on the word that opened a card. */
+/* Match the image ink to the canvas colour supplied by the browser. */
 @media screen and (forced-colors: active) {
   img {
     filter: none;
-  }
-
-  .word-card-active {
-    background-color: Highlight;
-    color: HighlightText;
   }
 }
 

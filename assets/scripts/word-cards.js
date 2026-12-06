@@ -12,6 +12,7 @@
   const narrow = window.matchMedia('(max-width: 512px)');
   const edge = 8;
   const gap = 6;
+  const pointerInset = 10; // Clear the rounded corner and the rotated square.
   const clickDelay = 350;
   let dataScript; // Released when the request settles or cards are disabled.
   let words; // Cached for the document's lifetime.
@@ -101,8 +102,23 @@
     return card;
   }
 
+  function linkLines(link) {
+    return Array.from(link.getClientRects()).filter(line => line.width && line.height);
+  }
+
+  function placementGeometry(lines, cardBox) {
+    const visual = window.visualViewport;
+    return [visual?.offsetLeft, visual?.offsetTop, visual?.width, visual?.height,
+      ...[cardBox, ...lines].flatMap(({x, y, width, height}) => [x, y, width, height])];
+  }
+
+  function watchPlacement(current) {
+    current.frame = requestAnimationFrame(() => dispatch('placement-frame', current));
+  }
+
   function place(state) {
     const {card, link} = state;
+    const {scrollTop, scrollLeft} = card;
     const viewport = document.documentElement;
     const visual = window.visualViewport;
     const minX = visual?.offsetLeft ?? 0;
@@ -110,10 +126,12 @@
     const viewWidth = Math.min(viewport.clientWidth, visual?.width ?? viewport.clientWidth);
     const maxY = minY + Math.min(viewport.clientHeight, visual?.height ?? viewport.clientHeight);
     const bounds = link.getBoundingClientRect();
-    const margin = narrow.matches ? 16 : edge;
+    const lines = linkLines(link);
+    const phone = narrow.matches;
+    const margin = phone ? 16 : edge;
     const width = Math.max(0, viewWidth - 2 * margin);
     card.style.maxWidth = `${width}px`;
-    card.style.width = narrow.matches ? `${width}px` : '';
+    card.style.width = phone ? `${width}px` : '';
     card.style.maxHeight = '';
     const belowStart = Math.max(minY + edge, bounds.bottom + gap);
     const aboveEnd = Math.min(maxY - edge, bounds.top - gap);
@@ -121,17 +139,39 @@
     const above = aboveEnd - minY - edge;
     if (state.above === undefined) {
       const height = card.getBoundingClientRect().height;
-      // Keep the chosen side for this card on later placements.
+      // Keep the chosen side until the geometry changes.
       state.above = height > below && (height <= above || above > below);
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
     const {width: cardWidth, height: cardHeight} = card.getBoundingClientRect();
-    const left = narrow.matches ? margin : Math.max(margin, Math.min(bounds.left - minX, viewWidth - margin - cardWidth));
+    const line = state.above ? lines[0] : lines[lines.length - 1];
+    const middle = line && (line.left + line.right) / 2;
+    let left = phone ? minX + margin : bounds.left;
+    // Keep the full-width card centered unless the inset would miss the word.
+    if (line && (!phone || line.right < left + pointerInset)) {
+      left = Math.min(left, middle - pointerInset);
+    }
+    left = Math.max(minX + edge, Math.min(left, minX + viewWidth - margin - cardWidth));
     const top = state.above ? aboveEnd - cardHeight : belowStart;
-    card.style.left = `${minX + left}px`;
+    card.style.left = `${left}px`;
     card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;
+
+    const box = card.getBoundingClientRect();
+    if (line && line.bottom > minY && line.top < maxY && middle >= minX && middle <= minX + viewWidth &&
+        middle >= box.left && middle <= box.right && box.width >= 2 * pointerInset) {
+      const x = Math.max(box.left + pointerInset, Math.min(middle, box.right - pointerInset));
+      link.style.setProperty('--word-card-pointer-x', `${x}px`);
+      link.style.setProperty('--word-card-pointer-y', `${state.above ? box.bottom : box.top}px`);
+      link.dataset.wordCardPointer = state.above ? 'bottom' : 'top';
+    } else {
+      delete link.dataset.wordCardPointer;
+    }
+
     if (card.scrollHeight > card.clientHeight || card.scrollWidth > card.clientWidth) card.tabIndex = 0;
     else card.removeAttribute('tabindex');
+    card.scrollTop = scrollTop;
+    card.scrollLeft = scrollLeft;
+    state.geometry = placementGeometry(lines, box);
   }
 
   function focusLink(link) {
@@ -219,6 +259,9 @@
         link.removeAttribute('aria-expanded');
         link.removeAttribute('aria-controls');
         link.classList.remove('word-card-active');
+        delete link.dataset.wordCardPointer;
+        link.style.removeProperty('--word-card-pointer-x');
+        link.style.removeProperty('--word-card-pointer-y');
       }
       if (restoreFocus) focusLink(link);
     } finally {
@@ -303,6 +346,7 @@
     place(state);
     state.offsets = scrollOffsets(link);
     delete state.resumeLink;
+    watchPlacement(state);
   }
 
   function handleClick(event) {
@@ -383,6 +427,23 @@
       case 'ready':
         show(event);
         break;
+      case 'placement-frame': {
+        if (state !== event) break;
+        // A late layout change can move the word without a scroll or resize event.
+        const lines = linkLines(state.link);
+        if (!lines.length) {
+          dismiss();
+          break;
+        }
+        const geometry = placementGeometry(lines, state.card.getBoundingClientRect());
+        if (geometry.length !== state.geometry.length ||
+            geometry.some((value, i) => value !== state.geometry[i])) {
+          delete state.above;
+          place(state);
+        }
+        watchPlacement(state);
+        break;
+      }
       case 'data-loaded': {
         const entries = window.CLL_WORDS;
         if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {

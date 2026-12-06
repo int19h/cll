@@ -10,6 +10,8 @@ async function focusedRow(page) {
   return page.locator('#reading-contents').evaluate(async panel => {
     await new Promise(requestAnimationFrame);
     const row = document.activeElement;
+    const list = panel.querySelector('ol');
+    if (row === list) return {scroller: true};
     if (!panel.contains(row) || !row.matches('a, summary')) return null;
     const heading = panel.querySelector('.reading-popover-head').getBoundingClientRect();
     const panelBox = panel.getBoundingClientRect();
@@ -20,7 +22,7 @@ async function focusedRow(page) {
       bottom: rect.bottom,
       visibleTop: heading.bottom,
       visibleBottom: Math.min(panelBox.top + panel.clientTop + panel.clientHeight, innerHeight),
-      scrollTop: panel.scrollTop + panel.querySelector('ol').scrollTop,
+      scrollTop: panel.scrollTop + list.scrollTop,
     };
   });
 }
@@ -55,8 +57,13 @@ async function checkVisibility(page, url, single) {
   for (const [key, steps] of [['Tab', count], ['Shift+Tab', count - 1]]) {
     for (let step = 0; step < steps; step++) {
       await page.keyboard.press(key);
-      const row = await focusedRow(page);
-      assert.ok(row, `Expected Contents row on ${edition}, ${key} step ${step + 1}`);
+      let row = await focusedRow(page);
+      // Firefox can give the scroll area itself a tab stop before its rows.
+      if (row?.scroller) {
+        await page.keyboard.press(key);
+        row = await focusedRow(page);
+      }
+      assert.ok(row && !row.scroller, `Expected Contents row on ${edition}, ${key} step ${step + 1}`);
       maxScroll = Math.max(maxScroll, row.scrollTop);
       const unobscured = row.top >= row.visibleTop - 1 && row.bottom <= row.visibleBottom + 1;
       if (!unobscured) problems.push({key, ...row});

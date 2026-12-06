@@ -37,11 +37,16 @@ async function main() {
     const card = page.getByRole('dialog', {name: 'klama: glossary entry'});
     const signature = node => [...node.querySelectorAll('p')].map(p => ({
       text: p.textContent.replace(/\s+/g, ''),
-      style: p.style.cssText,
+      style: Array.from(p.style).filter(name => !['text-align', 'text-align-last'].includes(name))
+        .map(name => [name, p.style.getPropertyValue(name)]),
       math: p.querySelectorAll('math').length,
       languages: [...new Set([...p.querySelectorAll('[lang]')].map(child => child.lang))],
     }));
     assert.deepEqual(await card.evaluate(signature), await target.evaluate(signature));
+    assert(await target.locator('p').evaluateAll(paragraphs =>
+      paragraphs.every(p => p.style.textAlign === 'left' && p.style.textAlignLast === 'left')));
+    assert(await card.locator('p').evaluateAll(paragraphs =>
+      paragraphs.every(p => p.style.textAlign === 'start')));
     assert(await page.evaluate(() => !!window.CLL_WORDS?.['valsi-klama']), 'file:// must load the classic card script');
     if (shots) {
       fs.mkdirSync(shots, {recursive: true});

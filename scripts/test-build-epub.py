@@ -502,11 +502,15 @@ class EpubAssets(unittest.TestCase):
             (xhtml / 'glossary.html').write_text('''<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"><head><title>Glossary</title></head>
 <body><section class="glossary"><h1>Glossary</h1>
-<dl><dt id="valsi-cadzu">cadzu</dt><dd class="glossdef"><p>walks</p></dd>
-<dt id="valsi-klama">klama</dt><dd class="glossdef">
+<div class="glossdiv" id="glossary-c">
+<dl><dt id="valsi-cadzu">cadzu</dt><dd class="glossdef"><p>walks</p></dd></dl>
+</div>
+<div class="glossdiv" id="glossary-k">
+<dl><dt id="valsi-klama">klama</dt><dd class="glossdef">
 <p><span class="math-keep"><span class="math-nobreak"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math></span>-way</span> comes/goes</p>
 <p><em lang="jbo">mi klama</em> — I go.<img src="assets/media/chapter-2-diagram.svg.png" alt="Example diagram"/></p></dd>
 <dt id="valsi-zasti">zasti</dt><dd class="glossdef"><p>exists</p></dd></dl>
+</div>
 <p><a class="glossterm" href="#valsi-klama">klama</a></p>
 </section></body></html>
 ''')
@@ -742,6 +746,12 @@ class EpubAssets(unittest.TestCase):
                 self.assertIsNotNone(chapter.find('.//{*}a[@href="glossary.html#valsi-klama"]'))
                 glossary = ET.fromstring(archive.read('glossary.html'))
                 self.assertIsNotNone(glossary.find('.//{*}a[@href="#def-valsi-klama"]'))
+                lists = glossary.findall('.//{*}ul[@class="dl epub-glossary-entries"]')
+                self.assertEqual(len(lists), 1)
+                self.assertEqual([row[0].get('id') for row in lists[0]],
+                                 ['valsi-cadzu', 'valsi-klama', 'valsi-zasti'])
+                self.assertIsNotNone(lists[0].find('./{*}li[@id="glossary-k"]/{*}div[@id="valsi-klama"]'))
+                self.assertIsNotNone(glossary.find('.//{*}div[@id="glossary-c"]'))
                 targets = [node for node in glossary.iter() if node.get(epub_type) == 'footnote']
                 self.assertEqual([n.get('id') for n in targets], ['def-valsi-cadzu', 'def-valsi-klama'])
                 entry = glossary.find('.//{*}div[@id="valsi-zasti"]/..')
@@ -768,6 +778,7 @@ class EpubAssets(unittest.TestCase):
                 for paragraph in definition:
                     self.assertIn('overflow-wrap: anywhere', paragraph.get('style', ''))
                     self.assertIn('text-indent: 0', paragraph.get('style', ''))
+                    self.assertIn('text-align: left; text-align-last: left', paragraph.get('style', ''))
                 self.assertEqual(unlinked.find('{*}p').get('style'), definition[0].get('style'))
                 box = definition.find('.//{*}span[@class="math-nobreak"]')
                 self.assertIn('display: inline-block', box.get('style', ''))

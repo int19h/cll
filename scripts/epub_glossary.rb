@@ -29,6 +29,31 @@ module EpubGlossary
     target
   end
 
+  def self.combine_letter_groups(document)
+    document.css('section.glossary').each do |section|
+      combined = nil
+      section.element_children.each do |group|
+        list = group.element_children.first
+        unless group.matches?('div.glossdiv') && group['class'] == 'glossdiv' &&
+               (group.keys - %w[class id]).empty? && group.element_children.one? &&
+               list.name == 'ul' && list['class'] == 'dl epub-glossary-entries' && list.keys == ['class']
+          combined = nil
+          next
+        end
+        if combined
+          # These groups have no displayed heading. Keep their anchors
+          # while removing the list boundary that Play Books paginates at.
+          entries = list.element_children
+          entries.first['id'] = group['id'] if group['id']
+          entries.each { |entry| combined.add_child(entry) }
+          group.remove
+        else
+          combined = list
+        end
+      end
+    end
+  end
+
   def self.apply(documents)
     definitions = {}
     documents.each do |path, document|
@@ -50,9 +75,12 @@ module EpubGlossary
         definition.name = 'div'
         entry.add_child(term)
         entry.add_child(definition)
-        GlossaryDefinition.style(definition)
+        # Explicit alignment keeps Play Books from spreading the last line
+        # of an English glossary paragraph that ends with inline math.
+        GlossaryDefinition.style(definition, paragraph_alignment: 'text-align: left; text-align-last: left')
         definitions[[File.expand_path(path), term['id']]] = definition
       end
+      combine_letter_groups(document)
     end
 
     targets = {}

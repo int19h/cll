@@ -7,7 +7,7 @@ require 'nokogiri'
 module GlossaryDefinition
   XML = Nokogiri::XML::Node::SaveOptions::AS_XML
   STYLES = {
-    'p' => 'margin: 0; line-height: 1.35; text-align: start; text-indent: 0; overflow-wrap: anywhere',
+    'p' => 'margin: 0; line-height: 1.35; %{alignment}; text-indent: 0; overflow-wrap: anywhere',
     'p + p' => 'margin-top: 0.4em',
     'a' => 'color: inherit',
     'a.lang-jbo' => 'font-style: italic',
@@ -19,11 +19,12 @@ module GlossaryDefinition
       'background-image: linear-gradient(#fff, #fff); mix-blend-mode: normal'
   }.freeze
 
-  def self.style(node)
+  def self.style(node, paragraph_alignment: 'text-align: start')
     node.css('a[lang="jbo"]').each do |link|
       link['class'] = (link['class'].to_s.split | ['lang-jbo']).join(' ')
     end
     STYLES.each do |selector, declarations|
+      declarations = format(declarations, alignment: paragraph_alignment) if selector == 'p'
       node.css(selector).each do |element|
         element['style'] = [element['style'], declarations].compact.join('; ')
       end

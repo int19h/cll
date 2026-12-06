@@ -100,13 +100,13 @@
       <xsl:when test="$generate.consistent.ids != 0">
         <xsl:for-each select="$object">
           <xsl:choose>
-            <xsl:when test="ancestor-or-self::phrase[@role = 'cited-form']">
+            <xsl:when test="ancestor-or-self::phrase[contains(concat(' ', normalize-space(@role), ' '), ' cited-form ')]">
               <xsl:text>id-cited-form-</xsl:text>
               <xsl:number level="multiple" count="*"/>
             </xsl:when>
             <xsl:otherwise>
               <xsl:text>id-</xsl:text>
-              <xsl:number level="multiple" count="*[not(self::phrase[@role = 'cited-form'])]"/>
+              <xsl:number level="multiple" count="*[not(self::phrase[contains(concat(' ', normalize-space(@role), ' '), ' cited-form ')])]"/>
             </xsl:otherwise>
           </xsl:choose>
         </xsl:for-each>

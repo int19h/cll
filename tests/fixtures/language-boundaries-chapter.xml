@@ -2,7 +2,7 @@
   <title>Effective language</title>
   <section xml:id="section-language-boundaries">
     <title>Language boundaries</title>
-    <para xml:id="language-citation-anchor">In the <phrase role="cited-form" xml:lang="jbo">mi</phrase>-series, consider <valsi>klama</valsi>.</para>
+    <para xml:id="language-citation-anchor">In the <phrase role=" cited-form example-citation " xml:lang="jbo">mi</phrase>-series, consider <valsi>klama</valsi>.</para>
     <para xml:id="language-quote">English <quote><phrase xml:lang="fr">français</phrase></quote> English.</para>
     <example xml:id="language-word-cells">
       <title>Word cells</title>

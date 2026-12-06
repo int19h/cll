@@ -59,7 +59,7 @@
       </indexterm>
       <indexterm type="general"><primary>tense system</primary><secondary>and space location</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense</primary><secondary><phrase xml:lang="jbo">selbri</phrase> types applicable to</secondary>
+      <indexterm type="general"><primary>tense</primary><secondary>selbri types applicable to</secondary>
       </indexterm>
       In Lojban, the concept of tense extends to every selbri, not merely the verb-like ones. In addition, tense structures provide information about location in space as well as in time. All tense information is optional in Lojban: a sentence like:
     </para>
@@ -96,7 +96,7 @@
       </indexterm><indexterm type="general"><primary>tense</primary><secondary>position of in sentence</secondary>
       </indexterm>The placement of a tense construct within a Lojban bridi is easy: right before the selbri. It goes immediately after the <valsi>cu</valsi>, and can in fact always replace the <valsi>cu</valsi>. A tense (or any tag) directly in front of a selbri binds to that selbri exactly as <valsi>cu</valsi> does. But an explicit <valsi>ku</valsi> between them breaks the binding. So <jbophrase>lo nu broda ba brode</jbophrase> is a complete bridi: the abstraction closes, and <valsi>ba</valsi> opens the main selbri.</para>
     <para role="status-note" condition="status:bpfk-approved;also:historical;date:2016-03-15">
-      <indexterm type="general"><primary>tags</primary><secondary>binding to <phrase xml:lang="jbo">selbri</phrase>, status</secondary>
+      <indexterm type="general"><primary>tags</primary><secondary>binding to selbri, status</secondary>
       </indexterm>
       This rule for tag binding is approved by the BPFK, and current parsers implement it. Older grammars group such tags differently (see
       <xref linkend="appendix-changes" />).
@@ -238,9 +238,9 @@
     <para>
       <indexterm type="general"><primary>spatial tense</primary><secondary>distance</secondary>
       </indexterm>
-      <indexterm type="general"><primary>distance</primary><secondary>specification with <phrase xml:lang="jbo">VA</phrase></secondary>
+      <indexterm type="general"><primary>distance</primary><secondary>specification with VA</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>VA selma'o</primary><secondary>and distance</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">VA selma'o</primary><secondary>and distance</secondary>
       </indexterm>
       <indexterm type="general"><primary>spatial tense</primary><secondary>as an imaginary journey</secondary>
       </indexterm>
@@ -279,9 +279,9 @@
       <xref linkend="example-random-id-hNAJ" />, but also every other spatial tense construct.
     </para>
     <para>
-      <indexterm type="general"><primary>direction</primary><secondary>specification with <phrase xml:lang="jbo">FAhA</phrase></secondary>
+      <indexterm type="general"><primary>direction</primary><secondary>specification with FAhA</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>FAhA selma'o</primary><secondary>and direction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FAhA selma'o</primary><secondary>and direction</secondary>
       </indexterm>
       <indexterm type="general"><primary>spatial tense</primary><secondary>direction</secondary>
       </indexterm>
@@ -303,7 +303,7 @@
     </blockquote>
     <para>The <quote>my</quote> has no explicit equivalent in the Lojban, because the speaker's location is understood as the starting point.</para>
     <para>
-      <indexterm type="lojban-word"><primary>VA selma'o</primary><secondary>relation of words to &quot;<phrase xml:lang="jbo">ti</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">VA selma'o</primary><secondary>relation of words to &quot;<phrase xml:lang="jbo">ti</phrase>&quot;</secondary>
         <tertiary><phrase xml:lang="jbo">ta</phrase>, <phrase xml:lang="jbo">tu</phrase></tertiary>
       </indexterm>
       <indexterm type="lojban-word"><primary>zu'a</primary><secondary>derivation of word</secondary>
@@ -363,9 +363,9 @@
     </example>
 
     <para role="status-note" condition="status:proposed;body:bpfk">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">VA</phrase></primary><secondary>proposed regularization of</secondary>
+      <indexterm type="general"><primary>VA</primary><secondary>proposed regularization of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">ZI</phrase></primary><secondary>proposed regularization of</secondary>
+      <indexterm type="general"><primary>ZI</primary><secondary>proposed regularization of</secondary>
       </indexterm>
       Some newer material reads the middle terms as
       <quote>unspecified magnitude</quote>
@@ -528,9 +528,9 @@
       </indexterm>
       <indexterm type="general"><primary>tense</primary><secondary>order of temporal and spatial in</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ZI selma'o</primary><secondary>compared with <phrase xml:lang="jbo">VA</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">ZI selma'o</primary><secondary>compared with VA</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>PU selma'o</primary><secondary>compared with <phrase xml:lang="jbo">FAhA</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">PU selma'o</primary><secondary>compared with FAhA</secondary>
       </indexterm>
       <indexterm type="general"><primary>temporal tenses</primary><secondary>compared with spatial tenses</secondary>
       </indexterm>
@@ -1052,7 +1052,7 @@
       </indexterm>
       <indexterm type="general"><primary>spatial tense intervals</primary><secondary>order of size and dimensionality in</secondary>
       </indexterm>
-      <indexterm type="general"><primary>spatial tense intervals</primary><secondary>order of <phrase xml:lang="jbo">VEhA</phrase> and <phrase xml:lang="jbo">VIhA</phrase> in</secondary>
+      <indexterm type="general"><primary>spatial tense intervals</primary><secondary>order of VEhA and VIhA in</secondary>
       </indexterm>
       Space intervals can contain either VEhA or VIhA or both, but if both, VEhA must come first, as
       <xref linkend="example-random-id-vKp6" />
@@ -1526,7 +1526,7 @@
     </para>
 
     <para>
-      <indexterm type="lojban-word"><primary>PU selma'o</primary><secondary>with &quot;<phrase xml:lang="jbo">ze'e</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">PU selma'o</primary><secondary>with &quot;<phrase xml:lang="jbo">ze'e</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>ze'eca</primary><secondary>meaning of</secondary>
       </indexterm>
@@ -1534,7 +1534,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>ze'epu</primary><secondary>meaning of</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ze'e</primary><secondary>effect on following <phrase xml:lang="jbo">PU</phrase> direction</secondary>
+      <indexterm type="lojban-word"><primary>ze'e</primary><secondary>effect on following PU direction</secondary>
       </indexterm>
       <indexterm type="general"><primary>temporal direction</primary><secondary>exception in meaning when following &quot;<phrase xml:lang="jbo">ze'e</phrase>&quot;</secondary>
       </indexterm>
@@ -1656,7 +1656,7 @@
 
 
     <para>
-      <indexterm type="general"><primary>event contours</primary><secondary>order with respect to <phrase xml:lang="jbo">TAhE</phrase> and <phrase xml:lang="jbo">ROI</phrase></secondary>
+      <indexterm type="general"><primary>event contours</primary><secondary>order with respect to TAhE and ROI</secondary>
       </indexterm>
       <indexterm type="general"><primary>event contours</primary><secondary>syntax of</secondary>
       </indexterm>
@@ -1677,9 +1677,9 @@
       </indexterm>
       <indexterm type="general"><primary>event-relative viewpoint</primary><secondary>contrasted with speaker-relative viewpoint</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tenses</primary><secondary>viewpoint of <phrase xml:lang="jbo">PU</phrase> contrasted with viewpoint of <phrase xml:lang="jbo">ZAhO</phrase></secondary>
+      <indexterm type="general"><primary>tenses</primary><secondary>viewpoint of PU contrasted with viewpoint of ZAhO</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>PU selma'o</primary><secondary><phrase xml:lang="jbo">PU</phrase> tenses contrasted with <phrase xml:lang="jbo">ZAhO</phrase> tenses in viewpoint</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">PU selma'o</primary><secondary>PU tenses contrasted with ZAhO tenses in viewpoint</secondary>
       </indexterm>
       <indexterm type="general"><primary>event contours</primary><secondary>as timeless in perspective</secondary>
       </indexterm>
@@ -2070,7 +2070,7 @@
       <valsi>du</valsi>), it is emphasized.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>ZAhO selma'o</primary><secondary>for expressing spatial contours</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">ZAhO selma'o</primary><secondary>for expressing spatial contours</secondary>
       </indexterm>
       <indexterm type="general"><primary>spatial contours</primary><secondary>expressing</secondary>
       </indexterm>
@@ -2121,7 +2121,7 @@
       <quote>end</quote>, since the rock extends from south (near me) to north (away from me).
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>FAhA selma'o</primary><secondary>use in specifying space/time mapping direction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FAhA selma'o</primary><secondary>use in specifying space/time mapping direction</secondary>
       </indexterm>
       <indexterm type="general"><primary>space/time metaphor</primary><secondary>expressing direction mapping for</secondary>
       </indexterm>
@@ -2133,13 +2133,13 @@
       <quote>behind us</quote>. In other languages, the metaphor is reversed. Here, Lojban is representing space (or space interval modifiers) by a time-based metaphor: the choice of a FAhA cmavo following a VEhA cmavo indicates which direction is mapped onto the future. (The choice of future rather than past is arbitrary, but convenient for English-speakers.)
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>fe'e</primary><secondary>effect of <phrase xml:lang="jbo">TAhE</phrase>/<phrase xml:lang="jbo">ROI</phrase> with <phrase xml:lang="jbo">ZAhO</phrase> on</secondary>
+      <indexterm type="lojban-word"><primary>fe'e</primary><secondary>effect of TAhE/ROI with ZAhO on</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ZAhO selma'o</primary><secondary>effect on &quot;<phrase xml:lang="jbo">fe'e</phrase>&quot; flag for <phrase xml:lang="jbo">TAhE</phrase> and <phrase xml:lang="jbo">ROI</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">ZAhO selma'o</primary><secondary>effect on &quot;<phrase xml:lang="jbo">fe'e</phrase>&quot; flag for TAhE and ROI</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ROI selma'o</primary><secondary>effect of <phrase xml:lang="jbo">ZAhO</phrase> on &quot;<phrase xml:lang="jbo">fe'e</phrase>&quot; flag</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">ROI selma'o</primary><secondary>effect of ZAhO on &quot;<phrase xml:lang="jbo">fe'e</phrase>&quot; flag</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>TAhE selma'o</primary><secondary>effect of <phrase xml:lang="jbo">ZAhO</phrase> on &quot;<phrase xml:lang="jbo">fe'e</phrase>&quot; flag</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">TAhE selma'o</primary><secondary>effect of ZAhO on &quot;<phrase xml:lang="jbo">fe'e</phrase>&quot; flag</secondary>
       </indexterm>
       If both a TAhE (or ROI) and a ZAhO are present as space interval modifiers, the
       <valsi>fe'e</valsi>
@@ -2148,11 +2148,11 @@
   </section>
   <section xml:id="section-tcita">
     <title><anchor xml:id="c10s12" />Tenses as sumtcita</title>
-    <para>      <indexterm type="general"><primary>argument tags</primary><secondary>based on tenses (see also <phrase xml:lang="jbo">sumtcita</phrase>)</secondary>      </indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>based on tenses</secondary>      </indexterm>      <indexterm type="general"><primary>temporal information</primary><secondary>adding to a sentence with tense <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+    <para>      <indexterm type="general"><primary>argument tags</primary><secondary>based on tenses (see also sumtcita)</secondary>      </indexterm>      <indexterm type="general"><primary>sumtcita</primary><secondary>based on tenses</secondary>      </indexterm>      <indexterm type="general"><primary>temporal information</primary><secondary>adding to a sentence with tense sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary>spatial information</primary><secondary>adding to a sentence with tense <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>spatial information</primary><secondary>adding to a sentence with tense sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tenses</primary><secondary>use as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>tenses</primary><secondary>use as sumtcita</secondary>
       </indexterm>
       So far, we have seen tenses only just before the selbri, or (equivalently in meaning) floating about the bridi with
       <valsi>ku</valsi>. There is another major use for tenses in Lojban: as sumtcita, or argument tags. A tense may be used to add spatial or temporal information to a bridi as, in effect, an additional place:
@@ -2173,11 +2173,11 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>based on tense direction</secondary>
+      <indexterm type="general"><primary>sumtcita</primary><secondary>based on tense direction</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense direction</primary><secondary>as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>tense direction</primary><secondary>as sumtcita</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ca</primary><secondary>meaning as a <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="lojban-word"><primary>ca</primary><secondary>meaning as a sumtcita</secondary>
       </indexterm>
       Here
       <valsi>ca</valsi>
@@ -2196,7 +2196,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-4aPT">
       <title>
         <anchor xml:id="c10e12d2" />
-        <indexterm type="lojban-word"><primary>pu</primary><secondary>meaning as a <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+        <indexterm type="lojban-word"><primary>pu</primary><secondary>meaning as a sumtcita</secondary>
         </indexterm>
       </title>
 
@@ -2222,11 +2222,11 @@
       <para>I had gone to the market before you went to the house.</para>
     </blockquote>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>based on tense distance</secondary>
+      <indexterm type="general"><primary>sumtcita</primary><secondary>based on tense distance</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense distance</primary><secondary>as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>tense distance</primary><secondary>as sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary>spatial tenses</primary><secondary>as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>spatial tenses</primary><secondary>as sumtcita</secondary>
       </indexterm>
       (Other translations are possible, depending on the ever-present context.) Spatial direction and distance sumtcita are exactly analogous:
     </para>
@@ -2271,22 +2271,22 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase> based on event contours</primary><secondary>relation of main <phrase xml:lang="jbo">bridi</phrase> to <phrase xml:lang="jbo">sumti</phrase> process in</secondary>
+      <indexterm type="general"><primary>sumtcita based on event contours</primary><secondary>relation of main bridi to sumti process in</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>event contours contrasted with direction/distance as basis for</secondary>
+      <indexterm type="general"><primary>sumtcita</primary><secondary>event contours contrasted with direction/distance as basis for</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense direction/distance as <phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>contrasted with event contours</secondary>
+      <indexterm type="general"><primary>tense direction/distance as sumtcita</primary><secondary>contrasted with event contours</secondary>
       </indexterm>
-      <indexterm type="general"><primary>event contours as <phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>contrasted with direction and distance</secondary>
+      <indexterm type="general"><primary>event contours as sumtcita</primary><secondary>contrasted with direction and distance</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ZAhO selma'o</primary></indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>based on spatial contours</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">ZAhO selma'o</primary></indexterm>
+      <indexterm type="general"><primary>sumtcita</primary><secondary>based on spatial contours</secondary>
       </indexterm>
-      <indexterm type="general"><primary>spatial contours</primary><secondary>as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>spatial contours</primary><secondary>as sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>based on event contours</secondary>
+      <indexterm type="general"><primary>sumtcita</primary><secondary>based on event contours</secondary>
       </indexterm>
-      <indexterm type="general"><primary>event contours</primary><secondary>as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>event contours</primary><secondary>as sumtcita</secondary>
       </indexterm>
       The event contours of selma'o ZAhO (and their space equivalents, prefixed with
       <valsi>fe'e</valsi>) are also useful as sumtcita. The interpretation of ZAhO tcita differs from that of FAhA, VA, PU, and ZI tcita, however.
@@ -2349,7 +2349,7 @@
     </example>
     <para role="noindent">indicates that by the time I eat, the store trip is already behind me.</para>
     <para role="status-note" condition="status:checkpointed;also:historical;date:2004-05-24">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">ZAhO</phrase></primary><secondary><phrase xml:lang="jbo">sumtcita</phrase> interpretation, change of</secondary>
+      <indexterm type="general"><primary>ZAhO</primary><secondary>sumtcita interpretation, change of</secondary>
       </indexterm>
       The reading taught here comes from a BPFK checkpoint. Older text reads a ZAhO sumtcita the other way around. A famous example is
       <quote><phrase xml:lang="jbo">mi morsi ba'o le nu mi jmive</phrase></quote>, from the first edition of this book. Reread such text accordingly (see
@@ -2392,20 +2392,20 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase> based on quantified tenses</primary></indexterm>
-      <indexterm type="general"><primary>quantified tenses</primary><secondary>as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>sumtcita based on quantified tenses</primary></indexterm>
+      <indexterm type="general"><primary>quantified tenses</primary><secondary>as sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase> based on interval properties</primary></indexterm>
-      <indexterm type="general"><primary>interval properties</primary><secondary>meaning as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>sumtcita based on interval properties</primary></indexterm>
+      <indexterm type="general"><primary>interval properties</primary><secondary>meaning as sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase> based on interval continuousness</primary></indexterm>
-      <indexterm type="general"><primary>interval continuousness</primary><secondary>meaning as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>sumtcita based on interval continuousness</primary></indexterm>
+      <indexterm type="general"><primary>interval continuousness</primary><secondary>meaning as sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase> based on dimension</primary></indexterm>
-      <indexterm type="general"><primary>dimension</primary><secondary>meaning as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>sumtcita based on dimension</primary></indexterm>
+      <indexterm type="general"><primary>dimension</primary><secondary>meaning as sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase> based on interval size</primary></indexterm>
-      <indexterm type="general"><primary>interval size</primary><secondary>meaning as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>sumtcita based on interval size</primary></indexterm>
+      <indexterm type="general"><primary>interval size</primary><secondary>meaning as sumtcita</secondary>
       </indexterm>
       The remaining tense cmavo, which have to do with interval size, dimension, and continuousness (or lack thereof) are interpreted to let the sumti specify the particular interval over which the main bridi operates:
     </para>
@@ -2422,9 +2422,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>tense inside <phrase xml:lang="jbo">sumti</phrase></primary><secondary>contrasted with tense as <phrase xml:lang="jbo">sumtcita</phrase></secondary>
+      <indexterm type="general"><primary>tense inside sumti</primary><secondary>contrasted with tense as sumtcita</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense as <phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>contrasted with tense inside <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>tense as sumtcita</primary><secondary>contrasted with tense inside sumti</secondary>
       </indexterm>
       Be careful not to confuse a tense used as a sumtcita with a tense used within a seltcita sumti:
     </para>
@@ -2658,15 +2658,15 @@
       <para>I was going to go to the market. The man bit the dog.</para>
     </blockquote>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> with tense</primary><secondary>effect of main <phrase xml:lang="jbo">bridi</phrase> tense on</secondary>
+      <indexterm type="general"><primary>sumti with tense</primary><secondary>effect of main bridi tense on</secondary>
       </indexterm>
-      <indexterm type="general"><primary>embedded <phrase xml:lang="jbo">bridi</phrase> tenses</primary><secondary>effect of main <phrase xml:lang="jbo">bridi</phrase> tense on</secondary>
+      <indexterm type="general"><primary>embedded bridi tenses</primary><secondary>effect of main bridi tense on</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense on main <phrase xml:lang="jbo">bridi</phrase></primary><secondary>effect on embedded <phrase xml:lang="jbo">sumti</phrase> with tenses</secondary>
+      <indexterm type="general"><primary>tense on main bridi</primary><secondary>effect on embedded sumti with tenses</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense on main <phrase xml:lang="jbo">bridi</phrase></primary><secondary>effect on embedded <phrase xml:lang="jbo">bridi</phrase> tenses</secondary>
+      <indexterm type="general"><primary>tense on main bridi</primary><secondary>effect on embedded bridi tenses</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense</primary><secondary>on embedded <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>tense</primary><secondary>on embedded bridi</secondary>
       </indexterm>
       Lojban has several ways of embedding a bridi within another bridi: descriptions, abstractors, relative clauses. (Technically, descriptions contain selbri rather than bridi.) Any of the selbri of these subordinate bridi may have tenses attached. These tenses are interpreted relative to the tense of the main bridi:
     </para>
@@ -2949,7 +2949,7 @@
       <xref linkend="example-random-id-qeFQ" />).
     </para>
     <para>
-      <indexterm type="general"><primary>subordinate clause tense</primary><secondary>effect of main <phrase xml:lang="jbo">bridi</phrase> tense on</secondary>
+      <indexterm type="general"><primary>subordinate clause tense</primary><secondary>effect of main bridi tense on</secondary>
       </indexterm>
       <indexterm type="general"><primary>subordinate clause tense</primary><secondary>Lojban compared with Esperanto</secondary>
       </indexterm>
@@ -3075,7 +3075,7 @@
   </section>
   <section xml:id="section-tense-connection">
     <title><anchor xml:id="c10s16" />Tense relations between sentences</title>
-    <para><indexterm type="general"><primary>tense with <phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>asymmetry of</secondary>      </indexterm>The sumtcita method of asserting a tense relationship between two events, explained in <xref linkend="section-tcita" />, suffers from asymmetry. Specifically,</para>
+    <para><indexterm type="general"><primary>tense with sumtcita</primary><secondary>asymmetry of</secondary>      </indexterm>The sumtcita method of asserting a tense relationship between two events, explained in <xref linkend="section-tcita" />, suffers from asymmetry. Specifically,</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-vreo">
       <title><anchor xml:id="c10e16d1" /></title>
 
@@ -3106,8 +3106,8 @@
       </interlinear-gloss>
     </example>
     <para role="noindent"><jbophrase>.izu'abo</jbophrase> is a compound cmavo: the <valsi>.i</valsi> separates the sentences, and the <valsi>zu'a</valsi> is the tense. The <valsi>bo</valsi> is required to keep the <valsi>zu'a</valsi> from gobbling up the following sumti, namely <jbophrase>lo verba</jbophrase>.</para>
-    <para><indexterm type="general"><primary>tense</primary><secondary><phrase xml:lang="jbo">sumtcita</phrase> form contrasted with connected sentences</secondary>
-      </indexterm><indexterm type="general"><primary>tense connection of sentences</primary><secondary>contrasted with <phrase xml:lang="jbo">sumtcita</phrase> form</secondary>
+    <para><indexterm type="general"><primary>tense</primary><secondary>sumtcita form contrasted with connected sentences</secondary>
+      </indexterm><indexterm type="general"><primary>tense connection of sentences</primary><secondary>contrasted with sumtcita form</secondary>
       </indexterm><indexterm type="general"><primary>imaginary journey</primary><secondary>origin of in tense-connected sentences</secondary>
       </indexterm><indexterm type="general"><primary>tense connection of sentences</primary><secondary>order of</secondary>
       </indexterm>Note that the bridi in <xref linkend="example-random-id-9Q0x" /> appear in the reverse order from their appearance in <xref linkend="example-random-id-vreo" />. With <jbophrase>.izu'abo</jbophrase> (and all other afterthought tense connectives) the sentence specifying the origin of the journey comes first. That is a natural order for sentences, but it requires some care when you convert between this form and the sumtcita form.</para>
@@ -3167,7 +3167,7 @@
       </indexterm>
       Two sentences may also be connected in forethought by a tense relationship. Just like afterthought tense connection, forethought tense connection claims both sentences, and in addition claims that the time or space relationship specified by the tense holds between the events the two sentences describe.
     </para>
-    <para><indexterm type="lojban-word"><primary>PU selma'o</primary><secondary>for forethought tense connection of sentences</secondary>
+    <para><indexterm type="lojban-word"><primary xml:lang="en">PU selma'o</primary><secondary>for forethought tense connection of sentences</secondary>
       </indexterm><indexterm type="general"><primary>imaginary journey</primary><secondary>origin in tense forethought sentence connection</secondary>
       </indexterm><indexterm type="general"><primary>sentences</primary><secondary>forethought tense connection of</secondary>
       </indexterm><indexterm type="general"><primary>forethought tense connection of sentences</primary><secondary>order of</secondary>
@@ -3181,9 +3181,9 @@
         <natlang>Before I go to the market, I go to the house.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent">A parallel construction can express a tense relationship between sumti:<indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>forethought tense connection of</secondary>
-      </indexterm><indexterm type="general"><primary>imaginary journey</primary><secondary>origin in tense forethought <phrase xml:lang="jbo">sumti</phrase> connection</secondary>
-      </indexterm><indexterm type="general"><primary>forethought tense connection of <phrase xml:lang="jbo">sumti</phrase></primary><secondary>order of</secondary>
+    <para role="indent">A parallel construction can express a tense relationship between sumti:<indexterm type="general"><primary>sumti</primary><secondary>forethought tense connection of</secondary>
+      </indexterm><indexterm type="general"><primary>imaginary journey</primary><secondary>origin in tense forethought sumti connection</secondary>
+      </indexterm><indexterm type="general"><primary>forethought tense connection of sumti</primary><secondary>order of</secondary>
       </indexterm></para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-o3Yg">
       <title><anchor xml:id="c10e16d7" /></title>
@@ -3195,11 +3195,11 @@
     </example>
     <para role="indent">English has no direct way of expressing a tense-like relationship between nouns, so <xref linkend="example-random-id-o3Yg" /> can't be put into English without paraphrasing it either into <xref linkend="example-random-id-9cXU" /> or else into <quote>I go to the house before the market</quote>, which is ambiguous – is the market going?</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase>-tails</primary><secondary>forethought tense connection of</secondary>
+      <indexterm type="general"><primary>bridi-tails</primary><secondary>forethought tense connection of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>imaginary journey</primary><secondary>origin in tense forethought <phrase xml:lang="jbo">bridi</phrase>-tail connection</secondary>
+      <indexterm type="general"><primary>imaginary journey</primary><secondary>origin in tense forethought bridi-tail connection</secondary>
       </indexterm>
-      <indexterm type="general"><primary>forethought tense connection of <phrase xml:lang="jbo">bridi</phrase>-tails</primary><secondary>order of</secondary>
+      <indexterm type="general"><primary>forethought tense connection of bridi-tails</primary><secondary>order of</secondary>
       </indexterm>
       Finally, a third forethought construction expresses a tense relationship between bridi-tails rather than whole bridi. (The construct known as a
       <quote>bridi-tail</quote>
@@ -3221,9 +3221,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>tense connection of <phrase xml:lang="jbo">bridi</phrase>-tails</primary><secondary>meaning of</secondary>
+      <indexterm type="general"><primary>tense connection of bridi-tails</primary><secondary>meaning of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense connection of <phrase xml:lang="jbo">sumti</phrase></primary><secondary>meaning of</secondary>
+      <indexterm type="general"><primary>tense connection of sumti</primary><secondary>meaning of</secondary>
       </indexterm>
       In both
       <xref linkend="example-random-id-o3Yg" />
@@ -3235,9 +3235,9 @@
       are not claimed; only the relationship in time between them is claimed.
     </para>
     <para>
-      <indexterm type="general"><primary>tense afterthought connection forms</primary><secondary><phrase xml:lang="jbo">selma'o</phrase> allowed</secondary>
+      <indexterm type="general"><primary>tense afterthought connection forms</primary><secondary>selma'o allowed</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense forethought connection forms</primary><secondary><phrase xml:lang="jbo">selma'o</phrase> allowed</secondary>
+      <indexterm type="general"><primary>tense forethought connection forms</primary><secondary>selma'o allowed</secondary>
       </indexterm>
       <indexterm type="general"><primary>tense connection</primary><secondary>expansions of</secondary>
       </indexterm>
@@ -3266,7 +3266,7 @@
         </td>
       </tr>
     </informaltable>
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">ZAhO</phrase></primary><secondary>in tense connectives</secondary>
+    <para><indexterm type="general"><primary>ZAhO</primary><secondary>in tense connectives</secondary>
       </indexterm>ZAhO is the exception, because its sumtcita interpretation is reversed (see <xref linkend="section-tcita" />). In the subordinate form, the <emphasis>main</emphasis> sentence X carries the contour, at the time of the tagged event Y. The connective forms, however, keep their meaning from the first edition: they place the second sentence at the named contour of the first. So the sentences appear in the <emphasis>same</emphasis> order, and they do not exchange places:</para>
     <informaltable>
       <colgroup />
@@ -3372,8 +3372,8 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>tensed logically connected <phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
-      <indexterm type="general"><primary>tensed logically connected <phrase xml:lang="jbo">bridi</phrase>-tails</primary></indexterm>
+      <indexterm type="general"><primary>tensed logically connected sumti</primary></indexterm>
+      <indexterm type="general"><primary>tensed logically connected bridi-tails</primary></indexterm>
       <indexterm type="general"><primary>tensed logically connected sentences</primary></indexterm>
       <xref linkend="example-random-id-qEiY" />
       through
@@ -3495,9 +3495,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>tensed logically connected <phrase xml:lang="jbo">sumti</phrase></primary><secondary>with grouping</secondary>
+      <indexterm type="general"><primary>tensed logically connected sumti</primary><secondary>with grouping</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tensed logically connected <phrase xml:lang="jbo">bridi</phrase>-tails</primary><secondary>with grouping</secondary>
+      <indexterm type="general"><primary>tensed logically connected bridi-tails</primary><secondary>with grouping</secondary>
       </indexterm>
       <indexterm type="general"><primary>tensed logically connected sentences</primary><secondary>with grouping</secondary>
       </indexterm>
@@ -3513,7 +3513,7 @@
   </section>
   <section xml:id="section-tense-negation">
     <title><anchor xml:id="c10s18" />Tense negation</title>
-    <para>      <indexterm type="lojban-word"><primary>ZAhO selma'o</primary><secondary>contradictory negation of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>FAhA selma'o</primary><secondary>contradictory negation of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>PU selma'o</primary><secondary>contradictory negation of</secondary>
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">ZAhO selma'o</primary><secondary>contradictory negation of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">FAhA selma'o</primary><secondary>contradictory negation of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">PU selma'o</primary><secondary>contradictory negation of</secondary>
       </indexterm>
       <indexterm type="general"><primary>negation</primary><secondary>of tenses</secondary>
       </indexterm>
@@ -3575,15 +3575,15 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>PU selma'o</primary><secondary>negation with <phrase xml:lang="jbo">NAhE</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">PU selma'o</primary><secondary>negation with NAhE</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>NAhE selma'o</primary><secondary>for negating <phrase xml:lang="jbo">PU</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">NAhE selma'o</primary><secondary>for negating PU</secondary>
       </indexterm>
       <indexterm type="general"><primary>tense</primary><secondary>contradictory negation contrasted with scalar negation of</secondary>
       </indexterm>
       <indexterm type="general"><primary>tense</primary><secondary>scalar negation contrasted with contradictory negation of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense</primary><secondary>scalar negation of with <phrase xml:lang="jbo">NAhE</phrase></secondary>
+      <indexterm type="general"><primary>tense</primary><secondary>scalar negation of with NAhE</secondary>
       </indexterm>
       It is also possible to perform scalar negation of whole tense constructs by placing a member of NAhE before them. Unlike contradictory negation, scalar negation asserts a truth: that the bridi is true with some tense other than that specified. The following examples are scalar negation analogues of
       <xref linkend="example-random-id-qXWF" />
@@ -3631,7 +3631,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>FAhA selma'o</primary><secondary>negation with <phrase xml:lang="jbo">NAhE</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FAhA selma'o</primary><secondary>negation with NAhE</secondary>
       </indexterm>
       An example of scalar negation of FAhA:
     </para>
@@ -3645,9 +3645,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>ROI selma'o</primary><secondary>scalar negation of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">ROI selma'o</primary><secondary>scalar negation of</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>TAhE selma'o</primary><secondary>scalar negation of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">TAhE selma'o</primary><secondary>scalar negation of</secondary>
       </indexterm>
       The use of
       -<valsi>nai</valsi>
@@ -3732,11 +3732,11 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>sticky tenses</primary><secondary>and <phrase xml:lang="jbo">CAhA</phrase></secondary>
+      <indexterm type="general"><primary>sticky tenses</primary><secondary>and CAhA</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>CAhA selma'o</primary><secondary>making sticky</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">CAhA selma'o</primary><secondary>making sticky</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>CAhA selma'o</primary><secondary>order in tense construct</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">CAhA selma'o</primary><secondary>order in tense construct</secondary>
       </indexterm>
       <indexterm type="general"><primary>actual events</primary><secondary>explicitly expressing</secondary>
       </indexterm>
@@ -3879,7 +3879,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>tenses with elided <phrase xml:lang="jbo">CAhA</phrase></primary><secondary>meaning</secondary>
+      <indexterm type="general"><primary>tenses with elided CAhA</primary><secondary>meaning</secondary>
       </indexterm>
       As always in Lojban tenses, a missing CAhA can have an indeterminate meaning, or the context can be enough to disambiguate it. Saying
     </para>
@@ -3923,7 +3923,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>observative with elided <phrase xml:lang="jbo">CAhA</phrase></primary><secondary>convention</secondary>
+      <indexterm type="general"><primary>observative with elided CAhA</primary><secondary>convention</secondary>
       </indexterm>
       When no indication is given, as in the simple observative
     </para>
@@ -3944,13 +3944,13 @@
   <section xml:id="section-connected-tenses">
     <title><anchor xml:id="c10s20" />Logical and non-logical connections between tenses</title>
     <para>      Like many things in Lojban, tenses may be logically connected; logical connection is explained in more detail in      <xref linkend="chapter-connectives" />. Some of the terminology in this section will be clear only if you already understand logical connectives.    </para>    <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>between tenses</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>between tenses</secondary>
       </indexterm>
       <indexterm type="general"><primary>logically connected tenses</primary><secondary>expansion to sentences</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tenses</primary><secondary>logically connected with <phrase xml:lang="jbo">JA</phrase></secondary>
+      <indexterm type="general"><primary>tenses</primary><secondary>logically connected with JA</secondary>
       </indexterm>
-      <indexterm type="general"><primary>logically connected tenses</primary><secondary>with <phrase xml:lang="jbo">JA</phrase></secondary>
+      <indexterm type="general"><primary>logically connected tenses</primary><secondary>with JA</secondary>
       </indexterm>
       The appropriate logical connectives belong to selma'o JA. A logical connective between tenses can always be expanded to one between sentences:
     </para>
@@ -4043,9 +4043,9 @@
       There are no forethought logical connections between tenses allowed by the grammar, to keep tenses simpler. Nor is there any way to override simple left-grouping of the connectives, the Lojban default.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>GAhO selma'o</primary><secondary>between tenses</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GAhO selma'o</primary><secondary>between tenses</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>between tenses</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>between tenses</secondary>
       </indexterm>
       <indexterm type="general"><primary>intervals</primary><secondary>expressing by endpoints with &quot;<phrase xml:lang="jbo">bi'o</phrase>&quot;</secondary>
       </indexterm>
@@ -4149,7 +4149,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>compared with <phrase xml:lang="jbo">JAI</phrase> and &quot;<phrase xml:lang="jbo">fai</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>compared with JAI and &quot;<phrase xml:lang="jbo">fai</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>conversion</primary><secondary>definition</secondary>
       </indexterm>
@@ -4172,11 +4172,11 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>jai</primary><secondary>used with tense as equivalent of <phrase xml:lang="jbo">SE</phrase> in grammar</secondary>
+      <indexterm type="lojban-word"><primary>jai</primary><secondary>used with tense as equivalent of SE in grammar</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense conversion</primary><secondary>accessing tense of <phrase xml:lang="jbo">bridi</phrase> with &quot;<phrase xml:lang="jbo">jai</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>tense conversion</primary><secondary>accessing tense of bridi with &quot;<phrase xml:lang="jbo">jai</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>conversion</primary><secondary>accessing tense of <phrase xml:lang="jbo">bridi</phrase> with &quot;<phrase xml:lang="jbo">jai</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>conversion</primary><secondary>accessing tense of bridi with &quot;<phrase xml:lang="jbo">jai</phrase>&quot;</secondary>
       </indexterm>
       It is also possible to bring a place that is specified by a sumtcita (for the purposes of this chapter, a tense sumtcita) to the front, by using
       <valsi>jai</valsi>
@@ -4227,9 +4227,9 @@
     </example>
     <para role="noindent">in which the place structure is determined by position.)</para>
     <para>
-      <indexterm type="lojban-word"><primary>LE selma'o</primary><secondary>usage with <phrase xml:lang="jbo">selbri</phrase> with <phrase xml:lang="jbo">JAI</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LE selma'o</primary><secondary>usage with selbri with JAI</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tense conversion</primary><secondary>use in <phrase xml:lang="jbo">sumti</phrase> descriptions</secondary>
+      <indexterm type="general"><primary>tense conversion</primary><secondary>use in sumti descriptions</secondary>
       </indexterm>
       Like SE conversion, JAI+tense conversion is especially useful in descriptions with LE selma'o:
     </para>
@@ -4273,7 +4273,7 @@
     <para><indexterm type="general"><primary>modals</primary><secondary>contrasted with tenses in semantics</secondary>      </indexterm><indexterm type="general"><primary>tenses</primary><secondary>contrasted with modals in semantics</secondary>      </indexterm><indexterm type="general"><primary>modals</primary><secondary>compared with tenses in syntax</secondary>
       </indexterm><indexterm type="general"><primary>tenses</primary><secondary>compared with modals in syntax</secondary>
       </indexterm>Grammatically, every use of tenses seen so far is paralleled exactly by some use of modals, as explained in <xref linkend="chapter-sumti-tcita" />. Modals and tenses alike can be followed by sumti, can appear before the selbri, can be used in pure and mixed connections, and can take part in JAI conversions. The parallelism is perfect. Semantically, however, tense constructs and modal constructs differ deeply, and the difference is grounded in the history of the two forms. In earlier versions of Loglan, modals and tenses were utterly different things; only in Lojban have they become grammatically interchangeable. Even now, the differences in semantics are maintained.</para>
-    <para><indexterm type="general"><primary>modals</primary><secondary>importance of 1st <phrase xml:lang="jbo">sumti</phrase> place for <phrase xml:lang="jbo">sumtcita</phrase> use</secondary>
+    <para><indexterm type="general"><primary>modals</primary><secondary>importance of 1st sumti place for sumtcita use</secondary>
       </indexterm>The core distinction is that the modal bridi</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-YLmV">
       <title><anchor xml:id="c10e23d1" /></title>
@@ -4296,7 +4296,7 @@
         <natlang>I like you after you like me.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="noindent"><indexterm type="general"><primary>tenses</primary><secondary>importance of 2nd <phrase xml:lang="jbo">sumti</phrase> place for <phrase xml:lang="jbo">sumtcita</phrase> use</secondary>
+    <para role="noindent"><indexterm type="general"><primary>tenses</primary><secondary>importance of 2nd sumti place for sumtcita use</secondary>
       </indexterm>places the <jbophrase>lo nu</jbophrase> sumti in the <place>x2</place> place of the gismu <valsi>balvi</valsi> (which underlies the tense <valsi>ba</valsi>), namely the point of reference for the future tense. Paraphrases of <xref linkend="example-random-id-YLmV" /> and <xref linkend="example-random-id-zXi8" /> that employ the brivla <valsi>mukti</valsi> and <valsi>balvi</valsi> explicitly would be:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-JbEU">
       <title><anchor xml:id="c10e23d3" /></title>
@@ -4552,7 +4552,7 @@
       </indexterm>
       <indexterm type="general"><primary>tense-or-modal questions</primary><secondary>pre-specifying some information</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>cu'e</primary><secondary>combining with other tense <phrase xml:lang="jbo">cmavo</phrase></secondary>
+      <indexterm type="lojban-word"><primary>cu'e</primary><secondary>combining with other tense cmavo</secondary>
       </indexterm>
       The only way to combine
       <valsi>cu'e</valsi>
@@ -4656,7 +4656,7 @@
     <title><anchor xml:id="c10s26" />Finally (an exercise for the much-tried reader)</title>
     <example role="interlinear-gloss-example" xml:id="example-random-id-NxGB">      <title><anchor xml:id="c10e26d1" /></title>
       <jbophrase>.a'o do pu seju ba roroi ca'o fe'e su'oroi jimpe fi lo lojbo temci selsku ciste</jbophrase>    </example>  </section>  <section xml:id="section-tense-selmaho-summary">
-    <title><anchor xml:id="c10s27" />Summary of tense selma'o<indexterm type="lojban-word"><primary>tense <phrase xml:lang="jbo">selma'o</phrase></primary><secondary>summary of</secondary>
+    <title><anchor xml:id="c10s27" />Summary of tense selma'o<indexterm type="lojban-word"><primary xml:lang="en">tense selma'o</primary><secondary>summary of</secondary>
       </indexterm></title>
 
     <variablelist>

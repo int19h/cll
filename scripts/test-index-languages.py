@@ -2,7 +2,7 @@
 """Check language boundaries on the labels in the generated HTML and EPUB indexes."""
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from importlib import import_module
 from itertools import groupby
 from pathlib import Path
@@ -14,10 +14,17 @@ XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")
 CONNECTIVES = frozenset('ek gek gihek gik guhek ijek ijoik jek joigik joik'.split())
 CONNECTIVE_PLURALS = {stem + 's' for stem in CONNECTIVES}
+TECHNICAL_TERMS = frozenset("""
+    bridi brivla cmavo cmevla fu'ivla gadri gismu lerfu lervla lujvo mekso
+    rafsi selbri selma'o seltau sumtcita sumti tanru tertau veljvo
+""".split())
+SELMAHO = re.compile(r"[A-Z][A-Zh]+")
+CONSONANT_ENDING = re.compile(r"(?<![\w'.])[a-z][a-z',]*[bcdfgjklmnprstvxz](?![\w'.])")
 PLURAL = re.compile(r"(?:[A-Z][A-Zh]+|selma'o)s$")
 # These can be Lojban in a citation and ordinary English in another label.
 # Check them in phrases or named contexts, where spelling distinguishes the use.
 HOMOGRAPHS = frozenset('A I SE VA a an do go i la me my no se since to'.split())
+VOCABULARY_HOMOGRAPHS = HOMOGRAPHS | {'ban'}  # Also a Lojban rafsi.
 ENGLISH = frozenset('and as between by compared construct example followed for from in modal of or series tense the with'.split())
 LETTER_COUNT = re.compile(r'\b(fourteen|four) "(e)"s\b')
 QUOTED = re.compile(r'"([^"]+)"|“([^”]+)”')
@@ -68,6 +75,35 @@ def labels(path, attribute):
             yield name, label, languages[start:end], explicit_english[start:end]
 
 
+def technical_term(word):
+    return word.lower() in TECHNICAL_TERMS or SELMAHO.fullmatch(word) is not None
+
+
+def vocabulary(path, attribute):
+    """Learn spellings from reading pages independently of any index language."""
+    counts = {'jbo': Counter(), 'en': Counter()}
+
+    def read(node, inherited):
+        name = node.tag.rsplit('}', 1)[-1]
+        if name in {'head', 'nav', 'script', 'style'} or 'index' in classes(node):
+            return
+        lang = node.get(attribute, inherited)
+        if lang in counts and node.text:
+            counts[lang].update(WORD.findall(node.text))
+        for child in node:
+            read(child, lang)
+            if lang in counts and child.tail:
+                counts[lang].update(WORD.findall(child.tail))
+
+    for kind, _, data in documents(path):
+        if kind == 'pages':
+            read(ET.fromstring(data), None)
+    return {word for word, count in counts['jbo'].items()
+            if len(word) >= 3 and counts['en'][word] <= 2 * count
+            and word not in VOCABULARY_HOMOGRAPHS and word not in ENGLISH
+            and not technical_term(word) and re.fullmatch(r"[abcdefgijklmnoprstuvxyz'’]+", word)}
+
+
 def language_signature(label, languages, start, end, *, keep_spaces=False):
     characters = ((char, lang) for char, lang in zip(label[start:end], languages[start:end])
                   if keep_spaces or not char.isspace())
@@ -87,7 +123,8 @@ def explicit_citations(label, languages, explicit_english, location, seen, viola
         if index:
             quoted[citation].add(signature)
         # Explicit English marks a distinct sense of a homograph.
-        if not all(explicit_english[start:end]):
+        if not all(explicit_english[start:end]) and (index or not technical_term(citation)):
+            # An unquoted technical term may be an English category or a lexical headword.
             seen[citation][signature].add(location)
         if {languages[i] for i in range(start, end) if not label[i].isspace()} == {'jbo'}:
             if any(lang != 'jbo' for lang, _ in signature):
@@ -101,6 +138,7 @@ def check(path, attribute):
     entries = [(name, label, languages, explicit, list(WORD.finditer(label)))
                for name, label, languages, explicit in labels(path, attribute)]
     assert entries, f'{path}: generated index labels are missing'
+    body_vocabulary = vocabulary(path, attribute)
     single = set(CONNECTIVES)
     phrases = defaultdict(set)
     for _, label, languages, _, words in entries:
@@ -111,14 +149,16 @@ def check(path, attribute):
             for i, word in enumerate(matches):
                 spelling = word[0]
                 if (len(spelling) >= 3 and spelling not in HOMOGRAPHS and spelling not in ENGLISH
+                        and not technical_term(spelling)
                         and not PLURAL.fullmatch(spelling) and spelling not in CONNECTIVE_PLURALS):
                     single.add(spelling)
                 for j in range(i + 1, len(matches)):
                     previous, following = matches[j - 1:j+1]
                     if not label[previous.end():following.start()].isspace() or following[0] in ENGLISH:
                         break
-                    if spelling not in ENGLISH:
-                        phrases[spelling].add(tuple(m[0] for m in matches[i:j+1]))
+                    phrase = tuple(m[0] for m in matches[i:j+1])
+                    if spelling not in ENGLISH and not all(map(technical_term, phrase)):
+                        phrases[spelling].add(phrase)
 
     seen = defaultdict(lambda: defaultdict(set))
     citations = defaultdict(lambda: defaultdict(set))
@@ -128,6 +168,11 @@ def check(path, attribute):
         explicit_citations(label, languages, explicit, location, citations, violations)
         letterals = [m.span() for m in LETTERALS.finditer(label)
                      if set(languages[m.start():m.end()]) == {'jbo'}]
+        for match in CONSONANT_ENDING.finditer(label):
+            start, end = match.span()
+            if (set(languages[start:end]) == {'jbo'} and match[0] not in CONNECTIVES
+                    and not technical_term(match[0])):
+                violations['undotted consonant ending'].add((*location, match[0]))
         spellings = [m[0] for m in words]
         for i, match in enumerate(words):
             token = match[0]
@@ -144,6 +189,8 @@ def check(path, attribute):
                 if token in CONNECTIVE_PLURALS or stem in single:
                     if set(languages[start:end - 1]) != {'jbo'}:
                         violations['missing Lojban stem'].add((*location, token))
+            if token in body_vocabulary and tagged & {'en', None} and not all(explicit[start:end]):
+                violations['Lojban spelling from the body'].add((*location, token))
             if token in single:
                 seen[token][language_signature(label, languages, start, end)].add(location)
                 if token in CONNECTIVES and tagged != {'jbo'}:

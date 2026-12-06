@@ -32,6 +32,14 @@
         <natlang>It is English.</natlang>
       </interlinear-gloss>
     </example>
+    <example xml:id="language-gloss-citation">
+      <title>Quoted forms in English rows</title>
+      <interlinear-gloss>
+        <jbo>lo'u mi--du--do le'u cu cusku zo klama</jbo>
+        <gloss>Before [quote] <phrase xml:lang="jbo">mi--du--do</phrase> [unquote] after</gloss>
+        <natlang>Before “<phrase xml:lang="jbo">mi du do</phrase>” after “hello”.</natlang>
+      </interlinear-gloss>
+    </example>
     <example xml:id="language-lojbanization">
       <title>Borrowing</title>
       <lojbanization>
@@ -85,6 +93,9 @@
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">mi</phrase>-series</primary>
         <secondary>contrasted with the <phrase xml:lang="jbo">ti</phrase>-series</secondary>
       </indexterm>
+      <indexterm type="general"><primary>modal sumti</primary></indexterm>
+      <indexterm type="lojban-word"><primary>sumti</primary></indexterm>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">seltcita sumti</phrase></primary></indexterm>
       These index labels have independently marked language boundaries.
     </para>
   </section>

@@ -779,16 +779,16 @@
 
       <itemizedlist>
         <listitem>
-          <para>na'e klama becomes nalkla</para>
+          <para><phrase xml:lang="jbo">na'e klama</phrase> becomes <phrase xml:lang="jbo">nalkla</phrase></para>
         </listitem>
         <listitem>
-          <para>na'e cadzu klama becomes naldzukla</para>
+          <para><phrase xml:lang="jbo">na'e cadzu klama</phrase> becomes <phrase xml:lang="jbo">naldzukla</phrase></para>
         </listitem>
         <listitem>
-          <para>na'e sutra cadzu klama becomes nalsu'adzukla</para>
+          <para><phrase xml:lang="jbo">na'e sutra cadzu klama</phrase> becomes <phrase xml:lang="jbo">nalsu'adzukla</phrase></para>
         </listitem>
         <listitem>
-          <para>na'e ke sutra cadzu ke'e klama becomes nalsu'adzuke'ekla</para>
+          <para><phrase xml:lang="jbo">na'e ke sutra cadzu ke'e klama</phrase> becomes <phrase xml:lang="jbo">nalsu'adzuke'ekla</phrase></para>
         </listitem>
       </itemizedlist>
     </example>
@@ -1117,7 +1117,7 @@
   </section>
   <section xml:id="section-sumti-negation">
     <title><anchor xml:id="c15s6" />sumti negation</title>
-    <para>      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">NAhE</phrase>+<phrase xml:lang="jbo">BO</phrase> construct</primary><secondary>explanation of <phrase xml:lang="jbo">sumti</phrase> negation</secondary>      </indexterm>        There are two ways of negating sumti in Lojban. We have the choice of quantifying the sumti with zero, or of applying the sumti-negator      <valsi>na'ebo</valsi>      before the sumti. It turns out that a zero quantification serves for contradictory negation. As the cmavo we use implies,
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">NAhE+BO construct</primary><secondary>explanation of sumti negation</secondary>      </indexterm>        There are two ways of negating sumti in Lojban. We have the choice of quantifying the sumti with zero, or of applying the sumti-negator      <valsi>na'ebo</valsi>      before the sumti. It turns out that a zero quantification serves for contradictory negation. As the cmavo we use implies,
       <valsi>na'ebo</valsi>
       forms a scalar negation.
     </para>
@@ -1514,7 +1514,7 @@
     <para>It was decided that substitution, the latter alternative, is the preferable choice, since it is then clear whether we intend a positive or a negative sentence without performing any manipulations. This is the way English usually works, but not all languages work this way &ndash; Russian, Japanese, and Navajo all interpret a negative reply to a negative question as positive.</para>
 
     <para>
-      The positive assertion cmavo of selma'o NA, which is "ja'a", can also replace the
+      The positive assertion cmavo of selma'o NA, which is "<phrase xml:lang="jbo">ja'a</phrase>", can also replace the
       <valsi>na</valsi>
       in the context, giving:
     </para>

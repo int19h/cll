@@ -53,8 +53,8 @@ def table_row_by_words node
       # Copy the inline node directly to preserve its text and whitespace.
       newchildren << node.document.create_element('td') unless merge_with_previous
       inline = child.dup
-      if node.name == 'jbo' && inline['xml:lang']
-        # Non-Lojban quotations can still use the row's no-split marker.
+      if %w[jbo gloss].include?(node.name) && inline['xml:lang']
+        # A quotation can use the row's no-split marker inside a language span.
         inline.xpath('.//text()[contains(., "--")]').each do |text|
           text.content = text.content.gsub('--', "\u00A0")
         end

@@ -8,7 +8,7 @@
 
   <section xml:id="section-simple-sumti-kinds">
     <title><anchor xml:id="c6s1" />The five kinds of simple sumti</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>      </indexterm>      <indexterm type="general"><primary>simple <phrase xml:lang="jbo">sumti</phrase></primary></indexterm>      If you understand anything about Lojban, you know what a sumti is by now, right? An argument, one of those things that fills the places of simple Lojban sentences like:
+    <para>      <indexterm type="general"><primary>sumti</primary><secondary>definition</secondary>      </indexterm>      <indexterm type="general"><primary>simple sumti</primary></indexterm>      If you understand anything about Lojban, you know what a sumti is by now, right? An argument, one of those things that fills the places of simple Lojban sentences like:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-VKU6">
       <title><anchor xml:id="c6e1d1" /></title>
@@ -19,7 +19,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>contrasted with description</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>contrasted with description</secondary>
       </indexterm>
       In
       <xref linkend="example-random-id-VKU6" />,
@@ -33,7 +33,7 @@
       is a description which refers to a market.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>kinds of</secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>kinds of</secondary>
       </indexterm>
       There are five kinds of simple sumti provided by Lojban:
     </para>
@@ -41,9 +41,9 @@
     <orderedlist>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gadri</phrase></primary><secondary>definition</secondary>
+          <indexterm type="general"><primary>gadri</primary><secondary>definition</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>descriptions as</secondary>
+          <indexterm type="general"><primary>sumti</primary><secondary>descriptions as</secondary>
           </indexterm>
           descriptions like
           <jbophrase>lo zarci</jbophrase>, which usually begin with a descriptor (called a
@@ -54,7 +54,7 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> as</secondary>
+          <indexterm type="general"><primary>sumti</primary><secondary>pro-sumti as</secondary>
           </indexterm>
           pro-sumti, such as
           <valsi>mi</valsi>;
@@ -62,7 +62,7 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>names as</secondary>
+          <indexterm type="general"><primary>sumti</primary><secondary>names as</secondary>
           </indexterm>
           names, such as
           <jbophrase>la .lojban.</jbophrase>, which usually begin with
@@ -71,7 +71,7 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>quotations as</secondary>
+          <indexterm type="general"><primary>sumti</primary><secondary>quotations as</secondary>
           </indexterm>
           quotations, which begin with
           <valsi>lu</valsi>,
@@ -82,7 +82,7 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>numbers as</secondary>
+          <indexterm type="general"><primary>sumti</primary><secondary>numbers as</secondary>
           </indexterm>
           pure numbers, which usually begin with
           <valsi>li</valsi>.
@@ -182,7 +182,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase></primary><secondary>as part of description</secondary>
+      <indexterm type="general"><primary>selbri</primary><secondary>as part of description</secondary>
       </indexterm>
       <indexterm type="general"><primary>descriptor</primary><secondary>as part of description</secondary>
       </indexterm>
@@ -208,10 +208,10 @@
     <para role="indent"><indexterm type="lojban-word"><primary>lo</primary><secondary>as the generic article</secondary>
       </indexterm>The word <valsi>lo</valsi> is the generic article of Lojban, and the workhorse of everyday Lojban. If you are not sure which descriptor to use, use <valsi>lo</valsi>. A description with <valsi>lo</valsi> refers to something that really fits the description. It can be one thing or several, and the word itself doesn't say which.</para>
     <para>All the English translations above are correct. Unlike English, Lojban does not force a choice between <quote>a market</quote>, <quote>the market</quote>, and <quote>markets</quote>: only the context tells which one the speaker means. (Lojban does have a way to give the number of markets, as <xref linkend="section-quantified-descriptions" /> explains.)</para>
-    <para>The general purpose of all<indexterm type="general"><primary>descriptions</primary><secondary>importance of <phrase xml:lang="jbo">selbri</phrase> first place in</secondary>
+    <para>The general purpose of all<indexterm type="general"><primary>descriptions</primary><secondary>importance of selbri first place in</secondary>
       </indexterm><indexterm type="general"><primary>descriptors</primary><secondary>purpose of</secondary>
       </indexterm> descriptors is the same. Each one creates a sumti that refers to something which can occur in the <place>x1</place> place of the selbri in the description. So <jbophrase>lo zarci</jbophrase> refers to something that can fit the <place>x1</place> place of <valsi>zarci</valsi>: a market, or several markets.</para>
-    <para><indexterm type="lojban-word"><primary>lo</primary><secondary>and truth of <phrase xml:lang="jbo">selbri</phrase></secondary>
+    <para><indexterm type="lojban-word"><primary>lo</primary><secondary>and truth of selbri</secondary>
       </indexterm><indexterm type="general"><primary>veridicality</primary></indexterm>The central property of <valsi>lo</valsi> is that it is <quote>veridical</quote>. That is, whatever <jbophrase>lo zarci</jbophrase> refers to must really be a market: it must be something which can appear in the <place>x1</place> place of a truthful bridi whose selbri is <valsi>zarci</valsi>. For this reason, the sentence</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-fSxN">
       <title><anchor xml:id="c6e2d5" /></title>
@@ -269,7 +269,7 @@
       does not have.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>le</primary><secondary>and truth of <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary>le</primary><secondary>and truth of selbri</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>le</primary><secondary>implications of</secondary>
       </indexterm>
@@ -488,7 +488,7 @@
     </para>
     <para role="status-note" condition="status:llg-ratified;date:2020-04-18">
       <indexterm type="general"><primary><phrase xml:lang="jbo">xorlo</phrase></primary></indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gadri</phrase> reform</primary></indexterm>
+      <indexterm type="general"><primary>gadri reform</primary></indexterm>
       The meaning of
       <valsi>lo</valsi>
       in this book comes from a reform that the community calls <quote><phrase xml:lang="jbo">xorlo</phrase></quote>, after the nickname of its principal author. It is now the ratified standard. If you learned your Lojban from the first edition of this book, the articles are the biggest change.
@@ -967,7 +967,7 @@
       <valsi>su'o</valsi>.
     </para>
     <para>
-      <indexterm type="general"><primary>quantifiers</primary><secondary>explicit on <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>quantifiers</primary><secondary>explicit on sumti</secondary>
       </indexterm>
       An explicit quantifier can come before any sumti. It tells how many of the referents of the sumti the bridi talks about. Here are some simple examples contrasting sumti with and without explicit quantifiers:
     </para>
@@ -1019,7 +1019,7 @@
     <para><indexterm type="general"><primary>quantifiers</primary><secondary>distributive nature of</secondary>
       </indexterm>A quantified sumti talks about its things one at a time. When I say <xref linkend="example-random-id-qLAH" />, I claim of each of the two that he or she walks on the ice. Quantification is inherently distributive, in the sense of <xref linkend="section-masses" />. If I want to say that two people do something jointly, a quantifier is the wrong tool; the group descriptors of <xref linkend="section-masses" /> are the right one. The point matters more than it seems, because it is the reason why quantifiers and groups are different mechanisms, not variations on one theme.</para>
     <para>
-      <indexterm type="general"><primary>quantifiers</primary><secondary>contrast between quantified and unquantified <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>quantifiers</primary><secondary>contrast between quantified and unquantified sumti</secondary>
       </indexterm>
       What, then, about the unquantified
       <xref linkend="example-random-id-qL61" />? It refers to the listeners, however many there are, and says that they walk on the ice. It does not spell out
@@ -1229,7 +1229,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>meaning of</secondary>
+      <indexterm type="general"><primary>indefinite sumti</primary><secondary>meaning of</secondary>
       </indexterm>
       What does
       <xref linkend="example-random-id-EsVd" />
@@ -1267,11 +1267,11 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase>-based description</primary><secondary>outer quantifier on</secondary>
+      <indexterm type="general"><primary>sumti-based description</primary><secondary>outer quantifier on</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase>-based description</primary><secondary>inner quantifier on</secondary>
+      <indexterm type="general"><primary>sumti-based description</primary><secondary>inner quantifier on</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase>-based description</primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>sumti-based description</primary><secondary>definition</secondary>
       </indexterm>
       A sumti-based description has a sumti where the selbri would normally be, and the inner quantifier is required &ndash; it cannot be implicit. An outer quantifier is permitted but not required.
     </para>
@@ -1336,7 +1336,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase>-based descriptions with <phrase xml:lang="jbo">le</phrase></primary><secondary>as increasing restricting to in-mind</secondary>
+      <indexterm type="general"><primary>sumti-based descriptions with <phrase xml:lang="jbo">le</phrase></primary><secondary>as increasing restricting to in-mind</secondary>
       </indexterm>
       In each case,
       <jbophrase>le ci cribe</jbophrase>
@@ -1351,7 +1351,7 @@
   </section>
   <section xml:id="section-sumti-qualifiers">
     <title><anchor xml:id="c6s10" />sumti qualifiers</title>
-    <para>      The following cmavo are discussed in this section:      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>list of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">NAhE</phrase>+<phrase xml:lang="jbo">BO</phrase> construct</primary><secondary>introduction</secondary>      </indexterm>
+    <para>      The following cmavo are discussed in this section:      <indexterm type="general"><primary>sumti qualifiers</primary><secondary>list of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">NAhE+BO construct</primary><secondary>introduction</secondary>      </indexterm>
     </para>
     <cmavo-list>
       <cmavo-entry>
@@ -1416,13 +1416,13 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">Well, that's quite a list of cmavo. What are they all about?</para>
-    <para><indexterm type="lojban-word"><primary>lu'u</primary><secondary>as elidable terminator for qualified <phrase xml:lang="jbo">sumti</phrase></secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>elidable terminator for qualified <phrase xml:lang="jbo">sumti</phrase></secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>external syntax of</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>internal syntax of</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>NAhE selma'o</primary></indexterm><indexterm type="lojban-word"><primary>LAhE selma'o</primary></indexterm>The above cmavo and compound cmavo are called the <quote>sumti qualifiers</quote>. Every one of them is either a single cmavo of selma'o LAhE, or else a compound made of a scalar negation cmavo of selma'o NAhE immediately followed by <valsi>bo</valsi> of selma'o BO. Syntactically, you can prefix a sumti qualifier to any sumti and get another simple sumti. (You may need to add the elidable terminator <valsi>lu'u</valsi> to show where the qualified sumti ends.)</para>
+    <para><indexterm type="lojban-word"><primary>lu'u</primary><secondary>as elidable terminator for qualified sumti</secondary>
+      </indexterm><indexterm type="general"><primary>sumti qualifiers</primary><secondary>elidable terminator for qualified sumti</secondary>
+      </indexterm><indexterm type="general"><primary>sumti qualifiers</primary><secondary>external syntax of</secondary>
+      </indexterm><indexterm type="general"><primary>sumti qualifiers</primary><secondary>internal syntax of</secondary>
+      </indexterm><indexterm type="lojban-word"><primary xml:lang="en">NAhE selma'o</primary></indexterm><indexterm type="lojban-word"><primary xml:lang="en">LAhE selma'o</primary></indexterm>The above cmavo and compound cmavo are called the <quote>sumti qualifiers</quote>. Every one of them is either a single cmavo of selma'o LAhE, or else a compound made of a scalar negation cmavo of selma'o NAhE immediately followed by <valsi>bo</valsi> of selma'o BO. Syntactically, you can prefix a sumti qualifier to any sumti and get another simple sumti. (You may need to add the elidable terminator <valsi>lu'u</valsi> to show where the qualified sumti ends.)</para>
 
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>as short forms for common special cases</secondary>
+    <para><indexterm type="general"><primary>sumti qualifiers</primary><secondary>as short forms for common special cases</secondary>
       </indexterm>Semantically, sumti qualifiers are short forms for certain common special cases. Suppose you want to say <quote>I see 'The Red Pony'</quote>, where <quote>The Red Pony</quote> is the title of a book. How about:</para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-6W3v">
@@ -1430,9 +1430,9 @@
 
 
         <indexterm type="general"><primary>Red Pony</primary></indexterm>
-        <indexterm type="general"><primary>unqualified <phrase xml:lang="jbo">sumti</phrase></primary><secondary>contrasted with qualified <phrase xml:lang="jbo">sumti</phrase></secondary>
+        <indexterm type="general"><primary>unqualified sumti</primary><secondary>contrasted with qualified sumti</secondary>
         </indexterm>
-        <indexterm type="general"><primary>qualified <phrase xml:lang="jbo">sumti</phrase></primary><secondary>contrasted with unqualified <phrase xml:lang="jbo">sumti</phrase></secondary>
+        <indexterm type="general"><primary>qualified sumti</primary><secondary>contrasted with unqualified sumti</secondary>
         </indexterm>
 
 
@@ -1590,9 +1590,9 @@
     </example>
     <para role="noindent">(Yes, I know these examples are a bit silly. This set was introduced for completeness, and when the first edition of this book appeared, practical examples were hard to come by.)</para>
     <para>
-      <indexterm type="general"><primary>negation <phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>meanings of</secondary>
+      <indexterm type="general"><primary>negation sumti qualifiers</primary><secondary>meanings of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>for negation</secondary>
+      <indexterm type="general"><primary>sumti qualifiers</primary><secondary>for negation</secondary>
       </indexterm>
       Finally, the four sumti qualifiers formed from a cmavo of NAhE and
       <valsi>bo</valsi>
@@ -1703,7 +1703,7 @@
     <para role="indent">
       <indexterm type="general"><primary>vocative phrase</primary><secondary>implicit descriptor on</secondary>
       </indexterm>
-      <indexterm type="general"><primary>vocative phrase</primary><secondary>with <phrase xml:lang="jbo">sumti</phrase> without descriptor</secondary>
+      <indexterm type="general"><primary>vocative phrase</primary><secondary>with sumti without descriptor</secondary>
       </indexterm>
       <indexterm type="general"><primary>vocative phrase</primary><secondary>forms of</secondary>
       </indexterm>
@@ -1732,7 +1732,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>vocative phrase</primary><secondary>with complete <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>vocative phrase</primary><secondary>with complete sumti</secondary>
       </indexterm>
       <xref linkend="example-random-id-V530" />
       is thus the same as:
@@ -1823,7 +1823,7 @@
         <gloss>John. Mary. Jane. Alice.</gloss>
       </interlinear-gloss>
     </example>
-    <para><indexterm type="general"><primary>names</primary><secondary>with <phrase xml:lang="jbo">LA</phrase> descriptor</secondary>
+    <para><indexterm type="general"><primary>names</primary><secondary>with LA descriptor</secondary>
       </indexterm><indexterm type="general"><primary>names</primary><secondary>in vocative phrase</secondary>
       </indexterm><indexterm type="general"><primary>names</primary><secondary>uses of</secondary>
       </indexterm>Names of this kind have two basic uses in Lojban. When used in a vocative phrase (see <xref linkend="section-vocative-syntax" />), they indicate who the listener is or should be. When used with a descriptor of selma'o LA, namely <valsi>la</valsi>, <valsi>lai</valsi>, or <valsi>la'i</valsi>, they form sumti which refer to the persons or things known by the name.</para>
@@ -1847,9 +1847,9 @@
     </example>
     <para role="indent">In <xref linkend="example-random-id-qLgw" />, the significance is that the persons (perhaps only one) I mean to refer to by the name <cmevla>.djonz.</cmevla> are going to the store. They go one by one or together, as the context suggests. In <xref linkend="example-random-id-qLHn" />, the Joneses go as a group: this is the family outing, and not necessarily every member of the family goes (see <xref linkend="section-masses" />). Of course, by <cmevla>.djonz.</cmevla> I can mean whomever I want: that person need not use the name <cmevla>.djonz.</cmevla> at all.</para>
     <para>
-      <indexterm type="lojban-word"><primary>LA selma'o</primary><secondary>contrasted with <phrase xml:lang="jbo">LE</phrase> in use of name-words</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LA selma'o</primary><secondary>contrasted with LE in use of name-words</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>LE selma'o</primary><secondary>contrasted with <phrase xml:lang="jbo">LA</phrase> in use of name-words</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LE selma'o</primary><secondary>contrasted with LA in use of name-words</secondary>
       </indexterm>
       The sumti in
       <xref linkend="example-random-id-qLgw" />
@@ -1912,7 +1912,7 @@
     </para>
     <para>
 
-      <indexterm type="general"><primary>names</primary><secondary>using <phrase xml:lang="jbo">rafsi</phrase></secondary>
+      <indexterm type="general"><primary>names</primary><secondary>using rafsi</secondary>
       </indexterm>
       Names may be borrowed from other languages or created arbitrarily. Another way is to use one or more rafsi, arranged to end with a consonant, to form a name: thus the rafsi
       <rafsi>loj-</rafsi>
@@ -1947,10 +1947,10 @@
   </section>
   <section xml:id="section-pro-sumti">
     <title><anchor xml:id="c6s13" />Pro-sumti summary</title>
-    <para>      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>classes of</secondary>      </indexterm>      The Lojban pro-sumti are the cmavo of selma'o KOhA. They fall into several classes: personal, definable, quantificational, reflexive, back-counting, indefinite, demonstrative, metalinguistic, relative, question. More details are given in      <xref linkend="chapter-anaphoric-cmavo" />. This section mostly duplicates information found there, and it summarizes each class from the point of view of sumti.
+    <para>      <indexterm type="general"><primary>pro-sumti</primary><secondary>classes of</secondary>      </indexterm>      The Lojban pro-sumti are the cmavo of selma'o KOhA. They fall into several classes: personal, definable, quantificational, reflexive, back-counting, indefinite, demonstrative, metalinguistic, relative, question. More details are given in      <xref linkend="chapter-anaphoric-cmavo" />. This section mostly duplicates information found there, and it summarizes each class from the point of view of sumti.
     </para>
     <para>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>as referring expressions</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>as referring expressions</secondary>
       </indexterm>
       The following examples illustrate each of the classes. Pro-sumti are referring expressions, exactly like descriptions. They carry no hidden quantifiers (see
       <xref linkend="section-quantified-sumti" />). An explicit quantifier selects from the referents of a pro-sumti in the usual way:
@@ -1958,7 +1958,7 @@
       is two of the listeners. So you can restrict what a pro-sumti refers to, but naturally you cannot extend it.
     </para>
     <para>
-      <indexterm type="general"><primary>personal pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>personal pro-sumti</primary></indexterm>
       Personal pro-sumti (<valsi>mi</valsi>,
       <valsi>do</valsi>,
       <valsi>mi'o</valsi>,
@@ -1976,7 +1976,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>personal pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>plural reference of</secondary>
+      <indexterm type="general"><primary>personal pro-sumti</primary><secondary>plural reference of</secondary>
       </indexterm>
       The plural personal pro-sumti
       <valsi>mi'o</valsi>,
@@ -1990,7 +1990,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>definable pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>definable pro-sumti</primary></indexterm>
       Definable pro-sumti (<valsi>ko'a</valsi>,
       <valsi>ko'e</valsi>,
       <valsi>ko'i</valsi>,
@@ -2014,7 +2014,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>quantificational pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>quantificational pro-sumti</primary></indexterm>
       Quantificational pro-sumti (<valsi>da</valsi>,
       <valsi>de</valsi>,
       <valsi>di</valsi>) are used as variables in bridi involving predicate logic:
@@ -2033,15 +2033,15 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>quantificational pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>implicit quantification rules</secondary>
+      <indexterm type="general"><primary>quantificational pro-sumti</primary><secondary>implicit quantification rules</secondary>
       </indexterm>
       (This is not the same as
-      <quote>All persons love a certain fish</quote>; the difference between the two is one of quantifier order.) The da-series has its own conventions for quantification. Roughly, a bare da means su'o da on first use, and after that it continues to refer to the same things.
+      <quote>All persons love a certain fish</quote>; the difference between the two is one of quantifier order.) The <phrase xml:lang="jbo">da</phrase>-series has its own conventions for quantification. Roughly, a bare <phrase xml:lang="jbo">da</phrase> means <phrase xml:lang="jbo">su'o da</phrase> on first use, and after that it continues to refer to the same things.
       <xref linkend="chapter-quantifiers" />
       discusses these conventions in detail.
     </para>
     <para>
-      <indexterm type="general"><primary>reflexive pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>reflexive pro-sumti</primary></indexterm>
       Reflexive pro-sumti (<valsi>vo'a</valsi>,
       <valsi>vo'e</valsi>,
       <valsi>vo'i</valsi>,
@@ -2058,7 +2058,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>back-counting pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>back-counting pro-sumti</primary></indexterm>
       Back-counting pro-sumti (<valsi>ri</valsi>,
       <valsi>ra</valsi>,
       <valsi>ru</valsi>) refer to the referents of previous sumti counted backwards from the pro-sumti:
@@ -2073,7 +2073,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>indefinite pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>indefinite pro-sumti</primary></indexterm>
       Indefinite pro-sumti (<valsi>zo'e</valsi>,
       <valsi>zu'i</valsi>,
       <valsi>zi'o</valsi>) refer to something which is unspecified:
@@ -2093,7 +2093,7 @@
     <para role="indent"><indexterm type="lojban-word"><primary>zo'e</primary><secondary>as referring expression</secondary>
       </indexterm>The word <valsi>zo'e</valsi> refers to whatever unspecified thing or things make the bridi sensible in the context. It is the value the speaker didn't bother to spell out, and it is a referring expression like any other. In fact, you can think of every description as a <valsi>zo'e</valsi> with an explanation attached: <jbophrase>lo zarci</jbophrase> is, in effect, <quote><valsi>zo'e</valsi> which is a market</quote>.</para>
     <para>
-      <indexterm type="general"><primary>demonstrative pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>demonstrative pro-sumti</primary></indexterm>
       Demonstrative pro-sumti (<valsi>ti</valsi>,
       <valsi>ta</valsi>,
       <valsi>tu</valsi>) refer to things pointed at by the speaker, or when pointing is not possible, to things near or far from the speaker:
@@ -2112,7 +2112,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>metalinguistic pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>metalinguistic pro-sumti</primary></indexterm>
       Metalinguistic pro-sumti (<valsi>di'u</valsi>,
       <valsi>de'u</valsi>,
       <valsi>da'u</valsi>,
@@ -2135,7 +2135,7 @@
       </interlinear-gloss>
     </example>
     <para>
-      <indexterm type="general"><primary>relative pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>relative pro-sumti</primary></indexterm>
       The relative pro-sumti (<valsi>ke'a</valsi>) is used within relative clauses (see
       <xref linkend="chapter-relative-clauses" />
       for a discussion of relative clauses) to refer to whatever sumti the relative clause is attached to.
@@ -2154,7 +2154,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>question pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>question pro-sumti</primary></indexterm>
       The question pro-sumti (<valsi>ma</valsi>) is used to ask questions which request the listener to supply a sumti which will make the question into a truth:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9tSb">
@@ -2167,7 +2167,7 @@
       </interlinear-gloss>
     </example>
     <para>
-      <indexterm type="general"><primary>definable pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>sequences of <phrase xml:lang="jbo">lerfu</phrase> words as</secondary>
+      <indexterm type="general"><primary>definable pro-sumti</primary><secondary>sequences of lerfu words as</secondary>
       </indexterm>
       In addition, sequences of lerfu words (of selma'o BY and related selma'o) can also be used as definable pro-sumti.
     </para>
@@ -2256,7 +2256,7 @@
   </section>
   <section xml:id="section-number-summary">
     <title><anchor xml:id="c6s15" />Number summary</title>
-    <para>      <indexterm type="general"><primary>number <phrase xml:lang="jbo">sumti</phrase></primary><secondary>with &quot;<phrase xml:lang="jbo">li</phrase>&quot;</secondary>      </indexterm>      <indexterm type="general"><primary>number <phrase xml:lang="jbo">sumti</phrase></primary><secondary>syntax of</secondary>      </indexterm>      The sumti which refer to numbers consist of the cmavo
+    <para>      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;<phrase xml:lang="jbo">li</phrase>&quot;</secondary>      </indexterm>      <indexterm type="general"><primary>number sumti</primary><secondary>syntax of</secondary>      </indexterm>      The sumti which refer to numbers consist of the cmavo
       <valsi>li</valsi>
       (of selma'o LI) followed by an arbitrary Lojban mekso, or mathematical expression. This can be anything from a simple number up to the most complicated combination of numbers, variables, operators, and so on. Much more information on numbers is given in
       <xref linkend="chapter-mekso" />. Here are a few examples of increasing complexity:
@@ -2293,13 +2293,13 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>number <phrase xml:lang="jbo">sumti</phrase></primary><secondary>with &quot;<phrase xml:lang="jbo">li</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;<phrase xml:lang="jbo">li</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>number <phrase xml:lang="jbo">sumti</phrase></primary><secondary>with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">li</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">li</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>LI selma'o</primary></indexterm>
+      <indexterm type="lojban-word"><primary xml:lang="en">LI selma'o</primary></indexterm>
       <indexterm type="lojban-word"><primary>me'o</primary></indexterm>
-      <indexterm type="general"><primary>number <phrase xml:lang="jbo">sumti</phrase></primary><secondary>with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
       </indexterm>
       An alternative to
       <valsi>li</valsi>

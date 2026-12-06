@@ -149,7 +149,10 @@ jobs:
         continue-on-error: true
         env:
           CONTAINER_BIN: docker
-        run: bash scripts/build-selected-formats.sh html "$PWD/_artifacts"
+        run: |
+          bash scripts/build-selected-formats.sh html "$PWD/_artifacts"
+          python3 scripts/test-language-boundaries.py --full-book build/xhtml_section_chunks build/xhtml_no_chunks
+          python3 scripts/test-index-languages.py build/xhtml_section_chunks build/xhtml_no_chunks
       - name: Upload html
         id: upload_html
         if: ${{ !cancelled() && steps.build_html.outcome == 'success' }}
@@ -165,7 +168,10 @@ jobs:
         continue-on-error: true
         env:
           CONTAINER_BIN: docker
-        run: bash scripts/build-selected-formats.sh epub "$PWD/_artifacts"
+        run: |
+          bash scripts/build-selected-formats.sh epub "$PWD/_artifacts"
+          python3 scripts/test-language-boundaries.py --full-book build/cll.epub
+          python3 scripts/test-index-languages.py build/cll.epub
       - name: Upload epub
         id: upload_epub
         if: ${{ !cancelled() && steps.build_epub.outcome == 'success' }}

@@ -35,7 +35,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>KEI selma'o</primary><secondary>eliding</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">KEI selma'o</primary><secondary>eliding</secondary>
       </indexterm>
       <indexterm type="general"><primary>observatives</primary><secondary>and abstractions</secondary>
       </indexterm>
@@ -45,7 +45,7 @@
       <valsi>kei</valsi>
       had been elided.
     </para>
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">kei</phrase></primary><secondary>elision before a tagged <phrase xml:lang="jbo">selbri</phrase></secondary>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">kei</phrase></primary><secondary>elision before a tagged selbri</secondary>
       </indexterm><indexterm type="general"><primary>tags</primary><secondary>binding across an elided <phrase xml:lang="jbo">kei</phrase></secondary>
       </indexterm>A tense or modal tag standing directly in front of a selbri binds to that selbri exactly as <valsi>cu</valsi> does. This is the rule for tag binding (see <xref linkend="section-tenses-introduction" /> for its status). So in <jbophrase>lo nu klama ba brode</jbophrase>, the <valsi>ba</valsi> itself ends the abstraction, with no need for <valsi>kei</valsi>, and it opens the main selbri <valsi>brode</valsi>. Older texts and grammars group this differently (see <xref linkend="appendix-changes" />).</para>
     <para>
@@ -69,7 +69,7 @@
       is specific to abstractions, and using it is almost always clearer.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>and abstractions</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>and abstractions</secondary>
       </indexterm>
       <indexterm type="general"><primary>abstractions</primary><secondary>grammatical uses</secondary>
       </indexterm>
@@ -236,7 +236,7 @@
       <indexterm type="general"><primary>normal circumstances</primary></indexterm>
       is relatively brief by comparison (again, under normal circumstances).
     </para>
-    <para><indexterm type="general"><primary>abstractions</primary><secondary><phrase xml:lang="jbo">sumti</phrase> ellipsis in</secondary>
+    <para><indexterm type="general"><primary>abstractions</primary><secondary>sumti ellipsis in</secondary>
       </indexterm>We can see from <xref linkend="example-random-id-qf97" /> through <xref linkend="example-random-id-BPcI" /> that sumti may be ellipsized in the bridi of an abstraction selbri, just as in the main bridi of a sentence. Any sumti may be left out if the listener can work out from context what its proper value is, or else can recognize that the proper value is unimportant. For example, we can leave out the swimmer inside a <valsi>nu</valsi> abstraction:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-FRoP">
       <title><anchor xml:id="c11e2d9" /></title>
@@ -264,7 +264,7 @@
       <quote>I like Frank's swimming</quote>; this is a fundamental distinction between English and Lojban. In Lojban, an omitted sumti can mean whatever the context indicates that it should mean.
     </para>
     <para>
-      <indexterm type="general"><primary>abstractions</primary><secondary>implicit in <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>abstractions</primary><secondary>implicit in sumti</secondary>
       </indexterm>
       Note that the lack of an explicit NU cmavo in a sumti can sometimes hide an implicit abstraction. In the context of
       <xref linkend="example-random-id-Ys8w" />, the appearance of
@@ -647,9 +647,9 @@
 
 
     <para>
-      <indexterm type="general"><primary>property abstractions</primary><secondary>specifying determining place by <phrase xml:lang="jbo">sumti</phrase> ellipsis</secondary>
+      <indexterm type="general"><primary>property abstractions</primary><secondary>specifying determining place by sumti ellipsis</secondary>
       </indexterm>
-      <indexterm type="general"><primary>property abstractions</primary><secondary><phrase xml:lang="jbo">sumti</phrase> ellipsis in</secondary>
+      <indexterm type="general"><primary>property abstractions</primary><secondary>sumti ellipsis in</secondary>
       </indexterm>
       There are several different properties that can be extracted from a bridi, depending on which place of the bridi is
       <quote>understood</quote>
@@ -1317,7 +1317,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>indirect questions without &quot;<phrase xml:lang="jbo">kau</phrase>&quot;</primary></indexterm>
-      <indexterm type="general"><primary>indirect question involving <phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>indirect question involving sumti</primary></indexterm>
       It is actually not necessary to use
       <jbophrase>lo du'u</jbophrase>
       and
@@ -1588,7 +1588,7 @@
       <para>I try the door.</para>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>abstractions</primary><secondary>simplification to <phrase xml:lang="jbo">sumti</phrase> with &quot;<phrase xml:lang="jbo">tu'a</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>abstractions</primary><secondary>simplification to sumti with &quot;<phrase xml:lang="jbo">tu'a</phrase>&quot;</secondary>
       </indexterm>
       where it is understood that what I try is actually not the door itself, but the act of opening it. The same simplification can be done in Lojban, but it must be marked explicitly using a cmavo. The relevant cmavo is
       <valsi>tu'a</valsi>, which belongs to selma'o LAhE. The Lojban equivalent of
@@ -1659,7 +1659,7 @@
       is the name of a person, and not the name of some event.)
     </para>
     <para>
-      <indexterm type="general"><primary>abstractions</primary><secondary>simplification to <phrase xml:lang="jbo">sumti</phrase> with &quot;<phrase xml:lang="jbo">jai</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>abstractions</primary><secondary>simplification to sumti with &quot;<phrase xml:lang="jbo">jai</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>abstractions</primary><secondary>making concrete</secondary>
       </indexterm>
@@ -1739,7 +1739,7 @@
   <section xml:id="section-events-and-contours">
     <title><anchor xml:id="c11s11" />Event-type abstractors and event contour tenses</title>
     <para>      This section is a logical continuation of      <xref linkend="section-event-types" />.    </para>    <para>
-      <indexterm type="lojban-word"><primary>NU selma'o</primary><secondary>event-type abstractors</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">NU selma'o</primary><secondary>event-type abstractors</secondary>
       </indexterm>
       There exists a relationship between the four types of events explained in
       <xref linkend="section-event-types" />

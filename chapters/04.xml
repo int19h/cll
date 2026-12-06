@@ -473,11 +473,11 @@
       </listitem>
     </orderedlist>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>as one of the 3 basic word classes</secondary>
+      <indexterm type="general"><primary>brivla</primary><secondary>as one of the 3 basic word classes</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>as one of the 3 basic word classes</secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>as one of the 3 basic word classes</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>as one of the 3 basic word classes</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>as one of the 3 basic word classes</secondary>
       </indexterm>
       <indexterm type="general"><primary>parts of speech</primary></indexterm>
       <indexterm type="general"><primary>word classes</primary></indexterm>
@@ -505,20 +505,20 @@
     <title><anchor xml:id="c4s2" />cmavo</title>
 
     <para>
-      <indexterm type="general"><primary>punctuation marks</primary><secondary><phrase xml:lang="jbo">cmavo</phrase> as Lojban equivalents</secondary>
+      <indexterm type="general"><primary>punctuation marks</primary><secondary>cmavo as Lojban equivalents</secondary>
       </indexterm>
-      <indexterm type="general"><primary>numbers</primary><secondary><phrase xml:lang="jbo">cmavo</phrase> as Lojban equivalents</secondary>
+      <indexterm type="general"><primary>numbers</primary><secondary>cmavo as Lojban equivalents</secondary>
       </indexterm>
-      <indexterm type="general"><primary>prepositions</primary><secondary><phrase xml:lang="jbo">cmavo</phrase> as Lojban equivalents</secondary>
+      <indexterm type="general"><primary>prepositions</primary><secondary>cmavo as Lojban equivalents</secondary>
       </indexterm>
-      <indexterm type="general"><primary>conjunctions</primary><secondary><phrase xml:lang="jbo">cmavo</phrase> as Lojban equivalents</secondary>
+      <indexterm type="general"><primary>conjunctions</primary><secondary>cmavo as Lojban equivalents</secondary>
       </indexterm>
-      <indexterm type="general"><primary>articles</primary><secondary><phrase xml:lang="jbo">cmavo</phrase> as Lojban equivalents</secondary>
+      <indexterm type="general"><primary>articles</primary><secondary>cmavo as Lojban equivalents</secondary>
       </indexterm>
       <indexterm type="general"><primary>structure words</primary></indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">selma'o</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>selma'o</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>definition</secondary>
       </indexterm>
       The first group of Lojban words discussed in this chapter are the cmavo. They are the structure words that hold the Lojban language together. They often have no semantic meaning in themselves, though they may affect the semantics of brivla to which they are attached. The cmavo include the equivalent of English articles, conjunctions, prepositions, numbers, and punctuation marks. There are over a hundred subcategories of cmavo, known as
       <valsi>selma'o</valsi>, each having a specifically defined grammatical usage. The various selma'o are discussed throughout
@@ -529,7 +529,7 @@
       <xref linkend="chapter-catalogue" />.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>structure of</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>structure of</secondary>
       </indexterm>
       Standard cmavo occur in four forms defined by their word structure. Here are some examples of the various forms:
     </para>
@@ -615,9 +615,9 @@
       is not a V), which must have pauses before and after it.
     </para>
     <para>
-      <indexterm type="general"><primary>vowel pairs</primary><secondary>involving y, in <phrase xml:lang="jbo">cmavo</phrase></secondary>
+      <indexterm type="general"><primary>vowel pairs</primary><secondary>involving y, in cmavo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>with vowel pairs involving y</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>with vowel pairs involving y</secondary>
       </indexterm>
       A vowel pair involving
       <letteral>y</letteral>, with an apostrophe between the two vowels (see
@@ -628,15 +628,15 @@
       and
       <valsi>.e'y</valsi>.
     </para>
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>lack of relation of form to grammatical use</secondary>
-      </indexterm><indexterm type="general"><primary>experimental <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>forms for</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>for experimental use</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>simple</secondary>
+    <para><indexterm type="general"><primary>cmavo</primary><secondary>lack of relation of form to grammatical use</secondary>
+      </indexterm><indexterm type="general"><primary>experimental cmavo</primary><secondary>forms for</secondary>
+      </indexterm><indexterm type="general"><primary>cmavo</primary><secondary>for experimental use</secondary>
+      </indexterm><indexterm type="general"><primary>cmavo</primary><secondary>simple</secondary>
       </indexterm>A simple cmavo thus has the property of having only one or two vowels, or of having a single consonant followed by one or two vowels. Longer vowel sequences are also of cmavo form. They follow the same syllable rules as everywhere else, so each additional vowel or diphthong comes after an apostrophe or a glide. But the language reserves these forms for experimental use: a few examples are <valsi valid="maybe">ku'a'e</valsi>, <valsi>sau'e</valsi>, and <valsi valid="maybe">bai'ai</valsi>. All CVV cmavo beginning with the letter <letteral>x</letteral> are also reserved for experimental use. In general, though, the form of a cmavo tells you little or nothing about its grammatical use.</para>
     <para>
-      <indexterm type="general"><primary>experimental <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>experimental cmavo</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>experimental</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>experimental</secondary>
       </indexterm>
       <quote>Experimental use</quote>
       means that these words have no officially assigned meanings. They provide an escape hatch: a way to add grammatical mechanisms that nobody foresaw a need for. In practice, some experimental cmavo are now in real use in the community. The community dictionaries record them, clearly marked as unofficial. None of them is part of standard Lojban as this book describes it.
@@ -651,7 +651,7 @@
       itself, everything in this space is experimental.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>diphthongs in</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>diphthongs in</secondary>
       </indexterm>
       The cmavo of VV-form include the diphthongs and vowel pairs listed in
       <xref linkend="section-morphology-introduction" />. A glide at the start of a syllable is an
@@ -701,16 +701,16 @@
       <xref linkend="chapter-letterals" />.
     </para>
     <para>
-      <indexterm type="general"><primary>compound <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>compared with sequence of simple <phrase xml:lang="jbo">cmavo</phrase></secondary>
+      <indexterm type="general"><primary>compound cmavo</primary><secondary>compared with sequence of simple cmavo</secondary>
       </indexterm>
-      <indexterm type="general"><primary>compound <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>compound cmavo</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>compound</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>compound</secondary>
       </indexterm>
       Compound cmavo are sequences of cmavo attached together to form a single written word. A compound cmavo is always identical in meaning and in grammatical use to the separated sequence of simple cmavo from which it is composed. These words are written in compound form merely to save visual space, and to ease the reader's burden in identifying when the component cmavo are acting together.
     </para>
     <para>
-      <indexterm type="general"><primary>compound <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>recognition of</secondary>
+      <indexterm type="general"><primary>compound cmavo</primary><secondary>recognition of</secondary>
       </indexterm>
       Compound cmavo, while not visually short like their components, can be readily identified by two characteristics:
     </para>
@@ -777,9 +777,9 @@
       <valsi>.ibu</valsi>.
     </para>
     <para>
-      <indexterm type="general"><primary>stress</primary><secondary>on <phrase xml:lang="jbo">cmavo</phrase></secondary>
+      <indexterm type="general"><primary>stress</primary><secondary>on cmavo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>stress on</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>stress on</secondary>
       </indexterm>
       There is no particular stress required in cmavo or their compounds. Some conventions do exist that are not mandatory. For two-syllable cmavo, for example, one convention places the stress on the first vowel; an example is
     </para>
@@ -851,9 +851,9 @@
   </section>
   <section xml:id="section-morphology-brivla">
     <title><anchor xml:id="c4s3" />brivla</title>
-    <para><indexterm type="general"><primary>adverbs</primary><secondary><phrase xml:lang="jbo">brivla</phrase> as Lojban equivalents</secondary>      </indexterm><indexterm type="general"><primary>verbs</primary><secondary><phrase xml:lang="jbo">brivla</phrase> as Lojban equivalents</secondary>      </indexterm><indexterm type="general"><primary>adjectives</primary><secondary><phrase xml:lang="jbo">brivla</phrase> as Lojban equivalents</secondary>
-      </indexterm><indexterm type="general"><primary>nouns</primary><secondary><phrase xml:lang="jbo">brivla</phrase> as Lojban equivalents</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>definition</secondary>
+    <para><indexterm type="general"><primary>adverbs</primary><secondary>brivla as Lojban equivalents</secondary>      </indexterm><indexterm type="general"><primary>verbs</primary><secondary>brivla as Lojban equivalents</secondary>      </indexterm><indexterm type="general"><primary>adjectives</primary><secondary>brivla as Lojban equivalents</secondary>
+      </indexterm><indexterm type="general"><primary>nouns</primary><secondary>brivla as Lojban equivalents</secondary>
+      </indexterm><indexterm type="general"><primary>brivla</primary><secondary>definition</secondary>
       </indexterm>Predicate words, called <valsi>brivla</valsi>, are at the core of Lojban. They carry most of the semantic information in the language, and they do the work of English nouns, verbs, adjectives, and adverbs, all in a single part of speech.</para>
 
 
@@ -866,7 +866,7 @@
     <para><indexterm type="general"><primary>flexible vocabulary</primary></indexterm>The same principle allows you, when speaking or writing, to invent new brivla for new concepts <quote>on the fly</quote>; yet it offers the people you are trying to communicate with a good chance to figure out your meaning. In this way, Lojban has a flexible vocabulary which can be expanded indefinitely.</para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>properties of</secondary>
+      <indexterm type="general"><primary>brivla</primary><secondary>properties of</secondary>
       </indexterm>
       All brivla have the following properties:
     </para>
@@ -893,15 +893,15 @@
       <xref linkend="section-rafsi-fuhivla" />).
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase> form</primary><secondary>contrasted with <phrase xml:lang="jbo">brivla</phrase> form</secondary>
+      <indexterm type="general"><primary>cmevla form</primary><secondary>contrasted with brivla form</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase> form</primary><secondary>contrasted with <phrase xml:lang="jbo">brivla</phrase> form</secondary>
+      <indexterm type="general"><primary>cmavo form</primary><secondary>contrasted with brivla form</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase> form</primary><secondary>contrasted with <phrase xml:lang="jbo">cmevla</phrase> form</secondary>
+      <indexterm type="general"><primary>brivla form</primary><secondary>contrasted with cmevla form</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase> form</primary><secondary>contrasted with <phrase xml:lang="jbo">cmavo</phrase> form</secondary>
+      <indexterm type="general"><primary>brivla form</primary><secondary>contrasted with cmavo form</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>recognition of</secondary>
+      <indexterm type="general"><primary>brivla</primary><secondary>recognition of</secondary>
       </indexterm>
       The presence of a consonant pair distinguishes brivla from cmavo and their compounds. The final vowel distinguishes brivla from cmevla, which always end in a consonant. Thus
       <valsi>da'amei</valsi>
@@ -915,9 +915,9 @@
       <indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>letter</secondary>
         <tertiary>between letters of consonant pair</tertiary>
       </indexterm>
-      <indexterm type="general"><primary>consonant pairs</primary><secondary>in <phrase xml:lang="jbo">brivla</phrase></secondary>
+      <indexterm type="general"><primary>consonant pairs</primary><secondary>in brivla</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>consonant pairs in</secondary>
+      <indexterm type="general"><primary>brivla</primary><secondary>consonant pairs in</secondary>
       </indexterm>
       Thus,
       <valsi valid="maybe">bisycla</valsi>
@@ -935,16 +935,16 @@
       in the first five letters because the apostrophes are not counted for this purpose.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>subtypes of</secondary>
+      <indexterm type="general"><primary>brivla</primary><secondary>subtypes of</secondary>
       </indexterm>
       The three subtypes of brivla are:
     </para>
     <orderedlist>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>as a subtype of <phrase xml:lang="jbo">brivla</phrase></secondary>
+          <indexterm type="general"><primary>gismu</primary><secondary>as a subtype of brivla</secondary>
           </indexterm>
-          <indexterm type="general"><primary>primitive roots</primary><secondary><phrase xml:lang="jbo">gismu</phrase> as</secondary>
+          <indexterm type="general"><primary>primitive roots</primary><secondary>gismu as</secondary>
           </indexterm>
           gismu, the Lojban primitive roots from which all other brivla are built;
         </para>
@@ -952,18 +952,18 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>compound of <phrase xml:lang="jbo">gismu</phrase></primary><secondary><phrase xml:lang="jbo">lujvo</phrase> as</secondary>
+          <indexterm type="general"><primary>compound of gismu</primary><secondary>lujvo as</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>as a subtype of <phrase xml:lang="jbo">brivla</phrase></secondary>
+          <indexterm type="general"><primary>lujvo</primary><secondary>as a subtype of brivla</secondary>
           </indexterm>
           lujvo, the compounds of two or more gismu; and
         </para>
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>borrowing from other language</primary><secondary><phrase xml:lang="jbo">fu'ivla</phrase> as</secondary>
+          <indexterm type="general"><primary>borrowing from other language</primary><secondary>fu'ivla as</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>as a subtype of <phrase xml:lang="jbo">brivla</phrase></secondary>
+          <indexterm type="general"><primary>fu'ivla</primary><secondary>as a subtype of brivla</secondary>
           </indexterm>
           fu'ivla (literally
           <quote>copy-word</quote>), the specialized words that are not Lojban primitives or natural compounds, and are therefore borrowed from other languages.
@@ -975,9 +975,9 @@
     <title><anchor xml:id="c4s4" />gismu</title>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>rationale for choice of</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>rationale for choice of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>definition</secondary>
       </indexterm>
       The gismu, or Lojban root words, are those brivla representing concepts most basic to the language. The gismu were chosen for various reasons: some represent concepts that are very familiar and basic; some represent concepts that are frequently used in other languages; some were added because they would be helpful in constructing more complex words; some because they represent fundamental Lojban concepts (like
       <valsi>cmavo</valsi>
@@ -986,25 +986,25 @@
       themselves).
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>as partitioning semantic space</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>as partitioning semantic space</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>selection of</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>selection of</secondary>
       </indexterm>
       The gismu do not represent any sort of systematic partitioning of semantic space. Some gismu may be superfluous, or appear for historical reasons: the gismu list was being collected for almost 35 years and was only weeded out once. Instead, the intention is that the gismu blanket semantic space: they make it possible to talk about the entire range of human concerns.
     </para>
     <para>
       <indexterm type="general"><primary>learning Lojban</primary><secondary>magnitude of task</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase> and <phrase xml:lang="jbo">gismu</phrase></primary><secondary>major</secondary>
+      <indexterm type="general"><primary>cmavo and gismu</primary><secondary>major</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>and <phrase xml:lang="jbo">cmavo</phrase></secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>and cmavo</secondary>
         <tertiary>major</tertiary>
       </indexterm>
       There are about 1350 gismu. In learning Lojban, you need only to learn most of these gismu and their combining forms (known as
       <valsi>rafsi</valsi>) as well as perhaps 200 major cmavo, and you will be able to communicate effectively in the language. This may sound like a lot, but it is a small number compared to the vocabulary needed for similar communications in other languages.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>rules for</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>rules for</secondary>
       </indexterm>
       All gismu have very strong form restrictions. Using the conventions defined in
       <xref linkend="section-morphology-introduction" />, all gismu are of the forms CVC/CV or CCVCV. They must meet the rules for all brivla given in
@@ -1025,15 +1025,15 @@
       </listitem>
     </orderedlist>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>length of</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>length of</secondary>
       </indexterm>
       The five letter length distinguishes gismu from lujvo and fu'ivla. In addition, no gismu contains
       <letteral>'</letteral>.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>conflicts between</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>conflicts between</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>special</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>special</secondary>
       </indexterm>
       With the exception of five special brivla variables,
       <valsi>broda</valsi>,
@@ -1051,14 +1051,14 @@
       cannot be.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>source of</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>source of</secondary>
       </indexterm>
       Almost all Lojban gismu are constructed from pieces of words drawn from other languages, specifically Chinese, English, Hindi, Spanish, Russian, and Arabic, the six most widely spoken natural languages. For a given concept, words in the six languages that represent that concept were written in Lojban phonetics. Then a gismu was selected to maximize the recognizability of the Lojban word for speakers of the six languages by weighting the inclusion of the sounds drawn from each language by the number of speakers of that language. See
       <xref linkend="section-gismu-making" />
       for a full explanation of the algorithm.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>examples of</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>examples of</secondary>
       </indexterm>
       Here are a few examples of gismu, with rough English equivalents (not definitions):
     </para>
@@ -1134,8 +1134,8 @@
   </section>
   <section xml:id="section-lujvo">
     <title><anchor xml:id="c4s5" />lujvo</title>
-    <para>      <indexterm type="general"><primary>modifying <phrase xml:lang="jbo">brivla</phrase> (see also <phrase xml:lang="jbo">seltau</phrase>)</primary></indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">seltau</phrase></primary><secondary>compared with English adverb</secondary>      </indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">seltau</phrase></primary><secondary>compared with English adjective</secondary>      </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>explanation of</secondary>
+    <para>      <indexterm type="general"><primary>modifying brivla (see also seltau)</primary></indexterm>      <indexterm type="general"><primary>seltau</primary><secondary>compared with English adverb</secondary>      </indexterm>      <indexterm type="general"><primary>seltau</primary><secondary>compared with English adjective</secondary>      </indexterm>
+      <indexterm type="general"><primary>tanru</primary><secondary>explanation of</secondary>
       </indexterm>
       When specifying a concept that is not found among the gismu (or, more specifically, when the relevant gismu seems too general in meaning), one way is to express the concept as a tanru. Lojban tanru are an elaboration of the concept of
       <quote>metaphor</quote>
@@ -1153,25 +1153,25 @@
       <quote>computer user</quote>.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>combination of</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>combination of</secondary>
       </indexterm>
       The simplest Lojban tanru are pairings of two concepts or ideas. Such tanru take two simpler ideas that can be represented by gismu and combine them into a single more complex idea. Two-part tanru may then be recombined in pairs with other tanru, or with individual gismu, to form more complex or more specific ideas, and so on.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>ambiguity of</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>ambiguity of</secondary>
       </indexterm>
       The meaning of a tanru is usually at least partly ambiguous:
       <jbophrase>skami pilno</jbophrase>
       could refer to a computer that is a user, or to a user of computers. There are a variety of ways that the modifier component can be related to the modified component. It is also possible to use cmavo within tanru to provide variations (or to prevent ambiguities) of meaning.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>and creativity</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>and creativity</secondary>
       </indexterm>
       Making tanru is essentially a poetic or creative act, not a science. While the syntax expressing the grouping relationships within tanru is unambiguous, tanru are still semantically ambiguous, since the rules defining the relationships between the gismu are flexible. The process of devising a new tanru is dealt with in detail in
       <xref linkend="chapter-selbri" />.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>expression of</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>expression of</secondary>
       </indexterm>
       To express a simple tanru, simply say the component gismu together. Thus the binary metaphor
       <quote>big boat</quote>
@@ -1227,7 +1227,7 @@
     </example>
     <para role="noindent">respectively.</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>ambiguity in</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>ambiguity in</secondary>
       </indexterm>
       The possibility of semantic ambiguity can easily be seen in the last case. To interpret
       <xref linkend="example-random-id-KQ4s" />, the listener must determine what type of motherliness pertains to the father being referred to. In an appropriate context,
@@ -1238,11 +1238,11 @@
       <quote>father with some motherly attributes</quote>, depending on the culture. If absolute clarity is required, there are ways to expand upon and explain the exact interrelationship between the components; but such detail is usually not needed.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>to <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>to lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>from <phrase xml:lang="jbo">tanru</phrase></secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>from tanru</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>from <phrase xml:lang="jbo">tanru</phrase></secondary>
+      <indexterm type="general"><primary>brivla</primary><secondary>from tanru</secondary>
       </indexterm>
       When a concept expressed in a tanru proves useful, or is frequently expressed, it is desirable to choose one of the possible meanings of the tanru and assign it to a new brivla. For
       <xref linkend="example-random-id-xhQP" />, we would probably choose
@@ -1272,11 +1272,11 @@
       </lujvo-making>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>construction of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>construction of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>unambiguous decomposition of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>unambiguous decomposition of</secondary>
       </indexterm>
       The lujvo representing a given tanru is built from units representing the component gismu. These units are called
       <valsi>rafsi</valsi>
@@ -1310,15 +1310,15 @@
       <valsi>mampa'u</valsi>.
     </para>
     <para>
-      <indexterm type="general"><primary>long <phrase xml:lang="jbo">rafsi</phrase> form</primary><secondary>compared with short form in effect on <phrase xml:lang="jbo">lujvo</phrase> meaning</secondary>
+      <indexterm type="general"><primary>long rafsi form</primary><secondary>compared with short form in effect on lujvo meaning</secondary>
       </indexterm>
-      <indexterm type="general"><primary>short <phrase xml:lang="jbo">rafsi</phrase> form</primary><secondary>compared with long form in effect on <phrase xml:lang="jbo">lujvo</phrase> meaning</secondary>
+      <indexterm type="general"><primary>short rafsi form</primary><secondary>compared with long form in effect on lujvo meaning</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase> form</primary><secondary>effect of choice on meaning of <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>rafsi form</primary><secondary>effect of choice on meaning of lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>multiple forms of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>multiple forms of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>meaning of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>meaning of</secondary>
       </indexterm>
       Like gismu, lujvo have only one meaning. When a lujvo is formally entered into a dictionary of the language, a specific definition will be assigned based on one particular interrelationship between the terms. (See
       <xref linkend="chapter-lujvo" />
@@ -1329,14 +1329,14 @@
       <valsi valid="maybe">bridyvla</valsi>, and
       <valsi valid="maybe">bridyvalsi</valsi>, each of which uses a different combination of rafsi.
     </para>
-    <para><indexterm type="general"><primary>apostrophe</primary><secondary>and consonant cluster determination in <phrase xml:lang="jbo">lujvo</phrase></secondary>
-      </indexterm><indexterm type="general"><primary>'</primary><secondary>&quot;'&quot; and consonant cluster determination in <phrase xml:lang="jbo">lujvo</phrase></secondary>
+    <para><indexterm type="general"><primary>apostrophe</primary><secondary>and consonant cluster determination in lujvo</secondary>
+      </indexterm><indexterm type="general"><primary>'</primary><secondary>&quot;'&quot; and consonant cluster determination in lujvo</secondary>
       </indexterm><indexterm type="general"><primary>y-hyphen</primary><secondary>and consonant cluster determination</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>rules for combining to form <phrase xml:lang="jbo">lujvo</phrase></secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>rules for formation of</secondary>
+      </indexterm><indexterm type="general"><primary>rafsi</primary><secondary>rules for combining to form lujvo</secondary>
+      </indexterm><indexterm type="general"><primary>lujvo</primary><secondary>rules for formation of</secondary>
       </indexterm>A classical lujvo is a lujvo built only from the rafsi of gismu. Assembling rafsi into a classical lujvo means following two rules. First, a consonant cluster must occur in the first five letters (not counting <letteral>y</letteral> and <letteral>'</letteral>). Second, the lujvo must end in a vowel.</para>
     <para>
-      <indexterm type="general"><primary>glue in <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>y-hyphen as</secondary>
+      <indexterm type="general"><primary>glue in lujvo</primary><secondary>y-hyphen as</secondary>
       </indexterm>
       <indexterm type="general"><primary>y-hyphen</primary><secondary>and stress determination</secondary>
       </indexterm>
@@ -1348,11 +1348,11 @@
       <xref linkend="section-rafsi" />.
     </para>
     <para>
-      <indexterm type="general"><primary>glue in <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>n-hyphen as</secondary>
+      <indexterm type="general"><primary>glue in lujvo</primary><secondary>n-hyphen as</secondary>
       </indexterm>
       <indexterm type="general"><primary>n-hyphen</primary><secondary>use of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>glue in <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>r-hyphen as</secondary>
+      <indexterm type="general"><primary>glue in lujvo</primary><secondary>r-hyphen as</secondary>
       </indexterm>
       <indexterm type="general"><primary>r-hyphen</primary><secondary>use of</secondary>
       </indexterm>
@@ -1381,9 +1381,9 @@
       </lujvo-making>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>contrasted with same-form <phrase xml:lang="jbo">rafsi</phrase> in meaning</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>contrasted with same-form rafsi in meaning</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>contrasted with same-form <phrase xml:lang="jbo">cmavo</phrase> in meaning</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>contrasted with same-form cmavo in meaning</secondary>
       </indexterm>
       the rafsi
       <rafsi>soi-</rafsi>
@@ -1400,34 +1400,34 @@
 
     <para>Learning rafsi and the rules for assembling them into lujvo is clearly seen to be necessary for fully using the potential Lojban vocabulary.</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>invention of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>invention of</secondary>
       </indexterm>
       Most important, it is possible to invent new lujvo while you speak or write in order to represent a new or unfamiliar concept, one for which you do not know any existing Lojban word. As long as you follow the rules for building these compounds, there is a good chance that you will be understood without explanation.
     </para>
   </section>
   <section xml:id="section-rafsi">
     <title><anchor xml:id="c4s6" />rafsi</title>
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>selection considerations in making <phrase xml:lang="jbo">lujvo</phrase></secondary>      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>level of uniqueness of <phrase xml:lang="jbo">rafsi</phrase> relating to</secondary>      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>level of uniqueness of relation to <phrase xml:lang="jbo">gismu</phrase></secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>multiplicity of for single <phrase xml:lang="jbo">gismu</phrase></secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>uniqueness in <phrase xml:lang="jbo">gismu</phrase> referent of</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>use of</secondary>
+    <para><indexterm type="general"><primary>rafsi</primary><secondary>selection considerations in making lujvo</secondary>      </indexterm><indexterm type="general"><primary>gismu</primary><secondary>level of uniqueness of rafsi relating to</secondary>      </indexterm><indexterm type="general"><primary>rafsi</primary><secondary>level of uniqueness of relation to gismu</secondary>
+      </indexterm><indexterm type="general"><primary>rafsi</primary><secondary>multiplicity of for single gismu</secondary>
+      </indexterm><indexterm type="general"><primary>rafsi</primary><secondary>uniqueness in gismu referent of</secondary>
+      </indexterm><indexterm type="general"><primary>rafsi</primary><secondary>use of</secondary>
       </indexterm>Every gismu has from two to five rafsi, each of a different form, but each such rafsi represents only one gismu. It is valid to use any of the rafsi forms in building lujvo, whichever the reader or listener will most easily understand, or whichever is most pleasing, subject to the rules of lujvo making. There is a scoring algorithm which is intended to determine which of the possible and legal lujvo forms will be the standard dictionary form (see <xref linkend="section-lujvo-scoring" />).</para>
     <para>
-      <indexterm type="general"><primary>unreduced <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>unreduced lujvo</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>long <phrase xml:lang="jbo">rafsi</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>long rafsi</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>4-letter <phrase xml:lang="jbo">rafsi</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>4-letter rafsi</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>5-letter <phrase xml:lang="jbo">rafsi</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>5-letter rafsi</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>basic <phrase xml:lang="jbo">rafsi</phrase> for</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>basic rafsi for</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>unreduced</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>unreduced</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>long</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>long</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>forms of</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>forms of</secondary>
       </indexterm>
       Each gismu always has at least two rafsi forms; one is the gismu itself (used only at the end of a lujvo), and one is the gismu without its final vowel (used only at the beginning or middle of a lujvo). These forms are represented as CVC/CV or CCVCV (called
       <quote>the 5-letter rafsi</quote>), and CVC/C or CCVC (called
@@ -1512,7 +1512,7 @@
         </gloss>
       </lujvo-making>
     </example>
-    <para role="indent"><indexterm type="general"><primary>short <phrase xml:lang="jbo">rafsi</phrase></primary></indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>short</secondary>
+    <para role="indent"><indexterm type="general"><primary>short rafsi</primary></indexterm><indexterm type="general"><primary>rafsi</primary><secondary>short</secondary>
       </indexterm>In addition to these two forms, each gismu may have up to three additional short rafsi, three letters long. All short rafsi have one of the forms CVC, CCV, or CVV. How many rafsi forms a gismu gets depends on how useful it is, or is presumed to be, in making lujvo, compared with the other gismu that could have been given the rafsi.</para>
     <para>
       <indexterm type="general"><primary>-er</primary><secondary>use of <phrase xml:lang="jbo">zmadu</phrase> in forming</secondary>
@@ -1543,12 +1543,12 @@
     </para>
     <para>There are at most one CVC-form, one CCV-form, and one CVV-form rafsi per gismu. In fact, only a tiny handful of gismu have both a CCV-form and a CVV-form rafsi assigned, and still fewer have all three forms of short rafsi. However, gismu with both a CVC-form and another short rafsi are fairly common, partly because more possible CVC-form rafsi exist. Yet CVC-form rafsi, even though they are fairly easy to remember, cannot be used at the end of a lujvo (because lujvo must end in vowels), so that justifies assigning an additional short rafsi to many gismu.</para>
 
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>rationale for assignments of</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase> space</primary></indexterm>The intention was to use the available <quote>rafsi space</quote> (the set of all possible short rafsi forms) in the most efficient way possible. The goal is to make the most-used lujvo as short as possible (thus maximizing the use of short rafsi), while keeping the rafsi very recognizable to anyone who knows the source gismu. For this reason, the letters in a rafsi have always been chosen from among the five letters of the corresponding gismu. As a result, there is only a limited set of short rafsi available for assignment to each gismu. At most seven possible short rafsi are available for consideration (of which at most three can be used, as explained above).</para>
+    <para><indexterm type="general"><primary>rafsi</primary><secondary>rationale for assignments of</secondary>
+      </indexterm><indexterm type="general"><primary>rafsi space</primary></indexterm>The intention was to use the available <quote>rafsi space</quote> (the set of all possible short rafsi forms) in the most efficient way possible. The goal is to make the most-used lujvo as short as possible (thus maximizing the use of short rafsi), while keeping the rafsi very recognizable to anyone who knows the source gismu. For this reason, the letters in a rafsi have always been chosen from among the five letters of the corresponding gismu. As a result, there is only a limited set of short rafsi available for assignment to each gismu. At most seven possible short rafsi are available for consideration (of which at most three can be used, as explained above).</para>
 
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>possible forms for construction of</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>possible forms for construction of</secondary>
       </indexterm>
       Here are the only short rafsi forms that can possibly exist for gismu of the form CVC/CV, like
       <valsi>sakli</valsi>. The digits in the second column represent the gismu letters used to form the rafsi.
@@ -1661,14 +1661,14 @@
       </tr>
     </informaltable>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase> assignments</primary><secondary>non-reassignability of</secondary>
+      <indexterm type="general"><primary>rafsi assignments</primary><secondary>non-reassignability of</secondary>
       </indexterm>
       (In fact,
       <valsi>blaci</valsi>
       has none of these short rafsi; they are all assigned to other gismu. Lojban speakers are not free to reassign any of the rafsi; the tables shown here are to help understand how the rafsi were chosen in the first place.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>considerations restricting construction of</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>considerations restricting construction of</secondary>
       </indexterm>
       There are a few restrictions: a CVV-form rafsi without an apostrophe cannot exist unless the vowels make up one of the four diphthongs
       <diphthong>ai</diphthong>,
@@ -1686,15 +1686,15 @@
       is assigned to it.
     </para>
     <para>
-      <indexterm type="general"><primary>numbers</primary><secondary><phrase xml:lang="jbo">rafsi</phrase> for</secondary>
+      <indexterm type="general"><primary>numbers</primary><secondary>rafsi for</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase> for numbers</primary></indexterm>
+      <indexterm type="general"><primary>rafsi for numbers</primary></indexterm>
       Some cmavo also have associated rafsi, usually CVC-form. For example, the ten common numerical digits, which are all CV form cmavo, each have a CVC-form rafsi formed by adding a consonant to the cmavo. Most cmavo that have rafsi are ones used in composing tanru.
     </para>
     <para>
-      <indexterm type="general"><primary>fully reduced <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>fully reduced lujvo</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>fully reduced</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>fully reduced</secondary>
       </indexterm>
       The term for a lujvo made up solely of short rafsi is
       <quote>fully reduced lujvo</quote>. Here are some examples of fully reduced lujvo:
@@ -1778,20 +1778,20 @@
       </lujvo-making>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>recognizing</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>recognizing</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> form</primary><secondary>number of letters in</secondary>
+      <indexterm type="general"><primary>lujvo form</primary><secondary>number of letters in</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> form</primary><secondary>consonant cluster requirement in</secondary>
+      <indexterm type="general"><primary>lujvo form</primary><secondary>consonant cluster requirement in</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> form</primary><secondary>final letter of</secondary>
+      <indexterm type="general"><primary>lujvo form</primary><secondary>final letter of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>summary of form characteristics</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>summary of form characteristics</secondary>
       </indexterm>
       As noted above, CVC-form rafsi cannot appear as the final rafsi in a lujvo, because all lujvo must end with one or two vowels. A classical lujvo must also contain a consonant cluster within its first five letters. This rule makes sure that nobody can mistake it for a compound cmavo. Of course, all lujvo have at least six letters since they have two or more rafsi, each at least three letters long; hence they cannot be confused with gismu.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> form</primary><secondary>requirements for hyphen insertion in</secondary>
+      <indexterm type="general"><primary>lujvo form</primary><secondary>requirements for hyphen insertion in</secondary>
       </indexterm>
       <indexterm type="general"><primary>hyphen letter</primary><secondary>definition</secondary>
       </indexterm>
@@ -1809,13 +1809,13 @@
       can also be a hyphen, but is not used as one in lujvo.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> form</primary><secondary>requirements for y-hyphen insertion in</secondary>
+      <indexterm type="general"><primary>lujvo form</primary><secondary>requirements for y-hyphen insertion in</secondary>
       </indexterm>
       The
     y-hyphen is used after a CVC-form rafsi when joining it with the following rafsi could result in an impermissible consonant pair, or when the resulting lujvo could fall apart into two or more words (a cmavo followed by a shorter brivla).
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>and consonant pairs</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>and consonant pairs</secondary>
       </indexterm>
       Thus, the tanru
       <jbophrase>pante tavla</jbophrase>
@@ -1854,7 +1854,7 @@
       is voiceless.)
     </para>
     <para><indexterm type="general"><primary><phrase xml:lang="jbo">tosmabru</phrase> test</primary><secondary>explained</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>falling apart of</secondary>
+      </indexterm><indexterm type="general"><primary>lujvo</primary><secondary>falling apart of</secondary>
       </indexterm>The other danger is a lujvo that falls apart. It is harder to spot, because every consonant pair in the word can be permissible and the word can still be wrong. Consider the tanru <jbophrase>calku respa</jbophrase> (<quote>shell reptile</quote>, that is, a turtle). If you join the rafsi <rafsi>cak</rafsi> directly to <valsi>respa</valsi>, you get <valsi valid="false">cakrespa</valsi>. In this word, the pair <morphology>kr</morphology> is permissible. It is even a permissible initial pair, and that is exactly the trouble.</para>
     <para>
       The word
@@ -1897,7 +1897,7 @@
       <xref linkend="section-peg-grammar" />).
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>four-letter</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>four-letter</secondary>
         <tertiary>requirement for y-hyphen</tertiary>
       </indexterm>
       The 
@@ -1919,9 +1919,9 @@
       is the preferred one since it is the shortest; it thus is likely to be the form listed in a Lojban dictionary.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> form</primary><secondary>requirements for n-hyphen insertion in</secondary>
+      <indexterm type="general"><primary>lujvo form</primary><secondary>requirements for n-hyphen insertion in</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> form</primary><secondary>requirements for r-hyphen insertion in</secondary>
+      <indexterm type="general"><primary>lujvo form</primary><secondary>requirements for r-hyphen insertion in</secondary>
       </indexterm>
       <indexterm type="general"><primary>r-hyphen</primary><secondary>use of</secondary>
       </indexterm>
@@ -1962,7 +1962,7 @@
       gives the status of this liberal acceptance.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>with <phrase xml:lang="jbo">zei</phrase></secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>with <phrase xml:lang="jbo">zei</phrase></secondary>
       </indexterm>
       There is also a different way of building lujvo, or rather phrases which are grammatically and semantically equivalent to lujvo. You can make a phrase containing any desired words, joining each pair of them with the special cmavo
       <valsi>zei</valsi>. Thus,
@@ -1975,16 +1975,16 @@
       </lujvo-making>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase> without <phrase xml:lang="jbo">rafsi</phrase></primary><secondary>method of including in <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>cmavo without rafsi</primary><secondary>method of including in lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>method of including in <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>method of including in lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>method of including in <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>method of including in lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>lack of</secondary>
-        <tertiary>effect on forming <phrase xml:lang="jbo">lujvo</phrase></tertiary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>lack of</secondary>
+        <tertiary>effect on forming lujvo</tertiary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>from <phrase xml:lang="jbo">cmavo</phrase> with no <phrase xml:lang="jbo">rafsi</phrase></secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>from cmavo with no rafsi</secondary>
       </indexterm>
       is the exact equivalent of
       <valsi>brivla</valsi>
@@ -2100,11 +2100,11 @@
       <valsi>bilma</valsi>, whereas the place structure of a lujvo without a brivla must be constructed ad hoc.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>contrasted with <phrase xml:lang="jbo">rafsi</phrase> in usage</secondary>
+      <indexterm type="general"><primary>cmavo</primary><secondary>contrasted with rafsi in usage</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>contrasted with <phrase xml:lang="jbo">cmavo</phrase> in usage</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>contrasted with cmavo in usage</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>contrasted with words</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>contrasted with words</secondary>
       </indexterm>
       Note that rafsi may not be used in
       <valsi>zei</valsi>
@@ -2113,12 +2113,12 @@
   </section>
   <section xml:id="section-fuhivla">
     <title><anchor xml:id="c4s7" />fu'ivla</title>
-    <para>Tanru and<indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>unsuitability of for concrete/specific terms and jargon</secondary>      </indexterm><indexterm type="general"><primary>food</primary><secondary>use of <phrase xml:lang="jbo">fu'ivla</phrase> for specific</secondary>      </indexterm><indexterm type="general"><primary>animals</primary><secondary>use of <phrase xml:lang="jbo">fu'ivla</phrase> for specific</secondary>
-      </indexterm><indexterm type="general"><primary>plants</primary><secondary>use of <phrase xml:lang="jbo">fu'ivla</phrase> for specific</secondary>
-      </indexterm><indexterm type="general"><primary>jargon</primary><secondary>use of <phrase xml:lang="jbo">fu'ivla</phrase> for</secondary>
-      </indexterm><indexterm type="general"><primary>specific terms</primary><secondary>use of <phrase xml:lang="jbo">fu'ivla</phrase> for</secondary>
-      </indexterm><indexterm type="general"><primary>concrete terms</primary><secondary>use of <phrase xml:lang="jbo">fu'ivla</phrase> for</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>use of</secondary>
+    <para>Tanru and<indexterm type="general"><primary>lujvo</primary><secondary>unsuitability of for concrete/specific terms and jargon</secondary>      </indexterm><indexterm type="general"><primary>food</primary><secondary>use of fu'ivla for specific</secondary>      </indexterm><indexterm type="general"><primary>animals</primary><secondary>use of fu'ivla for specific</secondary>
+      </indexterm><indexterm type="general"><primary>plants</primary><secondary>use of fu'ivla for specific</secondary>
+      </indexterm><indexterm type="general"><primary>jargon</primary><secondary>use of fu'ivla for</secondary>
+      </indexterm><indexterm type="general"><primary>specific terms</primary><secondary>use of fu'ivla for</secondary>
+      </indexterm><indexterm type="general"><primary>concrete terms</primary><secondary>use of fu'ivla for</secondary>
+      </indexterm><indexterm type="general"><primary>fu'ivla</primary><secondary>use of</secondary>
       </indexterm> lujvo are not always the right tool for very concrete or specific terms (e.g. <quote>brie</quote> or <quote>cobra</quote>), or for jargon words specialized to a narrow field (e.g. <quote>quark</quote>, <quote>integral</quote>, or <quote>iambic pentameter</quote>). Such words are in effect names for concepts, and the names were invented by speakers of another language. The vast majority of words referring to plants, animals, foods, and scientific terminology cannot be easily expressed as tanru. They thus must be borrowed (actually <quote>copied</quote>) into Lojban from the original language.</para>
     <para>
       <indexterm type="general"><primary>borrowings</primary><secondary>Stage 1</secondary>
@@ -2158,29 +2158,29 @@
     <para role="indent">One of these expedients is often quite sufficient when you need a word quickly in conversation. (It can make life easier while you do not yet have full command of the Lojban vocabulary, provided you are talking to someone who will recognize the borrowing.)</para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>as Stage 3 borrowings</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>as Stage 3 borrowings</secondary>
       </indexterm>
       <indexterm type="general"><primary>borrowings</primary><secondary>Stage 3</secondary>
       </indexterm>
-      <indexterm type="general"><primary>borrowings</primary><secondary><phrase xml:lang="jbo">fu'ivla</phrase> form with categorizing <phrase xml:lang="jbo">rafsi</phrase></secondary>
+      <indexterm type="general"><primary>borrowings</primary><secondary>fu'ivla form with categorizing rafsi</secondary>
       </indexterm>
       Where a little more universality is desired, the word to be borrowed must be Lojbanized into one of several permitted forms. A rafsi is then usually attached to the beginning of the Lojbanized form, using a hyphen to ensure that the resulting word doesn't fall apart.
     </para>
-    <para><indexterm type="general"><primary>borrowings</primary><secondary>categorizing <phrase xml:lang="jbo">rafsi</phrase> in</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>uniqueness of meaning in</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>as <phrase xml:lang="jbo">fu'ivla</phrase> categorizer</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase> categorizer</primary></indexterm>The rafsi categorizes or limits the meaning of the fu'ivla. Without it, a word having several different jargon meanings in other languages would force the word-inventor to choose which meaning should be assigned to the fu'ivla, since fu'ivla (like other brivla) are not permitted to have more than one definition.</para>
+    <para><indexterm type="general"><primary>borrowings</primary><secondary>categorizing rafsi in</secondary>
+      </indexterm><indexterm type="general"><primary>fu'ivla</primary><secondary>uniqueness of meaning in</secondary>
+      </indexterm><indexterm type="general"><primary>rafsi</primary><secondary>as fu'ivla categorizer</secondary>
+      </indexterm><indexterm type="general"><primary>fu'ivla categorizer</primary></indexterm>The rafsi categorizes or limits the meaning of the fu'ivla. Without it, a word having several different jargon meanings in other languages would force the word-inventor to choose which meaning should be assigned to the fu'ivla, since fu'ivla (like other brivla) are not permitted to have more than one definition.</para>
 
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>as Stage 4 borrowings</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>as Stage 4 borrowings</secondary>
       </indexterm>
       <indexterm type="general"><primary>borrowings</primary><secondary>Stage 4</secondary>
       </indexterm>
-      <indexterm type="general"><primary>borrowings</primary><secondary><phrase xml:lang="jbo">fu'ivla</phrase> form without categorizing <phrase xml:lang="jbo">rafsi</phrase></secondary>
+      <indexterm type="general"><primary>borrowings</primary><secondary>fu'ivla form without categorizing rafsi</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>zi'evla</primary></indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">zi'evla</phrase></primary><secondary>as term for Stage 4 <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">zi'evla</phrase></primary><secondary>as term for Stage 4 fu'ivla</secondary>
       </indexterm>
       Finally, Stage 4 fu'ivla do not have any rafsi classifier. Without the classifier, a borrowing can be shorter, which suits a concept so common or so important that its word must be made as short as possible. This book also calls these free-form borrowings
       <valsi>zi'evla</valsi>
@@ -2189,9 +2189,9 @@
       for how fu'ivla of every stage take part in lujvo.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>form of</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>form of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>construction of</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>construction of</secondary>
       </indexterm>
       The form of a fu'ivla reliably distinguishes it from both the gismu and the cmavo. Like cultural gismu, fu'ivla are generally based on a word from a single non-Lojban language. The word is
       <quote>borrowed</quote>
@@ -2202,11 +2202,11 @@
     <orderedlist>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>initial consonant cluster in</secondary>
+          <indexterm type="general"><primary>fu'ivla</primary><secondary>initial consonant cluster in</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>rules for formation of</secondary>
+          <indexterm type="general"><primary>fu'ivla</primary><secondary>rules for formation of</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>initial clusters, allowed forms of</secondary></indexterm>
+          <indexterm type="general"><primary>fu'ivla</primary><secondary>initial clusters, allowed forms of</secondary></indexterm>
           must contain a consonant cluster; if this consonant cluster is at the beginning, it must be either an affricate on its own (a stop that releases into a fricative, written <morphology>tc</morphology>, <morphology>ts</morphology>, <morphology>dj</morphology>, or <morphology>dz</morphology>), or else up to three consonants in a fixed order: an optional sibilant (one of the hissing or hushing sounds <letteral>c</letteral>, <letteral>j</letteral>, <letteral>s</letteral>, and <letteral>z</letteral>), then an optional consonant that is neither a sibilant nor <letteral>l</letteral> or <letteral>r</letteral>, then an optional <letteral>l</letteral> or <letteral>r</letteral>. In addition, every adjacent pair in the cluster must be a permissible initial pair (see <xref linkend="section-initial-pairs" />). Thus
           <valsi valid="maybe">spraile</valsi>
           is acceptable, but not
@@ -2226,7 +2226,7 @@
         <para>must end in one or more vowels;</para>
       </listitem>
       <listitem>
-        <para><indexterm type="general"><primary>consonant-glide-vowel ban</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <para><indexterm type="general"><primary>consonant-glide-vowel ban</primary><secondary>in fu'ivla</secondary>
           </indexterm>must not contain a consonant directly followed by a glide, that is, an <letteral>i</letteral> or <letteral>u</letteral> that begins a syllable before another vowel (see <xref linkend="section-diphthongs" />). A borrowing with such a sequence can be repaired in three ways. You can change the glide to a full vowel, and let an apostrophe begin the next syllable, as in <valsi>ku'arka</valsi>. You can double the glide letter. Or you can recast the borrowing as a Stage 3 fu'ivla, a lujvo, or a <valsi>zei</valsi> compound (see <xref linkend="section-fuhivla" /> and <xref linkend="section-rafsi" />);</para>
       </listitem>
       <listitem>
@@ -2241,7 +2241,7 @@
       <listitem>
         <para>
           <indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>letter</secondary>
-            <tertiary>prohibition from <phrase xml:lang="jbo">fu'ivla</phrase></tertiary>
+            <tertiary>prohibition from fu'ivla</tertiary>
           </indexterm>
           cannot contain
           <letteral>y</letteral>, although they may contain syllabic pronunciations of Lojban consonants;
@@ -2249,22 +2249,22 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>stress in</secondary>
+          <indexterm type="general"><primary>fu'ivla</primary><secondary>stress in</secondary>
           </indexterm>
           like other brivla, are stressed on the penultimate syllable.
         </para>
       </listitem>
     </orderedlist>
     <para role="status-note" condition="status:de-facto">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>cluster position, status of</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>cluster position, status of</secondary>
       </indexterm>
       <xref linkend="appendix-changes" />
       gives the status and the history of the rule about where the cluster in a fu'ivla can fall.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>consonant clusters in</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>consonant clusters in</secondary>
       </indexterm>
-      <indexterm type="general"><primary>consonant clusters</primary><secondary>medial, in <phrase xml:lang="jbo">fu'ivla</phrase></secondary></indexterm>
+      <indexterm type="general"><primary>consonant clusters</primary><secondary>medial, in fu'ivla</secondary></indexterm>
       <indexterm type="general"><primary>consonantal syllables</primary><secondary>in medial clusters</secondary></indexterm>
       A cluster that is not at the beginning of a fu'ivla can be longer than an initial one, but it has to divide into syllables. It may start with a coda, a single consonant that closes the syllable before it. Then come any consonantal syllables. Each of these is exactly two consonants: any consonant followed by a syllabic <letteral>l</letteral>, <letteral>m</letteral>, <letteral>n</letteral>, or <letteral>r</letteral> (see <xref linkend="section-diphthongs" />), which serves as the syllable's nucleus in place of a vowel. Last comes the onset of the next vowel's syllable, the consonants that open it, which must be either a single consonant or a cluster that would be allowed at the start of a fu'ivla by the first of the rules above. Every adjacent pair in the whole cluster must still be permissible, and the four triples forbidden in <xref linkend="section-initial-pairs" /> stay forbidden. A consonant that could begin that onset can't be syllabic, so an <letteral>m</letteral> directly before the <letteral>l</letteral> or <letteral>r</letteral> that ends the cluster always belongs to the onset, as <morphology>ml</morphology> or <morphology>mr</morphology>. So <valsi valid="maybe">tarmkani</valsi> is a valid fu'ivla: it divides as <morphology>ta</morphology>, <morphology>rm</morphology>, <morphology>ka</morphology>, <morphology>ni</morphology>, where the first syllable has no coda, <morphology>rm</morphology> is a consonantal syllable with a syllabic <letteral>m</letteral>, and <letteral>k</letteral> opens the next syllable. So is <valsi valid="maybe">tabdmkani</valsi>, with the consonantal syllable <morphology>dm</morphology>, but <valsi valid="false">tabdmlani</valsi> is not, because its <letteral>m</letteral> belongs to the onset <morphology>ml</morphology>. Nor is <valsi valid="false">barkfa</valsi> a fu'ivla, since <morphology>kf</morphology> can't open a syllable and <letteral>k</letteral> can't be syllabic.
     </para>
@@ -2273,7 +2273,7 @@
     <para>
       <indexterm type="general"><primary>borrowings</primary><secondary>Stage 3 contrasted with Stage 4 in ease of construction</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>categorized contrasted with uncategorized in ease of construction</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>categorized contrasted with uncategorized in ease of construction</secondary>
       </indexterm>
       This is a fairly liberal definition and allows quite a lot of possibilities within
       <quote>fu'ivla space</quote>. Stage 3 fu'ivla can be made easily on the fly, as lujvo can, because the procedure for forming them, given below, guarantees a word that cannot violate any of the rules, provided that the word passes the simple checks in its step 4. Stage 4 fu'ivla require running tests that are not simple to characterize or perform, and should be made only after deliberation and by someone knowledgeable about all the considerations that apply.
@@ -2296,7 +2296,7 @@
     <para>
       <indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary><secondary>quick form of</secondary>
       </indexterm>
-      Here is the quick test for a candidate. Remove its initial consonant. If the rest is a well-formed lujvo, or can end one, the rule bans the candidate. In the traditional jargon, such a candidate is a slinku'i.
+      Here is the quick test for a candidate. Remove its initial consonant. If the rest is a well-formed lujvo, or can end one, the rule bans the candidate. In the traditional jargon, such a candidate is a <phrase xml:lang="jbo">slinku'i</phrase>.
     </para>
     <para>
       For example, if you remove the
@@ -2314,12 +2314,12 @@
       states the test as the grammar rule named
       <quote>slinkuhi</quote>.
     </para>
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>repairing a <phrase xml:lang="jbo">slinku'i</phrase> form</secondary>
+    <para><indexterm type="general"><primary>fu'ivla</primary><secondary>repairing a <phrase xml:lang="jbo">slinku'i</phrase> form</secondary>
       </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary><secondary>relation to <phrase xml:lang="jbo">tosmabru</phrase> test</secondary>
       </indexterm>If a borrowing lands on a <phrase xml:lang="jbo">slinku'i</phrase> form, you must reshape it, as with the other prohibitions. The test word suggests the springy toy called a Slinky. The actual dictionary word for a Slinky is <valsi>slinkuui</valsi>. It is the same borrowing, with its final syllables respelled with a glide, so the part after the initial consonant no longer scans as a string of rafsi. A change to a Stage 3 form with a categorizing rafsi (described below) always works as well.</para>
     <para>Finally, notice that this test and the <phrase xml:lang="jbo">tosmabru</phrase> test of <xref linkend="section-rafsi" /> are mirror images of one question about word boundaries. A classical lujvo that can lose a leading CV cmavo must hold itself together with a y-hyphen. A candidate fu'ivla that a leading CV cmavo can capture is simply banned outright. Together, the two rules make a stream of Lojban sounds resolve into words in exactly one way.</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>algorithm for constructing</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>algorithm for constructing</secondary>
       </indexterm>
       Here is a simple and reliable procedure for making a non-Lojban word into a valid Stage 3 fu'ivla:
     </para>
@@ -2341,7 +2341,7 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase> categorizer</primary><secondary>selection consideration for</secondary>
+          <indexterm type="general"><primary>fu'ivla categorizer</primary><secondary>selection consideration for</secondary>
           </indexterm>
           <indexterm type="general"><primary>l-hyphen</primary><secondary>use of</secondary>
           </indexterm>
@@ -2374,9 +2374,9 @@
 
 
         <anchor xml:id="c4e7d3" />
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
       </title>
 
@@ -2413,9 +2413,9 @@
     <example role="lojbanization-example" xml:id="example-random-id-pzXe">
       <title>
 
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
 
         <indexterm type="general"><primary>maple trees</primary></indexterm>
@@ -2475,9 +2475,9 @@
     <example role="lojbanization-example" xml:id="example-random-id-C0YS">
       <title>
 
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
 
         <indexterm type="general"><primary><phrase xml:lang="fr">brie</phrase></primary></indexterm>
@@ -2512,9 +2512,9 @@
     <example role="lojbanization-example" xml:id="example-random-id-DQju">
       <title>
 
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
 
         <indexterm type="general"><primary>cobra</primary></indexterm>
@@ -2546,9 +2546,9 @@
     <example role="lojbanization-example" xml:id="example-random-id-TFzH">
       <title>
 
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
 
         <indexterm type="general"><primary>quark</primary></indexterm>
@@ -2577,7 +2577,7 @@
     <para role="noindent">
       <indexterm type="general"><primary>consonant-glide-vowel ban</primary><secondary>repair by full vowel and apostrophe</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>glide repair in</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>glide repair in</secondary>
       </indexterm>
       where
       <rafsi>sask-</rafsi>
@@ -2601,9 +2601,9 @@
     </para>
     <example role="lojbanization-example" xml:id="example-random-id-FTfQ">
       <title>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
         <anchor xml:id="c4e7d8" />
       </title>
@@ -2636,9 +2636,9 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase> categorizer</primary><secondary>for distinguishing <phrase xml:lang="jbo">fu'ivla</phrase> form</secondary>
+      <indexterm type="general"><primary>fu'ivla categorizer</primary><secondary>for distinguishing fu'ivla form</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>disambiguation of</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>disambiguation of</secondary>
       </indexterm>
       The use of the prefix helps distinguish among the many possible meanings of the borrowed word, depending on the field. As it happens,
       <valsi>spageti</valsi>
@@ -2651,7 +2651,7 @@
       like a gismu.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase> categorizer</primary><secondary>for distinguishing specialized meanings</secondary>
+      <indexterm type="general"><primary>fu'ivla categorizer</primary><secondary>for distinguishing specialized meanings</secondary>
       </indexterm>
       For another example,
       <quote>integral</quote>
@@ -2703,9 +2703,9 @@
     <para>Here are some fu'ivla representing cultures and related things, shown with more than one rafsi prefix:</para>
     <example xml:id="example-random-id-qJG8" role="lojbanization-example">
       <title>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
         <indexterm type="general"><primary>Bulgarian</primary></indexterm>
         <anchor xml:id="c4e7d9" />
@@ -2723,9 +2723,9 @@
     <example xml:id="example-random-id-qJga" role="lojbanization-example">
       <title>
         <anchor xml:id="c4e7d10" />
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
         <indexterm type="general"><primary>Bulgarian</primary></indexterm>
       </title>
@@ -2742,14 +2742,14 @@
     <example xml:id="example-random-id-qjGf" role="lojbanization-example">
       <title>
 
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
 
         <indexterm type="general"><primary>Bulgarian</primary></indexterm>
 
 
         <anchor xml:id="c4e7d11" />
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
       </title>
 
@@ -2764,10 +2764,10 @@
     <example xml:id="example-random-id-qJGv" role="lojbanization-example">
       <title>
         <anchor xml:id="c4e7d12" />
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
         <indexterm type="general"><primary>Korean</primary></indexterm>
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
       </title>
 
@@ -2784,13 +2784,13 @@
       <title>
 
 
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase> category attachment</secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla category attachment</secondary>
         </indexterm>
         <indexterm type="general"><primary>Korean</primary></indexterm>
 
 
         <anchor xml:id="c4e7d13" />
-        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+        <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
       </title>
 
@@ -2808,11 +2808,11 @@
       <indexterm type="general"><primary>Navajo</primary><secondary>example</secondary>
       </indexterm>
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>considerations for choosing basis word</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>considerations for choosing basis word</secondary>
       </indexterm>
-      <indexterm type="general"><primary>vowel hiatus</primary><secondary>in <phrase xml:lang="jbo">fu'ivla</phrase></secondary>
+      <indexterm type="general"><primary>vowel hiatus</primary><secondary>in fu'ivla</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>vowel hiatus in</secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>vowel hiatus in</secondary>
       </indexterm>
       Note the apostrophes in
       <xref linkend="example-random-id-qJGv" />
@@ -2831,8 +2831,8 @@
   </section>
   <section xml:id="section-cmevla">
     <title><anchor xml:id="c4s8" />cmevla</title>
-    <para>      <indexterm type="general"><primary>names in Lojban (see also <phrase xml:lang="jbo">cmevla</phrase>)</primary></indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>definition</secondary>      </indexterm>      <indexterm type="general"><primary>names</primary><secondary>purpose of</secondary>      </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>purpose of</secondary>
+    <para>      <indexterm type="general"><primary>names in Lojban (see also cmevla)</primary></indexterm>      <indexterm type="general"><primary>cmevla</primary><secondary>definition</secondary>      </indexterm>      <indexterm type="general"><primary>names</primary><secondary>purpose of</secondary>      </indexterm>
+      <indexterm type="general"><primary>cmevla</primary><secondary>purpose of</secondary>
       </indexterm>
       Lojbanized names, called
       <valsi>cmevla</valsi>, are very much like their counterparts in other languages. They are labels applied to things (or people) to stand for them in descriptions or in direct address. They may convey meaning in themselves, but do not necessarily do so.
@@ -2841,13 +2841,13 @@
     <para>
       <indexterm type="general"><primary>names</primary><secondary>rationale for lojbanizing</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>rationale for lojbanizing</secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>rationale for lojbanizing</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>and analyzability of speech stream</secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>and analyzability of speech stream</secondary>
       </indexterm>
       <indexterm type="general"><primary>names</primary><secondary>examples of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>examples of</secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>examples of</secondary>
       </indexterm>
       Because names are often highly personal and individual, Lojban attempts to allow native language names to be used with a minimum of modification. The requirement that the Lojban speech stream be unambiguously analyzable, however, means that most names must be modified somewhat when they are Lojbanized. Here are a few examples of English names and possible Lojban equivalents:
     </para>
@@ -2987,11 +2987,11 @@
       </lojbanization>
     </example>
     <para role="indent"><indexterm type="general"><primary>names</primary><secondary>unusual stress in</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>unusual stress in</secondary>
+      </indexterm><indexterm type="general"><primary>cmevla</primary><secondary>unusual stress in</secondary>
       </indexterm><indexterm type="general"><primary>names</primary><secondary>stress in</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>stress in</secondary>
+      </indexterm><indexterm type="general"><primary>cmevla</primary><secondary>stress in</secondary>
       </indexterm><indexterm type="general"><primary>names</primary><secondary>rules for formation</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>rules for formation</secondary>
+      </indexterm><indexterm type="general"><primary>cmevla</primary><secondary>rules for formation</secondary>
       </indexterm>Cmevla may have almost any form, but they always end in a consonant, are preceded by a pause, and are followed by a pause. They are penultimately stressed, unless unusual stress is marked with capitalization. A cmevla may have multiple parts, each ending with a consonant and each starting and ending with a pause, or the parts may be combined into a single word with no pause in between. For example,</para>
     <example role="lojbanization-example" xml:id="example-random-id-43uP">
       <title>
@@ -3026,7 +3026,7 @@
     <para>
       <indexterm type="general"><primary>names</primary><secondary>authority for</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>authority for</secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>authority for</secondary>
       </indexterm>
       The final arbiter of the correct form of a name is the person doing the naming, although most cultures grant people the right to determine how they want their own name to be spelled and pronounced. The English name
       <quote>Mary</quote>
@@ -3039,7 +3039,7 @@
       <letteral>s</letteral>; there must, however, be some Lojban consonant at the end.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>rules for</secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>rules for</secondary>
       </indexterm>
       <indexterm type="general"><primary>names</primary><secondary>rules for</secondary>
       </indexterm>
@@ -3048,25 +3048,25 @@
 
     <orderedlist>
       <listitem>
-        <para><indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>consonant clusters permitted in</secondary>
-          </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>dot side</secondary>
+        <para><indexterm type="general"><primary>cmevla</primary><secondary>consonant clusters permitted in</secondary>
+          </indexterm><indexterm type="general"><primary>cmevla</primary><secondary>dot side</secondary>
           </indexterm>They must end in one or more consonants. There are no rules about how many consonants may appear in a cluster in cmevla, provided that each consonant pair (whether standing by itself, or as part of a larger cluster) is a permissible pair. The working grammar of word forms also lets a cmevla contain decimal digits, which stand for their spoken digit words. For example, the grammar reads <cmevla>.mig15s.</cmevla> as if it were <cmevla>.migypamus.</cmevla> in full. This works only if the expanded word still obeys the rules for cmevla. It is a convenience for designations and codes.</para>
       </listitem>
       <listitem>
-        <para><indexterm type="general"><primary>glide-initial syllables</primary><secondary>with y, in <phrase xml:lang="jbo">cmevla</phrase></secondary>
+        <para><indexterm type="general"><primary>glide-initial syllables</primary><secondary>with y, in cmevla</secondary>
           </indexterm><indexterm type="general"><primary>names</primary><secondary>iy and uy syllables in</secondary>
-          </indexterm><indexterm type="general"><primary>uy syllable</primary><secondary>in <phrase xml:lang="jbo">cmevla</phrase></secondary>
-          </indexterm><indexterm type="general"><primary>iy syllable</primary><secondary>in <phrase xml:lang="jbo">cmevla</phrase></secondary>
+          </indexterm><indexterm type="general"><primary>uy syllable</primary><secondary>in cmevla</secondary>
+          </indexterm><indexterm type="general"><primary>iy syllable</primary><secondary>in cmevla</secondary>
           </indexterm>They may contain the letter y as a normal, non-hyphenating vowel. In particular, they can contain the syllables <morphology>iy</morphology> and <morphology>uy</morphology>, in which a glide comes before <letteral>y</letteral>. No standard word of any other kind contains these syllables.</para>
         <para role="status-note" condition="status:de-facto;also:historical">As pure word forms, however, the PEG word-form grammar also counts them among the unassigned experimental cmavo forms. This is established usage: the grammar comes from a working document of the definition effort, and current parsers implement it. The first edition said that cmevla are the only words that may contain these syllables (see <xref linkend="appendix-changes" />).</para>
       </listitem>
       <listitem>
-        <para><indexterm type="general"><primary>consonant-glide-vowel ban</primary><secondary>in <phrase xml:lang="jbo">cmevla</phrase></secondary>
+        <para><indexterm type="general"><primary>consonant-glide-vowel ban</primary><secondary>in cmevla</secondary>
           </indexterm>Like all Lojban words, they must obey the consonant-glide-vowel ban (see <xref linkend="section-fuhivla" /> and <xref linkend="chapter-phonology" />). A glide can begin a cmevla, or follow a vowel or <letteral>y</letteral> within it, but it cannot follow a consonant. Older names like <cmevla valid="false">.niuport.</cmevla> must therefore be respelled, for example as <cmevla>.ni'uport.</cmevla>.</para>
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>requirement for pauses around</secondary>
+          <indexterm type="general"><primary>cmevla</primary><secondary>requirement for pauses around</secondary>
           </indexterm>
           They are always surrounded in speech by pauses, one right before the first letter, and the other one right after the final consonant, both being written as
           <quote><letteral>.</letteral></quote>.
@@ -3082,7 +3082,7 @@
           </indexterm>
           <indexterm type="general"><primary>names</primary><secondary>stress in</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>stress in</secondary>
+          <indexterm type="general"><primary>cmevla</primary><secondary>stress in</secondary>
           </indexterm>
           They may be stressed on any syllable; if this syllable is not the penultimate one, it must be capitalized when writing. Neither names nor words that begin sentences are capitalized in Lojban, so this is the only use of capital letters.
         </para>
@@ -3092,7 +3092,7 @@
     <para>
       <indexterm type="general"><primary>names</primary><secondary>from Lojban words</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>from Lojban words</secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>from Lojban words</secondary>
       </indexterm>
       cmevla meeting these criteria may be invented, Lojbanized from names in other languages, or formed by appending a consonant onto a cmavo, a gismu, a fu'ivla or a lujvo. Some cmevla built from Lojban words are:
     </para>
@@ -3180,7 +3180,7 @@
       </para>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>algorithm for</secondary>
+      <indexterm type="general"><primary>cmevla</primary><secondary>algorithm for</secondary>
       </indexterm>
       <indexterm type="general"><primary>names</primary><secondary>algorithm for</secondary>
       </indexterm>
@@ -3209,7 +3209,7 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>avoiding impermissible consonant clusters in</secondary>
+          <indexterm type="general"><primary>cmevla</primary><secondary>avoiding impermissible consonant clusters in</secondary>
           </indexterm>
           If the name contains an impermissible consonant pair, insert a vowel between the consonants:
           <letteral>y</letteral>
@@ -3632,9 +3632,9 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>pause</primary><secondary>and <phrase xml:lang="jbo">cmevla</phrase></secondary>
+          <indexterm type="general"><primary>pause</primary><secondary>and cmevla</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>rules for pause before</secondary>
+          <indexterm type="general"><primary>cmevla</primary><secondary>rules for pause before</secondary>
           </indexterm>
           Every cmevla must be surrounded by pauses.
         </para>
@@ -3653,11 +3653,11 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>pause</primary><secondary>and Cy-form <phrase xml:lang="jbo">cmavo</phrase></secondary>
+          <indexterm type="general"><primary>pause</primary><secondary>and Cy-form cmavo</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>rules for pause after Cy-form</secondary>
+          <indexterm type="general"><primary>cmavo</primary><secondary>rules for pause after Cy-form</secondary>
           </indexterm>
-          <indexterm type="general"><primary>Cy-form <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>rules for pause after</secondary>
+          <indexterm type="general"><primary>Cy-form cmavo</primary><secondary>rules for pause after</secondary>
           </indexterm>
           A cmavo of the form
           <quote>Cy</quote>
@@ -3688,7 +3688,7 @@
     <para>In building a lujvo, the first step is to replace each gismu with a rafsi that uniquely represents that gismu. These rafsi are then attached together by fixed rules that allow the resulting compound to be recognized as a single word and to be analyzed in only one way.</para>
     <para>There are three other complications; only one is serious.</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>multiple for each <phrase xml:lang="jbo">gismu</phrase></secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>multiple for each gismu</secondary>
       </indexterm>
       The first is that there is usually more than one rafsi that can be used for each gismu. The one to be used is simply whichever one sounds or looks best to the speaker or writer. There are usually many valid combinations of possible rafsi. They all are equally valid, and all of them mean exactly the same thing. (The scoring algorithm given in
       <xref linkend="section-lujvo-scoring" />
@@ -3697,18 +3697,18 @@
     <para>
       <indexterm type="general"><primary>linguistic drift in Lojban</primary><secondary>possible source of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>consideration in choosing meaning for</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>consideration in choosing meaning for</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>unambiguity of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>unambiguity of</secondary>
       </indexterm>
       The second complication is the serious one. Remember that a tanru is ambiguous &ndash; it has several possible meanings. A lujvo, or at least one that would be put into the dictionary, has just a single meaning. Like a gismu, a lujvo is a predicate which encompasses one area of the semantic universe, with one set of places. Hopefully the meaning chosen is the most useful of the possible semantic spaces. A possible source of linguistic drift in Lojban is that as Lojbanic society evolves, the concept that seems the most useful one may change.
     </para>
 
 
     <para>
-      <indexterm type="lojban-word"><primary>za'e</primary><secondary>use to avoid <phrase xml:lang="jbo">lujvo</phrase> misunderstandings</secondary>
+      <indexterm type="lojban-word"><primary>za'e</primary><secondary>use to avoid lujvo misunderstandings</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>meaning drift of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>meaning drift of</secondary>
       </indexterm>
       You must also be aware of the possibility of some prior meaning of a new lujvo, especially if you are writing for posterity. If a lujvo is invented which involves the same tanru as one that is in the dictionary, and is assigned a different meaning (or even just a different place structure), linguistic drift results. This isn't necessarily bad. Every natural language does it. But in communication, when you use a meaning different from the dictionary definition, someone else may use the dictionary and therefore misunderstand you. You can use the cmavo
       <valsi>za'e</valsi>
@@ -3716,12 +3716,12 @@
       <xref linkend="section-bahe" />) before a newly coined lujvo to indicate that it may have a non-dictionary meaning.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>ultimate guideline for choice of meaning/place-structure</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>ultimate guideline for choice of meaning/place-structure</secondary>
       </indexterm>
       The essential nature of human communication is that if the listener understands, then all is well. Let this be the ultimate guideline for choosing meanings and place structures for invented lujvo.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>dropping elements of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>dropping elements of</secondary>
       </indexterm>
       <indexterm type="general"><primary>Zipf's Law</primary></indexterm>
       The third complication is also simple, but its implications can look alarming at first. It is based on Zipf's Law, which says that the length of words is inversely proportional to their usage. The shortest words are those which are used more; the longest ones are used less. Conversely, commonly used concepts tend to be abbreviated. An English abbreviation can save us some writing: think of <quote>Jan.</quote> for <quote>January</quote>.
@@ -3732,24 +3732,24 @@
 
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>based on multiple <phrase xml:lang="jbo">tanru</phrase></secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>based on multiple tanru</secondary>
       </indexterm>
       This doesn't lead to ambiguity, as it might seem to. A given lujvo still has exactly one meaning and place structure. It is just that more than one tanru is competing for the same lujvo. But more than one meaning for the tanru was already competing for the
       <quote>right</quote>
       to define the meaning of the lujvo. Someone has to use judgment in deciding which one meaning is to be chosen over the others.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>shorter for more general concepts</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>shorter for more general concepts</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>considerations for retaining elements of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>considerations for retaining elements of</secondary>
       </indexterm>
       If the lujvo made by a shorter form of tanru is in use, or is likely to be useful for another meaning, the decider then retains one or more of the cmavo, preferably ones that set this meaning apart from the shorter form meaning that is used or anticipated. As a rule, therefore, the shorter lujvo should go to the more general concept, possibly even when the more specific concept is the more frequent one. If both words are needed, the simpler one should be shorter. It is easier to add a cmavo to clarify the meaning of the more complex term than it is to find a good alternate tanru for the simpler term.
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>and plausibility</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>and plausibility</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>and the listener</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>and the listener</secondary>
       </indexterm>
       And of course, we have to consider the listener. On hearing an unknown word, the listener will decompose it and get a tanru that makes no sense or the wrong sense for the context. If the listener realizes that the grouping operators may have been dropped out, he or she may try alternate groupings, or try inserting an abstraction operator if that seems plausible. (The grouping of tanru is explained in
       <xref linkend="chapter-selbri" />; abstraction is explained in
@@ -3758,7 +3758,7 @@
   </section>
   <section xml:id="section-lujvo-making">
     <title><anchor xml:id="c4s11" />The lujvo-making algorithm</title>
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>algorithm for</secondary>      </indexterm>The following is the current algorithm for generating Lojban lujvo from a known tanru and a complete list of gismu and their assigned rafsi. It was designed by Bob LeChevalier and Dr. James Cooke Brown for implementation as a computer program, and was modified in 1989 with the assistance of Nora LeChevalier, who detected a flaw in the original <quote>tosmabru test</quote>.</para>
+    <para><indexterm type="general"><primary>lujvo</primary><secondary>algorithm for</secondary>      </indexterm>The following is the current algorithm for generating Lojban lujvo from a known tanru and a complete list of gismu and their assigned rafsi. It was designed by Bob LeChevalier and Dr. James Cooke Brown for implementation as a computer program, and was modified in 1989 with the assistance of Nora LeChevalier, who detected a flaw in the original <quote>tosmabru test</quote>.</para>
 
     <para>Given a tanru that is to be made into a lujvo:</para>
     <orderedlist>
@@ -3773,7 +3773,7 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>hyphens in <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>proscribed where not required</secondary>
+          <indexterm type="general"><primary>hyphens in lujvo</primary><secondary>proscribed where not required</secondary>
           </indexterm>
           Add hyphen letters where necessary, and only where necessary. The output of the algorithm never contains an optional hyphen. (Parsers accept such hyphens, as <xref linkend="section-rafsi" /> explains.) Right-to-left tests are recommended, for reasons discussed below.
         </para>
@@ -3823,8 +3823,8 @@
         </orderedlist>
       </listitem>
     </orderedlist>
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>selection of best form of</secondary>
-      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>scoring of</secondary>
+    <para><indexterm type="general"><primary>lujvo</primary><secondary>selection of best form of</secondary>
+      </indexterm><indexterm type="general"><primary>lujvo</primary><secondary>scoring of</secondary>
       </indexterm>Note that the <quote>tosmabru test</quote>, which affects hyphenation after the first rafsi, cannot be performed until the hyphenation to the right under step 4 has already been determined.</para>
 
 
@@ -3928,12 +3928,12 @@
       </listitem>
     </orderedlist>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> form</primary><secondary>hierarchy of priorities for selection of</secondary>
+      <indexterm type="general"><primary>lujvo form</primary><secondary>hierarchy of priorities for selection of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>hierarchy of priorities for selecting <phrase xml:lang="jbo">lujvo</phrase> form</primary></indexterm>
+      <indexterm type="general"><primary>hierarchy of priorities for selecting lujvo form</primary></indexterm>
       The score is then:
       <dbmath>(1000 * L) - (500 * A) + (100 * H) - (10 * R) - V</dbmath>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>scored examples of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>scored examples of</secondary>
       </indexterm>
       In case of ties, there is no preference. This should be rare. Note that the algorithm essentially encodes a hierarchy of priorities: short words are preferred (counting apostrophes as half a letter), then words with fewer hyphens, words with more pleasing rafsi (this judgment is subjective), and finally words with more vowels are chosen. Each decision principle is applied in turn if the ones before it have failed to choose; it is possible that a lower-ranked principle might dominate a higher-ranked one if it is ten times better than the alternative.
     </para>
@@ -3941,7 +3941,7 @@
     <para>
 
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>examples of making</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>examples of making</secondary>
       </indexterm>
       Here are some lujvo with their scores (not necessarily the lowest scoring forms for these lujvo, nor even necessarily sensible lujvo):
     </para>
@@ -4469,21 +4469,21 @@
         <valsi valid="maybe">naknykemcinsyctuca</valsi>
       </member>
     </simplelist>
-    <para><indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>algorithm for</secondary>
+    <para><indexterm type="general"><primary>gismu</primary><secondary>algorithm for</secondary>
       </indexterm>Of these forms, <valsi>nakykemcinctu</valsi> is the shortest and is the one the scoring algorithm prefers. On the whole, however, it might be better to just make a lujvo for <jbophrase>cinse ctuca</jbophrase> (which would be <valsi>cinctu</valsi>), since the sex of the teacher is rarely important. If there were a reason to specify <quote>male</quote>, then the simpler tanru <jbophrase>nakni cinctu</jbophrase> (<quote>male sexual-teacher</quote>) would be appropriate. This tanru is actually shorter than the four-part lujvo, since the <valsi>ke</valsi> required for grouping need not be expressed.</para>
   </section>
   <section xml:id="section-gismu-making">
     <title><anchor xml:id="c4s14" />The gismu creation algorithm</title>
 
     <para>
-      <indexterm type="general"><primary>source languages</primary><secondary>use in creating <phrase xml:lang="jbo">gismu</phrase></secondary>
+      <indexterm type="general"><primary>source languages</primary><secondary>use in creating gismu</secondary>
       </indexterm>
       The gismu were created through the following process:
     </para>
     <orderedlist>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>creation</secondary>
+          <indexterm type="general"><primary>gismu</primary><secondary>creation</secondary>
             <tertiary>scoring rules</tertiary>
           </indexterm>
           At least one word was found in each of the six source languages (Chinese, English, Hindi, Spanish, Russian, Arabic) corresponding to the proposed gismu. This word was rendered into Lojban phonetics rather liberally: consonant clusters consisting of a stop and the corresponding fricative were simplified to just the fricative (<morphology>tc</morphology>
@@ -4506,7 +4506,7 @@
             </listitem>
             <listitem>
               <para>
-                <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>creation</secondary>
+                <indexterm type="general"><primary>gismu</primary><secondary>creation</secondary>
                   <tertiary>considerations for selection after scoring</tertiary>
                 </indexterm>
                 Otherwise, the score was 0.
@@ -4517,10 +4517,10 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>creation</secondary>
-            <tertiary>proscribed <phrase xml:lang="jbo">gismu</phrase> pairs</tertiary>
+          <indexterm type="general"><primary>gismu</primary><secondary>creation</secondary>
+            <tertiary>proscribed gismu pairs</tertiary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>too-similar</secondary>
+          <indexterm type="general"><primary>gismu</primary><secondary>too-similar</secondary>
           </indexterm>
           The scores were divided by the length of the source-language word in its Lojbanized form, and then multiplied by a weighting value specific to each language, reflecting the proportional number of first-language and second-language speakers of the language. (Second-language speakers were reckoned at half their actual numbers.) The weights were chosen to sum to 1.00. The sum of the weighted scores was the total score for the proposed gismu form.
         </para>
@@ -4528,7 +4528,7 @@
       <listitem>
         <para>Any gismu forms that conflicted with existing gismu were removed. Obviously, being identical with an existing gismu constitutes a conflict. In addition, a proposed gismu that was identical to an existing gismu except for the final vowel was considered a conflict, since two such gismu would have identical 4-letter rafsi.</para>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>creation</secondary>
+          <indexterm type="general"><primary>gismu</primary><secondary>creation</secondary>
             <tertiary>and transcription blunders</tertiary>
           </indexterm>
           More subtly: If the proposed gismu was identical to an existing gismu except for a single consonant, and the consonant was "too similar” based on the following table, then the proposed gismu was rejected.
@@ -4689,7 +4689,7 @@
           </tr>
         </informaltable>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>source-language weights for</secondary>
+          <indexterm type="general"><primary>gismu</primary><secondary>source-language weights for</secondary>
           </indexterm>
           See
           <xref linkend="section-gismu" />
@@ -4758,16 +4758,16 @@
           </tr>
         </informaltable>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>coined</secondary>
+          <indexterm type="general"><primary>gismu</primary><secondary>coined</secondary>
           </indexterm>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>exceptions to <phrase xml:lang="jbo">gismu</phrase> creation by algorithm</secondary>
+          <indexterm type="general"><primary>gismu</primary><secondary>exceptions to gismu creation by algorithm</secondary>
           </indexterm>
           (English and Hindi switched places due to demographic changes.)
         </para>
       </listitem>
     </orderedlist>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>Lojban-specific</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>Lojban-specific</secondary>
       </indexterm>
       Note that the stressed vowel of the gismu was considered sufficiently distinctive that two or more gismu may differ only in this vowel; as an extreme example,
       <valsi>bradi</valsi>,
@@ -4783,7 +4783,7 @@
     <para>      The following gismu were not made by the gismu creation algorithm. They are, in effect, coined words similar to fu'ivla. They are exceptions to the otherwise mandatory gismu creation algorithm where there was sufficient justification for such exceptions. Except for the small metric prefixes and the assignable predicates beginning with      <rafsi>brod-</rafsi>, they all end in the letter      <letteral>o</letteral>, which is otherwise a rare letter in Lojban gismu.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>scientific-mathematical</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>scientific-mathematical</secondary>
       </indexterm>
       The following gismu represent concepts that are sufficiently unique to Lojban that they were either coined from combining forms of other gismu, or else made up out of whole cloth. These gismu are thus conceptually similar to lujvo even though they are only five letters long; however, unlike lujvo, they have rafsi assigned to them for use in building more complex lujvo. Assigning gismu to these concepts helps to keep the resulting lujvo reasonably short.
     </para>
@@ -5097,7 +5097,7 @@
       </tr>
     </informaltable>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>cultural</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>cultural</secondary>
       </indexterm>
       Other scientific or mathematical terms:
     </para>
@@ -5169,9 +5169,9 @@
       </tr>
     </informaltable>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>for Lojban source languages</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>for Lojban source languages</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>for languages</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>for languages</secondary>
       </indexterm>
       The gismu
       <valsi>sinso</valsi>
@@ -5237,7 +5237,7 @@
       </tr>
     </informaltable>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>for countries</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>for countries</secondary>
       </indexterm>
       Seven other widely spoken languages that were on the list of candidates for gismu-making, but weren't used:
     </para>
@@ -5310,14 +5310,14 @@
       </tr>
     </informaltable>
     <para>
-      <indexterm type="general"><primary>continents</primary><secondary><phrase xml:lang="jbo">gismu</phrase> for</secondary>
+      <indexterm type="general"><primary>continents</primary><secondary>gismu for</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>geographical</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>geographical</secondary>
       </indexterm>
       (Urdu and Hindi began as the same language with different writing systems, but have now become somewhat different, principally in borrowed vocabulary. Urdu-speakers were counted along with Hindi-speakers when weights were assigned for gismu-making purposes.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>ethnic</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>ethnic</secondary>
       </indexterm>
       Countries with a large number of speakers of any of the above languages (where the meaning of
       <quote>large</quote>
@@ -5499,7 +5499,7 @@
       </informaltable>
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>religious</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>religious</secondary>
       </indexterm>
       The continents (and oceanic regions) of the Earth:
     </para>
@@ -5692,9 +5692,9 @@
   <section xml:id="section-rafsi-fuhivla">
     <title><anchor xml:id="c4s16" />rafsi for fu'ivla</title>
     <para role="status-note" condition="status:de-facto">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>in <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>fu'ivla</primary><secondary>in lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary>extended <phrase xml:lang="jbo">rafsi</phrase></primary></indexterm>
+      <indexterm type="general"><primary>extended rafsi</primary></indexterm>
       The mechanism in this section is de facto standard Lojban. It is part of the PEG word-form grammar in
       <xref linkend="section-peg-grammar" />, and current software implements it. For its history, see
       <xref linkend="appendix-changes" />.
@@ -5704,12 +5704,12 @@
     </para>
     <orderedlist>
       <listitem>
-        <para><indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>as final element of <phrase xml:lang="jbo">lujvo</phrase></secondary>
+        <para><indexterm type="general"><primary>fu'ivla</primary><secondary>as final element of lujvo</secondary>
           </indexterm>A fu'ivla can stand unchanged as the <emphasis>final</emphasis> element of a lujvo, with ordinary rafsi (and ordinary hyphens) in front of it. For example, from <valsi>spageti</valsi> (spaghetti) we can form <valsi valid="maybe">cmalyspageti</valsi> (<jbophrase>cmalu spageti</jbophrase>: little spaghetti, that is, spaghettini). We can also form <valsi valid="maybe">cidjyspageti</valsi> (<jbophrase>cidja spageti</jbophrase>: spaghetti as food), just as if <valsi>spageti</valsi> were a gismu in final position. Not every rafsi will work, though, because the whole word must still divide back into its parts and into nothing else. For instance, you cannot use the three-letter rafsi <rafsi>dja-</rafsi> here. The result, <valsi valid="false">djarspageti</valsi>, reads as one long undivided fu'ivla, not as a rafsi plus <valsi>spageti</valsi>.</para>
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>as non-final element of <phrase xml:lang="jbo">lujvo</phrase></secondary>
+          <indexterm type="general"><primary>fu'ivla</primary><secondary>as non-final element of lujvo</secondary>
           </indexterm>
           In a <emphasis>non-final</emphasis> position, the fu'ivla takes a hyphen. The way that is always safe is to attach
           <letteral>'y</letteral>

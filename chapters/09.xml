@@ -10,29 +10,29 @@
     <title><anchor xml:id="c9s1" />Introductory</title>
     <para>      <indexterm type="general"><primary>relationship</primary><secondary>objects of</secondary>      </indexterm>      <indexterm type="general"><primary>relationship</primary><secondary>as basis of sentence</secondary>      </indexterm>      <indexterm type="general"><primary>sentence</primary><secondary>basic Lojban</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>selbri</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>definition</secondary>
       </indexterm>
       The basic type of Lojban sentence is the bridi: a claim by the speaker that certain objects are related in a certain way. The objects are expressed by Lojban grammatical forms called
       <valsi>sumti</valsi>; the relationship is expressed by the Lojban grammatical form called a
       <valsi>selbri</valsi>.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>as objects in place structure slots</secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>as objects in place structure slots</secondary>
       </indexterm>
       <indexterm type="general"><primary>place structure</primary><secondary>empty slots in</secondary>
       </indexterm>
       <indexterm type="general"><primary>place structure</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase></primary><secondary>place structure of</secondary>
+      <indexterm type="general"><primary>selbri</primary><secondary>place structure of</secondary>
       </indexterm>
       The sumti are not randomly associated with the selbri, but according to a systematic pattern known as the
       <quote>place structure</quote>
       of the selbri. This chapter describes the various ways in which the place structure of Lojban bridi is expressed and by which it can be manipulated. The place structure of a selbri is a sequence of empty slots into which the sumti associated with that selbri are placed. The sumti are said to occupy the places of the selbri.
     </para>
     <para>
-      <indexterm type="general"><primary>place structure of <phrase xml:lang="jbo">selbri</phrase></primary><secondary>determining</secondary>
+      <indexterm type="general"><primary>place structure of selbri</primary><secondary>determining</secondary>
       </indexterm>
       For our present purposes, every selbri is assumed to have a well-known place structure. If the selbri is a brivla, the place structure can be looked up in a dictionary (or, if the brivla is a lujvo not in any dictionary, inferred from the principles of lujvo construction as explained in
       <xref linkend="chapter-lujvo" />); if the selbri is a tanru, the place structure is the same as that of the final component in the tanru.
@@ -78,7 +78,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>building from <phrase xml:lang="jbo">selbri</phrase> and <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>building from selbri and sumti</secondary>
       </indexterm>
       The basic way of constructing a bridi from a selbri such as
       <valsi>klama</valsi>
@@ -147,11 +147,11 @@
       <xref linkend="example-random-id-Ji94" />; this fact will not be reiterated.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>non-standard form</secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>non-standard form</secondary>
       </indexterm>
-      <indexterm type="general"><primary>standard <phrase xml:lang="jbo">bridi</phrase> form</primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>standard bridi form</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>standard form of</secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>standard form of</secondary>
       </indexterm>
       This ordering, with the <place>x1</place> place before the selbri and all other places in natural order after the selbri, is called
       <quote>standard bridi form</quote>, and it serves equally in main sentences and in subordinate clauses. However, many other forms are possible, such as:
@@ -171,7 +171,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>effect of alternate form on <phrase xml:lang="jbo">sumti</phrase> order</secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>effect of alternate form on sumti order</secondary>
       </indexterm>
       Here the selbri is at the end; all the sumti are placed before it. However, the same order is maintained.
     </para>
@@ -189,9 +189,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>emphasis</primary><secondary>changing by using non-standard form of <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>emphasis</primary><secondary>changing by using non-standard form of bridi</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>effect of using non-standard form</secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>effect of using non-standard form</secondary>
       </indexterm>
       All of the variant forms in this section and following sections can be used to place emphasis on the part or parts which have been moved out of their standard places. Thus,
       <xref linkend="example-random-id-yLqT" />
@@ -207,7 +207,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>cu</primary><secondary>necessity of</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>cu</primary><secondary>as <phrase xml:lang="jbo">selbri</phrase> separator</secondary>
+      <indexterm type="lojban-word"><primary>cu</primary><secondary>as selbri separator</secondary>
       </indexterm>
       In all these examples, the cmavo
       <valsi>cu</valsi>
@@ -216,15 +216,15 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary><phrase xml:lang="jbo">selbri</phrase>-first as exceptional</secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>selbri-first as exceptional</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase>-first <phrase xml:lang="jbo">bridi</phrase></primary><secondary>effect on <phrase xml:lang="jbo">sumti</phrase> places</secondary>
+      <indexterm type="general"><primary>selbri-first bridi</primary><secondary>effect on sumti places</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>omitted first place in <phrase xml:lang="jbo">selbri</phrase>-first <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>omitted first place in selbri-first bridi</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>order in <phrase xml:lang="jbo">selbri</phrase>-first <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>order in selbri-first bridi</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>order in <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>order in selbri</secondary>
       </indexterm>
       The general rule, then, is that the selbri may occur anywhere in the bridi as long as the sumti maintain their order. The only exception (and it is an important one) is that if the selbri appears first, the <place>x1</place> sumti is taken to have been omitted:
     </para>
@@ -260,9 +260,9 @@
       </indexterm>
       <indexterm type="general"><primary>observative</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>exception to <phrase xml:lang="jbo">sumti</phrase> place structure in</secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>exception to sumti place structure in</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>omitting the first <phrase xml:lang="jbo">sumti</phrase> place</secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>omitting the first sumti place</secondary>
       </indexterm>
       Here the <place>x1</place> place is empty: the listener must guess from context who is going to Boston. In
       <xref linkend="example-random-id-aQtM" />,
@@ -286,11 +286,11 @@
       <xref linkend="example-random-id-oDES" />.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>leaving end <phrase xml:lang="jbo">sumti</phrase> places unspecified in</secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>leaving end sumti places unspecified in</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>dropping trailing unspecified</secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>dropping trailing unspecified</secondary>
       </indexterm>
-      <indexterm type="general"><primary>unspecified trailing <phrase xml:lang="jbo">sumti</phrase></primary><secondary>dropping</secondary>
+      <indexterm type="general"><primary>unspecified trailing sumti</primary><secondary>dropping</secondary>
       </indexterm>
       Suppose the speaker desires to omit a place other than the <place>x1</place> place? (Presumably it is obvious or, for one reason or another, not worth saying.) Places at the end may simply be dropped:
     </para>
@@ -304,7 +304,7 @@
     </example>
     <para role="indent">
 
-      <indexterm type="general"><primary>unspecified <phrase xml:lang="jbo">sumti</phrase></primary><secondary>non-trailing</secondary>
+      <indexterm type="general"><primary>unspecified sumti</primary><secondary>non-trailing</secondary>
       </indexterm>
       <xref linkend="example-random-id-5Eqa" />
       has empty <place>x4</place> and <place>x5</place> places: the speaker does not specify the route or the means of transport. However, simple omission will not work for a place when the places around it are to be specified: in
@@ -342,13 +342,13 @@
     <para role="indent">
       <indexterm type="general"><primary>place structures</primary><secondary>omitting places with <phrase xml:lang="jbo">zo'e</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>place structure</primary><secondary>leaving a <phrase xml:lang="jbo">sumti</phrase> place unspecified in with <phrase xml:lang="jbo">zo'e</phrase></secondary>
+      <indexterm type="general"><primary>place structure</primary><secondary>leaving a sumti place unspecified in with <phrase xml:lang="jbo">zo'e</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>leaving a <phrase xml:lang="jbo">sumti</phrase> place unspecified in with <phrase xml:lang="jbo">zo'e</phrase></secondary>
+      <indexterm type="general"><primary>bridi</primary><secondary>leaving a sumti place unspecified in with <phrase xml:lang="jbo">zo'e</phrase></secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>as place-holder for unspecified <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>as place-holder for unspecified sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>unspecified <phrase xml:lang="jbo">sumti</phrase></primary><secondary>using <phrase xml:lang="jbo">zo'e</phrase> as place-holder for</secondary>
+      <indexterm type="general"><primary>unspecified sumti</primary><secondary>using <phrase xml:lang="jbo">zo'e</phrase> as place-holder for</secondary>
       </indexterm>
       Here the sumti cmavo
       <valsi>zo'e</valsi>
@@ -361,7 +361,7 @@
   </section>
   <section xml:id="section-FA">
     <title><anchor xml:id="c9s3" />Tagging places: FA</title>
-    <para>      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>introduction</secondary>      </indexterm>      The following cmavo are discussed in this section:    </para>    <cmavo-list>
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>introduction</secondary>      </indexterm>      The following cmavo are discussed in this section:    </para>    <cmavo-list>
       <cmavo-entry>
         <cmavo>fa</cmavo>
         <selmaho>FA</selmaho>
@@ -395,7 +395,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>syntax of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>syntax of</secondary>
       </indexterm>
       In sentences like
       <xref linkend="example-random-id-Ji94" />, it is easy to get lost and forget which sumti falls in which place, especially if the sumti are more complicated than simple names or descriptions. The place structure tags of selma'o FA may be used to help clarify place structures. The five cmavo
@@ -420,15 +420,15 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>for accessing a <phrase xml:lang="jbo">selbri</phrase> place explicitly by relative number</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>for accessing a selbri place explicitly by relative number</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>explicitly mapping into place structure with <phrase xml:lang="jbo">FA</phrase></secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>explicitly mapping into place structure with FA</secondary>
       </indexterm>
-      <indexterm type="general"><primary>place structure</primary><secondary>explicitly mapping <phrase xml:lang="jbo">sumti</phrase> to place with <phrase xml:lang="jbo">FA</phrase></secondary>
+      <indexterm type="general"><primary>place structure</primary><secondary>explicitly mapping sumti to place with FA</secondary>
       </indexterm>
-      <indexterm type="general"><primary>place structure</primary><secondary>effect of <phrase xml:lang="jbo">FA</phrase> on</secondary>
+      <indexterm type="general"><primary>place structure</primary><secondary>effect of FA on</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>effect on place structure</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>effect on place structure</secondary>
       </indexterm>
       In
       <xref linkend="example-random-id-yLop" />, the tag
@@ -503,7 +503,7 @@
       </tr>
     </informaltable>
     <para>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>as a reminder of place in place structure</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>as a reminder of place in place structure</secondary>
       </indexterm>
       The
       <valsi>fi</valsi>
@@ -511,13 +511,13 @@
       <valsi>klama</valsi>; after listening to the complex sumti occupying the <place>x2</place> place, it's easy to get lost.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>re-ordering with <phrase xml:lang="jbo">FA</phrase></secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>re-ordering with FA</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase>-first <phrase xml:lang="jbo">bridi</phrase></primary><secondary>specifying first <phrase xml:lang="jbo">sumti</phrase> place in with <phrase xml:lang="jbo">fa</phrase></secondary>
+      <indexterm type="general"><primary>selbri-first bridi</primary><secondary>specifying first sumti place in with <phrase xml:lang="jbo">fa</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>place structure order</primary><secondary>effect of <phrase xml:lang="jbo">FA</phrase> on</secondary>
+      <indexterm type="general"><primary>place structure order</primary><secondary>effect of FA on</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>effect on place structure order</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>effect on place structure order</secondary>
       </indexterm>
       Of course, once the sumti have been tagged, the order in which they are specified no longer carries the burden of distinguishing the places. Therefore, it is perfectly all right to scramble them into any order desired, and to move the selbri to anywhere in the bridi, even the beginning:
     </para>
@@ -535,9 +535,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase>-first <phrase xml:lang="jbo">bridi</phrase></primary><secondary>effect on use of <phrase xml:lang="jbo">cu</phrase></secondary>
+      <indexterm type="general"><primary>selbri-first bridi</primary><secondary>effect on use of <phrase xml:lang="jbo">cu</phrase></secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>cu</primary><secondary>effect of <phrase xml:lang="jbo">selbri</phrase>-first <phrase xml:lang="jbo">bridi</phrase> on</secondary>
+      <indexterm type="lojban-word"><primary>cu</primary><secondary>effect of selbri-first bridi on</secondary>
       </indexterm>
       Note that no
       <valsi>cu</valsi>
@@ -583,11 +583,11 @@
     </example>
     <para role="noindent">the meaning would be wholly changed, and in fact nonsensical.</para>
     <para>
-      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>compared with <phrase xml:lang="jbo">FA</phrase> for omitting places</secondary>
+      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>compared with FA for omitting places</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>compared with &quot;<phrase xml:lang="jbo">zo'e</phrase>&quot; for omitting places</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>compared with &quot;<phrase xml:lang="jbo">zo'e</phrase>&quot; for omitting places</secondary>
       </indexterm>
-      <indexterm type="general"><primary>place structures</primary><secondary>omitting places with <phrase xml:lang="jbo">FA</phrase></secondary>
+      <indexterm type="general"><primary>place structures</primary><secondary>omitting places with FA</secondary>
       </indexterm>
       Tagging places with FA cmavo makes it easy not only to reorder the places but also to omit undesirable ones, without any need for
       <valsi>zo'e</valsi>
@@ -613,7 +613,7 @@
       <valsi>fo</valsi>; in addition, the <place>x2</place> and <place>x3</place> places appear in reverse order.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>effect on subsequent non-tagged places</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>effect on subsequent non-tagged places</secondary>
       </indexterm>
       What if some sumti have FA tags and others do not? The rule is that after a FA-tagged sumti, any sumti following it occupy the places numerically succeeding it, subject to the proviso that an already-filled place is skipped:
     </para>
@@ -669,16 +669,16 @@
       skips over the already-occupied <place>x3</place> and <place>x4</place> places to land in the <place>x5</place> place.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>avoidance of complex usage of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>avoidance of complex usage of</secondary>
       </indexterm>
       Such a convoluted use of tags should probably be avoided except when trying for a literal translation of some English (or other natural-language) sentence; the rules stated here are merely given so that some standard interpretation is possible.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> in one place</primary><secondary>multiple ones</secondary>
+      <indexterm type="general"><primary>sumti in one place</primary><secondary>multiple ones</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>multiple in one place with <phrase xml:lang="jbo">FA</phrase></secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>multiple in one place with FA</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>for putting more than one <phrase xml:lang="jbo">sumti</phrase> in a single place</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>for putting more than one sumti in a single place</secondary>
       </indexterm>
       It is grammatically permitted to tag more than one sumti with the same FA cmavo. The effect is that of making more than one claim:
     </para>
@@ -700,7 +700,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>multiple <phrase xml:lang="jbo">sumti</phrase> in one place</primary><secondary>avoiding</secondary>
+      <indexterm type="general"><primary>multiple sumti in one place</primary><secondary>avoiding</secondary>
       </indexterm>
       may be taken to say that both Rick and Jane go to the movie, the house, and the office, merging six claims into one. More likely, however, it will simply confuse the listener. There are better ways, involving logical connectives (explained in
       <xref linkend="chapter-connectives" />), to say such things in Lojban. In fact, putting more than one sumti into a place is odd enough that it can only be done by explicit FA usage: this is the motivation for the proviso above, that already-occupied places are skipped. In this way, no sumti can be forced into a place already occupied unless it has an explicit FA cmavo tagging it.
@@ -755,7 +755,7 @@
       if he/she is the receiver.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>fi'a</primary><secondary>effect on subsequent untagged <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary>fi'a</primary><secondary>effect on subsequent untagged sumti</secondary>
       </indexterm>
       I have inserted the tag
       <valsi>fe</valsi>
@@ -793,26 +793,26 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>for converting place structure</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>for converting place structure</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>effect on <phrase xml:lang="jbo">selbri</phrase> place structure</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>effect on selbri place structure</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>as different <phrase xml:lang="jbo">selbri</phrase> from unconverted</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>as different selbri from unconverted</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>place structure of</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>place structure of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>forming with <phrase xml:lang="jbo">SE</phrase></secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>forming with SE</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>definition</secondary>
       </indexterm>
       So far we have seen ways to move sumti around within a bridi, but the actual place structure of the selbri has always remained untouched. The conversion cmavo of selma'o SE are incorporated within the selbri itself, and produce a new selbri (called a converted selbri) with a different place structure. In particular, after the application of any SE cmavo, the number and purposes of the places remain the same, but two of them have been exchanged, the <place>x1</place> place and another. Which place has been exchanged with <place>x1</place> depends on the cmavo chosen. Thus, for example, when
       <valsi>se</valsi>
       is used, the <place>x1</place> place is swapped with the <place>x2</place> place.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>word formation of <phrase xml:lang="jbo">cmavo</phrase> in</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>word formation of cmavo in</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>rationale for no 1st place conversion</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>rationale for no 1st place conversion</secondary>
       </indexterm>
       Note that the cmavo of SE begin with consecutive consonants in alphabetical order. There is no
       <quote>1st place conversion</quote>
@@ -852,7 +852,7 @@
       <content><place>x1</place> is the means in going to <place>x2</place> from <place>x3</place> via <place>x4</place> employed by <place>x5</place></content>
     </definition>
     <para>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>effect on place structure numbering</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>effect on place structure numbering</secondary>
       </indexterm>
       Note that the place structure numbers in each case continue to be listed in the usual order, <place>x1</place> to <place>x5</place>.
     </para>
@@ -877,15 +877,15 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>as resetting standard order</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>as resetting standard order</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>in <phrase xml:lang="jbo">selbri</phrase>; compared with converted <phrase xml:lang="jbo">selbri</phrase> in meaning</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>in selbri; compared with converted selbri in meaning</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>compared with <phrase xml:lang="jbo">selbri</phrase> with <phrase xml:lang="jbo">FA</phrase> in meaning</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>compared with selbri with FA in meaning</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>in <phrase xml:lang="jbo">selbri</phrase>; contrasted converted <phrase xml:lang="jbo">selbri</phrase> with in structure</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>in selbri; contrasted converted selbri with in structure</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>contrasted with <phrase xml:lang="jbo">selbri</phrase> with <phrase xml:lang="jbo">FA</phrase> in structure</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>contrasted with selbri with FA in structure</secondary>
       </indexterm>
       <xref linkend="example-random-id-qmHh" />
       and
@@ -907,11 +907,11 @@
       <valsi>klama</valsi>, and uses a non-standard order.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>LE selma'o</primary><secondary>introduction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LE selma'o</primary><secondary>introduction</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>LA selma'o</primary><secondary>introduction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LA selma'o</primary><secondary>introduction</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>in descriptions</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>in descriptions</secondary>
       </indexterm>
       The most important use of conversion is in the construction of descriptions. A description is a sumti which begins with a cmavo of selma'o LA or LE, called the descriptor, and contains (in the simplest case) a selbri. We have already seen the descriptions
       <jbophrase>lo dargu</jbophrase>
@@ -932,11 +932,11 @@
     <para role="indent">
 
 
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>to access non-first place in description</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>to access non-first place in description</secondary>
       </indexterm>
-      <indexterm type="general"><primary>descriptions</primary><secondary>use of <phrase xml:lang="jbo">SE</phrase> in</secondary>
+      <indexterm type="general"><primary>descriptions</primary><secondary>use of SE in</secondary>
       </indexterm>
-      <indexterm type="general"><primary>descriptions</primary><secondary>as based on first place of following <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>descriptions</primary><secondary>as based on first place of following selbri</secondary>
       </indexterm>
       In every case, the description is about something which fits into the <place>x1</place> place of the selbri. In order to get a description of a destination (that is, something fitting the <place>x2</place> place of
       <valsi>klama</valsi>), we must convert the selbri to
@@ -989,9 +989,9 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>ve klama</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">pluta</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>retention of basic meaning in</secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>retention of basic meaning in</secondary>
       </indexterm>
-      <indexterm type="general"><primary>converted <phrase xml:lang="jbo">selbri</phrase></primary><secondary>contrasted with other similar <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>converted selbri</primary><secondary>contrasted with other similar selbri</secondary>
       </indexterm>
       <xref linkend="example-random-id-qMjE" />
       does not mean
@@ -1012,9 +1012,9 @@
       </indexterm>
       <indexterm type="general"><primary>conversion</primary><secondary>scope of</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>extending scope of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>extending scope of</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>scope of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>scope of</secondary>
       </indexterm>
       When converting selbri that are more complex than a single brivla, it is important to realize that the scope of a SE cmavo is only the following brivla (or equivalent unit). In order to convert an entire tanru, it is necessary to enclose the tanru in
       <valsi>ke</valsi>
@@ -1069,9 +1069,9 @@
     <para>
       <indexterm type="general"><primary>multiple conversion</primary><secondary>effect of ordering</secondary>
       </indexterm>
-      <indexterm type="general"><primary>conversion</primary><secondary>effect of multiple on a <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>conversion</primary><secondary>effect of multiple on a selbri</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>ordering of multiple <phrase xml:lang="jbo">SE</phrase> and effect on a <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>ordering of multiple SE and effect on a selbri</secondary>
       </indexterm>
       It is grammatical to convert a selbri more than once with SE; later (inner) conversions are applied before earlier (outer) ones. For example, the place structure of
       <jbophrase>se te klama</jbophrase>
@@ -1126,7 +1126,7 @@
     </definition>
     <para>Seeing is a threefold relationship, involving an agent (<jbophrase>lo viska</jbophrase>), an object of sight (<jbophrase>lo se viska</jbophrase>), and an environment that makes seeing possible (<jbophrase>lo te viska</jbophrase>). Seeing is done with one or more eyes, of course; in general, the eyes belong to the entity in the <place>x1</place> place.</para>
     <para><indexterm type="lojban-word"><primary>fi'o</primary><secondary>use in adding places to place structure</secondary>
-      </indexterm><indexterm type="general"><primary>place structure</primary><secondary>adding new places to with modal <phrase xml:lang="jbo">sumti</phrase></secondary>
+      </indexterm><indexterm type="general"><primary>place structure</primary><secondary>adding new places to with modal sumti</secondary>
       </indexterm><indexterm type="lojban-word"><primary>fi'o</primary><secondary>as modal tag</secondary>
       </indexterm>Suppose, however, that you are blind in one eye and are talking to someone who doesn't know that. You might want to say, <quote>I see you with the left eye.</quote> There is no place in the place structure of <valsi>viska</valsi> such as <quote>with eye <place>x4</place></quote> or the like. Lojban lets you solve the problem by adding a new place, thereby changing the relationship:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-BSAc">
@@ -1141,11 +1141,11 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>fi'o</primary><secondary>meaning with <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary>fi'o</primary><secondary>meaning with selbri</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal tag</primary><secondary><phrase xml:lang="jbo">fi'o</phrase> with <phrase xml:lang="jbo">selbri</phrase> as</secondary>
+      <indexterm type="general"><primary>modal tag</primary><secondary><phrase xml:lang="jbo">fi'o</phrase> with selbri as</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>fi'o</primary><secondary>effect on following <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary>fi'o</primary><secondary>effect on following selbri</secondary>
       </indexterm>
       The three-place relation
       <valsi>viska</valsi>
@@ -1165,13 +1165,13 @@
       <content><place>x1</place> is an/the eye of body <place>x2</place></content>
     </definition>
     <para>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">sumti</phrase></primary><secondary>as first place of modal tag <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>modal sumti</primary><secondary>as first place of modal tag selbri</secondary>
       </indexterm>
       <indexterm type="general"><primary>modal place relation</primary><secondary>importance of first place in</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>fi'o</primary><secondary>in tag; relation of modal <phrase xml:lang="jbo">sumti</phrase> following to <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary>fi'o</primary><secondary>in tag; relation of modal sumti following to selbri</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal place</primary><secondary>relation of to <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>modal place</primary><secondary>relation of to selbri</secondary>
       </indexterm>
       Thus
       <jbophrase>lo zunle</jbophrase>
@@ -1191,19 +1191,19 @@
       <valsi>moi</valsi>.
     </para>
     <para>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">sumti</phrase></primary><secondary>and <phrase xml:lang="jbo">FA</phrase> marking</secondary>
+      <indexterm type="general"><primary>modal sumti</primary><secondary>and FA marking</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">sumti</phrase></primary><secondary>effect on place structure</secondary>
+      <indexterm type="general"><primary>modal sumti</primary><secondary>effect on place structure</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">sumti</phrase></primary><secondary>position in <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>modal sumti</primary><secondary>position in bridi</secondary>
       </indexterm>
-      <indexterm type="general"><primary>seltcita <phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition (see also modal <phrase xml:lang="jbo">sumti</phrase>)</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">seltcita sumti</phrase></primary><secondary>definition (see also modal sumti)</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumtcita</phrase></primary><secondary>definition (see also modal tag)</secondary>
+      <indexterm type="general"><primary>sumtcita</primary><secondary>definition (see also modal tag)</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition (see also seltcita <phrase xml:lang="jbo">sumti</phrase>)</secondary>
+      <indexterm type="general"><primary>modal sumti</primary><secondary>definition (see also <phrase xml:lang="jbo">seltcita sumti</phrase>)</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal tag</primary><secondary>definition (see also <phrase xml:lang="jbo">sumtcita</phrase>)</secondary>
+      <indexterm type="general"><primary>modal tag</primary><secondary>definition (see also sumtcita)</secondary>
       </indexterm>
       <indexterm type="general"><primary>modal place</primary><secondary>rationale for term name</secondary>
       </indexterm>
@@ -1265,18 +1265,18 @@
   </section>
   <section xml:id="section-BAI">
     <title><anchor xml:id="c9s6" />Modal tags: BAI</title>
-    <para>Certain<indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>introduction</secondary>      </indexterm> selbri seem particularly useful for constructing modal tags, and <valsi>pilno</valsi> is one of them. The place structure of <valsi>pilno</valsi> is:</para>
+    <para>Certain<indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>introduction</secondary>      </indexterm> selbri seem particularly useful for constructing modal tags, and <valsi>pilno</valsi> is one of them. The place structure of <valsi>pilno</valsi> is:</para>
     <definition>
       <valsi>pilno</valsi>
       <content><place>x1</place> uses <place>x2</place> as a tool for purpose <place>x3</place></content>
     </definition>
-    <para><indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>rationale for modal tags</secondary>
+    <para><indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>rationale for modal tags</secondary>
       </indexterm>and almost any selbri which represents an action may need to specify a tool. Having to say <jbophrase>fi'o se pilno</jbophrase> over and over would make many Lojban sentences unnecessarily verbose and clunky, so the language design provides an abbreviation: the compound cmavo <valsi>sepi'o</valsi>.</para>
 
-    <para><indexterm type="general"><primary>conversion</primary><secondary>of <phrase xml:lang="jbo">BAI cmavo</phrase></secondary>
-      </indexterm><indexterm type="general"><primary>modal tags</primary><secondary>short forms as <phrase xml:lang="jbo">BAI cmavo</phrase></secondary>
-      </indexterm><indexterm type="lojban-word"><primary>fi'o</primary><secondary>&quot;<phrase xml:lang="jbo">fi'o</phrase>&quot;-constructs ; short forms as <phrase xml:lang="jbo">BAI cmavo</phrase></secondary>
-      </indexterm><indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>as short forms for &quot;<phrase xml:lang="jbo">fi'o</phrase>&quot;-constructs</secondary>
+    <para><indexterm type="general"><primary>conversion</primary><secondary>of BAI cmavo</secondary>
+      </indexterm><indexterm type="general"><primary>modal tags</primary><secondary>short forms as BAI cmavo</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>fi'o</primary><secondary>&quot;<phrase xml:lang="jbo">fi'o</phrase>&quot;-constructs ; short forms as BAI cmavo</secondary>
+      </indexterm><indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>as short forms for &quot;<phrase xml:lang="jbo">fi'o</phrase>&quot;-constructs</secondary>
       </indexterm>Here <valsi>se</valsi> is used before a cmavo, namely <valsi>pi'o</valsi>, rather than before a brivla. The meaning of this cmavo, which belongs to selma'o BAI, is exactly the same as that of <jbophrase>fi'o pilno fe'u</jbophrase>. Since what we want is a tag based on <jbophrase>se pilno</jbophrase> rather than <valsi>pilno</valsi> (the tool, not the tool user), the grammar allows a BAI cmavo to be converted using a SE cmavo. <xref linkend="example-random-id-Lu15" /> may therefore be rewritten as:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-N32m">
       <title><anchor xml:id="c9e6d1" /></title>
@@ -1289,8 +1289,8 @@
       </interlinear-gloss>
     </example>
     <para role="indent">The compound cmavo <valsi>sepi'o</valsi> is much shorter than <jbophrase>fi'o se pilno [fe'u]</jbophrase>, and can be thought of as a single word meaning <quote>with-tool</quote>. The modal tag <valsi>pi'o</valsi>, with no <valsi>se</valsi>, similarly means <quote>with-tool-user</quote>, probably a less useful concept. Nevertheless, the parallelism with the place structure of <valsi>pilno</valsi> makes the additional syllable worthwhile.</para>
-    <para><indexterm type="general"><primary>conversion</primary><secondary>effect on <phrase xml:lang="jbo">BAI</phrase></secondary>
-      </indexterm><indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>effect of conversion on</secondary>
+    <para><indexterm type="general"><primary>conversion</primary><secondary>effect on BAI</secondary>
+      </indexterm><indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>effect of conversion on</secondary>
       </indexterm>Some BAI cmavo make sense with as well as without a SE cmavo. For example, <valsi>ka'a</valsi>, the BAI corresponding to the gismu <valsi>klama</valsi>, has five usable forms corresponding to the five places of <valsi>klama</valsi> respectively:</para>
     <informaltable>
       <colgroup />
@@ -1388,11 +1388,11 @@
     </example>
     <para role="indent">Selma'o BAI contains<indexterm type="general"><primary>English prepositions</primary><secondary>contrasted with modal tags in preciseness</secondary>
       </indexterm><indexterm type="general"><primary>modal tags</primary><secondary>contrasted with English prepositions in preciseness</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>rationale for selection of <phrase xml:lang="jbo">BAI cmavo</phrase></secondary>
+      </indexterm><indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>rationale for selection of BAI cmavo</secondary>
       </indexterm> sixty-odd cmavo, based on selected gismu that seemed useful in a variety of settings. The list is somewhat biased toward English, because many of the cmavo were chosen on the basis of corresponding English prepositions and preposition compounds such as <quote>with</quote>, <quote>without</quote>, and <quote>by means of</quote>. The BAI cmavo, however, are far more precise than English prepositions, because their meanings are fixed by the place structures of the corresponding gismu.</para>
 
     <para>
-      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>form of <phrase xml:lang="jbo">cmavo</phrase> in</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>form of cmavo in</secondary>
       </indexterm>
       All BAI cmavo have the form CV'V or CVV. Most of them are CV'V, where the C is the first consonant of the corresponding gismu and the two Vs are the two vowels of the gismu. The table in
       <xref linkend="section-irregular-BAI" />
@@ -1412,7 +1412,7 @@
         <natlang>A man of the north came to the city.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>modal place</primary><secondary>on description <phrase xml:lang="jbo">selbri</phrase></secondary>
+    <para role="indent"><indexterm type="general"><primary>modal place</primary><secondary>on description selbri</secondary>
       </indexterm><indexterm type="general"><primary>of</primary><secondary>English word &quot;of&quot;</secondary>
         <tertiary>compared with &quot;<phrase xml:lang="jbo">do'e</phrase>&quot;</tertiary>
       </indexterm><indexterm type="lojban-word"><primary>do'e</primary><secondary>compared with English &quot;of&quot;</secondary>
@@ -1421,7 +1421,7 @@
   <section xml:id="section-causals">
     <title><anchor xml:id="c9s7" />Modal sentence connection: the causals</title>
     <para>
-      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>causals</secondary></indexterm>
+      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>causals</secondary></indexterm>
       <indexterm type="lojban-word"><primary>ba'i</primary></indexterm>
       <indexterm type="lojban-word"><primary>bai</primary></indexterm>
       <indexterm type="lojban-word"><primary>bau</primary></indexterm>
@@ -1536,7 +1536,7 @@
 
 
     <para>
-      <indexterm type="general"><primary>causals</primary><secondary><phrase xml:lang="jbo">gismu</phrase></secondary>
+      <indexterm type="general"><primary>causals</primary><secondary>gismu</secondary>
       </indexterm>
       There are four causal gismu in Lojban, distinguishing different versions of the relationships lumped in English as
       <quote>causal</quote>:
@@ -1589,7 +1589,7 @@
       </indexterm>
       <indexterm type="general"><primary>causals</primary><secondary>modal</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modals</primary><secondary>for causal <phrase xml:lang="jbo">gismu</phrase></secondary>
+      <indexterm type="general"><primary>modals</primary><secondary>for causal gismu</secondary>
       </indexterm>
       Each of these gismu has a related modal:
       <valsi>ri'a</valsi>,
@@ -1670,7 +1670,7 @@
     <para>
       <indexterm type="general"><primary>causals</primary><secondary>claiming the relation contrasted with claiming cause and/or effect and/or relation</secondary>
       </indexterm>
-      <indexterm type="general"><primary>abstraction <phrase xml:lang="jbo">bridi</phrase></primary><secondary>effect on claim of <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>abstraction bridi</primary><secondary>effect on claim of bridi</secondary>
       </indexterm>
       As written,
       <xref linkend="example-random-id-qmMz" />
@@ -1834,7 +1834,7 @@
   </section>
   <section xml:id="section-modal-connectives">
     <title><anchor xml:id="c9s8" />Other modal connections</title>
-    <para>      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>forethought and afterthought</secondary>      </indexterm>      Like many Lojban grammatical constructions, sentence modal connection has both forethought and afterthought forms. (See      <xref linkend="chapter-connectives" />      for a more detailed discussion of Lojban connectives.)
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>forethought and afterthought</secondary>      </indexterm>      Like many Lojban grammatical constructions, sentence modal connection has both forethought and afterthought forms. (See      <xref linkend="chapter-connectives" />      for a more detailed discussion of Lojban connectives.)
       <xref linkend="section-causals" />
       exemplifies only afterthought modal connection, illustrated here by:
     </para>
@@ -1896,8 +1896,8 @@
         <natlang>Because I grasp the cup, I grasp the water.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>forethought modal sentence connection</primary><secondary>relation to modal of second <phrase xml:lang="jbo">bridi</phrase> in</secondary>
-      </indexterm><indexterm type="general"><primary>forethought modal sentence connection</primary><secondary>relation to modal of first <phrase xml:lang="jbo">bridi</phrase> in</secondary>
+    <para role="indent"><indexterm type="general"><primary>forethought modal sentence connection</primary><secondary>relation to modal of second bridi in</secondary>
+      </indexterm><indexterm type="general"><primary>forethought modal sentence connection</primary><secondary>relation to modal of first bridi in</secondary>
       </indexterm><indexterm type="general"><primary>forethought modal sentence connection for causals</primary><secondary>order of cause and effect</secondary>
       </indexterm>Note that the cause, the <place>x1</place> of <valsi>rinka</valsi>, is now placed first. To keep the two bridi in the original order of <xref linkend="example-random-id-2D4c" />, we could say:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-rQ77">
@@ -1930,8 +1930,8 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> modal connection</primary></indexterm>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">sumti</phrase> connection</primary></indexterm>
+      <indexterm type="general"><primary>sumti modal connection</primary></indexterm>
+      <indexterm type="general"><primary>modal sumti connection</primary></indexterm>
       When the bridi are the same except for a single sumti, as in <!-- multiple examples -->
       <xref linkend="example-random-id-2D4c" />
       through
@@ -1987,9 +1987,9 @@
     </example>
     <para role="indent">Here there are three sumti in each half of the termset, because the two bridi share only their selbri.</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase>-tail modal connection</primary></indexterm>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">bridi</phrase>-tail connection</primary></indexterm>
-      <indexterm type="general"><primary>modal connection of <phrase xml:lang="jbo">selbri</phrase></primary><secondary>using <phrase xml:lang="jbo">bridi</phrase>-tail modal connection</secondary>
+      <indexterm type="general"><primary>bridi-tail modal connection</primary></indexterm>
+      <indexterm type="general"><primary>modal bridi-tail connection</primary></indexterm>
+      <indexterm type="general"><primary>modal connection of selbri</primary><secondary>using bridi-tail modal connection</secondary>
       </indexterm>
       There is no modal connection between selbri as such: bridi which differ only in the selbri can be modally connected using bridi-tail modal connection. The bridi-tail construct is more fully explained in
       <xref linkend="section-compound-bridi" />, but essentially it consists of a selbri with optional sumti following it.
@@ -2019,9 +2019,9 @@
     </example>
     <para role="noindent">where <jbophrase>lo cukta</jbophrase> is set off by the non-elidable <valsi>vau</valsi> and is made to belong to both bridi-tails (see <xref linkend="section-compound-bridi" /> for more explanations).</para>
     <para>
-      <indexterm type="general"><primary>shared <phrase xml:lang="jbo">bridi</phrase>-tail <phrase xml:lang="jbo">sumti</phrase></primary><secondary>avoiding</secondary>
+      <indexterm type="general"><primary>shared bridi-tail sumti</primary><secondary>avoiding</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>vau</primary><secondary>avoiding for shared <phrase xml:lang="jbo">bridi</phrase>-tail <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary>vau</primary><secondary>avoiding for shared bridi-tail sumti</secondary>
       </indexterm>
       Since this is a chapter on rearranging sumti, it is worth pointing out that
       <xref linkend="example-random-id-YXps" />
@@ -2090,7 +2090,7 @@
   </section>
   <section xml:id="section-modal-selbri">
     <title><anchor xml:id="c9s9" />Modal selbri</title>
-    <para>      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>in modal <phrase xml:lang="jbo">selbri</phrase></secondary>      </indexterm>      Consider the example:    </para>    <example role="interlinear-gloss-example" xml:id="example-random-id-bT4c">
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>in modal selbri</secondary>      </indexterm>      Consider the example:    </para>    <example role="interlinear-gloss-example" xml:id="example-random-id-bT4c">
       <title>
         <indexterm type="general"><primary>under compulsion</primary></indexterm>
         <anchor xml:id="c9e9d1" /></title>
@@ -2108,9 +2108,9 @@
     <para role="indent">
 
 
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">sumti</phrase></primary><secondary>unspecified</secondary>
+      <indexterm type="general"><primary>modal sumti</primary><secondary>unspecified</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">sumti</phrase></primary><secondary>leaving vague</secondary>
+      <indexterm type="general"><primary>modal sumti</primary><secondary>leaving vague</secondary>
       </indexterm>
       <xref linkend="example-random-id-bT4c" />
       has two modal sumti, using the modals
@@ -2170,7 +2170,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>modal followed by <phrase xml:lang="jbo">selbri</phrase></primary><secondary>effect on eliding <phrase xml:lang="jbo">cu</phrase></secondary>
+      <indexterm type="general"><primary>modal followed by selbri</primary><secondary>effect on eliding <phrase xml:lang="jbo">cu</phrase></secondary>
       </indexterm>
       An alternative to using
       <valsi>ku</valsi>
@@ -2189,9 +2189,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>modal followed by <phrase xml:lang="jbo">selbri</phrase></primary><secondary>contrasted with <phrase xml:lang="jbo">tanru</phrase> modification in grammar</secondary>
+      <indexterm type="general"><primary>modal followed by selbri</primary><secondary>contrasted with tanru modification in grammar</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal followed by <phrase xml:lang="jbo">selbri</phrase></primary><secondary>compared with <phrase xml:lang="jbo">tanru</phrase> modification in meaning</secondary>
+      <indexterm type="general"><primary>modal followed by selbri</primary><secondary>compared with tanru modification in meaning</secondary>
       </indexterm>
       In this use, the modal is like a tanru modifier semantically, although grammatically it is quite distinct.
       <xref linkend="example-random-id-613h" />
@@ -2218,7 +2218,7 @@
       is.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">fi'o</phrase> modal followed by <phrase xml:lang="jbo">selbri</phrase></primary><secondary>effect on eliding &quot;<phrase xml:lang="jbo">fe'u</phrase>&quot; in &quot;<phrase xml:lang="jbo">fi'o</phrase>&quot;-modal followed by <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">fi'o</phrase> modal followed by selbri</primary><secondary>effect on eliding &quot;<phrase xml:lang="jbo">fe'u</phrase>&quot; in &quot;<phrase xml:lang="jbo">fi'o</phrase>&quot;-modal followed by selbri</secondary>
       </indexterm>
       If the modal preceding a selbri is constructed using
       <valsi>fi'o</valsi>, then
@@ -2307,7 +2307,7 @@
   </section>
   <section xml:id="section-modal-relative-phrases">
     <title><anchor xml:id="c9s10" />Modal relative phrases; Comparison</title>
-    <para>      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>for comparisons</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>GOI selma'o</primary><secondary>for comparisons</secondary>      </indexterm>      The following cmavo are discussed in this section:
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>for comparisons</secondary>      </indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">GOI selma'o</primary><secondary>for comparisons</secondary>      </indexterm>      The following cmavo are discussed in this section:
     </para>
     <cmavo-list>
       <cmavo-entry>
@@ -2614,10 +2614,10 @@
     </example>
     <para role="noindent">which compares a liking with a person, and is therefore nonsense.</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase>-based comparison</primary><secondary>contrasted with comparison with relative phrase</secondary>
+      <indexterm type="general"><primary>bridi-based comparison</primary><secondary>contrasted with comparison with relative phrase</secondary>
         <tertiary>in claims about parts</tertiary>
       </indexterm>
-      <indexterm type="general"><primary>comparison with relative phrase</primary><secondary>contrasted with <phrase xml:lang="jbo">bridi</phrase>-based comparison</secondary>
+      <indexterm type="general"><primary>comparison with relative phrase</primary><secondary>contrasted with bridi-based comparison</secondary>
         <tertiary>in claims about parts</tertiary>
       </indexterm>
       <indexterm type="general"><primary>comparison</primary><secondary>claims related to based on form</secondary>
@@ -2671,7 +2671,7 @@
   </section>
   <section xml:id="section-mixed-connection">
     <title><anchor xml:id="c9s11" />Mixed modal connection</title>
-    <para>      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>mix logical and modal connections</secondary>      </indexterm>      It is possible to mix logical connection (explained in      <xref linkend="chapter-connectives" />) with modal connection, in a way that simultaneously asserts the logical connection and the modal relationship. Consider the sentences:
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>mix logical and modal connections</secondary>      </indexterm>      It is possible to mix logical connection (explained in      <xref linkend="chapter-connectives" />) with modal connection, in a way that simultaneously asserts the logical connection and the modal relationship. Consider the sentences:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-4qz4">
       <title><anchor xml:id="c9e11d1" /></title>
@@ -2748,13 +2748,13 @@
       </indexterm>
       <indexterm type="general"><primary>mixed modal connection</primary><secondary>afterthought</secondary>
       </indexterm>
-      <indexterm type="general"><primary>mixed modal connection</primary><secondary>of <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>mixed modal connection</primary><secondary>of sumti</secondary>
       </indexterm>
       Note that this connection is an afterthought one. Mixed connectives are always afterthought; forethought connectives must be either logical or modal.
     </para>
 
     <para>
-      <indexterm type="general"><primary>mixed modal connection</primary><secondary>of <phrase xml:lang="jbo">bridi</phrase>-tails</secondary>
+      <indexterm type="general"><primary>mixed modal connection</primary><secondary>of bridi-tails</secondary>
       </indexterm>
       There are numerous other afterthought logical and non-logical connectives that can have modal information planted within them. For example, a bridi-tail connected version of
       <xref linkend="example-random-id-gE1z" />
@@ -2875,9 +2875,9 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>with conversion</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>with conversion</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>for <phrase xml:lang="jbo">BAI selma'o</phrase></secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>for BAI selma'o</secondary>
       </indexterm>
       <indexterm type="general"><primary>conversion</primary><secondary>swapping with modal place</secondary>
       </indexterm>
@@ -3009,7 +3009,7 @@
   </section>
   <section xml:id="section-modal-negation">
     <title><anchor xml:id="c9s13" />Modal negation</title>
-    <para>      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>negation of</secondary>      </indexterm>      <indexterm type="general"><primary>modals</primary><secondary>negation of</secondary>      </indexterm>      <indexterm type="general"><primary>negation of modals</primary></indexterm>
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>negation of</secondary>      </indexterm>      <indexterm type="general"><primary>modals</primary><secondary>negation of</secondary>      </indexterm>      <indexterm type="general"><primary>negation of modals</primary></indexterm>
       Negation is explained in detail in
       <xref linkend="chapter-negation" />. There are two forms of negation in Lojban: contradictory and scalar negation. Contradictory negation expresses what is false, whereas scalar negation says that some alternative to what has been stated is true. A simple example is the difference between
       <quote>John didn't go to Paris</quote>
@@ -3043,7 +3043,7 @@
       denies that the relationship between my liking you (which is asserted) and your liking me (which is not asserted) is one of motivation. Nothing is said about whether you like me or not, merely that that hypothetical liking is not the motivation for my liking you.
     </para>
     <para role="status-note" condition="status:checkpointed;date:2005-06-16">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">BAI selma'o</phrase></primary><secondary>negation, status of</secondary>
+      <indexterm type="general"><primary>BAI selma'o</primary><secondary>negation, status of</secondary>
       </indexterm>
       This reading of BAI plus
       <valsi>nai</valsi>
@@ -3092,9 +3092,9 @@
       <valsi>ri'a</valsi>).
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>fi'o</primary><secondary>negation of modals by negating <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary>fi'o</primary><secondary>negation of modals by negating selbri</secondary>
       </indexterm>
-      <indexterm type="general"><primary>negation of &apos;<phrase xml:lang="jbo">fi'o</phrase>&apos;-modals</primary><secondary>by negating <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>negation of &apos;<phrase xml:lang="jbo">fi'o</phrase>&apos;-modals</primary><secondary>by negating selbri</secondary>
       </indexterm>
       Note: Modals made with
       <valsi>fi'o</valsi>
@@ -3103,7 +3103,7 @@
   </section>
   <section xml:id="section-sticky-modals">
     <title><anchor xml:id="c9s14" />Sticky modals</title>
-    <para>      <indexterm type="lojban-word"><primary>KI selma'o</primary><secondary>introduction</secondary>      </indexterm>      The following cmavo is discussed in this section:    </para>    <cmavo-list>
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">KI selma'o</primary><secondary>introduction</secondary>      </indexterm>      The following cmavo is discussed in this section:    </para>    <cmavo-list>
       <cmavo-entry>
         <cmavo>ki</cmavo>
         <selmaho>KI</selmaho>
@@ -3175,7 +3175,7 @@
   </section>
   <section xml:id="section-connected-modals">
     <title><anchor xml:id="c9s15" />Logical and non-logical connection of modals</title>
-    <para>      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>logical and non-logical connection</secondary>      </indexterm>      <indexterm type="general"><primary>non-logical connection</primary><secondary>of modals</secondary>      </indexterm>
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>logical and non-logical connection</secondary>      </indexterm>      <indexterm type="general"><primary>non-logical connection</primary><secondary>of modals</secondary>      </indexterm>
       <indexterm type="general"><primary>logical connection</primary><secondary>of modals</secondary>
       </indexterm>
       Logical and non-logical connectives are explained in detail in
@@ -3235,7 +3235,7 @@
   </section>
   <section xml:id="section-irregular-BAI">
     <title><anchor xml:id="c9s16" />CV'V cmavo of selma'o BAI with irregular forms</title>
-    <para>      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary><phrase xml:lang="jbo">cmavo</phrase> having irregular forms</secondary>      </indexterm>      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>regular form for derivation</secondary>      </indexterm>      There are 65 cmavo of selma'o BAI, of which all but one (<valsi>do'e</valsi>, discussed in
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>cmavo having irregular forms</secondary>      </indexterm>      <indexterm type="general"><primary>modal cmavo</primary><secondary>regular form for derivation</secondary>      </indexterm>      There are 65 cmavo of selma'o BAI, of which all but one (<valsi>do'e</valsi>, discussed in
       <xref linkend="section-BAI" />), are derived directly from selected gismu. Of these 64 cmavo, 36 are entirely regular and have the form CV'V, where C is the first consonant of the corresponding gismu, and the Vs are the two vowels of the gismu. The remaining BAI cmavo, which are irregular in one way or another, are listed in the table below. The table is divided into sub-tables according to the nature of the exception; some cmavo appear in more than one sub-table, and are so noted.
     </para>
     <para role="allowbreaks" />
@@ -3442,11 +3442,11 @@
     <title><anchor xml:id="c9s17" />Complete table of BAI cmavo with rough English equivalents</title>
 
     <para>
-      <indexterm type="lojban-word"><primary>BAI selma'o</primary><secondary>complete table</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>complete table</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">cmavo</phrase> table</primary><secondary>format of</secondary>
+      <indexterm type="general"><primary>modal cmavo table</primary><secondary>format of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>table with English equivalents</secondary>
+      <indexterm type="general"><primary>modal cmavo</primary><secondary>table with English equivalents</secondary>
       </indexterm>
       The following table shows all the cmavo belonging to selma'o BAI, and has seven columns. The first column is the cmavo itself; the second column is the gismu linked to it. The third column gives an English phrase which indicates the meaning of the cmavo; the fourth column indicates its meaning when preceded by
       <valsi>se</valsi>.
@@ -3459,11 +3459,11 @@
       conversions (depending on the number of places of the underlying gismu), the meanings of these are shown in the next columns.
     </para>
     <para>
-      <indexterm type="general"><primary>modal <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>basis in <phrase xml:lang="jbo">gismu</phrase> place structure</secondary>
+      <indexterm type="general"><primary>modal cmavo</primary><secondary>basis in gismu place structure</secondary>
       </indexterm>
       It should be emphasized that the place structures of the gismu control the meanings of the BAI cmavo. The English phrases shown here are only suggestive, and are often too broad or too narrow to correctly specify what the acceptable range of uses for the modal tag are.
     </para>
-    <para role="status-note" condition="status:checkpointed;also:historical;date:2005-06-16"><indexterm type="general"><primary><phrase xml:lang="jbo">BAI selma'o</phrase></primary><secondary>status of definitions</secondary>
+    <para role="status-note" condition="status:checkpointed;also:historical;date:2005-06-16"><indexterm type="general"><primary>BAI selma'o</primary><secondary>status of definitions</secondary>
       </indexterm>The BAI definitions in this chapter are the checkpointed ones, and that includes every gloss in the table below. A few rows differ from older lists: <valsi>ti'u</valsi>, <valsi>ci'e</valsi>, and <valsi>tai</valsi> (see <xref linkend="appendix-changes" />).</para>
     <para role="allowbreaks" />
     <cmavo-list>

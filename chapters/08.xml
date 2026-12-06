@@ -69,11 +69,11 @@
       <valsi>poi</valsi>, which also belongs to selma'o NOI.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>ke'a</primary><secondary>as referent for relativized <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary>ke'a</primary><secondary>as referent for relativized sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>reference</primary><secondary>to relativized <phrase xml:lang="jbo">sumti</phrase> with &quot;<phrase xml:lang="jbo">ke'a</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>reference</primary><secondary>to relativized sumti with &quot;<phrase xml:lang="jbo">ke'a</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relativized <phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>relativized sumti</primary><secondary>definition</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>poi</primary><secondary>syntax of</secondary>
       </indexterm>
@@ -396,7 +396,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>relative clause</primary><secondary>compared with <phrase xml:lang="jbo">tanru</phrase></secondary>
+      <indexterm type="general"><primary>relative clause</primary><secondary>compared with tanru</secondary>
       </indexterm>
       Here the speaker probably has several cars, and is restricting the referent of the sumti
       <jbophrase>lo mi karce</jbophrase>
@@ -415,7 +415,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>relative clause</primary><secondary>contrasted with <phrase xml:lang="jbo">tanru</phrase></secondary>
+      <indexterm type="general"><primary>relative clause</primary><secondary>contrasted with tanru</secondary>
       </indexterm>
       So a restrictive relative clause attached to a description can often mean the same as a description involving a tanru. However,
       <jbophrase>blabi karce</jbophrase>, like all tanru, is somewhat vague: in principle, it might refer to a car which carries white things, or even express some more complicated concept involving whiteness and car-ness; the restrictive relative clause of
@@ -672,7 +672,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>intrinsic possession</primary><secondary>expressing by using place in some <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>intrinsic possession</primary><secondary>expressing by using place in some selbri</secondary>
       </indexterm>
       reflecting the fact that the gismu
       <valsi>birka</valsi>
@@ -736,7 +736,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>po'u</primary><secondary>relative phrase of contrasted with relativized <phrase xml:lang="jbo">sumti</phrase> of</secondary>
+      <indexterm type="lojban-word"><primary>po'u</primary><secondary>relative phrase of contrasted with relativized sumti of</secondary>
       </indexterm>
       The facts of the case are the same, but the listener's knowledge about the situation may not be. In
       <xref linkend="example-random-id-qM8u" />, the listener is presumed not to understand which dog is meant by
@@ -1364,8 +1364,8 @@
       <quote>Man</quote>, namely the one(s) who are afraid of their horses.
     </para>
     <para>Names made from cmevla (name words) have a place for a relative clause too, between <valsi>la</valsi> and the name words, and a clause there can likewise form part of the name: <jbophrase>la poi melbi ku'o .alis.</jbophrase> is <quote>Alice the Beautiful</quote>.</para>
-    <para><indexterm type="general"><primary>relative clauses and indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>placement considerations</secondary>
-      </indexterm><indexterm type="general"><primary>relative clauses</primary><secondary>impact of indefinite <phrase xml:lang="jbo">sumti</phrase> on placement</secondary>
+    <para><indexterm type="general"><primary>relative clauses and indefinite sumti</primary><secondary>placement considerations</secondary>
+      </indexterm><indexterm type="general"><primary>relative clauses</primary><secondary>impact of indefinite sumti on placement</secondary>
       </indexterm>Finally, so-called indefinite sumti like <jbophrase>re karce</jbophrase> can have relative clauses attached; these are taken to be of the outside-the- <valsi>ku</valsi> variety. Under the current rules, a bare number on a selbri is genuinely quantificational. So <jbophrase>re karce</jbophrase> means <jbophrase>re da poi karce</jbophrase>, <quote>two things that are cars</quote>. It is <emphasis>not</emphasis> an abbreviation of <jbophrase>re lo karce</jbophrase>, which instead selects two from the referents of the constant <jbophrase>lo karce</jbophrase> (see <xref linkend="section-quantified-descriptions" />). Here is an example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-J11I">
       <title><anchor xml:id="c8e6d12" /></title>
@@ -1376,9 +1376,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>relative clauses on indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>syntax considerations</secondary>
+      <indexterm type="general"><primary>relative clauses on indefinite sumti</primary><secondary>syntax considerations</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses</primary><secondary>syntax with indefinite <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>syntax with indefinite sumti</secondary>
       </indexterm>
       The restrictive relative clause joins the restriction: two things that are cars <emphasis>and</emphasis> black. The claim concerns those two, not all cars that exist. It is ungrammatical to try to place a relative clause within an indefinite sumti (that is, before an explicitly expressed terminating
       <valsi>ku</valsi>.) Use an explicit
@@ -1388,7 +1388,7 @@
   </section>
   <section xml:id="section-possessive-sumti">
     <title><anchor xml:id="c8s7" />Possessive sumti</title>
-    <para>      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>compared with relative phrase</secondary>      </indexterm>      <indexterm type="general"><primary>relative phrase</primary><secondary>compared with possessive <phrase xml:lang="jbo">sumti</phrase></secondary>      </indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>between descriptor and description <phrase xml:lang="jbo">selbri</phrase></secondary>
+    <para>      <indexterm type="general"><primary>possessive sumti</primary><secondary>compared with relative phrase</secondary>      </indexterm>      <indexterm type="general"><primary>relative phrase</primary><secondary>compared with possessive sumti</secondary>      </indexterm>      <indexterm type="general"><primary>sumti</primary><secondary>between descriptor and description selbri</secondary>
       </indexterm>
       In
       <xref linkend="example-random-id-pR53" />
@@ -1432,9 +1432,9 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>possessor <phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>possessor sumti</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>possessive sumti</primary><secondary>definition</secondary>
       </indexterm>
       means the same thing as well. A sumti like the one in
       <xref linkend="example-random-id-pALv" />
@@ -1454,9 +1454,9 @@
       <quote>possessor sumti</quote>.
     </para>
     <para>
-      <indexterm type="general"><primary>relative clauses and possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>development history</secondary>
+      <indexterm type="general"><primary>relative clauses and possessive sumti</primary><secondary>development history</secondary>
       </indexterm>
-      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase> and relative clauses</primary><secondary>development history</secondary>
+      <indexterm type="general"><primary>possessive sumti and relative clauses</primary><secondary>development history</secondary>
       </indexterm>
       Historically, possessive sumti existed before any other kind of relative phrase or clause, and were retained when the machinery of relative phrases and clauses as detailed in this chapter so far was slowly built up. When preposed relative clauses of the
       <xref linkend="example-random-id-1ng6" />
@@ -1464,21 +1464,21 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>numbers</primary><secondary>as possessive <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>numbers</primary><secondary>as possessive sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>quotations</primary><secondary>as possessive <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>quotations</primary><secondary>as possessive sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>descriptions</primary><secondary>as possessive <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>descriptions</primary><secondary>as possessive sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>names</primary><secondary>as possessive <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>names</primary><secondary>as possessive sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>as possessive <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>as possessive sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative phrases</primary><secondary>contrasted with possessive <phrase xml:lang="jbo">sumti</phrase> in complexity allowed</secondary>
+      <indexterm type="general"><primary>relative phrases</primary><secondary>contrasted with possessive sumti in complexity allowed</secondary>
       </indexterm>
-      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>contrasted with relative phrases in complexity allowed</secondary>
+      <indexterm type="general"><primary>possessive sumti</primary><secondary>contrasted with relative phrases in complexity allowed</secondary>
       </indexterm>
-      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>syntax allowed</secondary>
+      <indexterm type="general"><primary>possessive sumti</primary><secondary>syntax allowed</secondary>
       </indexterm>
       Although any sumti, however complex, can appear in a full-fledged relative phrase, only simple sumti can appear as possessor sumti, without a
       <valsi>pe</valsi>. Roughly speaking, the legal possessor sumti are: pro-sumti, quotations, names and descriptions, and numbers. In addition, the possessor sumti may not be preceded by a quantifier, as such a form would be interpreted as the unusual
@@ -1498,9 +1498,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>effect on elidability of <phrase xml:lang="jbo">ku</phrase></secondary>
+      <indexterm type="general"><primary>possessive sumti</primary><secondary>effect on elidability of <phrase xml:lang="jbo">ku</phrase></secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ku</primary><secondary>effect of possessive <phrase xml:lang="jbo">sumti</phrase> on elidability of</secondary>
+      <indexterm type="lojban-word"><primary>ku</primary><secondary>effect of possessive sumti on elidability of</secondary>
       </indexterm>
       Note the explicit
       <valsi>ku</valsi>
@@ -1524,15 +1524,15 @@
       <quote>the fifth juror</quote>; it simply indicates a weak association between the particular juror and the number 5.
     </para>
     <para>
-      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase> with relative clauses</primary><secondary>effect of placement</secondary>
+      <indexterm type="general"><primary>possessive sumti with relative clauses</primary><secondary>effect of placement</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses with possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>effect of placement</secondary>
+      <indexterm type="general"><primary>relative clauses with possessive sumti</primary><secondary>effect of placement</secondary>
       </indexterm>
-      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>with relative clauses on possessive <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>possessive sumti</primary><secondary>with relative clauses on possessive sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>possessive <phrase xml:lang="jbo">sumti</phrase></primary><secondary>relative clauses on</secondary>
+      <indexterm type="general"><primary>possessive sumti</primary><secondary>relative clauses on</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses</primary><secondary>on possessive <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>on possessive sumti</secondary>
       </indexterm>
       A possessive sumti may also have regular relative clauses attached to it. This would need no comment if it were not for the following special rule: a relative clause immediately following the possessor sumti is understood to affect the possessor sumti, not the possessive. For example:
     </para>
@@ -1620,17 +1620,17 @@
     <para role="noindent">Such a clause may serve to identify the author of the quotation, or to give some other relevant but subsidiary fact about it. All such relative clauses appear only after the simple sumti, never before it.</para>
 
     <para>
-      <indexterm type="lojban-word"><primary>NAhE selma'o</primary><secondary>effect of relative clause placement with</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">NAhE selma'o</primary><secondary>effect of relative clause placement with</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>LAhE selma'o</primary><secondary>effect of relative clause placement with</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LAhE selma'o</primary><secondary>effect of relative clause placement with</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses and <phrase xml:lang="jbo">NAhE</phrase></primary><secondary>placement considerations</secondary>
+      <indexterm type="general"><primary>relative clauses and NAhE</primary><secondary>placement considerations</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses</primary><secondary>impact of <phrase xml:lang="jbo">NAhE</phrase> on placement</secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>impact of NAhE on placement</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses and <phrase xml:lang="jbo">LAhE</phrase></primary><secondary>placement considerations</secondary>
+      <indexterm type="general"><primary>relative clauses and LAhE</primary><secondary>placement considerations</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses</primary><secondary>impact of <phrase xml:lang="jbo">LAhE</phrase> on placement</secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>impact of LAhE on placement</secondary>
       </indexterm>
       In addition, sumti with attached sumti qualifiers of selma'o LAhE or NAhE+BO (which are explained in detail in
       <xref linkend="section-sumti-qualifiers" />) can have a relative clause appearing after the qualifier and before the qualified sumti, as in:
@@ -1674,7 +1674,7 @@
     <para role="noindent">and the two sentences can be considered stylistic variants. Note the required <valsi>lu'u</valsi> terminator, which keeps the relative clause from attaching to the quotation itself: we do not wish to refer to an old quotation!</para>
 
     <para>
-      <indexterm type="general"><primary>relative clauses</primary><secondary>on connected <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>on connected sumti</secondary>
       </indexterm>
       Sometimes, however, it is important to make a relative clause apply to the whole of a more complex sumti, one which involves logical or non-logical connection (explained in
       <xref linkend="chapter-connectives" />). For example,
@@ -1699,8 +1699,8 @@
       <jbophrase>la .djordj.</jbophrase>, the immediately preceding simple sumti.
     </para>
 
-    <para><indexterm type="general"><primary>relative clause scope</primary><secondary>extending to preceding <phrase xml:lang="jbo">sumti</phrase> with &quot;<phrase xml:lang="jbo">vu'o</phrase>&quot;</secondary>
-      </indexterm><indexterm type="general"><primary>relative clause scope</primary><secondary>extending to preceding <phrase xml:lang="jbo">sumti</phrase> with &quot;<phrase xml:lang="jbo">vu'o</phrase>&quot;</secondary>
+    <para><indexterm type="general"><primary>relative clause scope</primary><secondary>extending to preceding sumti with &quot;<phrase xml:lang="jbo">vu'o</phrase>&quot;</secondary>
+      </indexterm><indexterm type="general"><primary>relative clause scope</primary><secondary>extending to preceding sumti with &quot;<phrase xml:lang="jbo">vu'o</phrase>&quot;</secondary>
       </indexterm>To make a relative clause attach to both parts of the logically connected sumti in <xref linkend="example-random-id-EYgE" />, we need a new cmavo, <valsi>vu'o</valsi> (of selma'o VUhO). It goes between the sumti and the relative clause, and it stretches the sphere of influence of that relative clause over the entire preceding sumti, however many logical or non-logical connectives that sumti may contain.</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9XPz">
       <title><anchor xml:id="c8e8d6" /></title>
@@ -1723,7 +1723,7 @@
       extends to the entire logically connected sumti
       <jbophrase>la .frank. .e la .djordj.</jbophrase>; in other words, both Frank and George are claimed to be men, as the colloquial translation shows.
     </para>
-    <para><indexterm type="general"><primary>relative clauses on complex <phrase xml:lang="jbo">sumti</phrase></primary><secondary>Lojban contrasted with English</secondary>
+    <para><indexterm type="general"><primary>relative clauses on complex sumti</primary><secondary>Lojban contrasted with English</secondary>
       </indexterm>English manages to keep <xref linkend="example-random-id-EYgE" /> and <xref linkend="example-random-id-9XPz" /> apart by making use of number: <quote>who is</quote> rather than <quote>who are</quote>. Lojban doesn't distinguish between singular and plural verbs (<valsi>nanmu</valsi> can mean <quote>is a man</quote> or <quote>are men</quote>), so it needs another means. Furthermore, Lojban's mechanism works correctly in general: if <valsi>nanmu</valsi> (meaning <quote>is-a-man</quote>) were replaced with <jbophrase>pu bajra</jbophrase> (<quote>ran</quote>), English would have to make the distinction some other way:</para>
     <example xml:id="example-random-id-qmeb" role="interlinear-gloss-example">
       <title><anchor xml:id="c8e8d7" /></title>
@@ -1756,7 +1756,7 @@
   </section>
   <section xml:id="section-relative-clauses-and-vocatives">
     <title><anchor xml:id="c8s9" />Relative clauses in vocative phrases</title>
-    <para>      <indexterm type="lojban-word"><primary>DOI selma'o</primary><secondary>with relative clauses</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>COI selma'o</primary><secondary>with relative clauses</secondary>      </indexterm>      Vocative phrases are explained in more detail in
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">DOI selma'o</primary><secondary>with relative clauses</secondary>      </indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">COI selma'o</primary><secondary>with relative clauses</secondary>      </indexterm>      Vocative phrases are explained in more detail in
       <xref linkend="section-vocative-syntax" />. Briefly, they are a method of indicating who a sentence or discourse is addressed to: of identifying the intended listener. They take three general forms, all beginning with cmavo from selma'o COI or DOI (called
       <quote>vocative words</quote>; there can be one or many), followed by either a cmevla, a selbri, or a sumti. Here are three examples:
     </para>
@@ -1846,7 +1846,7 @@
       suggests that there is some other Frank (perhaps on the Green Team) from whom this Frank, the one the speaker is greeting, must be distinguished.
     </para>
     <para>
-      <indexterm type="general"><primary>vocative phrase with <phrase xml:lang="jbo">selbri</phrase></primary><secondary>placement of relative clause on</secondary>
+      <indexterm type="general"><primary>vocative phrase with selbri</primary><secondary>placement of relative clause on</secondary>
       </indexterm>
       A vocative phrase containing a selbri can have relative clauses either before or after the selbri; both forms have the same meaning. Here are some examples:
     </para>
@@ -1886,15 +1886,15 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>ke'a</primary><secondary>with subscript; use for outer <phrase xml:lang="jbo">sumti</phrase> reference</secondary>
+      <indexterm type="lojban-word"><primary>ke'a</primary><secondary>with subscript; use for outer sumti reference</secondary>
       </indexterm>
-      <indexterm type="general"><primary>subscripts</primary><secondary>use with &quot;<phrase xml:lang="jbo">ke'a</phrase>&quot; for outer <phrase xml:lang="jbo">sumti</phrase> reference</secondary>
+      <indexterm type="general"><primary>subscripts</primary><secondary>use with &quot;<phrase xml:lang="jbo">ke'a</phrase>&quot; for outer sumti reference</secondary>
       </indexterm>
-      <indexterm type="general"><primary>inner <phrase xml:lang="jbo">sumti</phrase></primary><secondary>referring to from within relative clause within relative clause</secondary>
+      <indexterm type="general"><primary>inner sumti</primary><secondary>referring to from within relative clause within relative clause</secondary>
       </indexterm>
-      <indexterm type="general"><primary>outer <phrase xml:lang="jbo">sumti</phrase></primary><secondary>referring to from within relative clause within relative clause</secondary>
+      <indexterm type="general"><primary>outer sumti</primary><secondary>referring to from within relative clause within relative clause</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relativized <phrase xml:lang="jbo">sumti</phrase></primary><secondary>in relative clauses within relative clauses</secondary>
+      <indexterm type="general"><primary>relativized sumti</primary><secondary>in relative clauses within relative clauses</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>ke'a</primary><secondary>meaning in relative clause inside relative clause</secondary>
       </indexterm>
@@ -1925,9 +1925,9 @@
       <valsi>ke'a</valsi>.
     </para>
     <para>
-      <indexterm type="general"><primary>prenex</primary><secondary>use for outer <phrase xml:lang="jbo">sumti</phrase> reference</secondary>
+      <indexterm type="general"><primary>prenex</primary><secondary>use for outer sumti reference</secondary>
       </indexterm>
-      <indexterm type="general"><primary>outer <phrase xml:lang="jbo">sumti</phrase></primary><secondary>prenex for referring to from within relative clause within relative clause</secondary>
+      <indexterm type="general"><primary>outer sumti</primary><secondary>prenex for referring to from within relative clause within relative clause</secondary>
       </indexterm>
       Alternatively, you can use a prenex (explained in full in
       <xref linkend="chapter-quantifiers" />), which is syntactically a series of sumti followed by the special cmavo
@@ -1969,7 +1969,7 @@
     <title><anchor xml:id="c8s11" />Index of relative clause cmavo</title>
 
     <para>
-      <indexterm type="general"><primary>relative clauses</primary><secondary>list of <phrase xml:lang="jbo">cmavo</phrase> for</secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>list of cmavo for</secondary>
       </indexterm>
       Relative clause introducers (selma'o NOI):
     </para>

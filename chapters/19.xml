@@ -160,9 +160,9 @@
       </indexterm>
       <indexterm type="general"><primary>indicators</primary><secondary>scope effect of new paragraph</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>scope effect of new paragraph</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>scope effect of new paragraph</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>scope effect of new paragraph</secondary>
+      <indexterm type="general"><primary>pro-bridi</primary><secondary>scope effect of new paragraph</secondary>
       </indexterm>
       <indexterm type="general"><primary>paragraphs</primary><secondary>effects on scope</secondary>
       </indexterm>
@@ -514,7 +514,7 @@
       Fill-in-the-blank questions have a cmavo representing some Lojban word or phrase which is not known to the questioner, and which the answerer is to supply. There are a variety of cmavo belonging to different selma'o which provide different kinds of blanks.
     </para>
     <para>
-      <indexterm type="general"><primary>questions</primary><secondary><phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>questions</primary><secondary>sumti</secondary>
       </indexterm>
       Where a sumti is not known, a question may be formed with
       <valsi>ma</valsi>
@@ -622,7 +622,7 @@
       <xref linkend="section-non-logical-connectives" />. This effect is not important: Lojban behaves as if all elided terminators have been supplied in both question and answer before inserting the latter into the former. The exchange is grammatical if question and answer are each separately grammatical.)
     </para>
     <para>
-      <indexterm type="general"><primary>questions</primary><secondary><phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>questions</primary><secondary>selbri</secondary>
       </indexterm>
       Questions to be answered with a selbri are expressed with
       <valsi>mo</valsi>
@@ -707,7 +707,7 @@
       <listitem>
         <para>
           <indexterm type="general"><primary>linked arguments</primary></indexterm>
-          <indexterm type="general"><primary>utterances</primary><secondary>non-<phrase xml:lang="jbo">bridi</phrase></secondary>
+          <indexterm type="general"><primary>utterances</primary><secondary>non-bridi</secondary>
           </indexterm>
           any number of sumti (with elidable terminator
           <valsi>vau</valsi>, see
@@ -859,14 +859,14 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>after 5th place</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>after 5th place</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>se</primary></indexterm>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>after 5th place</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>after 5th place</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>after 5th place</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>after 5th place</secondary>
       </indexterm>
-      <indexterm type="general"><primary>subscripts</primary><secondary>and <phrase xml:lang="jbo">sumti</phrase> re-ordering</secondary>
+      <indexterm type="general"><primary>subscripts</primary><secondary>and sumti re-ordering</secondary>
       </indexterm>
       <xref linkend="example-random-id-sMPn" />
       shows that
@@ -928,11 +928,11 @@
       </indexterm>
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">da</phrase>-series</primary><secondary>after third</secondary>
       </indexterm>
-      <indexterm type="general"><primary>subscripts</primary><secondary>and pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>subscripts</primary><secondary>and pro-sumti</secondary>
       </indexterm>
-      Lojban provides two groups of pro-sumti, both belonging to selma'o KOhA. The ko'a-series cmavo are used to refer to explicitly specified sumti to which they have been bound using
-      <valsi>goi</valsi>. The da-series, on the other hand, are existentially or universally quantified variables. (These concepts are explained more fully in
-      <xref linkend="chapter-quantifiers" />.) There are ten ko'a-series cmavo and 3 da-series cmavo available.
+      Lojban provides two groups of pro-sumti, both belonging to selma'o KOhA. The <phrase xml:lang="jbo">ko'a</phrase>-series cmavo are used to refer to explicitly specified sumti to which they have been bound using
+      <valsi>goi</valsi>. The <phrase xml:lang="jbo">da</phrase>-series, on the other hand, are existentially or universally quantified variables. (These concepts are explained more fully in
+      <xref linkend="chapter-quantifiers" />.) There are ten <phrase xml:lang="jbo">ko'a</phrase>-series cmavo and 3 <phrase xml:lang="jbo">da</phrase>-series cmavo available.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>da</primary></indexterm>
@@ -940,7 +940,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>more than three variables under one scope</secondary>
       </indexterm>
-      If more are required, any cmavo of the ko'a-series or the da-series can be subscripted:
+      If more are required, any cmavo of the <phrase xml:lang="jbo">ko'a</phrase>-series or the <phrase xml:lang="jbo">da</phrase>-series can be subscripted:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Bday">
       <title><anchor xml:id="c19e6d7" /></title>
@@ -950,7 +950,7 @@
         <gloss>X sub 4</gloss>
       </interlinear-gloss>
     </example>
-    <para role="noindent">is the 4th bound variable of the 1st sequence of the da-series, and</para>
+    <para role="noindent">is the 4th bound variable of the 1st sequence of the <phrase xml:lang="jbo">da</phrase>-series, and</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-gfXT">
       <title><anchor xml:id="c19e6d8" /></title>
 
@@ -960,7 +960,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      is the 19th free variable of the 3rd sequence of the ko'a-series. This convention allows 10 sequences of ko'a-type pro-sumti and 3 sequences of da-type pro-sumti, each with as many members as needed. Note that
+      is the 19th free variable of the 3rd sequence of the <phrase xml:lang="jbo">ko'a</phrase>-series. This convention allows 10 sequences of ko'a-type pro-sumti and 3 sequences of da-type pro-sumti, each with as many members as needed. Note that
       <jbophrase>daxivo</jbophrase>
       and
       <jbophrase>dexivo</jbophrase>
@@ -968,7 +968,7 @@
       <valsi>sexixa</valsi>
       and
       <jbophrase>vexixa</jbophrase>
-      above. Exactly similar treatment can be given to the bu'a-series of selma'o GOhA and to the gismu pro-bridi
+      above. Exactly similar treatment can be given to the <phrase xml:lang="jbo">bu'a</phrase>-series of selma'o GOhA and to the gismu pro-bridi
       <valsi>broda</valsi>,
       <valsi>brode</valsi>,
       <valsi>brodi</valsi>,
@@ -997,7 +997,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      and can be used to extend the number of pro-sumti as well, since lerfu strings outside mathematical contexts are grammatically and semantically equivalent to pro-sumti of the ko'a-series. (In
+      and can be used to extend the number of pro-sumti as well, since lerfu strings outside mathematical contexts are grammatically and semantically equivalent to pro-sumti of the <phrase xml:lang="jbo">ko'a</phrase>-series. (In
       <xref linkend="example-random-id-wez6" />, note the required terminator
       <valsi>boi</valsi>
       after each
@@ -1153,7 +1153,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>UI selma'o</primary><secondary>scope of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">UI selma'o</primary><secondary>scope of</secondary>
       </indexterm>
       Lojban has a complex system of
       <quote>attitudinals</quote>, words which indicate the speaker's attitude to what is being said. The attitudinals include indicators of emotion, intensity markers, discursives (which show the structure of discourse), and evidentials (which indicate
@@ -1325,7 +1325,7 @@
 
       <interlinear-gloss>
         <jbo>lo'u mi--du--do--du--la--.djan. le'u</jbo>
-        <gloss>[quote] mi--du--do--du--la--.djan. [unquote]</gloss>
+        <gloss>[quote] <phrase xml:lang="jbo">mi--du--do--du--la--.djan.</phrase> [unquote]</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>na tergerna la .lojban.</jbo>
@@ -1343,15 +1343,15 @@
 
       <interlinear-gloss>
         <jbo>lu le--mlatu--cu--viska--le--finpe li'u zo'u</jbo>
-        <gloss>[quote] le--mlatu--cu--viska--le--finpe [unquote] :</gloss>
+        <gloss>[quote] <phrase xml:lang="jbo">le--mlatu--cu--viska--le--finpe</phrase> [unquote] :</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… lo'u viska--le le'u cu selbasti</jbo>
-        <gloss>… [quote] viska--le [unquote] - is-replaced-by</gloss>
+        <gloss>… [quote] <phrase xml:lang="jbo">viska--le</phrase> [unquote] - is-replaced-by</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… .ei lo'u viska--lo le'u</jbo>
-        <gloss>… [obligation!] [quote] viska--lo [unquote].</gloss>
+        <gloss>… [obligation!] [quote] <phrase xml:lang="jbo">viska--lo</phrase> [unquote].</gloss>
         <natlang>
           In the sentence
           <jbophrase>le mlatu cu viska le finpe</jbophrase>,
@@ -1407,7 +1407,7 @@
 
       <interlinear-gloss>
         <jbo>la .tcarlis. cusku lo'u <phrase>lo ninmu cu morsi</phrase> le'u</jbo>
-        <gloss>- Charlie says [quote] <phrase>lo ninmu cu morsi</phrase> [unquote].</gloss>
+        <gloss>- Charlie says [quote] <phrase xml:lang="jbo">lo ninmu cu morsi</phrase> [unquote].</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… .iku'i ri jmive</jbo>
@@ -1948,7 +1948,7 @@
     <para>
       <indexterm type="general"><primary>reference</primary><secondary>and discursive utterances</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>and discursive utterances</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>and discursive utterances</secondary>
       </indexterm>
       <indexterm type="general"><primary>metalinguistic levels or reference</primary></indexterm>
       <indexterm type="general"><primary>metalinguistic levels</primary></indexterm>

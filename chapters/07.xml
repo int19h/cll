@@ -51,21 +51,21 @@
       requires that they are.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>GOhA selma'o</primary><secondary>introduction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GOhA selma'o</primary><secondary>introduction</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>series</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>series</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>compared to pro-<phrase xml:lang="jbo">bridi</phrase> as means of abbreviation</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>compared to pro-bridi as means of abbreviation</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>compared to pro-<phrase xml:lang="jbo">sumti</phrase> as means of abbreviation</secondary>
+      <indexterm type="general"><primary>pro-bridi</primary><secondary>compared to pro-sumti as means of abbreviation</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>pro-bridi</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>compared to pronouns in usage as abbreviations</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>compared to pronouns in usage as abbreviations</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pronouns</primary><secondary>compared to pro-<phrase xml:lang="jbo">sumti</phrase> in usage as abbreviations</secondary>
+      <indexterm type="general"><primary>pronouns</primary><secondary>compared to pro-sumti in usage as abbreviations</secondary>
       </indexterm>
       In Lojban, we have sumti rather than nouns, so our equivalent of pronouns are called by the hybrid term
       <quote>pro-sumti</quote>. A purely Lojban term would be
@@ -73,16 +73,16 @@
       all of the pro-sumti are cmavo belonging to selma'o KOhA. In exactly the same way, Lojban has a group of cmavo (belonging to selma'o GOhA) which serve as selbri or full bridi. These may be called
       <quote>pro-bridi</quote>
       or
-      <jbophrase>bridi cmavo</jbophrase>. This chapter explains the uses of all the members of selma'o KOhA and GOhA. They fall into a number of groups, known as series: thus, in selma'o KOhA, we have among others the mi-series, the ko'a-series, the da-series, and so on. In each section, a series of pro-sumti is explained, and if there is a corresponding series of pro-bridi, it is explained and contrasted. Many pro-sumti series don't have pro-bridi analogues, however.
+      <jbophrase>bridi cmavo</jbophrase>. This chapter explains the uses of all the members of selma'o KOhA and GOhA. They fall into a number of groups, known as series: thus, in selma'o KOhA, we have among others the <phrase xml:lang="jbo">mi</phrase>-series, the <phrase xml:lang="jbo">ko'a</phrase>-series, the <phrase xml:lang="jbo">da</phrase>-series, and so on. In each section, a series of pro-sumti is explained, and if there is a corresponding series of pro-bridi, it is explained and contrasted. Many pro-sumti series don't have pro-bridi analogues, however.
     </para>
     <para>
-      <indexterm type="general"><primary>antecedent of pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>antecedent of pro-bridi</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>referent of pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>referent of pro-bridi</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>antecedent of pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>antecedent of pro-sumti</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>referent of pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>referent of pro-sumti</primary><secondary>definition</secondary>
       </indexterm>
       A few technical terms: The term
       <quote>referent</quote>
@@ -107,44 +107,44 @@
     </para>
   </section>
   <section xml:id="section-mi-series">
-    <title><anchor xml:id="c7s2" />Personal pro-sumti: the mi-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>mi</cmavo>        <selmaho>KOhA</selmaho>        <series>mi-series</series>
+    <title><anchor xml:id="c7s2" />Personal pro-sumti: the <phrase xml:lang="jbo">mi</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>mi</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
         <description>I, me </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>do</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>mi-series</series>
+        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
         <description>you</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>mi'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>mi-series</series>
+        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
         <description>you and I</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>mi'a</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>mi-series</series>
+        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
         <description>I and others, we but not you</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ma'a</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>mi-series</series>
+        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
         <description>you and I and others</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>do'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>mi-series</series>
+        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
         <description>you and others</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>mi-series</series>
+        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
         <description>you-imperative</description>
       </cmavo-entry>
     </cmavo-list>
@@ -155,15 +155,15 @@
 
       <indexterm type="general"><primary>personal pronouns</primary><secondary>with <phrase xml:lang="jbo">mi</phrase>-series for I/you</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>for listener(s)</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>for listener(s)</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>for speaker(s)</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>for speaker(s)</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary><phrase xml:lang="jbo">mi</phrase>-series</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary><phrase xml:lang="jbo">mi</phrase>-series</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">mi</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">mi</phrase>-series</primary><secondary>pro-sumti</secondary>
       </indexterm>
-      The mi-series of pro-sumti refer to the speaker, the listener, and others in various combinations.
+      The <phrase xml:lang="jbo">mi</phrase>-series of pro-sumti refer to the speaker, the listener, and others in various combinations.
       <valsi>mi</valsi>
       refers to the speaker and perhaps others for whom the speaker speaks. Like any unquantified sumti, it can have one referent or several (see
       <xref linkend="section-quantified-sumti" />).
@@ -177,11 +177,11 @@
       since in speaking officially he represents all of them.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>COI selma'o</primary><secondary>introduction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">COI selma'o</primary><secondary>introduction</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>COI selma'o</primary><secondary>effect on referent of &quot;<phrase xml:lang="jbo">do</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">COI selma'o</primary><secondary>effect on referent of &quot;<phrase xml:lang="jbo">do</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>COI selma'o</primary><secondary>effect on referent of &quot;<phrase xml:lang="jbo">mi</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">COI selma'o</primary><secondary>effect on referent of &quot;<phrase xml:lang="jbo">mi</phrase>&quot;</secondary>
       </indexterm>
       The referents of
       <valsi>mi</valsi>
@@ -208,7 +208,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>for listeners and/or speakers and/or others</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>for listeners and/or speakers and/or others</secondary>
       </indexterm>
       The cmavo
       <valsi>mi'o</valsi>,
@@ -248,13 +248,13 @@
 
       </listitem>
     </itemizedlist>
-    <para role="indent"><indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase> for speaker/listener/others</primary><secondary>as groups</secondary>
-      </indexterm><indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase> for speaker/listener/others</primary><secondary>relation to &quot;<phrase xml:lang="jbo">joi</phrase>&quot;</secondary>
+    <para role="indent"><indexterm type="general"><primary>pro-sumti for speaker/listener/others</primary><secondary>as groups</secondary>
+      </indexterm><indexterm type="general"><primary>pro-sumti for speaker/listener/others</primary><secondary>relation to &quot;<phrase xml:lang="jbo">joi</phrase>&quot;</secondary>
       </indexterm>All of these pro-sumti refer to the relevant combinations of people, and they have several referents at once. As with any plural reference, the context decides whether those referents act one by one or together (see <xref linkend="section-masses" />). So <valsi>mi'o</valsi> is me and you taken together, like <jbophrase>mi jo'u do</jbophrase>. When we act jointly as one body, that is the group reading, <jbophrase>mi joi do</jbophrase>. (Older texts treat these pro-sumti differently: see <xref linkend="appendix-changes" />.)</para>
     <para>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase> for &quot;we&quot;</primary><secondary>contrasted with English &quot;we&quot;</secondary>
+      <indexterm type="general"><primary>pro-sumti for &quot;we&quot;</primary><secondary>contrasted with English &quot;we&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>English &quot;we&quot;</primary><secondary>contrasted with Lojban pro-<phrase xml:lang="jbo">sumti</phrase> for &quot;we&quot;</secondary>
+      <indexterm type="general"><primary>English &quot;we&quot;</primary><secondary>contrasted with Lojban pro-sumti for &quot;we&quot;</secondary>
       </indexterm>
       In English,
       <quote>we</quote>
@@ -317,7 +317,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>ko</primary><secondary>in later <phrase xml:lang="jbo">selbri</phrase> place in imperative</secondary>
+      <indexterm type="lojban-word"><primary>ko</primary><secondary>in later selbri place in imperative</secondary>
       </indexterm>
       <indexterm type="general"><primary>imperatives</primary><secondary>English contrasted with Lojban in presence of subject of command</secondary>
       </indexterm>
@@ -342,7 +342,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>ko</primary><secondary>in sub-clause of main <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="lojban-word"><primary>ko</primary><secondary>in sub-clause of main bridi</secondary>
       </indexterm>
       In
       <xref linkend="example-random-id-5Jbi" />,
@@ -368,41 +368,41 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">mi</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> and lack of pro-<phrase xml:lang="jbo">bridi</phrase> equivalent</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">mi</phrase>-series</primary><secondary>pro-sumti and lack of pro-bridi equivalent</secondary>
       </indexterm>
       As mentioned in
       <xref linkend="section-anaphoric-cmavo-introduction" />,
-      some pro-sumti series have corresponding pro-bridi series. However, there is no equivalent of the mi-series among pro-bridi, since a person isn't a relationship.
+      some pro-sumti series have corresponding pro-bridi series. However, there is no equivalent of the <phrase xml:lang="jbo">mi</phrase>-series among pro-bridi, since a person isn't a relationship.
     </para>
   </section>
   <section xml:id="section-ti-series">
-    <title><anchor xml:id="c7s3" />Demonstrative pro-sumti: the ti-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ti</cmavo>        <selmaho>KOhA</selmaho>        <series>ti-series</series>
+    <title><anchor xml:id="c7s3" />Demonstrative pro-sumti: the <phrase xml:lang="jbo">ti</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ti</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">ti</phrase>-series</series>
         <description>this here, a nearby object </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ta</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ti-series</series>
+        <series><phrase xml:lang="jbo">ti</phrase>-series</series>
         <description>that there, a medium-distant object</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>tu</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ti-series</series>
+        <series><phrase xml:lang="jbo">ti</phrase>-series</series>
         <description>that yonder, a far-distant object</description>
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary><phrase xml:lang="jbo">ti</phrase>-series</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary><phrase xml:lang="jbo">ti</phrase>-series</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> as pointing referents only</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>pro-sumti as pointing referents only</secondary>
       </indexterm>
-      <indexterm type="general"><primary>this/that in English</primary><secondary>compared with <phrase xml:lang="jbo">ti</phrase>-series pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>this/that in English</primary><secondary>compared with <phrase xml:lang="jbo">ti</phrase>-series pro-sumti</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> compared with English this/that</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>pro-sumti compared with English this/that</secondary>
       </indexterm>
-      <indexterm type="general"><primary>demonstrative pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
+      <indexterm type="general"><primary>demonstrative pro-sumti</primary></indexterm>
       <indexterm type="general"><primary>pointing</primary><secondary>reference by</secondary>
       </indexterm>
       It is often useful to refer to things by pointing to them or by some related non-linguistic mechanism. In English, the words
@@ -413,7 +413,7 @@
       <quote>this</quote>
       refers to something pointed at that is near the speaker, and
       <quote>that</quote>
-      refers to something further away. The Lojban pro-sumti of the ti-series serve the same functions, but more narrowly. The cmavo
+      refers to something further away. The Lojban pro-sumti of the <phrase xml:lang="jbo">ti</phrase>-series serve the same functions, but more narrowly. The cmavo
       <valsi>ti</valsi>,
       <valsi>ta</valsi>,
       and
@@ -425,13 +425,13 @@
       they are not used to refer to things that cannot be pointed at.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>3 degrees of distance with pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>3 degrees of distance with pro-sumti</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>tu</primary><secondary>archaic English yon as equivalent of</secondary>
       </indexterm>
       <indexterm type="general"><primary>yon</primary><secondary>as archaic English equivalent of &quot;<phrase xml:lang="jbo">tu</phrase>&quot;</secondary>
       </indexterm>
-      There are three pro-sumti of the ti-series rather than just two because it is often useful to distinguish between objects that are at more than two different distances. Japanese, among other languages, regularly does this. Until the 16th century, English did too; the pronoun
+      There are three pro-sumti of the <phrase xml:lang="jbo">ti</phrase>-series rather than just two because it is often useful to distinguish between objects that are at more than two different distances. Japanese, among other languages, regularly does this. Until the 16th century, English did too; the pronoun
       <quote>that</quote>
       referred to something at a medium distance from the speaker, and the now-archaic pronoun
       <quote>yon</quote>
@@ -441,7 +441,7 @@
     <para>
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>problems in written text</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>conversational convention for pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>conversational convention for pro-sumti</secondary>
       </indexterm>
       In conversation, there is a special rule about
       <valsi>ta</valsi>
@@ -459,7 +459,7 @@
       <valsi>ta</valsi>
       and
       <valsi>do</valsi>,
-      that is convenient when pointing is not possible; for example, when talking by telephone. In written text, on the other hand, the meaning of the ti-series is inherently vague; is the writer to be taken as pointing to something, and if so, to what? In all cases, what counts as
+      that is convenient when pointing is not possible; for example, when talking by telephone. In written text, on the other hand, the meaning of the <phrase xml:lang="jbo">ti</phrase>-series is inherently vague; is the writer to be taken as pointing to something, and if so, to what? In all cases, what counts as
       <quote>near</quote>
       and
       <quote>far away</quote>
@@ -537,71 +537,71 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> and lack of pro-<phrase xml:lang="jbo">bridi</phrase> equivalent</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>pro-sumti and lack of pro-bridi equivalent</secondary>
       </indexterm>
       <indexterm type="general"><primary>this</primary><secondary>adjective expression with &quot;<phrase xml:lang="jbo">ti noi</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>ti noi</primary><secondary>as adjective expression for this</secondary>
       </indexterm>
-      There are no demonstrative pro-bridi to correspond to the ti-series: you can't point to a relationship.
+      There are no demonstrative pro-bridi to correspond to the <phrase xml:lang="jbo">ti</phrase>-series: you can't point to a relationship.
     </para>
   </section>
   <section xml:id="section-dihu-series">
-    <title><anchor xml:id="c7s4" />Utterance pro-sumti: the di'u-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>di'u</cmavo>        <selmaho>KOhA</selmaho>        <series>di'u-series</series>
+    <title><anchor xml:id="c7s4" />Utterance pro-sumti: the <phrase xml:lang="jbo">di'u</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>di'u</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
         <description>the previous utterance </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>de'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>di'u-series</series>
+        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
         <description>an earlier utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>da'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>di'u-series</series>
+        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
         <description>a much earlier utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>di'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>di'u-series</series>
+        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
         <description>the next utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>de'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>di'u-series</series>
+        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
         <description>a later utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>da'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>di'u-series</series>
+        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
         <description>a much later utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>dei</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>di'u-series</series>
+        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
         <description>this very utterance</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>do'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>di'u-series</series>
+        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
         <description>some utterance</description>
       </cmavo-entry>
     </cmavo-list>
-    <para role="indent"><indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary><phrase xml:lang="jbo">di'u</phrase>-series</secondary>
+    <para role="indent"><indexterm type="general"><primary>pro-sumti</primary><secondary><phrase xml:lang="jbo">di'u</phrase>-series</secondary>
       </indexterm><indexterm type="general"><primary>this</primary><secondary>as utterance reference in English</secondary>
-      </indexterm><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">di'u</phrase>-series</primary></indexterm><indexterm type="general"><primary>utterance pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm><indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase> for utterances</primary></indexterm>The cmavo of the di'u-series let us talk about things that have been said, are being said, or will be said. English normally uses <quote>this</quote> and <quote>that</quote> for this (indeed, the immediately preceding <quote>this</quote> is an example of such a usage):</para>
+      </indexterm><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">di'u</phrase>-series</primary></indexterm><indexterm type="general"><primary>utterance pro-sumti</primary></indexterm><indexterm type="general"><primary>pro-sumti for utterances</primary></indexterm>The cmavo of the <phrase xml:lang="jbo">di'u</phrase>-series let us talk about things that have been said, are being said, or will be said. English normally uses <quote>this</quote> and <quote>that</quote> for this (indeed, the immediately preceding <quote>this</quote> is an example of such a usage):</para>
     <example xml:id="example-random-id-KNih">
       <title><anchor xml:id="c7e4d1" /></title>
 
@@ -621,11 +621,11 @@
         <gloss>. The-previous-utterance is-a-false sentence.</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>contrasted with <phrase xml:lang="jbo">di'u</phrase>-series pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+    <para role="indent"><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>contrasted with <phrase xml:lang="jbo">di'u</phrase>-series pro-sumti</secondary>
       </indexterm><indexterm type="lojban-word"><primary>di'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">ta</phrase>&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>ta</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">di'u</phrase>&quot;</secondary>
       </indexterm>Using <valsi>ta</valsi> instead of <valsi>di'u</valsi> would send the listener looking around to see what the speaker of the second sentence was physically pointing at.</para>
-    <para>Like <valsi>ti</valsi>, <valsi>ta</valsi>, and <valsi>tu</valsi>, the cmavo of the di'u-series come in threes: a close utterance, a medium-distance utterance, and a distant utterance, either in the past or in the future. The <letteral>i</letteral> / <letteral>a</letteral> / <letteral>u</letteral> vowel convention of the demonstratives in <xref linkend="section-ti-series" /> turned out to be unusable here, since it would have caused collisions with other cmavo, and so the di'u-series has a unique <letteral>i</letteral> / <letteral>e</letteral> / <letteral>a</letteral> convention in the first vowel of the cmavo.</para>
+    <para>Like <valsi>ti</valsi>, <valsi>ta</valsi>, and <valsi>tu</valsi>, the cmavo of the <phrase xml:lang="jbo">di'u</phrase>-series come in threes: a close utterance, a medium-distance utterance, and a distant utterance, either in the past or in the future. The <letteral>i</letteral> / <letteral>a</letteral> / <letteral>u</letteral> vowel convention of the demonstratives in <xref linkend="section-ti-series" /> turned out to be unusable here, since it would have caused collisions with other cmavo, and so the <phrase xml:lang="jbo">di'u</phrase>-series has a unique <letteral>i</letteral> / <letteral>e</letteral> / <letteral>a</letteral> convention in the first vowel of the cmavo.</para>
     <para>
       Most references in speech are to the past (what has already been said), so
       <valsi>di'e</valsi>,
@@ -684,7 +684,7 @@
         </natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent">The cmavo of the di'u-series have a meaning that is relative to the context. The referent of <valsi>dei</valsi> in the current utterance is the same as the referent of <valsi>di'u</valsi> in the next utterance. We say <quote>utterance</quote> rather than <quote>sentence</quote> because the amount of speech or written text referred to by any of these words is vague. A single bridi may be intended, but longer utterances may be referred to as well.</para>
+    <para role="indent">The cmavo of the <phrase xml:lang="jbo">di'u</phrase>-series have a meaning that is relative to the context. The referent of <valsi>dei</valsi> in the current utterance is the same as the referent of <valsi>di'u</valsi> in the next utterance. We say <quote>utterance</quote> rather than <quote>sentence</quote> because the amount of speech or written text referred to by any of these words is vague. A single bridi may be intended, but longer utterances may be referred to as well.</para>
     <para>A useful construction combines <valsi>di'u</valsi> with the cmavo <valsi>la'e</valsi> (of selma'o LAhE; see <xref linkend="section-sumti-qualifiers" />), which precedes a sumti and means <quote>the thing referred to by (the sumti)</quote>:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-MsUd">
       <title><anchor xml:id="c7e4d6" /></title>
@@ -708,97 +708,97 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">says that the speaker likes one of his own sentences.</para>
-    <para>There are no pro-bridi corresponding to the di'u-series.</para>
+    <para>There are no pro-bridi corresponding to the <phrase xml:lang="jbo">di'u</phrase>-series.</para>
   </section>
   <section xml:id="section-koha-broda-series">
-    <title><anchor xml:id="c7s5" />Assignable pro-sumti and pro-bridi: the ko'a-series and the broda-series</title>
+    <title><anchor xml:id="c7s5" />Assignable pro-sumti and pro-bridi: the <phrase xml:lang="jbo">ko'a</phrase>-series and the <phrase xml:lang="jbo">broda</phrase>-series</title>
     <para>The following cmavo and gismu are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ko'a</cmavo>        <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-1 </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-2</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-3</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-4</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-5</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo'a</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-6</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>fo'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-7</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-8</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-9</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ko'a-series</series>
+        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-10</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>broda</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series>broda-series</series>
+        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-1</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>brode</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series>broda-series</series>
+        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-2</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>brodi</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series>broda-series</series>
+        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-3</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>brodo</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series>broda-series</series>
+        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-4</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>brodu</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series>broda-series</series>
+        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-5</description>
       </cmavo-entry>
       <cmavo-entry>
@@ -816,7 +816,7 @@
     </cmavo-list>
     <para role="indent">
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary></indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary><phrase xml:lang="jbo">ko'a</phrase>-series</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary><phrase xml:lang="jbo">ko'a</phrase>-series</secondary>
       </indexterm>
       <indexterm type="general"><primary>personal pronouns</primary><secondary>with <phrase xml:lang="jbo">ko'a</phrase>-series for he/she/it/they</secondary>
       </indexterm>
@@ -836,11 +836,11 @@
     <para>
       <indexterm type="lojban-word">
         <primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary>
-        <secondary>pro-<phrase xml:lang="jbo">sumti</phrase> as assignable</secondary>
+        <secondary>pro-sumti as assignable</secondary>
       </indexterm>
       <indexterm type="general"><primary>personal pronouns for he/she/it/they</primary><secondary>English contrasted with Lojban in organization</secondary>
       </indexterm>
-      There are ten cmavo in the ko'a-series, and they may be assigned freely to any sumti whatsoever. The English word
+      There are ten cmavo in the <phrase xml:lang="jbo">ko'a</phrase>-series, and they may be assigned freely to any sumti whatsoever. The English word
       <quote>he</quote>
       can refer only to males,
       <quote>she</quote>
@@ -848,7 +848,7 @@
       <quote>it</quote>
       only to inanimate things, and
       <quote>they</quote>
-      only to plurals; the cmavo of the ko'a-series have no restrictions at all. Therefore, it is almost impossible to guess from the context what ko'a-series cmavo might refer to if they are just used freely:
+      only to plurals; the cmavo of the <phrase xml:lang="jbo">ko'a</phrase>-series have no restrictions at all. Therefore, it is almost impossible to guess from the context what <phrase xml:lang="jbo">ko'a</phrase>-series cmavo might refer to if they are just used freely:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-qdCR">
       <title><anchor xml:id="c7e5d1" /></title>
@@ -873,7 +873,7 @@
     <para>
       <indexterm type="lojban-word">
         <primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary>
-        <secondary>assigning pro-<phrase xml:lang="jbo">sumti</phrase> with <phrase xml:lang="jbo">goi</phrase></secondary>
+        <secondary>assigning pro-sumti with <phrase xml:lang="jbo">goi</phrase></secondary>
       </indexterm>
       To avoid this pitfall, Lojban employs special syntax, using the cmavo
       <valsi>goi</valsi>:
@@ -928,7 +928,7 @@
       <xref linkend="section-relative-phrases" />.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>goi</primary><secondary>assignment of <phrase xml:lang="jbo">ko'a</phrase>-series pro-<phrase xml:lang="jbo">sumti</phrase>; use in speech contrasted with writing</secondary>
+      <indexterm type="lojban-word"><primary>goi</primary><secondary>assignment of <phrase xml:lang="jbo">ko'a</phrase>-series pro-sumti; use in speech contrasted with writing</secondary>
       </indexterm>
       The afterthought form of
       <valsi>goi</valsi>
@@ -963,17 +963,17 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>as abbreviation for <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>pro-bridi</primary><secondary>as abbreviation for bridi</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>for pro-<phrase xml:lang="jbo">bridi</phrase> as compared with <phrase xml:lang="jbo">ko'a</phrase>-series for pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>for pro-bridi as compared with <phrase xml:lang="jbo">ko'a</phrase>-series for pro-sumti</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>for pro-<phrase xml:lang="jbo">sumti</phrase> as compared with <phrase xml:lang="jbo">broda</phrase>-series for pro-<phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>for pro-sumti as compared with <phrase xml:lang="jbo">broda</phrase>-series for pro-bridi</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary><phrase xml:lang="jbo">broda</phrase>-series</secondary>
+      <indexterm type="general"><primary>pro-bridi</primary><secondary><phrase xml:lang="jbo">broda</phrase>-series</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-bridi</secondary>
       </indexterm>
-      Just as the ko'a-series of pro-sumti allows a substitute for a sumti which is long or complex, or which for some other reason we do not want to repeat, so the broda-series of pro-bridi allows a substitute for a selbri or even a whole bridi:
+      Just as the <phrase xml:lang="jbo">ko'a</phrase>-series of pro-sumti allows a substitute for a sumti which is long or complex, or which for some other reason we do not want to repeat, so the <phrase xml:lang="jbo">broda</phrase>-series of pro-bridi allows a substitute for a selbri or even a whole bridi:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-yXYT">
       <title>
@@ -993,15 +993,15 @@
     <para role="indent">
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>word-form rationale</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>cei</primary><secondary>for <phrase xml:lang="jbo">broda</phrase>-series pro-<phrase xml:lang="jbo">bridi</phrase> assignment</secondary>
+      <indexterm type="lojban-word"><primary>cei</primary><secondary>for <phrase xml:lang="jbo">broda</phrase>-series pro-bridi assignment</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> and assigning with &quot;<phrase xml:lang="jbo">cei</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-bridi and assigning with &quot;<phrase xml:lang="jbo">cei</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>goi</primary><secondary>for <phrase xml:lang="jbo">ko'a</phrase>-series assignment; compared with &quot;<phrase xml:lang="jbo">cei</phrase>&quot; for <phrase xml:lang="jbo">broda</phrase>-series assignment</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>cei</primary><secondary>for <phrase xml:lang="jbo">broda</phrase>-series assignment; compared with &quot;<phrase xml:lang="jbo">goi</phrase>&quot; for <phrase xml:lang="jbo">ko'a</phrase>-series assignment</secondary>
       </indexterm>
-      <indexterm type="general"><primary>antecedent</primary><secondary>for pro-<phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>antecedent</primary><secondary>for pro-bridi</secondary>
       </indexterm>
       The pro-bridi
       <valsi>broda</valsi>
@@ -1021,7 +1021,7 @@
       brivla: they are gismu in morphology, although they behave exactly like the members of selma'o GOhA. The reasons for using gismu rather than cmavo are buried in the Loglan Project's history.)
     </para>
     <para>
-      <indexterm type="general"><primary>antecedent</primary><secondary>for pro-<phrase xml:lang="jbo">bridi</phrase> as full <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>antecedent</primary><secondary>for pro-bridi as full bridi</secondary>
       </indexterm>
       Note that pro-bridi are so called because, even though they have the grammar of selbri, their antecedents are whole bridi. In the following rather contrived example, the antecedent of
       <valsi>brode</valsi>
@@ -1039,7 +1039,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>overriding <phrase xml:lang="jbo">sumti</phrase> of antecedent <phrase xml:lang="jbo">bridi</phrase> for</secondary>
+      <indexterm type="general"><primary>pro-bridi</primary><secondary>overriding sumti of antecedent bridi for</secondary>
       </indexterm>
       In the second bridi,
       <jbophrase>do brode</jbophrase>
@@ -1057,11 +1057,11 @@
     </para>
 
     <para>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> with no assignment</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-bridi with no assignment</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> use as abstract pattern</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-bridi use as abstract pattern</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> use as sample <phrase xml:lang="jbo">gismu</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-bridi use as sample gismu</secondary>
       </indexterm>
       Another use of
       <valsi>broda</valsi>
@@ -1078,19 +1078,19 @@
     </example>
     <para role="noindent">represents an abstract pattern, a certain kind of tanru. (Historically, this use was the original one.)</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lerfu</phrase> as pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>implicit assignment of antecedent</secondary>
+      <indexterm type="general"><primary>lerfu as pro-sumti</primary><secondary>implicit assignment of antecedent</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> contrasted with <phrase xml:lang="jbo">lerfu</phrase> as pro-<phrase xml:lang="jbo">sumti</phrase> in explicit assignment of</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>pro-sumti contrasted with lerfu as pro-sumti in explicit assignment of</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lerfu</phrase> as pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>contrasted with <phrase xml:lang="jbo">ko'a</phrase>-series in explicit assignment of</secondary>
+      <indexterm type="general"><primary>lerfu as pro-sumti</primary><secondary>contrasted with <phrase xml:lang="jbo">ko'a</phrase>-series in explicit assignment of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary><phrase xml:lang="jbo">lerfu</phrase> as</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>lerfu as</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lerfu</phrase></primary><secondary>as assignable pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>lerfu</primary><secondary>as assignable pro-sumti</secondary>
       </indexterm>
       As is explained in
       <xref linkend="section-lerfu-pro-sumti" />,
-      the words for Lojban letters, belonging to selma'o BY and certain related selma'o, are also usable as assignable pro-sumti. The main difference between letter pro-sumti and ko'a-series pro-sumti is that, in the absence of an explicit assignment, letters are taken to refer to the most recent name or description sumti beginning with the same letter (excluding the article):
+      the words for Lojban letters, belonging to selma'o BY and certain related selma'o, are also usable as assignable pro-sumti. The main difference between letter pro-sumti and <phrase xml:lang="jbo">ko'a</phrase>-series pro-sumti is that, in the absence of an explicit assignment, letters are taken to refer to the most recent name or description sumti beginning with the same letter (excluding the article):
     </para>
 
 
@@ -1106,9 +1106,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>goi</primary><secondary>use in assigning <phrase xml:lang="jbo">lerfu</phrase> as pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary>goi</primary><secondary>use in assigning lerfu as pro-sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lerfu</phrase> as pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>explicit assignment of antecedent</secondary>
+      <indexterm type="general"><primary>lerfu as pro-sumti</primary><secondary>explicit assignment of antecedent</secondary>
       </indexterm>
       The Lojban word
       <valsi>gerku</valsi>
@@ -1150,68 +1150,68 @@
     </para>
   </section>
   <section xml:id="section-ri-gohi-series">
-    <title><anchor xml:id="c7s6" />Anaphoric pro-sumti and pro-bridi: the ri-series and the go'i-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ri</cmavo>        <selmaho>KOhA</selmaho>        <series>ri-series</series>
+    <title><anchor xml:id="c7s6" />Anaphoric pro-sumti and pro-bridi: the <phrase xml:lang="jbo">ri</phrase>-series and the <phrase xml:lang="jbo">go'i</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ri</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">ri</phrase>-series</series>
         <description>(repeats last sumti) </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ra</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ri-series</series>
+        <series><phrase xml:lang="jbo">ri</phrase>-series</series>
         <description>(repeats previous sumti)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ru</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>ri-series</series>
+        <series><phrase xml:lang="jbo">ri</phrase>-series</series>
         <description>(repeats long-ago sumti)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>go'i</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>go'i-series</series>
+        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats last bridi)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>go'a</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>go'i-series</series>
+        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats previous bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>go'u</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>go'i-series</series>
+        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats long-ago bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>go'e</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>go'i-series</series>
+        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats last-but-one bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>go'o</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>go'i-series</series>
+        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats future bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>nei</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>go'i-series</series>
+        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats current bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>no'a</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>go'i-series</series>
+        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats outer bridi)</description>
       </cmavo-entry>
 
@@ -1237,7 +1237,7 @@
       <valsi>go'i</valsi>,
       <valsi>go'a</valsi>,
       and
-      <valsi>go'u</valsi>. These cmavo reveal the same vowel pattern as the ti-series, but the
+      <valsi>go'u</valsi>. These cmavo reveal the same vowel pattern as the <phrase xml:lang="jbo">ti</phrase>-series, but the
       <quote>distances</quote>
       referred to are not physical distances, but distances from the anaphoric cmavo to its antecedent.
     </para>
@@ -1306,7 +1306,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      However, the cmavo of the ti-series can be picked up by
+      However, the cmavo of the <phrase xml:lang="jbo">ti</phrase>-series can be picked up by
       <valsi>ri</valsi>,
       because you might have changed what you are pointing at, so repeating
       <valsi>ti</valsi>
@@ -1453,7 +1453,7 @@
       <valsi>ru</valsi>,
       use
       <valsi>goi</valsi>
-      and a ko'a-series cmavo:
+      and a <phrase xml:lang="jbo">ko'a</phrase>-series cmavo:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-xIRG">
       <title><anchor xml:id="c7e6d7" /></title>
@@ -1485,21 +1485,21 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>go'i</primary><secondary>as affirmative answer to yes/no question</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>effect of <phrase xml:lang="jbo">sumti</phrase> of referent <phrase xml:lang="jbo">bridi</phrase> on pro-<phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>effect of sumti of referent bridi on pro-bridi</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> as main-<phrase xml:lang="jbo">bridi</phrase> anaphora only</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-bridi as main-bridi anaphora only</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>effect of sub-clauses on pro-<phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>effect of sub-clauses on pro-bridi</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>referent of pro-<phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>referent of pro-bridi</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> compared with <phrase xml:lang="jbo">ri</phrase>-series pro-<phrase xml:lang="jbo">sumti</phrase> in rules of reference</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-bridi compared with <phrase xml:lang="jbo">ri</phrase>-series pro-sumti in rules of reference</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ri</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ri</phrase>-series</primary><secondary>pro-sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>anaphora</primary><secondary>pro-<phrase xml:lang="jbo">bridi go'i</phrase>-series as</secondary>
+      <indexterm type="general"><primary>anaphora</primary><secondary>pro-bridi <phrase xml:lang="jbo">go'i</phrase>-series as</secondary>
       </indexterm>
-      <indexterm type="general"><primary>anaphora</primary><secondary>pro-<phrase xml:lang="jbo">sumti ri</phrase>-series as</secondary>
+      <indexterm type="general"><primary>anaphora</primary><secondary>pro-sumti <phrase xml:lang="jbo">ri</phrase>-series as</secondary>
       </indexterm>
       <indexterm type="general"><primary>pronouns</primary><secondary>as anaphora</secondary>
       </indexterm>
@@ -1515,7 +1515,7 @@
       <valsi>ra</valsi>,
       and
       <valsi>ru</valsi>,
-      except that they are pro-bridi, and therefore repeat bridi, not sumti &ndash; specifically, main sentence bridi. Any bridi that are embedded within other bridi, such as relative clauses or abstractions, are not counted. Like the cmavo of the broda-series, the cmavo of the go'i-series copy all sumti with them. This makes
+      except that they are pro-bridi, and therefore repeat bridi, not sumti &ndash; specifically, main sentence bridi. Any bridi that are embedded within other bridi, such as relative clauses or abstractions, are not counted. Like the cmavo of the <phrase xml:lang="jbo">broda</phrase>-series, the cmavo of the <phrase xml:lang="jbo">go'i</phrase>-series copy all sumti with them. This makes
       <valsi>go'i</valsi>
       by itself convenient for answering a question affirmatively, or for repeating the last bridi, possibly with new sumti:
     </para>
@@ -1543,13 +1543,13 @@
     </example>
     <para role="indent">
       <indexterm type="lojban-word"><primary>cei</primary></indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>assigning pro-<phrase xml:lang="jbo">bridi</phrase> for permanent reference</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>assigning pro-bridi for permanent reference</secondary>
       </indexterm>
       Note that
       <xref linkend="example-random-id-qLn5" />
       means the same as
       <xref linkend="example-random-id-UFJf" />,
-      but without the bother of assigning an actual broda-series word to the first bridi. For long-term reference, use
+      but without the bother of assigning an actual <phrase xml:lang="jbo">broda</phrase>-series word to the first bridi. For long-term reference, use
       <jbophrase>go'i cei broda</jbophrase>
       or the like, analogously to
       <jbophrase>ri goi ko'a</jbophrase>
@@ -1557,7 +1557,7 @@
       <xref linkend="example-random-id-xIRG" />.
     </para>
     <para>
-      The remaining four cmavo of the go'i-series are provided for convenience or for achieving special effects. The cmavo
+      The remaining four cmavo of the <phrase xml:lang="jbo">go'i</phrase>-series are provided for convenience or for achieving special effects. The cmavo
       <valsi>go'e</valsi>
       means the same as
       <jbophrase>go'ixire</jbophrase>:
@@ -1625,7 +1625,7 @@
       <valsi>go'e</valsi>.
     </para>
 
-    <para>Descriptions based on go'i-series cmavo can be very useful for repeating specific sumti of previous bridi:</para>
+    <para>Descriptions based on <phrase xml:lang="jbo">go'i</phrase>-series cmavo can be very useful for repeating specific sumti of previous bridi:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-hwau">
       <title><anchor xml:id="c7e6d12" /></title>
 
@@ -1725,7 +1725,7 @@
       </indexterm>
       Finally,
       <valsi>ra'o</valsi>
-      is a cmavo that can be appended to any go'i-series cmavo, or indeed any cmavo of selma'o GOhA, to signal that pro-sumti or pro-bridi cmavo in the antecedent are to be repeated literally and reinterpreted in their new context. Normally, any pro-sumti used within the antecedent of the pro-bridi keep their meanings intact. In the presence of
+      is a cmavo that can be appended to any <phrase xml:lang="jbo">go'i</phrase>-series cmavo, or indeed any cmavo of selma'o GOhA, to signal that pro-sumti or pro-bridi cmavo in the antecedent are to be repeated literally and reinterpreted in their new context. Normally, any pro-sumti used within the antecedent of the pro-bridi keep their meanings intact. In the presence of
       <valsi>ra'o</valsi>,
       however, their meanings must be reinterpreted with reference to the new environment. If someone says to you:
     </para>
@@ -1768,17 +1768,17 @@
       <xref linkend="example-random-id-9hf5" />.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> in quotations</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-bridi in quotations</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ri</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> in quotations</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ri</phrase>-series</primary><secondary>pro-sumti in quotations</secondary>
       </indexterm>
       The anaphoric pro-sumti of this section can be used in quotations, but never refer to any of the supporting text outside the quotation, since speakers presumably do not know that they may be quoted by someone else.
     </para>
 
     <para>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> in quotation series</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-bridi in quotation series</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ri</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> in quotation series</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ri</phrase>-series</primary><secondary>pro-sumti in quotation series</secondary>
       </indexterm>
       However, a
       <valsi>ri</valsi>-series or
@@ -1804,25 +1804,25 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase> in narrative about quotation</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>pro-bridi in narrative about quotation</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ri</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> in narrative about quotation</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ri</phrase>-series</primary><secondary>pro-sumti in narrative about quotation</secondary>
       </indexterm>
       Of course, there is no problem with narrative material referring to something within a quotation: people who quote, unlike people who are quoted, are aware of what they are doing.
     </para>
   </section>
   <section xml:id="section-zohe-cohe-series">
-    <title><anchor xml:id="c7s7" />Indefinite pro-sumti and pro-bridi: the zo'e-series and the co'e-series</title>
+    <title><anchor xml:id="c7s7" />Indefinite pro-sumti and pro-bridi: the <phrase xml:lang="jbo">zo'e</phrase>-series and the <phrase xml:lang="jbo">co'e</phrase>-series</title>
     <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>zo'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>zo'e-series</series>
+        <series><phrase xml:lang="jbo">zo'e</phrase>-series</series>
         <description>the obvious value</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>zu'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>zo'e-series</series>
+        <series><phrase xml:lang="jbo">zo'e</phrase>-series</series>
         <description>the typical value</description>
       </cmavo-entry>
 
@@ -1830,7 +1830,7 @@
       <cmavo-entry>
         <cmavo>zi'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>zo'e-series</series>
+        <series><phrase xml:lang="jbo">zo'e</phrase>-series</series>
         <description>the nonexistent value</description>
       </cmavo-entry>
 
@@ -1838,44 +1838,44 @@
       <cmavo-entry>
         <cmavo>co'e</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>co'e-series</series>
+        <series><phrase xml:lang="jbo">co'e</phrase>-series</series>
         <description>has the obvious relationship</description>
       </cmavo-entry>
 
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary>typical value</primary><secondary>contrasted with elliptical value for <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>typical value</primary><secondary>contrasted with elliptical value for sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>elliptical value</primary><secondary>contrasted with typical value for <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>elliptical value</primary><secondary>contrasted with typical value for sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>elliptical <phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
-      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>as place-holder for <phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>elliptical sumti</primary></indexterm>
+      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>as place-holder for sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>elliptical pro-<phrase xml:lang="jbo">bridi</phrase></primary></indexterm>
-      <indexterm type="general"><primary>indefinite pro-<phrase xml:lang="jbo">bridi</phrase></primary></indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>unspecified</secondary>
+      <indexterm type="general"><primary>elliptical pro-bridi</primary></indexterm>
+      <indexterm type="general"><primary>indefinite pro-bridi</primary></indexterm>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>unspecified</secondary>
       </indexterm>
-      <indexterm type="general"><primary>elliptical pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
-      <indexterm type="general"><primary>indefinite pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">co'e</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>elliptical pro-sumti</primary></indexterm>
+      <indexterm type="general"><primary>indefinite pro-sumti</primary></indexterm>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">co'e</phrase>-series</primary><secondary>pro-bridi</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">zo'e</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">zo'e</phrase>-series</primary><secondary>pro-sumti</secondary>
       </indexterm>
-      The cmavo of the zo'e-series represent indefinite, unspecified sumti. The cmavo
+      The cmavo of the <phrase xml:lang="jbo">zo'e</phrase>-series represent indefinite, unspecified sumti. The cmavo
       <valsi>zo'e</valsi>
       represents an elliptical value for this sumti place; it is the optional spoken place holder when a sumti is skipped without being specified. Note that the elliptical value is not always the typical value. The properties of ellipsis lead to an elliptical sumti being defined as
       <quote>whatever I want it to mean but haven't bothered to figure out, or figure out how to express</quote>.
     </para>
     <para>The word <valsi>zo'e</valsi> looks like a mere convenience, but it is foundational. It is a constant that refers to whatever things the context supplies, one or many. The definitions of the descriptors build on it: the definition of <jbophrase>lo broda</jbophrase> is <jbophrase>zo'e noi ke'a broda</jbophrase>, <quote>the contextually-supplied things, which broda</quote>. The traditional gloss <quote>whatever I want it to mean</quote> is loose, but the looseness concerns how the context supplies the referents, or how the speaker politely leaves them unspoken. It does not concern the reference itself. There is no hidden quantifier, and once the context has supplied the referents, they stay fixed.</para>
     <para role="status-note" condition="status:llg-ratified;date:2020-04-18">
-      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>as constant in <phrase xml:lang="jbo">gadri</phrase> expansion</secondary>
+      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>as constant in gadri expansion</secondary>
       </indexterm>
       This account, and the definitions of the descriptors that build on it, are part of the ratified reform of the articles (see
       <xref linkend="section-quantified-descriptions" />).
     </para>
     <para>
-      <indexterm type="general"><primary>typical <phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>typical</secondary>
+      <indexterm type="general"><primary>typical sumti</primary></indexterm>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>typical</secondary>
       </indexterm>
       The cmavo
       <valsi>zu'i</valsi>,
@@ -1915,9 +1915,9 @@
       places.
     </para>
     <para>
-      <indexterm type="general"><primary>irrelevant</primary><secondary>specifying of <phrase xml:lang="jbo">sumti</phrase> place</secondary>
+      <indexterm type="general"><primary>irrelevant</primary><secondary>specifying of sumti place</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>irrelevant to relationship</secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>irrelevant to relationship</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>zi'o</primary></indexterm>
       Finally, the cmavo
@@ -1976,7 +1976,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>zi'o</primary><secondary>as creating new <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary>zi'o</primary><secondary>as creating new selbri</secondary>
       </indexterm>
       Note: The use of
       <valsi>zi'o</valsi>
@@ -2031,13 +2031,13 @@
       <valsi>zi'o</valsi>) sumti.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>co'e</primary><secondary>as <phrase xml:lang="jbo">selbri</phrase> place-holder</secondary>
+      <indexterm type="lojban-word"><primary>co'e</primary><secondary>as selbri place-holder</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase></primary><secondary>omitting with &quot;<phrase xml:lang="jbo">co'e</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>selbri</primary><secondary>omitting with &quot;<phrase xml:lang="jbo">co'e</phrase>&quot;</secondary>
       </indexterm>
       The pro-bridi
       <valsi>co'e</valsi>
-      (which by itself constitutes the co'e-series of selma'o GOhA) represents the elliptical selbri. Lojban grammar does not allow the speaker to merely omit a selbri from a bridi, although any or all sumti may be freely omitted. Being vague about a relationship requires the use of
+      (which by itself constitutes the <phrase xml:lang="jbo">co'e</phrase>-series of selma'o GOhA) represents the elliptical selbri. Lojban grammar does not allow the speaker to merely omit a selbri from a bridi, although any or all sumti may be freely omitted. Being vague about a relationship requires the use of
       <valsi>co'e</valsi>
       as a selbri place-holder:
     </para>
@@ -2067,45 +2067,45 @@
       <xref linkend="section-BAI" />) also belongs to the same group of cmavo.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">zo'e</phrase>-series</primary><secondary>compared with &quot;<phrase xml:lang="jbo">do'i</phrase>&quot; as indefinite pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">zo'e</phrase>-series</primary><secondary>compared with &quot;<phrase xml:lang="jbo">do'i</phrase>&quot; as indefinite pro-sumti</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>do'i</primary><secondary>compared with <phrase xml:lang="jbo">zo'e</phrase>-series as indefinite pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary>do'i</primary><secondary>compared with <phrase xml:lang="jbo">zo'e</phrase>-series as indefinite pro-sumti</secondary>
       </indexterm>
       Note that
       <valsi>do'i</valsi>,
-      of the di'u-series, is also a kind of indefinite pro-sumti: it is indefinite in referent, but is restricted to referring only to an utterance.
+      of the <phrase xml:lang="jbo">di'u</phrase>-series, is also a kind of indefinite pro-sumti: it is indefinite in referent, but is restricted to referring only to an utterance.
     </para>
 
   </section>
   <section xml:id="section-voha-series">
-    <title><anchor xml:id="c7s8" />Reflexive and reciprocal pro-sumti: the vo'a-series</title>
+    <title><anchor xml:id="c7s8" />Reflexive and reciprocal pro-sumti: the <phrase xml:lang="jbo">vo'a</phrase>-series</title>
     <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>vo'a</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>vo'a-series</series>
+        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x1</place> of this bridi </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>vo'a-series</series>
+        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x2</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>vo'a-series</series>
+        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x3</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>vo'a-series</series>
+        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x4</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>vo'a-series</series>
+        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x5</place> of this bridi</description>
       </cmavo-entry>
 
@@ -2125,15 +2125,15 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary>reciprocal pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
-      <indexterm type="general"><primary>reflexive pro-<phrase xml:lang="jbo">sumti</phrase></primary></indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>referring to place of same <phrase xml:lang="jbo">bridi</phrase> with <phrase xml:lang="jbo">vo'a</phrase>-series</secondary>
+      <indexterm type="general"><primary>reciprocal pro-sumti</primary></indexterm>
+      <indexterm type="general"><primary>reflexive pro-sumti</primary></indexterm>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>referring to place of same bridi with <phrase xml:lang="jbo">vo'a</phrase>-series</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary><phrase xml:lang="jbo">vo'a</phrase>-series</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary><phrase xml:lang="jbo">vo'a</phrase>-series</secondary>
       </indexterm>
-      <indexterm type="general"><primary>anaphora</primary><secondary>pro-<phrase xml:lang="jbo">sumti vo'a</phrase>-series as</secondary>
+      <indexterm type="general"><primary>anaphora</primary><secondary>pro-sumti <phrase xml:lang="jbo">vo'a</phrase>-series as</secondary>
       </indexterm>
-      The cmavo of the vo'a-series are pro-sumti anaphora, like those of the ri-series, but have a specific function. These cmavo refer to the other places of the same bridi; the five of them represent up to five places. The same vo'a-series cmavo mean different things in different bridi. Some examples:
+      The cmavo of the <phrase xml:lang="jbo">vo'a</phrase>-series are pro-sumti anaphora, like those of the <phrase xml:lang="jbo">ri</phrase>-series, but have a specific function. These cmavo refer to the other places of the same bridi; the five of them represent up to five places. The same <phrase xml:lang="jbo">vo'a</phrase>-series cmavo mean different things in different bridi. Some examples:
     </para>
 
     <example xml:id="example-random-id-qLqT" role="interlinear-gloss-example">
@@ -2159,7 +2159,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>referring to place of different <phrase xml:lang="jbo">bridi</phrase> with <phrase xml:lang="jbo">go'i</phrase>-series</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>referring to place of different bridi with <phrase xml:lang="jbo">go'i</phrase>-series</secondary>
       </indexterm>
       To refer to places of neighboring bridi, constructions like
       <jbophrase>lo se go'i ku</jbophrase>
@@ -2168,15 +2168,15 @@
     </para>
     <para>
       <indexterm type="general"><primary>vice versa</primary><secondary>English</secondary>
-        <tertiary>expressing with <phrase xml:lang="jbo">vo'a</phrase>-series pro-<phrase xml:lang="jbo">sumti</phrase> and <phrase xml:lang="jbo">soi</phrase></tertiary>
+        <tertiary>expressing with <phrase xml:lang="jbo">vo'a</phrase>-series pro-sumti and <phrase xml:lang="jbo">soi</phrase></tertiary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">vo'a</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> use in expressing reciprocity with &quot;<phrase xml:lang="jbo">soi</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">vo'a</phrase>-series</primary><secondary>pro-sumti use in expressing reciprocity with &quot;<phrase xml:lang="jbo">soi</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>soi</primary><secondary>use in expressing reciprocity with <phrase xml:lang="jbo">vo'a</phrase>-series pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="lojban-word"><primary>soi</primary><secondary>use in expressing reciprocity with <phrase xml:lang="jbo">vo'a</phrase>-series pro-sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>reciprocity</primary><secondary>expressing with <phrase xml:lang="jbo">vo'a</phrase>-series pro-<phrase xml:lang="jbo">sumti</phrase> and &quot;<phrase xml:lang="jbo">soi</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>reciprocity</primary><secondary>expressing with <phrase xml:lang="jbo">vo'a</phrase>-series pro-sumti and &quot;<phrase xml:lang="jbo">soi</phrase>&quot;</secondary>
       </indexterm>
-      The cmavo of the vo'a-series are also used with
+      The cmavo of the <phrase xml:lang="jbo">vo'a</phrase>-series are also used with
       <valsi>soi</valsi>
       (of selma'o SOI) to precisely express reciprocity, which in English is imprecisely expressed with a discursive phrase like
       <quote>vice versa</quote>:
@@ -2205,7 +2205,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>soi</primary><secondary>with one following <phrase xml:lang="jbo">sumti</phrase>; convention</secondary>
+      <indexterm type="lojban-word"><primary>soi</primary><secondary>with one following sumti; convention</secondary>
       </indexterm>
       The significance of
       <jbophrase>soi vo'a vo'e</jbophrase>
@@ -2231,7 +2231,7 @@
       </indexterm>
       <indexterm type="general"><primary>reciprocity</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">soi</phrase>&quot;</secondary>
       </indexterm>
-      Of course, other places can be involved, and other sumti may be used in place of vo'a-series cmavo, provided those other sumti can be reasonably understood as referring to the same things mentioned in the bridi proper. Here are several examples that mean the same thing:
+      Of course, other places can be involved, and other sumti may be used in place of <phrase xml:lang="jbo">vo'a</phrase>-series cmavo, provided those other sumti can be reasonably understood as referring to the same things mentioned in the bridi proper. Here are several examples that mean the same thing:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-rqNJ">
       <title><anchor xml:id="c7e8d5" /><indexterm type="general"><primary>vice versa</primary></indexterm></title>
@@ -2289,9 +2289,9 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary>questions</primary><secondary><phrase xml:lang="jbo">sumti</phrase></secondary>
+      <indexterm type="general"><primary>questions</primary><secondary>sumti</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ma</primary><secondary>as <phrase xml:lang="jbo">sumti</phrase> question</secondary>
+      <indexterm type="lojban-word"><primary>ma</primary><secondary>as sumti question</secondary>
       </indexterm>
       Lojban questions are more fully explained in
       <xref linkend="section-questions-and-answers" />,
@@ -2317,13 +2317,13 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>mo</primary><secondary>compared with &quot;<phrase xml:lang="jbo">go'i</phrase>&quot; in overriding of arguments</secondary>
       </indexterm>
-      <indexterm type="general"><primary>questions</primary><secondary><phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="general"><primary>questions</primary><secondary>selbri</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>mo</primary><secondary>as <phrase xml:lang="jbo">selbri</phrase> question</secondary>
+      <indexterm type="lojban-word"><primary>mo</primary><secondary>as selbri question</secondary>
       </indexterm>
       The cmavo
       <valsi>mo</valsi>,
-      on the other hand, asks for a selbri which makes the question bridi true. If the answer is a full bridi, then the arguments of the answer override the arguments in the question, in the same manner as the go'i-series cmavo. A simple example is:
+      on the other hand, asks for a selbri which makes the question bridi true. If the answer is a full bridi, then the arguments of the answer override the arguments in the question, in the same manner as the <phrase xml:lang="jbo">go'i</phrase>-series cmavo. A simple example is:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Ih10">
       <title><anchor xml:id="c7e9d2" /></title>
@@ -2396,7 +2396,7 @@
       </indexterm>
       <indexterm type="general"><primary>multiple &quot;<phrase xml:lang="jbo">ma</phrase>&quot;</primary><secondary>as multiple questions</secondary>
       </indexterm>
-      <indexterm type="general"><primary>multiple questions in one <phrase xml:lang="jbo">bridi</phrase></primary><secondary>expressing</secondary>
+      <indexterm type="general"><primary>multiple questions in one bridi</primary><secondary>expressing</secondary>
       </indexterm>
       When
       <valsi>ma</valsi>
@@ -2422,9 +2422,9 @@
 
       </cmavo-entry>
     </cmavo-list>
-    <para role="indent"><indexterm type="general"><primary>relative clauses</primary><secondary>use of &quot;<phrase xml:lang="jbo">ke'a</phrase>&quot; for referral to relativized <phrase xml:lang="jbo">sumti</phrase> in</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>ke'a</primary><secondary>for relativized <phrase xml:lang="jbo">sumti</phrase> in relative clauses</secondary>
-      </indexterm><indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>for relativized <phrase xml:lang="jbo">sumti</phrase> in relative clauses</secondary>
+    <para role="indent"><indexterm type="general"><primary>relative clauses</primary><secondary>use of &quot;<phrase xml:lang="jbo">ke'a</phrase>&quot; for referral to relativized sumti in</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>ke'a</primary><secondary>for relativized sumti in relative clauses</secondary>
+      </indexterm><indexterm type="general"><primary>pro-sumti</primary><secondary>for relativized sumti in relative clauses</secondary>
       </indexterm>This pro-sumti is used in relative clauses (explained in <xref linkend="chapter-relative-clauses" />) to show how the sumti being relativized fits within the clause. For example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-UNBb">
       <title>
@@ -2495,9 +2495,9 @@
       <xref linkend="chapter-abstractions" />.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>ce'u</primary><secondary>use in specifying <phrase xml:lang="jbo">sumti</phrase> place of property in abstraction</secondary>
+      <indexterm type="lojban-word"><primary>ce'u</primary><secondary>use in specifying sumti place of property in abstraction</secondary>
       </indexterm>
-      <indexterm type="general"><primary>property abstraction</primary><secondary>specifying <phrase xml:lang="jbo">sumti</phrase> place of property with &quot;<phrase xml:lang="jbo">ce'u</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>property abstraction</primary><secondary>specifying sumti place of property with &quot;<phrase xml:lang="jbo">ce'u</phrase>&quot;</secondary>
       </indexterm>
       In brief: Every property abstraction specifies a property of one of the sumti in it; that sumti place is filled by using
       <valsi>ce'u</valsi>. This convention enables us to distinguish clearly between:
@@ -2531,48 +2531,48 @@
     </example>
   </section>
   <section xml:id="section-da-buha-series">
-    <title><anchor xml:id="c7s12" />Bound variable pro-sumti and pro-bridi: the da-series and the bu'a-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>da</cmavo>        <selmaho>KOhA</selmaho>        <series>da-series</series>
+    <title><anchor xml:id="c7s12" />Bound variable pro-sumti and pro-bridi: the <phrase xml:lang="jbo">da</phrase>-series and the <phrase xml:lang="jbo">bu'a</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>da</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">da</phrase>-series</series>
         <description>something-1 </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>de</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>da-series</series>
+        <series><phrase xml:lang="jbo">da</phrase>-series</series>
         <description>something-2</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>di</cmavo>
         <selmaho>KOhA</selmaho>
-        <series>da-series</series>
+        <series><phrase xml:lang="jbo">da</phrase>-series</series>
         <description>something-3</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>bu'a</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>bu'a-series</series>
+        <series><phrase xml:lang="jbo">bu'a</phrase>-series</series>
         <description>some-predicate-1</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>bu'e</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>bu'a-series</series>
+        <series><phrase xml:lang="jbo">bu'a</phrase>-series</series>
         <description>some-predicate-2</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>bu'i</cmavo>
         <selmaho>GOhA</selmaho>
-        <series>bu'a-series</series>
+        <series><phrase xml:lang="jbo">bu'a</phrase>-series</series>
         <description>some-predicate-3</description>
       </cmavo-entry>
 
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">bu'a</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> for bound variables</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">bu'a</phrase>-series</primary><secondary>pro-sumti for bound variables</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">da</phrase>-series</primary><secondary>pro-<phrase xml:lang="jbo">sumti</phrase> for bound variables</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">da</phrase>-series</primary><secondary>pro-sumti for bound variables</secondary>
       </indexterm>
       Bound variables belong to the predicate-logic part of Lojban, and are listed here for completeness only. Their semantics is explained in
       <xref linkend="chapter-quantifiers" />. It is worth mentioning that the Lojban translation of
@@ -2600,22 +2600,22 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase> assignment</primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>pro-bridi assignment</primary><secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase> assignment</primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>pro-sumti assignment</primary><secondary>stability of</secondary>
       </indexterm>
       How long does a pro-sumti or pro-bridi remain stable? In other words, once we know the referent of a pro-sumti or pro-bridi, how long can we be sure that future uses of the same cmavo have the same referent? The answer to this question depends on which series the cmavo belongs to.
     </para>
     <para>
-      <indexterm type="general"><primary>bound variable pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>bound variable pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>assignable pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>explicit cancellation of by rebinding</secondary>
+      <indexterm type="general"><primary>assignable pro-sumti</primary><secondary>explicit cancellation of by rebinding</secondary>
       </indexterm>
-      <indexterm type="general"><primary>assignable pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>assignable pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>personal pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>personal pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>personal pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>implicit cancellation of by change of speaker/listener</secondary>
+      <indexterm type="general"><primary>personal pro-sumti</primary><secondary>implicit cancellation of by change of speaker/listener</secondary>
       </indexterm>
       Personal pro-sumti are stable until there is a change of speaker or listener, possibly signaled by a vocative. Assignable pro-sumti and pro-bridi last indefinitely or until rebound with
       <valsi>goi</valsi>
@@ -2624,27 +2624,27 @@
       <xref linkend="section-notes-on-variables" />.
     </para>
     <para>
-      <indexterm type="general"><primary>anaphoric pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>anaphoric pro-bridi</primary><secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>anaphoric pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>anaphoric pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>ke'a</primary>
         <secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>reflexive pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>reflexive pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>utterance pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>utterance pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
       Utterance pro-sumti are stable only within the utterance in which they appear; similarly, reflexive pro-sumti are stable only within the bridi in which they appear; and
       <valsi>ke'a</valsi>
       is stable only within its relative clause. Anaphoric pro-sumti and pro-bridi are stable only within narrow limits depending on the rules for the particular cmavo.
     </para>
     <para>
-      <indexterm type="general"><primary>indefinite pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>indefinite pro-bridi</primary><secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>indefinite pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>indefinite pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>demonstrative pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>stability of</secondary>
+      <indexterm type="general"><primary>demonstrative pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
       Demonstrative pro-sumti, indefinite pro-sumti and pro-bridi, and sumti and bridi questions potentially change referents every time they are used.
     </para>
@@ -2653,13 +2653,13 @@
     <para>
       <indexterm type="lojban-word"><primary>da'o</primary><secondary>syntax of</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>da'o</primary><secondary>for cancellation of pro-<phrase xml:lang="jbo">sumti</phrase>/pro-<phrase xml:lang="jbo">bridi</phrase> assignment</secondary>
+      <indexterm type="lojban-word"><primary>da'o</primary><secondary>for cancellation of pro-sumti/pro-bridi assignment</secondary>
       </indexterm>
-      <indexterm type="general"><primary>cancellation of pro-<phrase xml:lang="jbo">sumti</phrase>/pro-<phrase xml:lang="jbo">bridi</phrase> assignment</primary><secondary>with &quot;<phrase xml:lang="jbo">da'o</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>cancellation of pro-sumti/pro-bridi assignment</primary><secondary>with &quot;<phrase xml:lang="jbo">da'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase> assignment</primary><secondary>explicit cancellation of with &quot;<phrase xml:lang="jbo">da'o</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>pro-bridi assignment</primary><secondary>explicit cancellation of with &quot;<phrase xml:lang="jbo">da'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase> assignment</primary><secondary>explicit cancellation of with &quot;<phrase xml:lang="jbo">da'o</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>pro-sumti assignment</primary><secondary>explicit cancellation of with &quot;<phrase xml:lang="jbo">da'o</phrase>&quot;</secondary>
       </indexterm>
       However, there are ways to cancel all pro-sumti and pro-bridi, so that none of them have known referents. (Some, such as
       <valsi>mi</valsi>,
@@ -2671,13 +2671,13 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase> assignment</primary><secondary>&quot;<phrase xml:lang="jbo">no'i</phrase>&quot; effect on</secondary>
+      <indexterm type="general"><primary>pro-bridi assignment</primary><secondary>&quot;<phrase xml:lang="jbo">no'i</phrase>&quot; effect on</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase> assignment</primary><secondary>&quot;<phrase xml:lang="jbo">no'i</phrase>&quot; effect on</secondary>
+      <indexterm type="general"><primary>pro-sumti assignment</primary><secondary>&quot;<phrase xml:lang="jbo">no'i</phrase>&quot; effect on</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>no'i</primary><secondary>effect on pro-<phrase xml:lang="jbo">sumti</phrase>/pro-<phrase xml:lang="jbo">bridi</phrase> assignments</secondary>
+      <indexterm type="lojban-word"><primary>no'i</primary><secondary>effect on pro-sumti/pro-bridi assignments</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ni'o</primary><secondary>effect on pro-<phrase xml:lang="jbo">sumti</phrase>/pro-<phrase xml:lang="jbo">bridi</phrase> assignments</secondary>
+      <indexterm type="lojban-word"><primary>ni'o</primary><secondary>effect on pro-sumti/pro-bridi assignments</secondary>
       </indexterm>
       In addition, the cmavo
       <valsi>ni'o</valsi>
@@ -2709,7 +2709,7 @@
       <content><place>x1</place> is identical with <place>x2</place>, <place>x3</place>, ...</content>
     </definition>
     <para>
-      <indexterm type="lojban-word"><primary>du</primary><secondary>rationale for selection of <phrase xml:lang="jbo">selma'o</phrase> for</secondary>
+      <indexterm type="lojban-word"><primary>du</primary><secondary>rationale for selection of selma'o for</secondary>
       </indexterm>
       and appears in selma'o GOhA for reasons of convenience: it is not a pro-bridi.
       <valsi>du</valsi>
@@ -2784,7 +2784,7 @@
   </section>
   <section xml:id="section-anaphoric-rafsi">
     <title><anchor xml:id="c7s15" />lujvo based on pro-sumti</title>
-    <para>      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary><phrase xml:lang="jbo">rafsi</phrase> for</secondary>      </indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>based on pro-<phrase xml:lang="jbo">sumti</phrase></secondary>      </indexterm>      There exist rafsi allocated to a few cmavo of selma'o KOhA. (See
+    <para>      <indexterm type="general"><primary>pro-sumti</primary><secondary>rafsi for</secondary>      </indexterm>      <indexterm type="general"><primary>rafsi</primary><secondary>based on pro-sumti</secondary>      </indexterm>      There exist rafsi allocated to a few cmavo of selma'o KOhA. (See
       <xref linkend="section-koha-summary" />
       for a complete list.) The obvious way to use them is as internal sumti, filling in an appropriate place of the gismu or lujvo to which they are attached; as such, they stand in the seltau position, before the rafsi of the gismu or lujvo whose place they fill.
     </para>
@@ -2793,9 +2793,9 @@
       <indexterm type="general"><primary>you-talk</primary><secondary>example</secondary>
       </indexterm>
 
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti rafsi</phrase></primary><secondary>effect of on place structure of <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>pro-sumti rafsi</primary><secondary>effect of on place structure of lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>pro-<phrase xml:lang="jbo">sumti rafsi</phrase> effect on place structure of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>pro-sumti rafsi effect on place structure of</secondary>
       </indexterm>
       Thus
       <valsi>donta'a</valsi>,
@@ -2821,7 +2821,7 @@
     </para>
     <para>
 
-      <indexterm type="general"><primary>you-<phrase xml:lang="jbo">cmavo</phrase></primary><secondary>example</secondary>
+      <indexterm type="general"><primary>you-cmavo</primary><secondary>example</secondary>
       </indexterm>
       On the other hand, the lujvo
       <valsi>donma'o</valsi>,
@@ -2851,7 +2851,7 @@
       <valsi>do</valsi>.
     </para>
     <para>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti rafsi</phrase></primary><secondary>anticipated use of for abbreviating inconvenient forms</secondary>
+      <indexterm type="general"><primary>pro-sumti rafsi</primary><secondary>anticipated use of for abbreviating inconvenient forms</secondary>
       </indexterm>
       An anticipated use of rafsi for cmavo in the
       <valsi>fo'a</valsi>
@@ -2872,9 +2872,9 @@
       <indexterm type="general"><primary>beverage</primary><secondary>example</secondary>
       </indexterm>
 
-      <indexterm type="lojban-word"><primary>zi'o</primary><secondary><phrase xml:lang="jbo">rafsi</phrase> of &quot;<phrase xml:lang="jbo">zi'o</phrase>&quot;; effect of on place structure of <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="lojban-word"><primary>zi'o</primary><secondary>rafsi of &quot;<phrase xml:lang="jbo">zi'o</phrase>&quot;; effect of on place structure of lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>&quot;<phrase xml:lang="jbo">zi'o</phrase>&quot; <phrase xml:lang="jbo">rafsi</phrase> effect on place structure of</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>&quot;<phrase xml:lang="jbo">zi'o</phrase>&quot; rafsi effect on place structure of</secondary>
       </indexterm>
       Finally, lujvo involving
       <valsi>zi'o</valsi>
@@ -2897,7 +2897,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi rafsi</phrase></primary><secondary>as producing context-dependent meanings</secondary>
+      <indexterm type="general"><primary>pro-bridi rafsi</primary><secondary>as producing context-dependent meanings</secondary>
       </indexterm>
       The pro-bridi
       <valsi>co'e</valsi>,
@@ -2910,7 +2910,7 @@
   </section>
   <section xml:id="section-koha-summary">
     <title><anchor xml:id="c7s16" />KOhA cmavo by series</title>
-    <para>mi-series</para>    <cmavo-list>      <cmavo-entry>        <cmavo>mi</cmavo>        <description>          I (rafsi:
+    <para><phrase xml:lang="jbo">mi</phrase>-series</para>    <cmavo-list>      <cmavo-entry>        <cmavo>mi</cmavo>        <description>          I (rafsi:
           <rafsi>mib</rafsi>)
         </description>
       </cmavo-entry>
@@ -2945,7 +2945,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">ti-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">ti</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>ti</cmavo>
@@ -2970,7 +2970,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">di'u-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">di'u</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>di'u</cmavo>
@@ -3006,7 +3006,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">ko'a-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">ko'a</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>ko'a</cmavo>
@@ -3059,7 +3059,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">ri-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">ri</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>ri</cmavo>
@@ -3075,7 +3075,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">zo'e-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">zo'e</phrase>-series</para>
     <cmavo-list>
 
       <cmavo-entry>
@@ -3095,7 +3095,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">vo'a-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">vo'a</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>vo'a</cmavo>
@@ -3119,7 +3119,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">da-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">da</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>da</cmavo>
@@ -3160,7 +3160,7 @@
     <title><anchor xml:id="c7s17" />GOhA and other pro-bridi by series</title>
 
 
-    <para>broda-series (not GOhA):</para>
+    <para><phrase xml:lang="jbo">broda</phrase>-series (not GOhA):</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>broda</cmavo>
@@ -3184,7 +3184,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">go'i-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">go'i</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>go'i</cmavo>
@@ -3216,7 +3216,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent">bu'a-series</para>
+    <para role="noindent"><phrase xml:lang="jbo">bu'a</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>bu'a</cmavo>
@@ -3265,12 +3265,12 @@
       <cmavo-entry>
         <cmavo>goi</cmavo>
         <selmaho>GOI</selmaho>
-        <description>pro-sumti assignment (ko'a-series)</description>
+        <description>pro-sumti assignment (<phrase xml:lang="jbo">ko'a</phrase>-series)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>cei</cmavo>
         <selmaho>CEI</selmaho>
-        <description>pro-bridi assignment (broda-series)</description>
+        <description>pro-bridi assignment (<phrase xml:lang="jbo">broda</phrase>-series)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ra'o</cmavo>

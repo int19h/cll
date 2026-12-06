@@ -7,7 +7,7 @@
   </mediaobject>
   <section xml:id="section-why-lujvo">
     <title><anchor xml:id="c12s1" />Why have lujvo?</title>
-    <para>The Lojban vocabulary is founded on its list of 1350-plus gismu, made up by combining word lists from various sources. These gismu are not intended to be either a complete vocabulary for the language nor a minimal list of semantic primitives. Instead, the gismu list serves as a basis for the creation of compound words, or lujvo. The intention is that (except in certain semantically broad but shallow fields such as cultures, nations, foods, plants, and animals) suitable lujvo can be devised to cover the ten million or so concepts expressible in all the world's languages taken together. Grammatically, lujvo behave just like gismu: they have place structures and function as selbri.</para>    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>compared with <phrase xml:lang="jbo">tanru</phrase></secondary>      </indexterm>      There is a close relationship between lujvo and tanru. In fact, lujvo are condensed forms of tanru:    </para>
+    <para>The Lojban vocabulary is founded on its list of 1350-plus gismu, made up by combining word lists from various sources. These gismu are not intended to be either a complete vocabulary for the language nor a minimal list of semantic primitives. Instead, the gismu list serves as a basis for the creation of compound words, or lujvo. The intention is that (except in certain semantically broad but shallow fields such as cultures, nations, foods, plants, and animals) suitable lujvo can be devised to cover the ten million or so concepts expressible in all the world's languages taken together. Grammatically, lujvo behave just like gismu: they have place structures and function as selbri.</para>    <para>      <indexterm type="general"><primary>lujvo</primary><secondary>compared with tanru</secondary>      </indexterm>      There is a close relationship between lujvo and tanru. In fact, lujvo are condensed forms of tanru:    </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-m9zv">
       <title><anchor xml:id="c12e1d1" /></title>
 
@@ -46,16 +46,16 @@
       <xref linkend="section-be-sumti" />) to incorporate sumti into the middle of the lujvo.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>rationale for</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>rationale for</secondary>
       </indexterm>
       <indexterm type="general"><primary>creative understanding</primary></indexterm>
       So why have lujvo? Primarily to reduce semantic ambiguity. On hearing a tanru, there is a burden on the listener to figure out what the tanru might mean. Adding further terms to the tanru reduces ambiguity in one sense, by providing more information; but it increases ambiguity in another sense, because there are more and more tanru joints, each with an ambiguous significance. Since lujvo, like other brivla, have a fixed place structure and a single meaning, encapsulating a commonly-used tanru into a lujvo relieves the listener of the burden of creative understanding. In addition, lujvo are typically shorter than the corresponding tanru.
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>guidelines</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>guidelines</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>guidelines for place structure</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>guidelines for place structure</secondary>
       </indexterm>
       <indexterm type="general"><primary>absolute laws</primary></indexterm>
       <indexterm type="general"><primary>alternative guidelines</primary></indexterm>
@@ -64,7 +64,7 @@
 
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary><phrase xml:lang="jbo">cmavo</phrase> incorporation</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>cmavo incorporation</secondary>
       </indexterm>
       If the tanru includes connective cmavo such as
       <valsi>bo</valsi>,
@@ -95,12 +95,12 @@
       may help.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>place structure of</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>place structure of</secondary>
       </indexterm>
       The place structure of a tanru is always the same as the place structure of its tertau. As a result, the meaning of the tanru is a modified version of the meaning of the tertau; the tanru will typically, but not always, refer to a subset of the things referred to by the tertau.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>purpose</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>purpose</secondary>
       </indexterm>
       <indexterm type="general"><primary>wine-dark sea</primary></indexterm>
       The purpose of a tanru is to join concepts together without necessarily focusing on the exact meaning of the seltau. For example, in the
@@ -160,7 +160,7 @@
       <indexterm type="general"><primary>dog house</primary><secondary>example</secondary>
       </indexterm>
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>possible meanings of</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>possible meanings of</secondary>
       </indexterm>
       <indexterm type="general"><primary>fleas</primary></indexterm>
       But is knowing the places of the tertau everything that is needed to understand the meaning of a tanru? No. To see why, let us switch to a less unlikely tanru:
@@ -247,9 +247,9 @@
   <section xml:id="section-lujvo-meanings">
     <title><anchor xml:id="c12s3" />The meaning of lujvo</title>
     <para>      This is a fairly long way to go to try and work out how to say      <quote>doghouse</quote>! The reader can take heart; we're nearly there. Recall that one of the components involved in fixing the meaning of a tanru &ndash; the one left deliberately vague &ndash; is the precise relation between the tertau and the seltau. Indeed, fixing this relation is tantamount to giving an interpretation to the ambiguous tanru.    </para>    <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>and <phrase xml:lang="jbo">seltau</phrase>/<phrase xml:lang="jbo">tertau</phrase> relationship</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>and seltau/tertau relationship</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>interpreting</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>interpreting</secondary>
       </indexterm>
       <indexterm type="general"><primary>disambiguated instance</primary></indexterm>
       A lujvo is defined by a single disambiguated instance of a tanru. That is to say, when we try to design the place structure of a lujvo, we don't need to try to discover the relation between the tertau and the seltau. We already know what kind of relation we're looking for; it's given by the specific need we wish to express, and it determines the place structure of the lujvo itself.
@@ -257,7 +257,7 @@
 
     <para>Therefore, it is generally not appropriate to simply devise lujvo and decide on place structures for them without considering one or more specific usages for the coinage. If one does not consider specifics, one will be likely to make erroneous generalizations on the relationship r.</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>design consideration for relationship</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>design consideration for relationship</secondary>
       </indexterm>
       The insight driving the rest of this chapter is this: while the relation expressed by a tanru can be very distant (e.g. Spot chasing Socks, above), the relationship singled out for disambiguation in a lujvo should be quite close. This is because lujvo-making, paralleling natural language compounding, picks out the most salient relationship r between a tertau place and a seltau place to be expressed in a single word. The relationship
       <quote>dog chases cat owned by daughter of person living in house</quote>
@@ -282,7 +282,7 @@
       (the house-dweller).
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>dropping redundant places</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping redundant places</secondary>
       </indexterm>
       The seltau-tertau relationship in the veljvo is expressed by the seltau or tertau predicate itself. Therefore, at least one of the seltau places is going to be equivalent to a tertau place. This place is thus redundant, and can be dropped from the place structure of the lujvo. As a corollary, the precise relationship between the veljvo components can be implicitly determined by finding one or more places to overlap in this way.
     </para>
@@ -293,7 +293,7 @@
       <valsi>gerku</valsi>. We can proceed as follows:
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>notation conventions</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>notation conventions</secondary>
       </indexterm>
       (The notation introduced casually in
       <xref linkend="section-tanru-meanings" />
@@ -303,7 +303,7 @@
       <valsi>gerku</valsi>.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>explicated walk-through</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>explicated walk-through</secondary>
       </indexterm>
       <indexterm type="general"><primary>new notation</primary></indexterm>
       The place structure of
@@ -376,8 +376,8 @@
   </section>
   <section xml:id="section-selecting-places">
     <title><anchor xml:id="c12s4" />Selecting places</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>basis of</secondary>      </indexterm>      The set of places of an ordinary lujvo are selected from the places of its component gismu. More precisely, the places of such a lujvo are derived from the set of places of the component gismu by eliminating unnecessary places, until just enough places remain to give an appropriate meaning to the lujvo. In general, including a place makes the concept expressed by a lujvo more general; excluding a place makes the concept more specific, because omitting the place requires assuming a standard value or range of values for it.    </para>    <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>rationale for standardization</secondary>
+    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>basis of</secondary>      </indexterm>      The set of places of an ordinary lujvo are selected from the places of its component gismu. More precisely, the places of such a lujvo are derived from the set of places of the component gismu by eliminating unnecessary places, until just enough places remain to give an appropriate meaning to the lujvo. In general, including a place makes the concept expressed by a lujvo more general; excluding a place makes the concept more specific, because omitting the place requires assuming a standard value or range of values for it.    </para>    <para>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>rationale for standardization</secondary>
       </indexterm>
       It would be possible to design the place structure of a lujvo from scratch, treating it as if it were a gismu, and working out what arguments contribute to the notion to be expressed by the lujvo. There are two reasons arguing against doing so and in favor of the procedure detailed in this chapter.
     </para>
@@ -400,11 +400,11 @@
     <para>
 
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>when first places redundant</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>when first places redundant</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">veljvo</phrase></primary><secondary>symmetrical</secondary>
+      <indexterm type="general"><primary>veljvo</primary><secondary>symmetrical</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>symmetrical</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>symmetrical</secondary>
       </indexterm>
       One pattern of lujvo-making creates what is called a
       <quote>symmetrical lujvo</quote>. A symmetrical lujvo is one based on a tanru interpretation such that the first place of the seltau is equivalent to the first place of the tertau: each component of the tanru characterizes the same object. As an illustration of this, consider the lujvo
@@ -454,9 +454,9 @@
     <para role="indent">
 
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>when first places redundant plus others</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>when first places redundant plus others</secondary>
       </indexterm>
-      <indexterm type="general"><primary>symmetrical <phrase xml:lang="jbo">veljvo</phrase></primary></indexterm>
+      <indexterm type="general"><primary>symmetrical veljvo</primary></indexterm>
       Some symmetrical veljvo have further equivalent places in addition to the respective first places. Consider the lujvo
       <valsi>tinju'i</valsi>,
       <quote>to listen</quote>
@@ -499,9 +499,9 @@
     </example>
     <para role="indent">Why so? Because not only is the j1 place (the one who pays attention) equivalent to the t1 place (the hearer), but the j2 place (the thing paid attention to) is equivalent to the t2 place (the thing heard).</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>when first place redundant with non-first</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>when first place redundant with non-first</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>asymmetrical</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>asymmetrical</secondary>
       </indexterm>
       A substantial minority of lujvo have the property that the first place of the seltau (<valsi>gerku</valsi>
       in this case) is equivalent to a place other than the first place of the tertau; such lujvo are said to be
@@ -513,7 +513,7 @@
       <xref linkend="chapter-selbri" />.)
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>effect of &quot;<phrase xml:lang="jbo">SE</phrase>&quot;</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>effect of &quot;<phrase xml:lang="jbo">SE</phrase>&quot;</secondary>
       </indexterm>
       In principle any asymmetrical lujvo could be expressed as a symmetrical lujvo. Consider
       <valsi>gerzda</valsi>, discussed in
@@ -603,14 +603,14 @@
   </section>
   <section xml:id="section-dependent-places">
     <title><anchor xml:id="c12s6" />Dependent places</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>dependent places</secondary>      </indexterm>      In order to understand which places, if any, should be completely removed from a lujvo place structure, we need to understand the concept of dependent places. One place of a brivla is said to be dependent on another if its value can be predicted from the values of one or more of the other places. For example, the g2 place of      <valsi>gerku</valsi>      is dependent on the g1 place. Why? Because when we know what fits in the g1 place (Spot, let us say, a well-known dog), then we know what fits in the g2 place (<quote>St. Bernard</quote>, let us say). In other words, when the value of the g1 place has been specified, the value of the g2 place is determined by it. Conversely, since each dog has only one breed, but each breed contains many dogs, the g1 place is not dependent on the g2 place; if we know only that some dog is a St. Bernard, we cannot tell by that fact alone which dog is meant.
+    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dependent places</secondary>      </indexterm>      In order to understand which places, if any, should be completely removed from a lujvo place structure, we need to understand the concept of dependent places. One place of a brivla is said to be dependent on another if its value can be predicted from the values of one or more of the other places. For example, the g2 place of      <valsi>gerku</valsi>      is dependent on the g1 place. Why? Because when we know what fits in the g1 place (Spot, let us say, a well-known dog), then we know what fits in the g2 place (<quote>St. Bernard</quote>, let us say). In other words, when the value of the g1 place has been specified, the value of the g2 place is determined by it. Conversely, since each dog has only one breed, but each breed contains many dogs, the g1 place is not dependent on the g2 place; if we know only that some dog is a St. Bernard, we cannot tell by that fact alone which dog is meant.
     </para>
     <para>
       For
       <valsi>zdani</valsi>, on the other hand, there is no dependency between the places. When we know the identity of a house-dweller, we have not determined the house, because a dweller may dwell in more than one house. By the same token, when we know the identity of a house, we do not know the identity of its dweller, for a house may contain more than one dweller.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>dropping dependent <phrase xml:lang="jbo">seltau</phrase> places</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping dependent seltau places</secondary>
       </indexterm>
       The rule for eliminating places from a lujvo is that dependent places provided by the seltau are eliminated. Therefore, in
       <valsi>gerzda</valsi>
@@ -720,9 +720,9 @@
 
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>dropping cross-dependent places</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping cross-dependent places</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>cross-dependent places</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>cross-dependent places</secondary>
       </indexterm>
       <indexterm type="general"><primary>cross-dependency</primary></indexterm>
       <indexterm type="general"><primary>arthropod</primary></indexterm>
@@ -756,7 +756,7 @@
 
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>dropping dependent <phrase xml:lang="jbo">tertau</phrase> places</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping dependent tertau places</secondary>
       </indexterm>
       What about the dependency of ci2 on ci1? After all, no beetle belongs to more than one species, so it would seem that the ci2 place of
       <valsi>cakcinki</valsi>
@@ -765,7 +765,7 @@
       above. However, it is a rule that dependent places are not eliminated from a lujvo when they are derived from the tertau of its veljvo. This rule is imposed to keep the place structures of lujvo from drifting too far from the tertau place structure; if a place is necessary in the tertau, it's treated as necessary in the lujvo as well.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>selecting <phrase xml:lang="jbo">tertau</phrase></secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>selecting tertau</secondary>
       </indexterm>
       <indexterm type="general"><primary>shoehorn</primary></indexterm>
       <indexterm type="general"><primary>wrong concept</primary></indexterm>
@@ -789,7 +789,7 @@
     <para>
 
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>dropping dependent places</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping dependent places</secondary>
         <tertiary>caveat</tertiary>
       </indexterm>
       <indexterm type="general"><primary>auditoriums</primary></indexterm>
@@ -821,9 +821,9 @@
   </section>
   <section xml:id="section-order-of-places">
     <title><anchor xml:id="c12s7" />Ordering lujvo places.</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place order</primary></indexterm>      So far, we have concentrated on selecting the places to go into the place structure of a lujvo. However, this is only half the story. In using selbri in Lojban, it is important to remember the right order of the sumti. With lujvo, the need to attend to the order of sumti becomes critical: the set of places selected should be ordered in such a way that a reader unfamiliar with the lujvo should be able to tell which place is which.    </para>    <para>
+    <para>      <indexterm type="general"><primary>lujvo place order</primary></indexterm>      So far, we have concentrated on selecting the places to go into the place structure of a lujvo. However, this is only half the story. In using selbri in Lojban, it is important to remember the right order of the sumti. With lujvo, the need to attend to the order of sumti becomes critical: the set of places selected should be ordered in such a way that a reader unfamiliar with the lujvo should be able to tell which place is which.    </para>    <para>
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place order</primary><secondary>rationale for standardization</secondary>
+      <indexterm type="general"><primary>lujvo place order</primary><secondary>rationale for standardization</secondary>
       </indexterm>
       If we aim to make understandable lujvo, then, we should make the order of places in the place structure follow some conventions. If this does not occur, very real ambiguities can turn up. Take for example the lujvo
       <valsi valid="maybe">jdaselsku</valsi>, meaning
@@ -878,7 +878,7 @@
     <para>
 
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place order</primary><secondary>symmetrical <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>lujvo place order</primary><secondary>symmetrical lujvo</secondary>
       </indexterm>
       <indexterm type="general"><primary>elimination process</primary></indexterm>
       We use two different ordering rules: one for symmetrical lujvo and one for asymmetrical ones. A symmetrical lujvo like
@@ -932,7 +932,7 @@
     <para>
 
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place order</primary><secondary>asymmetrical <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>lujvo place order</primary><secondary>asymmetrical lujvo</secondary>
       </indexterm>
       <indexterm type="general"><primary>animal doctor</primary><secondary>example</secondary>
       </indexterm>
@@ -978,7 +978,7 @@
   </section>
   <section xml:id="section-n-part-lujvo">
     <title><anchor xml:id="c12s8" />lujvo with more than two parts.</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place order</primary><secondary>based on 3-or-more part <phrase xml:lang="jbo">veljvo</phrase></secondary>      </indexterm>      The theory we have outlined so far is an account of lujvo with two parts. But lujvo can contain more than two parts. An example is
+    <para>      <indexterm type="general"><primary>lujvo place order</primary><secondary>based on 3-or-more part veljvo</secondary>      </indexterm>      The theory we have outlined so far is an account of lujvo with two parts. But lujvo can contain more than two parts. An example is
       <valsi valid="maybe">bavlamdei</valsi>,
       <quote>tomorrow</quote>: it is composed of the rafsi for
       <quote>future</quote>,
@@ -1019,7 +1019,7 @@
       <para>duration d1 is d2 days long (default 1) by standard d3</para>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>anomalous ordering of <phrase xml:lang="jbo">lujvo</phrase> places</primary></indexterm>
+      <indexterm type="general"><primary>anomalous ordering of lujvo places</primary></indexterm>
       While symmetrical lujvo normally put any trailing tertau places before any seltau places, the day standard is a much less important concept than the day the tomorrow follows, in the definition of
       <valsi valid="maybe">bavlamdei</valsi>. This is an example of how the guidelines presented for selecting and ordering lujvo places are just that, not laws that must be rigidly adhered to. In this case, we choose to rank places in order of relative importance. The resulting place structure is:
     </para>
@@ -1084,7 +1084,7 @@
   </section>
   <section xml:id="section-seltau-SE">
     <title><anchor xml:id="c12s9" />Eliding SE rafsi from seltau</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>dropping <phrase xml:lang="jbo">SE rafsi</phrase></secondary>      </indexterm>      A lujvo may omit the rafsi based on cmavo of selma'o SE, as well as other cmavo rafsi. Doing so makes lujvo construction for common or useful constructions shorter. Since it puts more strain on the listener who has not heard the lujvo before, the shortness of the word should not necessarily outweigh ease in understanding, especially if the lujvo refers to a rare or unusual concept.    </para>    <para>
+    <para>      <indexterm type="general"><primary>lujvo</primary><secondary>dropping SE rafsi</secondary>      </indexterm>      A lujvo may omit the rafsi based on cmavo of selma'o SE, as well as other cmavo rafsi. Doing so makes lujvo construction for common or useful constructions shorter. Since it puts more strain on the listener who has not heard the lujvo before, the shortness of the word should not necessarily outweigh ease in understanding, especially if the lujvo refers to a rare or unusual concept.    </para>    <para>
       <indexterm type="general"><primary>proposed law</primary></indexterm>
       Consider as an example the lujvo
       <valsi valid="maybe">ti'ifla</valsi>, from the veljvo
@@ -1142,7 +1142,7 @@
     </example>
     <para role="noindent">where the last place (st3) is probably some sort of legislature.</para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>abbreviated</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>abbreviated</secondary>
       </indexterm>
       Abbreviated lujvo like
       <valsi valid="maybe">ti'ifla</valsi>
@@ -1153,9 +1153,9 @@
       are given the place structure they would have with the appropriate SE added to the seltau.
     </para>
     <para>
-      <indexterm type="general"><primary>plausibility</primary><secondary>in abbreviated <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>plausibility</primary><secondary>in abbreviated lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary>abbreviated <phrase xml:lang="jbo">lujvo</phrase> and plausibility</primary></indexterm>
+      <indexterm type="general"><primary>abbreviated lujvo and plausibility</primary></indexterm>
       <indexterm type="general"><primary>implausible</primary></indexterm>
       Note that, with these lujvo, an interpretation requiring SE insertion is safe only if the alternatives are either implausible or unlikely to be needed as a lujvo. This may not always be the case, and Lojbanists should be aware of the risk of ambiguity.
     </para>
@@ -1163,7 +1163,7 @@
   </section>
   <section xml:id="section-tertau-SE">
     <title><anchor xml:id="c12s10" />Eliding SE rafsi from tertau</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>effect of &quot;<phrase xml:lang="jbo">SE</phrase>&quot;-dropping in <phrase xml:lang="jbo">tertau</phrase></secondary>      </indexterm>      Eliding SE rafsi from tertau gets us into much more trouble. To understand why, recall that lujvo, following their veljvo, describe some type of whatever their tertau describe. Thus,      <valsi valid="maybe">posydji</valsi>      describes a type of
+    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>effect of &quot;<phrase xml:lang="jbo">SE</phrase>&quot;-dropping in tertau</secondary>      </indexterm>      Eliding SE rafsi from tertau gets us into much more trouble. To understand why, recall that lujvo, following their veljvo, describe some type of whatever their tertau describe. Thus,      <valsi valid="maybe">posydji</valsi>      describes a type of
       <valsi>djica</valsi>,
       <valsi>gerzda</valsi>
       describes a type of
@@ -1235,7 +1235,7 @@
   </section>
   <section xml:id="section-eliding-ke-kehe">
     <title><anchor xml:id="c12s11" />Eliding KE and KEhE rafsi from lujvo</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>dropping &quot;<phrase xml:lang="jbo">KEhE</phrase>&quot;</secondary>      </indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>dropping &quot;<phrase xml:lang="jbo">KE</phrase>&quot;</secondary>      </indexterm>      To shorten a lujvo, a lujvo-maker can discard any cmavo that seem mere niceties. The first candidates for discarding are
+    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping &quot;<phrase xml:lang="jbo">KEhE</phrase>&quot;</secondary>      </indexterm>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>dropping &quot;<phrase xml:lang="jbo">KE</phrase>&quot;</secondary>      </indexterm>      To shorten a lujvo, a lujvo-maker can discard any cmavo that seem mere niceties. The first candidates for discarding are
       <valsi>ke</valsi>
       and
       <valsi>ke'e</valsi>, the cmavo used to structure and group tanru. We can usually get away with this, because the interpretation of the tertau with
@@ -1358,9 +1358,9 @@
 
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> creation</primary><secondary>interaction of <phrase xml:lang="jbo">KE</phrase> with <phrase xml:lang="jbo">NAhE</phrase></secondary>
+      <indexterm type="general"><primary>lujvo creation</primary><secondary>interaction of KE with NAhE</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> creation</primary><secondary>interaction of <phrase xml:lang="jbo">KE</phrase> with <phrase xml:lang="jbo">SE</phrase></secondary>
+      <indexterm type="general"><primary>lujvo creation</primary><secondary>interaction of KE with SE</secondary>
       </indexterm>
       <indexterm type="general"><primary>misinterpretation</primary></indexterm>
       Such misinterpretation is a particular risk in a lujvo starting with
@@ -1431,7 +1431,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> creation</primary><secondary>use of multiple <phrase xml:lang="jbo">SE</phrase> in</secondary>
+      <indexterm type="general"><primary>lujvo creation</primary><secondary>use of multiple SE in</secondary>
       </indexterm>
       If the lujvo we want to modify with SE has a seltau already starting with a SE rafsi, we can take a shortcut. For instance,
       <valsi>gekmau</valsi>
@@ -1472,7 +1472,7 @@
   </section>
   <section xml:id="section-abstraction-lujvo">
     <title><anchor xml:id="c12s12" />Abstract lujvo</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>&quot;<phrase xml:lang="jbo">nu</phrase>&quot; <phrase xml:lang="jbo">lujvo</phrase></secondary>      </indexterm>      <indexterm type="general"><primary>abstract <phrase xml:lang="jbo">lujvo</phrase></primary></indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>abstract</secondary>      </indexterm>
+    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>&quot;<phrase xml:lang="jbo">nu</phrase>&quot; lujvo</secondary>      </indexterm>      <indexterm type="general"><primary>abstract lujvo</primary></indexterm>      <indexterm type="general"><primary>lujvo</primary><secondary>abstract</secondary>      </indexterm>
       The cmavo of NU can participate in the construction of lujvo of a particularly simple and well-patterned kind. Consider that old standard example,
       <valsi>klama</valsi>:
     </para>
@@ -1515,9 +1515,9 @@
       <xref linkend="chapter-abstractions" />.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>multi-place abstraction <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>multi-place abstraction lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>&quot;<phrase xml:lang="jbo">ni</phrase>&quot; <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>&quot;<phrase xml:lang="jbo">ni</phrase>&quot; lujvo</secondary>
       </indexterm>
       For those abstractors which have a second place as well, the standard convention is to place this place after, rather than before, the places of the brivla being abstracted. The place structure of
       <valsi>nilkla</valsi>, the lujvo derived from
@@ -2135,7 +2135,7 @@
   </section>
   <section xml:id="section-comparatives">
     <title><anchor xml:id="c12s15" />Comparatives and superlatives</title>
-    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>superlatives</secondary>      </indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>comparatives</secondary>      </indexterm>      English has the concepts of
+    <para>      <indexterm type="general"><primary>lujvo</primary><secondary>superlatives</secondary>      </indexterm>      <indexterm type="general"><primary>lujvo</primary><secondary>comparatives</secondary>      </indexterm>      English has the concepts of
       <quote>comparative adjectives</quote>
       and
       <quote>superlative adjectives</quote>
@@ -2185,7 +2185,7 @@
     <para role="indent">
 
 
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place order</primary><secondary>comparatives</secondary>
+      <indexterm type="general"><primary>lujvo place order</primary><secondary>comparatives</secondary>
       </indexterm>
       The comparative concept
       <quote>younger</quote>
@@ -2252,7 +2252,7 @@
 
 
     <para>
-      <indexterm type="general"><primary>comparative <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>potential ambiguity in</secondary>
+      <indexterm type="general"><primary>comparative lujvo</primary><secondary>potential ambiguity in</secondary>
       </indexterm>
       For example, does
       <valsi valid="maybe">nelcymau</valsi>
@@ -2266,9 +2266,9 @@
       <quote>X goes to Y from Z more than from W</quote>, or what?
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>comparative <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>comparative lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary>comparative <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>standardized meanings</secondary>
+      <indexterm type="general"><primary>comparative lujvo</primary><secondary>standardized meanings</secondary>
       </indexterm>
       We answer this concern by putting regularity above any considerations of concept usefulness: by convention, the two things being compared always fit into the first place of the seltau. In that way, each of the different possible interpretations can be expressed by SE-converting the seltau, and making the required place the new first place. As a result, we get the following comparative lujvo place structures:
     </para>
@@ -2312,7 +2312,7 @@
       <valsi>mleca</valsi>) to help make the speaker's intention clear.
     </para>
     <para>
-      <indexterm type="general"><primary>comparative <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>and <phrase xml:lang="jbo">seltau</phrase> presupposition</secondary>
+      <indexterm type="general"><primary>comparative lujvo</primary><secondary>and seltau presupposition</secondary>
       </indexterm>
       <indexterm type="general"><primary>octogenarian</primary></indexterm>
       <indexterm type="general"><primary>nonagenarian</primary></indexterm>
@@ -2323,7 +2323,7 @@
       by most standards.
     </para>
     <para>
-      <indexterm type="general"><primary>comparative <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>against former state</secondary>
+      <indexterm type="general"><primary>comparative lujvo</primary><secondary>against former state</secondary>
       </indexterm>
       <indexterm type="general"><primary>former state</primary></indexterm>
       There are some comparative concepts in which the
@@ -2412,9 +2412,9 @@
       </para>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place order</primary><secondary>superlatives</secondary>
+      <indexterm type="general"><primary>lujvo place order</primary><secondary>superlatives</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place structure</primary><secondary>superlatives</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>superlatives</secondary>
       </indexterm>
       We would expect the place structure of
       <valsi>xagrai</valsi>, the superlative form, to somehow mirror that, given that comparatives and superlatives are comparable concepts, resulting in:
@@ -2437,7 +2437,7 @@
       <quote>the most</quote>.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase> place order</primary><secondary>superlatives as exceptions</secondary>
+      <indexterm type="general"><primary>lujvo place order</primary><secondary>superlatives as exceptions</secondary>
       </indexterm>
       But the set against which the t1 place of
       <valsi>traji</valsi>
@@ -2467,10 +2467,10 @@
   </section>
   <section xml:id="section-gismu-place-structures">
     <title><anchor xml:id="c12s16" />Notes on gismu place structures</title>
-    <para>      <indexterm type="general"><primary>place structure</primary><secondary><phrase xml:lang="jbo">gismu</phrase></secondary>      </indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>place structures</secondary>      </indexterm>      Unlike the place structures of lujvo, the place structures of gismu were assigned in a far less systematic way through a detailed case-by-case analysis and repeated reviews with associated changes. (None of the later official decisions described in this book changed the place structures of the gismu.) Nevertheless, certain regularities were imposed both in the choice of places and in the ordering of places which may be helpful to the learner and the lujvo-maker, and which are therefore discussed here.
+    <para>      <indexterm type="general"><primary>place structure</primary><secondary>gismu</secondary>      </indexterm>      <indexterm type="general"><primary>gismu</primary><secondary>place structures</secondary>      </indexterm>      Unlike the place structures of lujvo, the place structures of gismu were assigned in a far less systematic way through a detailed case-by-case analysis and repeated reviews with associated changes. (None of the later official decisions described in this book changed the place structures of the gismu.) Nevertheless, certain regularities were imposed both in the choice of places and in the ordering of places which may be helpful to the learner and the lujvo-maker, and which are therefore discussed here.
     </para>
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>place structures</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>place structures</secondary>
         <tertiary>rationale</tertiary>
       </indexterm>
       The choice of gismu places results from the varying outcome of four different pressures: brevity, convenience, metaphysical necessity, and regularity. (These are also to some extent the underlying factors in the lujvo place structures generated by the methods of this chapter.) The implications of each are roughly as follows:
@@ -2549,7 +2549,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>as suppliers of agent place</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>as suppliers of agent place</secondary>
       </indexterm>
       Indeed, there is a general tendency to omit agent places from most gismu except for a few such as
       <valsi>gasnu</valsi>
@@ -2579,7 +2579,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>place order</secondary>
+      <indexterm type="general"><primary>gismu</primary><secondary>place order</secondary>
         <tertiary>rationale</tertiary>
       </indexterm>
       Less can be said about gismu place structure ordering, but some regularities are apparent. The first edition of this book suggested that the places tend to appear in decreasing order of psychological saliency or importance. In the place structure of

@@ -5,6 +5,7 @@ import argparse
 from copy import deepcopy
 from importlib import import_module
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 documents = import_module('check-mathml-output').documents
@@ -15,6 +16,10 @@ FIXTURE = {
     'language-word-cells': [('coi', 'jbo'), ('salut à toi', 'fr'), ('do', 'jbo'), ('hello hello you', 'en')],
     'language-itemized-cells': [('mi [cu] klama', 'jbo'), ('I [separator] go', 'en')],
     'language-phrase-row': [('zoi gy.', 'jbo'), ('Hello', 'en'), ('.gy. cu glico', 'jbo'), ('It is English.', 'en')],
+    'language-gloss-citation': [("lo'u mi du do le'u cu cusku zo klama", 'jbo'),
+                                ('Before [quote]', 'en'), ('mi du do', 'jbo'),
+                                ('[unquote] after Before “', 'en'), ('mi du do', 'jbo'),
+                                ('” after “hello”.', 'en')],
     'language-lojbanization': [('brie', 'fr'), ('(from French)', 'en'), ('bri', 'jbo'), ('(Lojbanize)', 'en')],
     'language-lujvo': [("bralo'i", 'jbo'), ('ship', 'en')],
     'language-pronunciation': [('coi do', 'jbo'), ('Say hello.', 'en')],
@@ -26,6 +31,9 @@ FIXTURE = {
                                 ('(name)', 'en'), ('.xirik. bu', 'jbo')],
 }
 INDEX_LABELS = {
+    'modal sumti': [('modal sumti', 'en')],
+    'sumti': [('sumti', 'jbo')],
+    'seltcita sumti': [('seltcita sumti', 'jbo')],
     'Spanish ch': [('Spanish', 'en'), ('ch', 'es')],
     "repairing a slinku'i form": [('repairing a', 'en'), ("slinku'i", 'jbo'), ('form', 'en')],
     'German ß in words': [('German', 'en'), ('ß', 'de'), ('in words', 'en')],
@@ -43,6 +51,73 @@ def text_runs(node, inherited, attribute):
         yield from text_runs(child, language, attribute)
         if child.tail:
             yield child.tail, language
+
+
+LOJBAN_QUOTE = re.compile(r"(?<!\S)(lu|lo'u) (.+?) (li'u|le'u)(?![\w'])")
+GLOSS_QUOTE = re.compile(r"\[quote\] (.+?) \[(?:unquote|end-quote)\]")
+TRANSLATED_QUOTE = re.compile(r'“([^”]+)”|"([^"]+)"')
+LOJBAN_DIALECT = re.compile(r"(?<!\S)jo'au (\S+)")
+GLOSS_DIALECT = re.compile(r"\[dialect:\] (\S+)")
+TRANSLATED_DIALECT = re.compile(r"in the (\S+) dialect\b")
+
+
+def row_text(row, language, attribute):
+    """Represent word-cell boundaries as spaces and retain inline language."""
+    pieces = []
+    languages = []
+    for cell in row:
+        if cell.tag.endswith('}td'):
+            for value, lang in text_runs(cell, language, attribute):
+                pieces.append(value)
+                languages.extend([lang] * len(value))
+            pieces.append(' ')
+            languages.append(language)
+    text = ''
+    tags = []
+    for match in re.finditer(r'\S+', ''.join(pieces)):
+        if text:
+            text += ' '
+            tags.append(None)
+        text += match[0]
+        tags.extend(languages[match.start():match.end()])
+    return text, tags
+
+
+def english_row_citations(root, name, failures):
+    rows = [node for node in root.iter() if node.tag.endswith('}tr')]
+    # Look for exact citations of quoted material in the parallel Lojban text.
+    # Translations of that material, and other English quotes, can stay English.
+    quotes = set()
+    dialects = set()
+    for row in rows:
+        if 'jbo' not in row.get('class', '').split():
+            continue
+        text, _ = row_text(row, 'jbo', 'lang')
+        quotes.update(m[2] for m in LOJBAN_QUOTE.finditer(text)
+                      if (m[1], m[3]) in {('lu', "li'u"), ("lo'u", "le'u")})
+        dialects.update(LOJBAN_DIALECT.findall(text))
+
+    count = 0
+    for number, row in enumerate(rows, 1):
+        classes = row.get('class', '').split()
+        if 'gloss' in classes:
+            searches = ((GLOSS_QUOTE, quotes), (GLOSS_DIALECT, dialects))
+        elif 'para' in classes and any('natlang' in child.get('class', '').split() for child in row.iter()):
+            searches = ((TRANSLATED_QUOTE, quotes), (TRANSLATED_DIALECT, dialects))
+        else:
+            continue
+        for attribute in ('lang', XML_LANG):
+            text, languages = row_text(row, 'en', attribute)
+            for pattern, cited in searches:
+                for match in pattern.finditer(text):
+                    first, last = match.span(match.lastindex)
+                    if match[match.lastindex] not in cited:
+                        continue
+                    count += attribute == 'lang'
+                    actual = {languages[i] for i in range(first, last) if not text[i].isspace()}
+                    if actual != {'jbo'}:
+                        failures.add((name, number, attribute, match[match.lastindex]))
+    return count
 
 
 def normalized_runs(node, inherited, attribute):
@@ -82,10 +157,13 @@ def check(path, fixture):
     rows = 0
     generated = set()
     index_labels = set()
+    citations = 0
+    failures = set()
     for kind, name, data in documents(path):
         if kind != 'pages':
             continue
         root = ET.fromstring(data)
+        citations += english_row_citations(root, name, failures)
         parents = {child: parent for parent in root.iter() for child in parent}
         for node in root.iter():
             if node.tag.endswith('}tr') and 'jbo' in node.get('class', '').split():
@@ -140,12 +218,18 @@ def check(path, fixture):
         assert generated == {'index link', 'glossary headword', 'index headword'}, (path, generated)
         assert index_labels == INDEX_LABELS.keys(), (path, INDEX_LABELS.keys() - index_labels)
     assert rows, f'{path}: no Lojban example rows checked'
-    print(f'{path}: {rows} Lojban rows and {len(seen)} language-boundary cases')
+    assert citations, f'{path}: no citations in English rows checked'
+    print(f'{path}: {rows} Lojban rows, {len(seen)} fixture cases, '
+          f'{citations} citations in English rows, {len(failures)} language failures')
+    for name, row, attribute, citation in sorted(failures):
+        print(f'  {name}, row {row}: {citation!r} did not inherit jbo ({attribute})')
+    return not failures
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, nargs='+')
+    parser.add_argument('--full-book', action='store_true', help='validate the book without the fixture chapter')
     args = parser.parse_args()
-    for output in args.output:
-        check(output, FIXTURE)
+    results = [check(output, {} if args.full_book else FIXTURE) for output in args.output]
+    raise SystemExit(not all(results))

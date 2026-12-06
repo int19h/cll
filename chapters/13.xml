@@ -7,7 +7,7 @@
   </mediaobject>
   <section xml:id="section-attitudinals-introduction">
     <title><anchor xml:id="c13s1" />What are attitudinal indicators?</title>
-    <para>      <indexterm type="lojban-word"><primary>UI selma'o</primary><secondary>introduction</secondary>      </indexterm>      This chapter explains the various words that Lojban provides for expressing attitude and related notions. In natural languages, attitudes are usually expressed by the tone of voice when speaking, and (very imperfectly) by punctuation when writing. For example, the bare words    </para>
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">UI selma'o</primary><secondary>introduction</secondary>      </indexterm>      This chapter explains the various words that Lojban provides for expressing attitude and related notions. In natural languages, attitudes are usually expressed by the tone of voice when speaking, and (very imperfectly) by punctuation when writing. For example, the bare words    </para>
 
     <example xml:id="example-random-id-EWHQ">
       <title><anchor xml:id="c13e1d1" /></title>
@@ -766,7 +766,7 @@
     <para>
       <indexterm type="general"><primary>attitudinals</primary><secondary>rationale for</secondary>
       </indexterm>
-      <indexterm type="general"><primary>attitudinals</primary><secondary>contrasted with <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>attitudinals</primary><secondary>contrasted with bridi</secondary>
       </indexterm>
       Splitting off the attitude into an indicator allows the regular bridi grammar to do what it does best: express the relationships between concepts that are intended, desired, hoped for, or whatever. Rephrasing these examples to express the attitude as the main selbri would make for unacceptably heavyweight grammar.
     </para>
@@ -1016,7 +1016,7 @@
       <tr>
         <td>
           <simplelist type="vert">
-            <member>cai</member>
+            <member><phrase xml:lang="jbo">cai</phrase></member>
             <member>
               <valsi>carmi</valsi>
             </member>
@@ -1024,7 +1024,7 @@
         </td>
         <td>
           <simplelist type="vert">
-            <member>sai</member>
+            <member><phrase xml:lang="jbo">sai</phrase></member>
             <member>
               <valsi>tsali</valsi>
             </member>
@@ -1032,7 +1032,7 @@
         </td>
         <td>
           <simplelist type="vert">
-            <member>ru'e</member>
+            <member><phrase xml:lang="jbo">ru'e</phrase></member>
             <member>
               <valsi>ruble</valsi>
             </member>
@@ -1040,7 +1040,7 @@
         </td>
         <td>
           <simplelist type="vert">
-            <member>cu'i</member>
+            <member><phrase xml:lang="jbo">cu'i</phrase></member>
             <member>
               <valsi>cumki</valsi>
             </member>
@@ -1048,19 +1048,19 @@
         </td>
         <td>
           <simplelist type="vert">
-            <member>nairu'e</member>
+            <member><phrase xml:lang="jbo">nairu'e</phrase></member>
             <member>-</member>
           </simplelist>
         </td>
         <td>
           <simplelist type="vert">
-            <member>naisai</member>
+            <member><phrase xml:lang="jbo">naisai</phrase></member>
             <member>-</member>
           </simplelist>
         </td>
         <td>
           <simplelist type="vert">
-            <member>naicai</member>
+            <member><phrase xml:lang="jbo">naicai</phrase></member>
             <member>-</member>
           </simplelist>
         </td>
@@ -1212,7 +1212,7 @@
       naturally expresses the result. This is vital to their nature as attitudinals &ndash; if you had to stop and think about them, or to worry about grammar, they wouldn't be emotions but rationalizations.
     </para>
     <para>
-      <indexterm type="general"><primary>attitudinals</primary><secondary>contrasted with <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="general"><primary>attitudinals</primary><secondary>contrasted with bridi</secondary>
       </indexterm>
       One might propose that attitudinals be expressed as bridi just like everything else; but emotions aren't logical or analytical &ndash; saying
       <quote>I'm awed</quote>
@@ -1776,7 +1776,7 @@
   </section>
   <section xml:id="section-scope">
     <title><anchor xml:id="c13s9" />The uses of indicators</title>
-    <para>      <indexterm type="general"><primary>attitudinals</primary><secondary>external grammar</secondary>      </indexterm>      <indexterm type="general"><primary>attitudinals</primary><secondary>grammar of placement in <phrase xml:lang="jbo">bridi</phrase></secondary>      </indexterm>      The behavior of indicators in the
+    <para>      <indexterm type="general"><primary>attitudinals</primary><secondary>external grammar</secondary>      </indexterm>      <indexterm type="general"><primary>attitudinals</primary><secondary>grammar of placement in bridi</secondary>      </indexterm>      The behavior of indicators in the
       <quote>outside grammar</quote>
       is nearly as simple as their internal structure. Indicator groupings are identified immediately after the metalinguistic erasers
       <valsi>si</valsi>,
@@ -2165,11 +2165,11 @@
 
 
     <para><indexterm type="general"><primary>evidentials</primary><secondary>rhetorical flavor</secondary>
-      </indexterm><indexterm type="general"><primary>evidentials</primary><secondary>indisputable <phrase xml:lang="jbo">bridi</phrase></secondary>
-      </indexterm><indexterm type="general"><primary>indisputable <phrase xml:lang="jbo">bridi</phrase></primary></indexterm>A bridi with an evidential in it becomes <quote>indisputable</quote>, in the sense that the speaker is saying <quote>how it is with him or her</quote>, which is beyond argument. Claims about one's own mental states may be true or false, but they are hardly subject to other people's examination. If you say that you think, or perceive, or postulate such-and-such a predication, who can contradict you? Discourse that uses evidentials therefore has a different rhetorical flavor from discourse that doesn't: arguments tend to become what can be called dialogues or alternating monologues, depending on your prejudices.</para>
+      </indexterm><indexterm type="general"><primary>evidentials</primary><secondary>indisputable bridi</secondary>
+      </indexterm><indexterm type="general"><primary>indisputable bridi</primary></indexterm>A bridi with an evidential in it becomes <quote>indisputable</quote>, in the sense that the speaker is saying <quote>how it is with him or her</quote>, which is beyond argument. Claims about one's own mental states may be true or false, but they are hardly subject to other people's examination. If you say that you think, or perceive, or postulate such-and-such a predication, who can contradict you? Discourse that uses evidentials therefore has a different rhetorical flavor from discourse that doesn't: arguments tend to become what can be called dialogues or alternating monologues, depending on your prejudices.</para>
 
 
-    <para><indexterm type="general"><primary>evidentials</primary><secondary>placement in <phrase xml:lang="jbo">bridi</phrase></secondary>
+    <para><indexterm type="general"><primary>evidentials</primary><secondary>placement in bridi</secondary>
       </indexterm>An evidential can be placed at the beginning of a sentence, attached to the <valsi>.i</valsi> that separates sentences in connected discourse. It is in the nature of an evidential to affect the entire bridi in which it is placed: like the propositional attitude indicators, evidentials strongly affect the claim made by the main bridi.</para>
     <para><indexterm type="general"><primary>deduction</primary><secondary>example</secondary>
       </indexterm><indexterm type="general"><primary>thus</primary><secondary>example</secondary>
@@ -2558,11 +2558,11 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>explicitly defining</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>explicitly defining</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>explicating</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>explicating</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>expanding</secondary>
+      <indexterm type="general"><primary>tanru</primary><secondary>expanding</secondary>
       </indexterm>
       The cmavo
       <valsi>ta'u</valsi>
@@ -3201,11 +3201,11 @@
 
       <indexterm type="general"><primary>heartburn</primary><secondary>example</secondary>
       </indexterm>
-      <indexterm type="general"><primary>culturally dependent <phrase xml:lang="jbo">lujvo</phrase></primary></indexterm>
-      <indexterm type="general"><primary>figurative <phrase xml:lang="jbo">lujvo</phrase></primary><secondary>place structure</secondary>
+      <indexterm type="general"><primary>culturally dependent lujvo</primary></indexterm>
+      <indexterm type="general"><primary>figurative lujvo</primary><secondary>place structure</secondary>
       </indexterm>
-      <indexterm type="general"><primary>figurative <phrase xml:lang="jbo">lujvo</phrase></primary></indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>place structure of figurative <phrase xml:lang="jbo">lujvo</phrase></secondary>
+      <indexterm type="general"><primary>figurative lujvo</primary></indexterm>
+      <indexterm type="general"><primary>lujvo</primary><secondary>place structure of figurative lujvo</secondary>
       </indexterm>
       Alone among the cmavo of selma'o UI,
       <valsi>pe'a</valsi>
@@ -3306,7 +3306,7 @@
   </section>
   <section xml:id="section-vocative-scales">
     <title><anchor xml:id="c13s14" />Vocative scales</title>
-    <para>      <indexterm type="lojban-word"><primary>COI selma'o</primary><secondary>vocative scales</secondary>      </indexterm>      <indexterm type="general"><primary>direct address</primary></indexterm>      <indexterm type="lojban-word"><primary>la</primary><secondary>contrasted with vocatives</secondary>      </indexterm>
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">COI selma'o</primary><secondary>vocative scales</secondary>      </indexterm>      <indexterm type="general"><primary>direct address</primary></indexterm>      <indexterm type="lojban-word"><primary>la</primary><secondary>contrasted with vocatives</secondary>      </indexterm>
       <indexterm type="general"><primary>vocatives</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">la</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>vocatives</primary><secondary>definition</secondary>
@@ -3735,7 +3735,7 @@
         <description role="long">
           <indexterm type="lojban-word"><primary>me</primary><secondary>explicitly specifying</secondary>
           </indexterm>
-          <indexterm type="lojban-word"><primary>mi'e</primary><secondary>contrasted with other members of <phrase xml:lang="jbo">COI</phrase></secondary>
+          <indexterm type="lojban-word"><primary>mi'e</primary><secondary>contrasted with other members of COI</secondary>
           </indexterm>
           <indexterm type="general"><primary>introduce oneself</primary></indexterm>
           <quote>And I am X</quote>; a generalized self-vocative. Although grammatically just like the other members of selma'o COI,
@@ -3751,9 +3751,9 @@
     </cmavo-list>
 
     <para role="indent">
-      <indexterm type="lojban-word"><primary>mi'e</primary><secondary>effect of ordering multiple <phrase xml:lang="jbo">COI</phrase></secondary>
+      <indexterm type="lojban-word"><primary>mi'e</primary><secondary>effect of ordering multiple COI</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>COI selma'o</primary><secondary>ordering multiple with &quot;<phrase xml:lang="jbo">mi'e</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">COI selma'o</primary><secondary>ordering multiple with &quot;<phrase xml:lang="jbo">mi'e</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>closings</primary><secondary>letter</secondary>
       </indexterm>
@@ -3775,9 +3775,9 @@
     <para>
       <indexterm type="general"><primary>protocol</primary><secondary>using vocatives</secondary>
       </indexterm>
-      <indexterm type="general"><primary>protocol</primary><secondary>computer communications using <phrase xml:lang="jbo">COI</phrase></secondary>
+      <indexterm type="general"><primary>protocol</primary><secondary>computer communications using COI</secondary>
       </indexterm>
-      <indexterm type="general"><primary>protocol</primary><secondary>parliamentary using <phrase xml:lang="jbo">COI</phrase></secondary>
+      <indexterm type="general"><primary>protocol</primary><secondary>parliamentary using COI</secondary>
       </indexterm>
       Many of the vocatives have been listed with translations which are drawn from radio use:
       <quote>roger</quote>,

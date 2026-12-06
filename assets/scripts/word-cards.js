@@ -102,6 +102,20 @@
     return card;
   }
 
+  function linkLines(link) {
+    return Array.from(link.getClientRects()).filter(line => line.width && line.height);
+  }
+
+  function placementGeometry(lines, cardBox) {
+    const visual = window.visualViewport;
+    return [visual?.offsetLeft, visual?.offsetTop, visual?.width, visual?.height,
+      ...[cardBox, ...lines].flatMap(({x, y, width, height}) => [x, y, width, height])];
+  }
+
+  function watchPlacement(current) {
+    current.frame = requestAnimationFrame(() => dispatch('placement-frame', current));
+  }
+
   function place(state) {
     const {card, link} = state;
     const viewport = document.documentElement;
@@ -122,7 +136,7 @@
     const above = aboveEnd - minY - edge;
     if (state.above === undefined) {
       const height = card.getBoundingClientRect().height;
-      // Keep the chosen side for this card on later placements.
+      // Keep the chosen side until the geometry changes.
       state.above = height > below && (height <= above || above > below);
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
@@ -132,7 +146,7 @@
     card.style.left = `${minX + left}px`;
     card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;
 
-    const lines = Array.from(link.getClientRects()).filter(line => line.width && line.height);
+    const lines = linkLines(link);
     const line = state.above ? lines[0] : lines[lines.length - 1];
     const box = card.getBoundingClientRect();
     const middle = line && (line.left + line.right) / 2;
@@ -148,6 +162,7 @@
 
     if (card.scrollHeight > card.clientHeight || card.scrollWidth > card.clientWidth) card.tabIndex = 0;
     else card.removeAttribute('tabindex');
+    state.geometry = placementGeometry(lines, box);
   }
 
   function focusLink(link) {
@@ -322,6 +337,7 @@
     place(state);
     state.offsets = scrollOffsets(link);
     delete state.resumeLink;
+    watchPlacement(state);
   }
 
   function handleClick(event) {
@@ -402,6 +418,23 @@
       case 'ready':
         show(event);
         break;
+      case 'placement-frame': {
+        if (state !== event) break;
+        // A late layout change can move the word without a scroll or resize event.
+        const lines = linkLines(state.link);
+        if (!lines.length) {
+          dismiss();
+          break;
+        }
+        const geometry = placementGeometry(lines, state.card.getBoundingClientRect());
+        if (geometry.length !== state.geometry.length ||
+            geometry.some((value, i) => value !== state.geometry[i])) {
+          delete state.above;
+          place(state);
+        }
+        watchPlacement(state);
+        break;
+      }
       case 'data-loaded': {
         const entries = window.CLL_WORDS;
         if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {

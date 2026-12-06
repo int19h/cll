@@ -1,9 +1,10 @@
 const assert = require('node:assert/strict');
-const {mkdirSync} = require('node:fs');
-const {resolve} = require('node:path');
+const {mkdirSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync} = require('node:fs');
+const {tmpdir} = require('node:os');
+const {join, resolve} = require('node:path');
 const {pathToFileURL} = require('node:url');
 
-async function open(page, x, side, mode = '') {
+async function open(page, x, side, mode = '', input = 'keyboard') {
   const word = page.locator('#pointer-word');
   await page.evaluate(({x, side, mode}) => {
     const host = document.createElement(mode === 'column' ? 'p' : 'span');
@@ -24,6 +25,12 @@ async function open(page, x, side, mode = '') {
       host.style.left = '0';
       host.style.width = '10px';
     }
+    if (mode === 'late-audio') {
+      const earlierWord = document.createElement('span');
+      earlierWord.id = 'earlier-word';
+      earlierWord.textContent = 'Earlier word';
+      host.append(earlierWord, ' ');
+    }
     const link = document.createElement('a');
     link.id = 'pointer-word';
     link.className = 'glossterm';
@@ -34,10 +41,13 @@ async function open(page, x, side, mode = '') {
       host.style.width = `${Math.ceil(link.getBoundingClientRect().width)}px`;
       link.append(' i');
     }
+    if (mode === 'late-audio') host.style.width = `${Math.ceil(host.getBoundingClientRect().width)}px`;
   }, {x, side, mode});
   const original = await word.evaluate(link => getComputedStyle(link).backgroundColor);
-  if (mode === 'touch') {
+  if (input === 'touch') {
     await word.tap();
+  } else if (input === 'mouse') {
+    await word.hover();
   } else {
     await page.keyboard.press('Shift');
     await word.evaluate((link, mode) => {
@@ -107,8 +117,28 @@ async function checkPointer({word, card}, side, mode, palette) {
     assert.deepEqual([result.arrowPaper, result.arrowEdge], result.systemArrow);
   } else {
     assert.equal(result.arrowPaper, result.cardPaper);
-    if (palette === 'dark') assert.notEqual(result.arrowPaper, 'rgb(255, 255, 255)');
+    assert.equal(result.arrowPaper, palette === 'dark' ? 'rgb(38, 38, 36)' : 'rgb(255, 255, 255)');
   }
+}
+
+async function checkLateAudio(page, engine, output) {
+  const opened = await open(page, 'left', 'top', 'late-audio');
+  await checkPointer(opened, 'top', '', 'light');
+  const {word, card} = opened;
+  const before = await word.boundingBox();
+  if (output) await page.screenshot({path: resolve(output, `${engine}-late-audio-before.png`)});
+  await page.evaluate(() => {
+    // Call the real audio-ready handler after opening, without a network request.
+    funcContentGloss(document.getElementById('earlier-word'), new Audio());
+  });
+  await page.locator('#earlier-word button.tutci').waitFor();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const after = await word.boundingBox();
+  assert(after.y > before.y + 5, 'The new button must wrap the trigger onto the next line');
+  if (output) await page.screenshot({path: resolve(output, `${engine}-late-audio-after.png`)});
+  console.log(engine, 'late audio moved the word', before, after, 'open cards:', await card.count());
+  if (await card.count()) await checkPointer(opened, 'top', '', 'light');
+  else assert.equal(await word.getAttribute('data-word-card-pointer'), null);
 }
 
 async function main() {
@@ -118,7 +148,7 @@ async function main() {
   const browser = await require(process.env.PLAYWRIGHT_CORE || 'playwright-core')[engine].launch();
   const url = pathToFileURL(resolve(file)).href;
   if (output) mkdirSync(output, {recursive: true});
-  async function visit(width, palette, run) {
+  async function visit(width, palette, run, pageUrl = url) {
     const page = await browser.newPage({
       viewport: {width, height: 620}, hasTouch: true,
       colorScheme: palette === 'dark' ? 'dark' : 'light',
@@ -126,11 +156,41 @@ async function main() {
       serviceWorkers: 'block',
     });
     try {
-      await page.goto(url);
+      await page.goto(pageUrl);
       await page.evaluate(() => document.fonts.ready);
       await run(page);
     } finally {
       await page.close();
+    }
+  }
+  async function comparisons() {
+    // Both comparison writers retain these assets and omit the book theme sheets.
+    const directory = mkdtempSync(join(tmpdir(), 'cll-word-card-comparison-'));
+    const file = join(directory, 'difference.html');
+    writeFileSync(file, `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Comparison</title>
+<link rel="stylesheet" href="${new URL('final.css', url)}">
+<link rel="stylesheet" href="${new URL('assets/css/word-cards.css', url)}">
+<script defer src="${new URL('assets/scripts/offline.js', url)}"></script>
+<script defer src="${new URL('assets/scripts/word-cards.js', url)}" data-words-src="words-data.js"></script>
+</head><body></body></html>`);
+    try {
+      for (const palette of ['light', 'dark', 'forced']) {
+        for (const input of ['mouse', 'touch', 'keyboard']) {
+          await visit(390, palette, async page => {
+            assert.deepEqual(await page.evaluate(() => [...document.styleSheets].map(sheet =>
+              new URL(sheet.href).pathname.split('/').at(-1))), ['final.css', 'word-cards.css']);
+            const card = await open(page, 'left', 'top', '', input);
+            await checkPointer(card, 'top', '', palette);
+            const label = `${engine}-comparison-${palette}-${input}`;
+            if (output) await page.screenshot({path: resolve(output, `${label}.png`)});
+            console.log(label, 'passed');
+          }, pathToFileURL(file).href);
+        }
+      }
+    } finally {
+      unlinkSync(file);
+      rmdirSync(directory);
     }
   }
   async function position(width, x, side, mode = '', palette = 'light') {
@@ -145,6 +205,8 @@ async function main() {
     });
   }
   try {
+    await visit(320, 'light', page => checkLateAudio(page, engine, output));
+    await comparisons();
     for (const width of [320, 390, 768, 1280]) {
       for (const x of ['left', 'right']) {
         for (const side of ['top', 'bottom']) await position(width, x, side);
@@ -170,7 +232,7 @@ async function main() {
     })) {
       await visit(768, 'light', async page => {
         await page.evaluate(() => { document.body.style.minHeight = '1800px'; });
-        const {word, card, original} = await open(page, 'left', 'top', action === 'second tap' ? 'touch' : '');
+        const {word, card, original} = await open(page, 'left', 'top', '', action === 'second tap' ? 'touch' : 'keyboard');
         await close(page, word);
         await card.waitFor({state: 'detached'});
         assert(await word.evaluate((link, original) => !link.classList.contains('word-card-active') &&

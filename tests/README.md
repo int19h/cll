@@ -50,7 +50,7 @@ node "$PLAYWRIGHT_CORE/cli.js" install chromium firefox webkit
 ./cll_build -n -T xhtml_nochunks
 ```
 
-Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. PR CI runs this check on the table and diagram fixture in both engines.
+Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. PR CI checks both complete editions and both legacy comparison variants of the wide-table section at 320 and 390 px in Chromium and WebKit. The table and diagram fixture also covers 513 px.
 
 ```sh
 for engine in chromium webkit; do

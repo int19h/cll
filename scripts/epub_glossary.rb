@@ -34,9 +34,9 @@ module EpubGlossary
       combined = nil
       section.element_children.each do |group|
         list = group.element_children.first
-        unless group.matches?('div.glossdiv') && group['class'] == 'glossdiv' &&
+        unless group.name == 'div' && group.classes == ['glossdiv'] &&
                (group.keys - %w[class id]).empty? && group.element_children.one? &&
-               list.name == 'ul' && list['class'] == 'dl epub-glossary-entries' && list.keys == ['class']
+               list.name == 'ul' && list.classes.sort == %w[dl epub-glossary-entries] && list.keys == ['class']
           combined = nil
           next
         end

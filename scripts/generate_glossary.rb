@@ -74,6 +74,12 @@ unless opts[:testing]
     defined_by_bare = defined_words.group_by { |word| bare_spelling.(word) }
 end
 
+# Some examples store character entities as text in the dictionary export.
+# Decode them before escaping the resulting plain text for DocBook.
+def example_text(example, path)
+  CGI.escapeHTML(CGI.unescapeHTML(example.xpath(path).text.strip))
+end
+
 # The cache name covers every input the glossary text depends on. A change to
 # this script or to util.rb, or the addition or removal of a pronunciation
 # file, must not reuse a glossary written by older code. The button records
@@ -245,8 +251,8 @@ group: the <foreignphrase xml:lang="jbo">gunma</foreignphrase> that
           $stderr.puts %Q{\n"NO JBOVLASTE DEFINITION FOUND FOR WORD "#{word}"}
         end
         dictionary_entries.fetch(index).last.xpath('.//examples/example').each do |example|
-          source = CGI.escapeHTML(example.xpath("source").text.strip)
-          translation = CGI.escapeHTML(example.xpath(%q{target[@language="English"]/translation}).text.strip)
+          source = example_text(example, 'source')
+          translation = example_text(example, %q{target[@language="English"]/translation})
           examples.push(%Q{<para><foreignphrase xml:lang="jbo">#{source}</foreignphrase> — #{translation}</para>})
         end
       end

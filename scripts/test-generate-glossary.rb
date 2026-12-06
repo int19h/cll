@@ -95,7 +95,7 @@ Dir.mktmpdir do |dir|
     #!/bin/bash
     cat > "$1/jbovlaste.xml" <<'EOF'
     <dictionary>
-      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}, {cmatce!en}, {cmatce!jbo}, {mot!fra}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki"/><glossword word="lo’u"/><glossword word="do to by"/><glossword word="&lt;b&gt; &amp; term"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach.</translation></target></example></examples></valsi>
+      <valsi word="cinctu" type="experimental gismu"><rafsi>cit</rafsi><definition>[$ci _{1}=ct_{1}$] teaches $ci_{2}$, $x_2$=$x_3$ &amp; $2 &lt; 10^{-2}$-less.</definition><notes>$x_2$ &amp; {cmatce}, {unknown}, {lo broda}, {.alis.}, {lo’u}, {lonu}, {lo ke'oi (((ckule nixli) cmalu) melbi)}, and {LSD!en}, {cmatce!en}, {cmatce!jbo}, {mot!fra}. Reply to lujvo.</notes><glossword word="teach" sense="a definition"/><glossword word="generic lujvo"/><glossword word="ce ki"/><glossword word="lo’u"/><glossword word="do to by"/><glossword word="&lt;b&gt; &amp; term"/><examples><example><source>mi cinctu</source><target language="English"><translation>I teach &amp;quot;words&amp;quot; &amp; learn.</translation></target></example></examples></valsi>
       <valsi word="cmatce" type="fu'ivla"><definition>$x 1 = c1 = m1$ is tiny.</definition></valsi>
       <valsi word=".alis."><definition>A name.</definition></valsi>
       <valsi word="lo'u"><definition>Open quotation.</definition></valsi>
@@ -149,6 +149,8 @@ Dir.mktmpdir do |dir|
     normalize = ->(text) { text.gsub(/\s+/, '') }
     check.(definition.xpath('//p').map { |para| normalize.call(para.text) } == paragraphs.map { |para| normalize.call(para.text) },
            'card paragraphs must match the glossary, including the example')
+    check.(paragraphs.last.text == 'mi cinctu — I teach "words" & learn.',
+           'dictionary example escapes changed the printed text')
     check.(definition.at_xpath('//p[2]/em[@lang="jbo"]')&.text == 'mi cinctu',
            'card example lost its source language')
     # A checkout prepared by the old native installer can build offline.

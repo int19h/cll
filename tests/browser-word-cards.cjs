@@ -1244,7 +1244,8 @@ async function languageChecks(browser, chapterUrl) {
     const control = glossary.locator('#valsi-klama button.tutci');
     await control.waitFor({timeout: 5000});
     assert.equal(await control.getAttribute('lang'), 'en');
-    assert.equal(await glossary.locator('#valsi-klama').getAttribute('lang'), 'jbo');
+    assert.equal(await control.getAttribute('xml:lang'), 'en');
+    assert.equal(await glossary.locator('#valsi-klama .glossterm').getAttribute('lang'), 'jbo');
     console.log('Glossary audio button remains English inside the Lojban headword');
   } finally {
     await glossary.close();

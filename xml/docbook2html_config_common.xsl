@@ -73,6 +73,13 @@
       <xsl:attribute name="xml:lang"><xsl:value-of select="$value"/></xsl:attribute>
     </xsl:if>
   </xsl:template>
+  <!-- DocBook's inline.charseq template drops the audio marker's language. -->
+  <xsl:template match="glossterm/guibutton[@xml:lang or @lang]">
+    <span class="guibutton">
+      <xsl:apply-templates select="." mode="html.lang.attribute"/>
+      <xsl:apply-templates/>
+    </span>
+  </xsl:template>
   <xsl:param name="index.on.type" select="1"/>
   <xsl:param name="index.on.role" select="1"/>
   <xsl:param name="index.links.to.section" select="0"/>

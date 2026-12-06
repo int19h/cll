@@ -106,9 +106,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 		button.textContent = '▶';
 		const xml = 'http://www.w3.org/XML/1998/namespace';
 		if (marker.hasAttribute('lang')) button.lang = marker.lang;
-		if (marker.hasAttributeNS(xml, 'lang')) {
-			button.setAttributeNS(xml, 'xml:lang', marker.getAttributeNS(xml, 'lang'));
-		}
+		const xmlLanguage = marker.getAttribute('xml:lang');
+		if (xmlLanguage !== null) button.setAttributeNS(xml, 'xml:lang', xmlLanguage);
 		button.addEventListener('click', () => new Audio('./assets/media/vreji/' + slug + '.mp3').play());
 		marker.parentNode.style.whiteSpace = 'nowrap';
 		marker.parentNode.append(button);

@@ -1,7 +1,7 @@
-@media screen and (max-width: 512px) {
-  table.simplelist {
-    display: block;
-    max-width: 100%;
+@media screen {
+  .simplelist-scroll,
+  .literallayout,
+  pre {
     overflow-x: auto;
   }
 
@@ -9,5 +9,11 @@
   span.added,
   span.deleted {
     overflow-wrap: anywhere;
+  }
+}
+
+@media print {
+  .simplelist-scroll {
+    display: contents;
   }
 }

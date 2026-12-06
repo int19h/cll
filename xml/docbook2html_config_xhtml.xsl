@@ -1,6 +1,12 @@
 <?xml version='1.0'?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:docbook="http://docbook.org/ns/docbook" xmlns="http://www.w3.org/1999/xhtml" exclude-result-prefixes="fo docbook" version="1.0">
 
+  <xsl:template match="simplelist[not(@type = 'inline')]">
+    <div class="simplelist-scroll">
+      <xsl:apply-imports />
+    </div>
+  </xsl:template>
+
   <xsl:template name="user.head.content">
     <script defer="defer" src="assets/scripts/offline.js"></script>
     <link rel="stylesheet" href="assets/css/word-cards.css" />

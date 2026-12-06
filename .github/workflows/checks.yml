@@ -109,7 +109,14 @@ jobs:
       - name: Build the HTML and ePub fixtures
         run: |
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' \
-            tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml
+            tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml tests/fixtures/page-width-chapter.xml
+      - name: Check that wide tables and diagrams scroll within both HTML editions
+        run: |
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
+          for browser in chromium webkit; do
+            CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,513 \
+              build/xhtml_no_chunks build/xhtml_section_chunks
+          done
       - name: Check the MathML and glossary in HTML and EPUB
         run: |
           python3 scripts/test-check-mathml-output.py

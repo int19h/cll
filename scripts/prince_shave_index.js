@@ -151,32 +151,37 @@ function prep_index()
       for (var k = 0; k < allLinks.length; k++) {
         if (!hidden_index_target(allLinks[k])) links.push(allLinks[k]);
       }
-      var firstText = '';
-      for (var n = 0; n < entry.childNodes.length; n++) {
-        if (entry.childNodes[n].nodeName === '#text') {
-          firstText = entry.childNodes[n].nodeValue;
-          break;
-        }
-      }
+      // Preserve the label's inline language markup and separator. Only
+      // the list of references (starting at the first anchor) is replaced.
+      var firstLink = allLinks[0];
+      while (firstLink.nextSibling) entry.removeChild(firstLink.nextSibling);
+      entry.removeChild(firstLink);
       if (!links.length) {
-        // Retain a heading when its subentries still have page references.
+        var separator = entry.lastChild;
         if (refs.length) {
-          entry.textContent = firstText.replace(/[,:]?\s*$/, '');
+          if (separator && separator.nodeType === 3) {
+            separator.nodeValue = separator.nodeValue.replace(/[,:]?\s*$/, '');
+          }
           append_cross_references(entry, refs);
         } else if (hasDetails && following.textContent.trim()) {
-          entry.textContent = firstText.replace(/,\s*$/, '');
+          if (separator && separator.nodeType === 3) {
+            separator.nodeValue = separator.nodeValue.replace(/,\s*$/, '');
+          }
         } else {
           if (hasDetails) entry.parentNode.removeChild(following);
           entry.parentNode.removeChild(entry);
         }
         continue;
       }
-      var text = '<span class="index-pages" style="content: prince-script(index_term, ';
+      var text = 'content: prince-script(index_term, ';
       for (var k = 0; k < links.length; k++) {
         if (k) text += ', ';
         text += 'target-counter(url(' + links[k].getAttribute('href') + '), page)';
       }
-      entry.innerHTML = firstText + text + ')"></span>';
+      var pages = document.createElement('span');
+      pages.setAttribute('class', 'index-pages');
+      pages.setAttribute('style', text + ')');
+      entry.appendChild(pages);
       append_cross_references(entry, refs);
     }
   }

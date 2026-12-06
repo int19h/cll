@@ -110,6 +110,10 @@ async function keyboardAndLanguage(page, save, snapshots) {
 
   const card = dialog(page);
   assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
+  assert.equal(await card.getAttribute('aria-labelledby'), 'cll-word-card-label');
+  const cardHeadword = card.locator('#cll-word-card-label > span');
+  assert.equal(await cardHeadword.textContent(), 'klama');
+  assert.equal(await cardHeadword.getAttribute('lang'), 'jbo');
   await page.mouse.move(2, 2);
   await other.hover();
   await page.waitForTimeout(360);

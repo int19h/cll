@@ -3211,14 +3211,14 @@
         </td>
       </tr>
       <tr>
-        <td>Dutch ĳ</td>
+        <td>Dutch <phrase xml:lang="nl">ĳ</phrase></td>
         <td>
           <jbophrase>tei .ibu jy. foi</jbophrase>
         </td>
       </tr>
 
       <tr>
-        <td>German ß, Eszett</td>
+        <td>German <phrase xml:lang="de">ß</phrase>, <phrase xml:lang="de">Eszett</phrase></td>
         <td>
           <jbophrase>tei sy. zy. foi</jbophrase>
         </td>

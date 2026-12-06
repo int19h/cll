@@ -1853,7 +1853,7 @@
     <title><anchor xml:id="c16s11" />Using <valsi>naku</valsi> outside a prenex</title>
     <para>Let us consider the English sentence</para>    <example role="interlinear-gloss-example" xml:id="example-random-id-hp0j">      <title><anchor xml:id="c16e11d1" /><indexterm type="general"><primary>some do not go to school</primary></indexterm></title>
 
-      <jbophrase>Some children do not go to school.</jbophrase>
+      <para><emphasis>Some children do not go to school.</emphasis></para>
     </example>
     <para role="indent">
       We cannot express this directly with

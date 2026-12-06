@@ -2135,7 +2135,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-QpNm">
       <title><anchor xml:id="c4e7d1" /></title>
 
-      <jbophrase>me la'o ly. spaghetti .ly.</jbophrase>
+      <jbophrase>me la'o ly. <phrase xml:lang="und">spaghetti</phrase> .ly.</jbophrase>
     </example>
     <para role="noindent">
       <indexterm type="general"><primary>spaghetti</primary></indexterm>
@@ -2234,7 +2234,7 @@
           <indexterm type="general"><primary>slinku'i test</primary><secondary>definition</secondary>
           </indexterm>
           must not be gismu or lujvo, or any combination of cmavo, gismu, and lujvo; furthermore, a fu'ivla with a CV cmavo joined to the front of it must not have the form of a lujvo (the so-called
-          <quote>slinku'i test</quote>, explained after this list);
+          <quote><phrase xml:lang="jbo">slinku'i</phrase> test</quote>, explained after this list);
         </para>
 
       </listitem>
@@ -2314,10 +2314,10 @@
       states the test as the grammar rule named
       <quote>slinkuhi</quote>.
     </para>
-    <para><indexterm type="general"><primary>fu'ivla</primary><secondary>repairing a slinku'i form</secondary>
+    <para><indexterm type="general"><primary>fu'ivla</primary><secondary>repairing a <phrase xml:lang="jbo">slinku'i</phrase> form</secondary>
       </indexterm><indexterm type="general"><primary>slinku'i test</primary><secondary>relation to tosmabru test</secondary>
-      </indexterm>If a borrowing lands on a slinku'i form, you must reshape it, as with the other prohibitions. The test word suggests the springy toy called a Slinky. The actual dictionary word for a Slinky is <valsi>slinkuui</valsi>. It is the same borrowing, with its final syllables respelled with a glide, so the part after the initial consonant no longer scans as a string of rafsi. A change to a Stage 3 form with a categorizing rafsi (described below) always works as well.</para>
-    <para>Finally, notice that this test and the tosmabru test of <xref linkend="section-rafsi" /> are mirror images of one question about word boundaries. A classical lujvo that can lose a leading CV cmavo must hold itself together with a y-hyphen. A candidate fu'ivla that a leading CV cmavo can capture is simply banned outright. Together, the two rules make a stream of Lojban sounds resolve into words in exactly one way.</para>
+      </indexterm>If a borrowing lands on a <phrase xml:lang="jbo">slinku'i</phrase> form, you must reshape it, as with the other prohibitions. The test word suggests the springy toy called a Slinky. The actual dictionary word for a Slinky is <valsi>slinkuui</valsi>. It is the same borrowing, with its final syllables respelled with a glide, so the part after the initial consonant no longer scans as a string of rafsi. A change to a Stage 3 form with a categorizing rafsi (described below) always works as well.</para>
+    <para>Finally, notice that this test and the <phrase xml:lang="jbo">tosmabru</phrase> test of <xref linkend="section-rafsi" /> are mirror images of one question about word boundaries. A classical lujvo that can lose a leading CV cmavo must hold itself together with a y-hyphen. A candidate fu'ivla that a leading CV cmavo can capture is simply banned outright. Together, the two rules make a stream of Lojban sounds resolve into words in exactly one way.</para>
     <para>
       <indexterm type="general"><primary>fu'ivla</primary><secondary>algorithm for constructing</secondary>
       </indexterm>
@@ -2353,7 +2353,7 @@
           <letteral>r</letteral>
           and the rest of the fu'ivla begins with
           <letteral>n</letteral>
-          (or vice versa), or if the rafsi ends in "r" and the rest of the fu'ivla begins with "tc", "ts", "dj", or "dz" (using "n" would result in a phonotactically impermissible cluster), use an 
+          (or vice versa), or if the rafsi ends in "<phrase xml:lang="jbo">r</phrase>" and the rest of the fu'ivla begins with "<phrase xml:lang="jbo">tc</phrase>", "<phrase xml:lang="jbo">ts</phrase>", "<phrase xml:lang="jbo">dj</phrase>", or "<phrase xml:lang="jbo">dz</phrase>" (using "<phrase xml:lang="jbo">n</phrase>" would result in a phonotactically impermissible cluster), use an
         l-hyphen. (This is the only use of 
         l-hyphen in Lojban.)
         </para>
@@ -2594,7 +2594,7 @@
       <valsi>ku'arka</valsi>
       has the three syllables
       <quote><phrase xml:lang="jbo">ku</phrase></quote>,
-      <quote>'ar</quote>, and
+      <quote><phrase xml:lang="jbo">'ar</phrase></quote>, and
       <quote><phrase xml:lang="jbo">ka</phrase></quote>. (Older texts spell it
       <quote><phrase xml:lang="jbo">kuarka</phrase></quote>, under an old rule that is no longer in force, and such words need a new spelling: see
       <xref linkend="appendix-changes" />.)
@@ -2632,7 +2632,7 @@
       <rafsi>ler-</rafsi>
       represents
       <valsi>lerfu</valsi>
-      (<quote>letter</quote>). Note the l-hyphen in "lerldjamo", since "lerndjamo" contains the forbidden cluster "ndj".
+      (<quote>letter</quote>). Note the l-hyphen in "<phrase xml:lang="jbo">lerldjamo</phrase>", since "<phrase xml:lang="jbo">lerndjamo</phrase>" contains the forbidden cluster "<phrase xml:lang="jbo">ndj</phrase>".
     </para>
 
     <para>
@@ -3549,7 +3549,7 @@
       <tr>
         <td>Hindi</td>
         <td>
-          <quote>Krishna</quote>
+          <quote><phrase xml:lang="hi-Latn">Krishna</phrase></quote>
         </td>
         <td>
           <cmevla>.kricnas.</cmevla>
@@ -5742,7 +5742,7 @@
       </listitem>
     </orderedlist>
     <para>The rule that replaces the final vowel does work when no such collision happens. The fu'ivla <valsi>.enri</valsi> from rule 3 combines with <valsi>kukte</valsi> in two ways: the full form gives <valsi valid="maybe">.enri'ykukte</valsi>, and the form with the final vowel replaced gives <valsi valid="maybe">.enrykukte</valsi>. (A delicious henry? The meaning is the problem of whoever coins the word.) Nobody can misread <rafsi>enr-</rafsi> as a string of ordinary rafsi, so the shorter form is safe, and speakers usually prefer it.</para>
-    <para>The whole result is a single brivla, and this has one more consequence. The finished lujvo is stressed on its penultimate syllable, like any other brivla, no matter where the fu'ivla had its stress when it stood on its own. So <valsi valid="maybe">spageti'ykukte</valsi> is stressed on <quote>kuk</quote>. If you try to keep the original stress of <valsi>spageti</valsi>, as in <valsi valid="false">spagEti'ykukte</valsi>, the result is not a word.</para>
+    <para>The whole result is a single brivla, and this has one more consequence. The finished lujvo is stressed on its penultimate syllable, like any other brivla, no matter where the fu'ivla had its stress when it stood on its own. So <valsi valid="maybe">spageti'ykukte</valsi> is stressed on <quote><phrase xml:lang="jbo">kuk</phrase></quote>. If you try to keep the original stress of <valsi>spageti</valsi>, as in <valsi valid="false">spagEti'ykukte</valsi>, the result is not a word.</para>
     <para>As always, the results must satisfy the general rules for word forms. In particular, the whole word must not fall apart into smaller words, and the hyphens are there to prevent exactly that. Fu'ivla get no short rafsi of the kind assigned to gismu; only the forms above exist.</para>
     <para>Sometimes even this is too clumsy, or the non-Lojban element is not a fu'ivla at all. In these cases <valsi>zei</valsi> is still available, and it works with any kind of word, as <xref linkend="section-rafsi" /> describes.</para>
   </section>

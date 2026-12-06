@@ -1475,7 +1475,7 @@
       acts on a single word only, there is no corresponding terminator. Brevity, then, is a great advantage of
       <valsi>zo</valsi>, since the terminators for other kinds of quotation are rarely or never elidable.
     </para>
-    <para>The cmavo <valsi>zoi</valsi> (of selma'o ZOI) is a quotation mark for quoting non-Lojban text. Its syntax is <jbophrase>zoi .X. text .X</jbophrase>, where X is a single Lojban word (called the delimiting word) which is separated from the quoted text by pauses, and which is not found in the written text or spoken phoneme stream. Both occurrences of the delimiting word are required; neither can be elided. Within this construct the delimiting word serves only as a bracket, and it loses whatever grammatical function it has elsewhere. One choice, which is not required, is the lerfu word (of selma'o BY) which corresponds to the Lojban name of the language being quoted:</para>
+    <para>The cmavo <valsi>zoi</valsi> (of selma'o ZOI) is a quotation mark for quoting non-Lojban text. Its syntax is <jbophrase>zoi .X. <phrase xml:lang="en">text</phrase> .X</jbophrase>, where X is a single Lojban word (called the delimiting word) which is separated from the quoted text by pauses, and which is not found in the written text or spoken phoneme stream. Both occurrences of the delimiting word are required; neither can be elided. Within this construct the delimiting word serves only as a bracket, and it loses whatever grammatical function it has elsewhere. One choice, which is not required, is the lerfu word (of selma'o BY) which corresponds to the Lojban name of the language being quoted:</para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-wYzm">
       <title><anchor xml:id="c19e10d2" /></title>
@@ -1646,7 +1646,7 @@
       <interlinear-gloss>
         <jbophrase>la'o dy. <phrase xml:lang="de">Goethe</phrase> .dy. cu me la'o ly. <phrase xml:lang="la">Homo sapiens</phrase> .ly.</jbophrase>
 
-        <natlang>Goethe is a Homo sapiens.</natlang>
+        <natlang><phrase xml:lang="de">Goethe</phrase> is a <phrase xml:lang="la">Homo sapiens</phrase>.</natlang>
 
       </interlinear-gloss>
     </example>

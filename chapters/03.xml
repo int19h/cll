@@ -4151,7 +4151,7 @@
                 <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
-                <letteral>combining .y'y.bu</letteral>
+                <letteral><phrase xml:lang="en">combining</phrase> .y'y.bu</letteral>
               </member>
             </simplelist>
           </td>
@@ -4314,7 +4314,7 @@ Words in zbalermorna are separated with spaces.
       (<quote><phrase xml:lang="jbo">do .io .ui</phrase></quote> with no initial periods).
     </para>
     <para>The symbol for the period after a word can also optionally be omitted, for a word of any class, when that word is the last word of the text or when the current and the next word are separated with a space. Periods in front of and after cmevla are not required, and are discouraged when they would fall at text borders or next to a space separating them from other words.</para>
-    <para>In zbalermorna there is an alternate form of the apostrophe, called the <quote>combining .y'y.bu</quote> or <quote>attitudinal shorthand</quote>. It exists to make it more natural to write a period and an apostrophe in two consecutive syllables (a sequence that accounts for the majority of the set of attitudinals). The <quote>combining .y'y.bu</quote> spans both syllables and replaces the radical elements in them.</para>
+    <para>In zbalermorna there is an alternate form of the apostrophe, called the <quote>combining <phrase xml:lang="jbo">.y'y.bu</phrase></quote> or <quote>attitudinal shorthand</quote>. It exists to make it more natural to write a period and an apostrophe in two consecutive syllables (a sequence that accounts for the majority of the set of attitudinals). The <quote>combining <phrase xml:lang="jbo">.y'y.bu</phrase></quote> spans both syllables and replaces the radical elements in them.</para>
     <para>
       Examples would be
       <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>

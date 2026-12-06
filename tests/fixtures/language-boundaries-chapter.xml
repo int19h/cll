@@ -53,6 +53,11 @@
     </example>
     <cmavo-list xml:id="language-cmavo-list">
       <cmavo-entry><gismu glossary="false">klama</gismu><description>go</description></cmavo-entry>
+      <cmavo-entry><rafsi>kla <phrase xml:lang="en">from <phrase xml:lang="jbo">klama</phrase>; see <xref linkend="section-language-copy" /></phrase></rafsi></cmavo-entry>
     </cmavo-list>
+  </section>
+  <section xml:id="section-language-copy" xreflabel="Usage">
+    <title>Language of <valsi>klama</valsi> in use</title>
+    <para><valsi>klama</valsi> is a verb.</para>
   </section>
 </chapter>

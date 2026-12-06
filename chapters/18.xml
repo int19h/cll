@@ -5224,8 +5224,8 @@
           <cmavo-entry>
             <cmavo>fi'u</cmavo>
             <rafsi>
-              fi'u (from frinu; see
-              <xref linkend="section-explicit-operator-precedence" />)
+              fi'u <phrase xml:lang="en">(from <phrase xml:lang="jbo">frinu</phrase>; see
+              <xref linkend="section-explicit-operator-precedence" />)</phrase>
             </rafsi>
             <description>fraction (not division)</description>
           </cmavo-entry>

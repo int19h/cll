@@ -18,7 +18,8 @@ FIXTURE = {
     'language-lujvo': [("bralo'i", 'jbo'), ('ship', 'en')],
     'language-pronunciation': [('coi do', 'jbo'), ('Say hello.', 'en')],
     'language-compound-cmavo': [('naku na ku', 'jbo')],
-    'language-cmavo-list': [('klama', 'jbo'), ('go', 'en')],
+    'language-cmavo-list': [('klama', 'jbo'), ('go', 'en'), ('kla', 'jbo'),
+                            ('from', 'en'), ('klama', 'jbo'), ('; see Usage', 'en')],
 }
 
 
@@ -54,6 +55,7 @@ def normalized_runs(node, inherited, attribute):
 def check(path, fixture):
     seen = set()
     rows = 0
+    generated = set()
     for kind, name, data in documents(path):
         if kind != 'pages':
             continue
@@ -64,6 +66,26 @@ def check(path, fixture):
                 rows += 1
                 for attr in ('lang', XML_LANG):
                     assert node.get(attr) == 'jbo', f'{path}/{name}: Lojban row lost {attr}'
+            if fixture:
+                expected = None
+                label = ' '.join(''.join(node.itertext()).split()) if node.tag.endswith(('}a', '}span')) else ''
+                classes = node.get('class', '').split()
+                if label == 'Language of klama in use' and 'indexterm' in classes:
+                    expected = [('Language of', 'en'), ('klama', 'jbo'), ('in use', 'en')]
+                    generated.add('index link')
+                elif 'glossterm' in classes and node.tag.endswith('}span') and (node.text or '').strip() == 'klama':
+                    for attr in ('lang', XML_LANG):
+                        assert node.get(attr) == 'jbo', (path, name, 'glossary headword', attr)
+                    generated.add('glossary headword')
+                elif node.tag.endswith('}span') and label == 'klama':
+                    parent = parents.get(node)
+                    if parent is not None and parent.tag.endswith(('}dt', '}li')) and any(
+                            'indexterm' in child.get('class', '').split() for child in parent):
+                        expected = [('klama', 'jbo')]
+                        generated.add('index headword')
+                if expected is not None:
+                    for attr in ('lang', XML_LANG):
+                        assert normalized_runs(node, 'en', attr) == expected, (path, name, expected, attr)
             ident = node.get('id')
             if ident not in fixture:
                 continue
@@ -80,6 +102,8 @@ def check(path, fixture):
                     f'{path}/{name} #{ident} {attr}\nexpected {expected!r}\nactual   {actual!r}'
                 )
     assert seen == fixture.keys(), f'{path}: missing cases {fixture.keys() - seen}'
+    if fixture:
+        assert generated == {'index link', 'glossary headword', 'index headword'}, (path, generated)
     assert rows, f'{path}: no Lojban example rows checked'
     print(f'{path}: {rows} Lojban rows and {len(seen)} language-boundary cases')
 

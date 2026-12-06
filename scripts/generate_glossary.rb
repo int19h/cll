@@ -264,12 +264,12 @@ group: the <foreignphrase xml:lang="jbo">gunma</foreignphrase> that
       mp3file = File.expand_path(File.dirname(__FILE__)+"/../assets/media/vreji/#{slug}.mp3")
       sance_button=""
       if File.file?(mp3file)
-        sance_button="<guibutton>#{slug}</guibutton>"
+        sance_button=%Q{<guibutton xml:lang="en">#{slug}</guibutton>}
       end
       if definition
         gfh.puts %Q{
 <glossentry xml:id="valsi-#{slug}">
-<glossterm>#{word}#{sance_button}</glossterm>
+<glossterm xml:lang="jbo">#{word}#{sance_button}</glossterm>
 <glossdef>
   <para>#{definition}</para>#{examples}
 </glossdef>

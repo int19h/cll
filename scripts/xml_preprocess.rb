@@ -554,6 +554,12 @@ $document.css('letteral,diphthong,cmevla,morphology,rafsi').each do |node|
   convert!( node: node, newname: 'foreignphrase', lang: 'jbo' )
 end
 
+# Only lexical headwords and their targets are Lojban. Index subdivisions
+# and the text of the generated page links may be English.
+$document.css('indexterm[type="lojban-word"]').each do |term|
+  term.css('primary, see, seealso').each { |label| label['xml:lang'] ||= 'jbo' }
+end
+
 $document.css('comment').each do |node|
   convert!( node: node, newname: 'emphasis' )
 end

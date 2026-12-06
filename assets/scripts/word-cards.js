@@ -99,6 +99,12 @@
     card.style.fontSize = bookStyle.fontSize;
     card.style.fontFamily = bookStyle.fontFamily;
     card.innerHTML = entry.definition;
+    const label = part(card, 'span');
+    label.id = 'cll-word-card-label';
+    label.hidden = true;
+    part(label, 'span', '', entry.word).lang = 'jbo';
+    label.append(': glossary entry');
+    card.setAttribute('aria-labelledby', label.id);
     return card;
   }
 

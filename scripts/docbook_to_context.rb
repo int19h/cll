@@ -261,6 +261,7 @@ class ContextBook
     keys = levels.map { |term| term_key(term) }
     base = "\\#{register}[{#{keys.join('+')}}]{#{terms.join('+')}}"
     record_emitted_entry(register, terms, keys)
+    record_emitted_entry(register, levels.map { |term| esc(plain_inline(term)).gsub('+', '\\char43{}') }, keys)
     # DocBook see/seealso cross-references become the register's own see
     # entries (for example \seeCLLgeneral). A see entry points at another
     # headword instead of carrying page references; seealso points as well

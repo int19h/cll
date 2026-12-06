@@ -14,8 +14,7 @@
   }
 
   /* Draw on the word so the card's scroll box does not clip the arrow. */
-  .word-card-active[data-word-card-pointer]::after {
-    content: '';
+  .word-card-active::after {
     position: fixed;
     z-index: 6;
     pointer-events: none;
@@ -27,6 +26,10 @@
     transform: translate(-50%, -50%) rotate(45deg);
     background: var(--word-card-paper);
     border: solid var(--word-card-edge);
+  }
+
+  .word-card-active[data-word-card-pointer]::after {
+    content: '';
   }
 
   .word-card-active[data-word-card-pointer="top"]::after {

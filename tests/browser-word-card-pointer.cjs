@@ -12,7 +12,6 @@ async function open(page, x, side, mode = '') {
     host.style[side === 'top' ? 'top' : 'bottom'] = '35px';
     if (mode === 'wrap') {
       host.style[x] = '35px';
-      host.style.width = '42px';
     }
     if (mode === 'outside-card') {
       host.style.left = '0';
@@ -22,9 +21,13 @@ async function open(page, x, side, mode = '') {
     link.id = 'pointer-word';
     link.className = 'glossterm';
     link.href = '#valsi-bridi';
-    link.textContent = mode === 'wrap' ? 'bridi mi' : mode === 'outside-card' ? 'a' : 'bridi';
+    link.textContent = mode === 'outside-card' ? 'a' : 'bridi';
     host.append(link);
     document.body.append(host);
+    if (mode === 'wrap') {
+      host.style.width = `${Math.ceil(link.getBoundingClientRect().width)}px`;
+      link.append(' i');
+    }
   }, {x, side, mode});
   const original = await word.evaluate(link => getComputedStyle(link).backgroundColor);
   if (mode === 'touch') {
@@ -85,7 +88,7 @@ async function checkPointer({word, card}, side, mode, palette) {
   assert.equal(result.lines.length, mode === 'wrap' ? 2 : 1);
   const line = side === 'top' ? result.lines.at(-1) : result.lines[0];
   const midpoint = (line.left + line.right) / 2;
-  assert(Math.abs(result.x - midpoint) <= 7, JSON.stringify({box, midpoint, result}));
+  assert(Math.abs(result.x - midpoint) <= (mode === 'wrap' ? 1 : 7), JSON.stringify({box, midpoint, result}));
   assert(result.x >= box.x + 9 && result.x <= box.x + box.width - 9, JSON.stringify({box, result}));
   assert(Math.abs(result.y - (side === 'top' ? box.y : box.y + box.height)) < 1);
   assert(side === 'top' ? result.y > line.bottom : result.y < line.top);

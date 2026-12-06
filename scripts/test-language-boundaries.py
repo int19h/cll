@@ -93,7 +93,8 @@ def check(path, fixture):
                 for attr in ('lang', XML_LANG):
                     assert node.get(attr) == 'jbo', f'{path}/{name}: Lojban row lost {attr}'
             if fixture:
-                if node.tag.endswith('}dt'):
+                classes = node.get('class', '').split()
+                if node.tag.endswith('}dt') or (node.tag.endswith('}li') and 'dt' in classes):
                     runs = index_label_runs(node, 'lang')
                     index_label = ' '.join(text for text, _ in runs)
                     if index_label in INDEX_LABELS:
@@ -103,7 +104,6 @@ def check(path, fixture):
                             assert actual == INDEX_LABELS[index_label], (path, name, index_label, attr, actual)
                 expected = None
                 label = ' '.join(''.join(node.itertext()).split()) if node.tag.endswith(('}a', '}span')) else ''
-                classes = node.get('class', '').split()
                 if label == 'Language of klama in use' and 'indexterm' in classes:
                     expected = [('Language of', 'en'), ('klama', 'jbo'), ('in use', 'en')]
                     generated.add('index link')

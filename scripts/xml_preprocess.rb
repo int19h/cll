@@ -178,7 +178,7 @@ $document.css('lujvo-making').each do |node|
   # Make things into rows
   node.element_children.each do |child|
     row = child.replace("<tr><td>#{child}</td></tr>").first
-    row['xml:lang'] = child['xml:lang'] if child['role'] == 'jbo'
+    row['xml:lang'] = child['xml:lang'] if has_role?(child, 'jbo')
   end
 
   tableify node

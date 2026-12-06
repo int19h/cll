@@ -426,7 +426,7 @@ class ContextBookTest < Minitest::Test
     output = input.to_tex
     assert_includes output, '\\startCLLstatus'
     assert_includes output, "{\\CLLcrisa {\\language[jbo]\uEDB0\uEDB2}}"
-    assert_includes output, '{\\it mi}'
+    assert_includes output, '{\\it {\\language[jbo]mi}}'
     %w[CLLkorean CLLchinese].each { |font| assert_includes output, "\\#{font}" }
     assert_equal ['outside'], input.report['missing_references']
   end

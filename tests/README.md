@@ -50,6 +50,23 @@ node "$PLAYWRIGHT_CORE/cli.js" install chromium firefox webkit
 ./cll_build -n -T xhtml_nochunks
 ```
 
+Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. PR CI runs this check on the table and diagram fixture in both engines.
+
+```sh
+for engine in chromium webkit; do
+  CLL_WIDTH_BROWSER="$engine" node tests/browser-page-width.cjs 320,360,412,512,513,568,640,768 \
+    build/xhtml_no_chunks build/xhtml_section_chunks || exit
+done
+```
+
+Check that comparison edits leave the line count of a fitting desktop table cell alone, using the built HTML stylesheet. PR CI runs this fixture in both engines.
+
+```sh
+for engine in chromium webkit; do
+  node tests/browser-comparison-wrap.cjs build/xhtml_no_chunks/index.html "$engine" || exit
+done
+```
+
 For the word-card suite, start this HTTP server in a separate terminal. Port 18906 must be free.
 
 ```sh

@@ -97,7 +97,8 @@ function compareSizes(readings) {
 }
 
 async function measurePage(page, cdp, url, coverage) {
-  const response = await page.goto(url, {waitUntil: 'domcontentloaded'});
+  // The controller enables cards after the window load event and fonts.
+  const response = await page.goto(url, {waitUntil: 'load'});
   assert(response?.ok(), `Could not load ${url} (HTTP ${response?.status()})`);
   await page.evaluate(() => document.fonts.ready);
   const {bookCssLoaded, rules, declarations} = await page.evaluate(readFontRules);

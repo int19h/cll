@@ -36,7 +36,8 @@ async function main() {
         `<div class="simplelist-scroll wrap-probe">${edit}</div>`,
         `<div class="literallayout"><p class="wrap-probe">${edit}</p></div>`,
         `<pre class="wrap-probe">${edit}</pre>`,
-        `<div class="word-card wrap-probe">${edit}</div>`,
+        // Give the card probe a known inherited value with or without word-cards.css.
+        `<div class="word-card wrap-probe" style="overflow-wrap: normal">${edit}</div>`,
       ].join('');
       document.body.append(fixture);
 

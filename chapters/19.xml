@@ -82,7 +82,7 @@
       alone.
     </para>
     <para>
-      <indexterm type="general"><primary>title</primary><secondary>specifying with &quot;tu'e…tu'u&quot;</secondary>
+      <indexterm type="general"><primary>title</primary><secondary>specifying with &quot;<phrase xml:lang="jbo">tu'e</phrase>…<phrase xml:lang="jbo">tu'u</phrase>&quot;</secondary>
       </indexterm>
       Similarly, a group of sentences can be preceded by
       <valsi>tu'e</valsi>
@@ -160,9 +160,9 @@
       </indexterm>
       <indexterm type="general"><primary>indicators</primary><secondary>scope effect of new paragraph</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-sumti</primary><secondary>scope effect of new paragraph</secondary>
+      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>scope effect of new paragraph</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-bridi</primary><secondary>scope effect of new paragraph</secondary>
+      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">bridi</phrase></primary><secondary>scope effect of new paragraph</secondary>
       </indexterm>
       <indexterm type="general"><primary>paragraphs</primary><secondary>effects on scope</secondary>
       </indexterm>
@@ -514,7 +514,7 @@
       Fill-in-the-blank questions have a cmavo representing some Lojban word or phrase which is not known to the questioner, and which the answerer is to supply. There are a variety of cmavo belonging to different selma'o which provide different kinds of blanks.
     </para>
     <para>
-      <indexterm type="general"><primary>questions</primary><secondary>sumti</secondary>
+      <indexterm type="general"><primary>questions</primary><secondary><phrase xml:lang="jbo">sumti</phrase></secondary>
       </indexterm>
       Where a sumti is not known, a question may be formed with
       <valsi>ma</valsi>
@@ -622,7 +622,7 @@
       <xref linkend="section-non-logical-connectives" />. This effect is not important: Lojban behaves as if all elided terminators have been supplied in both question and answer before inserting the latter into the former. The exchange is grammatical if question and answer are each separately grammatical.)
     </para>
     <para>
-      <indexterm type="general"><primary>questions</primary><secondary>selbri</secondary>
+      <indexterm type="general"><primary>questions</primary><secondary><phrase xml:lang="jbo">selbri</phrase></secondary>
       </indexterm>
       Questions to be answered with a selbri are expressed with
       <valsi>mo</valsi>
@@ -707,7 +707,7 @@
       <listitem>
         <para>
           <indexterm type="general"><primary>linked arguments</primary></indexterm>
-          <indexterm type="general"><primary>utterances</primary><secondary>non-bridi</secondary>
+          <indexterm type="general"><primary>utterances</primary><secondary>non-<phrase xml:lang="jbo">bridi</phrase></secondary>
           </indexterm>
           any number of sumti (with elidable terminator
           <valsi>vau</valsi>, see
@@ -866,7 +866,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>after 5th place</secondary>
       </indexterm>
-      <indexterm type="general"><primary>subscripts</primary><secondary>and sumti re-ordering</secondary>
+      <indexterm type="general"><primary>subscripts</primary><secondary>and <phrase xml:lang="jbo">sumti</phrase> re-ordering</secondary>
       </indexterm>
       <xref linkend="example-random-id-sMPn" />
       shows that
@@ -928,7 +928,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>da-series</primary><secondary>after third</secondary>
       </indexterm>
-      <indexterm type="general"><primary>subscripts</primary><secondary>and pro-sumti</secondary>
+      <indexterm type="general"><primary>subscripts</primary><secondary>and pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
       </indexterm>
       Lojban provides two groups of pro-sumti, both belonging to selma'o KOhA. The ko'a-series cmavo are used to refer to explicitly specified sumti to which they have been bound using
       <valsi>goi</valsi>. The da-series, on the other hand, are existentially or universally quantified variables. (These concepts are explained more fully in
@@ -1433,7 +1433,7 @@
     <para>The metalinguistic erasers <valsi>si</valsi>, <valsi>sa</valsi>, and <valsi>su</valsi>, discussed in <xref linkend="section-erasure" />, do not operate in text between <valsi>lo'u</valsi> and <valsi>le'u</valsi>. In fact, <emphasis>nothing</emphasis> operates inside a <jbophrase>lo'u…le'u</jbophrase> quotation: the very first <valsi>le'u</valsi> ends it, unconditionally. There is no way to smuggle a <valsi>le'u</valsi> inside, not even with <valsi>zo</valsi>.</para>
     <para>As a result, <jbophrase>lo'u…le'u</jbophrase> quotations cannot nest, and a closed quotation cannot be reopened. If you want to add more quoted words, join a second quotation to the first with <valsi>joi</valsi>. If the text you want to quote itself contains <valsi>le'u</valsi>, use <valsi>zoi</valsi> instead (see <xref linkend="section-more-quotations" />). Note that <valsi>le'u</valsi> is not an elidable terminator; it is required.</para>
     <para role="status-note" condition="status:checkpointed;date:2005-02-11">
-      <indexterm type="general"><primary>lo'u</primary><secondary>rules, status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">lo'u</phrase></primary><secondary>rules, status of</secondary>
       </indexterm>
       The
       <jbophrase>lo'u&hellip;le'u</jbophrase>
@@ -1652,7 +1652,7 @@
     </example>
     <para role="indent">Using <valsi>la'o</valsi> for all names rather than Lojbanizing, however, makes for very cumbersome text. A rough equivalent of <valsi>la'o</valsi> might be <jbophrase>la me zoi</jbophrase>. Here <valsi>me</valsi> turns the <valsi>zoi</valsi> quotation into a selbri meaning <quote>is among the referents of the quoted thing</quote>, and then <valsi>la</valsi> builds a name from that selbri (see <xref linkend="chapter-selbri" /> for <valsi>me</valsi>).</para>
     <para role="status-note" condition="status:checkpointed;date:2005-02-11">
-      <indexterm type="general"><primary>zoi</primary><secondary>delimiter rules, status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">zoi</phrase></primary><secondary>delimiter rules, status of</secondary>
       </indexterm>
       The
       <valsi>zoi</valsi>
@@ -1948,7 +1948,7 @@
     <para>
       <indexterm type="general"><primary>reference</primary><secondary>and discursive utterances</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pro-sumti</primary><secondary>and discursive utterances</secondary>
+      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>and discursive utterances</secondary>
       </indexterm>
       <indexterm type="general"><primary>metalinguistic levels or reference</primary></indexterm>
       <indexterm type="general"><primary>metalinguistic levels</primary></indexterm>
@@ -2084,7 +2084,7 @@
         <gloss>That is-a-blue house, er, er, is-a-black house.</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>erasure</primary><secondary>of quotations with &quot;zo&quot;</secondary>
+    <para role="indent"><indexterm type="general"><primary>erasure</primary><secondary>of quotations with &quot;<phrase xml:lang="jbo">zo</phrase>&quot;</secondary>
       </indexterm>For purposes of erasure, a construct that the word-level machinery binds into a single unit counts as one word. These constructs are:</para>
     <itemizedlist role="bullets">
       <listitem>
@@ -2290,7 +2290,7 @@
       asks only that the following word be a starting marker of the same kind (here, any cmavo of selma'o LE), not that it be the same word.
     </para>
     <para role="status-note" condition="status:unsettled;also:proposed">
-      <indexterm type="general"><primary>sa</primary><secondary>unsettled status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">sa</phrase></primary><secondary>unsettled status of</secondary>
       </indexterm>
       The word
       <valsi>sa</valsi>
@@ -2339,7 +2339,7 @@
       abandons the whole discussion.
     </para>
     <para role="status-note" condition="status:de-facto;also:unsettled">
-      <indexterm type="general"><primary>su</primary><secondary>status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">su</phrase></primary><secondary>status of</secondary>
       </indexterm>
       The boundary rule above is established usage, and implementations are uneven. The standard camxes grammar erases back to the boundary and keeps the boundary, as described. But at least one other current parser mishandles the boundary itself. Erasure from the start of a text works everywhere (see
       <xref linkend="appendix-changes" />).
@@ -2371,7 +2371,7 @@
       has no grammatical significance: it can appear anywhere at all in a Lojban sentence except in the middle of a word.
     </para>
     <para>Even the word-level machinery of this chapter treats <valsi>.y.</valsi> as if it were silence. A hesitation between a word and an erasing <valsi>si</valsi>, for example, changes nothing. The single exception is the letteral <valsi>.ybu</valsi> (the name of the letter <letteral>y</letteral>), which that machinery recognizes as a unit before anything else happens (see <xref linkend="chapter-letterals" />).</para>
-    <para role="status-note" condition="status:checkpointed;date:2005-02-11">This<indexterm type="general"><primary>y</primary><secondary>word-level invisibility, status</secondary>
+    <para role="status-note" condition="status:checkpointed;date:2005-02-11">This<indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>word-level invisibility, status</secondary>
       </indexterm> invisibility of <valsi>.y.</valsi> to the word-level machinery comes from a BPFK checkpoint, and so does the <valsi>.ybu</valsi> exception. The checkpoint includes even one consequence: <valsi>zo</valsi> cannot quote <valsi>.y.</valsi> at all.</para>
   </section>
   <section xml:id="section-faho">
@@ -2410,7 +2410,7 @@
       </listitem>
     </itemizedlist>
     <para role="status-note" condition="status:checkpointed;date:2005-02-11">
-      <indexterm type="general"><primary>fa'o</primary><secondary>status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">fa'o</phrase></primary><secondary>status of</secondary>
       </indexterm>
       The
       <valsi>fa'o</valsi>

@@ -1341,7 +1341,7 @@
       </listitem>
     </orderedlist>
     <para>
-      <indexterm type="general"><primary>y</primary><secondary>use in avoiding forbidden consonant pairs</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>use in avoiding forbidden consonant pairs</secondary>
       </indexterm>
       These rules apply to all kinds of words, even Lojbanized names. If a name would normally contain a forbidden consonant pair, a
       <letteral>y</letteral>
@@ -1835,7 +1835,7 @@
       <indexterm type="general"><primary>consonant clusters</primary><secondary>more than three consonants in</secondary>
       </indexterm>
       <indexterm type="general"><primary>consonant triples</primary><secondary>forbidden in names</secondary></indexterm>
-      <indexterm type="general"><primary>cmevla</primary><secondary>consonant triples in</secondary></indexterm>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>consonant triples in</secondary></indexterm>
       Lojbanized names can begin or end with any permissible consonant pair, not just the 48 initial consonant pairs listed above, and can have consonant triples in any location, as long as the pairs making up those triples are permissible. In addition, Lojbanized names can contain consonant clusters with more than three consonants, again requiring that each pair within the cluster is valid. The four forbidden triples stay forbidden in names, though, wherever they fall in a cluster: <cmevla valid="false">.kandjan.</cmevla> is not a valid name, and neither is <cmevla valid="false">.xantsk.</cmevla>.
     </para>
 
@@ -2130,11 +2130,11 @@
       <letteral>y</letteral>, a syllabic consonant, or a buffer vowel.
     </para>
     <para>
-      <indexterm type="general"><primary>cmevla</primary><secondary>stress on</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">cmevla</phrase></primary><secondary>stress on</secondary>
       </indexterm>
-      <indexterm type="general"><primary>brivla</primary><secondary>stress on</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>stress on</secondary>
       </indexterm>
-      <indexterm type="general"><primary>cmavo</primary><secondary>stress on</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>stress on</secondary>
       </indexterm>
       <indexterm type="general"><primary>stress</primary><secondary>primary</secondary>
       </indexterm>
@@ -3100,7 +3100,7 @@
       <tr>
         <td><phrase role="IPA">[ʒ]</phrase></td>
         <td>
-          The Lojban <letteral>j</letteral>. The <quote>s</quote> in <quote>treasure</quote> or <quote>j</quote> in <quote>Jacques</quote>.
+          The Lojban <letteral>j</letteral>. The <quote>s</quote> in <quote>treasure</quote> or <quote><phrase xml:lang="fr">j</phrase></quote> in <quote><phrase xml:lang="fr">Jacques</phrase></quote>.
         </td>
       </tr>
     </informaltable>

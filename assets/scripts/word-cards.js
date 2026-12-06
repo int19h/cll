@@ -91,11 +91,14 @@
     card.style.fontSize = bookStyle.fontSize;
     card.style.fontFamily = bookStyle.fontFamily;
     card.innerHTML = entry.definition;
-    const label = part(card, 'span');
+    const label = document.createElement('span');
     label.id = 'cll-word-card-label';
     label.hidden = true;
-    part(label, 'span', '', entry.word).lang = 'jbo';
-    label.append(': glossary entry');
+    const word = document.createElement('span');
+    word.lang = 'jbo';
+    word.textContent = entry.word;
+    label.append(word, ': glossary entry');
+    card.append(label);
     card.setAttribute('aria-labelledby', label.id);
     return card;
   }

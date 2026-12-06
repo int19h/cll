@@ -2,6 +2,7 @@
 """Check the effective language of displayed text in built XHTML and EPUB."""
 
 import argparse
+from copy import deepcopy
 from importlib import import_module
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -20,6 +21,15 @@ FIXTURE = {
     'language-compound-cmavo': [('naku na ku', 'jbo')],
     'language-cmavo-list': [('klama', 'jbo'), ('go', 'en'), ('kla', 'jbo'),
                             ('from', 'en'), ('klama', 'jbo'), ('; see Usage', 'en')],
+    'language-alphabet-cells': [('α', 'el'), ('.alfas. bu', 'jbo'), ('б', 'ru'), ('.buk. bu', 'jbo'),
+                                ('ב', 'he'), ('.bet. bu', 'jbo'), ('Point', 'en'), ('hiriq', 'he-Latn'),
+                                ('(name)', 'en'), ('.xirik. bu', 'jbo')],
+}
+INDEX_LABELS = {
+    'Spanish ch': [('Spanish', 'en'), ('ch', 'es')],
+    "repairing a slinku'i form": [('repairing a', 'en'), ("slinku'i", 'jbo'), ('form', 'en')],
+    'German ß in words': [('German', 'en'), ('ß', 'de'), ('in words', 'en')],
+    "slinku'i test": [("slinku'i", 'jbo'), ('test', 'en')],
 }
 
 
@@ -52,10 +62,24 @@ def normalized_runs(node, inherited, attribute):
     return runs
 
 
+def index_label_runs(node, attribute):
+    label = deepcopy(node)
+    for child in tuple(label):
+        if 'indexterm' in child.get('class', '').split():
+            label.remove(child)
+    runs = normalized_runs(label, 'en', attribute)
+    # DocBook adds a comma before the first reference in a leaf entry.
+    if runs:
+        value, lang = runs[-1]
+        runs[-1] = (value.rstrip(' ,'), lang)
+    return [(value, lang) for value, lang in runs if value]
+
+
 def check(path, fixture):
     seen = set()
     rows = 0
     generated = set()
+    index_labels = set()
     for kind, name, data in documents(path):
         if kind != 'pages':
             continue
@@ -67,6 +91,14 @@ def check(path, fixture):
                 for attr in ('lang', XML_LANG):
                     assert node.get(attr) == 'jbo', f'{path}/{name}: Lojban row lost {attr}'
             if fixture:
+                if node.tag.endswith('}dt'):
+                    runs = index_label_runs(node, 'lang')
+                    index_label = ' '.join(text for text, _ in runs)
+                    if index_label in INDEX_LABELS:
+                        index_labels.add(index_label)
+                        for attr in ('lang', XML_LANG):
+                            actual = index_label_runs(node, attr)
+                            assert actual == INDEX_LABELS[index_label], (path, name, index_label, attr, actual)
                 expected = None
                 label = ' '.join(''.join(node.itertext()).split()) if node.tag.endswith(('}a', '}span')) else ''
                 classes = node.get('class', '').split()
@@ -104,6 +136,7 @@ def check(path, fixture):
     assert seen == fixture.keys(), f'{path}: missing cases {fixture.keys() - seen}'
     if fixture:
         assert generated == {'index link', 'glossary headword', 'index headword'}, (path, generated)
+        assert index_labels == INDEX_LABELS.keys(), (path, INDEX_LABELS.keys() - index_labels)
     assert rows, f'{path}: no Lojban example rows checked'
     print(f'{path}: {rows} Lojban rows and {len(seen)} language-boundary cases')
 

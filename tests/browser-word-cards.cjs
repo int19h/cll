@@ -1216,6 +1216,41 @@ async function layoutChecks(browser, chapterUrl) {
   }
 }
 
+async function languageChecks(browser, chapterUrl) {
+  for (const input of ['mouse', 'keyboard', 'touch']) {
+    const page = await browser.newPage({
+      hasTouch: input === 'touch',
+      viewport: {width: input === 'touch' ? 390 : 1440, height: 900},
+    });
+    try {
+      await page.goto(chapterUrl);
+      const trigger = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+      if (input === 'mouse') await trigger.hover();
+      if (input === 'keyboard') await keyboardFocus(page, trigger);
+      if (input === 'touch') await trigger.tap();
+      const card = page.getByRole('dialog', {name: 'klama: glossary entry'});
+      await card.waitFor({timeout: 5000});
+      assert.equal(await card.getAttribute('aria-labelledby'), 'cll-word-card-label');
+      assert.equal(await card.locator('#cll-word-card-label > span').getAttribute('lang'), 'jbo');
+      assert.equal(await card.getAttribute('lang'), 'en');
+      console.log(`Word card opens with its language-scoped name by ${input}`);
+    } finally {
+      await page.close();
+    }
+  }
+  const glossary = await browser.newPage();
+  try {
+    await glossary.goto(new URL('go01.html', chapterUrl).href);
+    const control = glossary.locator('#valsi-klama button.tutci');
+    await control.waitFor({timeout: 5000});
+    assert.equal(await control.getAttribute('lang'), 'en');
+    assert.equal(await glossary.locator('#valsi-klama').getAttribute('lang'), 'jbo');
+    console.log('Glossary audio button remains English inside the Lojban headword');
+  } finally {
+    await glossary.close();
+  }
+}
+
 if (require.main === module) {
   const [engine, single, sections, output] = process.argv.slice(2);
   (async () => {
@@ -1227,6 +1262,7 @@ if (require.main === module) {
     console.log(engine, browser.version());
     try {
       if (single === '--layout-only') {
+        await languageChecks(browser, sections);
         await layoutChecks(browser, sections);
         return;
       }

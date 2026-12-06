@@ -7,7 +7,7 @@
   </mediaobject>
   <section xml:id="section-bridi">
     <title><anchor xml:id="c2s1" />The concept of the bridi</title>
-    <para>      <indexterm type="general"><primary>bridi</primary><secondary>concept of</secondary>      </indexterm>      This chapter gives diagrammed examples of basic Lojban sentence structures. The most general pattern is covered first, followed by successive variations on the basic components of the Lojban sentence. There are many more capabilities not covered in this chapter, but covered in detail in later chapters, so this chapter is a      <quote>quick tour</quote>      of the material later covered more slowly throughout the book. It also introduces most of the Lojban words used to discuss Lojban grammar.
+    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>concept of</secondary>      </indexterm>      This chapter gives diagrammed examples of basic Lojban sentence structures. The most general pattern is covered first, followed by successive variations on the basic components of the Lojban sentence. There are many more capabilities not covered in this chapter, but covered in detail in later chapters, so this chapter is a      <quote>quick tour</quote>      of the material later covered more slowly throughout the book. It also introduces most of the Lojban words used to discuss Lojban grammar.
     </para>
     <para>
 
@@ -46,13 +46,13 @@
 
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>sumti</primary><secondary>relation with bridi</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>relation with <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>brivla</primary><secondary>relation to bridi</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>relation to <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>predication</primary><secondary>compared with bridi</secondary>
+      <indexterm type="general"><primary>predication</primary><secondary>compared with <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>bridi</primary><secondary>compared with predication</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>compared with predication</secondary>
       </indexterm>
       <indexterm type="general"><primary>predication</primary><secondary>as a relationship</secondary>
       </indexterm>
@@ -276,7 +276,7 @@
     <title><anchor xml:id="c2s3" />Words that can act as sumti</title>
 
     <para>
-      <indexterm type="general"><primary>pro-sumti</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary>pro-<phrase xml:lang="jbo">sumti</phrase></primary><secondary>quick-tour version</secondary>
       </indexterm>
       Here is a short table of single words used as sumti. This table provides examples only, not the entire set of such words, which may be found in
       <xref linkend="section-koha-summary" />.
@@ -310,7 +310,7 @@
     <para role="indent">Lojban sumti are not specific as to number (singular or plural), nor gender (masculine/feminine/neutral). Such distinctions can be optionally added by methods that are beyond the scope of this chapter.</para>
 
     <para>
-      <indexterm type="general"><primary>pointing cmavo</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary>pointing <phrase xml:lang="jbo">cmavo</phrase></primary><secondary>quick-tour version</secondary>
       </indexterm>
       The cmavo
       <valsi>ti</valsi>,
@@ -347,7 +347,7 @@
   </section>
   <section xml:id="section-some-selbri">
     <title><anchor xml:id="c2s4" />Some words used to indicate selbri relations</title>
-    <para>      <indexterm type="general"><primary>selbri list for quick tour</primary></indexterm>      Here is a short table of some words used as Lojban selbri in this chapter:    </para>    <para role="allowbreaks" />    <informaltable class="vertsep">
+    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase> list for quick tour</primary></indexterm>      Here is a short table of some words used as Lojban selbri in this chapter:    </para>    <para role="allowbreaks" />    <informaltable class="vertsep">
       <!-- This table is redundant with the glossary, but there's
            other commentary in this section that makes it worth keeping
            -->
@@ -460,7 +460,7 @@
     <title><anchor xml:id="c2s5" />Some simple Lojban bridi</title>
 
     <para>
-      <indexterm type="general"><primary>bridi</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>quick-tour version</secondary>
       </indexterm>
       Let's look at a simple Lojban bridi. The place structure of the gismu
       <valsi>tavla</valsi>
@@ -640,7 +640,7 @@
   </section>
   <section xml:id="section-variant-bridi-structure">
     <title><anchor xml:id="c2s6" />Variant bridi structure</title>
-    <para>      <indexterm type="general"><primary>sumti placement</primary><secondary>variant</secondary>        <tertiary>quick-tour version</tertiary>      </indexterm>      Consider the sentence    </para>
+    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> placement</primary><secondary>variant</secondary>        <tertiary>quick-tour version</tertiary>      </indexterm>      Consider the sentence    </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k068">
       <title><anchor xml:id="c2e6d1" /></title>
 
@@ -819,7 +819,7 @@
   </section>
   <section xml:id="section-order-of-sumti">
     <title><anchor xml:id="c2s7" />Varying the order of sumti</title>
-    <para><indexterm type="general"><primary>sumti reordering</primary><secondary>quick-tour version</secondary>      </indexterm>For one reason or another you may want to change the order, so that one particular sumti comes first in the bridi. The cmavo <valsi>se</valsi>, when placed before the last word of the selbri, switches the meanings of the first and second sumti places. So</para>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> reordering</primary><secondary>quick-tour version</secondary>      </indexterm>For one reason or another you may want to change the order, so that one particular sumti comes first in the bridi. The cmavo <valsi>se</valsi>, when placed before the last word of the selbri, switches the meanings of the first and second sumti places. So</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k0dU">
       <title><anchor xml:id="c2e7d1" /></title>
 
@@ -938,7 +938,7 @@
     <title><anchor xml:id="c2s9" />tanru</title>
 
     <para>
-      <indexterm type="general"><primary>tanru</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>quick-tour version</secondary>
       </indexterm>
       When two brivla are adjacent, the first one modifies the second, and the selbri takes its place structure from the rightmost word. (In this chapter, the two brivla are always gismu.) We call such combinations of brivla
       <valsi>tanru</valsi>. For example,
@@ -959,7 +959,7 @@
       <para><place>x1</place> is a fast type-of talker to <place>x2</place> about <place>x3</place> in language <place>x4</place></para>
       <para><place>x1</place> talks fast to <place>x2</place> about <place>x3</place> in language <place>x4</place></para>
     </example>
-    <para role="indent"><indexterm type="general"><primary>tanru default grouping</primary><secondary>quick-tour version</secondary>
+    <para role="indent"><indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase> default grouping</primary><secondary>quick-tour version</secondary>
       </indexterm>When three or more gismu are in a row, the first modifies the second, that combined meaning modifies the third, that combined meaning modifies the fourth, and so on. For example</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-pzS9">
       <title><anchor xml:id="c2e9d3" /></title>
@@ -1022,7 +1022,7 @@
       must always be a moth or a butterfly.
     </para>
 
-    <para><indexterm type="general"><primary>tanru</primary><secondary>place structure of</secondary>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>place structure of</secondary>
         <tertiary>quick-tour version</tertiary>
       </indexterm>The place structure of a tanru is always that of its final component. Thus, the following has the place structure of <valsi>klama</valsi>:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k0FP">
@@ -1044,7 +1044,7 @@
       </interlinear-gloss-itemized>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>tanru conversion</primary><secondary>effect on place structure</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase> conversion</primary><secondary>effect on place structure</secondary>
         <tertiary>quick-tour version</tertiary>
       </indexterm>
       With the conversion
@@ -1075,7 +1075,7 @@
       </interlinear-gloss-itemized>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>tanru</primary><secondary>and conversion</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>and conversion</secondary>
         <tertiary>quick-tour version</tertiary>
       </indexterm>
       The following example shows that there is more to conversion than merely switching places, though:
@@ -1397,11 +1397,11 @@
   </section>
   <section xml:id="section-some-brivla">
     <title><anchor xml:id="c2s11" />Examples of brivla</title>
-    <para>      <indexterm type="general"><primary>brivla</primary><secondary>types of</secondary>        <tertiary>quick-tour version</tertiary>      </indexterm>      The simplest form of selbri is an individual word. A word which may by itself express a selbri relation is called a      <valsi>brivla</valsi>. The three types of brivla are gismu (root words), lujvo (compounds), and fu'ivla (borrowings from other languages). All have identical grammatical uses. So far, most of our selbri have been gismu or tanru built from gismu.
+    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>types of</secondary>        <tertiary>quick-tour version</tertiary>      </indexterm>      The simplest form of selbri is an individual word. A word which may by itself express a selbri relation is called a      <valsi>brivla</valsi>. The three types of brivla are gismu (root words), lujvo (compounds), and fu'ivla (borrowings from other languages). All have identical grammatical uses. So far, most of our selbri have been gismu or tanru built from gismu.
     </para>
 
     <para>
-      <indexterm type="general"><primary>gismu</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>quick-tour version</secondary>
       </indexterm>
       gismu:
     </para>
@@ -1431,7 +1431,7 @@
       </interlinear-gloss-itemized>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>lujvo</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>quick-tour version</secondary>
       </indexterm>
       lujvo:
     </para>
@@ -1452,7 +1452,7 @@
       </interlinear-gloss-itemized>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>fu'ivla</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>quick-tour version</secondary>
       </indexterm>
       fu'ivla:
     </para>
@@ -1474,7 +1474,7 @@
       </interlinear-gloss-itemized>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>cmavo as selbri</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase> as <phrase xml:lang="jbo">selbri</phrase></primary><secondary>quick-tour version</secondary>
       </indexterm>
       Some cmavo may also serve as selbri, acting as variables that stand for another selbri. One of these is
       <valsi>go'i</valsi>,
@@ -1762,7 +1762,7 @@
     <para>Lojban has<indexterm type="general"><primary>questions</primary><secondary>quick-tour version</secondary>      </indexterm> many kinds of questions, and full explanations appear in <xref linkend="section-questions-and-answers" /> and in various other chapters throughout the book. In this chapter we will introduce three: sumti questions, selbri questions, and yes/no questions.</para>
 
 
-    <para><indexterm type="general"><primary>sumti questions</primary><secondary>quick-tour version</secondary>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> questions</primary><secondary>quick-tour version</secondary>
       </indexterm><indexterm type="general"><primary>questions</primary><secondary>quick-tour version</secondary>
       </indexterm>The cmavo <valsi>ma</valsi> creates a sumti question. It indicates that the speaker wishes to know which sumti, placed where the <valsi>ma</valsi> is, would make the bridi true. In most cases it can be translated as <quote>Who?</quote> or <quote>What?</quote>, but it also serves for <quote>When?</quote>, <quote>Where?</quote>, and <quote>Why?</quote> when it is used in sumti places that express time, location, or cause. For example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k161">
@@ -1836,8 +1836,8 @@
     <para role="indent"><indexterm type="general"><primary>separate questions</primary><secondary>quick-tour version</secondary>
       </indexterm>The two <valsi>ma</valsi> positions ask two separate questions, so each can be answered with a different value in its own sumti place.</para>
 
-    <para><indexterm type="general"><primary>bridi questions</primary><secondary>quick-tour version</secondary>
-      </indexterm><indexterm type="general"><primary>selbri questions</primary><secondary>quick-tour version</secondary>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase> questions</primary><secondary>quick-tour version</secondary>
+      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase> questions</primary><secondary>quick-tour version</secondary>
       </indexterm>The cmavo <valsi>mo</valsi> is the selbri analogue of <valsi>ma</valsi>. It asks the respondent to supply a selbri that would make a true relation if it were inserted in place of the <valsi>mo</valsi>:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k1DE">
       <title><anchor xml:id="c2e15d5" /></title>
@@ -1931,7 +1931,7 @@
       <xref linkend="example-random-id-fVMN" />.
     </para>
     <para><indexterm type="general"><primary>affirmative answer</primary><secondary>quick-tour version</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>go'i</primary><secondary>with xu; quick-tour version</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>go'i</primary><secondary>with <phrase xml:lang="jbo">xu</phrase>; quick-tour version</secondary>
       </indexterm><indexterm type="lojban-word"><primary>xu go'i</primary><secondary>quick-tour version</secondary>
       </indexterm>The answer <quote>Yes</quote> may be given by simply restating the bridi without the <valsi>xu</valsi> question word. Lojban has a shorthand for doing this: the word <valsi>go'i</valsi>, mentioned in <xref linkend="section-some-brivla" />. Instead of a negative answer, the bridi may be restated in such a way as to make it true. If this can be done by substituting sumti, it may be done with <valsi>go'i</valsi> as well. For example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k1gU">
@@ -2412,7 +2412,7 @@
       <quote>this thing</quote>.
     </para>
     <para>
-      <indexterm type="general"><primary>sumti with tenses</primary><secondary>quick-tour version</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> with tenses</primary><secondary>quick-tour version</secondary>
       </indexterm>
       Furthermore, a tense tag can appear both on the selbri and within a description, as in the following example (where
       <valsi>ba</valsi>
@@ -2459,7 +2459,7 @@
           <valsi>bridi</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>bridi</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           predication; the basic unit of Lojban expression; the main kind of Lojban sentence; a claim that some objects stand in some relationship, or that some single object has some property.
@@ -2470,7 +2470,7 @@
           <valsi>sumti</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>sumti</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           argument; words identifying something which stands in a specified relationship to something else, or which has a specified property. See
@@ -2482,7 +2482,7 @@
           <valsi>selbri</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>selbri</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           logical predicate; the core of a bridi; the word or words specifying the relationship between the objects referred to by the sumti. See
@@ -2494,7 +2494,7 @@
           <valsi>cmavo</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>cmavo</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">cmavo</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           one of the Lojban parts of speech; a short word; a structural word; a word used for its grammatical function.
@@ -2505,7 +2505,7 @@
           <valsi>brivla</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>brivla</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">brivla</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           one of the Lojban parts of speech; a content word; a predicate word; can function as a selbri; is a gismu, a lujvo, or a fu'ivla. See
@@ -2517,7 +2517,7 @@
           <valsi>gismu</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>gismu</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">gismu</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           a root word; a kind of brivla; has associated rafsi. See
@@ -2529,7 +2529,7 @@
           <valsi>lujvo</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>lujvo</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">lujvo</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           a compound word; a kind of brivla; may or may not appear in a dictionary; does not have associated rafsi. See
@@ -2543,7 +2543,7 @@
           <valsi>fu'ivla</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>fu'ivla</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">fu'ivla</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           a borrowed word; a kind of brivla; may or may not appear in a dictionary; copied in a modified form from some non-Lojban language; suited to terms for aspects of culture or the natural world; has no short (three-letter) rafsi of the kind assigned to gismu. See
@@ -2555,7 +2555,7 @@
           <valsi>rafsi</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>rafsi</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">rafsi</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           a combining form of a word: the whole word, or a shortened or altered form of it; one or more is associated with each gismu; can be assembled according to rules in order to make lujvo, and can also be used in names; its letters sometimes also spell a separate word. See
@@ -2567,7 +2567,7 @@
           <valsi>tanru</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>tanru</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">tanru</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           a group of two or more brivla, possibly with associated cmavo, that form a selbri; always divisible into two parts, with the first part modifying the meaning of the second part (which is taken to be basic). See
@@ -2579,7 +2579,7 @@
           <valsi>selma'o</valsi>
         </td>
         <td>
-          <indexterm type="general"><primary>selma'o</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">selma'o</phrase></primary><secondary>definition</secondary>
             <tertiary>quick-tour version</tertiary>
           </indexterm>
           a group of cmavo that have the same grammatical use (can appear interchangeably in sentences, as far as the grammar is concerned) but differ in meaning or other usage. See

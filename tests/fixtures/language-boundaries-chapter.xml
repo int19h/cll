@@ -55,6 +55,21 @@
       <cmavo-entry><gismu glossary="false">klama</gismu><description>go</description></cmavo-entry>
       <cmavo-entry><rafsi>kla <phrase xml:lang="en">from <phrase xml:lang="jbo">klama</phrase>; see <xref linkend="section-language-copy" /></phrase></rafsi></cmavo-entry>
     </cmavo-list>
+    <informaltable xml:id="language-alphabet-cells">
+      <tr><td><phrase xml:lang="el">α</phrase></td><td><jbophrase>.alfas. bu</jbophrase></td></tr>
+      <tr><td><phrase xml:lang="ru">б</phrase></td><td><jbophrase>.buk. bu</jbophrase></td></tr>
+      <tr><td><phrase xml:lang="he">ב</phrase></td><td><jbophrase>.bet. bu</jbophrase></td></tr>
+      <tr><td>Point <phrase xml:lang="he-Latn">hiriq</phrase> (name)</td><td><jbophrase>.xirik. bu</jbophrase></td></tr>
+    </informaltable>
+    <para>
+      <indexterm type="general">
+        <primary>Spanish <phrase xml:lang="es">ch</phrase></primary>
+        <secondary>repairing a <phrase xml:lang="jbo">slinku'i</phrase> form</secondary>
+        <tertiary>German <phrase xml:lang="de">ß</phrase> in words</tertiary>
+      </indexterm>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary></indexterm>
+      These index labels have independently marked language boundaries.
+    </para>
   </section>
   <section xml:id="section-language-copy" xreflabel="Usage">
     <title>Language of <valsi>klama</valsi> in use</title>

@@ -146,7 +146,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>something</primary><secondary>unspecified definite with &quot;zo'e&quot;</secondary>
+      <indexterm type="general"><primary>something</primary><secondary>unspecified definite with &quot;<phrase xml:lang="jbo">zo'e</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>zo'e</primary><secondary>as a translation for &quot;something&quot;</secondary>
       </indexterm>
@@ -177,7 +177,7 @@
     <para role="indent">
       <indexterm type="lojban-word"><primary>zo'e</primary><secondary>contrasted with &quot;da&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>da</primary><secondary>contrasted with &quot;zo'e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>da</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">zo'e</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>existential claims</primary><secondary>definition</secondary>
       </indexterm>
@@ -251,7 +251,7 @@
       for naturalness; lovers and beloveds are usually persons, though the Lojban does not say so.)
     </para>
     <para>
-      <indexterm type="general"><primary>logical variables</primary><secondary>with multiple appearances in bridi</secondary>
+      <indexterm type="general"><primary>logical variables</primary><secondary>with multiple appearances in <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
       It is perfectly all right for the variables to appear more than once in the main bridi:
     </para>
@@ -311,7 +311,7 @@
       <xref linkend="section-possessive-sumti" />.)
     </para>
     <para>
-      <indexterm type="general"><primary>logical variables</primary><secondary>when not in main bridi</secondary>
+      <indexterm type="general"><primary>logical variables</primary><secondary>when not in main <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
       It is very peculiar, however, even if technically grammatical, for the variable not to appear in the main bridi at all:
     </para>
@@ -359,7 +359,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>everything</primary><secondary>expressing with &quot;ro da&quot;</secondary>
+      <indexterm type="general"><primary>everything</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">ro da</phrase>&quot;</secondary>
       </indexterm>
       When the variable cmavo
       <valsi>da</valsi>
@@ -699,7 +699,7 @@
       when in fact there are obvious counterexamples which we are ignoring for the sake of making a rhetorical point. Such statements are plain falsehoods in Lojban, unless saved by a context (such as tense) which implicitly restricts them.
     </para>
     <para>
-      <indexterm type="general"><primary>re-ordering logical variables with &quot;se&quot;</primary></indexterm>
+      <indexterm type="general"><primary>re-ordering logical variables with &quot;<phrase xml:lang="jbo">se</phrase>&quot;</primary></indexterm>
       <indexterm type="lojban-word"><primary>se</primary><secondary>using to re-order logical variables</secondary>
       </indexterm>
       How can we express
@@ -733,10 +733,10 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>ro</primary><secondary>dropping from multiple appearances on logical variables</secondary>
       </indexterm>
-      <indexterm type="general"><primary>logical variables</primary><secondary>with &quot;poi&quot;</secondary>
+      <indexterm type="general"><primary>logical variables</primary><secondary>with &quot;<phrase xml:lang="jbo">poi</phrase>&quot;</secondary>
         <tertiary>in multiple appearances</tertiary>
       </indexterm>
-      <indexterm type="general"><primary>logical variables</primary><secondary>with &quot;ro&quot;</secondary>
+      <indexterm type="general"><primary>logical variables</primary><secondary>with &quot;<phrase xml:lang="jbo">ro</phrase>&quot;</secondary>
         <tertiary>in multiple appearances</tertiary>
       </indexterm>
       If a variable occurs more than once, then any
@@ -804,7 +804,7 @@
       <title>
         <anchor xml:id="c16e6d1" />
         <indexterm type="general"><primary>something sees me</primary></indexterm>
-        <indexterm type="general"><primary>something</primary><secondary>expressing using &quot;su'o&quot;</secondary>
+        <indexterm type="general"><primary>something</primary><secondary>expressing using &quot;<phrase xml:lang="jbo">su'o</phrase>&quot;</secondary>
         </indexterm></title>
 
       <interlinear-gloss>
@@ -961,7 +961,7 @@
   </section>
   <section xml:id="section-quantifier-grouping">
     <title><anchor xml:id="c16s7" />Grouping of quantifiers</title>
-    <para>      <indexterm type="general"><primary>distribution of quantified sumti</primary></indexterm>      <indexterm type="general"><primary>indefinite sumti</primary><secondary>multiple in sentence</secondary>      </indexterm>      Let us consider a sentence containing two quantifier expressions neither of which is      <valsi>ro</valsi>
+    <para>      <indexterm type="general"><primary>distribution of quantified <phrase xml:lang="jbo">sumti</phrase></primary></indexterm>      <indexterm type="general"><primary>indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>multiple in sentence</secondary>      </indexterm>      Let us consider a sentence containing two quantifier expressions neither of which is      <valsi>ro</valsi>
       or
       <valsi>su'o</valsi>
       (remembering that
@@ -979,8 +979,8 @@
         <gloss>Three dogs - bite two men.</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>multiple indefinite sumti</primary><secondary>meaning</secondary>
-      </indexterm><indexterm type="general"><primary>indefinite sumti</primary><secondary>meaning when multiple in sentence</secondary>
+    <para role="indent"><indexterm type="general"><primary>multiple indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>meaning</secondary>
+      </indexterm><indexterm type="general"><primary>indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>meaning when multiple in sentence</secondary>
       </indexterm>The question raised by <xref linkend="example-random-id-Uovr" /> is this: does each of the dogs bite the same two men, or is it possible that there are two different men per dog, for six men altogether? If the former interpretation is taken, the number of men involved is fixed at two; but if the latter, then the speaker has to be taken as saying that there might be any number of men between two and six inclusive. Let us transform <xref linkend="example-random-id-Uovr" /> step by step, as we did with <xref linkend="example-random-id-Kr4S" />:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-neNT">
       <title><anchor xml:id="c16e7d2" /></title>
@@ -1012,7 +1012,7 @@
     </example>
     <para role="indent">Here we see that indeed each of the dogs is said to bite two men, and it might be different men each time, for a total of six biting events altogether.</para>
     <para>
-      <indexterm type="general"><primary>multiple indefinite sumti</primary><secondary>effect of re-ordering in sentence</secondary>
+      <indexterm type="general"><primary>multiple indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>effect of re-ordering in sentence</secondary>
       </indexterm>
       How then are we to express the other interpretation, in which just two men are involved? We cannot just reverse the order of variables in the prenex to
     </para>
@@ -1040,11 +1040,11 @@
       the reverse is true.
     </para>
     <para>
-      <indexterm type="general"><primary>termset</primary><secondary>effect on scope of multiple indefinite sumti</secondary>
+      <indexterm type="general"><primary>termset</primary><secondary>effect on scope of multiple indefinite <phrase xml:lang="jbo">sumti</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>multiple indefinite sumti scope</primary><secondary>in termset</secondary>
+      <indexterm type="general"><primary>multiple indefinite <phrase xml:lang="jbo">sumti</phrase> scope</primary><secondary>in termset</secondary>
       </indexterm>
-      <indexterm type="general"><primary>multiple indefinite sumti</primary><secondary>expressing with equal scope</secondary>
+      <indexterm type="general"><primary>multiple indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>expressing with equal scope</secondary>
       </indexterm>
       The solution is to use a termset, which is a group of terms either joined by
       <valsi>ce'e</valsi>
@@ -1071,11 +1071,11 @@
     <para>
       <indexterm type="lojban-word"><primary>ro</primary><secondary>effect of order when multiple in sentence</secondary>
       </indexterm>
-      <indexterm type="general"><primary>indefinite sumti</primary><secondary>compared to sumti with &quot;lo&quot;</secondary>
+      <indexterm type="general"><primary>indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>compared to <phrase xml:lang="jbo">sumti</phrase> with &quot;<phrase xml:lang="jbo">lo</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>sumti with &quot;lo&quot;</primary><secondary>compared to indefinite sumti</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> with &quot;<phrase xml:lang="jbo">lo</phrase>&quot;</primary><secondary>compared to indefinite <phrase xml:lang="jbo">sumti</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>quantified sumti</primary><secondary>different types contrasted for scope for distribution</secondary>
+      <indexterm type="general"><primary>quantified <phrase xml:lang="jbo">sumti</phrase></primary><secondary>different types contrasted for scope for distribution</secondary>
       </indexterm>
       <indexterm type="general"><primary>constants</primary><secondary>contrasted with quantified terms</secondary>
       </indexterm>
@@ -1134,7 +1134,7 @@
     <para role="indent">
       <indexterm type="general"><primary>any</primary><secondary>as a restricted universal claim</secondary>
       </indexterm>
-      <indexterm type="general"><primary>existential import</primary><secondary>of ro</secondary>
+      <indexterm type="general"><primary>existential import</primary><secondary>of <phrase xml:lang="jbo">ro</phrase></secondary>
       </indexterm>
       <xref linkend="example-random-id-7Kn8" />
       claims no more than
@@ -1164,7 +1164,7 @@
       out of the relative clause. Both say that somebody goes to the store and does not walk across the field. If nobody goes to the store, both are false.
     </para>
     <para role="status-note" condition="status:de-facto">
-      <indexterm type="general"><primary>ro</primary><secondary>existential import of, status</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">ro</phrase></primary><secondary>existential import of, status</secondary>
       </indexterm>
       This is a change from the first edition, where a
       <valsi>ro</valsi>
@@ -1290,9 +1290,9 @@
     <para role="indent">
       <indexterm type="general"><primary>logical variables</primary><secondary>explicitly placing in outer prenex</secondary>
       </indexterm>
-      <indexterm type="general"><primary>logical variables</primary><secondary>implicit placement in smallest enclosing bridi prenex</secondary>
+      <indexterm type="general"><primary>logical variables</primary><secondary>implicit placement in smallest enclosing <phrase xml:lang="jbo">bridi</phrase> prenex</secondary>
       </indexterm>
-      <indexterm type="general"><primary>prenex</primary><secondary>internal to a bridi</secondary>
+      <indexterm type="general"><primary>prenex</primary><secondary>internal to a <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
       So we see that a prenex can be attached to a bridi that is within a sentence. By default, a variable always behaves as if it is bound in the prenex which (notionally) is attached to the smallest enclosing bridi, and its scope does not extend beyond that bridi. However, the variable may be placed in an outer prenex explicitly:
     </para>
@@ -1309,9 +1309,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>existential variable</primary><secondary>in main bridi contrasted with in abstraction</secondary>
+      <indexterm type="general"><primary>existential variable</primary><secondary>in main <phrase xml:lang="jbo">bridi</phrase> contrasted with in abstraction</secondary>
       </indexterm>
-      <indexterm type="general"><primary>existential variable</primary><secondary>in abstraction contrasted with in main bridi</secondary>
+      <indexterm type="general"><primary>existential variable</primary><secondary>in abstraction contrasted with in main <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
       But what are the implications of
       <xref linkend="example-random-id-4Pz8" />
@@ -1330,7 +1330,7 @@
       <para>There's a box, bigger than this one, that I need</para>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>any</primary><secondary>expressing as existential by variable in subordinate bridi</secondary>
+      <indexterm type="general"><primary>any</primary><secondary>expressing as existential by variable in subordinate <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
       which is what
       <xref linkend="example-random-id-fAo5" />
@@ -1346,10 +1346,10 @@
   <section xml:id="section-negation-boundaries">
     <title><anchor xml:id="c16s9" />Negation boundaries</title>
     <para><indexterm type="general"><primary>there is a Y</primary><secondary>expression &quot;there is a Y&quot; in English</secondary>        <tertiary>notation convention</tertiary>      </indexterm>This section, along with <xref linkend="section-connectives" /> through <xref linkend="section-demorgans-law" />, is in effect a continuation of <xref linkend="chapter-negation" />. It introduces features of Lojban negation that require an understanding of prenexes and variables. In the examples below, <quote>there is a Y</quote> and the like must be understood as <quote>there is at least one Y, possibly more</quote>.</para>
-    <para role="status-note" condition="status:unsettled"><indexterm type="general"><primary>na</primary><secondary>scope of, status</secondary>
+    <para role="status-note" condition="status:unsettled"><indexterm type="general"><primary><phrase xml:lang="jbo">na</phrase></primary><secondary>scope of, status</secondary>
       </indexterm>The scope of <valsi>na</valsi> is an open question. This book teaches the first edition's rule for the whole bridi. Under this rule, <valsi>na</valsi> before the selbri equals <valsi>naku</valsi> at the left end of the prenex, so it has scope even over quantifiers that come before it. <xref linkend="appendix-changes" /> lists the alternatives.</para>
     <para>
-      <indexterm type="general"><primary>bridi negation</primary><secondary>two forms of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary>two forms of</secondary>
       </indexterm>
       As explained in
       <xref linkend="section-bridi-negation" />, a bridi can be negated by inserting
@@ -1368,17 +1368,17 @@
     </example>
     <para role="indent">The other form of bridi negation uses the compound cmavo <valsi>naku</valsi> in the prenex. The lexer identifies and compounds <valsi>naku</valsi> before it looks at the sentence grammar, and in Lojban grammar <valsi>naku</valsi> is then treated like a sumti. In a prenex, <valsi>naku</valsi> means precisely the same thing as the logician's <quote>it is not the case that</quote> in a similar English context. (Outside of a prenex, <valsi>naku</valsi> is also grammatically treated as a single entity – the equivalent of a sumti – but does not have this exact meaning; we'll discuss these other situations in <xref linkend="section-na-outside-prenex" />.)</para>
     <para>
-      <indexterm type="general"><primary>external bridi negation</primary><secondary>compared to internal bridi negation</secondary>
+      <indexterm type="general"><primary>external <phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary>compared to internal <phrase xml:lang="jbo">bridi</phrase> negation</secondary>
       </indexterm>
-      <indexterm type="general"><primary>internal bridi negation</primary><secondary>compared to external bridi negation</secondary>
+      <indexterm type="general"><primary>internal <phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary>compared to external <phrase xml:lang="jbo">bridi</phrase> negation</secondary>
       </indexterm>
-      <indexterm type="general"><primary>internal bridi negation</primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>internal <phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>external bridi negation</primary><secondary>definition</secondary>
+      <indexterm type="general"><primary>external <phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>bridi negation</primary><secondary>na before selbri compared to naku in prenex</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary><phrase xml:lang="jbo">na</phrase> before <phrase xml:lang="jbo">selbri</phrase> compared to <phrase xml:lang="jbo">naku</phrase> in prenex</secondary>
       </indexterm>
-      <indexterm type="general"><primary>bridi negation</primary><secondary>naku in prenex compared to na before selbri</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary><phrase xml:lang="jbo">naku</phrase> in prenex compared to <phrase xml:lang="jbo">na</phrase> before <phrase xml:lang="jbo">selbri</phrase></secondary>
       </indexterm>
       To represent a bridi negation using a prenex, remove the
       <valsi>na</valsi>
@@ -1575,9 +1575,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>naku su'oda</primary><secondary>as expansion of &quot;noda&quot;</secondary>
+      <indexterm type="lojban-word"><primary>naku su'oda</primary><secondary>as expansion of &quot;<phrase xml:lang="jbo">noda</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>noda</primary><secondary>expanding to &quot;naku su'oda&quot;</secondary>
+      <indexterm type="lojban-word"><primary>noda</primary><secondary>expanding to &quot;<phrase xml:lang="jbo">naku</phrase> <phrase xml:lang="jbo">su'oda</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>no</primary><secondary>expanding quantifier</secondary>
       </indexterm>
@@ -1634,7 +1634,7 @@
   </section>
   <section xml:id="section-connectives">
     <title><anchor xml:id="c16s10" />bridi negation and logical connectives</title>
-    <para>      <indexterm type="general"><primary>logical connectives and bridi negation</primary></indexterm>      <indexterm type="general"><primary>bridi negation and logical connectives</primary></indexterm>      <indexterm type="general"><primary>logical connectives and negation</primary><secondary>caveat for logic chapter discussions</secondary>
+    <para>      <indexterm type="general"><primary>logical connectives and <phrase xml:lang="jbo">bridi</phrase> negation</primary></indexterm>      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase> negation and logical connectives</primary></indexterm>      <indexterm type="general"><primary>logical connectives and negation</primary><secondary>caveat for logic chapter discussions</secondary>
       </indexterm>
       <indexterm type="general"><primary>negation and logical connectives</primary><secondary>caveat for logic chapter discussions</secondary>
       </indexterm>
@@ -1746,9 +1746,9 @@
     <para>
       <indexterm type="general"><primary>negation between sentences</primary><secondary>meaning of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>bridi negation</primary><secondary>compared with negation between sentences</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary>compared with negation between sentences</secondary>
       </indexterm>
-      <indexterm type="general"><primary>negation between sentences</primary><secondary>compared with bridi negation</secondary>
+      <indexterm type="general"><primary>negation between sentences</primary><secondary>compared with <phrase xml:lang="jbo">bridi</phrase> negation</secondary>
       </indexterm>
       The mystery is easily solved. A negation in a logical expression is identical to the corresponding bridi negation, with the negator placed at the beginning of the negated bridi. Thus:
     </para>
@@ -1827,7 +1827,7 @@
     <itemizedlist>
       <listitem>
         <para>
-          <indexterm type="general"><primary>prenex manipulation</primary><secondary>moving &quot;naku&quot; past bound variable</secondary>
+          <indexterm type="general"><primary>prenex manipulation</primary><secondary>moving &quot;<phrase xml:lang="jbo">naku</phrase>&quot; past bound variable</secondary>
           </indexterm>
           Within a prenex, whenever you move
           <valsi>naku</valsi>
@@ -1836,9 +1836,9 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>prenex manipulation</primary><secondary>exporting &quot;na&quot; from left of prenex</secondary>
+          <indexterm type="general"><primary>prenex manipulation</primary><secondary>exporting &quot;<phrase xml:lang="jbo">na</phrase>&quot; from left of prenex</secondary>
           </indexterm>
-          <indexterm type="general"><primary>prenex manipulation</primary><secondary>importing &quot;na&quot; from selbri</secondary>
+          <indexterm type="general"><primary>prenex manipulation</primary><secondary>importing &quot;<phrase xml:lang="jbo">na</phrase>&quot; from <phrase xml:lang="jbo">selbri</phrase></secondary>
           </indexterm>
           A
           <valsi>na</valsi>
@@ -1886,7 +1886,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>contradictory negation</primary><secondary>using &quot;naku&quot; before selbri</secondary>
+      <indexterm type="general"><primary>contradictory negation</primary><secondary>using &quot;<phrase xml:lang="jbo">naku</phrase>&quot; before <phrase xml:lang="jbo">selbri</phrase></secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>naku</primary><secondary>outside of prenex</secondary>
       </indexterm>
@@ -1912,16 +1912,16 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>naku</primary><secondary>compared with sumti in grammar</secondary>
+      <indexterm type="lojban-word"><primary>naku</primary><secondary>compared with <phrase xml:lang="jbo">sumti</phrase> in grammar</secondary>
       </indexterm>
       Although it is not technically a sumti,
       <valsi>naku</valsi>
       can be used in most of the places where a sumti may appear. We'll see what this means in a moment.
     </para>
     <para>
-      <indexterm type="general"><primary>inverting quantifiers</primary><secondary>with movement relative to &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>inverting quantifiers</primary><secondary>with movement relative to &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>quantifiers</primary><secondary>effect of moving &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>quantifiers</primary><secondary>effect of moving &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>naku</primary><secondary>effect on moving quantifiers</secondary>
       </indexterm>
@@ -1992,9 +1992,9 @@
     <para role="noindent">
       <indexterm type="lojban-word"><primary>naku</primary><secondary>negation; rationale for considering an advanced technique</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>naku</primary><secondary>effect on conversion with &quot;se&quot; on negation boundary</secondary>
+      <indexterm type="lojban-word"><primary>naku</primary><secondary>effect on conversion with &quot;<phrase xml:lang="jbo">se</phrase>&quot; on negation boundary</secondary>
       </indexterm>
-      <indexterm type="general"><primary>conversion with &quot;se&quot;</primary><secondary>effect of &quot;naku&quot; negation boundary on conversion</secondary>
+      <indexterm type="general"><primary>conversion with &quot;<phrase xml:lang="jbo">se</phrase>&quot;</primary><secondary>effect of &quot;<phrase xml:lang="jbo">naku</phrase>&quot; negation boundary on conversion</secondary>
       </indexterm>
       or rather,
       <xref linkend="example-random-id-rHwu" />
@@ -2021,7 +2021,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>indefinite sumti</primary><secondary>as implicit quantification</secondary>
+      <indexterm type="general"><primary>indefinite <phrase xml:lang="jbo">sumti</phrase></primary><secondary>as implicit quantification</secondary>
       </indexterm>
       but in
       <xref linkend="example-random-id-S6y4" />, the bound variables
@@ -2031,9 +2031,9 @@
       have been hidden.
     </para>
     <para>
-      <indexterm type="general"><primary>exporting negation to prenex</primary><secondary>&quot;naku&quot; contrasted with internal bridi negation</secondary>
+      <indexterm type="general"><primary>exporting negation to prenex</primary><secondary>&quot;<phrase xml:lang="jbo">naku</phrase>&quot; contrasted with internal <phrase xml:lang="jbo">bridi</phrase> negation</secondary>
       </indexterm>
-      <indexterm type="general"><primary>exporting negation to prenex</primary><secondary>internal bridi negation contrasted with &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>exporting negation to prenex</primary><secondary>internal <phrase xml:lang="jbo">bridi</phrase> negation contrasted with &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
       It is trivial to export an internal bridi negation expressed with
       <valsi>na</valsi>
@@ -2117,9 +2117,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>multiple quantification</primary><secondary>effect on selbri placement among sumti</secondary>
+      <indexterm type="general"><primary>multiple quantification</primary><secondary>effect on <phrase xml:lang="jbo">selbri</phrase> placement among <phrase xml:lang="jbo">sumti</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>selbri placement among sumti</primary><secondary>effect of multiple quantification on</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase> placement among <phrase xml:lang="jbo">sumti</phrase></primary><secondary>effect of multiple quantification on</secondary>
       </indexterm>
       While you can't freely convert with
       <valsi>se</valsi>
@@ -2130,9 +2130,9 @@
       negation, then quantified variables that cross the negation boundary must be inverted.
     </para>
     <para>
-      <indexterm type="general"><primary>negation manipulation</primary><secondary>&quot;na&quot; contrasted with &quot;naku&quot; in difficulty of</secondary>
+      <indexterm type="general"><primary>negation manipulation</primary><secondary>&quot;<phrase xml:lang="jbo">na</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">naku</phrase>&quot; in difficulty of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>negation manipulation</primary><secondary>&quot;naku&quot; contrasted with &quot;na&quot; in difficulty of</secondary>
+      <indexterm type="general"><primary>negation manipulation</primary><secondary>&quot;<phrase xml:lang="jbo">naku</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">na</phrase>&quot; in difficulty of</secondary>
       </indexterm>
       Clearly, if all of Lojban negation was built on
       <valsi>naku</valsi>
@@ -2142,7 +2142,7 @@
       <xref linkend="section-demorgans-law" />, for example, we'll discuss DeMorgan's Law, which must be used whenever a sumti with a logical connection is moved across a negation boundary.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>naku</primary><secondary>in linked sumti places</secondary>
+      <indexterm type="lojban-word"><primary>naku</primary><secondary>in linked <phrase xml:lang="jbo">sumti</phrase> places</secondary>
       </indexterm>
       Since
       <valsi>naku</valsi>
@@ -2153,7 +2153,7 @@
       clauses; it isn't clear what these mean, and we recommend avoiding such constructs.
     </para>
     <para>
-      <indexterm type="general"><primary>double negation</primary><secondary>and &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>double negation</primary><secondary>and &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>naku</primary><secondary>multiple in sentence</secondary>
       </indexterm>
@@ -2220,7 +2220,7 @@
 
 
     <para>
-      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and moving a logical connective relative to &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and moving a logical connective relative to &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and distributing a negation</secondary>
       </indexterm>
@@ -2258,9 +2258,9 @@
       to negate the bridi or sumti that follows.
     </para>
     <para>
-      <indexterm type="general"><primary>bridi negation</primary><secondary>and DeMorgan's Law</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary>and DeMorgan's Law</secondary>
       </indexterm>
-      <indexterm type="general"><primary>bridi negation</primary><secondary>and negation boundary</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase> negation</primary><secondary>and negation boundary</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>naku zo'u</primary><secondary>and negation boundary</secondary>
       </indexterm>
@@ -2307,7 +2307,7 @@
       </indexterm>
       <indexterm type="general"><primary>logically connected sentences</primary><secondary>and DeMorgan's Law</secondary>
       </indexterm>
-      <indexterm type="general"><primary>negator</primary><secondary>movement from bridi to sumti</secondary>
+      <indexterm type="general"><primary>negator</primary><secondary>movement from <phrase xml:lang="jbo">bridi</phrase> to <phrase xml:lang="jbo">sumti</phrase></secondary>
       </indexterm>
       It is not an acceptable logical manipulation to move a negator from the bridi level to one or more sumti. However,
       <xref linkend="example-random-id-qHPi" />
@@ -2339,9 +2339,9 @@
       <quote>both-and</quote>, as a consequence of moving the negators into the individual bridi.
     </para>
     <para>
-      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and bridi-tail logical connection</secondary>
+      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and <phrase xml:lang="jbo">bridi</phrase>-tail logical connection</secondary>
       </indexterm>
-      <indexterm type="general"><primary>bridi-tail logical connection</primary><secondary>and DeMorgan's Law</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bridi</phrase>-tail logical connection</primary><secondary>and DeMorgan's Law</secondary>
       </indexterm>
       Here is another example of DeMorgan's Law in action, involving bridi-tail logical connection (explained in
       <xref linkend="section-compound-bridi" />):
@@ -2439,9 +2439,9 @@
       <xref linkend="example-random-id-qHQ2" />.
     </para>
     <para>
-      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and internal &quot;naku&quot; negations</secondary>
+      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and internal &quot;<phrase xml:lang="jbo">naku</phrase>&quot; negations</secondary>
       </indexterm>
-      <indexterm type="general"><primary>internal naku negations</primary><secondary>and DeMorgan's Law</secondary>
+      <indexterm type="general"><primary>internal <phrase xml:lang="jbo">naku</phrase> negations</primary><secondary>and DeMorgan's Law</secondary>
       </indexterm>
       DeMorgan's Law must also be applied to internal
       <valsi>naku</valsi>
@@ -2481,7 +2481,7 @@
   </section>
   <section xml:id="section-selbri-variables">
     <title><anchor xml:id="c16s13" />selbri variables</title>
-    <para>      <indexterm type="general"><primary>selbri logical variables</primary></indexterm>      <indexterm type="general"><primary>logical variables</primary><secondary>for selbri</secondary>      </indexterm>      In addition to the variables
+    <para>      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase> logical variables</primary></indexterm>      <indexterm type="general"><primary>logical variables</primary><secondary>for <phrase xml:lang="jbo">selbri</phrase></secondary>      </indexterm>      In addition to the variables
       <valsi>da</valsi>,
       <valsi>de</valsi>, and
       <valsi>di</valsi>
@@ -2514,7 +2514,7 @@
     <para role="indent">
 
 
-      <indexterm type="general"><primary>selbri variables</primary><secondary>prenex form as indefinite description</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase> variables</primary><secondary>prenex form as indefinite description</secondary>
       </indexterm>
       The translations of
       <xref linkend="example-random-id-gEWB" />
@@ -2531,7 +2531,7 @@
       <valsi>nanmu</valsi>. However, indefinite descriptions involving the bu'a-series cannot be imported from the prenex.
     </para>
     <para>
-      <indexterm type="general"><primary>selbri variables</primary><secondary>form when not in prenex</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase> variables</primary><secondary>form when not in prenex</secondary>
       </indexterm>
       When the prenex is omitted, the preceding number has to be omitted too:
     </para>
@@ -2544,7 +2544,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>selbri variables</primary><secondary>quantified</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">selbri</phrase> variables</primary><secondary>quantified</secondary>
       </indexterm>
       As a result, if the number before the variable is anything but
       <valsi>su'o</valsi>, the prenex is required:
@@ -2605,13 +2605,13 @@
       </indexterm>
       <indexterm type="general"><primary>prenex scope</primary><secondary>in relative clauses</secondary>
       </indexterm>
-      <indexterm type="general"><primary>prenex scope</primary><secondary>in embedded bridi</secondary>
+      <indexterm type="general"><primary>prenex scope</primary><secondary>in embedded <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
       <indexterm type="general"><primary>prenex scope</primary><secondary>informal</secondary>
       </indexterm>
-      <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by &quot;.i&quot;</secondary>
+      <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by &quot;<phrase xml:lang="jbo">.i</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by ijeks</secondary>
+      <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by <phrase xml:lang="jbo">ijeks</phrase></secondary>
       </indexterm>
       In general, the scope of a prenex that precedes a sentence extends to following sentences that are joined by ijeks (explained in
       <xref linkend="section-bridi-connection" />) such as the

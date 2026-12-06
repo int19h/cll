@@ -171,7 +171,7 @@
       may indicate either contradictory negation or another form of negation, depending on the sentence. Lojban's internal bridi negation, on the other hand, always applies to an entire bridi, and is always a contradictory negation; that is, it contradicts the claim of the whole bridi.
     </para>
     <para role="status-note" condition="status:unsettled">
-      <indexterm type="general"><primary>na</primary><secondary>scope of, status</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">na</phrase></primary><secondary>scope of, status</secondary>
       </indexterm>
       The scope of
       <valsi>na</valsi>
@@ -370,7 +370,7 @@
       claims a habit, and the habit is one of not going: staying away from the market is my custom. The second is a much stronger statement. You cannot casually interchange the two forms.
     </para>
     <para role="status-note" condition="status:de-facto">
-      <indexterm type="general"><primary>na</primary><secondary>with tenses, status</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">na</phrase></primary><secondary>with tenses, status</secondary>
       </indexterm>
       This resolution is established usage: tersmu, a program that translates Lojban into logical formulas, implements it (see
       <xref linkend="appendix-changes" />).
@@ -1117,7 +1117,7 @@
   </section>
   <section xml:id="section-sumti-negation">
     <title><anchor xml:id="c15s6" />sumti negation</title>
-    <para>      <indexterm type="lojban-word"><primary>NAhE+BO construct</primary><secondary>explanation of sumti negation</secondary>      </indexterm>        There are two ways of negating sumti in Lojban. We have the choice of quantifying the sumti with zero, or of applying the sumti-negator      <valsi>na'ebo</valsi>      before the sumti. It turns out that a zero quantification serves for contradictory negation. As the cmavo we use implies,
+    <para>      <indexterm type="lojban-word"><primary>NAhE+BO construct</primary><secondary>explanation of <phrase xml:lang="jbo">sumti</phrase> negation</secondary>      </indexterm>        There are two ways of negating sumti in Lojban. We have the choice of quantifying the sumti with zero, or of applying the sumti-negator      <valsi>na'ebo</valsi>      before the sumti. It turns out that a zero quantification serves for contradictory negation. As the cmavo we use implies,
       <valsi>na'ebo</valsi>
       forms a scalar negation.
     </para>

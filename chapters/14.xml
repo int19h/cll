@@ -2488,7 +2488,7 @@
       <xref linkend="example-random-id-gKaM" />
       are equivalent in meaning.
     </para>
-    <para><indexterm type="general"><primary>truth questions</primary><secondary>answering in English with &quot;no&quot;</secondary>
+    <para><indexterm type="general"><primary>truth questions</primary><secondary>answering in English with &quot;<phrase xml:lang="en">no</phrase>&quot;</secondary>
       </indexterm><indexterm type="general"><primary>truth questions</primary><secondary>answering in English with &quot;yes&quot;</secondary>
       </indexterm><indexterm type="general"><primary>truth questions</primary><secondary>as yes-or-no questions</secondary>
       </indexterm>A truth question can be answered <quote>yes</quote> or <quote>no</quote>, depending on whether the underlying statement is true or false, respectively. The standard way of saying <quote>yes</quote> in Lojban is <valsi>go'i</valsi>, and of saying <quote>no</quote> is <valsi>na</valsi> <valsi>go'i</valsi>. (The reasons for this rule are explained in <xref linkend="section-ri-gohi-series" />.) In answer to <xref linkend="example-random-id-gKaM" />, the possible answers are:</para>
@@ -3216,7 +3216,7 @@
     <para role="indent">
       <indexterm type="lojban-word"><primary>.e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">fa'u</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>fa'u</primary><secondary>contrasted with &quot;.e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>fa'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">.e</phrase>&quot;</secondary>
       </indexterm>
       Here the information carried by the English adverb
       <quote>respectively</quote>, namely that James loves Mary and George loves Martha, is divided between the two occurrences of
@@ -3348,7 +3348,7 @@
     <para role="noindent"><indexterm type="general"><primary>and</primary><secondary>contrasted with cross-product</secondary>
       </indexterm><indexterm type="general"><primary>cross-product</primary><secondary>contrasted with &quot;and&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>.e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">pi'u</phrase>&quot;</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>pi'u</primary><secondary>contrasted with &quot;.e&quot;</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>pi'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">.e</phrase>&quot;</secondary>
       </indexterm>means that each of the pairs James/Mary, George/Mary, James/Martha, and George/Martha love each other. It is therefore similar in meaning to <xref linkend="example-random-id-7bv3" />; that example, however, speaks only of the men loving the women, not vice versa.</para>
     <para><indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>compared to logical connectives</secondary>
       </indexterm><indexterm type="general"><primary>non-logical connectives</primary><secondary>grouping</secondary>

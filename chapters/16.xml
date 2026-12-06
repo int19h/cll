@@ -175,7 +175,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>contrasted with &quot;da&quot;</secondary>
+      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">da</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>da</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">zo'e</phrase>&quot;</secondary>
       </indexterm>
@@ -1577,7 +1577,7 @@
     <para role="indent">
       <indexterm type="lojban-word"><primary>naku su'oda</primary><secondary>as expansion of &quot;<phrase xml:lang="jbo">noda</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>noda</primary><secondary>expanding to &quot;<phrase xml:lang="jbo">naku</phrase> <phrase xml:lang="jbo">su'oda</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary>noda</primary><secondary>expanding to &quot;<phrase xml:lang="jbo">naku su'oda</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>no</primary><secondary>expanding quantifier</secondary>
       </indexterm>

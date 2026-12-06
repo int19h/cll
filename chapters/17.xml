@@ -19,7 +19,7 @@
       <quote>z</quote>. A typical example of its use might be
     </para>
     <example xml:id="example-random-id-tvHm">
-      <title><anchor xml:id="c17e1d1" /><indexterm type="general"><primary>fourteen &quot;e&quot;s</primary></indexterm></title>
+      <title><anchor xml:id="c17e1d1" /><indexterm type="general"><primary>fourteen &quot;<phrase xml:lang="en">e</phrase>&quot;s</primary></indexterm></title>
 
       <para>
         There are fourteen occurrences of the letteral
@@ -1923,7 +1923,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">z</phrase></primary><secondary>&quot;z&quot; instead of &quot;'&quot; in acronyms names based on <phrase xml:lang="jbo">lerfu</phrase> words</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">z</phrase></primary><secondary>&quot;<phrase xml:lang="jbo">z</phrase>&quot; instead of &quot;'&quot; in acronyms names based on <phrase xml:lang="jbo">lerfu</phrase> words</secondary>
       </indexterm>
       <indexterm type="general"><primary>acronyms names based on <phrase xml:lang="jbo">lerfu</phrase> words</primary><secondary>using &quot;<phrase xml:lang="jbo">z</phrase>&quot; instead of &quot;'&quot; in</secondary>
       </indexterm>
@@ -1947,9 +1947,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>acronyms</primary><secondary>as <phrase xml:lang="jbo">lerfu</phrase> strings using &quot;me&quot;</secondary>
+      <indexterm type="general"><primary>acronyms</primary><secondary>as <phrase xml:lang="jbo">lerfu</phrase> strings using &quot;<phrase xml:lang="jbo">me</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">lerfu</phrase> strings</primary><secondary>as acronyms using &quot;me&quot;</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">lerfu</phrase> strings</primary><secondary>as acronyms using &quot;<phrase xml:lang="jbo">me</phrase>&quot;</secondary>
       </indexterm>
       One more alternative to these lengthy cmevla is to use the lerfu string itself prefixed with
       <valsi>me</valsi>, the cmavo that makes sumti into selbri:

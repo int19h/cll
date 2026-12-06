@@ -89,7 +89,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-Ji94">
       <title>
         <indexterm type="general"><primary>Boston from Atlanta</primary></indexterm>
-        <indexterm type="general"><primary>go</primary></indexterm>
+        <indexterm type="general"><primary xml:lang="en">go</primary></indexterm>
         <indexterm type="general"><primary>go to Boston from Atlanta</primary></indexterm>
         <anchor xml:id="c9e2d1" />
       </title>

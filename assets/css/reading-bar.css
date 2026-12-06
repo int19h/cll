@@ -148,6 +148,7 @@
   }
 
   #reading-bar svg .fill, .reading-popover svg .fill { fill: currentColor; stroke: none; }
+  #reading-bar .i-github, .reading-popover .i-github { width: 18px; height: 18px; }
 
   .reading-popover {
     color: var(--cll-text, black);

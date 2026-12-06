@@ -97,6 +97,13 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
     const barBox = await bar.boundingBox();
     assert.equal(barBox.height, 44);
     assert.equal(barBox.x, 0);
+    const right = await bar.locator('.reading-right').boundingBox();
+    assert.ok(right.y >= barBox.y && right.y + right.height <= barBox.y + barBox.height,
+      'The right-hand controls must fit inside the bar');
+    if (!narrow) {
+      const github = await bar.getByRole('link', {name: 'Source on GitHub'}).locator('svg').boundingBox();
+      assert.deepEqual([github.width, github.height], [18, 18]);
+    }
     const band = await page.locator('.reading-middle').boundingBox();
     assert.ok(Math.abs(band.x + band.width / 2 - page.viewportSize().width / 2) < 1);
     const tocBox = await tocToggle(page).boundingBox();
@@ -164,6 +171,19 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
       assert.equal(await panel.getByRole('link', {name: 'About this book'}).getAttribute('href'), 'http://www.lojban.org/cll');
       assert.equal(await panel.getByRole('link', {name: 'Source on GitHub'}).getAttribute('href'), 'https://github.com/int19h/cll');
       assert.equal(await panel.getByRole('button', {name: 'Automatic'}).isVisible(), !flags.noScript);
+      if (!flags.noScript) {
+        const buttons = panel.getByRole('button');
+        const links = panel.getByRole('link');
+        const dimensions = row => row.evaluate(node => {
+          const {fontSize, lineHeight, textAlign} = getComputedStyle(node);
+          const {width, height} = node.getBoundingClientRect();
+          return {fontSize, lineHeight, textAlign, width, height};
+        });
+        const link = await dimensions(links.first());
+        for (const button of await buttons.all()) {
+          assert.deepEqual(await dimensions(button), link, 'Theme choices must match the link rows');
+        }
+      }
       await page.mouse.click(1, 100);
       await panel.waitFor({state: 'hidden'});
     }

@@ -88,10 +88,11 @@
       }
     });
     showChoice();
-    const controls = typeof HTMLElement.prototype.showPopover === 'function'
-      ? '.theme-switch, .reading-settings, .reading-more-themes' : '.theme-switch';
-    for (const control of document.querySelectorAll(controls)) {
-      control.classList.add('theme-switch-ready');
+    document.querySelector('.theme-switch')?.classList.add('theme-switch-ready');
+    if (typeof HTMLElement.prototype.showPopover === 'function') {
+      for (const control of document.querySelectorAll('.reading-settings, .reading-more-themes')) {
+        control.classList.add('reading-theme-ready');
+      }
     }
   });
 })();

@@ -89,7 +89,7 @@ APPROVED_ARROW_CONTEXTS = [
 # without it, an approved context can be removed and a rule-like impostor put
 # in its place, preserving the count and the pinned path. Editing the
 # introduction means updating this constant in the same commit.
-INTRO_SHA256 = "3cc7fbe89e89f2b2878d0c6da2b623b58316095e2cda1c162826be62f67bde9f"
+INTRO_SHA256 = "9eea2a166eb8bb6421e3e7e68b241c2672e5d1e637956a6a6f5aa3a687a0310a"
 
 PREDEFINED = {"amp": "&", "lt": "<", "gt": ">", "quot": '"', "apos": "'"}
 

@@ -127,10 +127,11 @@
     const maxY = minY + Math.min(viewport.clientHeight, visual?.height ?? viewport.clientHeight);
     const bounds = link.getBoundingClientRect();
     const lines = linkLines(link);
-    const margin = narrow.matches ? 16 : edge;
+    const phone = narrow.matches;
+    const margin = phone ? 16 : edge;
     const width = Math.max(0, viewWidth - 2 * margin);
     card.style.maxWidth = `${width}px`;
-    card.style.width = narrow.matches ? `${width}px` : '';
+    card.style.width = phone ? `${width}px` : '';
     card.style.maxHeight = '';
     const belowStart = Math.max(minY + edge, bounds.bottom + gap);
     const aboveEnd = Math.min(maxY - edge, bounds.top - gap);
@@ -145,9 +146,12 @@
     const {width: cardWidth, height: cardHeight} = card.getBoundingClientRect();
     const line = state.above ? lines[0] : lines[lines.length - 1];
     const middle = line && (line.left + line.right) / 2;
-    const start = narrow.matches ? minX + margin : bounds.left;
-    const left = Math.max(minX + edge, Math.min(start, (middle ?? bounds.left) - pointerInset,
-      minX + viewWidth - margin - cardWidth));
+    let left = phone ? minX + margin : bounds.left;
+    // Keep the full-width card centered unless the inset would miss the word.
+    if (line && (!phone || line.right < left + pointerInset)) {
+      left = Math.min(left, middle - pointerInset);
+    }
+    left = Math.max(minX + edge, Math.min(left, minX + viewWidth - margin - cardWidth));
     const top = state.above ? aboveEnd - cardHeight : belowStart;
     card.style.left = `${left}px`;
     card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;

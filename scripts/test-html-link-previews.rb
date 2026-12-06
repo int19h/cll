@@ -81,6 +81,16 @@ class HtmlLinkPreviewsTest < Minitest::Test
     assert_equal 'These are the rules for inserting pauses:', metadata['description']
   end
 
+  def test_description_stops_before_a_wrapped_simplelist
+    metadata = preview(<<~HTML)
+      <main id="text"><div><section class="section">
+        <p>Lojban has six vowels. In alphabetical order they are</p>
+        <div class="simplelist-scroll"><table><tr><td>Vowels</td></tr></table></div>
+      </section></div></main>
+    HTML
+    assert_equal 'Lojban has six vowels.', metadata['description']
+  end
+
   def test_description_stops_before_an_intervening_status_note
     metadata = preview(<<~HTML)
       <section class="section">
@@ -99,10 +109,20 @@ class HtmlLinkPreviewsTest < Minitest::Test
   end
 
   def test_book_uses_a_fixed_description_even_when_it_contains_sections
-    metadata = preview('<div class="book"><section class="chapter"><p>Chapter prose.</p></section></div>')
-    assert_equal BOOK_TITLE, metadata['og:title']
-    assert_equal HtmlLinkPreviews::BOOK_DESCRIPTION, metadata['description']
-    assert_equal 'website', metadata['og:type']
+    book = '<div class="book"><section class="chapter"><p>Chapter prose.</p></section></div>'
+    [book, %(<main id="text">#{book}</main>)].each do |body|
+      metadata = preview(body)
+      assert_equal BOOK_TITLE, metadata['og:title']
+      assert_equal HtmlLinkPreviews::BOOK_DESCRIPTION, metadata['description']
+      assert_equal 'website', metadata['og:type']
+    end
+  end
+
+  def test_wrapped_glossary_and_index_use_their_own_descriptions
+    glossary = preview('<main id="text"><section class="glossary"><p>A definition.</p></section></main>')
+    assert_equal "Look up Lojban words and their definitions in the glossary of #{BOOK_TITLE}.", glossary['description']
+    index = preview('<main id="text"><section class="index"><p>An entry.</p></section></main>', title: 'General Index')
+    assert_equal "Use the General Index to find words and topics in #{BOOK_TITLE}.", index['description']
   end
 
   def test_section_with_only_table_labels_uses_its_title

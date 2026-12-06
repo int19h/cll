@@ -14,12 +14,11 @@
     <xsl:param name="next" select="/.."/>
     <xsl:param name="single" select="false()"/>
     <xsl:variable name="chapter" select="ancestor-or-self::*[self::chapter or self::appendix or self::preface][1]"/>
-    <a id="reading-skip" class="reading-skip" href="#text">Skip to text</a>
+    <a id="reading-skip" class="reading-skip" href="#text" aria-label="Skip to text"/>
     <header id="reading-bar" class="reading-bar">
       <nav class="reading-nav" aria-label="Book">
-        <button type="button" class="reading-icon reading-toc-toggle" popovertarget="reading-contents" title="Table of contents">
+        <button type="button" class="reading-icon reading-toc-toggle" popovertarget="reading-contents" title="Table of contents" aria-label="Table of contents">
           <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'toc'"/></xsl:call-template>
-          <span class="reading-quiet">Table of contents</span>
         </button>
         <div class="reading-middle">
           <xsl:if test="not($single)">
@@ -37,16 +36,14 @@
           <xsl:call-template name="reading-about-links"><xsl:with-param name="icons-only" select="true()"/></xsl:call-template>
           <div class="reading-settings reading-wide" hidden="hidden">
             <!-- The width control will go before the theme control. -->
-            <button type="button" class="reading-icon reading-theme-toggle" popovertarget="reading-theme" title="Colour theme">
+            <button type="button" class="reading-icon reading-theme-toggle" popovertarget="reading-theme" title="Colour theme" aria-label="Colour theme">
               <span data-theme-icon="automatic"><xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'automatic'"/></xsl:call-template></span>
               <span data-theme-icon="light" hidden="hidden"><xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'light'"/></xsl:call-template></span>
               <span data-theme-icon="dark" hidden="hidden"><xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'dark'"/></xsl:call-template></span>
-              <span class="reading-quiet">Colour theme</span>
             </button>
           </div>
-          <button type="button" class="reading-icon reading-more-toggle" popovertarget="reading-more" title="More">
+          <button type="button" class="reading-icon reading-more-toggle" popovertarget="reading-more" title="More" aria-label="More">
             <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'more'"/></xsl:call-template>
-            <span class="reading-quiet">More</span>
           </button>
         </div>
       </nav>
@@ -159,8 +156,8 @@
               <xsl:attribute name="class">reading-icon</xsl:attribute>
               <xsl:attribute name="accesskey"><xsl:value-of select="substring($direction, 1, 1)"/></xsl:attribute>
               <xsl:attribute name="title"><xsl:value-of select="concat($label, ': ', $title)"/></xsl:attribute>
+              <xsl:attribute name="aria-label"><xsl:value-of select="concat($label, ': ', $title)"/></xsl:attribute>
               <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="$direction"/></xsl:call-template>
-              <span class="reading-quiet"><xsl:value-of select="concat($label, ': ', $title)"/></span>
             </xsl:otherwise>
           </xsl:choose>
         </a>
@@ -176,14 +173,22 @@
   <xsl:template name="reading-about-links">
     <xsl:param name="icons-only" select="false()"/>
     <xsl:variable name="link-class"><xsl:choose><xsl:when test="$icons-only">reading-icon reading-wide</xsl:when><xsl:otherwise>reading-menu-link</xsl:otherwise></xsl:choose></xsl:variable>
-    <xsl:variable name="label-class"><xsl:if test="$icons-only">reading-quiet</xsl:if></xsl:variable>
     <a href="{$book.info.url}" title="About this book (Lojban wiki)" class="{$link-class}">
+      <xsl:if test="$icons-only"><xsl:attribute name="aria-label">About this book</xsl:attribute></xsl:if>
       <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'info'"/></xsl:call-template>
-      <span class="{$label-class}">About this book</span>
+      <xsl:if test="not($icons-only)"><span>About this book</span></xsl:if>
     </a>
     <a href="{$book.source.url}" title="Source on GitHub" class="{$link-class}">
-      <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'github'"/></xsl:call-template>
-      <span class="{$label-class}">Source on GitHub</span>
+      <xsl:choose>
+        <xsl:when test="$icons-only">
+          <xsl:attribute name="aria-label">Source on GitHub</xsl:attribute>
+          <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'github'"/></xsl:call-template>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'github-reference'"/></xsl:call-template>
+          <span>Source on GitHub</span>
+        </xsl:otherwise>
+      </xsl:choose>
     </a>
   </xsl:template>
 
@@ -211,9 +216,8 @@
       <div class="reading-contents-layout">
         <div class="reading-popover-head">
           <span id="reading-contents-label">Contents</span>
-          <button type="button" class="reading-icon" popovertarget="reading-contents" popovertargetaction="hide" title="Close contents">
+          <button type="button" class="reading-icon" popovertarget="reading-contents" popovertargetaction="hide" title="Close contents" aria-label="Close contents">
             <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'close'"/></xsl:call-template>
-            <span class="reading-quiet">Close contents</span>
           </button>
         </div>
         <ol>
@@ -302,7 +306,8 @@
     <icon xmlns="" name="light"><svg xmlns="http://www.w3.org/2000/svg" class="i-light" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></icon>
     <icon xmlns="" name="dark"><svg xmlns="http://www.w3.org/2000/svg" class="i-dark" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 12.4A6.6 6.6 0 0 1 7.6 4.2a6.6 6.6 0 1 0 8.2 8.2z"/></svg></icon>
     <icon xmlns="" name="info"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="M10 9v5"/><circle class="fill" cx="10" cy="6.3" r="0.95"/></svg></icon>
-    <icon xmlns="" name="github"><svg xmlns="http://www.w3.org/2000/svg" class="i-github" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></icon>
+    <icon xmlns="" name="github"><svg xmlns="http://www.w3.org/2000/svg" class="i-github" viewBox="0 0 16 16" aria-hidden="true"><path id="reading-github-mark" class="fill" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></icon>
+    <icon xmlns="" name="github-reference"><svg xmlns="http://www.w3.org/2000/svg" class="i-github" viewBox="0 0 16 16" aria-hidden="true"><use class="fill" href="#reading-github-mark"/></svg></icon>
     <icon xmlns="" name="more"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><circle class="fill" cx="4.5" cy="10" r="1.5"/><circle class="fill" cx="10" cy="10" r="1.5"/><circle class="fill" cx="15.5" cy="10" r="1.5"/></svg></icon>
     <icon xmlns="" name="close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></icon>
     <icon xmlns="" name="check"><svg xmlns="http://www.w3.org/2000/svg" data-icon="check" class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8"/></svg></icon>

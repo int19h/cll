@@ -103,6 +103,12 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
     if (!narrow) {
       const github = await bar.getByRole('link', {name: 'Source on GitHub'}).locator('svg').boundingBox();
       assert.deepEqual([github.width, github.height], [18, 18]);
+      if (!flags.noScript) {
+        const theme = await bar.getByRole('button', {name: 'Colour theme'}).locator('svg:visible').boundingBox();
+        const contentsIcon = await tocToggle(page).locator('svg').boundingBox();
+        assert.ok(Math.abs(theme.y + theme.height / 2 - contentsIcon.y - contentsIcon.height / 2) < 0.1,
+          'The theme and Contents icons must have the same vertical center');
+      }
     }
     const band = await page.locator('.reading-middle').boundingBox();
     assert.ok(Math.abs(band.x + band.width / 2 - page.viewportSize().width / 2) < 1);

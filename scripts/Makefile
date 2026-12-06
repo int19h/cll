@@ -199,8 +199,8 @@ xhtml_nochunks: $(builddir)/xhtml_no_chunks.done
 # hide the replacement. html_check builds through the public targets.
 $(builddir)/xhtml_chapter_chunks.done: xsl_file = $(xsl_base)/xhtml5/chunk.xsl
 $(builddir)/xhtml_section_chunks.done: xsl_file = $(xsl_base)/xhtml5/chunk.xsl
-# The reading bar and compact contents add at most 5.5 MB to the section cache.
-$(builddir)/xhtml_section_chunks.done: offline_budget = --budget 23000000
+# Allow up to 0.75 MB for the width control and at least 15% for book growth.
+$(builddir)/xhtml_section_chunks.done: offline_budget = --budget 28000000
 $(builddir)/xhtml_no_chunks.done: nochunks = -nochunks
 
 # Archive on every request, including when the rendered files are current.

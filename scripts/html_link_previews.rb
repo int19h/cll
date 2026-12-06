@@ -12,21 +12,24 @@ module HtmlLinkPreviews
   ].freeze
   CROSS_REFERENCE_INTRO = /\A(?:This section is a logical continuation\b|\(The complete list of\b)/
   CONTINUATION = /\A(?:and|or|which|when|where|has|is|that|we)\b/
-  EXCLUDED_BLOCK = '.example, .blockquote, blockquote, .informaltable, .table, table, ' \
+  EXCLUDED_BLOCK = '.example, .blockquote, blockquote, .informaltable, .table, table, .simplelist-scroll, ' \
                    '.itemizedlist, .orderedlist, .variablelist, .bullets, ul, ol, dl, ' \
                    '.figure, .mediaobject, .equation, .informalequation, pre, .status-note, .display-none'
   SENTENCE_END = /[.!?]+(?: ?[”’"')\]])*(?= |\z)/
   NON_SENTENCE_PERIOD = /(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|vs|cf|e\.g|i\.e|[A-Z])|(?:\A| )\.\S+)\z/
   PLACE_NUMBER = /(?<![[:alnum:]_])x[0-9]+(?![[:alnum:]_])/
   SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉'
+  PROSE_PAGES = '.section, .chapter, .appendix, .part, .preface'
 
   def self.add!(document, book_title)
     head = document.at_css('head')
     title = plain_text(head.at_css('title'))
     book_title = compact(book_title)
-    is_book = document.at_css('body > .book')
+    # In document order, the outermost book or chunk precedes its contents.
+    page = document.at_css('body').at_css(".book, #{PROSE_PAGES}, .glossary, .index")
+    is_book = page&.matches?('.book')
     preview_title = is_book ? book_title : "#{title} | #{book_title}"
-    description = truncate(prose(document).to_s) || truncate(fallback(document, title, book_title))
+    description = truncate(prose(page).to_s) || truncate(fallback(page, title, book_title))
 
     {
       'description' => description,
@@ -43,11 +46,10 @@ module HtmlLinkPreviews
     end
   end
 
-  def self.prose(document)
+  def self.prose(page)
     # Only read paragraphs owned by this page. A chapter can also contain
     # its first section when DocBook renders that section in the same chunk.
-    page = document.at_css('body > .section, body > .chapter, body > .appendix, body > .part, body > .preface')
-    return unless page
+    return unless page&.matches?(PROSE_PAGES)
 
     candidates = page.element_children.to_a
     if page.matches?('.chapter, .appendix')
@@ -122,13 +124,13 @@ module HtmlLinkPreviews
     end
   end
 
-  def self.fallback(document, title, book_title)
+  def self.fallback(page, title, book_title)
     case
-    when document.at_css('body > .book')
+    when page&.matches?('.book')
       BOOK_DESCRIPTION
-    when document.at_css('body > .glossary')
+    when page&.matches?('.glossary')
       "Look up Lojban words and their definitions in the glossary of #{book_title}."
-    when document.at_css('body > .index')
+    when page&.matches?('.index')
       "Use the #{title} to find words and topics in #{book_title}."
     else
       "Explore “#{title}” in #{book_title}, a reference to current Lojban."

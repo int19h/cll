@@ -81,7 +81,8 @@ def display_signature(math):
                 return [(node.tag, ','), (node.tag, 'then')]
             return [(node.tag, value)]
         operands = [visit(child) for child in node if isinstance(child.tag, str)]
-        if node.tag in MATH_LAYOUT:
+        display_style = node.tag == MATHML + 'mstyle' and node.attrib == {'displaystyle': 'true'}
+        if node.tag in MATH_LAYOUT or display_style:
             return [part for operand in operands for part in operand]
         return [(node.tag, operands)]
 

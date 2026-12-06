@@ -123,9 +123,9 @@ class MathMLCheckTest(unittest.TestCase):
         source_row = f'<mrow><mn>1</mn><mo>, then </mo>{source_fraction}</mrow>'
         src_math = MATH.replace('<math ', '<math display="block" ').replace('<mi>x</mi>', source_row)
         (source / 'chapter.xhtml').write_text(page.format(src_math), encoding='utf-8')
-        first = '<mrow><mn>1</mn><mo>,</mo></mrow>'
+        first = '<mrow><mn>1</mn><mo>,</mo><mspace depth="0.65em"/></mrow>'
         second = f'<mrow><mo>then </mo>{fraction}</mrow>'
-        rows = ''.join(f'<mtr><mtd>{row}</mtd></mtr>' for row in (first, second))
+        rows = ''.join(f'<mtr><mtd><mstyle displaystyle="true">{row}</mstyle></mtd></mtr>' for row in (first, second))
 
         def boxed_display(content):
             return BOX.replace('<math ', '<math displaystyle="true" ').replace('<mi>x</mi>', content)

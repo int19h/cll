@@ -55,6 +55,11 @@ def group_display_clauses(math)
   then_word.content = 'then '
   continuation.prepend_child(then_word)
 
+  # Reserve depth below the first clause so the radical has a clear gap.
+  space = math.document.create_element('mspace', depth: '0.65em')
+  space.namespace = row.namespace
+  row.add_child(space)
+
   # Give both clauses their own visual line within the same math object.
   table = math.document.create_element('mtable', columnalign: 'left')
   table.namespace = row.namespace
@@ -66,7 +71,11 @@ def group_display_clauses(math)
     cell = math.document.create_element('mtd', style: 'text-align: left')
     cell.namespace = line.namespace
     line.add_child(cell)
-    cell.add_child(clause)
+    # Table cells reset display style. Keep fractions at display size.
+    style = math.document.create_element('mstyle', displaystyle: 'true')
+    style.namespace = cell.namespace
+    cell.add_child(style)
+    style.add_child(clause)
   end
 end
 

@@ -434,6 +434,11 @@ class EpubAssets(unittest.TestCase):
 <dl><dt id="valsi-bridi">First</dt><dd></dd></dl>
 <dl><dt>Second</dt><dd>Two</dd></dl>
 <table><tr><td><img src="assets/media/chapter-2-diagram.svg.png" class="in-table" alt="Diagram"/></td></tr></table>
+<div class="informalequation">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+<mi>x</mi><mo>=</mo><mn>0</mn><mo>, then </mo><mi>y</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac>
+</mrow></math>
+</div>
 <img src="assets/media/logo.png" alt="Logo"/>
 </body>
 </html>
@@ -536,6 +541,12 @@ class EpubAssets(unittest.TestCase):
                 chapter_bytes = archive.read('chapter.html')
                 chapter = ET.fromstring(chapter_bytes)
                 self.assertEqual(len(chapter.findall('.//{*}ul')), 2)
+                equation = chapter.find('.//{*}div[@class="informalequation"]')
+                math, = equation.findall('.//{*}math')
+                styles = math.findall('./{*}mtable/{*}mtr/{*}mtd/{*}mstyle')
+                self.assertEqual([style.get('displaystyle') for style in styles], ['true', 'true'])
+                self.assertEqual(styles[0].find('./{*}mrow/{*}mspace').get('depth'), '0.65em')
+                self.assertIsNotNone(styles[1].find('./{*}mrow/{*}mfrac'))
                 self.assertEqual(chapter.findtext('.//{*}title'), 'Chapter')
                 self.assertEqual(chapter.findtext('.//{*}style'),
                                  ' .fixture { content: "/*embedded literal*/"; }')

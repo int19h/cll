@@ -27,11 +27,22 @@ const bookOnly = new RegExp([
   String.raw`<h1 class="reading-running-head">[\s\S]*?</h1>`,
   String.raw`<div\b(?=[^>]*\sclass=["']theme-switch["'])[^>]*>[\s\S]*?</div>`,
 ].map(pattern => String.raw`\s*${pattern}`).join("|"), "gi");
+// Older single-page builds put the information link before and after the
+// book. Remove its adjacent rules with it, so the change in chrome is not a
+// change in book text when a comparison crosses the reading-bar update.
+const oldInfo = String.raw`<div class="back-to-info-link">\s*<a\b[^>]*>Book Info Page\s*</a>\s*</div>`;
+const rule = String.raw`<hr\s*/?>`;
+const oldChrome = new RegExp(String.raw`\s*(?:${oldInfo}\s*${rule}|${rule}\s*${oldInfo})`, "g");
 
 function getFileContent(pathTo) {
   return fs.readFileSync(path.resolve(__dirname, pathTo), {
     encoding: "utf8"
-  }).replace(bookOnly, "")
+  });
+}
+
+function stripBookChrome(page, readingComparison) {
+  const content = page.replace(bookOnly, "");
+  return (readingComparison ? content.replace(oldChrome, "") : content)
     .replace(/\s*<main id="text" tabindex="-1">([\s\S]*?)\s*<\/main>/g, "$1")
     .replace(/\s*<nav id="reading-full-contents"[^>]*>([\s\S]*?)\s*<\/nav>/g, "$1");
 }
@@ -53,8 +64,11 @@ function stripPreviewMetadata(head) {
   });
 }
 try {
-  const oldPage = getFileContent(oldFileName);
-  const newPage = getFileContent(newFileName);
+  const oldSource = getFileContent(oldFileName);
+  const newSource = getFileContent(newFileName);
+  const readingComparison = [oldSource, newSource].some(page => page.includes('<header id="reading-bar"'));
+  const oldPage = stripBookChrome(oldSource, readingComparison);
+  const newPage = stripBookChrome(newSource, readingComparison);
   // Compare the book text. The new page's head supplies assets and a title,
   // so head changes cannot introduce visible edit labels before the banner.
   const result0 = HtmlDiff.execute(

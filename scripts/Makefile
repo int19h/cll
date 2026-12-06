@@ -199,6 +199,8 @@ xhtml_nochunks: $(builddir)/xhtml_no_chunks.done
 # hide the replacement. html_check builds through the public targets.
 $(builddir)/xhtml_chapter_chunks.done: xsl_file = $(xsl_base)/xhtml5/chunk.xsl
 $(builddir)/xhtml_section_chunks.done: xsl_file = $(xsl_base)/xhtml5/chunk.xsl
+# The reading bar and compact contents add at most 5.5 MB to the section cache.
+$(builddir)/xhtml_section_chunks.done: offline_budget = --budget 23000000
 $(builddir)/xhtml_no_chunks.done: nochunks = -nochunks
 
 # Archive on every request, including when the rendered files are current.
@@ -245,7 +247,7 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 # Comparison pages include annotations and can include deleted text.
 	$(if $(xhtml_checker),python3 $(xhtml_checker) --expect-cards "$(builddir)/xhtml_$*_chunks")
 ifneq ($(offline),no)
-	scripts/xhtml_postprocess_offline.rb $(builddir)/xhtml_$*_chunks/ scripts/sw.template.js
+	scripts/xhtml_postprocess_offline.rb $(offline_budget) $(builddir)/xhtml_$*_chunks/ scripts/sw.template.js
 endif
 	touch $(builddir)/xhtml_$*_chunks.done
 

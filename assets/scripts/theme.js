@@ -29,7 +29,7 @@
       contents.addEventListener('toggle', event => {
         if (event.newState !== 'open') return;
         const current = contents.querySelector('[aria-current]');
-        if (current) {
+        if (current && current.getClientRects().length) {
           const offset = current.getBoundingClientRect().top - contents.getBoundingClientRect().top;
           contents.scrollTop += offset - (contents.clientHeight - current.offsetHeight) / 2;
         }
@@ -39,14 +39,24 @@
       });
     }
 
+    // The narrow menu shares the same choices without repeating their SVG
+    // markup in every cached page. Its group is hidden without script.
+    const moreThemes = document.querySelector('.reading-more-themes');
+    if (moreThemes) {
+      for (const choice of document.querySelectorAll('#reading-theme [data-theme-choice]')) {
+        moreThemes.appendChild(choice.cloneNode(true));
+      }
+    }
     const buttons = document.querySelectorAll('button[data-theme-choice]');
     if (!buttons.length) return;
+    const icons = document.querySelectorAll('[data-theme-icon]');
 
     function showChoice() {
       const choice = root.dataset.theme || 'automatic';
       for (const button of buttons) {
         button.setAttribute('aria-pressed', String(button.dataset.themeChoice === choice));
       }
+      for (const icon of icons) icon.hidden = icon.dataset.themeIcon !== choice;
     }
 
     for (const button of buttons) {

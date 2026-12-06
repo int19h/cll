@@ -24,8 +24,7 @@
     padding-top: calc(var(--reading-height) + 1em);
   }
 
-  .reading-quiet,
-  #reading-skip:not(:focus) {
+  .reading-quiet, .reading-skip {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -34,8 +33,14 @@
     white-space: nowrap;
   }
 
-  #reading-skip:focus {
+  .reading-skip {
     position: fixed;
+  }
+
+  #reading-skip:focus {
+    width: auto;
+    height: auto;
+    clip-path: none;
     z-index: 8;
     top: 0.5rem;
     left: 0.5rem;
@@ -44,7 +49,7 @@
     border-radius: 3px;
   }
 
-  #reading-bar {
+  .reading-bar {
     position: fixed;
     z-index: 4;
     inset: 0 0 auto;
@@ -54,7 +59,7 @@
     border-bottom: 1px solid var(--reading-line);
   }
 
-  #reading-bar nav {
+  .reading-nav {
     --reading-side: 8.25rem;
     display: grid;
     grid-template-columns: minmax(var(--reading-side), 1fr) minmax(0, 24em) minmax(var(--reading-side), 1fr);
@@ -90,7 +95,7 @@
     font-size: 0.95em;
   }
 
-  #reading-bar a, .reading-popover a, #reading-end a, .reading-running-head a {
+  #reading-bar a, .reading-popover a, .reading-running-head a {
     text-decoration: none;
     border-bottom: 0;
   }
@@ -144,11 +149,6 @@
 
   #reading-bar svg .fill, .reading-popover svg .fill { fill: currentColor; stroke: none; }
 
-  .reading-theme-toggle svg { display: none; }
-  :root:not([data-theme]) .reading-theme-toggle [data-icon="automatic"],
-  :root[data-theme="light"] .reading-theme-toggle [data-icon="light"],
-  :root[data-theme="dark"] .reading-theme-toggle [data-icon="dark"] { display: block; }
-
   .reading-popover {
     color: var(--cll-text, black);
     background: var(--reading-paper);
@@ -184,7 +184,7 @@
   }
 
   @supports not selector(:popover-open) {
-    #reading-theme { display: none; }
+    .reading-theme-menu { display: none; }
   }
 
   .reading-popover-head {
@@ -203,7 +203,7 @@
 
   #reading-contents ol { list-style: none; margin: 0; padding: 0; }
   #reading-contents > ol { padding: 0.35rem 0; }
-  #reading-contents a, #reading-contents summary {
+  .reading-entry, .reading-chapter-toggle {
     display: grid;
     grid-template-columns: 2.4em minmax(0, 1fr) auto;
     column-gap: 0.3rem;
@@ -212,9 +212,9 @@
   }
 
   #reading-contents a { color: var(--cll-link, #0b486b); }
-  #reading-contents a:hover .reading-entry-title { text-decoration: underline; }
-  #reading-contents summary { cursor: pointer; list-style: none; }
-  #reading-contents summary::-webkit-details-marker { display: none; }
+  #reading-contents a:hover { text-decoration: underline; }
+  .reading-chapter-toggle { cursor: pointer; list-style: none; }
+  .reading-chapter-toggle::-webkit-details-marker { color: transparent; }
   #reading-contents summary::after {
     content: "";
     width: 0.45em;
@@ -228,8 +228,8 @@
   #reading-contents details[open] > summary { font-weight: bold; }
   #reading-contents details[open] > summary::after { transform: rotate(45deg); }
   #reading-contents details ol a { grid-template-columns: 2.4em 3.45em minmax(0, 1fr); }
-  #reading-contents details ol .reading-number { grid-column: 2; }
-  .reading-number { color: var(--cll-muted, #555); font-variant-numeric: tabular-nums; }
+  #reading-contents details ol a > span { grid-column: 2; }
+  .reading-entry > span, .reading-chapter-toggle > span { color: var(--cll-muted, #555); font-variant-numeric: tabular-nums; }
   #reading-contents [aria-current] {
     color: var(--cll-text, black);
     background: var(--reading-tint);
@@ -240,7 +240,7 @@
   .reading-contents-back { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px dotted var(--cll-rule, grey); }
   #reading-more-label { padding: 0.3rem 1rem 0.1rem; font-variant: small-caps; }
   .reading-more-themes { padding-bottom: 0.3rem; margin-bottom: 0.3rem; border-bottom: 1px dotted var(--cll-rule, grey); }
-  .reading-menu button, .reading-menu a {
+  .reading-option, .reading-menu-link {
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -256,9 +256,9 @@
   }
 
   .reading-menu svg:first-child { color: var(--cll-link, #0b486b); }
-  .reading-menu [data-icon="check"] { margin-left: auto; visibility: hidden; }
+  .reading-menu [data-icon="check"] { margin-left: auto; opacity: 0; }
   .reading-menu button[aria-pressed="true"] { font-weight: bold; }
-  .reading-menu button[aria-pressed="true"] [data-icon="check"] { visibility: visible; }
+  .reading-menu button[aria-pressed="true"] [data-icon="check"] { opacity: 1; }
 
   h1.reading-running-head {
     margin: 0.9em 0 0;
@@ -271,23 +271,24 @@
   .reading-running-head a { color: var(--cll-muted, #555); }
   .reading-running-head a:hover { text-decoration: underline; }
 
-  #reading-end > div { display: flex; gap: 0.75rem; margin: 1.25em 0 0.5em; }
-  #reading-end a {
+  .reading-end-links { display: flex; gap: 0.75rem; margin: 1.25em 0 0.5em; }
+  .reading-end-link {
     box-sizing: border-box;
     width: calc((100% - 0.75rem) / 2);
     padding: 0.55rem 0.8rem;
     border: 1px solid var(--reading-line);
     border-radius: 3px;
     color: var(--cll-link, #0b486b);
+    text-decoration: none;
   }
 
   #reading-end a[rel="next"] { margin-left: auto; text-align: right; }
   .reading-direction { display: block; font-variant: small-caps; color: var(--cll-muted, #555); }
 
   @media (max-width: 512px) {
-    #reading-bar nav { --reading-side: 3rem; }
-    #reading-bar .reading-wide { display: none; }
-    #reading-bar .reading-more-toggle { display: grid; }
+    .reading-nav { --reading-side: 2.75rem; }
+    .reading-bar .reading-wide { display: none; }
+    .reading-bar .reading-more-toggle { display: grid; }
     #reading-contents:popover-open {
       left: 8px;
       right: 8px;
@@ -295,16 +296,16 @@
       height: calc(100dvh - var(--reading-height) - 16px);
       max-height: none;
     }
-    #reading-end > div { flex-direction: column; }
+    .reading-end-links { flex-direction: column; }
     #reading-end a { width: 100%; }
   }
 
   @media (min-width: 513px) {
-    #reading-more:popover-open { display: none; }
+    .reading-more-menu { display: none; }
   }
 
   @media (max-height: 480px) {
-    #reading-bar { position: absolute; }
+    .reading-bar { position: absolute; }
     :root { scroll-padding-top: 0.5rem; }
   }
 }
@@ -320,6 +321,6 @@
     box-shadow: none;
     forced-color-adjust: none;
   }
-  #reading-contents [aria-current] .reading-number,
+  #reading-contents [aria-current] > span,
   #reading-contents [aria-current]::after { color: HighlightText; border-color: HighlightText; }
 }

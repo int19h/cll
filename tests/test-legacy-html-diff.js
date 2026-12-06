@@ -130,6 +130,9 @@ test("reading controls stay out of the comparison and the book text stays in", (
     .replace("</head>", '<link rel="stylesheet" href="assets/css/reading-bar.css" /><style id="reading-print">hide controls</style></head>')
     .replace("<body>", '<body><a id="reading-skip">Skip to text</a><header id="reading-bar"><nav>Book navigation</nav></header><main id="text" tabindex="-1"><h1 class="reading-running-head">Running head</h1>')
     .replace("</body>", '</main><nav id="reading-end">End links</nav><nav id="reading-contents"><ol><li><details><summary>Contents</summary></details></li></ol></nav><section id="reading-theme">Theme</section><section id="reading-more"><div>More links</div></section></body>');
-  assert.deepEqual(compare(path.join(folder, "reading"), oldPage, readingPage),
+  const oldInfo = '<div class="back-to-info-link"><a href="http://www.lojban.org/cll">Book Info Page</a></div>';
+  const previousEdition = oldPage.replace("<body>", "<body>" + oldInfo + "<hr />")
+    .replace("</body>", "<hr />" + oldInfo + "</body>");
+  assert.deepEqual(compare(path.join(folder, "reading"), previousEdition, readingPage),
     compare(path.join(folder, "control"), oldPage, newPage));
 });

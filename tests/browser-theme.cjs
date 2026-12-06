@@ -114,8 +114,8 @@ async function checkPage(browser, url, width, scheme, forced, folder) {
         const button = menu.getByRole('button', {name: option, exact: true});
         assert.equal(await button.getAttribute('aria-pressed'), String(option === choice));
         const check = await button.locator('[data-icon="check"]').evaluate(element =>
-          getComputedStyle(element).visibility);
-        assert.equal(check, option === choice ? 'visible' : 'hidden');
+          getComputedStyle(element).opacity);
+        assert.equal(check, option === choice ? '1' : '0');
       }
       if (folder) await menu.screenshot({path: path.join(folder, `${choice.toLowerCase()}-menu.png`)});
       await page.keyboard.press('Escape');

@@ -88,10 +88,6 @@
     outline: 2px solid var(--word-card-link);
     outline-offset: 2px;
   }
-
-  .word-card a {
-    color: var(--word-card-link);
-  }
 }
 
 @media screen and (forced-colors: active) {

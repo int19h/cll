@@ -39,8 +39,13 @@ async function main() {
     }
     const down = await snap();
     if (down.card && down.focused === 'cll-word-card') {
-      await page.keyboard.press('End');
-      await page.waitForTimeout(250);
+      // End targets the document in some browsers. Keep scrolling the
+      // focused container with native Arrow Down presses.
+      for (let step = 0; step < 20; step++) {
+        if ((await snap()).card?.top === before.card.extent) break;
+        await page.keyboard.press('ArrowDown');
+        await page.waitForTimeout(200);
+      }
     }
     const end = await snap();
     console.log(JSON.stringify({engine, width: 640, height, before, tab, down, end}));

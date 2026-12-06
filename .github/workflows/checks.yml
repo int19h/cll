@@ -130,9 +130,16 @@ jobs:
             node tests/browser-word-cards.cjs chromium --layout-only "$fixture"
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-theme.cjs "$fixture" http://127.0.0.1:18906/xhtml_no_chunks/index.html
+          for browser in chromium webkit; do
+            PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+              node tests/browser-reading-bar.cjs "$browser" "$sections/section-reading-navigation.html" \
+                http://127.0.0.1:18906/xhtml_no_chunks/index.html \
+                build/xhtml_section_chunks/section-reading-navigation.html build/xhtml_no_chunks/index.html
+          done
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-screen-font-size.cjs "$fixture" "$sections/chapter-screen-font-size.html" \
-              "$sections/go01.html" "$sections/ix02.html" "$sections/index.html" "$sections/screen-font-size.html"
+              "$sections/go01.html" "$sections/ix02.html" "$sections/index.html" "$sections/screen-font-size.html" \
+              "$sections/section-reading-navigation.html"
       - name: Check glossary pop-ups with and without the publication stylesheet
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \

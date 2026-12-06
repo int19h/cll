@@ -24,9 +24,23 @@
   restoreTheme();
 
   document.addEventListener('DOMContentLoaded', () => {
-    const controls = document.querySelector('.theme-switch');
-    if (!controls) return;
-    const buttons = controls.querySelectorAll('button[data-theme-choice]');
+    const contents = document.getElementById('reading-contents');
+    if (contents && typeof contents.hidePopover === 'function') {
+      contents.addEventListener('toggle', event => {
+        if (event.newState !== 'open') return;
+        const current = contents.querySelector('[aria-current]');
+        if (current) {
+          const offset = current.getBoundingClientRect().top - contents.getBoundingClientRect().top;
+          contents.scrollTop += offset - (contents.clientHeight - current.offsetHeight) / 2;
+        }
+      });
+      contents.addEventListener('click', event => {
+        if (event.target.closest('a[href^="#"]')) contents.hidePopover();
+      });
+    }
+
+    const buttons = document.querySelectorAll('button[data-theme-choice]');
+    if (!buttons.length) return;
 
     function showChoice() {
       const choice = root.dataset.theme || 'automatic';
@@ -49,6 +63,11 @@
         } catch {
           // Storage can be unavailable, including on some file: pages.
         }
+        const menu = button.closest('[popover]');
+        if (menu) {
+          menu.hidePopover();
+          document.querySelector(`[popovertarget="${menu.id}"]`).focus();
+        }
       });
     }
 
@@ -59,6 +78,10 @@
       }
     });
     showChoice();
-    controls.classList.add('theme-switch-ready');
+    const controls = typeof HTMLElement.prototype.showPopover === 'function'
+      ? '.theme-switch, .reading-settings, .reading-more-themes' : '.theme-switch';
+    for (const control of document.querySelectorAll(controls)) {
+      control.classList.add('theme-switch-ready');
+    }
   });
 })();

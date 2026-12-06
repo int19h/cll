@@ -3,12 +3,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const {themeControls, chooseTheme} = require('./reading-theme-controls.cjs');
 
 const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const engine = process.env.PLAYWRIGHT_ENGINE || 'chromium';
 const screenshots = process.env.THEME_SCREENSHOTS;
 const choices = ['Automatic', 'Light', 'Dark'];
-const switchMarkup = '.theme-switch';
+const themeToggle = '.reading-theme-toggle';
 const palette = {
   light: ['rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
   dark: ['rgb(27, 27, 26)', 'rgb(228, 225, 218)'],
@@ -24,29 +25,6 @@ async function checkColors(page, scheme) {
     getComputedStyle(document.body).color,
   ]);
   assert.deepEqual(colors, [paper, paper, ink], `Expected the ${scheme} book palette`);
-}
-
-async function checkSpacing(page, controls) {
-  const link = await page.getByRole('link', {name: 'Book Info Page', exact: true}).first().boundingBox();
-  assert.ok(link);
-  const linkCenter = {x: link.x + link.width / 2, y: link.y + link.height / 2};
-  for (const choice of choices) {
-    const button = await controls.getByRole('button', {name: choice, exact: true}).boundingBox();
-    assert.ok(button);
-    // Browser coordinates can round a 24 px edge just below 24.
-    assert.ok(button.width + geometryTolerance >= minimumTarget &&
-      button.height + geometryTolerance >= minimumTarget,
-      `${choice} is smaller than 24 by 24 CSS px: ${JSON.stringify(button)}`);
-
-    // The info link is short. Its WCAG spacing circle must clear each button.
-    if (link.width < minimumTarget || link.height < minimumTarget) {
-      const nearestX = Math.max(button.x, Math.min(linkCenter.x, button.x + button.width));
-      const nearestY = Math.max(button.y, Math.min(linkCenter.y, button.y + button.height));
-      const distance = Math.hypot(linkCenter.x - nearestX, linkCenter.y - nearestY);
-      assert.ok(distance + geometryTolerance >= minimumTarget / 2,
-        `Book Info Page is too close to ${choice}`);
-    }
-  }
 }
 
 async function checkInk(picture, file) {
@@ -119,46 +97,35 @@ async function checkPage(browser, url, width, scheme, forced, folder) {
     if (forced) await page.waitForFunction(() => matchMedia('(forced-colors: active)').matches);
     const picture = page.locator('img[src$="/chapter-tour.png"]');
     await picture.evaluate(image => image.decode());
-    const controls = page.getByRole('group', {name: 'Colour theme'});
-    const button = choice => themeButton(page, choice);
-    await checkSpacing(page, controls);
-    const infoLink = page.getByRole('link', {name: 'Book Info Page', exact: true}).first();
-    await infoLink.focus();
-    await page.keyboard.press('Tab');
-    assert.equal(await button('Automatic').evaluate(element => element === document.activeElement
-      && getComputedStyle(element).outlineStyle === 'solid'
-      && getComputedStyle(element).outlineWidth === '2px'), true);
+    const {toggle, menu} = themeControls(page);
+    await toggle.click();
+    for (const choice of choices) {
+      const box = await menu.getByRole('button', {name: choice, exact: true}).boundingBox();
+      assert.ok(box.width + geometryTolerance >= minimumTarget &&
+        box.height + geometryTolerance >= minimumTarget);
+    }
+    await page.keyboard.press('Escape');
 
     for (const choice of choices) {
-      if (choice !== 'Automatic') await button(choice).click();
+      if (choice !== 'Automatic') await chooseTheme(page, choice);
       if (!forced) await checkColors(page, choice === 'Automatic' ? scheme : choice.toLowerCase());
+      await toggle.click();
       for (const option of choices) {
-        assert.equal(await button(option).getAttribute('aria-pressed'), String(option === choice));
-        const underline = await button(option).locator('span').evaluate(element =>
-          getComputedStyle(element).borderBottomStyle);
-        assert.equal(underline, option === choice ? 'none' : 'dashed');
+        const button = menu.getByRole('button', {name: option, exact: true});
+        assert.equal(await button.getAttribute('aria-pressed'), String(option === choice));
+        const check = await button.locator('[data-icon="check"]').evaluate(element =>
+          getComputedStyle(element).visibility);
+        assert.equal(check, option === choice ? 'visible' : 'hidden');
       }
+      if (folder) await menu.screenshot({path: path.join(folder, `${choice.toLowerCase()}-menu.png`)});
+      await page.keyboard.press('Escape');
       const imageFile = folder && path.join(folder, `${choice.toLowerCase()}-ink.png`);
       await checkInk(picture, imageFile);
-      if (folder) {
-        const header = page.locator('.back-to-info-link').first();
-        await header.scrollIntoViewIfNeeded();
-        const link = await header.boundingBox();
-        const group = await controls.boundingBox();
-        await page.screenshot({
-          path: path.join(folder, `${choice.toLowerCase()}-switch.png`),
-          clip: {x: group.x, y: link.y, width: group.width, height: group.y + group.height - link.y + 4},
-        });
-      }
       if (forced) await checkCardHighlight(page);
     }
   } finally {
     await context.close();
   }
-}
-
-function themeButton(page, name) {
-  return page.getByRole('group', {name: 'Colour theme'}).getByRole('button', {name, exact: true});
 }
 
 async function checkPersistence(context, [chapter, single], scheme) {
@@ -182,7 +149,7 @@ async function checkPersistence(context, [chapter, single], scheme) {
   const choice = scheme === 'light' ? 'Dark' : 'Light';
   const selected = choice.toLowerCase();
   await page.goto(chapter);
-  await themeButton(page, choice).click();
+  await chooseTheme(page, choice);
   await checkColors(page, selected);
 
   async function checkRestored() {
@@ -196,7 +163,7 @@ async function checkPersistence(context, [chapter, single], scheme) {
   await checkRestored();
   await page.reload();
   await checkRestored();
-  await themeButton(page, 'Automatic').click();
+  await chooseTheme(page, 'Automatic');
   assert.equal(await page.evaluate(() => localStorage.getItem('cll-theme')), null);
   await checkColors(page, scheme);
 }
@@ -215,7 +182,7 @@ async function checkStylesheetFallback(context, url, mode, scheme, forced) {
   }
   const page = await context.newPage();
   await page.goto(url);
-  assert.equal(await page.locator(switchMarkup).isVisible(), false);
+  assert.equal(await page.locator(themeToggle).isVisible(), false);
   if (forced) {
     await page.waitForFunction(() => matchMedia('(forced-colors: active)').matches);
     await checkInk(page.locator('img[src$="/chapter-tour.png"]'));
@@ -268,12 +235,12 @@ async function checkDegradedModes(browser, urls) {
           await checkColors(page, scheme);
           if (mode === 'storage blocked') {
             const choice = scheme === 'dark' ? 'Light' : 'Dark';
-            await themeButton(page, choice).click();
+            await chooseTheme(page, choice);
             await checkColors(page, choice.toLowerCase());
             await page.goto(urls[1]);
             await checkColors(page, scheme);
           } else {
-            assert.equal(await page.locator(switchMarkup).isVisible(), false);
+            assert.equal(await page.locator(themeToggle).isVisible(), false);
           }
         }
       } catch (error) {

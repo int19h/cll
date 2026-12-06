@@ -117,6 +117,9 @@
     }
 
     /* The hidden attribute keeps the controls out of print and no-script HTML. */
+    .reading-settings.theme-switch-ready { display: flex; }
+    .reading-more-themes.theme-switch-ready { display: block; }
+
     .theme-switch-ready {
       display: block;
       text-align: center;

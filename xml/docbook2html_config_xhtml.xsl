@@ -1,6 +1,9 @@
 <?xml version='1.0'?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:docbook="http://docbook.org/ns/docbook" xmlns="http://www.w3.org/1999/xhtml" exclude-result-prefixes="fo docbook" version="1.0">
 
+  <xsl:include href="docbook2html_reading_bar.xsl"/>
+  <xsl:param name="reading.bar" select="false()"/>
+
   <xsl:template name="user.head.content">
     <script defer="defer" src="assets/scripts/offline.js"></script>
     <link rel="stylesheet" href="assets/css/word-cards.css" />
@@ -14,6 +17,10 @@
       <script src="assets/scripts/theme.js"></script>
       <link rel="stylesheet" href="assets/css/theme.css" media="screen" />
       <link rel="stylesheet" href="assets/css/forced-colors.css" media="screen" />
+      <xsl:if test="$reading.bar">
+        <link rel="stylesheet" href="assets/css/reading-bar.css" media="screen"/>
+        <style id="reading-print" media="print">#reading-bar, #reading-skip, #reading-end, .reading-popover { display: none !important; }</style>
+      </xsl:if>
     </xsl:if>
   </xsl:template>
 

@@ -17,15 +17,23 @@ const emptyHead = "<head></head>";
 const bookOnly = new RegExp([
   String.raw`<meta\b(?=[^>]*\sname=["']color-scheme["'])[^>]*>`,
   String.raw`<script\b(?=[^>]*\ssrc=["'](?:\./)?assets/scripts/theme\.js["'])[^>]*>\s*</script>`,
-  String.raw`<link\b(?=[^>]*\shref=["'](?:\./)?assets/css/(?:theme|forced-colors)\.css["'])[^>]*>`,
+  String.raw`<link\b(?=[^>]*\shref=["'](?:\./)?assets/css/(?:theme|forced-colors|reading-bar)\.css["'])[^>]*>`,
   String.raw`<style(?:\s+media=["']print["'])?\s*>\s*:root\s*\{\s*color-scheme:\s*light;\s*\}\s*</style>`,
+  String.raw`<style id="reading-print"[^>]*>[\s\S]*?</style>`,
+  String.raw`<a id="reading-skip"[^>]*>[\s\S]*?</a>`,
+  String.raw`<header id="reading-bar"[^>]*>[\s\S]*?</header>`,
+  String.raw`<nav id="reading-(?:end|contents)"[^>]*>[\s\S]*?</nav>`,
+  String.raw`<section id="reading-(?:theme|more)"[^>]*>[\s\S]*?</section>`,
+  String.raw`<h1 class="reading-running-head">[\s\S]*?</h1>`,
   String.raw`<div\b(?=[^>]*\sclass=["']theme-switch["'])[^>]*>[\s\S]*?</div>`,
 ].map(pattern => String.raw`\s*${pattern}`).join("|"), "gi");
 
 function getFileContent(pathTo) {
   return fs.readFileSync(path.resolve(__dirname, pathTo), {
     encoding: "utf8"
-  }).replace(bookOnly, "");
+  }).replace(bookOnly, "")
+    .replace(/\s*<main id="text" tabindex="-1">([\s\S]*?)\s*<\/main>/g, "$1")
+    .replace(/\s*<nav id="reading-full-contents"[^>]*>([\s\S]*?)\s*<\/nav>/g, "$1");
 }
 
 function stripPreviewMetadata(head) {

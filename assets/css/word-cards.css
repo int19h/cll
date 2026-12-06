@@ -36,7 +36,7 @@
     overflow-wrap: anywhere;
   }
 
-  .word-card :focus-visible, .word-card-active:focus-visible {
+  .word-card:focus-visible, .word-card :focus-visible, .word-card-active:focus-visible {
     outline: 2px solid var(--word-card-link);
     outline-offset: 2px;
   }

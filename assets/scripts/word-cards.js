@@ -121,7 +121,7 @@
     const above = aboveEnd - minY - edge;
     if (state.above === undefined) {
       const height = card.getBoundingClientRect().height;
-      // Keep the chosen side for this card when notes expand or collapse.
+      // Keep the chosen side for this card on later placements.
       state.above = height > below && (height <= above || above > below);
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
@@ -130,6 +130,8 @@
     const top = state.above ? aboveEnd - cardHeight : belowStart;
     card.style.left = `${minX + left}px`;
     card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;
+    if (card.scrollHeight > card.clientHeight || card.scrollWidth > card.clientWidth) card.tabIndex = 0;
+    else card.removeAttribute('tabindex');
   }
 
   function focusLink(link) {

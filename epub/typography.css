@@ -13,6 +13,27 @@ body.epub section.glossary > p {
   column-span: none;
 }
 
+/* Keep the list and footnote boxes free of offsets. In the appendix,
+   grid tracks supply the old list inset and the definition gutter. */
+ul.epub-glossary-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.epub section.glossary ul.epub-glossary-entries {
+  display: grid;
+  grid-template-columns: 1.75em 2em minmax(0, 1fr);
+}
+
+body.epub section.glossary li.dt {
+  grid-column: 2 / -1;
+}
+
+body.epub section.glossary li.glossdef {
+  grid-column: 3;
+}
+
 h1 {
   font-size: 1.5em;
 }

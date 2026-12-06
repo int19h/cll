@@ -38,6 +38,11 @@ module EpubGlossary
         unless definition&.matches?('li.glossdef') && definition.element_children.first&.name == 'p'
           abort "#{path}: no definition paragraph for #{term['id']}"
         end
+        # The indented dd layout lives outside the pop-up target. The
+        # appendix places this list item in its own grid column.
+        definition['class'] = (definition['class'].split - ['dd']).join(' ')
+        list = definition.parent
+        list['class'] = (list['class'].to_s.split | ['epub-glossary-entries']).join(' ')
         definitions[[File.expand_path(path), term['id']]] = definition
       end
     end

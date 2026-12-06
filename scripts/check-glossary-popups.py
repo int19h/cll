@@ -16,9 +16,20 @@ def classes(node):
     return node.get('class', '').split()
 
 
+def prose(node):
+    if node.tag == '{http://www.w3.org/1998/Math/MathML}math':
+        # Ignore XML indentation between MathML tokens. Keep prose spaces
+        # around the formula, including the tail of the math element.
+        yield ''.join(part.strip(' \t\n\r') for part in node.itertext())
+        return
+    yield node.text or ''
+    for child in node:
+        yield from prose(child)
+        yield child.tail or ''
+
+
 def paragraphs(node):
-    # XML indentation in MathML differs across serializers.
-    return [''.join(''.join(p.itertext()).split()) for p in node.findall('./{*}p')]
+    return [' '.join(''.join(prose(p)).split()) for p in node.findall('./{*}p')]
 
 
 def check(epub, cards_path):
@@ -52,6 +63,8 @@ def check(epub, cards_path):
                         continue
                     definition = siblings[index + 1]
                     assert 'glossdef' in classes(definition), entry_id
+                    assert 'dd' not in classes(definition) and not definition.get('style'), entry_id
+                    assert 'epub-glossary-entries' in classes(group), entry_id
                     target = definition.find(f'./{{*}}div[@id="def-{entry_id}"]')
                     if target is not None:
                         assert target.get(TYPE) == 'footnote' and target[0].tag.endswith('}p'), entry_id

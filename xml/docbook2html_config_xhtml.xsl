@@ -1,7 +1,9 @@
 <?xml version='1.0'?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:docbook="http://docbook.org/ns/docbook" xmlns="http://www.w3.org/1999/xhtml" exclude-result-prefixes="fo docbook" version="1.0">
 
-  <xsl:template match="simplelist[not(@type = 'inline')]">
+  <!-- Examples and formal or informal tables already have scroll boxes. -->
+  <xsl:template match="simplelist[not(@type = 'inline' or ancestor::example
+                          or ancestor::table or ancestor::informaltable or ancestor::simplelist)]">
     <div class="simplelist-scroll">
       <xsl:apply-imports />
     </div>

@@ -235,7 +235,7 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 # Handle the no-chunk case; can't figure out how to set the
 # name of the output file, so move it to index.html
 	test -f $(builddir)/xhtml_$*_chunks/index.html || mv $(builddir)/xhtml_$*_chunks/cll_processed_xhtml.html $(builddir)/xhtml_$*_chunks/index.html
-	cat assets/css/master.css assets/css/reading.css assets/css/html-math-font.css > $(builddir)/xhtml_$*_chunks/final.css
+	cat assets/css/master.css assets/css/reading.css assets/css/html-math-font.css assets/css/html-layout.css > $(builddir)/xhtml_$*_chunks/final.css
 	cp -pr $(PWD)/assets $(builddir)/xhtml_$*_chunks/
 	$(SAFE_RM_TREE) --root "$(builddir)/xhtml_$*_chunks" "$(builddir)/xhtml_$*_chunks/assets/fonts/vrude"
 	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf

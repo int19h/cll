@@ -66,7 +66,7 @@ module HtmlFormat
   EXCLUSION_TAGS = %w[br h3 hr].freeze
   EXCLUSION_CLASSES = %w[
     display-none example-break guibutton math-nobreak release-date release-separator
-    release-version table-break tutci word-card
+    release-version simplelist-scroll table-break tutci word-card
   ].freeze
   # Subjects of a whitespace-preserving rule. The property is inherited, so
   # the whole subtree is verbatim. The book's stylesheets have none: nowrap

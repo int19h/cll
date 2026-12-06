@@ -23,7 +23,7 @@ async function main() {
       await document.fonts.ready;
 
       const glossary = document.querySelector('body.epub section.glossary');
-      const definitions = [...glossary.querySelectorAll('li.glossdef')];
+      const definitions = [...glossary.querySelectorAll('li.glossary-entry > .glossdef')];
       const last = definitions[definitions.length - 1];
       const term = last.previousElementSibling;
       const range = document.createRange();
@@ -64,7 +64,7 @@ async function main() {
       result.definitionEndPage === result.pages, summary);
     console.log(summary);
     console.log(`${engine}: ${result.stranded.length} stranded headwords. ${result.stranded.slice(0, 8).join(', ')}`);
-    if (engine === 'chromium') assert.equal(result.stranded.length, 0, 'Keep each headword with its definition');
+    assert.equal(result.stranded.length, 0, 'Keep each headword with its definition');
   } finally {
     await browser.close();
   }

@@ -56,15 +56,15 @@ def check(epub, cards_path):
                 continue
             assert name in linear_pages, f'{name}: glossary is outside the normal reading flow'
             for group in section.findall('.//{*}ul'):
-                siblings = list(group)
-                for index, term in enumerate(siblings):
+                if 'epub-glossary-entries' not in classes(group):
+                    continue
+                for entry in group:
+                    assert entry.tag.endswith('}li') and 'glossary-entry' in classes(entry)
+                    term, definition = entry
                     entry_id = term.get('id', '')
-                    if 'dt' not in classes(term) or not entry_id.startswith('valsi-'):
-                        continue
-                    definition = siblings[index + 1]
+                    assert 'dt' in classes(term) and entry_id.startswith('valsi-'), entry_id
                     assert 'glossdef' in classes(definition), entry_id
                     assert 'dd' not in classes(definition) and not definition.get('style'), entry_id
-                    assert 'epub-glossary-entries' in classes(group), entry_id
                     target = definition.find(f'./{{*}}div[@id="def-{entry_id}"]')
                     if target is not None:
                         assert target.get(TYPE) == 'footnote' and target[0].tag.endswith('}p'), entry_id

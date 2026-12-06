@@ -30,9 +30,8 @@ def cards(path):
     if not isinstance(table, dict):
         raise ValueError('expected an object keyed by glossary ID')
     for key, card in table.items():
-        for field in ('definition', 'notes'):
-            if field in card:
-                yield 'cards', f'{CARD_FILE}:{key}:{field}', f'<card>{card[field]}</card>'
+        if 'definition' in card:
+            yield 'cards', f'{CARD_FILE}:{key}:definition', f'<card>{card["definition"]}</card>'
 
 
 def documents(path):

@@ -59,14 +59,17 @@ function appendAudioControl(parent, sance, className) {
 	parent.appendChild(button);
 }
 
-function funcContentGloss(Node, sance, text) {
+function pronunciationGroup(Node) {
 	const word = Node.closest('a.glossterm') || Node;
 	const group = document.createElement('span');
-	group.style.whiteSpace = 'nowrap';
 	word.replaceWith(group);
 	group.appendChild(word);
+	return group;
+}
+
+function funcContentGloss(group, sance) {
+	group.style.whiteSpace = 'nowrap';
 	appendAudioControl(group, sance, 'tutci');
-	return Node;
 }
 
 function funcExample(Node, sance, text) {
@@ -81,7 +84,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 	for (var i = 0; i < words.length; i++) {
 		var Node = words[i]
 		var text = Node.innerText;
-		loads.push(processNode(document.location.href.replace(/\/[^\/]+$/, '/') + "assets/media/vreji/" + encodeValsiForWeb(text) + ".mp3", Node, text, funcContentGloss));
+		// Group the word before loading audio so a late response never
+		// detaches a link the reader may already have focused.
+		const group = pronunciationGroup(Node);
+		loads.push(processNode(document.location.href.replace(/\/[^\/]+$/, '/') + "assets/media/vreji/" + encodeValsiForWeb(text) + ".mp3", group, text, funcContentGloss));
 	}
 
 	var examples = Array.from(document.querySelectorAll(".example > .example-title"));

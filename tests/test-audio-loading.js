@@ -71,8 +71,9 @@ async function settles(promise) {
 
   // Preserve both links and bind each button to its own Audio object.
   const shared = setup();
-  shared.context.funcContentGloss(shared.words[0], new shared.context.Audio(), 'badri');
-  shared.context.funcContentGloss(shared.words[1], new shared.context.Audio(), 'bajra');
+  for (const word of shared.words) {
+    shared.context.funcContentGloss(shared.context.pronunciationGroup(word), new shared.context.Audio());
+  }
   assert.equal(shared.box.children.length, 2);
   const buttons = shared.box.children.map((group, index) => {
     assert.equal(group.style.whiteSpace, 'nowrap');
@@ -113,6 +114,10 @@ async function settles(promise) {
   const loading = complete.ready();
   await flush();
   assert.equal(complete.requests.length, 3);
+  const pendingGroup = complete.words[1].parentNode.parentNode;
+  assert.equal(pendingGroup.parentNode, complete.box);
+  assert.equal(pendingGroup.children.length, 1);
+  assert.equal(pendingGroup.style.whiteSpace, undefined);
   complete.audios[0].dispatchEvent(new Event('error'));
   complete.audios[1].dispatchEvent(new Event('canplaythrough'));
   complete.audios[1].dispatchEvent(new Event('canplaythrough'));
@@ -120,7 +125,8 @@ async function settles(promise) {
   await settles(loading);
   assert.equal(complete.term.parentNode, null);
   assert.equal(complete.termParent.style.whiteSpace, 'nowrap');
-  assert.equal(complete.words[1].parentNode.parentNode.children[2].className, 'tutci');
+  assert.equal(complete.words[1].parentNode.parentNode, pendingGroup);
+  assert.equal(pendingGroup.children[2].className, 'tutci');
   assert.equal(complete.example.children.length, 2);
   assert.equal(complete.example.children[1].className, 'tutci tutci-mupli');
   assert.equal(complete.timers.size, 0);

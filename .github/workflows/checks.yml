@@ -115,9 +115,9 @@ jobs:
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
           comparison=build/width-comparison
           mkdir -p "$comparison"/diff_{old,new}_xhtml_no_chunks
-          ln -s ../xhtml_section_chunks/{assets,final.css} "$comparison/"
+          ln -s ../xhtml_no_chunks/{assets,final.css} "$comparison/"
           sed -r -e 's/</\n</g' -e '/^\s*$/d' \
-            build/xhtml_section_chunks/section-page-width-table.html \
+            build/xhtml_no_chunks/index.html \
             > "$comparison/diff_new_xhtml_no_chunks/index.html"
           sed '/^<\/body>/i<p>A paragraph removed from the previous edition.</p>' \
             "$comparison/diff_new_xhtml_no_chunks/index.html" \

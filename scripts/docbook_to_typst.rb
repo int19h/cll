@@ -90,7 +90,14 @@ class DocBookTypst
 
   def children(node, except: [])
     block = %w[book chapter section article appendix example glossary glossdiv glossdef variablelist varlistentry itemizedlist orderedlist listitem mediaobject].include?(node.name)
-    node.children.reject { |n| (n.element? && except.include?(n.name)) || (block && n.text? && n.text.strip.empty?) }.map { |n| render(n) }.join
+    body = node.children.reject { |n| (n.element? && except.include?(n.name)) || (block && n.text? && n.text.strip.empty?) }.map { |n| render(n) }.join
+    in_language(node, body)
+  end
+
+  def in_language(node, body)
+    return body if body.empty? || !node['lang']
+    # Typst's lang parameter takes an ISO 639 language code.
+    "#text(lang: #{q(node['lang'].split('-').first)})[#{body}]"
   end
 
   def has_role?(node, *tokens)
@@ -150,7 +157,7 @@ class DocBookTypst
       body = "#text(font: \"Noto Serif KR\")[#{body}]"
     elsif lang.start_with?('zh')
       body = "#text(font: \"Noto Serif SC\")[#{body}]"
-    elsif lang == 'jbo' || (roles & %w[jbo jbophrase pronunciation-jbo compound-cmavo-jbo]).any?
+    elsif (lang == 'jbo' && node.name == 'foreignphrase') || (roles & %w[jbo jbophrase pronunciation-jbo compound-cmavo-jbo]).any?
       body = "#emph[#{body}]"
     end
     body = "#strong[#{body}]" if (roles & %w[selbri gloss bold]).any?
@@ -240,7 +247,7 @@ class DocBookTypst
       row.element_children.each do |cell|
         span = cell['colspan'] == '0' ? width - x : [cell['colspan'].to_i, 1].max
         raise "Unsupported table rowspan at line #{cell.line}" if cell['rowspan'].to_i > 1
-        body = children(cell)
+        body = in_language(row, children(cell))
         row_classes = row['class'].to_s.split
         body = "#emph[#{body}]" if row_classes.include?('jbo')
         body = "#strong[#{body}]" if row_classes.include?('gloss') || row.parent.name == 'thead' || cell.name == 'th'

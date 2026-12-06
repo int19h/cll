@@ -301,17 +301,17 @@
     <variablelist>
       <varlistentry>
         <term><valsi>jungo</valsi></term>
-        <listitem><para>Chinese (from <quote xml:lang="cmn-Latn">Zhong <superscript>1</superscript> guo <superscript>2</superscript></quote>)</para></listitem>
+        <listitem><para>Chinese (from <quote><phrase xml:lang="cmn-Latn">Zhong <superscript>1</superscript> guo <superscript>2</superscript></phrase></quote>)</para></listitem>
       </varlistentry>
     </variablelist>
     <variablelist>
       <varlistentry>
         <term><valsi>dotco</valsi></term>
-        <listitem><para>German (from <quote xml:lang="de">Deutsch</quote>)</para></listitem>
+        <listitem><para>German (from <quote><phrase xml:lang="de">Deutsch</phrase></quote>)</para></listitem>
       </varlistentry>
       <varlistentry>
         <term><valsi>fraso</valsi></term>
-        <listitem><para>French (from <quote xml:lang="fr">Français</quote>)</para></listitem>
+        <listitem><para>French (from <quote><phrase xml:lang="fr">Français</phrase></quote>)</para></listitem>
       </varlistentry>
       <varlistentry>
         <term><valsi>xurdo</valsi></term>
@@ -566,12 +566,12 @@
 
   <indexterm type="general"><primary>Spanish ch</primary><secondary>example</secondary></indexterm>  <indexterm type="general"><primary>Spanish ll</primary><secondary>example</secondary></indexterm>
   <indexterm type="general"><primary>compound letters</primary><secondary>native language</secondary><tertiary>representing as distinct letters</tertiary></indexterm>  <indexterm type="general"><primary>accented letters</primary><secondary>considered as distinct from unaccented</secondary></indexterm>  <indexterm type="general"><primary>diacritical marks</primary><secondary>considered as forming distinct letters</secondary></indexterm> Some languages, like Swedish and Finnish, consider certain accented lerfu to be completely distinct from their unaccented equivalents, but Lojban does not make a formal distinction, since the printed characters look the same whether they are reckoned as separate letters or not. In addition, some languages consider certain 2-letter combinations (like 
-    <quote xml:lang="es">ll</quote> and 
-    <quote xml:lang="es">ch</quote> in Spanish) to be letters; this may be represented by enclosing the combination in 
+    <quote><phrase xml:lang="es">ll</phrase></quote> and
+    <quote><phrase xml:lang="es">ch</phrase></quote> in Spanish) to be letters; this may be represented by enclosing the combination in
     <valsi>tei</valsi>&hellip;<valsi>foi</valsi>.</para>
     <para> <indexterm type="general"><primary>lerfu words</primary><secondary>forming new for non-Lojban letters using bu</secondary></indexterm> In addition, when discussing a specific language, it is permissible to make up new lerfu words, as long as they are either explained locally or well understood from context: thus Spanish 
-    <quote xml:lang="es">ll</quote> or Croatian 
-    <quote xml:lang="hr">lj</quote> could be called 
+    <quote><phrase xml:lang="es">ll</phrase></quote> or Croatian
+    <quote><phrase xml:lang="hr">lj</phrase></quote> could be called
     <valsi>.ibu</valsi>, but that usage would not necessarily be universally understood.</para>
     <para>
     <xref linkend="section-lerfu-liste"/> contains a table of proposed lerfu words for some common accent marks.</para>

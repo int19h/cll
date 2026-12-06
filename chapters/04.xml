@@ -2432,7 +2432,7 @@
 
       <lojbanization>
         <natlang>
-          Acer
+          <phrase xml:lang="la">Acer</phrase>
           <comment>(the scientific name of maple trees)</comment>
         </natlang>
 
@@ -2488,7 +2488,7 @@
 
       <lojbanization>
         <natlang>
-          brie
+          <phrase xml:lang="fr">brie</phrase>
           <comment>(from French)</comment>
         </natlang>
 
@@ -2593,10 +2593,10 @@
       <letteral>u</letteral>, and the apostrophe then begins the next syllable. As a result,
       <valsi>ku'arka</valsi>
       has the three syllables
-      <quote>ku</quote>,
+      <quote><phrase xml:lang="jbo">ku</phrase></quote>,
       <quote>'ar</quote>, and
-      <quote>ka</quote>. (Older texts spell it
-      <quote>kuarka</quote>, under an old rule that is no longer in force, and such words need a new spelling: see
+      <quote><phrase xml:lang="jbo">ka</phrase></quote>. (Older texts spell it
+      <quote><phrase xml:lang="jbo">kuarka</phrase></quote>, under an old rule that is no longer in force, and such words need a new spelling: see
       <xref linkend="appendix-changes" />.)
     </para>
     <example role="lojbanization-example" xml:id="example-random-id-FTfQ">
@@ -2818,7 +2818,7 @@
       <xref linkend="example-random-id-qJGv" />
       and
       <xref linkend="example-random-id-qjh0" />. They are there because
-      <quote>ea</quote>
+      <quote><phrase xml:lang="jbo">ea</phrase></quote>
       is not a valid diphthong in Lojban, and a brivla cannot run the two vowels together directly. (A comma cannot help here. It is only an aid to pronunciation, and it cannot make an invalid word valid: see
       <xref linkend="chapter-phonology" />.) Arguably, some form of the native name
       <quote>Chosen</quote>
@@ -5191,7 +5191,7 @@
         <td>
           <para>
             Chinese (from
-            <quote xml:lang="cmn-Latn">Zhōngguó</quote>)
+            <quote><phrase xml:lang="cmn-Latn">Zhōngguó</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5285,7 +5285,7 @@
         <td>
           <para>
             German (from
-            <quote xml:lang="de">Deutsch</quote>)
+            <quote><phrase xml:lang="de">Deutsch</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5296,7 +5296,7 @@
         <td>
           <para>
             French (from
-            <quote xml:lang="fr">Français</quote>)
+            <quote><phrase xml:lang="fr">Français</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5536,7 +5536,7 @@
         <td>
           <para>
             South American (from
-            <quote xml:lang="qu">Quechua</quote>)
+            <quote><phrase xml:lang="qu">Quechua</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5607,7 +5607,7 @@
         <td>
           <para>
             Greek (from
-            <quote xml:lang="el-Latn">Hellas</quote>)
+            <quote><phrase xml:lang="el-Latn">Hellas</phrase></quote>)
           </para>
         </td>
       </tr>

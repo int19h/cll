@@ -184,6 +184,13 @@
 
        Starter code stolen from /usr/share/sgml/docbook/xsl-ns-stylesheets/xhtml/htmltbl.xsl
   -->
+  <!-- The HTML table templates copy attributes instead of calling common.html.attributes. -->
+  <xsl:template match="@xml:lang | @lang" mode="htmlTableAtt">
+    <xsl:if test="name() = 'xml:lang' or not(../@xml:lang)">
+      <xsl:apply-templates select=".." mode="html.lang.attribute"/>
+    </xsl:if>
+  </xsl:template>
+
   <xsl:template match="@colspan" mode="htmlTableAtt">
     <xsl:if test="number(.) != 1">
       <xsl:choose>

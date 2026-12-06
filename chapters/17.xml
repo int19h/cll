@@ -643,11 +643,11 @@
         <jbo>zo bu</jbo>
         <gloss>
           the-word
-          <quote>bu</quote>
+          <quote><phrase xml:lang="jbo">bu</phrase></quote>
         </gloss>
         <natlang>
           the word
-          <quote>bu</quote>
+          <quote><phrase xml:lang="jbo">bu</phrase></quote>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -914,8 +914,8 @@
       would represent not Latin
       <quote>t</quote>
       but Greek
-      <quote>tau</quote>. Why
-      <quote>tau</quote>? Because it is, in some sense, the closest counterpart of
+      <quote><phrase xml:lang="el-Latn">tau</phrase></quote>. Why
+      <quote><phrase xml:lang="el-Latn">tau</phrase></quote>? Because it is, in some sense, the closest counterpart of
       <quote>t</quote>
       within the Greek lerfu system. In principle it would be all right to map
       <valsi>ty.</valsi>
@@ -1140,7 +1140,7 @@
       </indexterm>
       <indexterm type="general"><primary>diacritical marks</primary><secondary>as lerfu</secondary>
       </indexterm>
-      Many languages that make use of the Latin alphabet add special marks to some of the lerfu they use. The diacritics used in French orthography are the acute accent (<quote><phrase xml:lang="fr">é</phrase></quote>; accent aigu), the grave accent (<quote><phrase xml:lang="fr">è</phrase></quote>; accent grave), the circumflex (<quote><phrase xml:lang="fr">ê</phrase></quote>; accent circonflexe), the diaeresis (<quote><phrase xml:lang="fr">ë</phrase></quote>; tréma), and the cedilla (<quote><phrase xml:lang="fr">ç</phrase></quote>; cédille). Diacritics have no effect on the primary alphabetical order. Likewise, German uses a mark called <quote>umlaut</quote> (e.g. <quote><phrase xml:lang="de">ä</phrase></quote>); a mark which looks the same is also used in French, but with a different name and meaning.
+      Many languages that make use of the Latin alphabet add special marks to some of the lerfu they use. The diacritics used in French orthography are the acute accent (<quote><phrase xml:lang="fr">é</phrase></quote>; <phrase xml:lang="fr">accent aigu</phrase>), the grave accent (<quote><phrase xml:lang="fr">è</phrase></quote>; <phrase xml:lang="fr">accent grave</phrase>), the circumflex (<quote><phrase xml:lang="fr">ê</phrase></quote>; <phrase xml:lang="fr">accent circonflexe</phrase>), the diaeresis (<quote><phrase xml:lang="fr">ë</phrase></quote>; <phrase xml:lang="fr">tréma</phrase>), and the cedilla (<quote><phrase xml:lang="fr">ç</phrase></quote>; <phrase xml:lang="fr">cédille</phrase>). Diacritics have no effect on the primary alphabetical order. Likewise, German uses a mark called <quote>umlaut</quote> (e.g. <quote><phrase xml:lang="de">ä</phrase></quote>); a mark which looks the same is also used in French, but with a different name and meaning.
     </para>
 
     <para>
@@ -1208,9 +1208,9 @@
       <indexterm type="general"><primary>diacritical marks</primary><secondary>considered as forming distinct letters</secondary>
       </indexterm>
       Some languages, like Swedish and Finnish, consider certain accented lerfu to be completely distinct from their unaccented equivalents, but Lojban does not make a formal distinction, since the printed characters look the same whether they are reckoned as separate letters or not. In addition, some languages consider certain 2-letter combinations (like
-      <quote xml:lang="es">ll</quote>
+      <quote><phrase xml:lang="es">ll</phrase></quote>
       and
-      <quote xml:lang="es">ch</quote>
+      <quote><phrase xml:lang="es">ch</phrase></quote>
       in Spanish) to be letters; this may be represented by enclosing the combination in
       <valsi>tei</valsi>
       &hellip;
@@ -1220,9 +1220,9 @@
       <indexterm type="general"><primary>lerfu words</primary><secondary>forming new for non-Lojban letters using &quot;bu&quot;</secondary>
       </indexterm>
       In addition, when discussing a specific language, it is permissible to make up new lerfu words, as long as they are either explained locally or well understood from context: thus Spanish
-      <quote xml:lang="es">ll</quote>
+      <quote><phrase xml:lang="es">ll</phrase></quote>
       or Croatian
-      <quote xml:lang="hr">lj</quote>
+      <quote><phrase xml:lang="hr">lj</phrase></quote>
       could be called
       <valsi>.ibu</valsi>, but that usage would not necessarily be universally understood.
     </para>

@@ -34,9 +34,9 @@ module GlossaryDefinition
       phrase.name = 'span'
       phrase['class'] = phrase.remove_attribute('role').value if phrase['role']
     end
-    fragment.xpath('.//foreignphrase').each do |phrase|
-      phrase.name = 'em'
-      phrase['lang'] = phrase.attribute_with_ns('lang', 'http://www.w3.org/XML/1998/namespace').remove.value if phrase['xml:lang']
+    fragment.xpath('.//foreignphrase').each { |phrase| phrase.name = 'em' }
+    fragment.xpath('.//*[@xml:lang]').each do |node|
+      node['lang'] = node.attribute_with_ns('lang', 'http://www.w3.org/XML/1998/namespace').remove.value
     end
     # Indentation is not token text. Keep it out of a math-only box.
     fragment.xpath('.//*[local-name()="math"]//*[./*]/text()[normalize-space(.) = ""]').unlink

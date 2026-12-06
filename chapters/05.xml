@@ -1883,9 +1883,9 @@
       rather than at its usual place at the end of the selbri. As a result, there is a simple and mechanical rule for removing
       <valsi>co</valsi>
       from any selbri: change
-      <quote>A co B</quote>
+      <quote>A <phrase xml:lang="jbo">co</phrase> B</quote>
       to
-      <quote>ke B ke'e A</quote>. (At the same time, any sumti following the selbri must be transformed into
+      <quote><phrase xml:lang="jbo">ke</phrase> B <phrase xml:lang="jbo">ke'e</phrase> A</quote>. (At the same time, any sumti following the selbri must be transformed into
       <valsi>be</valsi>
       &hellip;
       <valsi>bei</valsi>

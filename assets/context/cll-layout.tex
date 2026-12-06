@@ -25,6 +25,9 @@
 \definefont[CLLchinese][file:noto-cjk-simplified-chinese-serif.otf at 9bp]
 \setupinterlinespace[line=10.8bp]
 \setupalign[normal,verytolerant]
+% Stock languages keep their patterns. Unregistered tags, including jbo,
+% keep their own language without borrowing English hyphenation.
+\def\CLLinstalllanguage#1{\doifelselanguage{#1}{}{\installlanguage[#1][patterns=]}}
 \setupindenting[yes,1em]
 \setupwhitespace[0.1em]
 \setupnarrower[left=2em,right=0pt]

@@ -1,0 +1,58 @@
+<chapter xml:id="chapter-language-boundaries">
+  <title>Effective language</title>
+  <section xml:id="section-language-boundaries">
+    <title>Language boundaries</title>
+    <para xml:id="language-quote">English <quote><phrase xml:lang="fr">français</phrase></quote> English.</para>
+    <example xml:id="language-word-cells">
+      <title>Word cells</title>
+      <interlinear-gloss>
+        <jbo>coi <phrase xml:lang="fr">salut--à--toi</phrase> do</jbo>
+        <gloss>hello hello you</gloss>
+      </interlinear-gloss>
+    </example>
+    <example xml:id="language-itemized-cells">
+      <title>Itemized cells</title>
+      <interlinear-gloss-itemized>
+        <jbo>
+          <sumti>mi</sumti>
+          <elidable>cu</elidable>
+          <selbri>klama</selbri>
+        </jbo>
+        <gloss>
+          <sumti>I</sumti>
+          <elidable>separator</elidable>
+          <selbri>go</selbri>
+        </gloss>
+      </interlinear-gloss-itemized>
+    </example>
+    <example xml:id="language-phrase-row">
+      <title>Unsplit phrase</title>
+      <interlinear-gloss>
+        <jbophrase>zoi gy. <phrase xml:lang="en">Hello</phrase> .gy. cu glico</jbophrase>
+        <natlang>It is English.</natlang>
+      </interlinear-gloss>
+    </example>
+    <example xml:id="language-lojbanization">
+      <title>Borrowing</title>
+      <lojbanization>
+        <natlang><phrase xml:lang="fr">brie</phrase> <comment>(from French)</comment></natlang>
+        <jbo>bri <comment xml:lang="en">(Lojbanize)</comment></jbo>
+      </lojbanization>
+    </example>
+    <example xml:id="language-lujvo">
+      <title>Compound word</title>
+      <lujvo-making><jbo>bralo'i</jbo><natlang>ship</natlang></lujvo-making>
+    </example>
+    <example xml:id="language-pronunciation">
+      <title>Pronunciation</title>
+      <pronunciation><jbo>coi do</jbo><comment>Say hello.</comment></pronunciation>
+    </example>
+    <example xml:id="language-compound-cmavo">
+      <title>Compound cmavo</title>
+      <compound-cmavo><jbo>naku</jbo><jbo>na ku</jbo></compound-cmavo>
+    </example>
+    <cmavo-list xml:id="language-cmavo-list">
+      <cmavo-entry><gismu glossary="false">klama</gismu><description>go</description></cmavo-entry>
+    </cmavo-list>
+  </section>
+</chapter>

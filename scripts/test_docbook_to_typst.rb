@@ -49,8 +49,22 @@ class DocBookTypstTest < Minitest::Test
       <foreignphrase xml:lang="jbo">mi</foreignphrase></para>
       </chapter>
     XML
-    assert_includes source, '#text(font: "Crisa", size: 1.1em, weight: "regular", style: "normal", ligatures: true)[#text("' + "\uEDB0\uEDB2" + '")]'
-    assert_includes source, '#emph[#text("mi")]'
+    assert_includes source, '#text(font: "Crisa", size: 1.1em, weight: "regular", style: "normal", ligatures: true)[#text(lang: "jbo")[#text("' + "\uEDB0\uEDB2" + '")]]'
+    assert_includes source, '#emph[#text(lang: "jbo")[#text("mi")]]'
+  end
+
+  def test_row_and_quote_language_keep_their_nested_boundaries
+    source = convert(<<~XML)
+      <chapter><title>Languages</title>
+        <informaltable><tr class="jbo" xml:lang="jbo">
+          <td>zoi gy. <phrase xml:lang="en">hello</phrase> .gy.</td>
+        </tr><tr class="gloss"><td>an English greeting</td></tr></informaltable>
+        <para>English <quote><phrase xml:lang="fr">été</phrase></quote> again.</para>
+      </chapter>
+    XML
+    assert_includes source, '#emph[#text(lang: "jbo")[#text("zoi gy. ")#text(lang: "en")[#text("hello")]#text(" .gy.")]]'
+    assert_includes source, '#strong[#text("an English greeting")]'
+    assert_includes source, '#text("English ")#text("“")#text(lang: "fr")[#text("été")]#text("”")#text(" again.")'
   end
 
   def test_ids_numbering_and_custom_reference_labels

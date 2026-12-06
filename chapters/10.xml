@@ -831,7 +831,7 @@
       <xref linkend="example-random-id-q4Aw" />. Of course,
       <quote>short</quote>
       is relative, as always in tenses. Even a long sentence takes up only a short part of a whole day; in a geological context, the era of
-      <emphasis>Homo sapiens</emphasis>
+      <emphasis><phrase xml:lang="la">Homo sapiens</phrase></emphasis>
       would only be a
       <valsi>ze'i</valsi>
       interval.
@@ -2352,7 +2352,7 @@
       <indexterm type="general"><primary>ZAhO</primary><secondary>sumtcita interpretation, change of</secondary>
       </indexterm>
       The reading taught here comes from a BPFK checkpoint. Older text reads a ZAhO sumtcita the other way around. A famous example is
-      <quote xml:lang="jbo">mi morsi ba'o le nu mi jmive</quote>, from the first edition of this book. Reread such text accordingly (see
+      <quote><phrase xml:lang="jbo">mi morsi ba'o le nu mi jmive</phrase></quote>, from the first edition of this book. Reread such text accordingly (see
       <xref linkend="appendix-changes" />).
     </para>
 

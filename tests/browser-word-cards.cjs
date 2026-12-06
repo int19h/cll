@@ -304,7 +304,7 @@ async function insideInteractions(page, layout) {
     await page.mouse.click((menu.left + menu.right) / 2, menu.y, {button: 'right'});
     await page.waitForFunction(() => window.cardContextMenu === 1);
     await check('context menu');
-    await card.getByRole('link', {name: 'Open in the glossary'}).focus();
+    await trigger.evaluate(link => link.focus({preventScroll: true}));
     await page.keyboard.press('Tab');
     await closed(page);
     assert(await focused(outsideControl), 'outside Tab should keep its new focus');
@@ -719,12 +719,8 @@ async function pendingTransitions(browser, url) {
       const requested = data.requested();
       await trigger.tap();
       await requested;
-      if (delayed) {
-        if (!await focused(trigger)) await trigger.focus();
-      } else {
-        await expectCard(page, 'klama');
-        await dialog(page).getByRole('link', {name: 'Open in the glossary'}).focus();
-      }
+      if (!delayed) await expectCard(page, 'klama');
+      if (!await focused(trigger)) await trigger.focus();
       await page.keyboard.press('Tab');
       assert(await focused(audio), 'Tab should reach the pronunciation button');
       await data.receive();
@@ -788,9 +784,6 @@ async function scrollers(browser, url) {
       await trigger.evaluate(node => node.scrollIntoView({block: 'center', inline: 'center'}));
       await atKeyboard(page, trigger);
       // Start the scroll probe with stable fonts and no pending focus reveal.
-      await dialog(page).getByRole('link', {name: 'Open in the glossary'}).evaluate(link => {
-        link.focus({preventScroll: true});
-      });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const movement = await page.locator('[data-card-scroll-probe]').evaluate(container => {
         const old = container.scrollLeft;

@@ -146,8 +146,17 @@ Dir.mktmpdir do |dir|
     check.(definition.xpath('.//span[contains(concat(" ", @class, " "), " math-nobreak ") and count(*) = 1 and m:math and not(text())]', ns).size == 5,
            'card math boxes must contain only one formula')
     paragraphs = doc.xpath('//glossentry[@xml:id="valsi-cinctu"]/glossdef/para')
-    normalize = ->(text) { text.gsub(/\s+/, '') }
-    check.(definition.xpath('//p').map { |para| normalize.call(para.text) } == paragraphs.map { |para| normalize.call(para.text) },
+    normalize = lambda do |paragraph|
+      text = paragraph.xpath('.//text()').map do |node|
+        in_math = node.ancestors.any? { |ancestor| ancestor.name == 'math' && ancestor.namespace&.href == ns['m'] }
+        in_math ? node.text.strip : node.text
+      end.join
+      text.gsub(/[[:space:]]+/, ' ').strip
+    end
+    spaced = Nokogiri::XML('<p>from <em>origin</em></p>').root
+    joined = Nokogiri::XML('<p>from<em>origin</em></p>').root
+    check.(normalize.call(spaced) != normalize.call(joined), 'card comparison lost a word boundary')
+    check.(definition.xpath('//p').map(&normalize) == paragraphs.map(&normalize),
            'card paragraphs must match the glossary, including the example')
     check.(paragraphs.last.text == 'mi cinctu — I teach "words" & learn.',
            'dictionary example escapes changed the printed text')

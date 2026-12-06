@@ -60,7 +60,12 @@ function appendAudioControl(parent, sance, className) {
 }
 
 function funcContentGloss(Node, sance, text) {
-	appendAudioControl(Node.parentNode.parentNode, sance, 'tutci');
+	const word = Node.closest('a.glossterm') || Node;
+	const group = document.createElement('span');
+	group.style.whiteSpace = 'nowrap';
+	word.replaceWith(group);
+	group.appendChild(word);
+	appendAudioControl(group, sance, 'tutci');
 	return Node;
 }
 
@@ -91,6 +96,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 		var Node = terms[i]
 		var slug = encodeValsiForWeb(Node.innerText);
 		var li = "<button class='tutci' onclick=\"(function (){var s=new Audio('./assets/media/vreji/" + slug + ".mp3');s.play()})()\">▶</button>"
+		Node.parentNode.style.whiteSpace = 'nowrap';
 		Node.parentNode.insertAdjacentHTML('beforeend', li)
 		Node.remove()
 	}

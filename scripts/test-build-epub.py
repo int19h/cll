@@ -671,7 +671,9 @@ class EpubAssets(unittest.TestCase):
                 self.assertIsNotNone(glossary.find('.//{*}a[@href="#def-valsi-klama"]'))
                 targets = [node for node in glossary.iter() if node.get(epub_type) == 'footnote']
                 self.assertEqual([n.get('id') for n in targets], ['def-valsi-cadzu', 'def-valsi-klama'])
-                self.assertIsNotNone(glossary.find('.//{*}li[@id="valsi-zasti"]'))
+                group = glossary.find('.//{*}li[@id="valsi-zasti"]/..')
+                unlinked = group.findall('{*}li')[-1]
+                self.assertEqual(unlinked.findtext('{*}p'), 'exists')
                 definition = targets[1]
                 self.assertEqual(definition.tag.split('}')[-1], 'div')
                 self.assertIsNone(definition.get('class'))
@@ -684,6 +686,7 @@ class EpubAssets(unittest.TestCase):
                 for paragraph in definition:
                     self.assertIn('overflow-wrap: anywhere', paragraph.get('style', ''))
                     self.assertIn('text-indent: 0', paragraph.get('style', ''))
+                self.assertEqual(unlinked.find('{*}p').get('style'), definition[0].get('style'))
                 box = definition.find('.//{*}span[@class="math-nobreak"]')
                 self.assertIn('display: inline-block', box.get('style', ''))
                 self.assertEqual(box.tail, '-way')

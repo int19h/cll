@@ -3,7 +3,6 @@
 # The same presentation travels with a definition into an HTML card and
 # into readers that copy an EPUB target without the publication stylesheet.
 require 'nokogiri'
-require_relative 'inline_math'
 
 module GlossaryDefinition
   XML = Nokogiri::XML::Node::SaveOptions::AS_XML

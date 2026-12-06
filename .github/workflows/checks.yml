@@ -143,6 +143,7 @@ jobs:
           for browser in chromium webkit; do
             node tests/browser-glossary-layout.cjs "$browser" build/epub/go01.html build/xhtml_no_chunks/index.html
             node tests/browser-word-card-scroll.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
+            node tests/browser-word-audio.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
           done
       - name: Check ePub ink diagram backing and Thorium inversion
         run: |
@@ -152,10 +153,11 @@ jobs:
         run: |
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-epub-titlepage.cjs build/epub chromium
-      - name: Check ePub glossary pagination in WebKit
+      - name: Check ePub glossary pagination in WebKit and Chromium
         run: |
-          PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
-            node tests/browser-epub-glossary.cjs build/epub 320
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
+          node tests/browser-epub-glossary.cjs build/epub 320
+          node tests/browser-epub-glossary.cjs build/epub 320 chromium
 
   cmevla-dot-lint:
     runs-on: ubuntu-latest

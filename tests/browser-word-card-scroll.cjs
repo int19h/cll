@@ -9,7 +9,7 @@ async function main() {
   const browser = await playwright[engine].launch();
   try {
     const height = file.endsWith('/section-cu.html') ? 480 : 280;
-    const page = await browser.newPage({viewport: {width: 640, height}, serviceWorkers: 'block'});
+    const page = await browser.newPage({viewport: {width: 640, height}, hasTouch: true, serviceWorkers: 'block'});
     await page.goto(pathToFileURL(resolve(file)).href);
     await page.evaluate(() => document.fonts.ready);
     const word = page.locator('a.glossterm[href$="#valsi-klama"]').first();
@@ -54,6 +54,23 @@ async function main() {
     assert.match(await card.locator('p').last().innerText(), /He came in/);
     await page.keyboard.press('Escape');
     assert(await word.evaluate(link => document.activeElement === link));
+
+    for (const [name, action] of Object.entries({
+      scroll: () => page.evaluate(() => window.scrollBy(0, scrollY > 40 ? -50 : 50)),
+      resize: () => page.setViewportSize({width: 650, height}),
+      'outside tap': () => page.touchscreen.tap(2, 2),
+      'outside click': () => page.mouse.click(2, 2),
+    })) {
+      await page.setViewportSize({width: 640, height});
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await open();
+      await page.keyboard.press('Tab');
+      assert.equal((await snap()).focused, 'cll-word-card', `Focus must be in the card before ${name}`);
+      await action();
+      await card.waitFor({state: 'detached'});
+      assert(await word.evaluate(link => document.activeElement === link), `${name} must restore focus to the word`);
+      console.log(`${engine}: ${name} dismissed the focused card and restored focus`);
+    }
 
     await page.setViewportSize({width: 900, height: 1100});
     await page.evaluate(() => new Promise(requestAnimationFrame));

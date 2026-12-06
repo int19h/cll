@@ -26,7 +26,6 @@ module EpubGlossary
     target['role'] = 'doc-footnote'
     definition.children.each { |child| target.add_child(child) }
     definition.add_child(target)
-    GlossaryDefinition.style(target)
     target
   end
 
@@ -43,6 +42,7 @@ module EpubGlossary
         definition['class'] = (definition['class'].split - ['dd']).join(' ')
         list = definition.parent
         list['class'] = (list['class'].to_s.split | ['epub-glossary-entries']).join(' ')
+        GlossaryDefinition.style(definition)
         definitions[[File.expand_path(path), term['id']]] = definition
       end
     end

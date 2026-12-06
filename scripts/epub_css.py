@@ -12,12 +12,6 @@ import tinycss2
 CHINESE_SELECTORS = 'p[lang="zh"], em[lang="zh"], span[lang="zh"]'
 
 READIUM = ':root[data-readiumcss="yes"]'
-READIUM_POPUP = 'dialog#r2-popup-dialog .r2-footnote-container'
-CALIBRE_POPUP = 'body.calibre-footnote-container'
-NOTE_ACCENTS = ':is(.epub-word-note-type, .epub-word-note-value)'
-UNMODIFIED_COLORS = ':not([style*="--USER__backgroundColor"], [style*="--USER__textColor"])'
-POPUPS = (f':is({READIUM} {READIUM_POPUP}, '
-          f':root[style*="--calibre-viewer-background-color:"] {CALIBRE_POPUP})')
 READER_SELECTORS = {
     # Thorium: invert the dark ink against Readium's standard night palettes.
     (f'{READIUM}[style*="--USER__appearance: readium-night-on;"]'
@@ -25,33 +19,6 @@ READER_SELECTORS = {
      '[style*="--RS__backgroundColor: #121212;"], '
      '[style*="--RS__backgroundColor: #000000;"], '
      '[style*="--RS__backgroundColor: #181842;"] ) img.epub-ink-diagram'),
-    # Set separate accent colors for the two note labels in reader popups.
-    f'{POPUPS} .epub-word-note-type',
-    f'{POPUPS} .epub-word-note-value',
-    # Thorium: use the matching accent colors on the stock light and dark pages.
-    (f'{READIUM}{UNMODIFIED_COLORS}:is( '
-     '[style*="--USER__appearance: readium-default-on;"]'
-     ':not([style*="--RS__backgroundColor"], [style*="--RS__textColor"]), '
-     '[style*="--USER__appearance: readium-sepia-on;"]'
-     '[style*="--RS__backgroundColor: #faf4e8;"][style*="--RS__textColor: black;"] '
-     f') {READIUM_POPUP} {NOTE_ACCENTS}'),
-    (f'{READIUM}{UNMODIFIED_COLORS}:is( '
-     '[style*="--USER__appearance: readium-night-on;"]'
-     '[style*="--RS__backgroundColor: #121212;"][style*="--RS__textColor: #fff;"] '
-     f') {READIUM_POPUP} {NOTE_ACCENTS}'),
-    # Calibre: the parent supplies these stock palettes to the footnote iframe.
-    (':root:is( '
-     '[style*="--calibre-viewer-background-color: #ffffff;"]'
-     '[style*="--calibre-viewer-foreground-color: #000000;"], '
-     '[style*="--calibre-viewer-background-color: #F6F3E9;"]'
-     '[style*="--calibre-viewer-foreground-color: #39322B;"] '
-     f') {CALIBRE_POPUP} {NOTE_ACCENTS}'),
-    (':root:is( '
-     '[style*="--calibre-viewer-background-color: #000000;"]'
-     '[style*="--calibre-viewer-foreground-color: #ffffff;"], '
-     '[style*="--calibre-viewer-background-color: #39322B;"]'
-     '[style*="--calibre-viewer-foreground-color: #F6F3E9;"] '
-     f') {CALIBRE_POPUP} {NOTE_ACCENTS}'),
 }
 
 

@@ -26,6 +26,11 @@ ul.epub-glossary-entries li.dt {
   margin-top: 0.5em;
 }
 
+ul.epub-glossary-entries li.dt + li.glossdef {
+  page-break-before: avoid;
+  break-before: avoid;
+}
+
 h1 {
   font-size: 1.5em;
 }

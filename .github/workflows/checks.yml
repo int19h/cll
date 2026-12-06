@@ -110,12 +110,23 @@ jobs:
         run: |
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml tests/fixtures/page-width-chapter.xml
-      - name: Check that wide tables and diagrams scroll within both HTML editions
+      - name: Check fixture width in both editions and comparison variants
         run: |
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
+          comparison=build/width-comparison
+          mkdir -p "$comparison"/diff_{old,new}_xhtml_no_chunks
+          ln -s ../xhtml_section_chunks/{assets,final.css} "$comparison/"
+          sed -r -e 's/</\n</g' -e '/^\s*$/d' \
+            build/xhtml_section_chunks/section-page-width-table.html \
+            > "$comparison/diff_new_xhtml_no_chunks/index.html"
+          sed '/^<\/body>/i<p>A paragraph removed from the previous edition.</p>' \
+            "$comparison/diff_new_xhtml_no_chunks/index.html" \
+            > "$comparison/diff_old_xhtml_no_chunks/index.html"
+          node scripts/diff.js "$comparison"
           for browser in chromium webkit; do
-            CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,513 \
-              build/xhtml_no_chunks build/xhtml_section_chunks
+            CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,390,513 \
+              build/xhtml_no_chunks build/xhtml_section_chunks \
+              "$comparison"/difference{,_prefixed}.html
           done
       - name: Check that desktop comparison edits preserve table wrapping
         run: |
@@ -348,51 +359,6 @@ jobs:
         run: |
           ruby -rnokogiri -e 'puts "Nokogiri #{Nokogiri::VERSION}"; abort "expected Nokogiri 1.18.8" unless Nokogiri::VERSION == "1.18.8"'
           scripts/check-whole-book-validation.sh
-
-  html-page-width:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
-        with:
-          ruby-version: '3.3'
-      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-        with: { node-version: '24.22.1' }
-      - name: Install HTML build tools and browsers
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends xmlto xsltproc libxml2-utils unzip locales
-          sudo locale-gen en_US.UTF-8
-          sudo ln -sf /bin/bash /bin/sh
-          gem install --no-document nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4
-          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-tools" regenerator@0.14.12 playwright-core@1.64.1
-          printf '%s\n' "$RUNNER_TEMP/cll-tools/node_modules/.bin" >> "$GITHUB_PATH"
-          node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
-      - name: Build both complete HTML editions
-        env:
-          MAKEFLAGS: -j2
-        run: time ./cll_build -n -T 'xhtml_sections xhtml_nochunks'
-      - name: Build both legacy comparison variants for the wide-table section
-        run: |
-          comparison=build/width-comparison
-          mkdir -p "$comparison"/diff_{old,new}_xhtml_no_chunks
-          ln -s ../xhtml_section_chunks/{assets,final.css} "$comparison/"
-          sed -r -e 's/</\n</g' -e '/^\s*$/d' \
-            build/xhtml_section_chunks/section-compound-attitudinals.html \
-            > "$comparison/diff_new_xhtml_no_chunks/index.html"
-          sed '/^<\/body>/i<p>A paragraph removed from the previous edition.</p>' \
-            "$comparison/diff_new_xhtml_no_chunks/index.html" \
-            > "$comparison/diff_old_xhtml_no_chunks/index.html"
-          node scripts/diff.js "$comparison"
-      - name: Check every built page at 320 and 390 pixels
-        run: |
-          export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
-          for browser in chromium webkit; do
-            time CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,390 \
-              build/xhtml_section_chunks build/xhtml_no_chunks \
-              build/width-comparison/difference{,_prefixed}.html
-          done
 
   typst-smoke:
     runs-on: ubuntu-26.04

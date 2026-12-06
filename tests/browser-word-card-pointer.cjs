@@ -149,11 +149,13 @@ async function addHighlightSwatch(page) {
   await page.evaluate(() => {
     const swatch = document.createElement('div');
     Object.assign(swatch.style, {
-      position: 'fixed', top: '0', left: '0', width: '8px', height: '8px', zIndex: '10',
+      position: 'fixed', top: '0', left: '0', display: 'flex', height: '8px', zIndex: '10',
       backgroundColor: 'Canvas', forcedColorAdjust: 'none', pointerEvents: 'none',
     });
-    const fill = swatch.appendChild(document.createElement('div'));
-    Object.assign(fill.style, {height: '100%', backgroundColor: 'Highlight'});
+    for (const color of ['Highlight', 'HighlightText']) {
+      const fill = swatch.appendChild(document.createElement('div'));
+      Object.assign(fill.style, {width: '8px', backgroundColor: color});
+    }
     document.body.append(swatch);
   });
 }
@@ -169,12 +171,9 @@ async function measurePaint(page, png, regions) {
     const ctx = canvas.getContext('2d');
     ctx.drawImage(image, 0, 0);
     const background = [...ctx.getImageData(3, 3, 1, 1).data].slice(0, 3);
-    const luminance = rgb => rgb.reduce((value, byte, i) => {
-      const channel = byte / 255;
-      const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-      return value + linear * [0.2126, 0.7152, 0.0722][i];
-    }, 0);
-    const base = luminance(background);
+    const foreground = [...ctx.getImageData(11, 3, 1, 1).data].slice(0, 3);
+    const distance = (from, to) => Math.max(...from.map((channel, i) => Math.abs(channel - to[i])));
+    const inkLimit = distance(foreground, background) / 2;
     return regions.map(({x, y, width, height}) => {
       // Omit the edges, including the adjacent link border and focus outline.
       const left = Math.ceil(x) + 1;
@@ -186,11 +185,10 @@ async function measurePaint(page, png, regions) {
       let ink = 0;
       for (let i = 0; i < pixels.length; i += 4) {
         const rgb = [...pixels.subarray(i, i + 3)];
-        if (rgb.every((byte, n) => Math.abs(byte - background[n]) <= 5)) backing++;
-        const sample = luminance(rgb);
-        if ((Math.max(base, sample) + 0.05) / (Math.min(base, sample) + 0.05) >= 4.5) ink++;
+        if (distance(rgb, background) <= 5) backing++;
+        if (distance(rgb, foreground) < inkLimit) ink++;
       }
-      return {background, backing, ink, total: w * h};
+      return {background, foreground, backing, ink, total: w * h};
     });
   }, {base64: png.toString('base64'), regions});
 }
@@ -245,6 +243,7 @@ async function checkEditedPaint(page, word, label, output) {
   await addHighlightSwatch(page);
   const parts = word.locator('del, ins, .deleted, .added > span, math');
   const bounds = await Promise.all((await parts.all()).map(part => part.boundingBox()));
+  assert.equal(bounds.length, 5, 'Expected to sample both edit syntaxes, the language span and MathML');
   const png = await page.screenshot(output ? {path: resolve(output, `${label}-edit-paint.png`)} : {});
   checkPaint(label, await measurePaint(page, png, bounds));
   for (const [selector, cue] of [['ins, .added', 'underline'], ['del, .deleted', 'line-through']]) {

@@ -14,6 +14,7 @@ import stat
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from safe_rmtree import safe_rmtree
@@ -301,6 +302,7 @@ class CllBuildStatus(unittest.TestCase):
         shutil.copy2(ROOT / "cll_build", root / "cll_build")
         scripts = root / "scripts"
         scripts.mkdir()
+        shutil.copy2(ROOT / "scripts" / "docbook-index-language.rb", scripts)
         write_executable(scripts / "record-build-toolchain.sh", "#!/bin/bash\nmkdir -p \"$1\"\n")
         write_executable(scripts / "install-epubcheck.sh", "#!/bin/bash\nexit 0\n")
         write_executable(
@@ -317,7 +319,11 @@ class CllBuildStatus(unittest.TestCase):
         xml = root / "xml"
         xsl = xml / "docbook-xsl-1.78.1"
         xsl.mkdir(parents=True)
-        for number in range(1944):
+        (xsl / "xhtml").mkdir()
+        with zipfile.ZipFile(ROOT / "xml" / "docbook-xsl-1.78.1.zip") as archive:
+            (xsl / "xhtml" / "autoidx.xsl").write_bytes(
+                archive.read("docbook-xsl-1.78.1/xhtml/autoidx.xsl"))
+        for number in range(1942):
             (xsl / f"f{number}").touch()
         os.symlink(ROOT / "xml" / "docbook-xsl-1.78.1.zip", xml / "docbook-xsl-1.78.1.zip")
         bindir = root / "bin"

@@ -359,7 +359,7 @@ $(builddir)/cll.epub: $(epub_package_inputs)
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)"
 	mv $(builddir)/cll.epub $(builddir)/cll.tmp.epub
 	ruby scripts/check_epub_nav.rb $(builddir)/epub $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
-	$(if $(mathml_checker),python3 $(mathml_checker) --expect-glossary "$(builddir)/cll.tmp.epub")
+	$(if $(mathml_checker),python3 $(mathml_checker) --epub-source "$(builddir)/epub-xhtml" --expect-glossary "$(builddir)/cll.tmp.epub")
 	scripts/run-epubcheck.sh $(builddir)/cll.tmp.epub
 # Warnings stay in the log. An error stops the build before this move.
 	mv $(builddir)/cll.tmp.epub $(builddir)/cll.epub

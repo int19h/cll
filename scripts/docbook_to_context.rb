@@ -154,7 +154,7 @@ class ContextBook
     id ? "\\reference[#{key(id)}]{#{esc(@labels[id])}}" : ''
   end
 
-  def children(node, except: [], trim_leading: false)
+  def children(node, except: [], trim_leading: false, scope_language: true)
     leading = trim_leading
     text = node.children.reject { |child| child.element? && except.include?(child.name) }.map do |child|
       part = render(child)
@@ -165,7 +165,7 @@ class ContextBook
       end
       part
     end.join
-    in_language(node, text)
+    scope_language ? in_language(node, text) : text
   end
 
   def in_language(node, text)
@@ -420,7 +420,9 @@ class ContextBook
     when 'quote' then "“#{children(node)}”"
     when 'emphasis' then "{\\#{has_role?(node, 'bold') ? 'bf' : 'it'} #{children(node)}}"
     when 'foreignphrase', 'phrase'
-      text = styled(node, children(node))
+      # Keep font switches next to their text so TeX consumes leading
+      # whitespace in the same way with or without a language tag.
+      text = in_language(node, styled(node, children(node, scope_language: false)))
       has_role?(node, 'math-keep') ? "\\dontleavehmode\\hbox{#{text}}" : text
     when 'place' then "\\dontleavehmode\\hbox{x\\low{#{node.text[1..]}}}"
     when 'subscript' then "\\low{#{children(node)}}"

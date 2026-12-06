@@ -419,14 +419,14 @@ class ContextBookTest < Minitest::Test
 
   def test_status_and_special_fonts_and_missing_reference_report
     input = book(<<~XML)
-      <para role="status-note">Status <foreignphrase role="extra zbalermorna" xml:lang="jbo">&#xEDB0;&#xEDB2;</foreignphrase>
+      <para role="status-note">Status <foreignphrase role="extra zbalermorna" xml:lang="jbo"> &#xEDB0;&#xEDB2; </foreignphrase>
       <foreignphrase xml:lang="jbo">mi</foreignphrase>
       <phrase xml:lang="ko">한국</phrase><phrase xml:lang="zh">中文</phrase><xref linkend="outside"/></para>
     XML
     output = input.to_tex
     assert_includes output, '\\startCLLstatus'
-    assert_includes output, "{\\CLLcrisa {\\language[jbo]\uEDB0\uEDB2}}"
-    assert_includes output, '{\\it {\\language[jbo]mi}}'
+    assert_includes output, "{\\language[jbo]{\\CLLcrisa  \uEDB0\uEDB2 }}"
+    assert_includes output, '{\\language[jbo]{\\it mi}}'
     %w[CLLkorean CLLchinese].each { |font| assert_includes output, "\\#{font}" }
     assert_equal ['outside'], input.report['missing_references']
   end
@@ -445,7 +445,7 @@ class ContextBookTest < Minitest::Test
     assert_includes output, '{\it {\language[jbo]zoi gy. {\language[en]hello} .gy.}}'
     assert_includes output, '{\bf an English greeting}'
     assert_includes output, 'English “{\language[fr]été}” again.'
-    assert_includes output, '{\it {\language[jbo]sor}}'
+    assert_includes output, '{\\language[jbo]{\\it sor}}'
   end
 
   def test_crisa_font_enables_ligatures

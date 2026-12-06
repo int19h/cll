@@ -1016,7 +1016,7 @@
       <tr>
         <td>
           <simplelist type="vert">
-            <member><phrase xml:lang="jbo">cai</phrase></member>
+            <member><phrase role="cited-form" xml:lang="jbo">cai</phrase></member>
             <member>
               <valsi>carmi</valsi>
             </member>
@@ -1024,7 +1024,7 @@
         </td>
         <td>
           <simplelist type="vert">
-            <member><phrase xml:lang="jbo">sai</phrase></member>
+            <member><phrase role="cited-form" xml:lang="jbo">sai</phrase></member>
             <member>
               <valsi>tsali</valsi>
             </member>
@@ -1032,7 +1032,7 @@
         </td>
         <td>
           <simplelist type="vert">
-            <member><phrase xml:lang="jbo">ru'e</phrase></member>
+            <member><phrase role="cited-form" xml:lang="jbo">ru'e</phrase></member>
             <member>
               <valsi>ruble</valsi>
             </member>
@@ -1040,7 +1040,7 @@
         </td>
         <td>
           <simplelist type="vert">
-            <member><phrase xml:lang="jbo">cu'i</phrase></member>
+            <member><phrase role="cited-form" xml:lang="jbo">cu'i</phrase></member>
             <member>
               <valsi>cumki</valsi>
             </member>
@@ -1048,19 +1048,19 @@
         </td>
         <td>
           <simplelist type="vert">
-            <member><phrase xml:lang="jbo">nairu'e</phrase></member>
+            <member><phrase role="cited-form" xml:lang="jbo">nairu'e</phrase></member>
             <member>-</member>
           </simplelist>
         </td>
         <td>
           <simplelist type="vert">
-            <member><phrase xml:lang="jbo">naisai</phrase></member>
+            <member><phrase role="cited-form" xml:lang="jbo">naisai</phrase></member>
             <member>-</member>
           </simplelist>
         </td>
         <td>
           <simplelist type="vert">
-            <member><phrase xml:lang="jbo">naicai</phrase></member>
+            <member><phrase role="cited-form" xml:lang="jbo">naicai</phrase></member>
             <member>-</member>
           </simplelist>
         </td>

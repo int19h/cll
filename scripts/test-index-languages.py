@@ -18,7 +18,7 @@ TECHNICAL_TERMS = frozenset("""
     bridi brivla cmavo cmevla fu'ivla gadri gismu lerfu lujvo mekso
     rafsi selbri selma'o seltau sumtcita sumti tanru tertau veljvo
 """.split())
-SELMAHO = re.compile(r"[A-Z][A-Zh]+")
+SELMAHO = re.compile(r"[A-Z][A-Zh]*")
 CONSONANT_ENDING = re.compile(r"(?<![\w'.])[a-z][a-z',]*[bcdfgjklmnprstvxz](?![\w'.])")
 PLURAL = re.compile(r"(?:[A-Z][A-Zh]+|selma'o)s$")
 # These can be Lojban in a citation and ordinary English in another label.

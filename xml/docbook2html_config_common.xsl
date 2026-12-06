@@ -89,6 +89,32 @@
   <xsl:param name="generate.consistent.ids" select="1"/>
   <xsl:param name="autolink.index.see" select="0"/>
 
+  <!-- A cited form wraps text that used to be part of its parent's text
+       node. Keep it out of DocBook's automatic numbering so links to
+       later indexed words do not acquire different fragments. -->
+  <xsl:template name="object.id">
+    <xsl:param name="object" select="."/>
+    <xsl:choose>
+      <xsl:when test="$object/@id"><xsl:value-of select="$object/@id"/></xsl:when>
+      <xsl:when test="$object/@xml:id"><xsl:value-of select="$object/@xml:id"/></xsl:when>
+      <xsl:when test="$generate.consistent.ids != 0">
+        <xsl:for-each select="$object">
+          <xsl:choose>
+            <xsl:when test="ancestor-or-self::phrase[@role = 'cited-form']">
+              <xsl:text>id-cited-form-</xsl:text>
+              <xsl:number level="multiple" count="*"/>
+            </xsl:when>
+            <xsl:otherwise>
+              <xsl:text>id-</xsl:text>
+              <xsl:number level="multiple" count="*[not(self::phrase[@role = 'cited-form'])]"/>
+            </xsl:otherwise>
+          </xsl:choose>
+        </xsl:for-each>
+      </xsl:when>
+      <xsl:otherwise><xsl:value-of select="generate-id($object)"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:param name="section.autolabel" select="1"></xsl:param>
   <xsl:param name="section.autolabel.max.depth">8</xsl:param>
   <xsl:param name="section.label.includes.component.label" select="1"></xsl:param>

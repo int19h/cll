@@ -12,6 +12,8 @@ documents = import_module('check-mathml-output').documents
 XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 
 FIXTURE = {
+    'language-citation-anchor': [('In the', 'en'), ('mi', 'jbo'), ('-series, consider', 'en'),
+                                 ('klama', 'jbo'), ('.', 'en')],
     'language-quote': [('English “', 'en'), ('français', 'fr'), ('” English.', 'en')],
     'language-word-cells': [('coi', 'jbo'), ('salut à toi', 'fr'), ('do', 'jbo'), ('hello hello you', 'en')],
     'language-itemized-cells': [('mi [cu] klama', 'jbo'), ('I [separator] go', 'en')],
@@ -202,6 +204,12 @@ def check(path, fixture):
             if ident not in fixture:
                 continue
             seen.add(ident)
+            if ident == 'language-citation-anchor':
+                targets = [child.get('id') for child in node.iter()
+                           if 'indexterm' in child.get('class', '').split()]
+                # The new inline citation leaves the indexed word at its
+                # original first-element position in the paragraph.
+                assert len(targets) == 1 and targets[0].endswith('.1.1'), (path, name, targets)
             for attr in ('lang', XML_LANG):
                 enclosing = node
                 while enclosing in parents and parents[enclosing].get(attr) is None:

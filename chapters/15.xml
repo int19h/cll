@@ -779,16 +779,16 @@
 
       <itemizedlist>
         <listitem>
-          <para><phrase xml:lang="jbo">na'e klama</phrase> becomes <phrase xml:lang="jbo">nalkla</phrase></para>
+          <para><phrase role="cited-form" xml:lang="jbo">na'e klama</phrase> becomes <phrase role="cited-form" xml:lang="jbo">nalkla</phrase></para>
         </listitem>
         <listitem>
-          <para><phrase xml:lang="jbo">na'e cadzu klama</phrase> becomes <phrase xml:lang="jbo">naldzukla</phrase></para>
+          <para><phrase role="cited-form" xml:lang="jbo">na'e cadzu klama</phrase> becomes <phrase role="cited-form" xml:lang="jbo">naldzukla</phrase></para>
         </listitem>
         <listitem>
-          <para><phrase xml:lang="jbo">na'e sutra cadzu klama</phrase> becomes <phrase xml:lang="jbo">nalsu'adzukla</phrase></para>
+          <para><phrase role="cited-form" xml:lang="jbo">na'e sutra cadzu klama</phrase> becomes <phrase role="cited-form" xml:lang="jbo">nalsu'adzukla</phrase></para>
         </listitem>
         <listitem>
-          <para><phrase xml:lang="jbo">na'e ke sutra cadzu ke'e klama</phrase> becomes <phrase xml:lang="jbo">nalsu'adzuke'ekla</phrase></para>
+          <para><phrase role="cited-form" xml:lang="jbo">na'e ke sutra cadzu ke'e klama</phrase> becomes <phrase role="cited-form" xml:lang="jbo">nalsu'adzuke'ekla</phrase></para>
         </listitem>
       </itemizedlist>
     </example>
@@ -1514,7 +1514,7 @@
     <para>It was decided that substitution, the latter alternative, is the preferable choice, since it is then clear whether we intend a positive or a negative sentence without performing any manipulations. This is the way English usually works, but not all languages work this way &ndash; Russian, Japanese, and Navajo all interpret a negative reply to a negative question as positive.</para>
 
     <para>
-      The positive assertion cmavo of selma'o NA, which is "<phrase xml:lang="jbo">ja'a</phrase>", can also replace the
+      The positive assertion cmavo of selma'o NA, which is "<phrase role="cited-form" xml:lang="jbo">ja'a</phrase>", can also replace the
       <valsi>na</valsi>
       in the context, giving:
     </para>

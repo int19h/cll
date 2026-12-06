@@ -930,9 +930,9 @@
       </indexterm>
       <indexterm type="general"><primary>subscripts</primary><secondary>and pro-sumti</secondary>
       </indexterm>
-      Lojban provides two groups of pro-sumti, both belonging to selma'o KOhA. The <phrase xml:lang="jbo">ko'a</phrase>-series cmavo are used to refer to explicitly specified sumti to which they have been bound using
-      <valsi>goi</valsi>. The <phrase xml:lang="jbo">da</phrase>-series, on the other hand, are existentially or universally quantified variables. (These concepts are explained more fully in
-      <xref linkend="chapter-quantifiers" />.) There are ten <phrase xml:lang="jbo">ko'a</phrase>-series cmavo and 3 <phrase xml:lang="jbo">da</phrase>-series cmavo available.
+      Lojban provides two groups of pro-sumti, both belonging to selma'o KOhA. The <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series cmavo are used to refer to explicitly specified sumti to which they have been bound using
+      <valsi>goi</valsi>. The <phrase role="cited-form" xml:lang="jbo">da</phrase>-series, on the other hand, are existentially or universally quantified variables. (These concepts are explained more fully in
+      <xref linkend="chapter-quantifiers" />.) There are ten <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series cmavo and 3 <phrase role="cited-form" xml:lang="jbo">da</phrase>-series cmavo available.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>da</primary></indexterm>
@@ -940,7 +940,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>more than three variables under one scope</secondary>
       </indexterm>
-      If more are required, any cmavo of the <phrase xml:lang="jbo">ko'a</phrase>-series or the <phrase xml:lang="jbo">da</phrase>-series can be subscripted:
+      If more are required, any cmavo of the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series or the <phrase role="cited-form" xml:lang="jbo">da</phrase>-series can be subscripted:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Bday">
       <title><anchor xml:id="c19e6d7" /></title>
@@ -950,7 +950,7 @@
         <gloss>X sub 4</gloss>
       </interlinear-gloss>
     </example>
-    <para role="noindent">is the 4th bound variable of the 1st sequence of the <phrase xml:lang="jbo">da</phrase>-series, and</para>
+    <para role="noindent">is the 4th bound variable of the 1st sequence of the <phrase role="cited-form" xml:lang="jbo">da</phrase>-series, and</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-gfXT">
       <title><anchor xml:id="c19e6d8" /></title>
 
@@ -960,7 +960,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      is the 19th free variable of the 3rd sequence of the <phrase xml:lang="jbo">ko'a</phrase>-series. This convention allows 10 sequences of ko'a-type pro-sumti and 3 sequences of da-type pro-sumti, each with as many members as needed. Note that
+      is the 19th free variable of the 3rd sequence of the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series. This convention allows 10 sequences of ko'a-type pro-sumti and 3 sequences of da-type pro-sumti, each with as many members as needed. Note that
       <jbophrase>daxivo</jbophrase>
       and
       <jbophrase>dexivo</jbophrase>
@@ -968,7 +968,7 @@
       <valsi>sexixa</valsi>
       and
       <jbophrase>vexixa</jbophrase>
-      above. Exactly similar treatment can be given to the <phrase xml:lang="jbo">bu'a</phrase>-series of selma'o GOhA and to the gismu pro-bridi
+      above. Exactly similar treatment can be given to the <phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series of selma'o GOhA and to the gismu pro-bridi
       <valsi>broda</valsi>,
       <valsi>brode</valsi>,
       <valsi>brodi</valsi>,
@@ -997,7 +997,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      and can be used to extend the number of pro-sumti as well, since lerfu strings outside mathematical contexts are grammatically and semantically equivalent to pro-sumti of the <phrase xml:lang="jbo">ko'a</phrase>-series. (In
+      and can be used to extend the number of pro-sumti as well, since lerfu strings outside mathematical contexts are grammatically and semantically equivalent to pro-sumti of the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series. (In
       <xref linkend="example-random-id-wez6" />, note the required terminator
       <valsi>boi</valsi>
       after each
@@ -1325,7 +1325,7 @@
 
       <interlinear-gloss>
         <jbo>lo'u mi--du--do--du--la--.djan. le'u</jbo>
-        <gloss>[quote] <phrase xml:lang="jbo">mi--du--do--du--la--.djan.</phrase> [unquote]</gloss>
+        <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">mi--du--do--du--la--.djan.</phrase> [unquote]</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>na tergerna la .lojban.</jbo>
@@ -1343,15 +1343,15 @@
 
       <interlinear-gloss>
         <jbo>lu le--mlatu--cu--viska--le--finpe li'u zo'u</jbo>
-        <gloss>[quote] <phrase xml:lang="jbo">le--mlatu--cu--viska--le--finpe</phrase> [unquote] :</gloss>
+        <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">le--mlatu--cu--viska--le--finpe</phrase> [unquote] :</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… lo'u viska--le le'u cu selbasti</jbo>
-        <gloss>… [quote] <phrase xml:lang="jbo">viska--le</phrase> [unquote] - is-replaced-by</gloss>
+        <gloss>… [quote] <phrase role="cited-form" xml:lang="jbo">viska--le</phrase> [unquote] - is-replaced-by</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… .ei lo'u viska--lo le'u</jbo>
-        <gloss>… [obligation!] [quote] <phrase xml:lang="jbo">viska--lo</phrase> [unquote].</gloss>
+        <gloss>… [obligation!] [quote] <phrase role="cited-form" xml:lang="jbo">viska--lo</phrase> [unquote].</gloss>
         <natlang>
           In the sentence
           <jbophrase>le mlatu cu viska le finpe</jbophrase>,

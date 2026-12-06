@@ -1815,7 +1815,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>referring to individual sumti of a bridi</secondary>
       </indexterm>
-      As a result, the regular mechanisms (involving the <phrase xml:lang="jbo">go'i</phrase>-series and the <phrase xml:lang="jbo">vo'a</phrase>-series, explained in
+      As a result, the regular mechanisms (involving the <phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series and the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series, explained in
       <xref linkend="section-ri-gohi-series" />
       and
       <xref linkend="section-voha-series" />) for referring to individual sumti of a bridi cannot refer to any of the trailing places of

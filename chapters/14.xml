@@ -743,7 +743,7 @@
     <para>
       <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>with I</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>I selma'o</primary><secondary>with JA</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">I selma'o</primary><secondary>with JA</secondary>
       </indexterm>
       <indexterm type="general"><primary><phrase xml:lang="jbo">ijek</phrase>s</primary><secondary>syntax of</secondary>
       </indexterm>
@@ -1040,7 +1040,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>transformation to I + JA</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>transformation to I + JA</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>.e</primary></indexterm>
       <indexterm type="general"><primary>logical connection</primary><secondary>transformation between forms</secondary>
@@ -1051,7 +1051,7 @@
       <xref linkend="section-tanru" />), can always be transformed into a logical connection between sentences that expresses the same truth function.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>introduction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>introduction</secondary>
       </indexterm>
       <indexterm type="general"><primary><phrase xml:lang="jbo">ek</phrase>s</primary><secondary>in sumti forethought logical connection</secondary>
       </indexterm>
@@ -2832,7 +2832,7 @@
     <para>
       <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>opposed to JOI</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>opposed to JOI</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>opposed to JOI</secondary>
       </indexterm>
       <indexterm type="general"><primary>non-logical connection</primary><secondary>in tanru</secondary>
         <tertiary>distinguishing from connection of sumti</tertiary>
@@ -3921,7 +3921,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary xml:lang="en">GA selma'o</primary><secondary>usage in mekso</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>usage in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>usage in mekso</secondary>
       </indexterm>
       <indexterm type="general"><primary>connecting operators</primary><secondary>with &quot;<phrase xml:lang="jbo">bo</phrase>&quot; in connective</secondary>
       </indexterm>
@@ -4241,7 +4241,7 @@
       applying to the second bridi-tail only.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>usage with BO</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>usage with BO</secondary>
       </indexterm>
       <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in <phrase xml:lang="jbo">ek</phrase>…&quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
@@ -4263,7 +4263,7 @@
     <para role="noindent">
       <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
 
 
@@ -4335,7 +4335,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>I selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">I selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
@@ -4359,7 +4359,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>I selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">I selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
       </indexterm>

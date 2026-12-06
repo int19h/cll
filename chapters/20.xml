@@ -831,8 +831,8 @@
     </para>
     <interlinear-gloss>
       <jbo>lo'u mi--du--do--du--mi le'u cu na lojbo drani</jbo>
-      <gloss>[quote] <phrase xml:lang="jbo">mi--du--do--du--mi</phrase> [unquote] -- is-not Lojbanically correct.</gloss>
-      <natlang>“<phrase xml:lang="jbo">mi du do du mi</phrase>” is not correct Lojban.</natlang>
+      <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">mi--du--do--du--mi</phrase> [unquote] -- is-not Lojbanically correct.</gloss>
+      <natlang>“<phrase role="cited-form" xml:lang="jbo">mi du do du mi</phrase>” is not correct Lojban.</natlang>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LI" xreflabel="LI" />
@@ -890,8 +890,8 @@
     </para>
     <interlinear-gloss>
       <jbo>do cusku lo'u mi--du--do--du--ko'a le'u</jbo>
-      <gloss>You express [quote] <phrase xml:lang="jbo">mi--du--do--du--ko'a</phrase> [end-quote].</gloss>
-      <natlang>You said, “<phrase xml:lang="jbo">mi du do du ko'a</phrase>”.</natlang>
+      <gloss>You express [quote] <phrase role="cited-form" xml:lang="jbo">mi--du--do--du--ko'a</phrase> [end-quote].</gloss>
+      <natlang>You said, “<phrase role="cited-form" xml:lang="jbo">mi du do du ko'a</phrase>”.</natlang>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LU" xreflabel="LU" />

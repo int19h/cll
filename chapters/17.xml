@@ -1617,7 +1617,7 @@
 
       <interlinear-gloss>
         <jbo>lu .abu li'u cu lerfu</jbo>
-        <gloss>[quote] <phrase xml:lang="jbo">.abu</phrase> [unquote] -- is-a-letteral.</gloss>
+        <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">.abu</phrase> [unquote] -- is-a-letteral.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -1649,7 +1649,7 @@
       <interlinear-gloss>
         <jbo>la'e lu .abu li'u cu lerfu</jbo>
 
-        <gloss>The-referent-of [quote] <phrase xml:lang="jbo">.abu</phrase> [unquote] -- is-a-letteral.</gloss>
+        <gloss>The-referent-of [quote] <phrase role="cited-form" xml:lang="jbo">.abu</phrase> [unquote] -- is-a-letteral.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">which is correct.</para>

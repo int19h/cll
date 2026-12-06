@@ -2528,7 +2528,7 @@
       <jbophrase>re nanmu</jbophrase>, since
       <valsi>bu'a</valsi>
       is grammatically equivalent to a brivla like
-      <valsi>nanmu</valsi>. However, indefinite descriptions involving the <phrase xml:lang="jbo">bu'a</phrase>-series cannot be imported from the prenex.
+      <valsi>nanmu</valsi>. However, indefinite descriptions involving the <phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series cannot be imported from the prenex.
     </para>
     <para>
       <indexterm type="general"><primary>selbri variables</primary><secondary>form when not in prenex</secondary>

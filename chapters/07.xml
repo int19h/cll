@@ -73,7 +73,7 @@
       all of the pro-sumti are cmavo belonging to selma'o KOhA. In exactly the same way, Lojban has a group of cmavo (belonging to selma'o GOhA) which serve as selbri or full bridi. These may be called
       <quote>pro-bridi</quote>
       or
-      <jbophrase>bridi cmavo</jbophrase>. This chapter explains the uses of all the members of selma'o KOhA and GOhA. They fall into a number of groups, known as series: thus, in selma'o KOhA, we have among others the <phrase xml:lang="jbo">mi</phrase>-series, the <phrase xml:lang="jbo">ko'a</phrase>-series, the <phrase xml:lang="jbo">da</phrase>-series, and so on. In each section, a series of pro-sumti is explained, and if there is a corresponding series of pro-bridi, it is explained and contrasted. Many pro-sumti series don't have pro-bridi analogues, however.
+      <jbophrase>bridi cmavo</jbophrase>. This chapter explains the uses of all the members of selma'o KOhA and GOhA. They fall into a number of groups, known as series: thus, in selma'o KOhA, we have among others the <phrase role="cited-form" xml:lang="jbo">mi</phrase>-series, the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series, the <phrase role="cited-form" xml:lang="jbo">da</phrase>-series, and so on. In each section, a series of pro-sumti is explained, and if there is a corresponding series of pro-bridi, it is explained and contrasted. Many pro-sumti series don't have pro-bridi analogues, however.
     </para>
     <para>
       <indexterm type="general"><primary>antecedent of pro-bridi</primary><secondary>definition</secondary>
@@ -107,44 +107,44 @@
     </para>
   </section>
   <section xml:id="section-mi-series">
-    <title><anchor xml:id="c7s2" />Personal pro-sumti: the <phrase xml:lang="jbo">mi</phrase>-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>mi</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
+    <title><anchor xml:id="c7s2" />Personal pro-sumti: the <phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>mi</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</series>
         <description>I, me </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>do</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</series>
         <description>you</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>mi'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</series>
         <description>you and I</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>mi'a</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</series>
         <description>I and others, we but not you</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ma'a</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</series>
         <description>you and I and others</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>do'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</series>
         <description>you and others</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">mi</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</series>
         <description>you-imperative</description>
       </cmavo-entry>
     </cmavo-list>
@@ -163,7 +163,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">mi</phrase>-series</primary><secondary>pro-sumti</secondary>
       </indexterm>
-      The <phrase xml:lang="jbo">mi</phrase>-series of pro-sumti refer to the speaker, the listener, and others in various combinations.
+      The <phrase role="cited-form" xml:lang="jbo">mi</phrase>-series of pro-sumti refer to the speaker, the listener, and others in various combinations.
       <valsi>mi</valsi>
       refers to the speaker and perhaps others for whom the speaker speaks. Like any unquantified sumti, it can have one referent or several (see
       <xref linkend="section-quantified-sumti" />).
@@ -372,24 +372,24 @@
       </indexterm>
       As mentioned in
       <xref linkend="section-anaphoric-cmavo-introduction" />,
-      some pro-sumti series have corresponding pro-bridi series. However, there is no equivalent of the <phrase xml:lang="jbo">mi</phrase>-series among pro-bridi, since a person isn't a relationship.
+      some pro-sumti series have corresponding pro-bridi series. However, there is no equivalent of the <phrase role="cited-form" xml:lang="jbo">mi</phrase>-series among pro-bridi, since a person isn't a relationship.
     </para>
   </section>
   <section xml:id="section-ti-series">
-    <title><anchor xml:id="c7s3" />Demonstrative pro-sumti: the <phrase xml:lang="jbo">ti</phrase>-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ti</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">ti</phrase>-series</series>
+    <title><anchor xml:id="c7s3" />Demonstrative pro-sumti: the <phrase role="cited-form" xml:lang="jbo">ti</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ti</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase role="cited-form" xml:lang="jbo">ti</phrase>-series</series>
         <description>this here, a nearby object </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ta</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ti</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ti</phrase>-series</series>
         <description>that there, a medium-distant object</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>tu</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ti</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ti</phrase>-series</series>
         <description>that yonder, a far-distant object</description>
       </cmavo-entry>
     </cmavo-list>
@@ -413,7 +413,7 @@
       <quote>this</quote>
       refers to something pointed at that is near the speaker, and
       <quote>that</quote>
-      refers to something further away. The Lojban pro-sumti of the <phrase xml:lang="jbo">ti</phrase>-series serve the same functions, but more narrowly. The cmavo
+      refers to something further away. The Lojban pro-sumti of the <phrase role="cited-form" xml:lang="jbo">ti</phrase>-series serve the same functions, but more narrowly. The cmavo
       <valsi>ti</valsi>,
       <valsi>ta</valsi>,
       and
@@ -431,7 +431,7 @@
       </indexterm>
       <indexterm type="general"><primary>yon</primary><secondary>as archaic English equivalent of &quot;<phrase xml:lang="jbo">tu</phrase>&quot;</secondary>
       </indexterm>
-      There are three pro-sumti of the <phrase xml:lang="jbo">ti</phrase>-series rather than just two because it is often useful to distinguish between objects that are at more than two different distances. Japanese, among other languages, regularly does this. Until the 16th century, English did too; the pronoun
+      There are three pro-sumti of the <phrase role="cited-form" xml:lang="jbo">ti</phrase>-series rather than just two because it is often useful to distinguish between objects that are at more than two different distances. Japanese, among other languages, regularly does this. Until the 16th century, English did too; the pronoun
       <quote>that</quote>
       referred to something at a medium distance from the speaker, and the now-archaic pronoun
       <quote>yon</quote>
@@ -459,7 +459,7 @@
       <valsi>ta</valsi>
       and
       <valsi>do</valsi>,
-      that is convenient when pointing is not possible; for example, when talking by telephone. In written text, on the other hand, the meaning of the <phrase xml:lang="jbo">ti</phrase>-series is inherently vague; is the writer to be taken as pointing to something, and if so, to what? In all cases, what counts as
+      that is convenient when pointing is not possible; for example, when talking by telephone. In written text, on the other hand, the meaning of the <phrase role="cited-form" xml:lang="jbo">ti</phrase>-series is inherently vague; is the writer to be taken as pointing to something, and if so, to what? In all cases, what counts as
       <quote>near</quote>
       and
       <quote>far away</quote>
@@ -543,65 +543,65 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>ti noi</primary><secondary>as adjective expression for this</secondary>
       </indexterm>
-      There are no demonstrative pro-bridi to correspond to the <phrase xml:lang="jbo">ti</phrase>-series: you can't point to a relationship.
+      There are no demonstrative pro-bridi to correspond to the <phrase role="cited-form" xml:lang="jbo">ti</phrase>-series: you can't point to a relationship.
     </para>
   </section>
   <section xml:id="section-dihu-series">
-    <title><anchor xml:id="c7s4" />Utterance pro-sumti: the <phrase xml:lang="jbo">di'u</phrase>-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>di'u</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
+    <title><anchor xml:id="c7s4" />Utterance pro-sumti: the <phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>di'u</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</series>
         <description>the previous utterance </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>de'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</series>
         <description>an earlier utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>da'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</series>
         <description>a much earlier utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>di'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</series>
         <description>the next utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>de'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</series>
         <description>a later utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>da'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</series>
         <description>a much later utterance</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>dei</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</series>
         <description>this very utterance</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>do'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">di'u</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</series>
         <description>some utterance</description>
       </cmavo-entry>
     </cmavo-list>
     <para role="indent"><indexterm type="general"><primary>pro-sumti</primary><secondary><phrase xml:lang="jbo">di'u</phrase>-series</secondary>
       </indexterm><indexterm type="general"><primary>this</primary><secondary>as utterance reference in English</secondary>
-      </indexterm><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">di'u</phrase>-series</primary></indexterm><indexterm type="general"><primary>utterance pro-sumti</primary></indexterm><indexterm type="general"><primary>pro-sumti for utterances</primary></indexterm>The cmavo of the <phrase xml:lang="jbo">di'u</phrase>-series let us talk about things that have been said, are being said, or will be said. English normally uses <quote>this</quote> and <quote>that</quote> for this (indeed, the immediately preceding <quote>this</quote> is an example of such a usage):</para>
+      </indexterm><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">di'u</phrase>-series</primary></indexterm><indexterm type="general"><primary>utterance pro-sumti</primary></indexterm><indexterm type="general"><primary>pro-sumti for utterances</primary></indexterm>The cmavo of the <phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series let us talk about things that have been said, are being said, or will be said. English normally uses <quote>this</quote> and <quote>that</quote> for this (indeed, the immediately preceding <quote>this</quote> is an example of such a usage):</para>
     <example xml:id="example-random-id-KNih">
       <title><anchor xml:id="c7e4d1" /></title>
 
@@ -625,7 +625,7 @@
       </indexterm><indexterm type="lojban-word"><primary>di'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">ta</phrase>&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>ta</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">di'u</phrase>&quot;</secondary>
       </indexterm>Using <valsi>ta</valsi> instead of <valsi>di'u</valsi> would send the listener looking around to see what the speaker of the second sentence was physically pointing at.</para>
-    <para>Like <valsi>ti</valsi>, <valsi>ta</valsi>, and <valsi>tu</valsi>, the cmavo of the <phrase xml:lang="jbo">di'u</phrase>-series come in threes: a close utterance, a medium-distance utterance, and a distant utterance, either in the past or in the future. The <letteral>i</letteral> / <letteral>a</letteral> / <letteral>u</letteral> vowel convention of the demonstratives in <xref linkend="section-ti-series" /> turned out to be unusable here, since it would have caused collisions with other cmavo, and so the <phrase xml:lang="jbo">di'u</phrase>-series has a unique <letteral>i</letteral> / <letteral>e</letteral> / <letteral>a</letteral> convention in the first vowel of the cmavo.</para>
+    <para>Like <valsi>ti</valsi>, <valsi>ta</valsi>, and <valsi>tu</valsi>, the cmavo of the <phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series come in threes: a close utterance, a medium-distance utterance, and a distant utterance, either in the past or in the future. The <letteral>i</letteral> / <letteral>a</letteral> / <letteral>u</letteral> vowel convention of the demonstratives in <xref linkend="section-ti-series" /> turned out to be unusable here, since it would have caused collisions with other cmavo, and so the <phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series has a unique <letteral>i</letteral> / <letteral>e</letteral> / <letteral>a</letteral> convention in the first vowel of the cmavo.</para>
     <para>
       Most references in speech are to the past (what has already been said), so
       <valsi>di'e</valsi>,
@@ -684,7 +684,7 @@
         </natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent">The cmavo of the <phrase xml:lang="jbo">di'u</phrase>-series have a meaning that is relative to the context. The referent of <valsi>dei</valsi> in the current utterance is the same as the referent of <valsi>di'u</valsi> in the next utterance. We say <quote>utterance</quote> rather than <quote>sentence</quote> because the amount of speech or written text referred to by any of these words is vague. A single bridi may be intended, but longer utterances may be referred to as well.</para>
+    <para role="indent">The cmavo of the <phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series have a meaning that is relative to the context. The referent of <valsi>dei</valsi> in the current utterance is the same as the referent of <valsi>di'u</valsi> in the next utterance. We say <quote>utterance</quote> rather than <quote>sentence</quote> because the amount of speech or written text referred to by any of these words is vague. A single bridi may be intended, but longer utterances may be referred to as well.</para>
     <para>A useful construction combines <valsi>di'u</valsi> with the cmavo <valsi>la'e</valsi> (of selma'o LAhE; see <xref linkend="section-sumti-qualifiers" />), which precedes a sumti and means <quote>the thing referred to by (the sumti)</quote>:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-MsUd">
       <title><anchor xml:id="c7e4d6" /></title>
@@ -708,97 +708,97 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">says that the speaker likes one of his own sentences.</para>
-    <para>There are no pro-bridi corresponding to the <phrase xml:lang="jbo">di'u</phrase>-series.</para>
+    <para>There are no pro-bridi corresponding to the <phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series.</para>
   </section>
   <section xml:id="section-koha-broda-series">
-    <title><anchor xml:id="c7s5" />Assignable pro-sumti and pro-bridi: the <phrase xml:lang="jbo">ko'a</phrase>-series and the <phrase xml:lang="jbo">broda</phrase>-series</title>
+    <title><anchor xml:id="c7s5" />Assignable pro-sumti and pro-bridi: the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series and the <phrase role="cited-form" xml:lang="jbo">broda</phrase>-series</title>
     <para>The following cmavo and gismu are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ko'a</cmavo>        <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-1 </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-2</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-3</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-4</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ko'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-5</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo'a</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-6</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>fo'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-7</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-8</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-9</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fo'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ko'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</series>
         <description>it-10</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>broda</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-1</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>brode</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-2</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>brodi</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-3</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>brodo</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-4</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>brodu</cmavo>
         <selmaho>BRIVLA</selmaho>
-        <series><phrase xml:lang="jbo">broda</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">broda</phrase>-series</series>
         <description>is-thing-5</description>
       </cmavo-entry>
       <cmavo-entry>
@@ -840,7 +840,7 @@
       </indexterm>
       <indexterm type="general"><primary>personal pronouns for he/she/it/they</primary><secondary>English contrasted with Lojban in organization</secondary>
       </indexterm>
-      There are ten cmavo in the <phrase xml:lang="jbo">ko'a</phrase>-series, and they may be assigned freely to any sumti whatsoever. The English word
+      There are ten cmavo in the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series, and they may be assigned freely to any sumti whatsoever. The English word
       <quote>he</quote>
       can refer only to males,
       <quote>she</quote>
@@ -848,7 +848,7 @@
       <quote>it</quote>
       only to inanimate things, and
       <quote>they</quote>
-      only to plurals; the cmavo of the <phrase xml:lang="jbo">ko'a</phrase>-series have no restrictions at all. Therefore, it is almost impossible to guess from the context what <phrase xml:lang="jbo">ko'a</phrase>-series cmavo might refer to if they are just used freely:
+      only to plurals; the cmavo of the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series have no restrictions at all. Therefore, it is almost impossible to guess from the context what <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series cmavo might refer to if they are just used freely:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-qdCR">
       <title><anchor xml:id="c7e5d1" /></title>
@@ -973,7 +973,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">broda</phrase>-series</primary><secondary>pro-bridi</secondary>
       </indexterm>
-      Just as the <phrase xml:lang="jbo">ko'a</phrase>-series of pro-sumti allows a substitute for a sumti which is long or complex, or which for some other reason we do not want to repeat, so the <phrase xml:lang="jbo">broda</phrase>-series of pro-bridi allows a substitute for a selbri or even a whole bridi:
+      Just as the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series of pro-sumti allows a substitute for a sumti which is long or complex, or which for some other reason we do not want to repeat, so the <phrase role="cited-form" xml:lang="jbo">broda</phrase>-series of pro-bridi allows a substitute for a selbri or even a whole bridi:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-yXYT">
       <title>
@@ -1090,7 +1090,7 @@
       </indexterm>
       As is explained in
       <xref linkend="section-lerfu-pro-sumti" />,
-      the words for Lojban letters, belonging to selma'o BY and certain related selma'o, are also usable as assignable pro-sumti. The main difference between letter pro-sumti and <phrase xml:lang="jbo">ko'a</phrase>-series pro-sumti is that, in the absence of an explicit assignment, letters are taken to refer to the most recent name or description sumti beginning with the same letter (excluding the article):
+      the words for Lojban letters, belonging to selma'o BY and certain related selma'o, are also usable as assignable pro-sumti. The main difference between letter pro-sumti and <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series pro-sumti is that, in the absence of an explicit assignment, letters are taken to refer to the most recent name or description sumti beginning with the same letter (excluding the article):
     </para>
 
 
@@ -1150,68 +1150,68 @@
     </para>
   </section>
   <section xml:id="section-ri-gohi-series">
-    <title><anchor xml:id="c7s6" />Anaphoric pro-sumti and pro-bridi: the <phrase xml:lang="jbo">ri</phrase>-series and the <phrase xml:lang="jbo">go'i</phrase>-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ri</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">ri</phrase>-series</series>
+    <title><anchor xml:id="c7s6" />Anaphoric pro-sumti and pro-bridi: the <phrase role="cited-form" xml:lang="jbo">ri</phrase>-series and the <phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ri</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase role="cited-form" xml:lang="jbo">ri</phrase>-series</series>
         <description>(repeats last sumti) </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ra</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ri</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ri</phrase>-series</series>
         <description>(repeats previous sumti)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ru</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">ri</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">ri</phrase>-series</series>
         <description>(repeats long-ago sumti)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>go'i</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats last bridi)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>go'a</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats previous bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>go'u</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats long-ago bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>go'e</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats last-but-one bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>go'o</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats future bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>nei</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats current bridi)</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>no'a</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">go'i</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</series>
         <description>(repeats outer bridi)</description>
       </cmavo-entry>
 
@@ -1237,7 +1237,7 @@
       <valsi>go'i</valsi>,
       <valsi>go'a</valsi>,
       and
-      <valsi>go'u</valsi>. These cmavo reveal the same vowel pattern as the <phrase xml:lang="jbo">ti</phrase>-series, but the
+      <valsi>go'u</valsi>. These cmavo reveal the same vowel pattern as the <phrase role="cited-form" xml:lang="jbo">ti</phrase>-series, but the
       <quote>distances</quote>
       referred to are not physical distances, but distances from the anaphoric cmavo to its antecedent.
     </para>
@@ -1306,7 +1306,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      However, the cmavo of the <phrase xml:lang="jbo">ti</phrase>-series can be picked up by
+      However, the cmavo of the <phrase role="cited-form" xml:lang="jbo">ti</phrase>-series can be picked up by
       <valsi>ri</valsi>,
       because you might have changed what you are pointing at, so repeating
       <valsi>ti</valsi>
@@ -1453,7 +1453,7 @@
       <valsi>ru</valsi>,
       use
       <valsi>goi</valsi>
-      and a <phrase xml:lang="jbo">ko'a</phrase>-series cmavo:
+      and a <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series cmavo:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-xIRG">
       <title><anchor xml:id="c7e6d7" /></title>
@@ -1515,7 +1515,7 @@
       <valsi>ra</valsi>,
       and
       <valsi>ru</valsi>,
-      except that they are pro-bridi, and therefore repeat bridi, not sumti &ndash; specifically, main sentence bridi. Any bridi that are embedded within other bridi, such as relative clauses or abstractions, are not counted. Like the cmavo of the <phrase xml:lang="jbo">broda</phrase>-series, the cmavo of the <phrase xml:lang="jbo">go'i</phrase>-series copy all sumti with them. This makes
+      except that they are pro-bridi, and therefore repeat bridi, not sumti &ndash; specifically, main sentence bridi. Any bridi that are embedded within other bridi, such as relative clauses or abstractions, are not counted. Like the cmavo of the <phrase role="cited-form" xml:lang="jbo">broda</phrase>-series, the cmavo of the <phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series copy all sumti with them. This makes
       <valsi>go'i</valsi>
       by itself convenient for answering a question affirmatively, or for repeating the last bridi, possibly with new sumti:
     </para>
@@ -1549,7 +1549,7 @@
       <xref linkend="example-random-id-qLn5" />
       means the same as
       <xref linkend="example-random-id-UFJf" />,
-      but without the bother of assigning an actual <phrase xml:lang="jbo">broda</phrase>-series word to the first bridi. For long-term reference, use
+      but without the bother of assigning an actual <phrase role="cited-form" xml:lang="jbo">broda</phrase>-series word to the first bridi. For long-term reference, use
       <jbophrase>go'i cei broda</jbophrase>
       or the like, analogously to
       <jbophrase>ri goi ko'a</jbophrase>
@@ -1557,7 +1557,7 @@
       <xref linkend="example-random-id-xIRG" />.
     </para>
     <para>
-      The remaining four cmavo of the <phrase xml:lang="jbo">go'i</phrase>-series are provided for convenience or for achieving special effects. The cmavo
+      The remaining four cmavo of the <phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series are provided for convenience or for achieving special effects. The cmavo
       <valsi>go'e</valsi>
       means the same as
       <jbophrase>go'ixire</jbophrase>:
@@ -1625,7 +1625,7 @@
       <valsi>go'e</valsi>.
     </para>
 
-    <para>Descriptions based on <phrase xml:lang="jbo">go'i</phrase>-series cmavo can be very useful for repeating specific sumti of previous bridi:</para>
+    <para>Descriptions based on <phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series cmavo can be very useful for repeating specific sumti of previous bridi:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-hwau">
       <title><anchor xml:id="c7e6d12" /></title>
 
@@ -1725,7 +1725,7 @@
       </indexterm>
       Finally,
       <valsi>ra'o</valsi>
-      is a cmavo that can be appended to any <phrase xml:lang="jbo">go'i</phrase>-series cmavo, or indeed any cmavo of selma'o GOhA, to signal that pro-sumti or pro-bridi cmavo in the antecedent are to be repeated literally and reinterpreted in their new context. Normally, any pro-sumti used within the antecedent of the pro-bridi keep their meanings intact. In the presence of
+      is a cmavo that can be appended to any <phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series cmavo, or indeed any cmavo of selma'o GOhA, to signal that pro-sumti or pro-bridi cmavo in the antecedent are to be repeated literally and reinterpreted in their new context. Normally, any pro-sumti used within the antecedent of the pro-bridi keep their meanings intact. In the presence of
       <valsi>ra'o</valsi>,
       however, their meanings must be reinterpreted with reference to the new environment. If someone says to you:
     </para>
@@ -1812,17 +1812,17 @@
     </para>
   </section>
   <section xml:id="section-zohe-cohe-series">
-    <title><anchor xml:id="c7s7" />Indefinite pro-sumti and pro-bridi: the <phrase xml:lang="jbo">zo'e</phrase>-series and the <phrase xml:lang="jbo">co'e</phrase>-series</title>
+    <title><anchor xml:id="c7s7" />Indefinite pro-sumti and pro-bridi: the <phrase role="cited-form" xml:lang="jbo">zo'e</phrase>-series and the <phrase role="cited-form" xml:lang="jbo">co'e</phrase>-series</title>
     <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>zo'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">zo'e</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">zo'e</phrase>-series</series>
         <description>the obvious value</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>zu'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">zo'e</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">zo'e</phrase>-series</series>
         <description>the typical value</description>
       </cmavo-entry>
 
@@ -1830,7 +1830,7 @@
       <cmavo-entry>
         <cmavo>zi'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">zo'e</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">zo'e</phrase>-series</series>
         <description>the nonexistent value</description>
       </cmavo-entry>
 
@@ -1838,7 +1838,7 @@
       <cmavo-entry>
         <cmavo>co'e</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">co'e</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">co'e</phrase>-series</series>
         <description>has the obvious relationship</description>
       </cmavo-entry>
 
@@ -1861,7 +1861,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">zo'e</phrase>-series</primary><secondary>pro-sumti</secondary>
       </indexterm>
-      The cmavo of the <phrase xml:lang="jbo">zo'e</phrase>-series represent indefinite, unspecified sumti. The cmavo
+      The cmavo of the <phrase role="cited-form" xml:lang="jbo">zo'e</phrase>-series represent indefinite, unspecified sumti. The cmavo
       <valsi>zo'e</valsi>
       represents an elliptical value for this sumti place; it is the optional spoken place holder when a sumti is skipped without being specified. Note that the elliptical value is not always the typical value. The properties of ellipsis lead to an elliptical sumti being defined as
       <quote>whatever I want it to mean but haven't bothered to figure out, or figure out how to express</quote>.
@@ -2037,7 +2037,7 @@
       </indexterm>
       The pro-bridi
       <valsi>co'e</valsi>
-      (which by itself constitutes the <phrase xml:lang="jbo">co'e</phrase>-series of selma'o GOhA) represents the elliptical selbri. Lojban grammar does not allow the speaker to merely omit a selbri from a bridi, although any or all sumti may be freely omitted. Being vague about a relationship requires the use of
+      (which by itself constitutes the <phrase role="cited-form" xml:lang="jbo">co'e</phrase>-series of selma'o GOhA) represents the elliptical selbri. Lojban grammar does not allow the speaker to merely omit a selbri from a bridi, although any or all sumti may be freely omitted. Being vague about a relationship requires the use of
       <valsi>co'e</valsi>
       as a selbri place-holder:
     </para>
@@ -2073,39 +2073,39 @@
       </indexterm>
       Note that
       <valsi>do'i</valsi>,
-      of the <phrase xml:lang="jbo">di'u</phrase>-series, is also a kind of indefinite pro-sumti: it is indefinite in referent, but is restricted to referring only to an utterance.
+      of the <phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series, is also a kind of indefinite pro-sumti: it is indefinite in referent, but is restricted to referring only to an utterance.
     </para>
 
   </section>
   <section xml:id="section-voha-series">
-    <title><anchor xml:id="c7s8" />Reflexive and reciprocal pro-sumti: the <phrase xml:lang="jbo">vo'a</phrase>-series</title>
+    <title><anchor xml:id="c7s8" />Reflexive and reciprocal pro-sumti: the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</title>
     <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>vo'a</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x1</place> of this bridi </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'e</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x2</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'i</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x3</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'o</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x4</place> of this bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'u</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">vo'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
         <description><place>x5</place> of this bridi</description>
       </cmavo-entry>
 
@@ -2133,7 +2133,7 @@
       </indexterm>
       <indexterm type="general"><primary>anaphora</primary><secondary>pro-sumti <phrase xml:lang="jbo">vo'a</phrase>-series as</secondary>
       </indexterm>
-      The cmavo of the <phrase xml:lang="jbo">vo'a</phrase>-series are pro-sumti anaphora, like those of the <phrase xml:lang="jbo">ri</phrase>-series, but have a specific function. These cmavo refer to the other places of the same bridi; the five of them represent up to five places. The same <phrase xml:lang="jbo">vo'a</phrase>-series cmavo mean different things in different bridi. Some examples:
+      The cmavo of the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series are pro-sumti anaphora, like those of the <phrase role="cited-form" xml:lang="jbo">ri</phrase>-series, but have a specific function. These cmavo refer to the other places of the same bridi; the five of them represent up to five places. The same <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series cmavo mean different things in different bridi. Some examples:
     </para>
 
     <example xml:id="example-random-id-qLqT" role="interlinear-gloss-example">
@@ -2176,7 +2176,7 @@
       </indexterm>
       <indexterm type="general"><primary>reciprocity</primary><secondary>expressing with <phrase xml:lang="jbo">vo'a</phrase>-series pro-sumti and &quot;<phrase xml:lang="jbo">soi</phrase>&quot;</secondary>
       </indexterm>
-      The cmavo of the <phrase xml:lang="jbo">vo'a</phrase>-series are also used with
+      The cmavo of the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series are also used with
       <valsi>soi</valsi>
       (of selma'o SOI) to precisely express reciprocity, which in English is imprecisely expressed with a discursive phrase like
       <quote>vice versa</quote>:
@@ -2231,7 +2231,7 @@
       </indexterm>
       <indexterm type="general"><primary>reciprocity</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">soi</phrase>&quot;</secondary>
       </indexterm>
-      Of course, other places can be involved, and other sumti may be used in place of <phrase xml:lang="jbo">vo'a</phrase>-series cmavo, provided those other sumti can be reasonably understood as referring to the same things mentioned in the bridi proper. Here are several examples that mean the same thing:
+      Of course, other places can be involved, and other sumti may be used in place of <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series cmavo, provided those other sumti can be reasonably understood as referring to the same things mentioned in the bridi proper. Here are several examples that mean the same thing:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-rqNJ">
       <title><anchor xml:id="c7e8d5" /><indexterm type="general"><primary>vice versa</primary></indexterm></title>
@@ -2323,7 +2323,7 @@
       </indexterm>
       The cmavo
       <valsi>mo</valsi>,
-      on the other hand, asks for a selbri which makes the question bridi true. If the answer is a full bridi, then the arguments of the answer override the arguments in the question, in the same manner as the <phrase xml:lang="jbo">go'i</phrase>-series cmavo. A simple example is:
+      on the other hand, asks for a selbri which makes the question bridi true. If the answer is a full bridi, then the arguments of the answer override the arguments in the question, in the same manner as the <phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series cmavo. A simple example is:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Ih10">
       <title><anchor xml:id="c7e9d2" /></title>
@@ -2531,40 +2531,40 @@
     </example>
   </section>
   <section xml:id="section-da-buha-series">
-    <title><anchor xml:id="c7s12" />Bound variable pro-sumti and pro-bridi: the <phrase xml:lang="jbo">da</phrase>-series and the <phrase xml:lang="jbo">bu'a</phrase>-series</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>da</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase xml:lang="jbo">da</phrase>-series</series>
+    <title><anchor xml:id="c7s12" />Bound variable pro-sumti and pro-bridi: the <phrase role="cited-form" xml:lang="jbo">da</phrase>-series and the <phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series</title>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>da</cmavo>        <selmaho>KOhA</selmaho>        <series><phrase role="cited-form" xml:lang="jbo">da</phrase>-series</series>
         <description>something-1 </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>de</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">da</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">da</phrase>-series</series>
         <description>something-2</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>di</cmavo>
         <selmaho>KOhA</selmaho>
-        <series><phrase xml:lang="jbo">da</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">da</phrase>-series</series>
         <description>something-3</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>bu'a</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">bu'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series</series>
         <description>some-predicate-1</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>bu'e</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">bu'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series</series>
         <description>some-predicate-2</description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>bu'i</cmavo>
         <selmaho>GOhA</selmaho>
-        <series><phrase xml:lang="jbo">bu'a</phrase>-series</series>
+        <series><phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series</series>
         <description>some-predicate-3</description>
       </cmavo-entry>
 
@@ -2910,7 +2910,7 @@
   </section>
   <section xml:id="section-koha-summary">
     <title><anchor xml:id="c7s16" />KOhA cmavo by series</title>
-    <para><phrase xml:lang="jbo">mi</phrase>-series</para>    <cmavo-list>      <cmavo-entry>        <cmavo>mi</cmavo>        <description>          I (rafsi:
+    <para><phrase role="cited-form" xml:lang="jbo">mi</phrase>-series</para>    <cmavo-list>      <cmavo-entry>        <cmavo>mi</cmavo>        <description>          I (rafsi:
           <rafsi>mib</rafsi>)
         </description>
       </cmavo-entry>
@@ -2945,7 +2945,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">ti</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">ti</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>ti</cmavo>
@@ -2970,7 +2970,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">di'u</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">di'u</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>di'u</cmavo>
@@ -3006,7 +3006,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">ko'a</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>ko'a</cmavo>
@@ -3059,7 +3059,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">ri</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">ri</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>ri</cmavo>
@@ -3075,7 +3075,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">zo'e</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">zo'e</phrase>-series</para>
     <cmavo-list>
 
       <cmavo-entry>
@@ -3095,7 +3095,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">vo'a</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>vo'a</cmavo>
@@ -3119,7 +3119,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">da</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">da</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>da</cmavo>
@@ -3160,7 +3160,7 @@
     <title><anchor xml:id="c7s17" />GOhA and other pro-bridi by series</title>
 
 
-    <para><phrase xml:lang="jbo">broda</phrase>-series (not GOhA):</para>
+    <para><phrase role="cited-form" xml:lang="jbo">broda</phrase>-series (not GOhA):</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>broda</cmavo>
@@ -3184,7 +3184,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">go'i</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>go'i</cmavo>
@@ -3216,7 +3216,7 @@
       </cmavo-entry>
     </cmavo-list>
 
-    <para role="noindent"><phrase xml:lang="jbo">bu'a</phrase>-series</para>
+    <para role="noindent"><phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series</para>
     <cmavo-list>
       <cmavo-entry>
         <cmavo>bu'a</cmavo>
@@ -3265,12 +3265,12 @@
       <cmavo-entry>
         <cmavo>goi</cmavo>
         <selmaho>GOI</selmaho>
-        <description>pro-sumti assignment (<phrase xml:lang="jbo">ko'a</phrase>-series)</description>
+        <description>pro-sumti assignment (<phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>cei</cmavo>
         <selmaho>CEI</selmaho>
-        <description>pro-bridi assignment (<phrase xml:lang="jbo">broda</phrase>-series)</description>
+        <description>pro-bridi assignment (<phrase role="cited-form" xml:lang="jbo">broda</phrase>-series)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ra'o</cmavo>

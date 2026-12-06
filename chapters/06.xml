@@ -2036,7 +2036,7 @@
       <indexterm type="general"><primary>quantificational pro-sumti</primary><secondary>implicit quantification rules</secondary>
       </indexterm>
       (This is not the same as
-      <quote>All persons love a certain fish</quote>; the difference between the two is one of quantifier order.) The <phrase xml:lang="jbo">da</phrase>-series has its own conventions for quantification. Roughly, a bare <phrase xml:lang="jbo">da</phrase> means <phrase xml:lang="jbo">su'o da</phrase> on first use, and after that it continues to refer to the same things.
+      <quote>All persons love a certain fish</quote>; the difference between the two is one of quantifier order.) The <phrase role="cited-form" xml:lang="jbo">da</phrase>-series has its own conventions for quantification. Roughly, a bare <phrase role="cited-form" xml:lang="jbo">da</phrase> means <phrase role="cited-form" xml:lang="jbo">su'o da</phrase> on first use, and after that it continues to refer to the same things.
       <xref linkend="chapter-quantifiers" />
       discusses these conventions in detail.
     </para>

@@ -729,9 +729,9 @@ Dir.mktmpdir('cll-a01-test-') do |dir|
   _cout, cerr, cst = Open3.capture3('ruby', File.join(__dir__, 'docbook_to_context.rb'), pp_path, ctx_path, ctx_rep)
   check.(cst.success?, "docbook_to_context.rb failed: #{cerr}")
   ctx_src = File.read(ctx_path)
-  check.(ctx_src.include?('\CLLlojban[{klama}]{klama}'), 'ConTeXt missed visible klama index entry')
+  check.(ctx_src.include?('\CLLlojban[{klama}]{{\language[jbo]klama}}'), 'ConTeXt missed visible klama index entry')
   %w[ba je bo].each do |w|
-    check.(!ctx_src.include?("\\CLLlojban[{#{w}}]{#{w}}"), "ConTeXt emitted hidden index entry for #{w}")
+    check.(!ctx_src.include?("\\CLLlojban[{#{w}}]"), "ConTeXt emitted hidden index entry for #{w}")
   end
   check.(!ctx_src.include?('{\it je bo}'), 'LATENT self-role: ConTeXt rendered text of self-hidden veljvo')
 end

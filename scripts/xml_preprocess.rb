@@ -292,18 +292,17 @@ end
 $document.css('valsi').each do |node|
   # We make a glossary entry unless it's marked valid=false, but
   # don't insert links in titles, please.  Or index references.
-  # Hidden (display-none) lists feed the glossary only, not the index.
+  # Hidden (display-none) lists feed the glossary without linking to it.
   self_hidden = has_role?(node, 'display-none')
-  if node[:valid] == 'false' or node[:valid] == 'maybe' or [ 'title', 'term', 'primary', 'secondary' ].include? node.parent.name
+  if node[:valid] == 'false' or node[:valid] == 'maybe' or hidden_element?(node) or [ 'title', 'term', 'primary', 'secondary' ].include? node.parent.name
     convert!( node: node, newname: 'foreignphrase', lang: 'jbo' )
     node['role'] = "#{node['role']} display-none" if self_hidden
   else
-    hidden = hidden_element?(node)
     orignode = node.dup
     node = glossify node, orignode
     wrapper_role = self_hidden ? " role='display-none'" : ''
     node = node.replace("<foreignphrase#{wrapper_role} xml:lang='jbo'>#{node}</foreignphrase>")
-    indexify!( node: node, indextype: 'lojban-word', role: orignode.name ) unless hidden
+    indexify!( node: node, indextype: 'lojban-word', role: orignode.name )
     # $stderr.puts "valsi: #{node.to_xml}"
   end
 end
@@ -356,12 +355,12 @@ $document.css('jbophrase').each do |node|
     # A jbophrase makes an *index* entry.  A frame such as "ke ... ke'e"
     # also links each of its words to the glossary, as a valsi does.
     hidden = hidden_element?(node)
-    frame = jbophrase_frame( node.text ) unless [ 'false', 'maybe' ].include? node[:valid]
+    frame = jbophrase_frame( node.text ) unless hidden || [ 'false', 'maybe' ].include?(node[:valid])
     if frame
       linked = frame.each_with_index.map do |part, i|
         if i.even?
           term = %Q{<glossterm role="valsi" linkend="valsi-#{slugify(part)}">#{part}</glossterm>}
-          hidden ? term : %Q{<indexterm type="lojban-word"><primary role="valsi">#{part}</primary></indexterm>#{term}}
+          %Q{<indexterm type="lojban-word"><primary role="valsi">#{part}</primary></indexterm>#{term}}
         else
           part
         end
@@ -370,7 +369,7 @@ $document.css('jbophrase').each do |node|
     indexify!( node: node, indextype: 'lojban-phrase' ) unless hidden
     if frame
       # Keep the phrase's index entry, which indexify! put first (when present).
-      node.children.drop(hidden ? 0 : 1).each(&:remove)
+      node.children.drop(1).each(&:remove)
       node.add_child linked.join
     end
   end

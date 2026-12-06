@@ -13,6 +13,24 @@ body.epub section.glossary > p {
   column-span: none;
 }
 
+/* Distinguish each headword in the reading flow. The definition and
+   its ancestors stay flush when an EPUB reader copies them. */
+ul.epub-glossary-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.epub-glossary-entries li.dt {
+  font-weight: bold;
+  margin-top: 0.5em;
+}
+
+ul.epub-glossary-entries li.dt + li.glossdef {
+  page-break-before: avoid;
+  break-before: avoid;
+}
+
 h1 {
   font-size: 1.5em;
 }

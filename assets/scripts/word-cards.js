@@ -86,71 +86,19 @@
     return element;
   }
 
-  function label(parent, text) {
-    return part(parent, 'span', 'word-card-label', text);
-  }
-
-  function makeCard(link, entry, touch) {
+  function makeCard(entry) {
     const card = document.createElement('span');
-    // The fixed-position box is a sibling of the trigger in tab order.
+    // Keep the fixed-position box next to the trigger in the DOM.
     card.id = 'cll-word-card';
     card.className = 'word-card';
     card.lang = document.documentElement.lang;
     card.setAttribute('role', 'dialog');
     card.setAttribute('aria-label', `${entry.word}: glossary entry`);
-    if (touch) card.classList.add('word-card-touch');
     const bookStyle = getComputedStyle(document.body);
-    card.style.fontSize = `${parseFloat(bookStyle.fontSize) * 0.9}px`;
+    card.style.fontSize = bookStyle.fontSize;
     card.style.fontFamily = bookStyle.fontFamily;
-
-    const header = part(card, 'span', 'word-card-header');
-    part(header, 'strong', 'word-card-headword', entry.word).lang = 'jbo';
-    if (entry.type || entry.selmaho || entry.rafsi.length) {
-      const meta = part(header, 'span', 'word-card-meta');
-      const separate = () => {
-        if (meta.hasChildNodes()) meta.append(' · ');
-      };
-      if (entry.type) label(meta, entry.type);
-      if (entry.selmaho) {
-        separate();
-        label(meta, "selma'o ").lang = 'jbo';
-        part(meta, 'span', null, entry.selmaho).lang = 'jbo';
-      }
-      if (entry.rafsi.length) {
-        separate();
-        label(meta, 'rafsi ').lang = 'jbo';
-        part(meta, 'em', null, entry.rafsi.join(' ')).lang = 'jbo';
-      }
-    }
-    part(card, 'span', 'word-card-definition').innerHTML = entry.definition;
-    if (entry.glosses) {
-      const glosses = part(card, 'span', 'word-card-glosses');
-      label(glosses, 'glosses');
-      part(glosses, 'span', null, entry.glosses);
-    }
-    let noteText;
-    const references = new Map();
-    if (entry.notes) {
-      const notes = part(card, 'span', 'word-card-notes');
-      label(notes, 'notes');
-      const body = part(notes, 'span', 'word-card-note-body');
-      noteText = part(body, 'span', 'word-card-note-text word-card-clamped');
-      noteText.id = 'cll-word-card-notes';
-      noteText.innerHTML = entry.notes;
-      for (const reference of noteText.querySelectorAll('a[href^="#valsi-"]')) {
-        const destination = new URL(link.href);
-        destination.hash = reference.hash;
-        reference.href = destination.href;
-        references.set(reference, reference.href);
-      }
-    }
-    const footer = part(card, 'span', 'word-card-footer');
-    part(footer, 'a', null, 'Open in the glossary').href = link.href;
-    if (entry.examples) {
-      const noun = entry.examples === 1 ? 'example' : 'examples';
-      part(footer, 'span', null, `${entry.examples} ${noun} there`);
-    }
-    return {card, link, noteText, references};
+    card.innerHTML = entry.definition;
+    return card;
   }
 
   function place(state) {
@@ -173,7 +121,7 @@
     const above = aboveEnd - minY - edge;
     if (state.above === undefined) {
       const height = card.getBoundingClientRect().height;
-      // Keep the chosen side for this card when notes expand or collapse.
+      // Keep the chosen side for this card on later placements.
       state.above = height > below && (height <= above || above > below);
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
@@ -182,44 +130,8 @@
     const top = state.above ? aboveEnd - cardHeight : belowStart;
     card.style.left = `${minX + left}px`;
     card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;
-  }
-
-  function fitNotes(state) {
-    const {noteText} = state;
-    if (!noteText) return;
-    place(state);
-    const collapsedHeight = noteText.getBoundingClientRect().height;
-    noteText.classList.remove('word-card-clamped');
-    if (noteText.getBoundingClientRect().height <= collapsedHeight + 0.5) return;
-
-    noteText.classList.add('word-card-clamped');
-    // The button comes first in tab order and appears below the excerpt.
-    const button = document.createElement('button');
-    button.className = 'word-card-more';
-    button.textContent = 'Show all notes';
-    button.type = 'button';
-    button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-controls', noteText.id);
-    noteText.before(button);
-    state.toggle = button;
-    delete state.above;
-  }
-
-  function position(state) {
-    const {noteText, toggle, references} = state;
-    place(state);
-    if (!noteText) return;
-    const clamped = noteText.classList.contains('word-card-clamped');
-    const bottom = noteText.getBoundingClientRect().bottom;
-    for (const [reference, href] of references) {
-      if (clamped && reference.getBoundingClientRect().bottom > bottom + 0.5) {
-        // A hidden reference stays in the accessible sentence and leaves the tab order.
-        if (reference === document.activeElement) toggle.focus({preventScroll: true});
-        reference.removeAttribute('href');
-      } else {
-        reference.href = href;
-      }
-    }
+    if (card.scrollHeight > card.clientHeight || card.scrollWidth > card.clientWidth) card.tabIndex = 0;
+    else card.removeAttribute('tabindex');
   }
 
   function focusLink(link) {
@@ -337,8 +249,7 @@
       if (state.phase === 'open') {
         clearLeave();
         state.owner = owner;
-        state.card.classList.toggle('word-card-touch', owner === 'touch');
-        position(state);
+        place(state);
         return true;
       }
     }
@@ -374,12 +285,11 @@
     }
     const id = link.hash.slice(1);
     const entry = Object.prototype.hasOwnProperty.call(words, id) && words[id];
-    if (!entry || typeof entry.word !== 'string' || typeof entry.definition !== 'string' ||
-        !Array.isArray(entry.rafsi)) {
+    if (!entry || typeof entry.word !== 'string' || typeof entry.definition !== 'string') {
       disableCards();
       return;
     }
-    Object.assign(state, makeCard(link, entry, owner === 'touch'), {phase: 'open'});
+    Object.assign(state, {card: makeCard(entry), phase: 'open'});
     delete state.ready;
     const {card} = state;
     link.after(card);
@@ -390,8 +300,7 @@
     link.classList.add('word-card-active');
     link.setAttribute('aria-expanded', 'true');
     link.setAttribute('aria-controls', card.id);
-    fitNotes(state);
-    position(state);
+    place(state);
     state.offsets = scrollOffsets(link);
     delete state.resumeLink;
   }
@@ -400,7 +309,6 @@
     const action = activationTarget(event.target);
     if (!event.detail || event.pointerId === -1) {
       // Non-pointer activation can have a nonzero click count in Firefox.
-      if (action && action === state.toggle && !event.defaultPrevented) toggleNotes();
       return;
     }
 
@@ -413,10 +321,7 @@
     const stayedInCard = press?.inside === state;
 
     if (cardAction) {
-      if (matches) {
-        if (action === state.toggle && !event.defaultPrevented) toggleNotes();
-        return;
-      }
+      if (matches) return;
       event.preventDefault();
     } else if (link && (touch || !matches)) {
       if (touch && matches && press.openTouchCard === state && state.link === link && !event.defaultPrevented) {
@@ -459,14 +364,6 @@
     const hit = release ? release.target : event.target;
     if (stayedInCard || state.card?.contains(hit)) return;
     if (press && !contains(hit)) dismiss();
-  }
-
-  function toggleNotes() {
-    const {toggle, noteText} = state;
-    const expanded = !noteText.classList.toggle('word-card-clamped');
-    toggle.setAttribute('aria-expanded', String(expanded));
-    toggle.textContent = expanded ? 'Show fewer notes' : 'Show all notes';
-    position(state);
   }
 
   // Only this dispatcher can start, promote, open or dismiss a card.

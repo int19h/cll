@@ -59,9 +59,17 @@ function appendAudioControl(parent, sance, className) {
 	parent.appendChild(button);
 }
 
-function funcContentGloss(Node, sance, text) {
-	appendAudioControl(Node.parentNode.parentNode, sance, 'tutci');
-	return Node;
+function pronunciationGroup(Node) {
+	const word = Node.closest('a.glossterm') || Node;
+	const group = document.createElement('span');
+	word.replaceWith(group);
+	group.appendChild(word);
+	return group;
+}
+
+function funcContentGloss(group, sance) {
+	group.style.whiteSpace = 'nowrap';
+	appendAudioControl(group, sance, 'tutci');
 }
 
 function funcExample(Node, sance, text) {
@@ -76,7 +84,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 	for (var i = 0; i < words.length; i++) {
 		var Node = words[i]
 		var text = Node.innerText;
-		loads.push(processNode(document.location.href.replace(/\/[^\/]+$/, '/') + "assets/media/vreji/" + encodeValsiForWeb(text) + ".mp3", Node, text, funcContentGloss));
+		// Group the word before loading audio so a late response never
+		// detaches a link the reader may already have focused.
+		const group = pronunciationGroup(Node);
+		loads.push(processNode(document.location.href.replace(/\/[^\/]+$/, '/') + "assets/media/vreji/" + encodeValsiForWeb(text) + ".mp3", group, text, funcContentGloss));
 	}
 
 	var examples = Array.from(document.querySelectorAll(".example > .example-title"));
@@ -91,6 +102,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 		var Node = terms[i]
 		var slug = encodeValsiForWeb(Node.innerText);
 		var li = "<button class='tutci' onclick=\"(function (){var s=new Audio('./assets/media/vreji/" + slug + ".mp3');s.play()})()\">▶</button>"
+		Node.parentNode.style.whiteSpace = 'nowrap';
 		Node.parentNode.insertAdjacentHTML('beforeend', li)
 		Node.remove()
 	}

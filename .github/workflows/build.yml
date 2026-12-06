@@ -11,7 +11,7 @@ on:
         type: boolean
         default: true
       epub:
-        description: Build epub
+        description: Build the EPUB with glossary pop-ups
         type: boolean
         default: false
       pdf:

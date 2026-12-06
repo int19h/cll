@@ -5,8 +5,18 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 class Element extends EventTarget {
-  constructor(text = '') { super(); this.innerText = text; this.children = []; this.parentNode = null; this.html = ''; }
+  constructor(text = '') { super(); this.innerText = text; this.children = []; this.parentNode = null; this.html = ''; this.style = {}; }
   appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  closest(selector) {
+    for (let node = this; node; node = node.parentNode) if (node.selector === selector) return node;
+    return null;
+  }
+  replaceWith(other) {
+    const parent = this.parentNode;
+    parent.children[parent.children.indexOf(this)] = other;
+    other.parentNode = parent;
+    this.parentNode = null;
+  }
   set innerHTML(value) { for (const child of this.children) child.parentNode = null; this.children = []; this.html = value; }
   get innerHTML() { return this.html; }
   insertAdjacentHTML(position, value) { this.html += value; }
@@ -20,7 +30,11 @@ function setup(fetchImpl = async () => ({ status: 200 })) {
     play() { this.plays++; }
   }
   const box = new Element();
-  const words = ['badri', 'bajra'].map(text => box.appendChild(new Element()).appendChild(new Element(text)));
+  const words = ['badri', 'bajra'].map(text => {
+    const link = box.appendChild(new Element());
+    link.selector = 'a.glossterm';
+    return link.appendChild(new Element(text));
+  });
   const exampleParent = new Element();
   const example = exampleParent.appendChild(new Element('Example\u00a01.\u00a0'));
   const termParent = new Element();
@@ -40,7 +54,7 @@ function setup(fetchImpl = async () => ({ status: 200 })) {
   };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/scripts/sance-next.js'), 'utf8'), context);
-  return { context, audios, timers, requests, box, words, example, term, ready: () => ready() };
+  return { context, audios, timers, requests, box, words, example, term, termParent, ready: () => ready() };
 }
 const flush = () => new Promise(setImmediate);
 async function settles(promise) {
@@ -57,12 +71,18 @@ async function settles(promise) {
 
   // Preserve both links and bind each button to its own Audio object.
   const shared = setup();
-  shared.context.funcContentGloss(shared.words[0], new shared.context.Audio(), 'badri');
-  shared.context.funcContentGloss(shared.words[1], new shared.context.Audio(), 'bajra');
-  assert.equal(shared.box.children.length, 6);
-  assert.ok(shared.words.every(word => word.parentNode.parentNode === shared.box));
-  const buttons = shared.box.children.filter(child => child.className === 'tutci');
-  assert.equal(buttons.length, 2);
+  for (const word of shared.words) {
+    shared.context.funcContentGloss(shared.context.pronunciationGroup(word), new shared.context.Audio());
+  }
+  assert.equal(shared.box.children.length, 2);
+  const buttons = shared.box.children.map((group, index) => {
+    assert.equal(group.style.whiteSpace, 'nowrap');
+    const [link, audio, button] = group.children;
+    assert.equal(link, shared.words[index].parentNode);
+    assert.equal(audio, shared.audios[index]);
+    assert.equal(button.className, 'tutci');
+    return button;
+  });
   buttons[1].dispatchEvent(new Event('click'));
   assert.equal(shared.audios[0].plays, 0);
   assert.equal(shared.audios[1].plays, 1);
@@ -94,13 +114,19 @@ async function settles(promise) {
   const loading = complete.ready();
   await flush();
   assert.equal(complete.requests.length, 3);
+  const pendingGroup = complete.words[1].parentNode.parentNode;
+  assert.equal(pendingGroup.parentNode, complete.box);
+  assert.equal(pendingGroup.children.length, 1);
+  assert.equal(pendingGroup.style.whiteSpace, undefined);
   complete.audios[0].dispatchEvent(new Event('error'));
   complete.audios[1].dispatchEvent(new Event('canplaythrough'));
   complete.audios[1].dispatchEvent(new Event('canplaythrough'));
   complete.audios[2].dispatchEvent(new Event('canplaythrough'));
   await settles(loading);
   assert.equal(complete.term.parentNode, null);
-  assert.equal(complete.box.children.filter(child => child.className === 'tutci').length, 1);
+  assert.equal(complete.termParent.style.whiteSpace, 'nowrap');
+  assert.equal(complete.words[1].parentNode.parentNode, pendingGroup);
+  assert.equal(pendingGroup.children[2].className, 'tutci');
   assert.equal(complete.example.children.length, 2);
   assert.equal(complete.example.children[1].className, 'tutci tutci-mupli');
   assert.equal(complete.timers.size, 0);

@@ -671,8 +671,7 @@ Dir.mktmpdir('cll-a01-test-') do |dir|
   pp_doc.remove_namespaces!
 
   hidden_links = pp_doc.xpath('//appendix//para[contains(@role,"display-none")]//glossterm/@linkend').map(&:value)
-  check.(hidden_links.include?('valsi-ba') && hidden_links.include?('valsi-klama') && hidden_links.include?('valsi-je'),
-         "hidden glossary links missing: #{hidden_links.inspect}")
+  check.(hidden_links.empty?, "hidden word lists emitted glossary links: #{hidden_links.inspect}")
 
   a01_indexterms = pp_doc.xpath('//appendix//indexterm')
   check.(a01_indexterms.empty?, "hidden elements emitted indexterms: #{a01_indexterms.map(&:to_xml).inspect}")
@@ -680,14 +679,14 @@ Dir.mktmpdir('cll-a01-test-') do |dir|
   # LATENT self-role visibility assertions: self-marked valsi, valid="maybe" valsi, jbophrase, and veljvo
   # must retain display-none on their converted wrappers!
   sv = pp_doc.at_xpath('//*[@id="p-self-valsi"]/foreignphrase')
-  check.(sv && has_role?(sv, 'display-none') && sv.at_xpath('./glossterm[@linkend="valsi-bo"]'),
-         "LATENT self-role: <valsi role=\"display-none\"> lost hiding role or link: #{sv&.to_xml}")
+  check.(sv && has_role?(sv, 'display-none') && sv.xpath('./glossterm').empty?,
+         "LATENT self-role: <valsi role=\"display-none\"> lost hiding role or emitted a link: #{sv&.to_xml}")
   svm = pp_doc.at_xpath('//*[@id="p-self-valsi-maybe"]/foreignphrase')
   check.(svm && has_role?(svm, 'display-none') && has_role?(svm, 'valsi'),
          "LATENT self-role: <valsi role=\"display-none\" valid=\"maybe\"> lost hiding role: #{svm&.to_xml}")
   sj = pp_doc.at_xpath('//*[@id="p-self-jbophrase"]/foreignphrase')
-  check.(sj && has_role?(sj, 'display-none') && has_role?(sj, 'jbophrase') && sj.xpath('./glossterm').size == 2,
-         "LATENT self-role: <jbophrase role=\"display-none\"> lost hiding role or frame links: #{sj&.to_xml}")
+  check.(sj && has_role?(sj, 'display-none') && has_role?(sj, 'jbophrase') && sj.xpath('./glossterm').empty?,
+         "LATENT self-role: <jbophrase role=\"display-none\"> lost hiding role or emitted frame links: #{sj&.to_xml}")
   svj = pp_doc.at_xpath('//*[@id="t-self-veljvo"]//foreignphrase[contains(@role,"veljvo")]')
   check.(svj && has_role?(svj, 'display-none') && has_role?(svj, 'veljvo'),
          "LATENT self-role: <veljvo role=\"display-none\"> lost hiding role: #{svj&.to_xml}")

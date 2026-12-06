@@ -102,11 +102,11 @@ class MathMLCheckTest(unittest.TestCase):
         path.write_text(HTML.format(f'<a href="#note">{BOX}</a>,'), encoding='utf-8')
         self.check(path, failure='without a shared math-keep group')
 
-    def test_epub_fixture_requires_notes_and_validates_their_math(self):
+    def test_epub_fixture_requires_glossary_targets_and_validates_their_math(self):
         path = self.root / 'book.epub'
         for note, failure in [
-            (None, 'no inline MathML in notes'),
-            ('An empty note', 'no inline MathML in notes'),
+            (None, 'no inline MathML in glossary'),
+            ('An empty definition', 'no inline MathML in glossary'),
             (GROUP.replace('math-nobreak', 'lost-box'), 'without a math-nobreak box'),
             (GROUP.replace('math-keep', 'lost-group'), 'without a shared math-keep group'),
             (GROUP, None),
@@ -114,8 +114,10 @@ class MathMLCheckTest(unittest.TestCase):
             with self.subTest(note=note), ZipFile(path, 'w') as epub:
                 epub.writestr('OEBPS/chapter.xhtml', HTML.format(GROUP))
                 if note is not None:
-                    epub.writestr('OEBPS/word-notes.xhtml', HTML.format(note))
-            self.check(path, '--expect-notes', failure=failure)
+                    target = ('<div xmlns:epub="http://www.idpf.org/2007/ops" '
+                              'id="def-valsi-cmatce" epub:type="footnote">' + note + '</div>')
+                    epub.writestr('OEBPS/glossary.xhtml', HTML.format(target))
+            self.check(path, '--expect-glossary', failure=failure)
 
 
 if __name__ == '__main__':

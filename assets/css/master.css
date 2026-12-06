@@ -1182,10 +1182,6 @@ screen display
   top: -3px;
 }
 
-.foreignphrase {
-  white-space: nowrap;
-}
-
 p.monospace {
   font-family: monospace;
 }

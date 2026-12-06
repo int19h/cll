@@ -1,0 +1,72 @@
+# frozen_string_literal: true
+
+require 'set'
+require_relative 'glossary_definition'
+
+module EpubGlossary
+  # Only words a reader can reach need noterefs.
+  HIDDEN_CONTAINERS = '.display-none, .guibutton, .whole-index h3, [hidden], [aria-hidden="true"], [inert], template, dialog:not([open])'
+  HIDDEN_STYLE = /(?:\A|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|
+                              content-visibility\s*:\s*hidden)\s*(?:!\s*important\s*)?(?=;|\z)/ix
+
+  def self.hidden_containers(document)
+    hidden = document.css(HIDDEN_CONTAINERS).to_set
+    document.css('[style]').each do |node|
+      style = node['style'].gsub(%r{/\*.*?\*/}m, ' ')
+      hidden.add(node) if HIDDEN_STYLE.match?(style)
+    end
+    hidden
+  end
+
+  def self.definition_target(definition, fragment)
+    target = Nokogiri::XML::Node.new('div', definition.document)
+    target.namespace = definition.namespace
+    target['id'] = "def-#{fragment}"
+    target['epub:type'] = 'footnote'
+    target['role'] = 'doc-footnote'
+    definition.children.each { |child| target.add_child(child) }
+    definition.add_child(target)
+    target
+  end
+
+  def self.apply(documents)
+    definitions = {}
+    documents.each do |path, document|
+      document.css('section.glossary li.dt[id^="valsi-"]').each do |term|
+        definition = term.next_element
+        unless definition&.matches?('li.glossdef') && definition.element_children.first&.name == 'p'
+          abort "#{path}: no definition paragraph for #{term['id']}"
+        end
+        # A reader may copy this row into a pop-up along with the
+        # definition. Let the headword mark the entry in the appendix.
+        definition['class'] = (definition['class'].split - ['dd']).join(' ')
+        list = definition.parent
+        list['class'] = (list['class'].to_s.split | ['epub-glossary-entries']).join(' ')
+        GlossaryDefinition.style(definition)
+        definitions[[File.expand_path(path), term['id']]] = definition
+      end
+    end
+
+    targets = {}
+    documents.each do |path, document|
+      hidden = hidden_containers(document)
+      document.css('a.glossterm[href]').each do |link|
+        file, fragment = link['href'].split('#', 2)
+        next unless fragment&.start_with?('valsi-') && !file.match?(%r{\A(?:[a-z][a-z0-9+.-]*:|//)}i)
+        if hidden.include?(link) || link.ancestors.any? { |ancestor| hidden.include?(ancestor) }
+          link.name = 'span'
+          link.remove_attribute('href')
+          next
+        end
+
+        dest = file.empty? ? File.expand_path(path) : File.expand_path(file, File.dirname(path))
+        key = [dest, fragment]
+        definition = definitions.fetch(key) { abort "#{path}: no glossary definition for #{link['href']}" }
+        target = targets[key] ||= definition_target(definition, fragment)
+        link['href'] = "#{file}##{target['id']}"
+        link['epub:type'] = 'noteref'
+        link['role'] = 'doc-noteref'
+      end
+    end
+  end
+end

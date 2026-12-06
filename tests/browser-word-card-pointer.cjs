@@ -36,6 +36,9 @@ async function open(page, x, side, mode = '', input = 'keyboard') {
     link.className = 'glossterm';
     link.href = '#valsi-bridi';
     link.textContent = mode === 'outside-card' ? 'a' : 'bridi';
+    if (mode === 'edited') {
+      link.innerHTML = `<em lang="jbo"><del>kla</del><ins>ma</ins><span class="deleted">nu</span><span class="added"><span lang="jbo" style="color: red; background: orange">cu</span><math mathcolor="red" mathbackground="orange"><mi>x</mi></math></span></em>`;
+    }
     host.append(link);
     if (mode === 'wrap') {
       host.style.width = `${Math.ceil(link.getBoundingClientRect().width)}px`;
@@ -142,6 +145,115 @@ async function checkLateAudio(page, engine, output) {
   else assert.equal(await word.getAttribute('data-word-card-pointer'), null);
 }
 
+async function addHighlightSwatch(page) {
+  await page.evaluate(() => {
+    const swatch = document.createElement('div');
+    Object.assign(swatch.style, {
+      position: 'fixed', top: '0', left: '0', width: '8px', height: '8px', zIndex: '10',
+      backgroundColor: 'Canvas', forcedColorAdjust: 'none', pointerEvents: 'none',
+    });
+    const fill = swatch.appendChild(document.createElement('div'));
+    Object.assign(fill.style, {height: '100%', backgroundColor: 'Highlight'});
+    document.body.append(swatch);
+  });
+}
+
+async function measurePaint(page, png, regions) {
+  return page.evaluate(async ({base64, regions}) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    const background = [...ctx.getImageData(3, 3, 1, 1).data].slice(0, 3);
+    const luminance = rgb => rgb.reduce((value, byte, i) => {
+      const channel = byte / 255;
+      const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      return value + linear * [0.2126, 0.7152, 0.0722][i];
+    }, 0);
+    const base = luminance(background);
+    return regions.map(({x, y, width, height}) => {
+      // Omit the edges, including the adjacent link border and focus outline.
+      const left = Math.ceil(x) + 1;
+      const top = Math.ceil(y) + 1;
+      const w = Math.floor(x + width) - left - 1;
+      const h = Math.floor(y + height) - top - 1;
+      const pixels = ctx.getImageData(left, top, w, h).data;
+      let backing = 0;
+      let ink = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const rgb = [...pixels.subarray(i, i + 3)];
+        if (rgb.every((byte, n) => Math.abs(byte - background[n]) <= 5)) backing++;
+        const sample = luminance(rgb);
+        if ((Math.max(base, sample) + 0.05) / (Math.min(base, sample) + 0.05) >= 4.5) ink++;
+      }
+      return {background, backing, ink, total: w * h};
+    });
+  }, {base64: png.toString('base64'), regions});
+}
+
+function checkPaint(label, results) {
+  console.log(label, JSON.stringify(results));
+  for (const {backing, ink, total} of results) {
+    assert(backing >= total * 0.3, `${label} must paint the system Highlight behind the word`);
+    assert(ink >= Math.max(3, total * 0.01), `${label} must paint readable glyphs on the highlight`);
+  }
+}
+
+async function checkTouchPaint(page, engine, output) {
+  const word = page.locator('a.glossterm:is([href$="#valsi-cu"], [href$="#valsi-klama"]) em').first();
+  const link = word.locator('..');
+  const card = page.locator('.word-card');
+  assert(await page.evaluate(() => matchMedia('(forced-colors: active)').matches));
+  await word.scrollIntoViewIfNeeded();
+  // Warm the data so the trusted tap opens a card before its first paint.
+  await page.keyboard.press('Shift');
+  await link.focus();
+  await card.waitFor();
+  await page.keyboard.press('Escape');
+  await card.waitFor({state: 'detached'});
+  await addHighlightSwatch(page);
+  await link.evaluate(anchor => anchor.addEventListener('click', event => {
+    window.trustedCardTap = event.isTrusted;
+    window.cardTapTime = performance.now();
+  }, {once: true}));
+  const bounds = await word.boundingBox();
+  await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  const photo = label => page.screenshot(output ? {path: resolve(output, `${engine}-touch-${label}.png`)} : {});
+  // Capture immediately after the tap, before waiting for the feedback to fade.
+  const first = await photo('first');
+  const capture = await page.evaluate(() => ({
+    elapsed: Math.round(performance.now() - window.cardTapTime),
+    trusted: window.trustedCardTap,
+    open: Boolean(document.querySelector('.word-card-active + .word-card')),
+  }));
+  assert(capture.trusted && capture.open, JSON.stringify(capture));
+  console.log(engine, 'first open-card screenshot returned', capture.elapsed, 'ms after the click');
+  await page.waitForTimeout(450);
+  const settled = await photo('settled');
+  assert(await card.isVisible());
+  const firstPaint = await measurePaint(page, first, [bounds]);
+  const settledPaint = await measurePaint(page, settled, [bounds]);
+  checkPaint(`${engine} settled touch`, settledPaint);
+  checkPaint(`${engine} first touch`, firstPaint);
+}
+
+async function checkEditedPaint(page, word, label, output) {
+  await addHighlightSwatch(page);
+  const parts = word.locator('del, ins, .deleted, .added > span, math');
+  const bounds = await Promise.all((await parts.all()).map(part => part.boundingBox()));
+  const png = await page.screenshot(output ? {path: resolve(output, `${label}-edit-paint.png`)} : {});
+  checkPaint(label, await measurePaint(page, png, bounds));
+  for (const [selector, cue] of [['ins, .added', 'underline'], ['del, .deleted', 'line-through']]) {
+    const decorations = await word.locator(selector).evaluateAll(nodes =>
+      nodes.map(node => getComputedStyle(node).textDecorationLine));
+    assert.deepEqual(decorations, [cue, cue]);
+  }
+}
+
 async function main() {
   const [engine, file, output] = process.argv.slice(2);
   assert(['chromium', 'webkit'].includes(engine) && file,
@@ -149,9 +261,9 @@ async function main() {
   const browser = await require(process.env.PLAYWRIGHT_CORE || 'playwright-core')[engine].launch();
   const url = pathToFileURL(resolve(file)).href;
   if (output) mkdirSync(output, {recursive: true});
-  async function visit(width, palette, run, pageUrl = url) {
+  async function visit(width, palette, run, pageUrl = url, isMobile = false) {
     const page = await browser.newPage({
-      viewport: {width, height: 620}, hasTouch: true,
+      viewport: {width, height: 620}, deviceScaleFactor: 1, hasTouch: true, isMobile,
       colorScheme: palette === 'dark' ? 'dark' : 'light',
       forcedColors: palette === 'forced' ? 'active' : 'none',
       serviceWorkers: 'block',
@@ -170,6 +282,11 @@ async function main() {
     const file = join(directory, 'difference.html');
     writeFileSync(file, `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Comparison</title>
+<style>
+  ins, span.added { background: #97f295; }
+  span.added { text-decoration: none; }
+  del, span.deleted { background: #ffb6ba; text-decoration: line-through; }
+</style>
 <link rel="stylesheet" href="${new URL('final.css', url)}">
 <link rel="stylesheet" href="${new URL('assets/css/word-cards.css', url)}">
 <script defer src="${new URL('assets/scripts/offline.js', url)}"></script>
@@ -179,11 +296,13 @@ async function main() {
       for (const palette of ['light', 'dark', 'forced']) {
         for (const input of ['mouse', 'touch', 'keyboard']) {
           await visit(390, palette, async page => {
-            assert.deepEqual(await page.evaluate(() => [...document.styleSheets].map(sheet =>
-              new URL(sheet.href).pathname.split('/').at(-1))), ['final.css', 'word-cards.css']);
-            const card = await open(page, 'left', 'top', '', input);
+            assert.deepEqual(await page.evaluate(() => [...document.styleSheets].filter(sheet => sheet.href)
+              .map(sheet => new URL(sheet.href).pathname.split('/').at(-1))), ['final.css', 'word-cards.css']);
+            const mode = palette === 'forced' ? 'edited' : '';
+            const card = await open(page, 'left', 'top', mode, input);
             await checkPointer(card, 'top', '', palette);
             const label = `${engine}-comparison-${palette}-${input}`;
+            if (mode === 'edited') await checkEditedPaint(page, card.word, label, output);
             if (output) await page.screenshot({path: resolve(output, `${label}.png`)});
             console.log(label, 'passed');
           }, pathToFileURL(file).href);
@@ -206,6 +325,7 @@ async function main() {
     });
   }
   try {
+    await visit(390, 'forced', page => checkTouchPaint(page, engine, output), url, true);
     await visit(320, 'light', page => checkLateAudio(page, engine, output));
     await comparisons();
     for (const width of [320, 390, 768, 1280]) {

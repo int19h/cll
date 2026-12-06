@@ -91,8 +91,35 @@
 }
 
 @media screen and (forced-colors: active) {
-  .word-card-active {
+  /* The browser chooses tap feedback before the card can mark the link active. */
+  a.glossterm[href*="#valsi-"],
+  a.glossterm[href*="#valsi-"] * {
     forced-color-adjust: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a.glossterm[href*="#valsi-"] {
+    background-color: Canvas;
+    color: LinkText;
+  }
+
+  /* Keep edit marks and other inline content on the link's system palette. */
+  a.glossterm[href*="#valsi-"] *,
+  a.glossterm[href*="#valsi-"] *::before,
+  a.glossterm[href*="#valsi-"] *::after {
+    background: transparent !important;
+    color: inherit !important;
+  }
+
+  a.glossterm[href*="#valsi-"] :is(ins, .added) {
+    text-decoration-line: underline;
+  }
+
+  a.glossterm[href*="#valsi-"] :is(del, .deleted) {
+    text-decoration-line: line-through;
+  }
+
+  a.glossterm[href*="#valsi-"].word-card-active {
     background-color: Highlight;
     color: HighlightText;
   }

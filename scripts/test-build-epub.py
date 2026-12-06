@@ -436,7 +436,7 @@ class EpubAssets(unittest.TestCase):
 <table><tr><td><img src="assets/media/chapter-2-diagram.svg.png" class="in-table" alt="Diagram"/></td></tr></table>
 <div class="informalequation">
 <math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
-<mi>x</mi><mo>=</mo><mn>0</mn><mo>, then </mo><mi>y</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac>
+<mi>x</mi><mo>&#x2062;</mo><mi>x</mi><mo>=</mo><mn>0</mn><mo>, then </mo><mi>y</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac>
 </mrow></math>
 </div>
 <img src="assets/media/logo.png" alt="Logo"/>
@@ -474,7 +474,7 @@ class EpubAssets(unittest.TestCase):
 <head><title>Fixture</title></head>
 <body class="epub"><nav id="toc" epub:type="toc"><ol>
 <li><a href="index.html">Contents <span lang="zh">&#x9EA4;</span></a></li>
-<li><a href="chapter.html">Chapter <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>x</mi><mi>y</mi></mrow><mn>2</mn></mfrac></math></a></li>
+<li><a href="chapter.html">Chapter <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>x</mi><mo>&#x2061;</mo><mi>y</mi></mrow><mn>2</mn></mfrac></math></a></li>
 </ol></nav></body>
 </html>
 '''
@@ -547,6 +547,14 @@ class EpubAssets(unittest.TestCase):
                 self.assertEqual([style.get('displaystyle') for style in styles], ['true', 'true'])
                 self.assertEqual(styles[0].find('./{*}mrow/{*}mspace').get('depth'), '0.65em')
                 self.assertIsNotNone(styles[1].find('./{*}mrow/{*}mfrac'))
+                row = styles[0].find('./{*}mrow')
+                padding = row.find('./{*}mpadded')
+                self.assertEqual(padding.attrib, {'width': '0'})
+                times, = padding
+                equals = row.find('./{*}mo')
+                self.assertEqual(times.text, '\u2062')
+                self.assertEqual(times.attrib, {'lspace': '0', 'rspace': '0'})
+                self.assertEqual(equals.attrib, {})
                 self.assertEqual(chapter.findtext('.//{*}title'), 'Chapter')
                 self.assertEqual(chapter.findtext('.//{*}style'),
                                  ' .fixture { content: "/*embedded literal*/"; }')
@@ -581,7 +589,11 @@ class EpubAssets(unittest.TestCase):
                 toc = ET.fromstring(archive.read('toc.xhtml'))
                 self.assertEqual(toc.find('.//{*}span[@lang="zh"]').get('class'), 'lang-zh')
                 self.assertEqual(toc.findtext('.//{*}span[@lang="zh"]'), '麤')
-                self.assertIsNotNone(toc.find('.//{*}mfrac/{*}mpadded/{*}mrow'))
+                padding = toc.find('.//{*}mfrac/{*}mpadded/{*}mrow/{*}mpadded')
+                self.assertEqual(padding.attrib, {'width': '0'})
+                application, = padding
+                self.assertEqual(application.text, '\u2061')
+                self.assertEqual(application.attrib, {'lspace': '0', 'rspace': '0'})
                 manifest = ET.fromstring(archive.read('content.opf'))
                 refs = [item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')]
                 self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml', 'lastindexhtml'])

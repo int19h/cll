@@ -113,13 +113,39 @@ class MathMLCheckTest(unittest.TestCase):
                 path.write_text(layout.format(BOX.replace('<mi>x</mi>', protected)), encoding='utf-8')
                 self.check(path)
 
+    def test_epub_invisible_operators_require_a_zero_width_box(self):
+        epub_page = self.root / 'book.epub'
+        failure = 'an invisible operator outside its zero-width box'
+        for codepoint in range(0x2061, 0x2065):
+            token = f'&#{codepoint};'
+            operator = f'<mo lspace="0" rspace="0">{token}</mo>'
+            for content, expected in (
+                (f'<mo>{token}</mo>', failure),
+                (operator, failure),
+                (f'<mpadded>{operator}</mpadded>', failure),
+                (f'<mpadded width="1em">{operator}</mpadded>', failure),
+                (f'<mpadded width="0">{operator}<mi>y</mi></mpadded>', failure),
+                (f'<mpadded width="0"><mo>{token}</mo></mpadded>', failure),
+                (f'<mpadded width="0">{operator}</mpadded>', None),
+            ):
+                with self.subTest(codepoint=hex(codepoint), content=content):
+                    expression = BOX.replace('<mi>x</mi>', f'<mrow><mi>x</mi>{content}<mi>y</mi></mrow>')
+                    self.page(expression)
+                    self.check(self.root)
+                    with ZipFile(epub_page, 'w') as epub:
+                        epub.writestr('toc.xhtml', HTML.format(expression))
+                    self.check(epub_page, failure=expected)
+
     def test_epub_reflow_preserves_each_source_equation(self):
         source = self.root / 'source'
         source.mkdir()
         page = HTML.replace('<p>{}</p>', '<p>' + GROUP + '</p>{}')
-        numerator = '<mrow><mi>x</mi><mi>y</mi></mrow>'
+        operator = '<mpadded width="0"><mo lspace="0" rspace="0">&#x2062;</mo></mpadded>'
+        numerator = '<mrow><mi>x</mi><mo>&#x2062;</mo><mi>y</mi></mrow>'
+        spaced_numerator = f'<mrow><mi>x</mi>{operator}<mi>y</mi></mrow>'
+        reordered = f'<mrow><mi>y</mi>{operator}<mi>x</mi></mrow>'
         source_fraction = f'<mfrac>{numerator}<mn>2</mn></mfrac>'
-        fraction = f'<mfrac><mpadded>{numerator}</mpadded><mn>2</mn></mfrac>'
+        fraction = f'<mfrac><mpadded>{spaced_numerator}</mpadded><mn>2</mn></mfrac>'
         source_row = f'<mrow><mn>1</mn><mo>, then </mo>{source_fraction}</mrow>'
         src_math = MATH.replace('<math ', '<math display="block" ').replace('<mi>x</mi>', source_row)
         (source / 'chapter.xhtml').write_text(page.format(src_math), encoding='utf-8')
@@ -138,7 +164,8 @@ class MathMLCheckTest(unittest.TestCase):
             (boxed_display(first) + boxed_display(second), 'with multiple MathML objects'),
             (boxed_display(first), mismatch),
             (complete.replace('<mn>2</mn>', ''), mismatch),
-            (complete.replace('<mi>x</mi><mi>y</mi>', '<mi>y</mi><mi>x</mi>'), mismatch),
+            (complete.replace(spaced_numerator, reordered), mismatch),
+            (complete.replace(operator, ''), mismatch),
             (complete.replace('<mfrac>', '<mrow>').replace('</mfrac>', '</mrow>'), mismatch),
             ('', mismatch),
         ):

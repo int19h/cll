@@ -100,6 +100,56 @@ class MathMLCheckTest(unittest.TestCase):
                 path.write_text(layout.format(f'<div class="informalequation">{formula}</div>'), encoding='utf-8')
                 self.check(path, failure=failure)
 
+    def test_epub_inline_fraction_rows_are_protected(self):
+        path = self.root / 'page.xhtml'
+        layout = HTML.replace('<body>', '<body class="epub">')
+        compound = '<mrow><mi>x</mi><mi>y</mi></mrow>'
+        for parts in ((compound, '<mn>2</mn>'), ('<mn>2</mn>', compound)):
+            formula = f'<mfrac>{parts[0]}{parts[1]}</mfrac>'
+            with self.subTest(formula=formula):
+                path.write_text(layout.format(BOX.replace('<mi>x</mi>', formula)), encoding='utf-8')
+                self.check(path, failure='with an unboxed fraction row')
+                protected = formula.replace(compound, f'<mpadded>{compound}</mpadded>')
+                path.write_text(layout.format(BOX.replace('<mi>x</mi>', protected)), encoding='utf-8')
+                self.check(path)
+
+    def test_epub_reflow_preserves_each_source_equation(self):
+        source = self.root / 'source'
+        source.mkdir()
+        page = HTML.replace('<p>{}</p>', '<p>' + GROUP + '</p>{}')
+        numerator = '<mrow><mi>x</mi><mi>y</mi></mrow>'
+        source_fraction = f'<mfrac>{numerator}<mn>2</mn></mfrac>'
+        fraction = f'<mfrac><mpadded>{numerator}</mpadded><mn>2</mn></mfrac>'
+        source_row = f'<mrow><mn>1</mn><mo>, then </mo>{source_fraction}</mrow>'
+        src_math = MATH.replace('<math ', '<math display="block" ').replace('<mi>x</mi>', source_row)
+        (source / 'chapter.xhtml').write_text(page.format(src_math), encoding='utf-8')
+        first = '<mrow><mn>1</mn><mo>,</mo></mrow>'
+        second = f'<mrow><mo>then </mo>{fraction}</mrow>'
+        rows = ''.join(f'<mtr><mtd>{row}</mtd></mtr>' for row in (first, second))
+
+        def boxed_display(content):
+            return BOX.replace('<math ', '<math displaystyle="true" ').replace('<mi>x</mi>', content)
+
+        complete = boxed_display(f'<mtable>{rows}</mtable>')
+        mismatch = 'EPUB display equations do not match the source math objects and tokens'
+        output = self.root / 'book.epub'
+        for math, failure in (
+            (complete, None),
+            (boxed_display(first) + boxed_display(second), 'with multiple MathML objects'),
+            (boxed_display(first), mismatch),
+            (complete.replace('<mn>2</mn>', ''), mismatch),
+            (complete.replace('<mi>x</mi><mi>y</mi>', '<mi>y</mi><mi>x</mi>'), mismatch),
+            (complete.replace('<mfrac>', '<mrow>').replace('</mfrac>', '</mrow>'), mismatch),
+            ('', mismatch),
+        ):
+            with self.subTest(math=math):
+                with ZipFile(output, 'w') as epub:
+                    epub.writestr('chapter.xhtml', page.format(f'<div class="informalequation">{math}</div>'))
+                self.check(output, '--epub-source', str(source), failure=failure)
+        with ZipFile(output, 'w') as epub:
+            epub.writestr('other.xhtml', page.format(''))
+        self.check(output, '--epub-source', str(source), failure='no EPUB page for source display equation')
+
     def test_equals_sign_must_share_a_group_with_both_formulas(self):
         other = BOX.replace('<mi>x</mi>', '<mi>y</mi>')
         self.page(f'<span class="math-keep">{BOX}={other}</span>')

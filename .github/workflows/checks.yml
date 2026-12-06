@@ -114,7 +114,7 @@ jobs:
         run: |
           python3 scripts/test-check-mathml-output.py
           python3 scripts/check-mathml-output.py --expect-cards build/xhtml_no_chunks build/xhtml_section_chunks
-          python3 scripts/check-mathml-output.py --expect-glossary build/cll.epub
+          python3 scripts/check-mathml-output.py --epub-source build/epub-xhtml --expect-glossary build/cll.epub
           python3 scripts/test-glossary-popups.py
           python3 scripts/check-glossary-popups.py build/cll.epub build/words-data.js
       - name: Test word cards, the theme switch and screen font sizes in HTML

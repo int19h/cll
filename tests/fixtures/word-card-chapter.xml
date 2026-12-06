@@ -23,5 +23,6 @@
         <mi>y</mi><mo>=</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>7</mn></mfrac>
       </mrow>
     </mmlmath>
+    <para>An inline fraction <mmlinlinemath><mfrac><mn>1</mn><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow></mfrac></mmlinlinemath> keeps its denominator together.</para>
   </section>
 </chapter>

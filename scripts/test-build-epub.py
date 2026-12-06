@@ -469,7 +469,7 @@ class EpubAssets(unittest.TestCase):
 <head><title>Fixture</title></head>
 <body class="epub"><nav id="toc" epub:type="toc"><ol>
 <li><a href="index.html">Contents <span lang="zh">&#x9EA4;</span></a></li>
-<li><a href="chapter.html">Chapter <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mn>1</mn></msub></math></a></li>
+<li><a href="chapter.html">Chapter <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mi>x</mi><mi>y</mi></mrow><mn>2</mn></mfrac></math></a></li>
 </ol></nav></body>
 </html>
 '''
@@ -570,6 +570,7 @@ class EpubAssets(unittest.TestCase):
                 toc = ET.fromstring(archive.read('toc.xhtml'))
                 self.assertEqual(toc.find('.//{*}span[@lang="zh"]').get('class'), 'lang-zh')
                 self.assertEqual(toc.findtext('.//{*}span[@lang="zh"]'), '麤')
+                self.assertIsNotNone(toc.find('.//{*}mfrac/{*}mpadded/{*}mrow'))
                 manifest = ET.fromstring(archive.read('content.opf'))
                 refs = [item.get('idref') for item in manifest.findall('{*}spine/{*}itemref')]
                 self.assertEqual(refs, ['cover', 'indexhtml', 'chapterhtml', 'glossaryhtml', 'lastindexhtml'])

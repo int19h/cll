@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Rewrite ePub content pages into the HTML5 contract (issue #209).
-# The navigation document is not an argument. The stylesheet writes it.
+# The stylesheet writes the navigation document. Only protect its fractions.
 
 require 'nokogiri'
 require_relative 'util'
@@ -20,28 +20,54 @@ def fail!(message)
   exit 1
 end
 
-def display_lines(math)
+def read_page(path)
+  Nokogiri::XML(File.read(path)) { |config| config.options = PARSE }
+rescue Nokogiri::XML::SyntaxError => error
+  fail!("#{path}: #{error.message.to_s.strip}")
+end
+
+def protect_fraction_rows(node)
+  # Play Books stacks the children of an mrow placed directly in an mfrac.
+  # An attribute-free mpadded protects both inline and display operands.
+  rows = node.xpath('.//m:mfrac/m:mrow', MATH_NAMESPACES)
+  rows.each do |row|
+    padding = node.document.create_element('mpadded')
+    padding.namespace = row.namespace
+    row.add_previous_sibling(padding)
+    padding.add_child(row)
+  end
+  !rows.empty?
+end
+
+def group_display_clauses(math)
   row = math.at_xpath('./m:mrow', MATH_NAMESPACES)
-  return [math] unless row
+  return unless row
 
   # Break at the explicit top-level clause boundary, never inside an operand.
   divider = row.xpath('./m:mo', MATH_NAMESPACES).find { |operator| operator.text.strip == ', then' }
-  return [math] unless divider
+  return unless divider
 
-  continuation = math.dup(2)
-  continuation_row = math.document.create_element('mrow')
-  continuation_row.namespace = row.namespace
-  continuation.add_child(continuation_row)
-  divider.xpath('following-sibling::*').each { |child| continuation_row.add_child(child) }
+  continuation = math.document.create_element('mrow')
+  continuation.namespace = row.namespace
+  divider.xpath('following-sibling::*').each { |child| continuation.add_child(child) }
   divider.content = ','
   then_word = divider.dup
   then_word.content = 'then '
-  continuation_row.prepend_child(then_word)
-  line = math.document.create_element('div')
-  line.namespace = math.parent.namespace
-  math.add_next_sibling(line)
-  line.add_child(continuation)
-  [math, continuation]
+  continuation.prepend_child(then_word)
+
+  # Give both clauses their own visual line within the same math object.
+  table = math.document.create_element('mtable', columnalign: 'left')
+  table.namespace = row.namespace
+  math.add_child(table)
+  [row, continuation].each do |clause|
+    line = math.document.create_element('mtr')
+    line.namespace = table.namespace
+    table.add_child(line)
+    cell = math.document.create_element('mtd', style: 'text-align: left')
+    cell.namespace = line.namespace
+    line.add_child(cell)
+    cell.add_child(clause)
+  end
 end
 
 def pack_display_math(math)
@@ -49,28 +75,24 @@ def pack_display_math(math)
   # formulas, with display-style fractions inside it.
   math.remove_attribute('display')
   math['displaystyle'] = 'true'
-  # Play Books stacks the children of an mrow placed directly in an mfrac.
-  # An unmodified mpadded keeps each row together without changing its size.
-  math.xpath('.//m:mfrac/m:mrow', MATH_NAMESPACES).each do |row|
-    padding = math.document.create_element('mpadded')
-    padding.namespace = row.namespace
-    row.add_previous_sibling(padding)
-    padding.add_child(row)
-  end
+  group_display_clauses(math)
   box = math.document.create_element('span', class: 'math-nobreak')
   box.namespace = math.parent.namespace
   math.add_previous_sibling(box)
   box.add_child(math)
 end
 
-fail!('usage: ruby scripts/epub_pages.rb PAGE.html ...') if ARGV.empty?
+if ARGV.first == '--nav'
+  ARGV.shift
+  navigation = ARGV.shift || fail!('--nav requires the packaged navigation path')
+  document = read_page(navigation)
+  File.write(navigation, document.to_xml) if protect_fraction_rows(document)
+end
+
+fail!('usage: ruby scripts/epub_pages.rb [--nav TOC.xhtml] PAGE.html ...') if ARGV.empty?
 
 documents = ARGV.to_h do |path|
-  begin
-    document = Nokogiri::XML(File.read(path)) { |config| config.options = PARSE }
-  rescue Nokogiri::XML::SyntaxError => error
-    fail!("#{path}: #{error.message.to_s.strip}")
-  end
+  document = read_page(path)
   document.xpath('//*[local-name()="script"]').each(&:remove)
   html = document.at_xpath('/h:html', 'h' => XHTML)
   fail!("#{path}: page has no html element") unless html
@@ -99,9 +121,8 @@ documents = ARGV.to_h do |path|
     current = node['class']
     node['class'] = current.nil? || current.empty? ? old_name : "#{old_name} #{current}"
   end
-  body.xpath('.//m:math[@display="block"]', MATH_NAMESPACES).each do |math|
-    display_lines(math).each { |line| pack_display_math(line) }
-  end
+  protect_fraction_rows(body)
+  body.xpath('.//m:math[@display="block"]', MATH_NAMESPACES).each { |math| pack_display_math(math) }
   EpubDiagrams.mark(body)
   [path, document]
 end

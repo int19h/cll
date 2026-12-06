@@ -16,6 +16,8 @@ PAGE_EXTENSIONS = {'.html', '.xhtml'}
 INLINE = set('a abbr b bdi bdo cite code del em i ins kbd q s samp small span strong sub sup time u var'.split())
 XML_WHITESPACE = " \t\r\n"
 CARD_FILE = 'assets/scripts/words-data.js'
+MATH_TOKENS = {MATHML + name for name in ('mi', 'mn', 'mo', 'ms', 'mtext')}
+MATH_LAYOUT = {MATHML + name for name in ('math', 'mrow', 'mtable', 'mtr', 'mtd', 'mpadded', 'mspace')}
 
 
 def cards(path):
@@ -61,12 +63,43 @@ def inline_math(node):
     return node.tag == MATH and node.get('display') != 'block'
 
 
-def in_display_equation(node, parents):
+def display_container(node, parents):
     while node is not None:
         if 'informalequation' in classes(node):
-            return True
+            return node
         node = parents.get(node)
-    return False
+    return None
+
+
+def display_signature(math):
+    """Ignore line layout while preserving tokens and structured operands."""
+
+    def visit(node):
+        if node.tag in MATH_TOKENS:
+            value = ''.join(node.itertext()).strip()
+            if node.tag == MATHML + 'mo' and value == ', then':
+                return [(node.tag, ','), (node.tag, 'then')]
+            return [(node.tag, value)]
+        operands = [visit(child) for child in node if isinstance(child.tag, str)]
+        if node.tag in MATH_LAYOUT:
+            return [part for operand in operands for part in operand]
+        return [(node.tag, operands)]
+
+    return visit(math)
+
+
+def source_displays(path):
+    displayed = {}
+    for source, name, markup in documents(path):
+        if source == 'pages':
+            try:
+                root = ET.fromstring(markup)
+            except ET.ParseError as error:
+                raise SystemExit(f'{path}:{name}: {error}') from error
+            formulas = [display_signature(node) for node in root.iter(MATH) if not inline_math(node)]
+            if formulas:
+                displayed[name] = formulas
+    return displayed
 
 
 def flow(node, epub_displays, groups=()):
@@ -107,10 +140,11 @@ def detached_text(events, index, direction):
     return False
 
 
-def check(path, required):
+def check(path, required, expected_displays=None):
     counts = Counter()
     sources = Counter()
     first = {}
+    remaining = None if expected_displays is None else dict(expected_displays)
     for source, name, markup in documents(path):
         def problem(message):
             counts[message] += 1
@@ -124,6 +158,8 @@ def check(path, required):
         epub_page = path.suffix == '.epub' or 'epub' in classes(root.find(XHTML_BODY))
         parents = {child: parent for parent in root.iter() for child in parent}
         epub_displays = set()
+        display_containers = Counter()
+        packed_displays = []
         if 'glossary' in required:
             for target in root.iter():
                 if target.get('id', '').startswith('def-valsi-') and target.get(EPUB_TYPE) == 'footnote':
@@ -134,14 +170,19 @@ def check(path, required):
                 if sum(isinstance(child.tag, str) for child in node) > 1:
                     problem('MathML with multiple top-level children')
                 box = 'math-nobreak' in classes(parents.get(node))
-                if epub_page and (not inline_math(node) or in_display_equation(node, parents)):
+                equation = display_container(node, parents) if epub_page else None
+                if epub_page and node.find(f'.//{MATHML}mfrac/{MATHML}mrow') is not None:
+                    problem('EPUB MathML with an unboxed fraction row')
+                if epub_page and (not inline_math(node) or equation is not None):
                     epub_displays.add(node)
+                    if remaining is not None:
+                        packed_displays.append(display_signature(node))
+                    if equation is not None:
+                        display_containers[equation] += 1
                     if not box:
                         problem('EPUB block MathML without a math-nobreak box')
                     if node.get('display') not in (None, 'inline') or node.get('displaystyle') != 'true':
                         problem('EPUB block MathML without inline display-style layout')
-                    if node.find(f'.//{MATHML}mfrac/{MATHML}mrow') is not None:
-                        problem('EPUB block MathML with an unboxed fraction row')
                     if any((op.text or '').strip() == ', then'
                            for op in node.findall(f'{MATHML}mrow/{MATHML}mo')):
                         problem('EPUB block MathML with an unsplit if/then boundary')
@@ -154,6 +195,11 @@ def check(path, required):
                 if (len(node) != 1 or node[0].tag != MATH or (node.text or '').strip(XML_WHITESPACE)
                         or (node[0].tail or '').strip(XML_WHITESPACE)):
                     problem('math-nobreak with content other than one math element')
+        for amount in display_containers.values():
+            if amount != 1:
+                problem('EPUB display equation with multiple MathML objects')
+        if remaining is not None and source == 'pages' and packed_displays != remaining.pop(name, []):
+            problem('EPUB display equations do not match the source math objects and tokens')
         counts['EPUB display'] += len(epub_displays)
         events = list(flow(root, epub_displays))
         for i, (node, _) in enumerate(events):
@@ -163,19 +209,22 @@ def check(path, required):
                         problem('attached text beside inline MathML without a shared math-keep group')
     print(f"{path}: {counts['MathML']} MathML expressions and {counts['math-nobreak']} math-only boxes"
           f" ({sources['pages']} page, {sources['cards']} card and {sources['glossary']} glossary pop-up inline formulas"
-          f", {counts['EPUB display']} EPUB display lines)")
+          f", {counts['EPUB display']} EPUB display equations)")
     for label, name in first.items():
         print(f'  {counts[label]} × {label} (first in {name})')
     missing = [source for source in required if not sources[source]]
     for source in missing:
         print(f'  no inline MathML in {source}')
-    return not first and not missing
+    for name in remaining or ():
+        print(f'  no EPUB page for source display equation: {name}')
+    return not first and not missing and not remaining
 
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--expect-cards', action='store_true', help='require math in the HTML card table')
     cli.add_argument('--expect-glossary', action='store_true', help='require math in EPUB glossary pop-up targets')
+    cli.add_argument('--epub-source', type=Path, help='compare EPUB display equations with the input XHTML directory')
     cli.add_argument('output', type=Path, nargs='+')
     args = cli.parse_args()
     required = ['pages']
@@ -183,4 +232,7 @@ if __name__ == '__main__':
         required.append('cards')
     if args.expect_glossary:
         required.append('glossary')
-    raise SystemExit(0 if all([check(path, required) for path in args.output]) else 1)
+    if args.epub_source is not None and not args.epub_source.is_dir():
+        cli.error('--epub-source requires an XHTML directory')
+    expected_displays = None if args.epub_source is None else source_displays(args.epub_source)
+    raise SystemExit(0 if all([check(path, required, expected_displays) for path in args.output]) else 1)

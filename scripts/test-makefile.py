@@ -422,7 +422,7 @@ html_check:
             f'--expect-cards "{self.build}/xhtml_chapter_chunks"',
             f'--expect-cards "{self.build}/xhtml_section_chunks"',
             f'--expect-cards "{self.build}/xhtml_no_chunks"',
-            f'--expect-glossary "{self.build}/cll.tmp.epub"',
+            f'--epub-source "{self.build}/epub-xhtml" --expect-glossary "{self.build}/cll.tmp.epub"',
             f'"{self.build}/pdf/cll_processed_xhtml_pdf.html"',
             f'"{self.build}/weasyprint/cll_processed_xhtml_pdf.html.tmp"',
         ):

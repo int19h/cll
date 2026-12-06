@@ -98,7 +98,6 @@ then
   echo "No HTML pages in $epubbuilddir ; bailing."
   exit 1
 fi
-ruby "$basedir/scripts/epub_pages.rb" "${html_pages[@]}"
 # Keep the shared diagram sizing when a reader rewrites src.
 sed -i 's@img\[src\$="/chapter-2-diagram\.svg\.png"\]@img.epub-predication-diagram@' "$epubbuilddir/final.css"
 cat "$srcdir/reading-colors.css" "$srcdir/diagrams.css" "$srcdir/typography.css" >> "$epubbuilddir/final.css"
@@ -113,6 +112,7 @@ do
   fi
 done
 cp -p "$navdir/toc.xhtml" "$epubbuilddir/toc.xhtml"
+ruby "$basedir/scripts/epub_pages.rb" --nav "$epubbuilddir/toc.xhtml" "${html_pages[@]}"
 $brand fill <"$srcdir/cover.html" >"$epubbuilddir/cover.html"
 font_python=${CLL_EPUB_FONT_PYTHON:-}
 if [ -z "$font_python" ]; then

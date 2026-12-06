@@ -366,7 +366,8 @@ jobs:
           sudo locale-gen en_US.UTF-8
           sudo ln -sf /bin/bash /bin/sh
           gem install --no-document nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4
-          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-tools" playwright-core@1.64.1
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-tools" regenerator@0.14.12 playwright-core@1.64.1
+          printf '%s\n' "$RUNNER_TEMP/cll-tools/node_modules/.bin" >> "$GITHUB_PATH"
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
       - name: Build both complete HTML editions
         env:

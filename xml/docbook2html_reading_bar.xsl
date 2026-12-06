@@ -64,6 +64,11 @@
         <xsl:when test="self::book">
           <xsl:apply-templates select="exsl:node-set($content)/node()" mode="reading-title-page"/>
         </xsl:when>
+        <xsl:when test="self::section and parent::section">
+          <xsl:apply-templates select="exsl:node-set($content)/node()" mode="reading-section-headings">
+            <xsl:with-param name="offset" select="count(ancestor::section)"/>
+          </xsl:apply-templates>
+        </xsl:when>
         <xsl:otherwise><xsl:copy-of select="$content"/></xsl:otherwise>
       </xsl:choose>
     </main>
@@ -106,6 +111,31 @@
   </xsl:template>
   <xsl:template match="h:div[@class='toc']" mode="reading-title-page">
     <nav id="reading-full-contents" role="doc-toc" aria-label="Table of contents"><xsl:copy-of select="."/></nav>
+  </xsl:template>
+
+  <!-- A subsection can be its own page. Its title is the first heading
+       below the chapter's h1, regardless of its depth in the whole book. -->
+  <xsl:template match="node()" mode="reading-section-headings">
+    <xsl:param name="offset"/>
+    <xsl:copy>
+      <xsl:copy-of select="@*"/>
+      <xsl:apply-templates select="node()" mode="reading-section-headings">
+        <xsl:with-param name="offset" select="$offset"/>
+      </xsl:apply-templates>
+    </xsl:copy>
+  </xsl:template>
+  <xsl:template match="h:h3|h:h4|h:h5|h:h6" mode="reading-section-headings">
+    <xsl:param name="offset"/>
+    <xsl:variable name="level" select="number(substring(local-name(), 2)) - $offset"/>
+    <xsl:variable name="heading">
+      <xsl:choose>
+        <xsl:when test="$level &lt; 2">h2</xsl:when>
+        <xsl:otherwise><xsl:value-of select="concat('h', $level)"/></xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+    <xsl:element name="{$heading}" namespace="http://www.w3.org/1999/xhtml">
+      <xsl:copy-of select="@*|node()"/>
+    </xsl:element>
   </xsl:template>
 
   <xsl:template name="reading-neighbour">

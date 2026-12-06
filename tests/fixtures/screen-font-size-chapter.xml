@@ -47,5 +47,13 @@
   <section xml:id="section-reading-navigation">
     <title>Reading navigation</title>
     <para xml:id="reading-navigation-example">This section is on its own page in the section edition.</para>
+    <section xml:id="section-reading-inline">
+      <title>A subsection on the same page</title>
+      <para>The first subsection stays with its parent.</para>
+    </section>
+    <section xml:id="section-reading-nested">
+      <title>A subsection on its own page</title>
+      <para>The heading follows the chapter heading in the reading outline.</para>
+    </section>
   </section>
 </chapter>

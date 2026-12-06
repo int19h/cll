@@ -74,6 +74,12 @@ async function originalLandmarks(page, url, single) {
     await page.goto(new URL('#' + anchor, url).href);
     const barBottom = (await bar.boundingBox()).height;
     assert.ok((await page.locator('main section[id]').first().boundingBox()).y >= barBottom);
+    if (new URL(url).pathname.endsWith('/section-reading-navigation.html')) {
+      await page.goto(new URL('section-reading-nested.html', url).href);
+      const outline = await page.locator('main h1, main h2, main h3').evaluateAll(
+        headings => headings.slice(0, 2).map(heading => heading.localName));
+      assert.deepEqual(outline, ['h1', 'h2']);
+    }
   }
 }
 

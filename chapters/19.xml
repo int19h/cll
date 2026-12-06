@@ -924,9 +924,9 @@
       <valsi>sexixa</valsi>.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>ko'a-series</primary><secondary>after tenth</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>after tenth</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>da-series</primary><secondary>after third</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">da</phrase>-series</primary><secondary>after third</secondary>
       </indexterm>
       <indexterm type="general"><primary>subscripts</primary><secondary>and pro-<phrase xml:lang="jbo">sumti</phrase></secondary>
       </indexterm>
@@ -936,9 +936,9 @@
     </para>
     <para>
       <indexterm type="lojban-word"><primary>da</primary></indexterm>
-      <indexterm type="lojban-word"><primary>da-series</primary><secondary>more than three variables under one scope</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">da</phrase>-series</primary><secondary>more than three variables under one scope</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ko'a-series</primary><secondary>more than three variables under one scope</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>more than three variables under one scope</secondary>
       </indexterm>
       If more are required, any cmavo of the ko'a-series or the da-series can be subscripted:
     </para>

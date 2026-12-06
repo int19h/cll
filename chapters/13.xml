@@ -614,7 +614,7 @@
       for a command.
     </para>
     <para role="status-note" condition="status:proposed;also:editorial,historical;body:bpfk">
-      <indexterm type="general"><primary>e-series attitudinals</primary><secondary>status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">e</phrase>-series attitudinals</primary><secondary>status of</secondary>
       </indexterm>
       The directive account of the
       <letteral>e</letteral>-series is the choice of this edition. It follows a rework of these cmavo proposed by the BPFK, the language-definition committee introduced in
@@ -3089,9 +3089,9 @@
     </para>
 
     <para>
-      <indexterm type="lojban-word"><primary>sa'a</primary><secondary>interaction with &quot;to'i&quot;</secondary>
+      <indexterm type="lojban-word"><primary>sa'a</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">to'i</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>sa'a</primary><secondary>interaction with &quot;sei&quot;</secondary>
+      <indexterm type="lojban-word"><primary>sa'a</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">sei</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>sa'a</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">li'o</phrase>&quot;</secondary>
       </indexterm>

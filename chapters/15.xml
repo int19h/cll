@@ -1117,7 +1117,7 @@
   </section>
   <section xml:id="section-sumti-negation">
     <title><anchor xml:id="c15s6" />sumti negation</title>
-    <para>      <indexterm type="lojban-word"><primary>NAhE+BO construct</primary><secondary>explanation of <phrase xml:lang="jbo">sumti</phrase> negation</secondary>      </indexterm>        There are two ways of negating sumti in Lojban. We have the choice of quantifying the sumti with zero, or of applying the sumti-negator      <valsi>na'ebo</valsi>      before the sumti. It turns out that a zero quantification serves for contradictory negation. As the cmavo we use implies,
+    <para>      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">NAhE</phrase>+<phrase xml:lang="jbo">BO</phrase> construct</primary><secondary>explanation of <phrase xml:lang="jbo">sumti</phrase> negation</secondary>      </indexterm>        There are two ways of negating sumti in Lojban. We have the choice of quantifying the sumti with zero, or of applying the sumti-negator      <valsi>na'ebo</valsi>      before the sumti. It turns out that a zero quantification serves for contradictory negation. As the cmavo we use implies,
       <valsi>na'ebo</valsi>
       forms a scalar negation.
     </para>

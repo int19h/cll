@@ -572,7 +572,7 @@
     <para><indexterm type="general"><primary>groups</primary><secondary>properties of</secondary>
       </indexterm>A group is a thing in its own right, with its own properties. Some of them come from the joint action of its members, like carrying the piano. Others belong to the group as such: the group of three people weighs 200 kilograms, for example, and it has three members. Perhaps it is also a piano-moving team that is several years old. None of these properties is true of any single member.</para>
     <para>Many properties of the members, in turn, do not carry over to the group at all. Each of the three can be strong, while the group as a team is clumsy. A group has whatever properties it has, and logic applies to statements about groups exactly as to statements about anything else.</para>
-    <para><indexterm type="lojban-word"><primary>loi</primary><secondary>contrasted with &quot;lei&quot;</secondary>
+    <para><indexterm type="lojban-word"><primary>loi</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">lei</phrase>&quot;</secondary>
       </indexterm>The descriptors <valsi>loi</valsi> and <valsi>lai</valsi> are related to <valsi>lo</valsi> and <valsi>la</valsi> in the same way that <valsi>lei</valsi> is related to <valsi>le</valsi>. So <jbophrase>lei ci prenu</jbophrase> is a group of specific individuals whom the speaker describes as persons, whereas <jbophrase>loi ci prenu</jbophrase> is a group of three genuine persons, with no indication of which ones. Here is an example of <valsi>loi</valsi>:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-T1pF">
       <title><anchor xml:id="c6e3d3" /></title>
@@ -1351,7 +1351,7 @@
   </section>
   <section xml:id="section-sumti-qualifiers">
     <title><anchor xml:id="c6s10" />sumti qualifiers</title>
-    <para>      The following cmavo are discussed in this section:      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>list of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>NAhE+BO construct</primary><secondary>introduction</secondary>      </indexterm>
+    <para>      The following cmavo are discussed in this section:      <indexterm type="general"><primary><phrase xml:lang="jbo">sumti</phrase> qualifiers</primary><secondary>list of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">NAhE</phrase>+<phrase xml:lang="jbo">BO</phrase> construct</primary><secondary>introduction</secondary>      </indexterm>
     </para>
     <cmavo-list>
       <cmavo-entry>
@@ -1487,7 +1487,7 @@
     <para>By bringing in a sumti qualifier, we turn a false sentence (<xref linkend="example-random-id-6W3v" />), one that follows its literal English equivalent too closely, into a true sentence (<xref linkend="example-random-id-Ajty" />), and we don't have to change it much to do so; in particular, the structure stays the same. Most sumti qualifiers do this general kind of job.</para>
     <para><indexterm type="general"><primary>symbol</primary><secondary>referring to with &quot;<phrase xml:lang="jbo">lu'e</phrase>&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>lu'e</primary><secondary>effect of on meaning</secondary>
-      </indexterm>The sumti qualifier <valsi>lu'e</valsi> provides the converse operation: prefixed to a sumti referring to some thing, it produces a sumti referring to a sign or symbol for that thing. For example,<indexterm type="lojban-word"><primary>lu'e</primary><secondary>as short for &quot;le sinxa be&quot;</secondary>
+      </indexterm>The sumti qualifier <valsi>lu'e</valsi> provides the converse operation: prefixed to a sumti referring to some thing, it produces a sumti referring to a sign or symbol for that thing. For example,<indexterm type="lojban-word"><primary>lu'e</primary><secondary>as short for &quot;<phrase xml:lang="jbo">le sinxa be</phrase>&quot;</secondary>
       </indexterm></para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-7ytm">
       <title>

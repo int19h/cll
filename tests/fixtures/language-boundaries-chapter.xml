@@ -68,6 +68,17 @@
         <tertiary>German <phrase xml:lang="de">ß</phrase> in words</tertiary>
       </indexterm>
       <indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary></indexterm>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">jek</phrase>s</primary>
+        <secondary>compared with <phrase xml:lang="jbo">gek</phrase>s</secondary>
+      </indexterm>
+      <indexterm type="general"><primary>fourteen &quot;e&quot;s</primary></indexterm>
+      <indexterm type="lojban-word"><primary>se du'u</primary></indexterm>
+      <indexterm type="lojban-word"><primary>du'u</primary>
+        <secondary>place structure of &quot;<phrase xml:lang="jbo">se du'u</phrase>&quot;</secondary>
+      </indexterm>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">mi</phrase>-series</primary>
+        <secondary>contrasted with the <phrase xml:lang="jbo">ti</phrase>-series</secondary>
+      </indexterm>
       These index labels have independently marked language boundaries.
     </para>
   </section>

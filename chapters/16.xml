@@ -267,9 +267,9 @@
     <para role="indent">
 
 
-      <indexterm type="lojban-word"><primary>da prami de</primary><secondary>contrasted with &quot;da prami da&quot;</secondary>
+      <indexterm type="lojban-word"><primary>da prami de</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">da prami da</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>da prami da</primary><secondary>contrasted with &quot;da prami de&quot;</secondary>
+      <indexterm type="lojban-word"><primary>da prami da</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">da prami de</phrase>&quot;</secondary>
       </indexterm>
       What
       <xref linkend="example-random-id-wBYE" />
@@ -2611,7 +2611,7 @@
       </indexterm>
       <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by &quot;<phrase xml:lang="jbo">.i</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by <phrase xml:lang="jbo">ijeks</phrase></secondary>
+      <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by <phrase xml:lang="jbo">ijek</phrase>s</secondary>
       </indexterm>
       In general, the scope of a prenex that precedes a sentence extends to following sentences that are joined by ijeks (explained in
       <xref linkend="section-bridi-connection" />) such as the

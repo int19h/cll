@@ -1811,9 +1811,9 @@
       do not occupy selbri places, despite appearances.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>vo'a-series</primary><secondary>referring to individual <phrase xml:lang="jbo">sumti</phrase> of a <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">vo'a</phrase>-series</primary><secondary>referring to individual <phrase xml:lang="jbo">sumti</phrase> of a <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>go'i-series</primary><secondary>referring to individual <phrase xml:lang="jbo">sumti</phrase> of a <phrase xml:lang="jbo">bridi</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>referring to individual <phrase xml:lang="jbo">sumti</phrase> of a <phrase xml:lang="jbo">bridi</phrase></secondary>
       </indexterm>
       As a result, the regular mechanisms (involving the go'i-series and the vo'a-series, explained in
       <xref linkend="section-ri-gohi-series" />

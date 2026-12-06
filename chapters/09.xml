@@ -821,7 +821,7 @@
     <para>
       <indexterm type="lojban-word"><primary>se klama</primary><secondary>place structure of</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>klama</primary><secondary>place structure of &quot;se <phrase xml:lang="jbo">klama</phrase>&quot;</secondary>
+      <indexterm type="lojban-word"><primary>klama</primary><secondary>place structure of &quot;<phrase xml:lang="jbo">se klama</phrase>&quot;</secondary>
       </indexterm>
       Here are the place structures of
       <jbophrase>se klama</jbophrase>:
@@ -2218,7 +2218,7 @@
       is.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>fi'o modal followed by selbri</primary><secondary>effect on eliding &quot;<phrase xml:lang="jbo">fe'u</phrase>&quot; in &quot;<phrase xml:lang="jbo">fi'o</phrase>&quot;-modal followed by <phrase xml:lang="jbo">selbri</phrase></secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">fi'o</phrase> modal followed by <phrase xml:lang="jbo">selbri</phrase></primary><secondary>effect on eliding &quot;<phrase xml:lang="jbo">fe'u</phrase>&quot; in &quot;<phrase xml:lang="jbo">fi'o</phrase>&quot;-modal followed by <phrase xml:lang="jbo">selbri</phrase></secondary>
       </indexterm>
       If the modal preceding a selbri is constructed using
       <valsi>fi'o</valsi>, then
@@ -2560,7 +2560,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>me'a</primary><secondary>avoiding in favor of &quot;semau&quot;</secondary>
+      <indexterm type="lojban-word"><primary>me'a</primary><secondary>avoiding in favor of &quot;<phrase xml:lang="jbo">semau</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>mau</primary><secondary>avoiding in favor of &quot;<phrase xml:lang="jbo">seme'a</phrase>&quot;</secondary>
       </indexterm>

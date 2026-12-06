@@ -38,8 +38,8 @@ module EpubGlossary
         unless definition&.matches?('li.glossdef') && definition.element_children.first&.name == 'p'
           abort "#{path}: no definition paragraph for #{term['id']}"
         end
-        # The indented dd layout lives outside the pop-up target. The
-        # appendix places this list item in its own grid column.
+        # A reader may copy this row into a pop-up along with the
+        # definition. Let the headword mark the entry in the appendix.
         definition['class'] = (definition['class'].split - ['dd']).join(' ')
         list = definition.parent
         list['class'] = (list['class'].to_s.split | ['epub-glossary-entries']).join(' ')

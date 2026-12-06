@@ -25,12 +25,12 @@ function glossaryGeometry(epub) {
     const target = document.querySelector(`#def-valsi-${word}`);
     const list = target.closest('ul');
     const term = target.parentElement.previousElementSibling;
+    const previous = term.previousElementSibling;
     const paragraph = target.querySelector('p');
     const attributes = ['marginInlineStart', 'marginInlineEnd', 'paddingInlineStart', 'paddingInlineEnd',
       'textIndent', 'columnCount', 'columnGap', 'listStyleType', 'listStylePosition'];
 
     // Model a reader retaining the list, row and definition's offsets.
-    // Column placement belongs to the live appendix grid, outside this copy.
     const panel = document.createElement('aside');
     panel.style.cssText = 'position:fixed; top:0; left:0; width:100%; margin:0; padding:0';
     let copy = target.cloneNode(true);
@@ -53,8 +53,11 @@ function glossaryGeometry(epub) {
     const result = {
       word, styles, inset: anchor.getBoundingClientRect().left - panel.getBoundingClientRect().left,
       textInset: range.getClientRects()[0].left - panel.getBoundingClientRect().left,
-      appendixInset: term.getBoundingClientRect().left - list.getBoundingClientRect().left,
-      appendixGutter: target.getBoundingClientRect().left - term.getBoundingClientRect().left,
+      listDisplay: getComputedStyle(list).display,
+      termWeight: Number(getComputedStyle(term.querySelector('.glossterm')).fontWeight),
+      definitionWeight: Number(getComputedStyle(paragraph).fontWeight),
+      termMargin: parseFloat(getComputedStyle(term).marginTop),
+      entryGap: previous ? term.getBoundingClientRect().top - previous.getBoundingClientRect().bottom : null,
       indent: getComputedStyle(paragraph).textIndent,
       em: parseFloat(getComputedStyle(list).fontSize),
     };
@@ -72,11 +75,12 @@ async function main() {
   try {
     for (const width of [320, 390]) {
       const page = await browser.newPage({viewport: {width, height: 900}, javaScriptEnabled: false});
-      for (const [format, file] of [['epub', epub], ['html', html]]) {
+      for (const [format, file, withoutGrid = false] of [['epub', epub], ['epub', epub, true], ['html', html]]) {
         await page.goto(pathToFileURL(resolve(file)).href);
+        if (withoutGrid) await page.addStyleTag({content: 'ul.epub-glossary-entries { display: block !important; }'});
         await page.evaluate(() => document.fonts.ready);
         const result = await page.evaluate(glossaryGeometry, format === 'epub');
-        console.log(JSON.stringify({engine, format, width, ...result}));
+        console.log(JSON.stringify({engine, format, width, withoutGrid, ...result}));
         if (mode === '--measure') continue;
         assert(result.css, 'the publication stylesheet must be loaded');
         for (const {word, right, examples} of result.wrap) {
@@ -89,8 +93,10 @@ async function main() {
         for (const copy of result.copies) {
           assert.equal(copy.indent, '0px');
           assert(Math.abs(copy.inset) < 1 && Math.abs(copy.textInset) < 2, JSON.stringify(copy));
-          assert(Math.abs(copy.appendixInset - 1.75 * copy.em) < 1, JSON.stringify(copy));
-          assert(Math.abs(copy.appendixGutter - 2 * copy.em) < 1, JSON.stringify(copy));
+          if (withoutGrid) assert.equal(copy.listDisplay, 'block');
+          assert(copy.termWeight > copy.definitionWeight, JSON.stringify(copy));
+          assert.equal(copy.termMargin, 0.5 * copy.em);
+          if (copy.entryGap !== null) assert(copy.entryGap >= copy.termMargin - 1, JSON.stringify(copy));
           for (const s of copy.styles) {
             assert.equal(s.columnCount, 'auto', JSON.stringify(s));
             if (['ul', 'li'].includes(s.tag)) assert.equal(s.listStyleType, 'none', JSON.stringify(s));

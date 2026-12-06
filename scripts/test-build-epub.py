@@ -675,7 +675,8 @@ class EpubAssets(unittest.TestCase):
                 definition = targets[1]
                 self.assertEqual(definition.tag.split('}')[-1], 'div')
                 self.assertIsNone(definition.get('class'))
-                neutral_row = glossary.find(f'.//{{*}}li/{{*}}div[@id="{definition.get('id')}"]/..')
+                definition_id = definition.get('id')
+                neutral_row = glossary.find(f'.//{{*}}li/{{*}}div[@id="{definition_id}"]/..')
                 self.assertEqual(neutral_row.get('class'), 'glossdef')
                 self.assertIsNone(definition.get('style'))
                 self.assertEqual([''.join(p.itertext()).strip() for p in definition],

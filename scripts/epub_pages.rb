@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Rewrite ePub content pages into the HTML5 contract (issue #209).
-# The stylesheet writes the navigation document. Only protect its fractions.
+# The stylesheet writes the navigation document. Apply the same MathML fixes there.
 
 require 'nokogiri'
 require_relative 'util'
@@ -13,6 +13,7 @@ XHTML = 'http://www.w3.org/1999/xhtml'
 EPUB_NS = 'http://www.idpf.org/2007/ops'
 MATHML = 'http://www.w3.org/1998/Math/MathML'
 MATH_NAMESPACES = { 'm' => MATHML }.freeze
+INVISIBLE_OPERATORS = /\A[\u2061-\u2064]\z/
 PARSE = Nokogiri::XML::ParseOptions::STRICT | Nokogiri::XML::ParseOptions::NONET
 
 def fail!(message)
@@ -26,7 +27,7 @@ rescue Nokogiri::XML::SyntaxError => error
   fail!("#{path}: #{error.message.to_s.strip}")
 end
 
-def protect_fraction_rows(node)
+def protect_math(node)
   # Play Books stacks the children of an mrow placed directly in an mfrac.
   # An attribute-free mpadded protects both inline and display operands.
   rows = node.xpath('.//m:mfrac/m:mrow', MATH_NAMESPACES)
@@ -36,7 +37,20 @@ def protect_fraction_rows(node)
     row.add_previous_sibling(padding)
     padding.add_child(row)
   end
-  !rows.empty?
+  # Play Books adds width to invisible operators even with zero side spacing.
+  # A zero-width box removes that gap while retaining the operator token.
+  operators = node.xpath('.//m:math//m:mo', MATH_NAMESPACES).select do |operator|
+    INVISIBLE_OPERATORS.match?(operator.text.strip)
+  end
+  operators.each do |operator|
+    operator['lspace'] = '0'
+    operator['rspace'] = '0'
+    padding = node.document.create_element('mpadded', width: '0')
+    padding.namespace = operator.namespace
+    operator.add_previous_sibling(padding)
+    padding.add_child(operator)
+  end
+  !rows.empty? || !operators.empty?
 end
 
 def group_display_clauses(math)
@@ -95,7 +109,7 @@ if ARGV.first == '--nav'
   ARGV.shift
   navigation = ARGV.shift || fail!('--nav requires the packaged navigation path')
   document = read_page(navigation)
-  File.write(navigation, document.to_xml) if protect_fraction_rows(document)
+  File.write(navigation, document.to_xml) if protect_math(document)
 end
 
 fail!('usage: ruby scripts/epub_pages.rb [--nav TOC.xhtml] PAGE.html ...') if ARGV.empty?
@@ -130,7 +144,7 @@ documents = ARGV.to_h do |path|
     current = node['class']
     node['class'] = current.nil? || current.empty? ? old_name : "#{old_name} #{current}"
   end
-  protect_fraction_rows(body)
+  protect_math(body)
   body.xpath('.//m:math[@display="block"]', MATH_NAMESPACES).each { |math| pack_display_math(math) }
   EpubDiagrams.mark(body)
   [path, document]

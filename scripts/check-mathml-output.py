@@ -12,6 +12,7 @@ EPUB_TYPE = '{http://www.idpf.org/2007/ops}type'
 XHTML_BODY = '{http://www.w3.org/1999/xhtml}body'
 MATHML = '{http://www.w3.org/1998/Math/MathML}'
 MATH = MATHML + 'math'
+INVISIBLE_OPERATORS = set('\u2061\u2062\u2063\u2064')
 PAGE_EXTENSIONS = {'.html', '.xhtml'}
 INLINE = set('a abbr b bdi bdo cite code del em i ins kbd q s samp small span strong sub sup time u var'.split())
 XML_WHITESPACE = " \t\r\n"
@@ -141,6 +142,12 @@ def detached_text(events, index, direction):
     return False
 
 
+def invisible_operator_is_boxed(operator, parent):
+    return (parent.tag == MATHML + 'mpadded' and parent.attrib == {'width': '0'} and list(parent) == [operator]
+            and not (parent.text or '').strip(XML_WHITESPACE) and not (operator.tail or '').strip(XML_WHITESPACE)
+            and operator.get('lspace') == '0' and operator.get('rspace') == '0')
+
+
 def check(path, required, expected_displays=None):
     counts = Counter()
     sources = Counter()
@@ -174,6 +181,11 @@ def check(path, required, expected_displays=None):
                 equation = display_container(node, parents) if epub_page else None
                 if epub_page and node.find(f'.//{MATHML}mfrac/{MATHML}mrow') is not None:
                     problem('EPUB MathML with an unboxed fraction row')
+                if epub_page:
+                    for operator in node.iter(MATHML + 'mo'):
+                        token = ''.join(operator.itertext()).strip(XML_WHITESPACE)
+                        if token in INVISIBLE_OPERATORS and not invisible_operator_is_boxed(operator, parents[operator]):
+                            problem('EPUB MathML with an invisible operator outside its zero-width box')
                 if epub_page and (not inline_math(node) or equation is not None):
                     epub_displays.add(node)
                     if remaining is not None:

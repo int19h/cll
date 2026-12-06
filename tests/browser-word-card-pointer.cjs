@@ -21,6 +21,9 @@ async function open(page, x, side, mode = '', input = 'keyboard') {
     if (mode === 'wrap') {
       host.style[x] = '35px';
     }
+    if (mode === 'short-word') {
+      host.style.left = innerWidth === 390 ? '16px' : '48px';
+    }
     if (mode === 'outside-card') {
       host.style.left = '0';
       host.style.width = '10px';
@@ -34,8 +37,9 @@ async function open(page, x, side, mode = '', input = 'keyboard') {
     const link = document.createElement('a');
     link.id = 'pointer-word';
     link.className = 'glossterm';
-    link.href = '#valsi-bridi';
-    link.textContent = mode === 'outside-card' ? 'a' : 'bridi';
+    const name = mode === 'scroll-refresh' ? 'klama' : 'bridi';
+    link.href = `#valsi-${name}`;
+    link.textContent = { 'outside-card': 'a', 'short-word': 'y' }[mode] ?? name;
     if (mode === 'edited') {
       link.innerHTML = `<em lang="jbo"><del>kla</del><ins>ma</ins><span class="deleted">nu</span><span class="added"><span lang="jbo" style="color: red; background: orange">cu</span><math mathcolor="red" mathbackground="orange"><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>y</mi></mrow></math></span></em>`;
     }
@@ -59,7 +63,7 @@ async function open(page, x, side, mode = '', input = 'keyboard') {
       if (mode === 'offscreen') link.parentElement.style.top = '-60px';
     }, mode);
   }
-  const card = page.getByRole('dialog', {name: 'bridi: glossary entry'});
+  const card = page.getByRole('dialog', {name: `${mode === 'scroll-refresh' ? 'klama' : 'bridi'}: glossary entry`});
   await card.waitFor();
   assert(await word.evaluate((link, original) => link.classList.contains('word-card-active') &&
     getComputedStyle(link).backgroundColor !== original, original), 'Opening must highlight the word');
@@ -79,13 +83,14 @@ async function checkPointer({word, card}, side, mode, palette) {
       chip.remove();
       return result;
     };
+    const cardStyle = getComputedStyle(document.querySelector('.word-card'));
     return {
       lines: Array.from(link.getClientRects()).filter(rect => rect.width && rect.height).map(rect => rect.toJSON()),
       side: link.dataset.wordCardPointer,
       x: parseFloat(pseudo.left), y: parseFloat(pseudo.top), content: pseudo.content, position: pseudo.position,
       edges: [pseudo.borderTopWidth, pseudo.borderRightWidth, pseudo.borderBottomWidth, pseudo.borderLeftWidth],
       arrowPaper: pseudo.backgroundColor, arrowEdge: pseudo.borderTopColor,
-      cardPaper: getComputedStyle(document.querySelector('.word-card')).backgroundColor,
+      cardPaper: cardStyle.backgroundColor, cardInk: cardStyle.color,
       highlight: [getComputedStyle(link).backgroundColor, getComputedStyle(link).color],
       systemHighlight: sample('Highlight', 'HighlightText'), systemArrow: sample('Canvas', 'CanvasText'),
       column: document.querySelector('section.section')?.getBoundingClientRect().toJSON(),
@@ -110,7 +115,9 @@ async function checkPointer({word, card}, side, mode, palette) {
   if (mode === 'column') {
     assert(Math.min(Math.abs(line.left - result.column.left), Math.abs(line.right - result.column.right)) < 1);
   }
-  assert(Math.abs(result.x - midpoint) <= (mode === 'wrap' ? 1 : 7), JSON.stringify({box, midpoint, result}));
+  const tolerance = ['wrap', 'short-word'].includes(mode) ? 1 : 7;
+  if (mode === 'short-word') console.log('short word geometry', {midpoint, tip: result.x, cardLeft: box.x});
+  assert(Math.abs(result.x - midpoint) <= tolerance, `Pointer misses word center: ${JSON.stringify({box, midpoint, result})}`);
   assert(result.x >= box.x + 9 && result.x <= box.x + box.width - 9, JSON.stringify({box, result}));
   assert(Math.abs(result.y - (side === 'top' ? box.y : box.y + box.height)) < 1);
   assert(side === 'top' ? result.y > line.bottom : result.y < line.top);
@@ -119,9 +126,35 @@ async function checkPointer({word, card}, side, mode, palette) {
     assert.deepEqual(result.highlight, result.systemHighlight, 'Expected the system highlight on the active word');
     assert.deepEqual([result.arrowPaper, result.arrowEdge], result.systemArrow);
   } else {
+    const dark = palette === 'dark';
     assert.equal(result.arrowPaper, result.cardPaper);
-    assert.equal(result.arrowPaper, palette === 'dark' ? 'rgb(38, 38, 36)' : 'rgb(255, 255, 255)');
+    assert.equal(result.cardPaper, dark ? 'rgb(38, 38, 36)' : 'rgb(255, 255, 255)', 'Expected the page scheme for the card');
+    assert.equal(result.cardInk, dark ? 'rgb(228, 225, 218)' : 'rgb(0, 0, 0)');
+    assert.equal(result.highlight[0], dark ? 'rgba(136, 189, 220, 0.24)' : 'rgba(11, 72, 107, 0.16)');
   }
+}
+
+async function checkScrollRefresh(page, engine, output) {
+  await page.setViewportSize({width: 390, height: 260});
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const {word, card} = await open(page, 'left', 'top', 'scroll-refresh');
+  const before = await card.evaluate(element => {
+    element.scrollTop = 40;
+    return {offset: element.scrollTop, top: element.getBoundingClientRect().top};
+  });
+  assert.equal(before.offset, 40, 'The fixture card must be tall enough to scroll');
+  if (output) await page.screenshot({path: resolve(output, `${engine}-scroll-refresh-before.png`)});
+  await word.evaluate(link => { link.parentElement.style.top = '60px'; });
+  await page.waitForFunction(top => {
+    const card = document.querySelector('.word-card');
+    return card && card.getBoundingClientRect().top !== top;
+  }, before.top);
+  const after = await card.evaluate(element => ({
+    offset: element.scrollTop, top: element.getBoundingClientRect().top,
+  }));
+  if (output) await page.screenshot({path: resolve(output, `${engine}-scroll-refresh-after.png`)});
+  console.log(engine, 'scroll on placement refresh', {before, after});
+  assert.equal(after.offset, before.offset, 'Repositioning must preserve the scroll position');
 }
 
 async function checkLateAudio(page, engine, output) {
@@ -299,10 +332,28 @@ async function main() {
               .map(sheet => new URL(sheet.href).pathname.split('/').at(-1))), ['final.css', 'word-cards.css']);
             const mode = palette === 'forced' ? 'edited' : '';
             const card = await open(page, 'left', 'top', mode, input);
-            await checkPointer(card, 'top', '', palette);
+            await checkPointer(card, 'top', '', palette === 'forced' ? palette : 'light');
             const label = `${engine}-comparison-${palette}-${input}`;
             if (mode === 'edited') await checkEditedPaint(page, card.word, label, output);
             if (output) await page.screenshot({path: resolve(output, `${label}.png`)});
+            console.log(label, 'passed');
+          }, pathToFileURL(file).href);
+        }
+      }
+      for (const system of ['light', 'dark']) {
+        for (const scheme of ['', 'light dark', 'light', 'dark']) {
+          await visit(390, system, async page => {
+            const dark = scheme === 'dark' || (scheme === 'light dark' && system === 'dark');
+            const settings = await page.evaluate(({scheme, system}) => {
+              document.documentElement.style.colorScheme = scheme;
+              return [getComputedStyle(document.documentElement).colorScheme,
+                matchMedia(`(prefers-color-scheme: ${system})`).matches];
+            }, {scheme, system});
+            assert.deepEqual(settings, [scheme || 'normal', true]);
+            const label = `${engine}-root-${(scheme || 'none').replace(' ', '-')}-system-${system}`;
+            const card = await open(page, 'left', 'top');
+            if (output) await page.screenshot({path: resolve(output, `${label}.png`)});
+            await checkPointer(card, 'top', '', dark ? 'dark' : 'light');
             console.log(label, 'passed');
           }, pathToFileURL(file).href);
         }
@@ -324,6 +375,9 @@ async function main() {
     });
   }
   try {
+    await visit(390, 'light', page => checkScrollRefresh(page, engine, output));
+    await position(390, 'left', 'top', 'short-word');
+    await position(1280, 'left', 'top', 'short-word');
     await visit(390, 'forced', page => checkTouchPaint(page, engine, output), url, true);
     await visit(320, 'light', page => checkLateAudio(page, engine, output));
     await comparisons();

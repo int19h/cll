@@ -11,22 +11,13 @@
 
   @supports (color: light-dark(white, black)) {
     .word-card, .word-card-active {
-      color-scheme: light dark;
       --word-card-paper: light-dark(#fff, #262624);
       --word-card-text: light-dark(black, #e4e1da);
       --word-card-edge: light-dark(#8c8c8c, #6a6864);
       --word-card-link: light-dark(#0b486b, #88bddc);
-      --word-card-tint: light-dark(rgba(11, 72, 107, 0.16), rgba(136, 189, 220, 0.30));
+      --word-card-tint: light-dark(rgba(11, 72, 107, 0.16), rgba(136, 189, 220, 0.24));
       --word-card-shadow-near: light-dark(rgba(0, 0, 0, 0.10), rgba(0, 0, 0, 0.45));
       --word-card-shadow-far: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
-    }
-
-    :root[data-theme="light"] :is(.word-card, .word-card-active) {
-      color-scheme: light;
-    }
-
-    :root[data-theme="dark"] :is(.word-card, .word-card-active) {
-      color-scheme: dark;
     }
   }
 

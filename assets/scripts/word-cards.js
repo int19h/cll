@@ -118,6 +118,7 @@
 
   function place(state) {
     const {card, link} = state;
+    const {scrollTop, scrollLeft} = card;
     const viewport = document.documentElement;
     const visual = window.visualViewport;
     const minX = visual?.offsetLeft ?? 0;
@@ -125,6 +126,7 @@
     const viewWidth = Math.min(viewport.clientWidth, visual?.width ?? viewport.clientWidth);
     const maxY = minY + Math.min(viewport.clientHeight, visual?.height ?? viewport.clientHeight);
     const bounds = link.getBoundingClientRect();
+    const lines = linkLines(link);
     const margin = narrow.matches ? 16 : edge;
     const width = Math.max(0, viewWidth - 2 * margin);
     card.style.maxWidth = `${width}px`;
@@ -141,15 +143,16 @@
     }
     card.style.maxHeight = `${Math.max(0, state.above ? above : below)}px`;
     const {width: cardWidth, height: cardHeight} = card.getBoundingClientRect();
-    const left = narrow.matches ? margin : Math.max(margin, Math.min(bounds.left - minX, viewWidth - margin - cardWidth));
+    const line = state.above ? lines[0] : lines[lines.length - 1];
+    const middle = line && (line.left + line.right) / 2;
+    const start = narrow.matches ? minX + margin : bounds.left;
+    const left = Math.max(minX + edge, Math.min(start, (middle ?? bounds.left) - pointerInset,
+      minX + viewWidth - margin - cardWidth));
     const top = state.above ? aboveEnd - cardHeight : belowStart;
-    card.style.left = `${minX + left}px`;
+    card.style.left = `${left}px`;
     card.style.top = `${Math.max(minY + edge, Math.min(top, maxY - edge - cardHeight))}px`;
 
-    const lines = linkLines(link);
-    const line = state.above ? lines[0] : lines[lines.length - 1];
     const box = card.getBoundingClientRect();
-    const middle = line && (line.left + line.right) / 2;
     if (line && line.bottom > minY && line.top < maxY && middle >= minX && middle <= minX + viewWidth &&
         middle >= box.left && middle <= box.right && box.width >= 2 * pointerInset) {
       const x = Math.max(box.left + pointerInset, Math.min(middle, box.right - pointerInset));
@@ -162,6 +165,8 @@
 
     if (card.scrollHeight > card.clientHeight || card.scrollWidth > card.clientWidth) card.tabIndex = 0;
     else card.removeAttribute('tabindex');
+    card.scrollTop = scrollTop;
+    card.scrollLeft = scrollLeft;
     state.geometry = placementGeometry(lines, box);
   }
 

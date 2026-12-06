@@ -230,11 +230,10 @@ async function checkStylesheetFallback(context, url, mode, scheme, forced) {
   const card = page.locator('.word-card');
   await card.waitFor();
   if (!forced) {
-    const expected = missingTheme && scheme === 'dark' ? ['rgb(38, 38, 36)', palette.dark[1]] : palette.light;
     assert.deepEqual(await card.evaluate(element => {
       const style = getComputedStyle(element);
       return [style.backgroundColor, style.color];
-    }), expected);
+    }), palette.light);
   }
   if (screenshots) {
     const label = [mode.replaceAll(' ', '-'), forced ? 'forced' : 'normal', scheme].join('-');

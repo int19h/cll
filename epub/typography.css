@@ -21,14 +21,15 @@ ul.epub-glossary-entries {
   list-style: none;
 }
 
-ul.epub-glossary-entries li.dt {
+ul.epub-glossary-entries .dt {
   font-weight: bold;
   margin-top: 0.5em;
 }
 
-ul.epub-glossary-entries li.dt + li.glossdef {
-  page-break-before: avoid;
-  break-before: avoid;
+ul.epub-glossary-entries > .glossary-entry {
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
 }
 
 h1 {

@@ -270,6 +270,54 @@ class EpubAssets(unittest.TestCase):
                         if 'style' in node.attrib:
                             check_css(node.get('style'), f'{name}: style attribute', inline=True)
 
+    def check_hidden_glossary_links(self, archive):
+        import tinycss2
+
+        from epub_css import selector_text
+
+        def hiding_selectors(rules):
+            for rule in rules:
+                if rule.type not in ('qualified-rule', 'at-rule') or rule.content is None:
+                    continue
+                nested = tinycss2.parse_blocks_contents(rule.content, skip_whitespace=True, skip_comments=True)
+                if rule.type == 'qualified-rule' and any(
+                    item.type == 'declaration' and (item.lower_name, selector_text(item.value).lower()) in {
+                        ('display', 'none'), ('visibility', 'hidden'), ('visibility', 'collapse'),
+                        ('content-visibility', 'hidden'),
+                    } for item in nested
+                ):
+                    # A comma inside a function is part of the selector.
+                    selector = []
+                    for token in rule.prelude:
+                        if token.type == 'literal' and token.value == ',':
+                            yield selector_text(selector)
+                            selector = []
+                        else:
+                            selector.append(token)
+                    yield selector_text(selector)
+                yield from hiding_selectors(nested)
+
+        hidden_css = set()
+        for member in archive.namelist():
+            if member.endswith('.css'):
+                rules = tinycss2.parse_stylesheet(archive.read(member).decode(), skip_whitespace=True)
+                hidden_css.update(hiding_selectors(rules))
+
+        # Breaks, rules and empty definitions cannot contain word links.
+        # The release separator is a literal glyph, hidden only in print.
+        non_containers = {
+            'br.example-break', 'br.table-break', 'div.index dd:empty',
+            '.article > .titlepage hr', '.book > .titlepage hr', '.book > .titlepage .release-separator',
+        }
+        # Semantic HTML exclusions are independent of publication CSS.
+        intrinsic = {'[hidden]', '[aria-hidden="true"]', '[inert]', 'template', 'dialog:not([open])'}
+        exclusions = subprocess.check_output(
+            ['ruby', '-r', str(SOURCE / 'scripts/epub_glossary.rb'), '-e',
+             'puts EpubGlossary::HIDDEN_CONTAINERS'], text=True,
+        ).strip().split(', ')
+        self.assertEqual(hidden_css - non_containers, set(exclusions) - intrinsic,
+                         'Review CSS hiding rules and glossary-link exclusions together')
+
     def test_css_guard_rejects_comments_and_unknown_attribute_selectors(self):
         from epub_css import check_css
 
@@ -457,7 +505,7 @@ class EpubAssets(unittest.TestCase):
 <dl><dt id="valsi-cadzu">cadzu</dt><dd class="glossdef"><p>walks</p></dd>
 <dt id="valsi-klama">klama</dt><dd class="glossdef">
 <p><span class="math-keep"><span class="math-nobreak"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math></span>-way</span> comes/goes</p>
-<p><em lang="jbo">mi klama</em> — I go.</p></dd>
+<p><em lang="jbo">mi klama</em> — I go.<img src="assets/media/chapter-2-diagram.svg.png" alt="Example diagram"/></p></dd>
 <dt id="valsi-zasti">zasti</dt><dd class="glossdef"><p>exists</p></dd></dl>
 <p><a class="glossterm" href="#valsi-klama">klama</a></p>
 </section></body></html>
@@ -535,6 +583,7 @@ class EpubAssets(unittest.TestCase):
             prepared_at = tool_stamp.stat().st_mtime_ns
             with zipfile.ZipFile(build / 'cll.epub') as archive:
                 self.check_stylesheets(archive)
+                self.check_hidden_glossary_links(archive)
                 self.assertEqual(archive.read('extra.css').decode(),
                                  '\n.fixture.extra { content: "/*string*/"; '
                                  'background-image: url(resource/*url*/.png); --swatch: red blue; }\n')
@@ -695,18 +744,27 @@ class EpubAssets(unittest.TestCase):
                 self.assertIsNotNone(glossary.find('.//{*}a[@href="#def-valsi-klama"]'))
                 targets = [node for node in glossary.iter() if node.get(epub_type) == 'footnote']
                 self.assertEqual([n.get('id') for n in targets], ['def-valsi-cadzu', 'def-valsi-klama'])
-                group = glossary.find('.//{*}li[@id="valsi-zasti"]/..')
-                unlinked = group.findall('{*}li')[-1]
+                entry = glossary.find('.//{*}div[@id="valsi-zasti"]/..')
+                self.assertEqual(entry.get('class'), 'glossary-entry')
+                term, unlinked = entry
+                self.assertEqual(term.get('class'), 'dt')
+                self.assertEqual(unlinked.get('class'), 'glossdef')
                 self.assertEqual(unlinked.findtext('{*}p'), 'exists')
                 definition = targets[1]
                 self.assertEqual(definition.tag.split('}')[-1], 'div')
                 self.assertIsNone(definition.get('class'))
                 definition_id = definition.get('id')
-                neutral_row = glossary.find(f'.//{{*}}li/{{*}}div[@id="{definition_id}"]/..')
+                neutral_row = glossary.find(f'.//{{*}}div[@id="{definition_id}"]/..')
                 self.assertEqual(neutral_row.get('class'), 'glossdef')
                 self.assertIsNone(definition.get('style'))
                 self.assertEqual([''.join(p.itertext()).strip() for p in definition],
                                  ['x-way comes/goes', 'mi klama — I go.'])
+                diagram = definition.find('.//{*}img')
+                self.assertIn('epub-ink-diagram', diagram.get('class', '').split())
+                for declaration in ('max-width: 60%', 'max-height: 350px', 'box-sizing: border-box',
+                                    'padding: 0.2em', 'background-color: #fff',
+                                    'background-image: linear-gradient(#fff, #fff)', 'mix-blend-mode: normal'):
+                    self.assertIn(declaration, diagram.get('style', ''))
                 for paragraph in definition:
                     self.assertIn('overflow-wrap: anywhere', paragraph.get('style', ''))
                     self.assertIn('text-indent: 0', paragraph.get('style', ''))

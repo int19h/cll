@@ -22,7 +22,7 @@ async function open(page, x, side, mode = '', input = 'keyboard') {
       host.style[x] = '35px';
     }
     if (mode === 'short-word') {
-      host.style.left = innerWidth === 390 ? '16px' : '48px';
+      host.style[x] = innerWidth <= 512 ? '16px' : '48px';
     }
     if (mode === 'outside-card') {
       host.style.left = '0';
@@ -377,6 +377,8 @@ async function main() {
   try {
     await visit(390, 'light', page => checkScrollRefresh(page, engine, output));
     await position(390, 'left', 'top', 'short-word');
+    await position(360, 'right', 'top', 'short-word');
+    await position(412, 'right', 'bottom', 'short-word');
     await position(1280, 'left', 'top', 'short-word');
     await visit(390, 'forced', page => checkTouchPaint(page, engine, output), url, true);
     await visit(320, 'light', page => checkLateAudio(page, engine, output));

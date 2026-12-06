@@ -41,7 +41,15 @@ module EpubGlossary
         # definition. Let the headword mark the entry in the appendix.
         definition['class'] = (definition['class'].split - ['dd']).join(' ')
         list = definition.parent
-        list['class'] = (list['class'].to_s.split | ['epub-glossary-entries']).join(' ')
+        list.add_class('epub-glossary-entries')
+        # A single list item gives the reader a block to keep together.
+        entry = document.create_element('li', class: 'glossary-entry')
+        entry.namespace = term.namespace
+        term.add_previous_sibling(entry)
+        term.name = 'div'
+        definition.name = 'div'
+        entry.add_child(term)
+        entry.add_child(definition)
         GlossaryDefinition.style(definition)
         definitions[[File.expand_path(path), term['id']]] = definition
       end

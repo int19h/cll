@@ -12,7 +12,11 @@ module GlossaryDefinition
     'a' => 'color: inherit',
     'a.lang-jbo' => 'font-style: italic',
     '.math-nobreak' => 'display: inline-block; text-indent: 0; white-space: nowrap',
-    '.math-keep' => 'white-space: nowrap'
+    '.math-keep' => 'white-space: nowrap',
+    'img.epub-ink-diagram' =>
+      'display: block; margin-inline: auto; max-width: 60%; max-height: 350px; ' \
+      'box-sizing: border-box; padding: 0.2em; background-color: #fff; ' \
+      'background-image: linear-gradient(#fff, #fff); mix-blend-mode: normal'
   }.freeze
 
   def self.style(node)

@@ -85,7 +85,7 @@ async function checkPointer({word, card}, side, mode, palette) {
       cardPaper: getComputedStyle(document.querySelector('.word-card')).backgroundColor,
       highlight: [getComputedStyle(link).backgroundColor, getComputedStyle(link).color],
       systemHighlight: sample('Highlight', 'HighlightText'), systemArrow: sample('Canvas', 'CanvasText'),
-      column: document.querySelector('section.section').getBoundingClientRect().toJSON(),
+      column: document.querySelector('section.section')?.getBoundingClientRect().toJSON(),
       forced: matchMedia('(forced-colors: active)').matches,
     };
   });
@@ -113,7 +113,7 @@ async function checkPointer({word, card}, side, mode, palette) {
   assert(side === 'top' ? result.y > line.bottom : result.y < line.top);
   if (palette === 'forced') {
     assert(result.forced);
-    assert.deepEqual(result.highlight, result.systemHighlight);
+    assert.deepEqual(result.highlight, result.systemHighlight, 'Expected the system highlight on the active word');
     assert.deepEqual([result.arrowPaper, result.arrowEdge], result.systemArrow);
   } else {
     assert.equal(result.arrowPaper, result.cardPaper);
@@ -136,7 +136,8 @@ async function checkLateAudio(page, engine, output) {
   const after = await word.boundingBox();
   assert(after.y > before.y + 5, 'The new button must wrap the trigger onto the next line');
   if (output) await page.screenshot({path: resolve(output, `${engine}-late-audio-after.png`)});
-  console.log(engine, 'late audio moved the word', before, after, 'open cards:', await card.count());
+  const pointerX = await word.evaluate(link => getComputedStyle(link, '::after').left);
+  console.log(engine, 'late audio moved the word', before, after, 'tip x:', pointerX, 'open cards:', await card.count());
   if (await card.count()) await checkPointer(opened, 'top', '', 'light');
   else assert.equal(await word.getAttribute('data-word-card-pointer'), null);
 }

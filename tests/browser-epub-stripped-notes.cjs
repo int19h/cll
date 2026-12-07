@@ -25,12 +25,13 @@ async function main() {
 
     await page.goto(pathToFileURL(resolve(html)).href);
     await page.evaluate(() => document.fonts.ready);
-    // Keep the trigger visible and avoid scrolling the full single-page book.
+    // Keep the trigger below the reading bar without scrolling the full book.
     await page.evaluate(() => {
       const source = document.querySelector('a.glossterm[href$="#valsi-klama"]');
       const word = source.cloneNode(false);
       word.textContent = 'klama';
-      word.style.cssText = 'position: fixed; left: 16px; top: 16px';
+      const top = (document.getElementById('reading-bar')?.getBoundingClientRect().bottom || 0) + 16;
+      word.style.cssText = `position: fixed; left: 16px; top: ${top}px`;
       document.body.append(word);
     });
     await page.getByRole('link', {name: 'klama', exact: true}).last().hover();

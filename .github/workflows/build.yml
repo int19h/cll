@@ -150,9 +150,16 @@ jobs:
         env:
           CONTAINER_BIN: docker
         run: |
-          bash scripts/build-selected-formats.sh html "$PWD/_artifacts"
+          time bash scripts/build-selected-formats.sh html "$PWD/_artifacts"
           python3 scripts/test-language-boundaries.py --full-book build/xhtml_section_chunks build/xhtml_no_chunks
           python3 scripts/test-index-languages.py build/xhtml_section_chunks build/xhtml_no_chunks
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-width" playwright-core@1.64.1
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-width/node_modules/playwright-core"
+          node "$PLAYWRIGHT_CORE/cli.js" install --with-deps chromium webkit
+          for browser in chromium webkit; do
+            time CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,390 \
+              _artifacts/html/xhtml_section_chunks _artifacts/html/xhtml_no_chunks
+          done
       - name: Upload html
         id: upload_html
         if: ${{ !cancelled() && steps.build_html.outcome == 'success' }}

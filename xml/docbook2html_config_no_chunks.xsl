@@ -9,11 +9,38 @@
 
   <xsl:import href="docbook2html_config_common.xsl"/>
   <xsl:import href="docbook2html_config_xhtml.xsl"/>
+  <xsl:param name="reading.bar" select="true()"/>
+
+  <xsl:template match="*" mode="process.root">
+    <xsl:choose>
+      <xsl:when test="$show.revisionflag != 0"><xsl:apply-imports/></xsl:when>
+      <xsl:otherwise>
+        <xsl:call-template name="user.preroot"/>
+        <xsl:call-template name="root.messages"/>
+        <html>
+          <xsl:call-template name="root.attributes"/>
+          <head>
+            <xsl:call-template name="system.head.content"/>
+            <xsl:call-template name="head.content"/>
+            <xsl:call-template name="user.head.content"/>
+          </head>
+          <body>
+            <xsl:call-template name="body.attributes"/>
+            <xsl:call-template name="reading-body">
+              <xsl:with-param name="content"><xsl:apply-templates select="."/></xsl:with-param>
+              <xsl:with-param name="single" select="true()"/>
+            </xsl:call-template>
+          </body>
+        </html>
+        <xsl:value-of select="$html.append"/>
+        <xsl:call-template name="generate.css.files"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
 
   <!-- Add in the back to book info link -->
   <xsl:template name="user.header.content">
     <xsl:call-template name="back-to-info-link"/>
-    <xsl:call-template name="theme-switch"/>
     <hr/>
   </xsl:template>
   

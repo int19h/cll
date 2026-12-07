@@ -125,7 +125,7 @@ endif
 endif
 
 html_copied_files := $(shell find assets -path assets/fonts/vrude -prune -o -type f -print | LC_ALL=C sort)
-pdf_copied_files := $(shell find assets/css assets/fonts assets/media -type f ! -path 'assets/css/word-cards.css' ! -path 'assets/css/theme.css' ! -path 'assets/css/forced-colors.css' ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
+pdf_copied_files := $(shell find assets/css assets/fonts assets/media -type f ! -path 'assets/css/word-cards.css' ! -path 'assets/css/theme.css' ! -path 'assets/css/forced-colors.css' ! -path 'assets/css/reading-bar.css' ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 epub_copied_files := $(shell find assets/fonts assets/media -type f ! -path 'assets/media/examples/*' ! -path 'assets/media/vreji/*' | LC_ALL=C sort)
 
 .PHONY: all
@@ -199,6 +199,8 @@ xhtml_nochunks: $(builddir)/xhtml_no_chunks.done
 # hide the replacement. html_check builds through the public targets.
 $(builddir)/xhtml_chapter_chunks.done: xsl_file = $(xsl_base)/xhtml5/chunk.xsl
 $(builddir)/xhtml_section_chunks.done: xsl_file = $(xsl_base)/xhtml5/chunk.xsl
+# Allow up to 0.75 MB for the width control and at least 15% for book growth.
+$(builddir)/xhtml_section_chunks.done: offline_budget = --budget 28000000
 $(builddir)/xhtml_no_chunks.done: nochunks = -nochunks
 
 # Archive on every request, including when the rendered files are current.
@@ -227,7 +229,7 @@ xhtml_checker = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),
 $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
 	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)")
 
-$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver
+$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver
 	rm -f "$@"
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	mkdir -p $(builddir)/xhtml_$*_chunks
@@ -245,7 +247,7 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 # Comparison pages include annotations and can include deleted text.
 	$(if $(xhtml_checker),python3 $(xhtml_checker) --expect-cards "$(builddir)/xhtml_$*_chunks")
 ifneq ($(offline),no)
-	scripts/xhtml_postprocess_offline.rb $(builddir)/xhtml_$*_chunks/ scripts/sw.template.js
+	scripts/xhtml_postprocess_offline.rb $(offline_budget) $(builddir)/xhtml_$*_chunks/ scripts/sw.template.js
 endif
 	touch $(builddir)/xhtml_$*_chunks.done
 
@@ -279,7 +281,7 @@ $(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_confi
 	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css assets/css/prince.css > $(builddir)/pdf/final.css
 	
 	cp -pr $(PWD)/assets $(builddir)/pdf/
-	rm -f "$(builddir)/pdf/assets/css/word-cards.css" "$(builddir)/pdf/assets/css/theme.css" "$(builddir)/pdf/assets/css/forced-colors.css"
+	rm -f "$(builddir)/pdf/assets/css/word-cards.css" "$(builddir)/pdf/assets/css/theme.css" "$(builddir)/pdf/assets/css/forced-colors.css" "$(builddir)/pdf/assets/css/reading-bar.css"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/scripts"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/media/examples"
 	$(SAFE_RM_TREE) --root "$(builddir)/pdf" "$(builddir)/pdf/assets/media/vreji"
@@ -312,7 +314,7 @@ $(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_x
 	mkdir -p $(builddir)/weasyprint
 	rm -f $(builddir)/weasyprint/cll-weasyprint.html
 	cp -pr $(PWD)/assets $(builddir)/weasyprint/
-	rm -f "$(builddir)/weasyprint/assets/css/word-cards.css" "$(builddir)/weasyprint/assets/scripts/word-cards.js" "$(builddir)/weasyprint/assets/css/theme.css" "$(builddir)/weasyprint/assets/scripts/theme.js" "$(builddir)/weasyprint/assets/css/forced-colors.css"
+	rm -f "$(builddir)/weasyprint/assets/css/word-cards.css" "$(builddir)/weasyprint/assets/scripts/word-cards.js" "$(builddir)/weasyprint/assets/css/theme.css" "$(builddir)/weasyprint/assets/scripts/theme.js" "$(builddir)/weasyprint/assets/css/forced-colors.css" "$(builddir)/weasyprint/assets/css/reading-bar.css"
 	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css > $(builddir)/weasyprint/final.css
 	xmlto -m xml/docbook2html_config_prince.xsl -o $(builddir)/weasyprint/ -x $(xsl_base)/xhtml5/docbook.xsl xhtml-nochunks $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 	CLL_HTML_FORMAT=none scripts/xhtml_postprocess_cleanup.sh $(builddir)/weasyprint/

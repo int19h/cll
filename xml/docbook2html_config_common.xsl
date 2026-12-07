@@ -699,9 +699,10 @@
     </div>
   </xsl:template>
 
+  <xsl:variable name="book.info.url" select="'http://www.lojban.org/cll'"/>
   <xsl:template name="back-to-info-link">
     <div class="back-to-info-link">
-      <a accesskey="b" href="http://www.lojban.org/cll">Book Info Page</a>
+      <a accesskey="b" href="{$book.info.url}">Book Info Page</a>
     </div>
   </xsl:template>
 

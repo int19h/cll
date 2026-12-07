@@ -60,6 +60,7 @@ class HtmlHeadTest(unittest.TestCase):
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:include href="{STYLESHEET.as_uri()}"/>
   <xsl:param name="show.revisionflag" select="0"/>
+  <xsl:param name="reading.bar" select="true()"/>
   <xsl:template match="/">
     <page>
       <xsl:call-template name="user.head.content"/>
@@ -77,10 +78,12 @@ class HtmlHeadTest(unittest.TestCase):
                 theme_style = page.find(f'{XHTML}link[@href="assets/css/theme.css"]')
                 forced_style = page.find(f'{XHTML}link[@href="assets/css/forced-colors.css"]')
                 fallback = page.find(f'{XHTML}style')
+                reading_style = page.find(f'{XHTML}link[@href="assets/css/reading-bar.css"]')
+                reading_print = page.find(f'{XHTML}style[@id="reading-print"]')
                 switch = page.find(f'{XHTML}div[@class="theme-switch"]')
                 if revisionflag == '1':
-                    self.assertEqual((theme_meta, theme_script, theme_style, forced_style, fallback, switch),
-                                     (None,) * 6)
+                    self.assertEqual((theme_meta, theme_script, theme_style, forced_style, fallback, switch,
+                                      reading_style, reading_print), (None,) * 8)
                 else:
                     self.assertEqual(theme_meta.get('content'), 'light dark')
                     self.assertIsNone(theme_script.get('defer'))
@@ -96,6 +99,8 @@ class HtmlHeadTest(unittest.TestCase):
                     self.assertLess(elements.index(fallback), elements.index(theme_style))
                     self.assertLess(elements.index(theme_style), elements.index(forced_style))
                     self.assertEqual(switch.get('hidden'), 'hidden')
+                    self.assertEqual(reading_style.get('media'), 'screen')
+                    self.assertEqual(reading_print.get('media'), 'print')
 
     def test_fraction_thickness_preserves_explicit_values(self):
         source = '<math xmlns="http://www.w3.org/1998/Math/MathML">' \

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const {chromium} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const {readFontRules} = require('./screen-font-size-rules.cjs');
+const {themeControls, chooseTheme} = require('./reading-theme-controls.cjs');
 
 const referenceWidth = 900;
 const phoneWidth = 390;
@@ -10,9 +11,8 @@ const tolerance = 0.02;
 const requiredSelectors = [
   'p', '.interlinear-gloss-example span.comment', '.varname', 'table.cmavo-list td',
   '.glossary dt', '.indexdiv dt', '.book > .titlepage h1.title',
-  '.navheader a', '.back-to-info-link a', '.hangul', 'code.filename',
+  '#reading-bar a', '.reading-title', '.hangul', 'code.filename',
   'button.tutci', '.word-card > p',
-  '.theme-switch button[aria-pressed="true"]',
 ];
 
 function readSizes({scope, rules, requiredSelectors}) {
@@ -101,7 +101,9 @@ async function measurePage(page, cdp, url, coverage) {
   const response = await page.goto(url, {waitUntil: 'load'});
   assert(response?.ok(), `Could not load ${url} (HTTP ${response?.status()})`);
   await page.evaluate(() => document.fonts.ready);
-  const {bookCssLoaded, rules, declarations} = await page.evaluate(readFontRules);
+  const {bookCssLoaded, rules: allRules, declarations} = await page.evaluate(readFontRules);
+  // The auxiliary chapter-only build still uses the old switch.
+  const rules = allRules.filter(rule => !rule.target.startsWith('.theme-switch'));
   assert(bookCssLoaded, `${url} did not load final.css`);
   for (const {label} of rules) coverage.rules.add(label);
   for (const declaration of declarations) coverage.declarations.add(declaration);
@@ -133,13 +135,16 @@ async function measurePage(page, cdp, url, coverage) {
       await page.setViewportSize({width, height: 900});
       await sample('page', size, width);
       if (hasWordCardFixture) {
-        const dark = page.getByRole('button', {name: 'Dark', exact: true});
         await page.emulateMedia({colorScheme: 'dark'});
-        await dark.press('Enter');
-        await page.getByRole('button', {name: 'Dark', pressed: true}).waitFor();
+        await chooseTheme(page, 'Dark');
+        const {toggle, menu} = themeControls(page);
+        await toggle.click();
         await sample('dark theme', size, width);
         await page.emulateMedia({colorScheme: 'light'});
-        await page.getByRole('button', {name: 'Automatic', exact: true}).press('Enter');
+        await menu.getByRole('button', {name: 'Automatic', exact: true}).click();
+        await page.getByRole('button', {name: 'Table of contents', exact: true}).click();
+        await sample('contents', size, width);
+        await page.keyboard.press('Escape');
 
         // The app computes the card's inline size when it opens. Reopen it
         // at each setting so that we measure what the reader would see.

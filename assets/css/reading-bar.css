@@ -134,6 +134,7 @@
 
   :root:has(#reading-contents:popover-open) .reading-toc-toggle,
   :root:has(#reading-theme:popover-open) .reading-theme-toggle,
+  :root:has(#reading-width:popover-open) .reading-width-toggle,
   :root:has(#reading-more:popover-open) .reading-more-toggle {
     background: var(--reading-tint);
   }
@@ -201,7 +202,7 @@
   }
 
   @supports not selector(:popover-open) {
-    .reading-theme-menu { display: none; }
+    .reading-theme-menu, .reading-width-menu { display: none; }
   }
 
   .reading-popover-head {
@@ -274,6 +275,63 @@
   .reading-menu [data-icon="check"] { margin-left: auto; opacity: 0; }
   .reading-menu button[aria-pressed="true"] { font-weight: bold; }
   .reading-menu button[aria-pressed="true"] [data-icon="check"] { opacity: 1; }
+
+  /* The width pop-up sits under its icon, one icon left of the theme icon. */
+  @supports selector(:popover-open) {
+    #reading-width {
+      right: calc(0.25rem + 2.5rem + 0.3rem);
+      width: 17rem;
+      max-width: calc(100vw - 1rem);
+      padding: 0.5rem 1rem 0.75rem;
+    }
+  }
+
+  .reading-width-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-variant: small-caps;
+    letter-spacing: 0.03em;
+  }
+
+  #reading-width-value { font-variant: normal; font-variant-numeric: tabular-nums; color: var(--cll-muted, #555); }
+
+  .reading-width-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.4rem 0 0.6rem;
+  }
+
+  .reading-popover svg.i-page { width: 24px; height: 24px; color: var(--cll-link, #0b486b); }
+  #reading-width-range { flex: 1; min-width: 0; height: 2rem; margin: 0; font: inherit; accent-color: var(--cll-link, #0b486b); }
+
+  .reading-width-reset {
+    display: block;
+    margin-left: auto;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--reading-edge);
+    border-radius: 3px;
+    background: none;
+    color: var(--cll-link, #0b486b);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .reading-width-reset:disabled { color: var(--cll-muted, #555); border-color: var(--reading-line); cursor: default; }
+  .reading-width-reset:not(:disabled):hover { background: var(--reading-tint); }
+
+  /* At 40em or less the column already fills the window: the setting
+     has nothing to change, so neither the control nor the value applies. */
+  @media (max-width: 40em) {
+    .reading-bar .reading-width-toggle, .reading-width-menu { display: none; }
+  }
+
+  @media not all and (max-width: 40em) {
+    body { max-width: var(--cll-measure, 38em); }
+    /* Leave room for links, divider, width and theme in the right corner. */
+    .reading-nav { --reading-side: 11rem; }
+  }
 
   h1.reading-running-head {
     margin: 0.9em 0 0;

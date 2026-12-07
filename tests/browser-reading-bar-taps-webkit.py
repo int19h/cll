@@ -65,6 +65,10 @@ def probe(view, window, url, size, width):
     assert measured["viewport"] == width, measured
     issues = measured["issues"]
     actions = measured["actions"]
+    # The text width control appears only on windows wider than 40em.
+    width_shown = any(action["name"] == "Text width" for action in actions)
+    if width_shown != (width > 40 * size):
+        issues.append(f"Text width shown: {width_shown} at {width}px")
     if width in TAP_WIDTHS:
         section = "/xhtml_section_chunks/" in url
         assert len(actions) == (4 if section else 2), actions
@@ -117,7 +121,7 @@ def main():
     for size in (16, 24, 32):
         settings.set_default_font_size(size)
         assert settings.get_default_font_size() == size
-        for width in (*TAP_WIDTHS, 32 * size - 1, 32 * size + 1, 1280):
+        for width in (*TAP_WIDTHS, 32 * size - 1, 32 * size + 1, 40 * size - 1, 40 * size + 1, 1280):
             for url in urls:
                 issues.extend(probe(view, window, url, size, width))
     window.destroy()

@@ -25,6 +25,9 @@ async function probe(page, url, size, width) {
   const {font, viewport, issues, actions} = await page.evaluate(targets);
   assert.equal(font, size + 'px', 'effective browser default');
   assert.equal(viewport, width, 'effective viewport');
+  // The text width control appears only on windows wider than 40em.
+  const widthShown = actions.some(action => action.name === 'Text width');
+  if (widthShown !== width > 40 * size) issues.push('Text width shown: ' + widthShown + ' at ' + width + 'px');
 
   if ([320, 360, 390].includes(width)) {
     const section = url.includes('/xhtml_section_chunks/');
@@ -66,7 +69,7 @@ async function probe(page, url, size, width) {
     const issues = [];
     for (const size of [16, 24, 32]) {
       await cdp.send('Page.setFontSizes', {fontSizes: {standard: size}});
-      for (const width of [320, 360, 390, 32 * size - 1, 32 * size + 1, 1280]) {
+      for (const width of [320, 360, 390, 32 * size - 1, 32 * size + 1, 40 * size - 1, 40 * size + 1, 1280]) {
         for (const url of paths) issues.push(...await probe(page, url, size, width));
       }
     }

@@ -70,6 +70,7 @@ module HtmlFormat
     reading-menu-link reading-middle reading-more-menu reading-more-toggle reading-nav
     reading-option reading-popover reading-popover-head reading-quiet reading-right
     reading-settings reading-skip reading-theme-menu reading-theme-ready reading-wide
+    reading-width-head reading-width-menu reading-width-row reading-width-toggle
     release-date release-separator release-version simplelist-scroll table-break tutci word-card
   ].freeze
   # Subjects of a whitespace-preserving rule. The property is inherited, so

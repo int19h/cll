@@ -10,6 +10,98 @@ const screenshots = process.env.READING_BAR_SCREENSHOTS;
 const tocToggle = page => page.getByRole('button', {name: 'Table of contents', exact: true});
 const contents = page => page.locator('#reading-contents');
 const current = page => contents(page).locator('[aria-current="page"]');
+const widthToggle = page => page.getByRole('button', {name: 'Text width', exact: true});
+const em = 16;
+
+// Records the text width that the head script set before the body existed.
+function recordEarlyWidth() {
+  new MutationObserver((records, observer) => {
+    if (!document.body) return;
+    observer.disconnect();
+    window.cllEarlyWidth = document.documentElement.style.getPropertyValue('--cll-measure');
+  }).observe(document, {childList: true, subtree: true});
+}
+
+async function bodyWidth(page) {
+  return page.evaluate(() => getComputedStyle(document.body).maxWidth);
+}
+
+async function widthState(page) {
+  const slider = page.getByRole('slider', {name: 'Text width'});
+  return {
+    value: await slider.inputValue(),
+    text: await slider.getAttribute('aria-valuetext'),
+    shown: await page.locator('#reading-width-value').textContent(),
+    reset: await page.getByRole('button', {name: 'Reset text width'}).isDisabled(),
+    body: await bodyWidth(page),
+    stored: await page.evaluate(() => localStorage.getItem('cll-width')),
+  };
+}
+
+// The text width setting: both ends, reload, Reset, and the 40em rule.
+async function textWidth(page, url, file) {
+  const slider = page.getByRole('slider', {name: 'Text width'});
+  const popup = page.locator('#reading-width');
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+  await widthToggle(page).click();
+  await popup.waitFor();
+  assert.deepEqual([await slider.getAttribute('min'), await slider.getAttribute('max'), await slider.getAttribute('step')],
+    ['30', '57', '1']);
+  assert.equal(await popup.getAttribute('role'), 'group');
+  assert.equal(await popup.locator('svg.i-page').count(), 2);
+  assert.deepEqual(await widthState(page),
+    {value: '38', text: '100%', shown: '100%', reset: true, body: 38 * em + 'px', stored: null});
+  const toggleBox = await widthToggle(page).boundingBox();
+  const popupBox = await popup.boundingBox();
+  assert.ok(Math.abs(popupBox.x + popupBox.width - toggleBox.x - toggleBox.width) < 1,
+    'The width pop-up must end under the right edge of its icon');
+
+  await slider.focus();
+  await page.keyboard.press('End');
+  assert.deepEqual(await widthState(page),
+    {value: '57', text: '150%', shown: '150%', reset: false, body: 57 * em + 'px', stored: '57'});
+  const text = await page.locator('main').boundingBox();
+  assert.ok(text.width > 55 * em, 'The text column must follow the setting');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal((await widthState(page)).body, 56 * em + 'px');
+  await page.keyboard.press('Home');
+  assert.deepEqual(await widthState(page),
+    {value: '30', text: '79%', shown: '79%', reset: false, body: 30 * em + 'px', stored: '30'});
+
+  // The stored value applies before the body draws, also after a reload.
+  await page.addInitScript(recordEarlyWidth);
+  await page.reload();
+  if (!file || await page.evaluate(() => localStorage.getItem('cll-width')) !== null) {
+    assert.equal(await page.evaluate(() => window.cllEarlyWidth), '30em');
+    assert.equal(await bodyWidth(page), 30 * em + 'px');
+    await widthToggle(page).click();
+    assert.deepEqual(await widthState(page),
+      {value: '30', text: '79%', shown: '79%', reset: false, body: 30 * em + 'px', stored: '30'});
+  } else {
+    await widthToggle(page).click();
+    await slider.fill('30');
+  }
+
+  // At 40em or less the control is hidden and the stored value has no effect.
+  await page.keyboard.press('Escape');
+  for (const [width, shown, body] of [[40 * em, false, 38 * em], [40 * em + 1, true, 30 * em], [390, false, 38 * em]]) {
+    await page.setViewportSize({width, height: 900});
+    assert.equal(await widthToggle(page).isVisible(), shown, `Text width icon at ${width}px`);
+    assert.equal(await bodyWidth(page), body + 'px', `Text width at ${width}px`);
+  }
+  await page.setViewportSize({width: 1366, height: 900});
+
+  await widthToggle(page).click();
+  await page.getByRole('button', {name: 'Reset text width'}).click();
+  assert.deepEqual(await widthState(page),
+    {value: '38', text: '100%', shown: '100%', reset: true, body: 38 * em + 'px', stored: null});
+  assert.equal(await slider.evaluate(node => node === document.activeElement), true,
+    'Reset gives the focus back to the slider');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  assert.equal(await page.evaluate(() => window.cllEarlyWidth), '');
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+}
 
 // The single page follows the section that reaches the top third of the window.
 async function followReader(page) {
@@ -89,6 +181,14 @@ async function keyboard(page) {
     await page.keyboard.press('Tab');
     await checkFocus(page.getByRole('navigation', {name: 'Book'}).getByRole('link', {name}));
   }
+  await page.keyboard.press('Tab');
+  await checkFocus(widthToggle(page));
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await checkFocus(page.getByRole('slider', {name: 'Text width'}));
+  await page.keyboard.press('Escape');
+  await page.locator('#reading-width').waitFor({state: 'hidden'});
+  await checkFocus(widthToggle(page));
   await page.keyboard.press('Tab');
   const {toggle, menu} = themeControls(page);
   await checkFocus(toggle);
@@ -176,9 +276,13 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
     if (single) await originalLandmarks(page, url, single);
     if (!flags.noScript && !narrow && !flags.forced && colorScheme === 'light') {
       if (single) await followReader(page);
+      await textWidth(page, url, url.startsWith('file:'));
     }
     if (single && flags.noScript) {
       assert.equal(await contents(page).locator('[aria-current]').count(), 0);
+    }
+    if (narrow || flags.noScript) {
+      assert.equal(await widthToggle(page).isVisible(), false);
     }
 
     await tocToggle(page).click();

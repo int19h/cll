@@ -3,6 +3,10 @@
 
   const root = document.documentElement;
   const key = 'cll-theme';
+  const widthKey = 'cll-width';
+  // Text width in em: the default and the range of the slider.
+  const widths = {standard: 38, min: 30, max: 57};
+  let currentWidth = widths.standard;
 
   function applyTheme(choice) {
     if (choice === 'light' || choice === 'dark') {
@@ -17,6 +21,26 @@
       applyTheme(localStorage.getItem(key));
     } catch {
       // The page can still follow the system or accept a choice for this visit.
+    }
+  }
+
+  function storedWidth() {
+    try {
+      const width = Number(localStorage.getItem(widthKey));
+      if (Number.isInteger(width) && width >= widths.min && width <= widths.max) return width;
+      return widths.standard;
+    } catch {
+      // As for the theme, the setting then lasts for this visit only.
+      return currentWidth;
+    }
+  }
+
+  function applyWidth(width) {
+    currentWidth = width;
+    if (width === widths.standard) {
+      root.style.removeProperty('--cll-measure');
+    } else {
+      root.style.setProperty('--cll-measure', width + 'em');
     }
   }
 
@@ -68,6 +92,7 @@
 
   // This script runs in the head before the browser parses the body.
   restoreTheme();
+  applyWidth(storedWidth());
 
   document.addEventListener('DOMContentLoaded', () => {
     const contents = document.getElementById('reading-contents');
@@ -148,10 +173,45 @@
       });
     }
 
+    const range = document.getElementById('reading-width-range');
+    const value = document.getElementById('reading-width-value');
+    const reset = document.querySelector('.reading-width-reset');
+    function showWidth(width) {
+      const percent = Math.round(width / widths.standard * 100) + '%';
+      range.value = String(width);
+      range.setAttribute('aria-valuetext', percent);
+      value.textContent = percent;
+      reset.disabled = width === widths.standard;
+    }
+    function chooseWidth(width) {
+      applyWidth(width);
+      showWidth(width);
+      try {
+        if (width === widths.standard) {
+          localStorage.removeItem(widthKey);
+        } else {
+          localStorage.setItem(widthKey, String(width));
+        }
+      } catch {
+        // Storage can be unavailable, including on some file: pages.
+      }
+    }
+    if (range && value && reset) {
+      range.addEventListener('input', () => chooseWidth(Number(range.value)));
+      reset.addEventListener('click', () => {
+        chooseWidth(widths.standard);
+        range.focus();
+      });
+      showWidth(storedWidth());
+    }
+
     window.addEventListener('pageshow', event => {
       if (event.persisted) {
         restoreTheme();
         showChoice();
+        const width = storedWidth();
+        applyWidth(width);
+        if (range && value && reset) showWidth(width);
       }
     });
     showChoice();

@@ -64,7 +64,7 @@
 <h2>7. Widths</h2>
 <p class="note">7a: width: 60ch in a style attribute.</p>
 <div class="win"><div class="in"><span class="sp0" style="width:60ch"></span> <span class="okw">PASS</span><div><span class="now">FAIL</span></div></div></div>
-<p class="note">7b: width: 60ch from a class rule.</p>
+<p class="note">7b: width: 60ch from a class rule (not a style attribute).</p>
 <div class="win"><div class="in"><span class="sp0 w60ch"></span> <span class="okw">PASS</span><div><span class="now">FAIL</span></div></div></div>
 <p class="note">7c: width: calc(30em + 1px) from a class rule.</p>
 <div class="win"><div class="in"><span class="sp0 wcalc"></span> <span class="okw">PASS</span><div><span class="now">FAIL</span></div></div></div>
@@ -80,6 +80,8 @@
 <div class="win"><div class="in"><div class="fx"><span class="spf"></span><span class="okw">PASS</span></div><div><span class="now">FAIL</span></div></div></div>
 <p class="note">8b: align-items: stretch. PASS if the green box on the right fills both lines. If the right side of the second line is red, stretch failed.</p>
 <div class="fx2"><span class="fx2a">1<br />2</span><span class="fx2b">PASS</span></div>
+<p class="note">8c: display: flex with flex-wrap: wrap, inside the layout's guard and @media screen.</p>
+<div class="win"><div class="in"><div class="fx8c"><span class="spf"></span><span class="okw">PASS</span></div><div><span class="now">FAIL</span></div></div></div>
 
 <h2>9. Media queries on width</h2>
 <p class="note">Green "yes" means that the query is true now. Compare the rows at two text sizes.</p>

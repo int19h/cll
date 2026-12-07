@@ -129,3 +129,9 @@ p.h11[lang="jbo"] .ok { display: inline; }
 p.h11[lang="jbo"] .no { display: none; }
 .t-11-x .ok { display: inline; }
 .t-11-x .no { display: none; }
+
+@supports (width: 1ch) and (width: calc(1em - 1px)) {
+  @media screen {
+    .fx8c { display: flex; flex-wrap: wrap; }
+  }
+}

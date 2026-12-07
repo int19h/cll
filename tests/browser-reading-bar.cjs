@@ -11,6 +11,56 @@ const tocToggle = page => page.getByRole('button', {name: 'Table of contents', e
 const contents = page => page.locator('#reading-contents');
 const current = page => contents(page).locator('[aria-current="page"]');
 
+// The single page follows the section that reaches the top third of the window.
+async function followReader(page) {
+  const title = () => page.locator('#reading-bar .reading-title').evaluate(node =>
+    [...node.childNodes].filter(child => !child.matches?.('.reading-quiet')).map(child => child.textContent).join('').replace(/\s+/g, ' ').trim());
+  const marked = () => contents(page).locator('[aria-current]').evaluateAll(nodes =>
+    nodes.map(node => [node.getAttribute('href'), node.getAttribute('aria-current')]));
+  const bookTitle = (await page.locator('.book > .titlepage .title').first().textContent()).trim();
+  const settle = async (expected) => {
+    await page.waitForFunction(([href]) =>
+      document.querySelector('#reading-contents [aria-current="location"]')?.getAttribute('href') === href, [expected]);
+  };
+  await page.evaluate(() => scrollTo(0, 0));
+  await settle('#' + await page.locator('.book').getAttribute('id'));
+  assert.equal(await title(), bookTitle);
+
+  const place = async (id, offset) => page.evaluate(([id, offset]) => {
+    const target = document.getElementById(id);
+    scrollBy(0, target.getBoundingClientRect().top - (innerHeight / 3 + offset));
+  }, [id, offset]);
+  await place('section-reading-inline', -20);
+  await settle('#section-reading-inline');
+  assert.equal(await title(), '2.2.1. A subsection on the same page');
+  assert.deepEqual(await marked(), [['#section-reading-inline', 'location']]);
+  await place('section-reading-inline', 20);
+  await settle('#section-reading-navigation');
+  assert.equal(await title(), '2.2. Reading navigation');
+  assert.deepEqual(await marked(), [['#section-reading-navigation', 'location']]);
+  // The bar keeps the language of a Lojban title.
+  await place('chapter-language-boundaries', -5);
+  await settle('#chapter-language-boundaries');
+  assert.equal(await title(), 'Chapter 4. Effective language for coi');
+  assert.equal(await page.locator('#reading-bar .reading-title [lang="jbo"]').textContent(), 'coi');
+  assert.equal(await page.locator('#reading-bar .reading-title [id]').count(), 0);
+
+  await place('section-reading-navigation', -20);
+  await settle('#section-reading-navigation');
+  await tocToggle(page).click();
+  await contents(page).waitFor();
+  const entry = contents(page).locator('[aria-current="location"]');
+  assert.equal(await entry.evaluate(node => node.closest('details').open), true);
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('#reading-contents');
+    const row = panel.querySelector('[aria-current]').getBoundingClientRect();
+    const list = panel.querySelector('ol').getBoundingClientRect();
+    return row.top >= list.top - 1 && row.bottom <= list.bottom + 1;
+  });
+  await contents(page).getByRole('button', {name: 'Close contents'}).click();
+  await contents(page).waitFor({state: 'hidden'});
+}
+
 async function checkFocus(locator) {
   assert.deepEqual(await locator.evaluate(node => {
     const style = getComputedStyle(node);
@@ -124,6 +174,12 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
       await keyboard(page);
     }
     if (single) await originalLandmarks(page, url, single);
+    if (!flags.noScript && !narrow && !flags.forced && colorScheme === 'light') {
+      if (single) await followReader(page);
+    }
+    if (single && flags.noScript) {
+      assert.equal(await contents(page).locator('[aria-current]').count(), 0);
+    }
 
     await tocToggle(page).click();
     await contents(page).waitFor();
@@ -131,7 +187,9 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
     const chapters = contents(page).locator('details');
     if (single) {
       assert.ok(await chapters.count() >= 2);
-      assert.equal(await contents(page).locator('details[open]').count(), 0);
+      // Only the chapter of the current section opens.
+      assert.equal(await contents(page).locator('details[open]').count(),
+        await contents(page).locator('details [aria-current="location"]').count());
     } else {
       assert.equal(await chapters.count(), 1);
       assert.equal(await chapters.first().getAttribute('open'), 'open');

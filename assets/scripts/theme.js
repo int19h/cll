@@ -20,6 +20,52 @@
     }
   }
 
+  // The single-page edition: follow the section the reader is in. Only
+  // crossings of the top third of the window call back, so scrolling does
+  // no work in between. A section is current while it is the last one in
+  // document order that reaches into that band.
+  function followReader(contents) {
+    const title = document.querySelector('#reading-bar .reading-title');
+    const prefix = title?.querySelector('.reading-quiet');
+    const bookTitle = title ? [...title.childNodes].filter(node => node !== prefix) : [];
+    const entries = [];
+    const indexes = new Map();
+    for (const link of contents.querySelectorAll('a.reading-entry[href^="#"]')) {
+      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!target || indexes.has(target)) continue;
+      indexes.set(target, entries.length);
+      entries.push({link, target});
+    }
+    const inside = entries.map(() => false);
+    let current = -1;
+
+    function heading(target) {
+      const source = target.querySelector('.title');
+      if (!source) return null;
+      const copy = source.cloneNode(true);
+      for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
+      for (const link of copy.querySelectorAll('a')) link.replaceWith(...link.childNodes);
+      return [...copy.childNodes];
+    }
+
+    function show(index) {
+      if (index === current) return;
+      entries[current]?.link.removeAttribute('aria-current');
+      current = index;
+      const entry = entries[index];
+      entry?.link.setAttribute('aria-current', 'location');
+      if (!title) return;
+      const nodes = (index > 0 && heading(entry.target)) || bookTitle;
+      title.replaceChildren(...(prefix ? [prefix] : []), ...nodes);
+    }
+
+    const observer = new IntersectionObserver(records => {
+      for (const record of records) inside[indexes.get(record.target)] = record.isIntersecting;
+      show(inside.lastIndexOf(true));
+    }, {rootMargin: '0px 0px -67% 0px'});
+    for (const {target} of entries) observer.observe(target);
+  }
+
   // This script runs in the head before the browser parses the body.
   restoreTheme();
 
@@ -27,9 +73,14 @@
     const contents = document.getElementById('reading-contents');
     if (contents && typeof contents.hidePopover === 'function') {
       const list = contents.querySelector('ol');
+      const follow = contents.dataset.follow === 'location' && 'IntersectionObserver' in window;
+      if (follow) followReader(contents);
       contents.addEventListener('toggle', event => {
         if (event.newState !== 'open') return;
         const current = contents.querySelector('[aria-current]');
+        // The single page opens the chapter of the current section.
+        const chapter = follow && current?.closest('details');
+        if (chapter) chapter.open = true;
         if (current && current.getClientRects().length) {
           const offset = current.getBoundingClientRect().top - list.getBoundingClientRect().top;
           list.scrollTop += offset - (list.clientHeight - current.offsetHeight) / 2;

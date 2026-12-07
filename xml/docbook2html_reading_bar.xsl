@@ -219,6 +219,7 @@
     <xsl:param name="chapter"/>
     <xsl:variable name="here" select="."/>
     <nav id="reading-contents" class="reading-popover" role="doc-toc" aria-labelledby="reading-contents-label" popover="auto">
+      <xsl:if test="$single"><xsl:attribute name="data-follow">location</xsl:attribute></xsl:if>
       <div class="reading-contents-layout">
         <div class="reading-popover-head">
           <span id="reading-contents-label">Contents</span>

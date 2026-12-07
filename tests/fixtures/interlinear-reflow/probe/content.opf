@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" xml:lang="en" unique-identifier="book-id">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:title>CSS feature probe (issue 443)</dc:title>
+<dc:identifier id="book-id">urn:uuid:7c1d2f6e-5b0a-4e7c-9d43-443000000002</dc:identifier>
+<dc:language>en</dc:language>
+<meta property="dcterms:modified">2026-12-07T00:00:00Z</meta>
+</metadata>
+<manifest>
+<item id="nav" properties="nav" href="nav.xhtml" media-type="application/xhtml+xml"/>
+<item id="css" href="probe.css" media-type="text/css"/>
+<item id="probe" href="probe.html" media-type="application/xhtml+xml"/>
+</manifest>
+<spine>
+<itemref idref="probe"/>
+</spine>
+</package>

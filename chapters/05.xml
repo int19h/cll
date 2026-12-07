@@ -617,11 +617,11 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>bo</primary><secondary>for right-grouping in tanru</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">bo</phrase></primary><secondary>for right-grouping in tanru</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tanru grouping</primary><secondary>with &quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>tanru grouping</primary><secondary>with &quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>right-grouping in tanru</primary><secondary>with &quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>right-grouping in tanru</primary><secondary>with &quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>right-grouping rule</primary><secondary>definition of</secondary>
       </indexterm>
@@ -684,7 +684,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary>tanru grouping</primary><secondary>with &quot;ke&quot;</secondary>
+      <indexterm type="general"><primary>tanru grouping</primary><secondary>with &quot;<phrase xml:lang="jbo">ke</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>grouping parentheses</primary></indexterm>
       There is, in fact, a fifth grouping of
@@ -789,7 +789,7 @@
       <jbophrase>cmalu nixli ckule</jbophrase>.
     </para>
     <para>
-      <indexterm type="general"><primary>tanru grouping</primary><secondary>with &quot;ke&quot; and &quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>tanru grouping</primary><secondary>with &quot;<phrase xml:lang="jbo">ke</phrase>&quot; and &quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
       It is perfectly all right to mix
       <valsi>bo</valsi>
@@ -1608,7 +1608,7 @@
     <para>
       <indexterm type="lojban-word"><primary>be'o</primary><secondary>effect of relative clauses on elidability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses</primary><secondary>effect on elidability of &quot;be'o&quot;</secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>effect on elidability of &quot;<phrase xml:lang="jbo">be'o</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>be'o</primary><secondary>elidability of</secondary>
       </indexterm>
@@ -1639,9 +1639,9 @@
       <xref linkend="chapter-relative-clauses" />.)
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>be'o</primary><secondary>effect of &quot;ku&quot; on elidability of</secondary>
+      <indexterm type="lojban-word"><primary>be'o</primary><secondary>effect of &quot;<phrase xml:lang="jbo">ku</phrase>&quot; on elidability of</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ku</primary><secondary>effect on elidability of &quot;be'o&quot;</secondary>
+      <indexterm type="lojban-word"><primary>ku</primary><secondary>effect on elidability of &quot;<phrase xml:lang="jbo">be'o</phrase>&quot;</secondary>
       </indexterm>
       In other cases, however,
       <valsi>be'o</valsi>
@@ -1811,11 +1811,11 @@
       do not occupy selbri places, despite appearances.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>vo'a-series</primary><secondary>referring to individual sumti of a bridi</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">vo'a</phrase>-series</primary><secondary>referring to individual sumti of a bridi</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>go'i-series</primary><secondary>referring to individual sumti of a bridi</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>referring to individual sumti of a bridi</secondary>
       </indexterm>
-      As a result, the regular mechanisms (involving the go'i-series and the vo'a-series, explained in
+      As a result, the regular mechanisms (involving the <phrase role="cited-form" xml:lang="jbo">go'i</phrase>-series and the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series, explained in
       <xref linkend="section-ri-gohi-series" />
       and
       <xref linkend="section-voha-series" />) for referring to individual sumti of a bridi cannot refer to any of the trailing places of
@@ -1883,9 +1883,9 @@
       rather than at its usual place at the end of the selbri. As a result, there is a simple and mechanical rule for removing
       <valsi>co</valsi>
       from any selbri: change
-      <quote>A co B</quote>
+      <quote>A <phrase xml:lang="jbo">co</phrase> B</quote>
       to
-      <quote>ke B ke'e A</quote>. (At the same time, any sumti following the selbri must be transformed into
+      <quote><phrase xml:lang="jbo">ke</phrase> B <phrase xml:lang="jbo">ke'e</phrase> A</quote>. (At the same time, any sumti following the selbri must be transformed into
       <valsi>be</valsi>
       &hellip;
       <valsi>bei</valsi>
@@ -2021,9 +2021,9 @@
       </indexterm>
       <indexterm type="general"><primary>selbri</primary><secondary>with GOhA</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>GOhA selma'o</primary><secondary>as component in tanru</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GOhA selma'o</primary><secondary>as component in tanru</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>GOhA selma'o</primary><secondary>as selbri</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GOhA selma'o</primary><secondary>as selbri</secondary>
       </indexterm>
       The cmavo of selma'o GOhA (with one exception) serve as pro-bridi, providing a reference to the content of other bridi; none of them has a fixed meaning. One member of GOhA is
       <valsi>go'i</valsi>,
@@ -2061,7 +2061,7 @@
     </example>
     <para role="noindent">This is so because the whole bridi of <xref linkend="example-random-id-2UvG" /> has been packaged up into the single word <valsi>go'i</valsi> and inserted into <xref linkend="example-random-id-EvoD" />.</para>
     <para>
-      <indexterm type="general"><primary>du</primary><secondary>as an exception within GOhA selma'o</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">du</phrase></primary><secondary>as an exception within GOhA selma'o</secondary>
       </indexterm>
       The exceptional member of GOhA is
       <valsi>du</valsi>,
@@ -2117,7 +2117,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>MOI selma'o</primary><secondary>in mathematical expressions</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">MOI selma'o</primary><secondary>in mathematical expressions</secondary>
       </indexterm>
       More usefully, it is possible to combine a mathematical expression with a cmavo of selma'o MOI to create one of various numerical selbri. Details are available in
       <xref linkend="section-mekso-selbri" />. Here are a few tanru:
@@ -2160,7 +2160,7 @@
         <natlang>Anyi and Asun are two brothers.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="lojban-word"><primary>NU selma'o</primary><secondary>introduction</secondary>
+    <para role="indent"><indexterm type="lojban-word"><primary xml:lang="en">NU selma'o</primary><secondary>introduction</secondary>
       </indexterm>Finally, an important type of simple selbri that is not a brivla is the abstraction. Grammatically, abstractions are simple: a cmavo of selma'o NU, followed by a bridi, followed by the elidable terminator <valsi>kei</valsi> of selma'o KEI. Semantically, they are an extremely subtle and powerful feature of Lojban, whose full ramifications are documented in <xref linkend="chapter-abstractions" />. A few examples:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-5szz">
       <title><anchor xml:id="c5e9d8" /></title>
@@ -2229,12 +2229,12 @@
       The ratified definitions of the descriptors (gadri) depend on this
       <quote>among</quote>
       reading. They expand
-      <jbophrase>lo PA sumti</jbophrase>
+      <jbophrase>lo <phrase role="example-label" xml:lang="en">PA sumti</phrase></jbophrase>
       as
-      <jbophrase>lo PA me sumti</jbophrase>. They expand a quantified term
-      <jbophrase>PA sumti</jbophrase>
+      <jbophrase>lo <phrase role="example-label" xml:lang="en">PA</phrase> me <phrase role="example-label" xml:lang="en">sumti</phrase></jbophrase>. They expand a quantified term
+      <jbophrase><phrase role="example-label" xml:lang="en">PA sumti</phrase></jbophrase>
       as
-      <jbophrase>PA da poi ke'a me sumti</jbophrase>
+      <jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> da poi ke'a me <phrase role="example-label" xml:lang="en">sumti</phrase></jbophrase>
       (see
       <xref linkend="section-quantified-descriptions" />).
     </para>
@@ -2296,9 +2296,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>du</primary><secondary>compared with &quot;me&quot; in effect</secondary>
+      <indexterm type="lojban-word"><primary>du</primary><secondary>compared with &quot;<phrase xml:lang="jbo">me</phrase>&quot; in effect</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>me</primary><secondary>compared with &quot;du&quot; in effect</secondary>
+      <indexterm type="lojban-word"><primary>me</primary><secondary>compared with &quot;<phrase xml:lang="jbo">du</phrase>&quot; in effect</secondary>
       </indexterm>
       If the sumti refers to a single object, then the effect of
       <valsi>me</valsi>
@@ -2363,7 +2363,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>logical connectives</primary><secondary>relative precedence with &quot;me'u&quot;</secondary>
+      <indexterm type="general"><primary>logical connectives</primary><secondary>relative precedence with &quot;<phrase xml:lang="jbo">me'u</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>me'u</primary><secondary>relative precedence with logical connectives</secondary>
       </indexterm>
@@ -2457,7 +2457,7 @@
 
   <section xml:id="section-place-conversion">
     <title><anchor xml:id="c5s11" />Conversion of simple selbri</title>
-    <para>      <indexterm type="lojban-word"><primary>xe</primary></indexterm>      <indexterm type="lojban-word"><primary>ve</primary></indexterm>      <indexterm type="lojban-word"><primary>te</primary></indexterm>      <indexterm type="lojban-word"><primary>se</primary></indexterm>      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>introduction to conversion</secondary>
+    <para>      <indexterm type="lojban-word"><primary>xe</primary></indexterm>      <indexterm type="lojban-word"><primary>ve</primary></indexterm>      <indexterm type="lojban-word"><primary>te</primary></indexterm>      <indexterm type="lojban-word"><primary>se</primary></indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>introduction to conversion</secondary>
       </indexterm>
       <indexterm type="general"><primary>place structure</primary><secondary>re-ordering by conversion</secondary>
       </indexterm>
@@ -2532,7 +2532,7 @@
     <para role="indent">
       <indexterm type="lojban-word"><primary>ke</primary><secondary>for conversion of tanru</secondary>
       </indexterm>
-      <indexterm type="general"><primary>conversion with ke</primary></indexterm>
+      <indexterm type="general"><primary>conversion with <phrase xml:lang="jbo">ke</phrase></primary></indexterm>
       The
       <valsi>ke</valsi>
       &hellip;
@@ -2591,7 +2591,7 @@
     </example>
     <para role="noindent">suggests that Alice is going to John, who is a moving target.</para>
     <para>
-      <indexterm type="general"><primary>tense conversion</primary><secondary>with &quot;jai&quot;</secondary>
+      <indexterm type="general"><primary>tense conversion</primary><secondary>with &quot;<phrase xml:lang="jbo">jai</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>jai</primary><secondary>for modal conversion</secondary>
       </indexterm>
@@ -2679,7 +2679,7 @@
       and
       <valsi>bei</valsi>.
 	  Note that both <valsi>bo</valsi> and <valsi>be</valsi> bind less tightly than NAhE.
-      <indexterm type="lojban-word"><primary>na'e</primary><secondary>contrasted with &quot;na'e ke&quot;</secondary>
+      <indexterm type="lojban-word"><primary>na'e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">na'e ke</phrase>&quot;</secondary>
       </indexterm>
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-I1Rd">
@@ -2856,7 +2856,7 @@
       <valsi>cadzu</valsi>. As a result, the whole example, though grammatical, is complete nonsense. (The bracketed Lojban words appear where a fluent Lojbanist would understand them to be implied.)
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>na'e</primary><secondary>before &quot;gu'e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>na'e</primary><secondary>before &quot;<phrase xml:lang="jbo">gu'e</phrase>&quot;</secondary>
       </indexterm>
       Finally, it is also possible to place
       <valsi>na'e</valsi>
@@ -2942,9 +2942,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>tense and na</primary><secondary>multiple</secondary>
+      <indexterm type="general"><primary>tense and <phrase xml:lang="jbo">na</phrase></primary><secondary>multiple</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>na</primary><secondary>multiple &quot;na&quot; and tense</secondary>
+      <indexterm type="lojban-word"><primary>na</primary><secondary>multiple &quot;<phrase xml:lang="jbo">na</phrase>&quot; and tense</secondary>
       </indexterm>
       It is even possible, though somewhat pointless, to have multiple
       <valsi>na</valsi>

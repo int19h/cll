@@ -881,7 +881,7 @@
       </indexterm>
       <indexterm type="general"><primary>operands</primary><secondary>contrasted with general sumti</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>VUhU selma'o</primary><secondary>operands</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">VUhU selma'o</primary><secondary>operands</secondary>
       </indexterm>
       <indexterm type="general"><primary>operators of VUhU</primary><secondary>grammar of operands</secondary>
       </indexterm>
@@ -972,7 +972,7 @@
     <para>
       <indexterm type="lojban-word"><primary>bi'e</primary><secondary>effect on following operator</secondary>
       </indexterm>
-      <indexterm type="general"><primary>operator precedence</primary><secondary>scope modification with &quot;bi'e&quot;</secondary>
+      <indexterm type="general"><primary>operator precedence</primary><secondary>scope modification with &quot;<phrase xml:lang="jbo">bi'e</phrase>&quot;</secondary>
       </indexterm>
       The third solution is simple but not very general. When an operator is prefixed with the cmavo
       <valsi>bi'e</valsi>
@@ -1770,7 +1770,7 @@
       <xref linkend="example-random-id-qi4a" />.
     </para>
     <para>
-      <indexterm type="general"><primary>da'a</primary><secondary>default number for</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">da'a</phrase></primary><secondary>default number for</secondary>
       </indexterm>
       If no number follows
       <valsi>da'a</valsi>, then
@@ -2637,7 +2637,7 @@
       </indexterm>
       <indexterm type="general"><primary>groups</primary><secondary>expressing measurement standard for indefinites</secondary>
       </indexterm>
-      <indexterm type="general"><primary>mei</primary><secondary>place structure formed for objective indefinites</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">mei</phrase></primary><secondary>place structure formed for objective indefinites</secondary>
       </indexterm>
     </para>
     <definition>
@@ -2943,7 +2943,7 @@
       </indexterm>
       <indexterm type="general"><primary>numerical selbri</primary><secondary>complex</secondary>
       </indexterm>
-      <indexterm type="general"><primary>numerical selbri</primary><secondary>use of &quot;me&quot; with</secondary>
+      <indexterm type="general"><primary>numerical selbri</primary><secondary>use of &quot;<phrase xml:lang="jbo">me</phrase>&quot; with</secondary>
       </indexterm>
       The cmavo
       <valsi>me</valsi>
@@ -3011,11 +3011,11 @@
     <para role="indent">
 
 
-      <indexterm type="lojban-word"><primary>boi</primary><secondary>effect on elidability of &quot;me'u&quot;</secondary>
+      <indexterm type="lojban-word"><primary>boi</primary><secondary>effect on elidability of &quot;<phrase xml:lang="jbo">me'u</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>MOI selma'o</primary><secondary>use of &quot;boi&quot; before</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">MOI selma'o</primary><secondary>use of &quot;<phrase xml:lang="jbo">boi</phrase>&quot; before</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>PA selma'o</primary><secondary>exception on use of &quot;boi&quot; with MOI</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">PA selma'o</primary><secondary>exception on use of &quot;<phrase xml:lang="jbo">boi</phrase>&quot; with MOI</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>boi</primary><secondary>exception before MOI</secondary>
       </indexterm>
@@ -3172,7 +3172,7 @@
       </indexterm>
       <indexterm type="general"><primary>subscripts</primary><secondary>effects on elidability of terminators</secondary>
       </indexterm>
-      <indexterm type="general"><primary>subscripts on lerfu words</primary><secondary>effect on elidability of &quot;boi&quot;</secondary>
+      <indexterm type="general"><primary>subscripts on lerfu words</primary><secondary>effect on elidability of &quot;<phrase xml:lang="jbo">boi</phrase>&quot;</secondary>
       </indexterm>
       Note that subscripts attached directly to lerfu words (variables) generally need a
       <valsi>boi</valsi>
@@ -3259,12 +3259,12 @@
       fulfills the grammatical requirement for a left operand for the infix use of
       <valsi>va'a</valsi>, even though semantically none is needed or wanted.
     </para>
-    <para role="status-note" condition="status:editorial;also:proposed"><indexterm type="lojban-word"><primary>tu'o</primary><secondary>contrasted with mo'e zo'e</secondary>
+    <para role="status-note" condition="status:editorial;also:proposed"><indexterm type="lojban-word"><primary>tu'o</primary><secondary>contrasted with <phrase xml:lang="jbo">mo'e</phrase> <phrase xml:lang="jbo">zo'e</phrase></secondary>
       </indexterm>Sometimes, though, an operand is not a mere grammatical filler but a genuinely <emphasis>unspecified</emphasis> quantity: <quote>some number or other</quote>. Such an operand can be expressed with <jbophrase>mo'e zo'e</jbophrase>, the elliptical sumti converted to an operand (see <xref linkend="section-lojban-within-mekso" />). <valsi>tu'o</valsi>, by contrast, fills a truly vacuous slot, as here. This contrast is this edition's choice. The official cmavo list gives <valsi>tu'o</valsi> both senses: a null operand, and a non-specific number. This edition follows a proposal by And Rosta, which no official body adopted, and narrows <valsi>tu'o</valsi> to the null operand (see <xref linkend="appendix-changes" />).</para>
     <para>
-      <indexterm type="general"><primary>exponential notation</primary><secondary>with &quot;gei&quot;</secondary>
+      <indexterm type="general"><primary>exponential notation</primary><secondary>with &quot;<phrase xml:lang="jbo">gei</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>scientific notation</primary><secondary>with &quot;gei&quot;</secondary>
+      <indexterm type="general"><primary>scientific notation</primary><secondary>with &quot;<phrase xml:lang="jbo">gei</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>gei</primary><secondary>as a binary operator</secondary>
       </indexterm>
@@ -3414,7 +3414,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>matrix</primary><secondary>with &quot;ge'a&quot; for more than 2 rows/columns</secondary>
+      <indexterm type="general"><primary>matrix</primary><secondary>with &quot;<phrase xml:lang="jbo">ge'a</phrase>&quot; for more than 2 rows/columns</secondary>
       </indexterm>
       <indexterm type="general"><primary>matrix</primary><secondary>as combination of vectors</secondary>
       </indexterm>
@@ -3680,9 +3680,9 @@
 
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>GA selma'o</primary><secondary>in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GA selma'o</primary><secondary>in mekso</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>in mekso</secondary>
       </indexterm>
       <indexterm type="general"><primary>afterthought connection</primary><secondary>of operators</secondary>
       </indexterm>
@@ -3704,7 +3704,7 @@
       <xref linkend="chapter-connectives" />. Operands are connected in afterthought with selma'o A and in forethought with selma'o GA, just like sumti. Operators are connected in afterthought with selma'o JA and in forethought with selma'o GUhA, just like tanru components. This parallelism is no accident.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>BO selma'o</primary><secondary>in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">BO selma'o</primary><secondary>in mekso</secondary>
       </indexterm>
       <indexterm type="general"><primary>connection of operators</primary><secondary>grouping</secondary>
       </indexterm>
@@ -3756,7 +3756,7 @@
     <para>
       <indexterm type="lojban-word"><primary>lo'o</primary><secondary>effect of logical connective on elidability of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>logical connection</primary><secondary>effect on elidability of &quot;lo'o&quot;</secondary>
+      <indexterm type="general"><primary>logical connection</primary><secondary>effect on elidability of &quot;<phrase xml:lang="jbo">lo'o</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>li</primary><secondary>terminator for</secondary>
       </indexterm>
@@ -3939,7 +3939,7 @@
     </para>
 
     <para>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>in mekso</secondary>
       </indexterm>
       <indexterm type="general"><primary>non-logical connection</primary><secondary>of operators</secondary>
       </indexterm>
@@ -3974,9 +3974,9 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>closed interval</primary><secondary>expressed with &quot;mi'i&quot;</secondary>
+      <indexterm type="general"><primary>closed interval</primary><secondary>expressed with &quot;<phrase xml:lang="jbo">mi'i</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>open interval</primary><secondary>expressed with &quot;mi'i&quot;</secondary>
+      <indexterm type="general"><primary>open interval</primary><secondary>expressed with &quot;<phrase xml:lang="jbo">mi'i</phrase>&quot;</secondary>
       </indexterm>
       which expresses the same interval as
       <xref linkend="example-random-id-Bzf6" />. Note that the
@@ -4195,9 +4195,9 @@
     <para>
       <indexterm type="general"><primary>mathematical expression</primary><secondary>referring to</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>li</primary><secondary>contrasted with &quot;me'o&quot;</secondary>
+      <indexterm type="lojban-word"><primary>li</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>me'o</primary><secondary>contrasted with &quot;li&quot;</secondary>
+      <indexterm type="lojban-word"><primary>me'o</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">li</phrase>&quot;</secondary>
       </indexterm>
       The cmavo
       <valsi>me'o</valsi>
@@ -4236,9 +4236,9 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>me'o</primary><secondary>relation to &quot;li&quot; compared with &quot;l&quot;a/&quot;zo&quot; relation</secondary>
+      <indexterm type="lojban-word"><primary>me'o</primary><secondary>relation to &quot;<phrase xml:lang="jbo">li</phrase>&quot; compared with &quot;l&quot;a/&quot;<phrase xml:lang="jbo">zo</phrase>&quot; relation</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>li</primary><secondary>relation to &quot;me'o&quot; compared with &quot;la&quot;/&quot;zo&quot; relation</secondary>
+      <indexterm type="lojban-word"><primary>li</primary><secondary>relation to &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; compared with &quot;<phrase xml:lang="jbo">la</phrase>&quot;/&quot;<phrase xml:lang="jbo">zo</phrase>&quot; relation</secondary>
       </indexterm>
       since the expressions
       <quote>2 + 2</quote>
@@ -4366,7 +4366,7 @@
       <indexterm type="general"><primary>digit string</primary><secondary>definition of</secondary>
       </indexterm>
       <indexterm type="general"><primary>section numbering</primary></indexterm>
-      <indexterm type="general"><primary>text</primary><secondary>sub-division numbering with &quot;mai&quot;</secondary>
+      <indexterm type="general"><primary>text</primary><secondary>sub-division numbering with &quot;<phrase xml:lang="jbo">mai</phrase>&quot;</secondary>
       </indexterm>
       Numerical free modifiers, corresponding to English
       <quote>firstly</quote>,
@@ -4422,11 +4422,11 @@
     <para role="indent">
 
       <indexterm type="general"><primary>chapter numbering</primary></indexterm>
-      <indexterm type="lojban-word"><primary>mo'o</primary><secondary>contrasted with &quot;mai&quot;</secondary>
+      <indexterm type="lojban-word"><primary>mo'o</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">mai</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>mai</primary><secondary>contrasted with &quot;mo'o&quot;</secondary>
+      <indexterm type="lojban-word"><primary>mai</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">mo'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>text</primary><secondary>division numbering with &quot;mai&quot;</secondary>
+      <indexterm type="general"><primary>text</primary><secondary>division numbering with &quot;<phrase xml:lang="jbo">mai</phrase>&quot;</secondary>
       </indexterm>
       The difference between
       <valsi>mai</valsi>
@@ -4453,15 +4453,15 @@
       <xref linkend="section-interval-properties" />.
     </para>
     <para>
-      <indexterm type="general"><primary>numerical tenses</primary><secondary>effect on use of &quot;boi&quot;</secondary>
+      <indexterm type="general"><primary>numerical tenses</primary><secondary>effect on use of &quot;<phrase xml:lang="jbo">boi</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>boi</primary><secondary>exception before ROI</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>boi</primary><secondary>exception before MAI</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>MAI selma'o</primary><secondary>exception on use of &quot;boi&quot; before</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">MAI selma'o</primary><secondary>exception on use of &quot;<phrase xml:lang="jbo">boi</phrase>&quot; before</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ROI selma'o</primary><secondary>exception on use of &quot;boi&quot; before</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">ROI selma'o</primary><secondary>exception on use of &quot;<phrase xml:lang="jbo">boi</phrase>&quot; before</secondary>
       </indexterm>
       Note: the elidable terminator
       <valsi>boi</valsi>
@@ -4514,7 +4514,7 @@
     </example>
     <para role="indent"> The other converters of selma'o SE can also be used on operators with more than two operands, and they can be compounded to create (probably unintelligible) operators as needed.</para>
     <para>
-      <indexterm type="lojban-word"><primary>NAhE selma'o</primary><secondary>in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">NAhE selma'o</primary><secondary>in mekso</secondary>
       </indexterm>
       <indexterm type="general"><primary>negation</primary><secondary>of operator</secondary>
       </indexterm>
@@ -4608,9 +4608,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>rafsi</primary><secondary>conventional meaning for &quot;frinu&quot;</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>conventional meaning for &quot;<phrase xml:lang="jbo">frinu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>PA selma'o</primary><secondary>members with rafsi</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">PA selma'o</primary><secondary>members with rafsi</secondary>
       </indexterm>
       Certain other members of PA also have assigned rafsi:
       <valsi>so'a</valsi>,
@@ -4632,7 +4632,7 @@
       to indicate a fraction slash.
     </para>
     <para>
-      <indexterm type="general"><primary>rafsi</primary><secondary>conventional meaning for &quot;cu'o&quot;</secondary>
+      <indexterm type="general"><primary>rafsi</primary><secondary>conventional meaning for &quot;<phrase xml:lang="jbo">cu'o</phrase>&quot;</secondary>
       </indexterm>
       A similar convention is used for the cmavo
       <valsi>cu'o</valsi>
@@ -4688,7 +4688,7 @@
       <indexterm type="lojban-word"><primary>ma'o</primary><secondary>potential ambiguity caveat</secondary>
       </indexterm>
       There is a potential semantic ambiguity in
-      <jbophrase>ma'o fy. [te'u]</jbophrase>
+      <jbophrase>ma'o fy. <phrase role="example-label" xml:lang="en">[</phrase>te'u<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
       if
       <valsi>fy.</valsi>
       is already in use as a variable: it comes to mean
@@ -5224,8 +5224,8 @@
           <cmavo-entry>
             <cmavo>fi'u</cmavo>
             <rafsi>
-              fi'u (from frinu; see
-              <xref linkend="section-explicit-operator-precedence" />)
+              fi'u <phrase xml:lang="en">(from <phrase xml:lang="jbo">frinu</phrase>; see
+              <xref linkend="section-explicit-operator-precedence" />)</phrase>
             </rafsi>
             <description>fraction (not division)</description>
           </cmavo-entry>

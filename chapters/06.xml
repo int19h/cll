@@ -311,9 +311,9 @@
       merely clarifies that I am pointing at the supposed cat, not at a landscape, or a nose, which happens to lie in the same direction.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>lo</primary><secondary>contrasted with &quot;le&quot; in specificity</secondary>
+      <indexterm type="lojban-word"><primary>lo</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">le</phrase>&quot; in specificity</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>le</primary><secondary>contrasted with &quot;lo&quot; in specificity</secondary>
+      <indexterm type="lojban-word"><primary>le</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">lo</phrase>&quot; in specificity</secondary>
       </indexterm>
       So the choice between
       <valsi>lo</valsi>
@@ -330,7 +330,7 @@
     <para>
       <indexterm type="lojban-word"><primary>la</primary><secondary>use with descriptions contrasted with use before Lojbanized names</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>la</primary><secondary>compared with &quot;le&quot; in specificity</secondary>
+      <indexterm type="lojban-word"><primary>la</primary><secondary>compared with &quot;<phrase xml:lang="jbo">le</phrase>&quot; in specificity</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>la</primary><secondary>implications of</secondary>
       </indexterm>
@@ -487,11 +487,11 @@
       merely says that the author is human. This is a natural thing to say when the speaker knows nothing more about the author, or when nothing more is relevant.
     </para>
     <para role="status-note" condition="status:llg-ratified;date:2020-04-18">
-      <indexterm type="general"><primary>xorlo</primary></indexterm>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">xorlo</phrase></primary></indexterm>
       <indexterm type="general"><primary>gadri reform</primary></indexterm>
       The meaning of
       <valsi>lo</valsi>
-      in this book comes from a reform that the community calls <quote>xorlo</quote>, after the nickname of its principal author. It is now the ratified standard. If you learned your Lojban from the first edition of this book, the articles are the biggest change.
+      in this book comes from a reform that the community calls <quote><phrase xml:lang="jbo">xorlo</phrase></quote>, after the nickname of its principal author. It is now the ratified standard. If you learned your Lojban from the first edition of this book, the articles are the biggest change.
       <xref linkend="appendix-changes" />
       gives the old definitions and explains how to read older text.
     </para>
@@ -572,7 +572,7 @@
     <para><indexterm type="general"><primary>groups</primary><secondary>properties of</secondary>
       </indexterm>A group is a thing in its own right, with its own properties. Some of them come from the joint action of its members, like carrying the piano. Others belong to the group as such: the group of three people weighs 200 kilograms, for example, and it has three members. Perhaps it is also a piano-moving team that is several years old. None of these properties is true of any single member.</para>
     <para>Many properties of the members, in turn, do not carry over to the group at all. Each of the three can be strong, while the group as a team is clumsy. A group has whatever properties it has, and logic applies to statements about groups exactly as to statements about anything else.</para>
-    <para><indexterm type="lojban-word"><primary>loi</primary><secondary>contrasted with &quot;lei&quot;</secondary>
+    <para><indexterm type="lojban-word"><primary>loi</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">lei</phrase>&quot;</secondary>
       </indexterm>The descriptors <valsi>loi</valsi> and <valsi>lai</valsi> are related to <valsi>lo</valsi> and <valsi>la</valsi> in the same way that <valsi>lei</valsi> is related to <valsi>le</valsi>. So <jbophrase>lei ci prenu</jbophrase> is a group of specific individuals whom the speaker describes as persons, whereas <jbophrase>loi ci prenu</jbophrase> is a group of three genuine persons, with no indication of which ones. Here is an example of <valsi>loi</valsi>:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-T1pF">
       <title><anchor xml:id="c6e3d3" /></title>
@@ -779,7 +779,7 @@
   </section>
   <section xml:id="section-typicals">
     <title><anchor xml:id="c6s5" />Descriptors for typical objects</title>
-    <para role="status-note" condition="status:unsettled"><indexterm type="general"><primary>lo'e</primary><secondary>unsettled status of</secondary></indexterm><indexterm type="general"><primary>le'e</primary><secondary>unsettled status of</secondary></indexterm>A caution before anything else in this section: <valsi>lo'e</valsi> and <valsi>le'e</valsi> are the least settled words in this chapter. The process that defined the language never finalized their meanings. What follows is the traditional account, which is essentially that of the first edition. Not everyone accepts it: some speakers prefer to express typicality with ordinary generic <valsi>lo</valsi> (see <xref linkend="section-masses" />), or with the selbri <valsi>fadni</valsi>. So read this section as a description of a convention, not a settled rule.</para>
+    <para role="status-note" condition="status:unsettled"><indexterm type="general"><primary><phrase xml:lang="jbo">lo'e</phrase></primary><secondary>unsettled status of</secondary></indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">le'e</phrase></primary><secondary>unsettled status of</secondary></indexterm>A caution before anything else in this section: <valsi>lo'e</valsi> and <valsi>le'e</valsi> are the least settled words in this chapter. The process that defined the language never finalized their meanings. What follows is the traditional account, which is essentially that of the first edition. Not everyone accepts it: some speakers prefer to express typicality with ordinary generic <valsi>lo</valsi> (see <xref linkend="section-masses" />), or with the selbri <valsi>fadni</valsi>. So read this section as a description of a convention, not a settled rule.</para>
     <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>lo'e</cmavo>        <selmaho>LE</selmaho>
         <description>the typical</description>
       </cmavo-entry>
@@ -846,13 +846,13 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>le'i</primary><secondary>relationship to &quot;le'e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>le'i</primary><secondary>relationship to &quot;<phrase xml:lang="jbo">le'e</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>le'e</primary><secondary>relationship to &quot;le'i&quot;</secondary>
+      <indexterm type="lojban-word"><primary>le'e</primary><secondary>relationship to &quot;<phrase xml:lang="jbo">le'i</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>lo'i</primary><secondary>relationship to &quot;lo'e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>lo'i</primary><secondary>relationship to &quot;<phrase xml:lang="jbo">lo'e</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>lo'e</primary><secondary>relationship to &quot;lo'i&quot;</secondary>
+      <indexterm type="lojban-word"><primary>lo'e</primary><secondary>relationship to &quot;<phrase xml:lang="jbo">lo'i</phrase>&quot;</secondary>
       </indexterm>
       The relationship between
       <jbophrase>lo'e cinfo</jbophrase>
@@ -1153,7 +1153,7 @@
     <para role="status-note" condition="status:llg-ratified;date:2020-04-18">
       <indexterm type="general"><primary>implicit quantifiers</primary><secondary>on descriptions, abolition of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>xorlo</primary><secondary>and quantified descriptions</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">xorlo</phrase></primary><secondary>and quantified descriptions</secondary>
       </indexterm>
       Lojban before the reform reads these quite differently. If you need to read older text closely, see
       <xref linkend="appendix-changes" />.
@@ -1161,7 +1161,7 @@
     <para><indexterm type="lojban-word"><primary>le</primary><secondary>inner quantifier with</secondary>
       </indexterm>Note how non-veridicality interacts with an inner quantifier on <valsi>le</valsi>. The description <jbophrase>le ci nanmu</jbophrase> refers to exactly three things, which the speaker <emphasis>describes</emphasis> as men, rightly or wrongly. The count is real; the looseness of a <valsi>le</valsi> description lies entirely in the selbri. The description states the number of its referents as a fact.</para>
     <para><indexterm type="lojban-word"><primary>la</primary><secondary>number after, as part of name</secondary>
-      </indexterm>With <valsi>la</valsi>, there is no inner quantifier at all. A number string after <valsi>la</valsi> is part of the name. So <jbophrase>la ci bakni</jbophrase> is not three of anything: it is somebody or something named <quote xml:lang="jbo">ci bakni</quote> (<quote>Three Cows</quote>, a perfectly good name for a restaurant). An outer quantifier works normally, though. For example, <jbophrase>ci la .magdonaldz.</jbophrase> is three of the referents of <jbophrase>la .magdonaldz.</jbophrase>, say three McDonald's restaurants near my office.</para>
+      </indexterm>With <valsi>la</valsi>, there is no inner quantifier at all. A number string after <valsi>la</valsi> is part of the name. So <jbophrase>la ci bakni</jbophrase> is not three of anything: it is somebody or something named <quote><phrase xml:lang="jbo">ci bakni</phrase></quote> (<quote>Three Cows</quote>, a perfectly good name for a restaurant). An outer quantifier works normally, though. For example, <jbophrase>ci la .magdonaldz.</jbophrase> is three of the referents of <jbophrase>la .magdonaldz.</jbophrase>, say three McDonald's restaurants near my office.</para>
     <para><indexterm type="general"><primary>groups</primary><secondary>quantifiers with</secondary>
       </indexterm>Quantifiers combine with the group descriptors in a way that follows naturally from what inner and outer quantifiers mean. The inner quantifier gives the size of the group, and the outer quantifier counts <emphasis>groups</emphasis>:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-x6Dc">
@@ -1336,7 +1336,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>sumti-based descriptions with le</primary><secondary>as increasing restricting to in-mind</secondary>
+      <indexterm type="general"><primary>sumti-based descriptions with <phrase xml:lang="jbo">le</phrase></primary><secondary>as increasing restricting to in-mind</secondary>
       </indexterm>
       In each case,
       <jbophrase>le ci cribe</jbophrase>
@@ -1351,7 +1351,7 @@
   </section>
   <section xml:id="section-sumti-qualifiers">
     <title><anchor xml:id="c6s10" />sumti qualifiers</title>
-    <para>      The following cmavo are discussed in this section:      <indexterm type="general"><primary>sumti qualifiers</primary><secondary>list of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>NAhE+BO construct</primary><secondary>introduction</secondary>      </indexterm>
+    <para>      The following cmavo are discussed in this section:      <indexterm type="general"><primary>sumti qualifiers</primary><secondary>list of</secondary>      </indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">NAhE+BO construct</primary><secondary>introduction</secondary>      </indexterm>
     </para>
     <cmavo-list>
       <cmavo-entry>
@@ -1420,7 +1420,7 @@
       </indexterm><indexterm type="general"><primary>sumti qualifiers</primary><secondary>elidable terminator for qualified sumti</secondary>
       </indexterm><indexterm type="general"><primary>sumti qualifiers</primary><secondary>external syntax of</secondary>
       </indexterm><indexterm type="general"><primary>sumti qualifiers</primary><secondary>internal syntax of</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>NAhE selma'o</primary></indexterm><indexterm type="lojban-word"><primary>LAhE selma'o</primary></indexterm>The above cmavo and compound cmavo are called the <quote>sumti qualifiers</quote>. Every one of them is either a single cmavo of selma'o LAhE, or else a compound made of a scalar negation cmavo of selma'o NAhE immediately followed by <valsi>bo</valsi> of selma'o BO. Syntactically, you can prefix a sumti qualifier to any sumti and get another simple sumti. (You may need to add the elidable terminator <valsi>lu'u</valsi> to show where the qualified sumti ends.)</para>
+      </indexterm><indexterm type="lojban-word"><primary xml:lang="en">NAhE selma'o</primary></indexterm><indexterm type="lojban-word"><primary xml:lang="en">LAhE selma'o</primary></indexterm>The above cmavo and compound cmavo are called the <quote>sumti qualifiers</quote>. Every one of them is either a single cmavo of selma'o LAhE, or else a compound made of a scalar negation cmavo of selma'o NAhE immediately followed by <valsi>bo</valsi> of selma'o BO. Syntactically, you can prefix a sumti qualifier to any sumti and get another simple sumti. (You may need to add the elidable terminator <valsi>lu'u</valsi> to show where the qualified sumti ends.)</para>
 
     <para><indexterm type="general"><primary>sumti qualifiers</primary><secondary>as short forms for common special cases</secondary>
       </indexterm>Semantically, sumti qualifiers are short forms for certain common special cases. Suppose you want to say <quote>I see 'The Red Pony'</quote>, where <quote>The Red Pony</quote> is the title of a book. How about:</para>
@@ -1478,16 +1478,16 @@
         <gloss>I see the-referent-of [quote] the red small-horse [unquote] -.</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>referent</primary><secondary>referring to with &quot;la'e&quot;</secondary>
+    <para role="indent"><indexterm type="general"><primary>referent</primary><secondary>referring to with &quot;<phrase xml:lang="jbo">la'e</phrase>&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>la'e</primary><secondary>effect of on meaning</secondary>
-      </indexterm><indexterm type="general"><primary>dereferencing a pointer</primary><secondary>with &quot;la'e&quot;</secondary>
+      </indexterm><indexterm type="general"><primary>dereferencing a pointer</primary><secondary>with &quot;<phrase xml:lang="jbo">la'e</phrase>&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>la'e</primary><secondary>as short for
           <jbophrase>le selsinxa be</jbophrase></secondary>
       </indexterm>So when <valsi>la'e</valsi> is prefixed to a sumti referring to a symbol, the result is a sumti referring to the referent of that symbol. (In computer jargon, <valsi>la'e</valsi> dereferences a pointer.)</para>
     <para>By bringing in a sumti qualifier, we turn a false sentence (<xref linkend="example-random-id-6W3v" />), one that follows its literal English equivalent too closely, into a true sentence (<xref linkend="example-random-id-Ajty" />), and we don't have to change it much to do so; in particular, the structure stays the same. Most sumti qualifiers do this general kind of job.</para>
-    <para><indexterm type="general"><primary>symbol</primary><secondary>referring to with &quot;lu'e&quot;</secondary>
+    <para><indexterm type="general"><primary>symbol</primary><secondary>referring to with &quot;<phrase xml:lang="jbo">lu'e</phrase>&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>lu'e</primary><secondary>effect of on meaning</secondary>
-      </indexterm>The sumti qualifier <valsi>lu'e</valsi> provides the converse operation: prefixed to a sumti referring to some thing, it produces a sumti referring to a sign or symbol for that thing. For example,<indexterm type="lojban-word"><primary>lu'e</primary><secondary>as short for &quot;le sinxa be&quot;</secondary>
+      </indexterm>The sumti qualifier <valsi>lu'e</valsi> provides the converse operation: prefixed to a sumti referring to some thing, it produces a sumti referring to a sign or symbol for that thing. For example,<indexterm type="lojban-word"><primary>lu'e</primary><secondary>as short for &quot;<phrase xml:lang="jbo">le sinxa be</phrase>&quot;</secondary>
       </indexterm></para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-7ytm">
       <title>
@@ -1847,9 +1847,9 @@
     </example>
     <para role="indent">In <xref linkend="example-random-id-qLgw" />, the significance is that the persons (perhaps only one) I mean to refer to by the name <cmevla>.djonz.</cmevla> are going to the store. They go one by one or together, as the context suggests. In <xref linkend="example-random-id-qLHn" />, the Joneses go as a group: this is the family outing, and not necessarily every member of the family goes (see <xref linkend="section-masses" />). Of course, by <cmevla>.djonz.</cmevla> I can mean whomever I want: that person need not use the name <cmevla>.djonz.</cmevla> at all.</para>
     <para>
-      <indexterm type="lojban-word"><primary>LA selma'o</primary><secondary>contrasted with LE in use of name-words</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LA selma'o</primary><secondary>contrasted with LE in use of name-words</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>LE selma'o</primary><secondary>contrasted with LA in use of name-words</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LE selma'o</primary><secondary>contrasted with LA in use of name-words</secondary>
       </indexterm>
       The sumti in
       <xref linkend="example-random-id-qLgw" />
@@ -2036,7 +2036,7 @@
       <indexterm type="general"><primary>quantificational pro-sumti</primary><secondary>implicit quantification rules</secondary>
       </indexterm>
       (This is not the same as
-      <quote>All persons love a certain fish</quote>; the difference between the two is one of quantifier order.) The da-series has its own conventions for quantification. Roughly, a bare da means su'o da on first use, and after that it continues to refer to the same things.
+      <quote>All persons love a certain fish</quote>; the difference between the two is one of quantifier order.) The <phrase role="cited-form" xml:lang="jbo">da</phrase>-series has its own conventions for quantification. Roughly, a bare <phrase role="cited-form" xml:lang="jbo">da</phrase> means <phrase role="cited-form" xml:lang="jbo">su'o da</phrase> on first use, and after that it continues to refer to the same things.
       <xref linkend="chapter-quantifiers" />
       discusses these conventions in detail.
     </para>
@@ -2240,7 +2240,7 @@
       <title><anchor xml:id="c6e14d4" /></title>
 
       <interlinear-gloss>
-        <jbo>mi cusku zoi .ku'ot. I'm--John .ku'ot.</jbo>
+        <jbo>mi cusku zoi .ku'ot. <phrase xml:lang="en">I'm--John</phrase> .ku'ot.</jbo>
         <gloss>I express [non-Lojban] &lt; I'm--John &gt;.</gloss>
         <natlang>
           I say
@@ -2256,7 +2256,7 @@
   </section>
   <section xml:id="section-number-summary">
     <title><anchor xml:id="c6s15" />Number summary</title>
-    <para>      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;li&quot;</secondary>      </indexterm>      <indexterm type="general"><primary>number sumti</primary><secondary>syntax of</secondary>      </indexterm>      The sumti which refer to numbers consist of the cmavo
+    <para>      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;<phrase xml:lang="jbo">li</phrase>&quot;</secondary>      </indexterm>      <indexterm type="general"><primary>number sumti</primary><secondary>syntax of</secondary>      </indexterm>      The sumti which refer to numbers consist of the cmavo
       <valsi>li</valsi>
       (of selma'o LI) followed by an arbitrary Lojban mekso, or mathematical expression. This can be anything from a simple number up to the most complicated combination of numbers, variables, operators, and so on. Much more information on numbers is given in
       <xref linkend="chapter-mekso" />. Here are a few examples of increasing complexity:
@@ -2293,13 +2293,13 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;li&quot; contrasted with &quot;me'o&quot;</secondary>
+      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;<phrase xml:lang="jbo">li</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;me'o&quot; contrasted with &quot;li&quot;</secondary>
+      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">li</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>LI selma'o</primary></indexterm>
+      <indexterm type="lojban-word"><primary xml:lang="en">LI selma'o</primary></indexterm>
       <indexterm type="lojban-word"><primary>me'o</primary></indexterm>
-      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;me'o&quot;</secondary>
+      <indexterm type="general"><primary>number sumti</primary><secondary>with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
       </indexterm>
       An alternative to
       <valsi>li</valsi>

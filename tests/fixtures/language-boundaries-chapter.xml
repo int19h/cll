@@ -1,0 +1,148 @@
+<chapter xml:id="chapter-language-boundaries">
+  <title>Effective language for <phrase xml:lang="jbo">coi</phrase></title>
+  <section xml:id="section-language-boundaries">
+    <title>Language boundaries in <phrase xml:lang="jbo">mi</phrase></title>
+    <para xml:id="language-citation-anchor">In the <phrase role=" cited-form example-citation " xml:lang="jbo">mi</phrase>-series, consider <valsi>klama</valsi>.</para>
+    <para xml:id="language-quote">English <quote><phrase xml:lang="fr">français</phrase></quote> English.</para>
+    <example xml:id="language-word-cells">
+      <title>Word cells</title>
+      <interlinear-gloss>
+        <jbo>coi <phrase xml:lang="fr">salut--à--toi</phrase> do</jbo>
+        <gloss>hello hello you</gloss>
+      </interlinear-gloss>
+    </example>
+    <example xml:id="language-itemized-cells">
+      <title>Itemized cells</title>
+      <interlinear-gloss-itemized>
+        <jbo>
+          <sumti>mi</sumti>
+          <elidable>cu</elidable>
+          <selbri>klama</selbri>
+        </jbo>
+        <gloss>
+          <sumti>I</sumti>
+          <elidable>separator</elidable>
+          <selbri>go</selbri>
+        </gloss>
+      </interlinear-gloss-itemized>
+    </example>
+    <example xml:id="language-phrase-row">
+      <title>Unsplit phrase</title>
+      <interlinear-gloss>
+        <jbophrase>zoi gy. <phrase xml:lang="en">Hello</phrase> .gy. cu glico</jbophrase>
+        <natlang>It is English.</natlang>
+      </interlinear-gloss>
+    </example>
+    <example xml:id="language-gloss-citation">
+      <title>Quoted forms in English rows</title>
+      <interlinear-gloss>
+        <jbo>lo'u mi--du--do le'u cu cusku zo klama</jbo>
+        <gloss>Before [quote] <phrase xml:lang="jbo">mi--du--do</phrase> [unquote] after</gloss>
+        <natlang>Before “<phrase xml:lang="jbo">mi du do</phrase>” after “hello”.</natlang>
+      </interlinear-gloss>
+    </example>
+    <example xml:id="language-single-word-citation">
+      <title>A single quoted word</title>
+      <interlinear-gloss>
+        <jbo>zo si cu rafsi zo .bab.</jbo>
+        <gloss>The word <phrase>“<phrase xml:lang="jbo">si</phrase>”</phrase> and the name <quote>Bob</quote></gloss>
+      </interlinear-gloss>
+    </example>
+    <example>
+      <title>A Lojban word spelled like an English translation</title>
+      <interlinear-gloss>
+        <jbo>lo'u no le'u</jbo>
+        <gloss>[quote] <phrase xml:lang="jbo">no</phrase> [unquote]</gloss>
+      </interlinear-gloss>
+    </example>
+    <example>
+      <title>The English translation</title>
+      <interlinear-gloss><jbo>lu na go'i li'u</jbo><gloss>[quote] no [unquote]</gloss></interlinear-gloss>
+    </example>
+    <para xml:id="language-bracket-citation">For <jbophrase>lo ve klama be fo da</jbophrase> (the route taken by someone [<phrase role="cited-form" xml:lang="jbo">da</phrase>]).</para>
+    <para xml:id="language-prose-citation">It forms <phrase xml:lang="jbo">zo si</phrase> (<quote>the word <phrase xml:lang="jbo">si</phrase></quote>).</para>
+    <para xml:id="language-connective-pattern">Rule 52 uses <quote>gihek [stag] <phrase xml:lang="jbo">bo</phrase></quote>.</para>
+    <informaltable xml:id="language-grammar-template">
+      <tr><td><grammar-template>X <phrase role="cited-form" xml:lang="jbo">.i</phrase> BAI <phrase role="cited-form" xml:lang="jbo">bo</phrase> Y</grammar-template></td></tr>
+    </informaltable>
+    <para xml:id="language-grammar-frame"><jbophrase>ke ... ke'e</jbophrase></para>
+    <cmavo-list xml:id="language-pseudo-cmavo">
+      <cmavo-entry><pseudo-cmavo xml:lang="en">[N]<phrase role="cited-form" xml:lang="jbo">roi</phrase></pseudo-cmavo></cmavo-entry>
+    </cmavo-list>
+    <para xml:id="language-placeholder-pattern"><jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> me <phrase role="example-label" xml:lang="en">sumti</phrase> me'u</jbophrase></para>
+    <cmavo-list xml:id="language-annotation-cell">
+      <cmavo-entry><cmavo>coi</cmavo><gismu>[<phrase role="example-label" xml:lang="en">cmavo:</phrase> mi]</gismu></cmavo-entry>
+    </cmavo-list>
+    <example xml:id="language-annotated-speaker">
+      <title>Dialogue</title>
+      <interlinear-gloss>
+        <jbo><phrase role="example-label" xml:lang="en">A:</phrase> mi klama</jbo>
+        <gloss>A: I go.</gloss>
+      </interlinear-gloss>
+    </example>
+    <example xml:id="language-lojbanization">
+      <title>Borrowing</title>
+      <lojbanization>
+        <natlang><phrase xml:lang="fr">brie</phrase> <comment>(from French)</comment></natlang>
+        <jbo>bri <comment xml:lang="en">(Lojbanize)</comment></jbo>
+      </lojbanization>
+    </example>
+    <example xml:id="language-lujvo">
+      <title>Compound word</title>
+      <lujvo-making><jbo>bralo'i</jbo><natlang>ship</natlang></lujvo-making>
+    </example>
+    <example xml:id="language-pronunciation">
+      <title>Pronunciation</title>
+      <pronunciation><jbo>coi do</jbo><comment>Say hello.</comment></pronunciation>
+    </example>
+    <example xml:id="language-compound-cmavo">
+      <title>Compound cmavo</title>
+      <compound-cmavo><jbo>naku</jbo><jbo>na ku</jbo></compound-cmavo>
+    </example>
+    <cmavo-list xml:id="language-cmavo-list">
+      <cmavo-entry><gismu glossary="false">klama</gismu><description>go</description></cmavo-entry>
+      <cmavo-entry><rafsi>kla <phrase xml:lang="en">from <phrase xml:lang="jbo">klama</phrase>; see <xref linkend="section-language-copy" /></phrase></rafsi></cmavo-entry>
+    </cmavo-list>
+    <informaltable xml:id="language-alphabet-cells">
+      <tr><td><phrase xml:lang="el">α</phrase></td><td><jbophrase>.alfas. bu</jbophrase></td></tr>
+      <tr><td><phrase xml:lang="ru">б</phrase></td><td><jbophrase>.buk. bu</jbophrase></td></tr>
+      <tr><td><phrase xml:lang="he">ב</phrase></td><td><jbophrase>.bet. bu</jbophrase></td></tr>
+      <tr><td>Point <phrase xml:lang="he-Latn">hiriq</phrase> (name)</td><td><jbophrase>.xirik. bu</jbophrase></td></tr>
+    </informaltable>
+    <para>
+      <indexterm type="general">
+        <primary>Spanish <phrase xml:lang="es">ch</phrase></primary>
+        <secondary>repairing a <phrase xml:lang="jbo">slinku'i</phrase> form</secondary>
+        <tertiary>German <phrase xml:lang="de">ß</phrase> in words</tertiary>
+      </indexterm>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary></indexterm>
+      <indexterm type="general"><primary>dropping &quot;KEhE&quot;</primary></indexterm>
+      <indexterm type="general"><primary>jeks</primary>
+        <secondary>compared with geks</secondary>
+      </indexterm>
+      <indexterm type="general"><primary>the suffix &quot;-<phrase xml:lang="jbo">ek</phrase>&quot;</primary></indexterm>
+      <indexterm type="general"><primary>fourteen &quot;e&quot;s</primary></indexterm>
+      <indexterm type="general"><primary xml:lang="jbo">le</primary></indexterm>
+      <indexterm type="lojban-word"><primary>le</primary></indexterm>
+      <indexterm type="lojban-word"><primary>me</primary></indexterm>
+      <indexterm type="general"><primary>converting with &quot;<phrase xml:lang="jbo">me</phrase>&quot;</primary></indexterm>
+      <indexterm type="general"><primary>English pronoun &quot;<phrase xml:lang="en">me</phrase>&quot;</primary></indexterm>
+      <indexterm type="general"><primary>letter string <phrase xml:lang="jbo">by cy</phrase></primary></indexterm>
+      <indexterm type="lojban-word"><primary>se du'u</primary></indexterm>
+      <indexterm type="lojban-word"><primary>du'u</primary>
+        <secondary>place structure of &quot;<phrase xml:lang="jbo">se du'u</phrase>&quot;</secondary>
+      </indexterm>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">mi</phrase>-series</primary>
+        <secondary>contrasted with the <phrase xml:lang="jbo">ti</phrase>-series</secondary>
+      </indexterm>
+      <indexterm type="general"><primary>modal sumti</primary></indexterm>
+      <indexterm type="lojban-word"><primary>sumti</primary></indexterm>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">seltcita sumti</phrase></primary></indexterm>
+      These index labels have independently marked language boundaries.
+    </para>
+  </section>
+  <section xml:id="section-language-copy" xreflabel="Usage">
+    <title>Language of <valsi>klama</valsi> in use</title>
+    <para><valsi>klama</valsi> is a verb.</para>
+  </section>
+</chapter>

@@ -26,7 +26,7 @@
           </xsl:if>
           <div class="reading-title">
             <span class="reading-quiet">Current page: </span>
-            <xsl:apply-templates select="." mode="object.title.markup.textonly"/>
+            <xsl:call-template name="reading-visible-title"/>
           </div>
           <xsl:if test="not($single)">
             <xsl:call-template name="reading-neighbour"><xsl:with-param name="target" select="$next"/></xsl:call-template>
@@ -53,7 +53,7 @@
         <h1 class="reading-running-head">
           <a>
             <xsl:attribute name="href"><xsl:call-template name="href.target"><xsl:with-param name="object" select="$chapter"/></xsl:call-template></xsl:attribute>
-            <xsl:apply-templates select="$chapter" mode="object.title.markup.textonly"/>
+            <xsl:call-template name="reading-visible-title"><xsl:with-param name="object" select="$chapter"/></xsl:call-template>
           </a>
         </h1>
       </xsl:if>
@@ -135,13 +135,19 @@
     </xsl:element>
   </xsl:template>
 
+  <xsl:template name="reading-visible-title">
+    <xsl:param name="object" select="."/>
+    <xsl:variable name="title"><xsl:apply-templates select="$object" mode="object.title.markup"/></xsl:variable>
+    <xsl:apply-templates select="exsl:node-set($title)/node()" mode="cll.index.language"/>
+  </xsl:template>
+
   <xsl:template name="reading-neighbour">
     <xsl:param name="target"/>
     <xsl:param name="previous" select="false()"/>
     <xsl:param name="end" select="false()"/>
     <xsl:variable name="direction"><xsl:choose><xsl:when test="$previous">prev</xsl:when><xsl:otherwise>next</xsl:otherwise></xsl:choose></xsl:variable>
     <xsl:variable name="label"><xsl:choose><xsl:when test="$previous">Previous</xsl:when><xsl:otherwise>Next</xsl:otherwise></xsl:choose></xsl:variable>
-    <xsl:variable name="title"><xsl:apply-templates select="$target" mode="object.title.markup.textonly"/></xsl:variable>
+    <xsl:variable name="title"><xsl:apply-templates select="$target" mode="object.title.markup"/></xsl:variable>
     <xsl:choose>
       <xsl:when test="$target">
         <a rel="{$direction}">
@@ -150,13 +156,13 @@
             <xsl:when test="$end">
               <xsl:attribute name="class">reading-end-link</xsl:attribute>
               <span class="reading-direction"><xsl:if test="$previous">‹ </xsl:if><xsl:value-of select="$label"/><xsl:if test="not($previous)"> ›</xsl:if></span>
-              <xsl:value-of select="$title"/>
+              <xsl:apply-templates select="exsl:node-set($title)/node()" mode="cll.index.language"/>
             </xsl:when>
             <xsl:otherwise>
               <xsl:attribute name="class">reading-icon</xsl:attribute>
               <xsl:attribute name="accesskey"><xsl:value-of select="substring($direction, 1, 1)"/></xsl:attribute>
-              <xsl:attribute name="title"><xsl:value-of select="concat($label, ': ', $title)"/></xsl:attribute>
-              <xsl:attribute name="aria-label"><xsl:value-of select="concat($label, ': ', $title)"/></xsl:attribute>
+              <xsl:attribute name="title"><xsl:value-of select="concat($label, ': ', normalize-space($title))"/></xsl:attribute>
+              <xsl:attribute name="aria-label"><xsl:value-of select="concat($label, ': ', normalize-space($title))"/></xsl:attribute>
               <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="$direction"/></xsl:call-template>
             </xsl:otherwise>
           </xsl:choose>
@@ -289,7 +295,12 @@
     <xsl:text> </xsl:text>
     <xsl:choose>
       <xsl:when test="$label"><xsl:value-of select="$label"/></xsl:when>
-      <xsl:otherwise><xsl:variable name="title"><xsl:apply-templates select="." mode="title.markup"/></xsl:variable><xsl:value-of select="$title"/></xsl:otherwise>
+      <xsl:otherwise>
+        <xsl:variable name="title"><xsl:apply-templates select="." mode="title.markup"/></xsl:variable>
+        <!-- Keep the whole title in one grid cell. The direct span is
+             reserved for the section number. -->
+        <bdi><xsl:apply-templates select="exsl:node-set($title)/node()" mode="cll.index.language"/></bdi>
+      </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
 

@@ -19,7 +19,7 @@
       <quote>z</quote>. A typical example of its use might be
     </para>
     <example xml:id="example-random-id-tvHm">
-      <title><anchor xml:id="c17e1d1" /><indexterm type="general"><primary>fourteen &quot;e&quot;s</primary></indexterm></title>
+      <title><anchor xml:id="c17e1d1" /><indexterm type="general"><primary>fourteen &quot;<phrase xml:lang="en">e</phrase>&quot;s</primary></indexterm></title>
 
       <para>
         There are fourteen occurrences of the letteral
@@ -58,7 +58,7 @@
         <tertiary>rationale</tertiary>
       </indexterm>
       Second, English has names only for the lerfu used in writing English. (There are also English names for Greek and Hebrew lerfu: English-speakers usually refer to the Greek lerfu conventionally spelled
-      <quote>phi</quote>
+      <quote><phrase xml:lang="el-Latn">phi</phrase></quote>
       as
       <quote>fye</quote>, whereas
       <quote>fee</quote>
@@ -69,7 +69,7 @@
     <para>
       <indexterm type="general"><primary>letter</primary><secondary>contrasted with word for the letter</secondary>
       </indexterm>
-      <indexterm type="general"><primary>lervla</primary><secondary>contrasted with lerfu</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">lervla</phrase></primary><secondary>contrasted with lerfu</secondary>
       </indexterm>
       <indexterm type="general"><primary>lerfu word</primary><secondary>contrasted with lerfu</secondary>
       </indexterm>
@@ -143,7 +143,7 @@
         <tr>
           <td>
             <simplelist type="vert">
-              <member>'</member>
+              <member><phrase xml:lang="jbo">'</phrase></member>
               <member>
                 <valsi>.y'y.</valsi>
               </member>
@@ -151,7 +151,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>a</member>
+              <member><phrase xml:lang="jbo">a</phrase></member>
               <member>
                 <valsi>.abu</valsi>
               </member>
@@ -159,7 +159,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>b</member>
+              <member><phrase xml:lang="jbo">b</phrase></member>
               <member>
                 <valsi>by.</valsi>
               </member>
@@ -167,7 +167,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>c</member>
+              <member><phrase xml:lang="jbo">c</phrase></member>
               <member>
                 <valsi>cy.</valsi>
               </member>
@@ -175,7 +175,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>d</member>
+              <member><phrase xml:lang="jbo">d</phrase></member>
               <member>
                 <valsi>dy.</valsi>
               </member>
@@ -183,7 +183,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>e</member>
+              <member><phrase xml:lang="jbo">e</phrase></member>
               <member>
                 <valsi>.ebu</valsi>
               </member>
@@ -193,7 +193,7 @@
         <tr>
           <td>
             <simplelist type="vert">
-              <member>f</member>
+              <member><phrase xml:lang="jbo">f</phrase></member>
               <member>
                 <valsi>fy.</valsi>
               </member>
@@ -201,7 +201,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>g</member>
+              <member><phrase xml:lang="jbo">g</phrase></member>
               <member>
                 <valsi>gy.</valsi>
               </member>
@@ -209,7 +209,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>i</member>
+              <member><phrase xml:lang="jbo">i</phrase></member>
               <member>
                 <valsi>.ibu</valsi>
               </member>
@@ -217,7 +217,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>j</member>
+              <member><phrase xml:lang="jbo">j</phrase></member>
               <member>
                 <valsi>jy.</valsi>
               </member>
@@ -225,7 +225,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>k</member>
+              <member><phrase xml:lang="jbo">k</phrase></member>
               <member>
                 <valsi>ky.</valsi>
               </member>
@@ -233,7 +233,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>l</member>
+              <member><phrase xml:lang="jbo">l</phrase></member>
               <member>
                 <valsi>ly.</valsi>
               </member>
@@ -243,7 +243,7 @@
         <tr>
           <td>
             <simplelist type="vert">
-              <member>m</member>
+              <member><phrase xml:lang="jbo">m</phrase></member>
               <member>
                 <valsi>my.</valsi>
               </member>
@@ -251,7 +251,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>n</member>
+              <member><phrase xml:lang="jbo">n</phrase></member>
               <member>
                 <valsi>ny.</valsi>
               </member>
@@ -259,7 +259,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>o</member>
+              <member><phrase xml:lang="jbo">o</phrase></member>
               <member>
                 <valsi>.obu</valsi>
               </member>
@@ -267,7 +267,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>p</member>
+              <member><phrase xml:lang="jbo">p</phrase></member>
               <member>
                 <valsi>py.</valsi>
               </member>
@@ -275,7 +275,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>r</member>
+              <member><phrase xml:lang="jbo">r</phrase></member>
               <member>
                 <valsi>ry.</valsi>
               </member>
@@ -283,7 +283,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>s</member>
+              <member><phrase xml:lang="jbo">s</phrase></member>
               <member>
                 <valsi>sy.</valsi>
               </member>
@@ -293,7 +293,7 @@
         <tr>
           <td>
             <simplelist type="vert">
-              <member>t</member>
+              <member><phrase xml:lang="jbo">t</phrase></member>
               <member>
                 <valsi>ty.</valsi>
               </member>
@@ -301,7 +301,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>u</member>
+              <member><phrase xml:lang="jbo">u</phrase></member>
               <member>
                 <valsi>.ubu</valsi>
               </member>
@@ -309,7 +309,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>v</member>
+              <member><phrase xml:lang="jbo">v</phrase></member>
               <member>
                 <valsi>vy.</valsi>
               </member>
@@ -317,7 +317,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>x</member>
+              <member><phrase xml:lang="jbo">x</phrase></member>
               <member>
                 <valsi>xy.</valsi>
               </member>
@@ -325,7 +325,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>y</member>
+              <member><phrase xml:lang="jbo">y</phrase></member>
               <member>
                 <valsi>.ybu</valsi>
               </member>
@@ -333,7 +333,7 @@
           </td>
           <td>
             <simplelist type="vert">
-              <member>z</member>
+              <member><phrase xml:lang="jbo">z</phrase></member>
               <member>
                 <valsi>zy.</valsi>
               </member>
@@ -403,7 +403,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>lerfu words ending with &quot;y&quot;</primary><secondary>pause after</secondary>
+      <indexterm type="general"><primary>lerfu words ending with &quot;<phrase xml:lang="jbo">y</phrase>&quot;</primary><secondary>pause after</secondary>
         <tertiary>rationale</tertiary>
       </indexterm>
       Note that the lerfu words ending in
@@ -570,7 +570,7 @@
   </section>
   <section xml:id="section-bu">
     <title><anchor xml:id="c17s4" />The universal <valsi>bu</valsi></title>
-    <para>      <indexterm type="general"><primary>lerfu word set extension</primary><secondary>with bu</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>bu</primary><secondary>for extension of lerfu word set</secondary>
+    <para>      <indexterm type="general"><primary>lerfu word set extension</primary><secondary>with <phrase xml:lang="jbo">bu</phrase></secondary>      </indexterm>      <indexterm type="lojban-word"><primary>bu</primary><secondary>for extension of lerfu word set</secondary>
       </indexterm>
       So far we have seen
       <valsi>bu</valsi>
@@ -580,29 +580,29 @@
       to be attached to any word whatsoever, in order to allow arbitrary extensions of the basic lerfu word set.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>fa'o</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>fa'o</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>su</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>su</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>sa</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>sa</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>si</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>si</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>lo'u</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>lo'u</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>la'o</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>la'o</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>zoi</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>zoi</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>zo</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>zo</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>zei</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>zei</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>za'e</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>za'e</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ba'e</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>ba'e</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>bu</primary><secondary>interaction with &quot;ba'e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>bu</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">ba'e</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>bu</primary><secondary>and compound cmavo</secondary>
       </indexterm>
@@ -643,11 +643,11 @@
         <jbo>zo bu</jbo>
         <gloss>
           the-word
-          <quote>bu</quote>
+          <quote><phrase xml:lang="jbo">bu</phrase></quote>
         </gloss>
         <natlang>
           the word
-          <quote>bu</quote>
+          <quote><phrase xml:lang="jbo">bu</phrase></quote>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -765,10 +765,10 @@
       characters used in Lojbanic writing to represent pause and syllable break respectively have been assigned the lerfu words
       <jbophrase>me'o denpa bu</jbophrase>
       (literally,
-      <quote>pause bu</quote>) and
+      <quote>pause <phrase role="cited-form" xml:lang="jbo">bu</phrase></quote>) and
       <jbophrase>me'o slaka bu</jbophrase>
       (literally,
-      <quote>syllable bu</quote>). The written space is mandatory here, because
+      <quote>syllable <phrase role="cited-form" xml:lang="jbo">bu</phrase></quote>). The written space is mandatory here, because
       <valsi>denpa</valsi>
       and
       <valsi>slaka</valsi>
@@ -806,7 +806,7 @@
     </para>
     <para>
       <indexterm type="general"><primary>letters</primary><secondary>non-Lojban</secondary>
-        <tertiary>representation with consonant-word + bu</tertiary>
+        <tertiary>representation with consonant-word + <phrase xml:lang="jbo">bu</phrase></tertiary>
       </indexterm>
       Likewise, the easiest way to handle the Latin letters
       <quote>h</quote>,
@@ -906,7 +906,7 @@
       <indexterm type="general"><primary>language shift</primary><secondary>rationale for</secondary>
       </indexterm>
       <indexterm type="general"><primary>letters</primary><secondary>non-Lojban</secondary>
-        <tertiary>representation with consonant-word + bu, drawback</tertiary>
+        <tertiary>representation with consonant-word + <phrase xml:lang="jbo">bu</phrase>, drawback</tertiary>
       </indexterm>
       The alternative plan, therefore, is to use a shift word similar to those introduced in
       <xref linkend="section-upper-case" />. After the appearance of such a shift word, the regular lerfu words are re-interpreted to represent the lerfu of the alphabet now in use. After a shift to the Greek alphabet, for example, the lerfu word
@@ -914,20 +914,20 @@
       would represent not Latin
       <quote>t</quote>
       but Greek
-      <quote>tau</quote>. Why
-      <quote>tau</quote>? Because it is, in some sense, the closest counterpart of
+      <quote><phrase xml:lang="el-Latn">tau</phrase></quote>. Why
+      <quote><phrase xml:lang="el-Latn">tau</phrase></quote>? Because it is, in some sense, the closest counterpart of
       <quote>t</quote>
       within the Greek lerfu system. In principle it would be all right to map
       <valsi>ty.</valsi>
       to
-      <quote>phi</quote>
+      <quote><phrase xml:lang="el-Latn">phi</phrase></quote>
       or even
-      <quote>omega</quote>, but such an arbitrary relationship would be extremely hard to remember.
+      <quote><phrase xml:lang="el-Latn">omega</phrase></quote>, but such an arbitrary relationship would be extremely hard to remember.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>bu</primary><secondary>interaction with language shift</secondary>
       </indexterm>
-      <indexterm type="general"><primary>language shift</primary><secondary>interaction with &quot;bu&quot;</secondary>
+      <indexterm type="general"><primary>language shift</primary><secondary>interaction with &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
       Where no obvious closest counterpart exists, some more or less arbitrary choice must be made. Some alien lerfu may simply not have any shifted equivalent, forcing the speaker to fall back on a
       <valsi>bu</valsi>
@@ -982,7 +982,7 @@
       </tr>
     </informaltable>
     <para>
-      <indexterm type="general"><primary>language shift</primary><secondary>based on name + &quot;bu&quot;</secondary>
+      <indexterm type="general"><primary>language shift</primary><secondary>based on name + &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>language shift</primary><secondary>compound</secondary>
       </indexterm>
@@ -1017,8 +1017,8 @@
     <example xml:id="example-random-id-qhTV" role="interlinear-gloss-example">
       <title>
         <anchor xml:id="c17e5d3" />
-        <indexterm type="general"><primary>Japanese katakana</primary></indexterm>
-        <indexterm type="general"><primary>katakana</primary></indexterm>
+        <indexterm type="general"><primary>Japanese <phrase xml:lang="ja-Latn">katakana</phrase></primary></indexterm>
+        <indexterm type="general"><primary><phrase xml:lang="ja-Latn">katakana</phrase></primary></indexterm>
       </title>
 
       <interlinear-gloss>
@@ -1030,8 +1030,8 @@
     <example xml:id="example-random-id-qhud" role="interlinear-gloss-example">
       <title>
         <anchor xml:id="c17e5d4" />
-        <indexterm type="general"><primary>Japanese hiragana</primary></indexterm>
-        <indexterm type="general"><primary>hiragana</primary></indexterm>
+        <indexterm type="general"><primary>Japanese <phrase xml:lang="ja-Latn">hiragana</phrase></primary></indexterm>
+        <indexterm type="general"><primary><phrase xml:lang="ja-Latn">hiragana</phrase></primary></indexterm>
       </title>
 
       <interlinear-gloss>
@@ -1110,9 +1110,9 @@
     </example>
     <para role="indent">
 
-      <indexterm type="lojban-word"><primary>lo'a</primary><secondary>contrasted with &quot;na'a&quot;</secondary>
+      <indexterm type="lojban-word"><primary>lo'a</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">na'a</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>na'a</primary><secondary>contrasted with &quot;lo'a&quot;</secondary>
+      <indexterm type="lojban-word"><primary>na'a</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">lo'a</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>canceling letter shifts</primary></indexterm>
       <indexterm type="general"><primary>shift words</primary><secondary>canceling effect</secondary>
@@ -1140,7 +1140,7 @@
       </indexterm>
       <indexterm type="general"><primary>diacritical marks</primary><secondary>as lerfu</secondary>
       </indexterm>
-      Many languages that make use of the Latin alphabet add special marks to some of the lerfu they use. The diacritics used in French orthography are the acute accent (<quote><phrase xml:lang="fr">é</phrase></quote>; accent aigu), the grave accent (<quote><phrase xml:lang="fr">è</phrase></quote>; accent grave), the circumflex (<quote><phrase xml:lang="fr">ê</phrase></quote>; accent circonflexe), the diaeresis (<quote><phrase xml:lang="fr">ë</phrase></quote>; tréma), and the cedilla (<quote><phrase xml:lang="fr">ç</phrase></quote>; cédille). Diacritics have no effect on the primary alphabetical order. Likewise, German uses a mark called <quote>umlaut</quote> (e.g. <quote><phrase xml:lang="de">ä</phrase></quote>); a mark which looks the same is also used in French, but with a different name and meaning.
+      Many languages that make use of the Latin alphabet add special marks to some of the lerfu they use. The diacritics used in French orthography are the acute accent (<quote><phrase xml:lang="fr">é</phrase></quote>; <phrase xml:lang="fr">accent aigu</phrase>), the grave accent (<quote><phrase xml:lang="fr">è</phrase></quote>; <phrase xml:lang="fr">accent grave</phrase>), the circumflex (<quote><phrase xml:lang="fr">ê</phrase></quote>; <phrase xml:lang="fr">accent circonflexe</phrase>), the diaeresis (<quote><phrase xml:lang="fr">ë</phrase></quote>; <phrase xml:lang="fr">tréma</phrase>), and the cedilla (<quote><phrase xml:lang="fr">ç</phrase></quote>; <phrase xml:lang="fr">cédille</phrase>). Diacritics have no effect on the primary alphabetical order. Likewise, German uses a mark called <quote>umlaut</quote> (e.g. <quote><phrase xml:lang="de">ä</phrase></quote>); a mark which looks the same is also used in French, but with a different name and meaning.
     </para>
 
     <para>
@@ -1151,7 +1151,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>diacritical marks</primary><secondary>specifying with &quot;tei…foi&quot;</secondary>
+      <indexterm type="general"><primary>diacritical marks</primary><secondary>specifying with &quot;<phrase xml:lang="jbo">tei</phrase>…<phrase xml:lang="jbo">foi</phrase>&quot;</secondary>
       </indexterm>
       Lojban cannot settle this question by fiat. Either it must be left up to default interpretation depending on the language in question, or the lerfu-word compounding cmavo
       <valsi>tei</valsi>
@@ -1163,7 +1163,7 @@
       lerfu, could be spelled as:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-NQgb">
-      <title><anchor xml:id="c17e6d1" /><indexterm type="general"><primary>ete</primary></indexterm></title>
+      <title><anchor xml:id="c17e6d1" /><indexterm type="general"><primary xml:lang="fr">ete</primary></indexterm></title>
 
       <interlinear-gloss>
         <jbo>tei .ebu .akut.bu foi ty. tei .akut.bu .ebu foi</jbo>
@@ -1174,7 +1174,7 @@
 
       <indexterm type="general"><primary>accent mark</primary><secondary>example</secondary>
       </indexterm>
-      <indexterm type="general"><primary>diacritical marks</primary><secondary>order of specification within &quot;tei…foi&quot;</secondary>
+      <indexterm type="general"><primary>diacritical marks</primary><secondary>order of specification within &quot;<phrase xml:lang="jbo">tei</phrase>…<phrase xml:lang="jbo">foi</phrase>&quot;</secondary>
       </indexterm>
       and it does not matter whether
       <jbophrase>.akut. bu</jbophrase>
@@ -1196,9 +1196,9 @@
 
     <para>
 
-      <indexterm type="general"><primary>Spanish ch</primary><secondary>example</secondary>
+      <indexterm type="general"><primary>Spanish <phrase xml:lang="es">ch</phrase></primary><secondary>example</secondary>
       </indexterm>
-      <indexterm type="general"><primary>Spanish ll</primary><secondary>example</secondary>
+      <indexterm type="general"><primary>Spanish <phrase xml:lang="es">ll</phrase></primary><secondary>example</secondary>
       </indexterm>
       <indexterm type="general"><primary>compound letters</primary><secondary>native language</secondary>
         <tertiary>representing as distinct letters</tertiary>
@@ -1208,21 +1208,21 @@
       <indexterm type="general"><primary>diacritical marks</primary><secondary>considered as forming distinct letters</secondary>
       </indexterm>
       Some languages, like Swedish and Finnish, consider certain accented lerfu to be completely distinct from their unaccented equivalents, but Lojban does not make a formal distinction, since the printed characters look the same whether they are reckoned as separate letters or not. In addition, some languages consider certain 2-letter combinations (like
-      <quote xml:lang="es">ll</quote>
+      <quote><phrase xml:lang="es">ll</phrase></quote>
       and
-      <quote xml:lang="es">ch</quote>
+      <quote><phrase xml:lang="es">ch</phrase></quote>
       in Spanish) to be letters; this may be represented by enclosing the combination in
       <valsi>tei</valsi>
       &hellip;
       <valsi>foi</valsi>.
     </para>
     <para>
-      <indexterm type="general"><primary>lerfu words</primary><secondary>forming new for non-Lojban letters using &quot;bu&quot;</secondary>
+      <indexterm type="general"><primary>lerfu words</primary><secondary>forming new for non-Lojban letters using &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm>
       In addition, when discussing a specific language, it is permissible to make up new lerfu words, as long as they are either explained locally or well understood from context: thus Spanish
-      <quote xml:lang="es">ll</quote>
+      <quote><phrase xml:lang="es">ll</phrase></quote>
       or Croatian
-      <quote xml:lang="hr">lj</quote>
+      <quote><phrase xml:lang="hr">lj</phrase></quote>
       could be called
       <valsi>.ibu</valsi>, but that usage would not necessarily be universally understood.
     </para>
@@ -1243,7 +1243,7 @@
       suffix.
     </para>
     <para>
-      <indexterm type="general"><primary>punctuation lerfu words</primary><secondary>rationale for &quot;lau&quot;</secondary>
+      <indexterm type="general"><primary>punctuation lerfu words</primary><secondary>rationale for &quot;<phrase xml:lang="jbo">lau</phrase>&quot;</secondary>
       </indexterm>
       Why is
       <valsi>lau</valsi>
@@ -1279,9 +1279,9 @@
       <indexterm type="general"><primary>Amharic writing</primary></indexterm>
       <indexterm type="general"><primary>syllabaries</primary><secondary>lerfu word representation</secondary>
       </indexterm>
-      <indexterm type="general"><primary>hiragana</primary><secondary>contrasted with kanji</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="ja-Latn">hiragana</phrase></primary><secondary>contrasted with <phrase xml:lang="ja-Latn">kanji</phrase></secondary>
       </indexterm>
-      <indexterm type="general"><primary>kanji</primary><secondary>contrasted with alphabets and syllabaries</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="ja-Latn">kanji</phrase></primary><secondary>contrasted with alphabets and syllabaries</secondary>
       </indexterm>
       <indexterm type="general"><primary>Chinese characters</primary><secondary>contrasted with alphabets and syllabaries</secondary>
       </indexterm>
@@ -1292,13 +1292,13 @@
     </para>
     <para>It is hopeless for Lojban, with its limited lerfu and shift words, to create an alphabet which will match this diversity. However, there are various possible ways around the problem.</para>
     <para>
-      <indexterm type="general"><primary>romaji</primary><secondary>as a basis for kanji characters in Lojban lerfu words</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="ja-Latn">romaji</phrase></primary><secondary>as a basis for <phrase xml:lang="ja-Latn">kanji</phrase> characters in Lojban lerfu words</secondary>
       </indexterm>
-      <indexterm type="general"><primary>pinyin</primary><secondary>as a basis for Chinese characters in Lojban lerfu words</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="cmn-Latn">pinyin</phrase></primary><secondary>as a basis for Chinese characters in Lojban lerfu words</secondary>
       </indexterm>
-      <indexterm type="general"><primary>kanji</primary><secondary>representing based on romaji spelling</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="ja-Latn">kanji</phrase></primary><secondary>representing based on <phrase xml:lang="ja-Latn">romaji</phrase> spelling</secondary>
       </indexterm>
-      <indexterm type="general"><primary>Chinese characters</primary><secondary>representing based on pinyin spelling</secondary>
+      <indexterm type="general"><primary>Chinese characters</primary><secondary>representing based on <phrase xml:lang="cmn-Latn">pinyin</phrase> spelling</secondary>
       </indexterm>
       First, both Chinese and Japanese have standard Latin-alphabet representations, known as
       <quote><phrase xml:lang="cmn-Latn">pinyin</phrase></quote>
@@ -1313,7 +1313,7 @@
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-fBfe">
-      <title><anchor xml:id="c17e8d1" /><indexterm type="general"><primary>hanzi</primary></indexterm></title>
+      <title><anchor xml:id="c17e8d1" /><indexterm type="general"><primary xml:lang="cmn-Latn">hanzi</primary></indexterm></title>
 
       <interlinear-gloss>
         <jbo>.y'y.bu .abu ny. vo zy. .ibu vo</jbo>
@@ -1349,7 +1349,7 @@
     <para role="indent">
 
 
-      <indexterm type="general"><primary>kanji</primary><secondary>representing based on strokes</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="ja-Latn">kanji</phrase></primary><secondary>representing based on strokes</secondary>
       </indexterm>
       <indexterm type="general"><primary>Chinese characters</primary><secondary>representing based on strokes</secondary>
       </indexterm>
@@ -1389,7 +1389,7 @@
       represent specific sumti, but which sumti they represent must be inferred from context.
     </para>
     <para>
-      <indexterm type="general"><primary>lerfu string</primary><secondary>as pro-sumti assigned by &quot;goi&quot;</secondary>
+      <indexterm type="general"><primary>lerfu string</primary><secondary>as pro-sumti assigned by &quot;<phrase xml:lang="jbo">goi</phrase>&quot;</secondary>
       </indexterm>
       Alternatively, lerfu strings may be assigned by
       <valsi>goi</valsi>, the regular pro-sumti assignment cmavo:
@@ -1455,7 +1455,7 @@
     </para>
     <para>
       <indexterm type="general"><primary>lerfu strings</primary><secondary>as pro-sumti</secondary>
-        <tertiary>for multiple sumti separated by boi</tertiary>
+        <tertiary>for multiple sumti separated by <phrase xml:lang="jbo">boi</phrase></tertiary>
       </indexterm>
       What about
     </para>
@@ -1483,7 +1483,7 @@
       <title><anchor xml:id="c17e9d6" /><indexterm type="general"><primary>A gives B to C</primary></indexterm></title>
 
       <interlinear-gloss>
-        <jbophrase>.abu [boi] dunda by. boi cy. [boi]</jbophrase>
+        <jbophrase>.abu <phrase role="example-label" xml:lang="en">[</phrase>boi<phrase role="example-label" xml:lang="en">]</phrase> dunda by. boi cy. <phrase role="example-label" xml:lang="en">[</phrase>boi<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
         <natlang>A gives B to C</natlang>
 
       </interlinear-gloss>
@@ -1505,7 +1505,7 @@
     </example>
     <para role="noindent">
       <indexterm type="general"><primary>pro-sumti</primary><secondary>lerfu strings</secondary>
-        <tertiary>interaction with quantifiers and boi</tertiary>
+        <tertiary>interaction with quantifiers and <phrase xml:lang="jbo">boi</phrase></tertiary>
       </indexterm>
       <indexterm type="lojban-word"><primary>boi</primary><secondary>required between pro-sumti lerfu string and quantifier</secondary>
       </indexterm>
@@ -1525,7 +1525,7 @@
       make it impossible to use unmarked lerfu words to refer to lerfu themselves. In the sentence:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-CYny">
-      <title><anchor xml:id="c17e10d1" /><indexterm type="general"><primary>&quot;a&quot; is letteral</primary></indexterm></title>
+      <title><anchor xml:id="c17e10d1" /><indexterm type="general"><primary>&quot;<phrase xml:lang="jbo">a</phrase>&quot; is letteral</primary></indexterm></title>
 
       <interlinear-gloss>
         <jbo>.abu cu lerfu</jbo>
@@ -1533,7 +1533,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>lerfu</primary><secondary>referring to with &quot;me'o&quot;</secondary>
+      <indexterm type="general"><primary>lerfu</primary><secondary>referring to with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
       </indexterm>
       the hearer would try to find what previous sumti
       <valsi>.abu</valsi>
@@ -1545,7 +1545,7 @@
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-Yy32">
-      <title><anchor xml:id="c17e10d2" /><indexterm type="general"><primary>&quot;a&quot; is letteral</primary></indexterm></title>
+      <title><anchor xml:id="c17e10d2" /><indexterm type="general"><primary>&quot;<phrase xml:lang="jbo">a</phrase>&quot; is letteral</primary></indexterm></title>
 
       <interlinear-gloss>
         <jbo>me'o .abu cu lerfu</jbo>
@@ -1563,7 +1563,7 @@
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-UT1J">
-      <title><anchor xml:id="c17e10d3" /><indexterm type="general"><primary>four &quot;e&quot;s</primary></indexterm></title>
+      <title><anchor xml:id="c17e10d3" /><indexterm type="general"><primary>four &quot;<phrase xml:lang="jbo">e</phrase>&quot;s</primary></indexterm></title>
 
       <interlinear-gloss>
         <jbo>dei vasru vo lerfu po'u me'o .ebu</jbo>
@@ -1591,19 +1591,19 @@
     </para>
     <para>
       <indexterm type="lojban-word"><primary>la'e</primary></indexterm>
-      <indexterm type="lojban-word"><primary>la'e lu</primary><secondary>compared with &quot;me'o&quot;</secondary>
+      <indexterm type="lojban-word"><primary>la'e lu</primary><secondary>compared with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>me'o</primary><secondary>compared with &quot;la'e lu&quot;</secondary>
+      <indexterm type="lojban-word"><primary>me'o</primary><secondary>compared with &quot;<phrase xml:lang="jbo">la'e lu</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>representing lerfu</primary><secondary>&quot;lu&quot; contrasted with &quot;me'o&quot;</secondary>
+      <indexterm type="general"><primary>representing lerfu</primary><secondary>&quot;<phrase xml:lang="jbo">lu</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>lu</primary><secondary>contrasted with &quot;me'o&quot; for representing lerfu</secondary>
+      <indexterm type="lojban-word"><primary>lu</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; for representing lerfu</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>me'o</primary><secondary>contrasted with &quot;lu…li'u&quot; for representing lerfu</secondary>
+      <indexterm type="lojban-word"><primary>me'o</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">lu</phrase>…<phrase xml:lang="jbo">li'u</phrase>&quot; for representing lerfu</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>me'o</primary><secondary>contrasted with quotation for representing lerfu</secondary>
       </indexterm>
-      <indexterm type="general"><primary>quotation</primary><secondary>contrasted with &quot;me'o&quot; for representing lerfu</secondary>
+      <indexterm type="general"><primary>quotation</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; for representing lerfu</secondary>
       </indexterm>
       The reader might be tempted to use quotation with
       <valsi>lu</valsi>
@@ -1617,7 +1617,7 @@
 
       <interlinear-gloss>
         <jbo>lu .abu li'u cu lerfu</jbo>
-        <gloss>[quote] .abu [unquote] -- is-a-letteral.</gloss>
+        <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">.abu</phrase> [unquote] -- is-a-letteral.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -1649,7 +1649,7 @@
       <interlinear-gloss>
         <jbo>la'e lu .abu li'u cu lerfu</jbo>
 
-        <gloss>The-referent-of [quote] .abu [unquote] -- is-a-letteral.</gloss>
+        <gloss>The-referent-of [quote] <phrase role="cited-form" xml:lang="jbo">.abu</phrase> [unquote] -- is-a-letteral.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">which is correct.</para>
@@ -1891,7 +1891,7 @@
       <xref linkend="example-random-id-736i" />, the last consonant of the lerfu string has been replicated into final position.
     </para>
     <para><indexterm type="lojban-word"><primary>bu</primary><secondary>omitting in acronyms names based on lerfu words</secondary>
-      </indexterm><indexterm type="general"><primary>acronyms names based on lerfu words</primary><secondary>omitting &quot;bu&quot;</secondary>
+      </indexterm><indexterm type="general"><primary>acronyms names based on lerfu words</primary><secondary>omitting &quot;<phrase xml:lang="jbo">bu</phrase>&quot;</secondary>
       </indexterm><indexterm type="lojban-word"><primary>.ybu</primary><secondary>recognized before word-level processing</secondary>
       </indexterm>Some compression can be done by leaving out <valsi>bu</valsi> after vowel lerfu words (except for <valsi>.ybu</valsi>, wherein the <valsi>bu</valsi> cannot be omitted without ambiguity). The reason is that <valsi>y</valsi> by itself is the hesitation noise, not a letteral, so <valsi>.ybu</valsi> counts as a single fused word before any other word-level processing happens (see <xref linkend="section-cmavo-interactions" />). Compression is moderately important because it's hard to say long cmevla without introducing an involuntary (and illegal) pause:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-0sin">
@@ -1923,9 +1923,9 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>z</primary><secondary>&quot;z&quot; instead of &quot;'&quot; in acronyms names based on lerfu words</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">z</phrase></primary><secondary>&quot;<phrase xml:lang="jbo">z</phrase>&quot; instead of &quot;'&quot; in acronyms names based on lerfu words</secondary>
       </indexterm>
-      <indexterm type="general"><primary>acronyms names based on lerfu words</primary><secondary>using &quot;z&quot; instead of &quot;'&quot; in</secondary>
+      <indexterm type="general"><primary>acronyms names based on lerfu words</primary><secondary>using &quot;<phrase xml:lang="jbo">z</phrase>&quot; instead of &quot;'&quot; in</secondary>
       </indexterm>
       Another approach, which some may find easier to say and which is compatible with older versions of the language that did not have a
       <letteral>'</letteral>
@@ -1947,9 +1947,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>acronyms</primary><secondary>as lerfu strings using &quot;me&quot;</secondary>
+      <indexterm type="general"><primary>acronyms</primary><secondary>as lerfu strings using &quot;<phrase xml:lang="jbo">me</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>lerfu strings</primary><secondary>as acronyms using &quot;me&quot;</secondary>
+      <indexterm type="general"><primary>lerfu strings</primary><secondary>as acronyms using &quot;<phrase xml:lang="jbo">me</phrase>&quot;</secondary>
       </indexterm>
       One more alternative to these lengthy cmevla is to use the lerfu string itself prefixed with
       <valsi>me</valsi>, the cmavo that makes sumti into selbri:
@@ -1998,7 +1998,7 @@
   </section>
   <section xml:id="section-character-codes">
     <title><anchor xml:id="c17s13" />Computerized character codes</title>
-    <para>Ever since computers were<indexterm type="general"><primary>letter encoding schemes</primary><secondary>application to lerfu words</secondary>      </indexterm><indexterm type="general"><primary>character encoding schemes</primary><secondary>application to lerfu words</secondary>      </indexterm><indexterm type="general"><primary>lerfu words</primary><secondary>using computer encoding schemes with &quot;se'e&quot;</secondary>
+    <para>Ever since computers were<indexterm type="general"><primary>letter encoding schemes</primary><secondary>application to lerfu words</secondary>      </indexterm><indexterm type="general"><primary>character encoding schemes</primary><secondary>application to lerfu words</secondary>      </indexterm><indexterm type="general"><primary>lerfu words</primary><secondary>using computer encoding schemes with &quot;<phrase xml:lang="jbo">se'e</phrase>&quot;</secondary>
       </indexterm><indexterm type="general"><primary>characters</primary><secondary>definition</secondary>
       </indexterm><indexterm type="general"><primary>character codes</primary><secondary>definition</secondary>
       </indexterm> first applied to non-numerical information, there have been character sets, which map numbers (called <quote>character codes</quote>) onto selected lerfu, digits, and punctuation marks (collectively called <quote>characters</quote>). Historically, each of these character sets covered only a particular writing system. International efforts have now produced Unicode, a unified character set that can represent essentially all the characters in essentially all the world's writing systems. Lojban can take advantage of these encoding schemes through the cmavo <valsi>se'e</valsi> (of selma'o BY). This cmavo is conventionally followed by digit cmavo of selma'o PA representing the character code, and the whole string indicates a single character in some computerized character set:</para>
@@ -2140,7 +2140,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>LAU selma'o</primary><secondary>grammar of following BY cmavo</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LAU selma'o</primary><secondary>grammar of following BY cmavo</secondary>
       </indexterm>
       <indexterm type="general"><primary>lerfu word cmavo</primary><secondary>list of auxiliary</secondary>
       </indexterm>
@@ -2202,7 +2202,7 @@
   </section>
   <section xml:id="section-greek">
     <title><anchor xml:id="c17s16" />Proposed lerfu words for the Greek alphabet</title>
-    <para role="twocolumn" />    <para role="allowbreaks" />    <informaltable>      <tr>        <td>α</td>
+    <para role="twocolumn" />    <para role="allowbreaks" />    <informaltable>      <tr>        <td><phrase xml:lang="el">α</phrase></td>
         <td>
           <jbophrase>.alfas. bu</jbophrase>
         </td>
@@ -2212,7 +2212,7 @@
       </tr>
 
       <tr>
-        <td>β</td>
+        <td><phrase xml:lang="el">β</phrase></td>
         <td>
           <jbophrase>.betas. bu</jbophrase>
         </td>
@@ -2221,7 +2221,7 @@
         </td>
       </tr>
       <tr>
-        <td>γ</td>
+        <td><phrase xml:lang="el">γ</phrase></td>
         <td>
           <jbophrase>.gamas. bu</jbophrase>
         </td>
@@ -2230,7 +2230,7 @@
         </td>
       </tr>
       <tr>
-        <td>δ</td>
+        <td><phrase xml:lang="el">δ</phrase></td>
         <td>
           <jbophrase>.deltas. bu</jbophrase>
         </td>
@@ -2239,7 +2239,7 @@
         </td>
       </tr>
       <tr>
-        <td>ε</td>
+        <td><phrase xml:lang="el">ε</phrase></td>
         <td>
           <jbophrase>.Epsilon. bu</jbophrase>
         </td>
@@ -2248,7 +2248,7 @@
         </td>
       </tr>
       <tr>
-        <td>ζ</td>
+        <td><phrase xml:lang="el">ζ</phrase></td>
         <td>
           <jbophrase>.zetas. bu</jbophrase>
         </td>
@@ -2257,7 +2257,7 @@
         </td>
       </tr>
       <tr>
-        <td>η</td>
+        <td><phrase xml:lang="el">η</phrase></td>
         <td>
           <jbophrase>.etas. bu</jbophrase>
         </td>
@@ -2266,7 +2266,7 @@
         </td>
       </tr>
       <tr>
-        <td>θ</td>
+        <td><phrase xml:lang="el">θ</phrase></td>
         <td>
           <jbophrase>.tetas. bu</jbophrase>
         </td>
@@ -2275,7 +2275,7 @@
         </td>
       </tr>
       <tr>
-        <td>ι</td>
+        <td><phrase xml:lang="el">ι</phrase></td>
         <td>
           <jbophrase>.iotas. bu</jbophrase>
         </td>
@@ -2284,7 +2284,7 @@
         </td>
       </tr>
       <tr>
-        <td>κ</td>
+        <td><phrase xml:lang="el">κ</phrase></td>
         <td>
           <jbophrase>.kapas. bu</jbophrase>
         </td>
@@ -2293,7 +2293,7 @@
         </td>
       </tr>
       <tr>
-        <td>λ</td>
+        <td><phrase xml:lang="el">λ</phrase></td>
         <td>
           <jbophrase>.lamdas. bu</jbophrase>
         </td>
@@ -2302,7 +2302,7 @@
         </td>
       </tr>
       <tr>
-        <td>μ</td>
+        <td><phrase xml:lang="el">μ</phrase></td>
         <td>
           <jbophrase>.mus. bu</jbophrase>
         </td>
@@ -2311,7 +2311,7 @@
         </td>
       </tr>
       <tr>
-        <td>ν</td>
+        <td><phrase xml:lang="el">ν</phrase></td>
         <td>
           <jbophrase>.nus. bu</jbophrase>
         </td>
@@ -2320,7 +2320,7 @@
         </td>
       </tr>
       <tr>
-        <td>ξ</td>
+        <td><phrase xml:lang="el">ξ</phrase></td>
         <td>
           <jbophrase>.ksis. bu</jbophrase>
         </td>
@@ -2329,7 +2329,7 @@
         </td>
       </tr>
       <tr>
-        <td>ο</td>
+        <td><phrase xml:lang="el">ο</phrase></td>
         <td>
           <jbophrase>.Omikron. bu</jbophrase>
         </td>
@@ -2338,7 +2338,7 @@
         </td>
       </tr>
       <tr>
-        <td>π</td>
+        <td><phrase xml:lang="el">π</phrase></td>
         <td>
           <jbophrase>.pis. bu</jbophrase>
         </td>
@@ -2347,7 +2347,7 @@
         </td>
       </tr>
       <tr>
-        <td>ρ</td>
+        <td><phrase xml:lang="el">ρ</phrase></td>
         <td>
           <jbophrase>.ros. bu</jbophrase>
         </td>
@@ -2356,7 +2356,7 @@
         </td>
       </tr>
       <tr>
-        <td>σ</td>
+        <td><phrase xml:lang="el">σ</phrase></td>
         <td>
           <jbophrase>.sigmas. bu</jbophrase>
         </td>
@@ -2365,7 +2365,7 @@
         </td>
       </tr>
       <tr>
-        <td>τ</td>
+        <td><phrase xml:lang="el">τ</phrase></td>
         <td>
           <jbophrase>.taus. bu</jbophrase>
         </td>
@@ -2374,7 +2374,7 @@
         </td>
       </tr>
       <tr>
-        <td>υ</td>
+        <td><phrase xml:lang="el">υ</phrase></td>
         <td>
           <jbophrase>.Upsilon. bu</jbophrase>
         </td>
@@ -2383,7 +2383,7 @@
         </td>
       </tr>
       <tr>
-        <td>φ</td>
+        <td><phrase xml:lang="el">φ</phrase></td>
         <td>
           <jbophrase>.fis. bu</jbophrase>
         </td>
@@ -2392,7 +2392,7 @@
         </td>
       </tr>
       <tr>
-        <td>χ</td>
+        <td><phrase xml:lang="el">χ</phrase></td>
         <td>
           <jbophrase>.xis. bu</jbophrase>
         </td>
@@ -2401,7 +2401,7 @@
         </td>
       </tr>
       <tr>
-        <td>ψ</td>
+        <td><phrase xml:lang="el">ψ</phrase></td>
         <td>
           <jbophrase>.psis. bu</jbophrase>
         </td>
@@ -2410,7 +2410,7 @@
         </td>
       </tr>
       <tr>
-        <td>ω</td>
+        <td><phrase xml:lang="el">ω</phrase></td>
         <td>
           <jbophrase>.omegas. bu</jbophrase>
         </td>
@@ -2453,7 +2453,7 @@
     <para role="allowbreaks" />
     <informaltable>
       <tr>
-        <td>а</td>
+        <td><phrase xml:lang="ru">а</phrase></td>
         <td>
           <jbophrase>.az. bu</jbophrase>
         </td>
@@ -2462,7 +2462,7 @@
         </td>
       </tr>
       <tr>
-        <td>б</td>
+        <td><phrase xml:lang="ru">б</phrase></td>
         <td>
           <jbophrase>.buk. bu</jbophrase>
         </td>
@@ -2471,7 +2471,7 @@
         </td>
       </tr>
       <tr>
-        <td>в</td>
+        <td><phrase xml:lang="ru">в</phrase></td>
         <td>
           <jbophrase>.ved. bu</jbophrase>
         </td>
@@ -2480,7 +2480,7 @@
         </td>
       </tr>
       <tr>
-        <td>г</td>
+        <td><phrase xml:lang="ru">г</phrase></td>
         <td>
           <jbophrase>.glagol. bu</jbophrase>
         </td>
@@ -2489,7 +2489,7 @@
         </td>
       </tr>
       <tr>
-        <td>д</td>
+        <td><phrase xml:lang="ru">д</phrase></td>
         <td>
           <jbophrase>.dobr. bu</jbophrase>
         </td>
@@ -2498,7 +2498,7 @@
         </td>
       </tr>
       <tr>
-        <td>е</td>
+        <td><phrase xml:lang="ru">е</phrase></td>
         <td>
           <jbophrase>.iest. bu</jbophrase>
         </td>
@@ -2507,7 +2507,7 @@
         </td>
       </tr>
       <tr>
-        <td>ж</td>
+        <td><phrase xml:lang="ru">ж</phrase></td>
         <td>
           <jbophrase>.jivet. bu</jbophrase>
         </td>
@@ -2516,7 +2516,7 @@
         </td>
       </tr>
       <tr>
-        <td>з</td>
+        <td><phrase xml:lang="ru">з</phrase></td>
         <td>
           <jbophrase>.zemlis. bu</jbophrase>
         </td>
@@ -2525,7 +2525,7 @@
         </td>
       </tr>
       <tr>
-        <td>и</td>
+        <td><phrase xml:lang="ru">и</phrase></td>
         <td>
           <jbophrase>.ijes. bu</jbophrase>
         </td>
@@ -2534,7 +2534,7 @@
         </td>
       </tr>
       <tr>
-        <td>й</td>
+        <td><phrase xml:lang="ru">й</phrase></td>
         <td>
           <jbophrase>.itord. bu</jbophrase>
         </td>
@@ -2543,7 +2543,7 @@
         </td>
       </tr>
       <tr>
-        <td>к</td>
+        <td><phrase xml:lang="ru">к</phrase></td>
         <td>
           <jbophrase>.kak. bu</jbophrase>
         </td>
@@ -2552,7 +2552,7 @@
         </td>
       </tr>
       <tr>
-        <td>л</td>
+        <td><phrase xml:lang="ru">л</phrase></td>
         <td>
           <jbophrase>.liiud. bu</jbophrase>
         </td>
@@ -2561,7 +2561,7 @@
         </td>
       </tr>
       <tr>
-        <td>м</td>
+        <td><phrase xml:lang="ru">м</phrase></td>
         <td>
           <jbophrase>.myslit. bu</jbophrase>
         </td>
@@ -2570,7 +2570,7 @@
         </td>
       </tr>
       <tr>
-        <td>н</td>
+        <td><phrase xml:lang="ru">н</phrase></td>
         <td>
           <jbophrase>.nac. bu</jbophrase>
         </td>
@@ -2579,7 +2579,7 @@
         </td>
       </tr>
       <tr>
-        <td>о</td>
+        <td><phrase xml:lang="ru">о</phrase></td>
         <td>
           <jbophrase>.on. bu</jbophrase>
         </td>
@@ -2588,7 +2588,7 @@
         </td>
       </tr>
       <tr>
-        <td>п</td>
+        <td><phrase xml:lang="ru">п</phrase></td>
         <td>
           <jbophrase>.pokois. bu</jbophrase>
         </td>
@@ -2597,7 +2597,7 @@
         </td>
       </tr>
       <tr>
-        <td>р</td>
+        <td><phrase xml:lang="ru">р</phrase></td>
         <td>
           <jbophrase>.rtsis. bu</jbophrase>
         </td>
@@ -2606,7 +2606,7 @@
         </td>
       </tr>
       <tr>
-        <td>с</td>
+        <td><phrase xml:lang="ru">с</phrase></td>
         <td>
           <jbophrase>.slov. bu</jbophrase>
         </td>
@@ -2615,7 +2615,7 @@
         </td>
       </tr>
       <tr>
-        <td>т</td>
+        <td><phrase xml:lang="ru">т</phrase></td>
         <td>
           <jbophrase>.tyverd. bu</jbophrase>
         </td>
@@ -2624,7 +2624,7 @@
         </td>
       </tr>
       <tr>
-        <td>у</td>
+        <td><phrase xml:lang="ru">у</phrase></td>
         <td>
           <jbophrase>.uk. bu</jbophrase>
         </td>
@@ -2633,7 +2633,7 @@
         </td>
       </tr>
       <tr>
-        <td>ф</td>
+        <td><phrase xml:lang="ru">ф</phrase></td>
         <td>
           <jbophrase>.frt. bu</jbophrase>
         </td>
@@ -2642,7 +2642,7 @@
         </td>
       </tr>
       <tr>
-        <td>х</td>
+        <td><phrase xml:lang="ru">х</phrase></td>
         <td>
           <jbophrase>.xer. bu</jbophrase>
         </td>
@@ -2651,7 +2651,7 @@
         </td>
       </tr>
       <tr>
-        <td>ц</td>
+        <td><phrase xml:lang="ru">ц</phrase></td>
         <td>
           <jbophrase>.tsis. bu</jbophrase>
         </td>
@@ -2660,7 +2660,7 @@
         </td>
       </tr>
       <tr>
-        <td>ч</td>
+        <td><phrase xml:lang="ru">ч</phrase></td>
         <td>
           <jbophrase>.tcrv. bu</jbophrase>
         </td>
@@ -2669,7 +2669,7 @@
         </td>
       </tr>
       <tr>
-        <td>ш</td>
+        <td><phrase xml:lang="ru">ш</phrase></td>
         <td>
           <jbophrase>.cas. bu</jbophrase>
         </td>
@@ -2678,7 +2678,7 @@
         </td>
       </tr>
       <tr>
-        <td>щ</td>
+        <td><phrase xml:lang="ru">щ</phrase></td>
         <td>
           <jbophrase>.ctas. bu</jbophrase>
         </td>
@@ -2687,7 +2687,7 @@
         </td>
       </tr>
       <tr>
-        <td>ъ</td>
+        <td><phrase xml:lang="ru">ъ</phrase></td>
         <td>
           <jbophrase>.ier. bu</jbophrase>
         </td>
@@ -2696,7 +2696,7 @@
         </td>
       </tr>
       <tr>
-        <td>ы</td>
+        <td><phrase xml:lang="ru">ы</phrase></td>
         <td>
           <jbophrase>.ierys. bu</jbophrase>
         </td>
@@ -2705,7 +2705,7 @@
         </td>
       </tr>
       <tr>
-        <td>ь</td>
+        <td><phrase xml:lang="ru">ь</phrase></td>
         <td>
           <jbophrase>.ierik. bu</jbophrase>
         </td>
@@ -2714,7 +2714,7 @@
         </td>
       </tr>
       <tr>
-        <td>э</td>
+        <td><phrase xml:lang="ru">э</phrase></td>
         <td>
           <jbophrase>.ecarn. bu</jbophrase>
         </td>
@@ -2723,7 +2723,7 @@
         </td>
       </tr>
       <tr>
-        <td>ю</td>
+        <td><phrase xml:lang="ru">ю</phrase></td>
         <td>
           <jbophrase>.ius. bu</jbophrase>
         </td>
@@ -2732,7 +2732,7 @@
         </td>
       </tr>
       <tr>
-        <td>я</td>
+        <td><phrase xml:lang="ru">я</phrase></td>
         <td>
           <jbophrase>.ias. bu</jbophrase>
         </td>
@@ -2744,7 +2744,7 @@
   </section>
   <section xml:id="section-hebrew">
     <title><anchor xml:id="c17s18" />Proposed lerfu words for the Hebrew alphabet</title>
-    <para role="twocolumn" />    <para role="allowbreaks" />    <informaltable>      <tr>        <td>א</td>
+    <para role="twocolumn" />    <para role="allowbreaks" />    <informaltable>      <tr>        <td><phrase xml:lang="he">א</phrase></td>
         <td>
           <jbophrase>.alef. bu</jbophrase>
         </td>
@@ -2753,7 +2753,7 @@
         </td>
       </tr>
       <tr>
-        <td>ב</td>
+        <td><phrase xml:lang="he">ב</phrase></td>
         <td>
           <jbophrase>.bet. bu</jbophrase>
         </td>
@@ -2762,7 +2762,7 @@
         </td>
       </tr>
       <tr>
-        <td>ג</td>
+        <td><phrase xml:lang="he">ג</phrase></td>
         <td>
           <jbophrase>.gimel. bu</jbophrase>
         </td>
@@ -2771,7 +2771,7 @@
         </td>
       </tr>
       <tr>
-        <td>ד</td>
+        <td><phrase xml:lang="he">ד</phrase></td>
         <td>
           <jbophrase>.daled. bu</jbophrase>
         </td>
@@ -2780,7 +2780,7 @@
         </td>
       </tr>
       <tr>
-        <td>ה</td>
+        <td><phrase xml:lang="he">ה</phrase></td>
         <td>
           <jbophrase>.xex. bu</jbophrase>
         </td>
@@ -2789,7 +2789,7 @@
         </td>
       </tr>
       <tr>
-        <td>ו</td>
+        <td><phrase xml:lang="he">ו</phrase></td>
         <td>
           <jbophrase>.vav. bu</jbophrase>
         </td>
@@ -2798,7 +2798,7 @@
         </td>
       </tr>
       <tr>
-        <td>ז</td>
+        <td><phrase xml:lang="he">ז</phrase></td>
         <td>
           <jbophrase>.zaiin. bu</jbophrase>
         </td>
@@ -2808,7 +2808,7 @@
       </tr>
 
       <tr>
-        <td>ח</td>
+        <td><phrase xml:lang="he">ח</phrase></td>
         <td>
           <jbophrase>.xet. bu</jbophrase>
         </td>
@@ -2817,7 +2817,7 @@
         </td>
       </tr>
       <tr>
-        <td>ט</td>
+        <td><phrase xml:lang="he">ט</phrase></td>
         <td>
           <jbophrase>.tet. bu</jbophrase>
         </td>
@@ -2826,7 +2826,7 @@
         </td>
       </tr>
       <tr>
-        <td>י</td>
+        <td><phrase xml:lang="he">י</phrase></td>
         <td>
           <jbophrase>.iud. bu</jbophrase>
         </td>
@@ -2835,7 +2835,7 @@
         </td>
       </tr>
       <tr>
-        <td>כ</td>
+        <td><phrase xml:lang="he">כ</phrase></td>
         <td>
           <jbophrase>.kaf. bu</jbophrase>
         </td>
@@ -2844,7 +2844,7 @@
         </td>
       </tr>
       <tr>
-        <td>ל</td>
+        <td><phrase xml:lang="he">ל</phrase></td>
         <td>
           <jbophrase>.lamed. bu</jbophrase>
         </td>
@@ -2853,7 +2853,7 @@
         </td>
       </tr>
       <tr>
-        <td>מ</td>
+        <td><phrase xml:lang="he">מ</phrase></td>
         <td>
           <jbophrase>.mem. bu</jbophrase>
         </td>
@@ -2862,7 +2862,7 @@
         </td>
       </tr>
       <tr>
-        <td>נ</td>
+        <td><phrase xml:lang="he">נ</phrase></td>
         <td>
           <jbophrase>.nun. bu</jbophrase>
         </td>
@@ -2871,7 +2871,7 @@
         </td>
       </tr>
       <tr>
-        <td>ס</td>
+        <td><phrase xml:lang="he">ס</phrase></td>
         <td>
           <jbophrase>.samex. bu</jbophrase>
         </td>
@@ -2880,7 +2880,7 @@
         </td>
       </tr>
       <tr>
-        <td>ע</td>
+        <td><phrase xml:lang="he">ע</phrase></td>
         <td>
           <jbophrase>.aiin. bu</jbophrase>
         </td>
@@ -2889,7 +2889,7 @@
         </td>
       </tr>
       <tr>
-        <td>פ</td>
+        <td><phrase xml:lang="he">פ</phrase></td>
         <td>
           <jbophrase>.pex. bu</jbophrase>
         </td>
@@ -2898,7 +2898,7 @@
         </td>
       </tr>
       <tr>
-        <td>צ</td>
+        <td><phrase xml:lang="he">צ</phrase></td>
         <td>
           <jbophrase>.tsadik. bu</jbophrase>
         </td>
@@ -2907,7 +2907,7 @@
         </td>
       </tr>
       <tr>
-        <td>ק</td>
+        <td><phrase xml:lang="he">ק</phrase></td>
         <td>
           <jbophrase>.kuf. bu</jbophrase>
         </td>
@@ -2916,7 +2916,7 @@
         </td>
       </tr>
       <tr>
-        <td>ר</td>
+        <td><phrase xml:lang="he">ר</phrase></td>
         <td>
           <jbophrase>.rec. bu</jbophrase>
         </td>
@@ -2925,7 +2925,7 @@
         </td>
       </tr>
       <tr>
-        <td>ש</td>
+        <td><phrase xml:lang="he">ש</phrase></td>
         <td>
           <jbophrase>.cin. bu</jbophrase>
         </td>
@@ -2934,7 +2934,7 @@
         </td>
       </tr>
       <tr>
-        <td>ת</td>
+        <td><phrase xml:lang="he">ת</phrase></td>
         <td>
           <jbophrase>.taf. bu</jbophrase>
         </td>
@@ -2943,7 +2943,7 @@
         </td>
       </tr>
       <tr>
-        <td>dagesh</td>
+        <td><phrase xml:lang="he-Latn">dagesh</phrase></td>
         <td>
           <jbophrase>.daGEC. bu</jbophrase>
         </td>
@@ -2952,7 +2952,7 @@
         </td>
       </tr>
       <tr>
-        <td>hiriq</td>
+        <td><phrase xml:lang="he-Latn">hiriq</phrase></td>
         <td>
           <jbophrase>.xirik. bu</jbophrase>
         </td>
@@ -2961,7 +2961,7 @@
         </td>
       </tr>
       <tr>
-        <td>tsere</td>
+        <td><phrase xml:lang="he-Latn">tsere</phrase></td>
         <td>
           <jbophrase>.tseirex. bu</jbophrase>
         </td>
@@ -2970,7 +2970,7 @@
         </td>
       </tr>
       <tr>
-        <td>segol</td>
+        <td><phrase xml:lang="he-Latn">segol</phrase></td>
         <td>
           <jbophrase>.seGOL. bu</jbophrase>
         </td>
@@ -2979,7 +2979,7 @@
         </td>
       </tr>
       <tr>
-        <td>kubutz</td>
+        <td><phrase xml:lang="he-Latn">kubutz</phrase></td>
         <td>
           <jbophrase>.kubuts. bu</jbophrase>
         </td>
@@ -2988,7 +2988,7 @@
         </td>
       </tr>
       <tr>
-        <td>kamatz</td>
+        <td><phrase xml:lang="he-Latn">kamatz</phrase></td>
         <td>
           <jbophrase>.kamats. bu</jbophrase>
         </td>
@@ -2997,7 +2997,7 @@
         </td>
       </tr>
       <tr>
-        <td>patach</td>
+        <td><phrase xml:lang="he-Latn">patach</phrase></td>
         <td>
           <jbophrase>.patax. bu</jbophrase>
         </td>
@@ -3006,7 +3006,7 @@
         </td>
       </tr>
       <tr>
-        <td>shva</td>
+        <td><phrase xml:lang="he-Latn">shva</phrase></td>
         <td>
           <jbophrase>.cyVAS. bu</jbophrase>
         </td>
@@ -3015,7 +3015,7 @@
         </td>
       </tr>
       <tr>
-        <td>holam</td>
+        <td><phrase xml:lang="he-Latn">holam</phrase></td>
         <td>
           <jbophrase>.xolem. bu</jbophrase>
         </td>
@@ -3024,7 +3024,7 @@
         </td>
       </tr>
       <tr>
-        <td>shuruk</td>
+        <td><phrase xml:lang="he-Latn">shuruk</phrase></td>
         <td>
           <jbophrase>.curuk. bu</jbophrase>
         </td>
@@ -3138,7 +3138,7 @@
       </tr>
       <tr>
         <td>
-          diaeresis/umlaut/tréma (as in
+          diaeresis/<phrase xml:lang="de">umlaut</phrase>/<phrase xml:lang="fr">tréma</phrase> (as in
           <quote>ä</quote>)
         </td>
         <td>
@@ -3176,7 +3176,7 @@
           <quote>a̋</quote>)
         </td>
         <td>
-          <jbophrase>.re'akut. bu  [re .akut.]</jbophrase>
+          <jbophrase>.re'akut. bu  <phrase role="example-label" xml:lang="en">[</phrase>re .akut.<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
         </td>
       </tr>
       <tr>
@@ -3190,7 +3190,7 @@
       </tr>
       <tr>
         <td>
-          caron, háček (as in
+          caron, <phrase xml:lang="cs">háček</phrase> (as in
           <quote>ǎ</quote>)
         </td>
         <td>
@@ -3211,14 +3211,14 @@
         </td>
       </tr>
       <tr>
-        <td>Dutch ĳ</td>
+        <td>Dutch <phrase xml:lang="nl">ĳ</phrase></td>
         <td>
           <jbophrase>tei .ibu jy. foi</jbophrase>
         </td>
       </tr>
 
       <tr>
-        <td>German ß, Eszett</td>
+        <td>German <phrase xml:lang="de">ß</phrase>, <phrase xml:lang="de">Eszett</phrase></td>
         <td>
           <jbophrase>tei sy. zy. foi</jbophrase>
         </td>

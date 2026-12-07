@@ -5,8 +5,21 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 class Element extends EventTarget {
-  constructor(text = '') { super(); this.innerText = text; this.children = []; this.parentNode = null; this.html = ''; this.style = {}; }
+  constructor(text = '') {
+    super();
+    this.innerText = text;
+    this.children = [];
+    this.parentNode = null;
+    this.style = {};
+    this.attributes = new Map();
+  }
   appendChild(child) { child.parentNode = this; this.children.push(child); return child; }
+  append(child) { this.appendChild(child); }
+  getAttribute(name) { return this.attributes.get(name) ?? null; }
+  hasAttribute(name) { return this.attributes.has(name); }
+  setAttributeNS(_namespace, name, value) { this.attributes.set(name, value); }
+  get lang() { return this.getAttribute('lang') || ''; }
+  set lang(value) { this.attributes.set('lang', value); }
   closest(selector) {
     for (let node = this; node; node = node.parentNode) if (node.selector === selector) return node;
     return null;
@@ -17,9 +30,6 @@ class Element extends EventTarget {
     other.parentNode = parent;
     this.parentNode = null;
   }
-  set innerHTML(value) { for (const child of this.children) child.parentNode = null; this.children = []; this.html = value; }
-  get innerHTML() { return this.html; }
-  insertAdjacentHTML(position, value) { this.html += value; }
   remove() { this.parentNode.children = this.parentNode.children.filter(child => child !== this); this.parentNode = null; }
 }
 function setup(fetchImpl = async () => ({ status: 200 })) {
@@ -39,6 +49,8 @@ function setup(fetchImpl = async () => ({ status: 200 })) {
   const example = exampleParent.appendChild(new Element('Example\u00a01.\u00a0'));
   const termParent = new Element();
   const term = termParent.appendChild(new Element('klama'));
+  term.lang = 'en';
+  term.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:lang', 'en');
   const context = {
     encodeURIComponent, Audio, AbortController,
     setTimeout: callback => { timers.set(++nextTimer, callback); return nextTimer; },
@@ -125,6 +137,12 @@ async function settles(promise) {
   await settles(loading);
   assert.equal(complete.term.parentNode, null);
   assert.equal(complete.termParent.style.whiteSpace, 'nowrap');
+  const [control] = complete.termParent.children;
+  assert.equal(control.lang, 'en');
+  assert.equal(control.getAttribute('xml:lang'), 'en');
+  control.dispatchEvent(new Event('click'));
+  assert.equal(complete.audios.at(-1).src, './assets/media/vreji/klama.mp3');
+  assert.equal(complete.audios.at(-1).plays, 1);
   assert.equal(complete.words[1].parentNode.parentNode, pendingGroup);
   assert.equal(pendingGroup.children[2].className, 'tutci');
   assert.equal(complete.example.children.length, 2);

@@ -42,7 +42,7 @@
     <orderedlist>
       <listitem>
         <para>
-          <indexterm type="general"><primary>y</primary><secondary>considered not to be a vowel for morphological discussions</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>considered not to be a vowel for morphological discussions</secondary>
           </indexterm>
           <indexterm type="general"><primary>V</primary><secondary>as a symbol for a single vowel</secondary>
           </indexterm>
@@ -910,9 +910,9 @@
       must be a cmevla because it lacks a final vowel.
     </para>
     <para>
-      <indexterm type="general"><primary>consonant pairs</primary><secondary>letter &quot;y&quot; within</secondary>
+      <indexterm type="general"><primary>consonant pairs</primary><secondary>letter &quot;<phrase xml:lang="jbo">y</phrase>&quot; within</secondary>
       </indexterm>
-      <indexterm type="general"><primary>y</primary><secondary>letter</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>letter</secondary>
         <tertiary>between letters of consonant pair</tertiary>
       </indexterm>
       <indexterm type="general"><primary>consonant pairs</primary><secondary>in brivla</secondary>
@@ -1515,9 +1515,9 @@
     <para role="indent"><indexterm type="general"><primary>short rafsi</primary></indexterm><indexterm type="general"><primary>rafsi</primary><secondary>short</secondary>
       </indexterm>In addition to these two forms, each gismu may have up to three additional short rafsi, three letters long. All short rafsi have one of the forms CVC, CCV, or CVV. How many rafsi forms a gismu gets depends on how useful it is, or is presumed to be, in making lujvo, compared with the other gismu that could have been given the rafsi.</para>
     <para>
-      <indexterm type="general"><primary>-er</primary><secondary>use of zmadu in forming</secondary>
+      <indexterm type="general"><primary>-er</primary><secondary>use of <phrase xml:lang="jbo">zmadu</phrase> in forming</secondary>
       </indexterm>
-      <indexterm type="general"><primary>comparatives</primary><secondary>use of zmadu in forming</secondary>
+      <indexterm type="general"><primary>comparatives</primary><secondary>use of <phrase xml:lang="jbo">zmadu</phrase> in forming</secondary>
       </indexterm>
       For example,
       <valsi>zmadu</valsi>
@@ -1853,7 +1853,7 @@
       <letteral>s</letteral>
       is voiceless.)
     </para>
-    <para><indexterm type="general"><primary>tosmabru test</primary><secondary>explained</secondary>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">tosmabru</phrase> test</primary><secondary>explained</secondary>
       </indexterm><indexterm type="general"><primary>lujvo</primary><secondary>falling apart of</secondary>
       </indexterm>The other danger is a lujvo that falls apart. It is harder to spot, because every consonant pair in the word can be permissible and the word can still be wrong. Consider the tanru <jbophrase>calku respa</jbophrase> (<quote>shell reptile</quote>, that is, a turtle). If you join the rafsi <rafsi>cak</rafsi> directly to <valsi>respa</valsi>, you get <valsi valid="false">cakrespa</valsi>. In this word, the pair <morphology>kr</morphology> is permissible. It is even a permissible initial pair, and that is exactly the trouble.</para>
     <para>
@@ -1872,7 +1872,7 @@
       <valsi>cakyrespa</valsi>. The hyphen works as glue for this reason: a leading CVC, then
       <letteral>y</letteral>, then the rest of a lujvo shape always begins a single brivla.
     </para>
-    <para><indexterm type="general"><primary>tosmabru test</primary><secondary>simple statement of</secondary>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">tosmabru</phrase> test</primary><secondary>simple statement of</secondary>
       </indexterm>The test is easy to state. Take a lujvo that begins with a CVC-form rafsi, and remove its first two letters. What remains is the final consonant of that rafsi and everything after it. The lujvo is in danger exactly when this remainder is a well-formed brivla on its own. If it is, a y-hyphen must follow the first rafsi. If it is not, the word cannot lose its first syllable, and this test does not require a y-hyphen.</para>
     <para>
       Apply this test last, after you add any hyphens that the other rules require. Its traditional name is the
@@ -1962,7 +1962,7 @@
       gives the status of this liberal acceptance.
     </para>
     <para>
-      <indexterm type="general"><primary>lujvo</primary><secondary>with zei</secondary>
+      <indexterm type="general"><primary>lujvo</primary><secondary>with <phrase xml:lang="jbo">zei</phrase></secondary>
       </indexterm>
       There is also a different way of building lujvo, or rather phrases which are grammatically and semantically equivalent to lujvo. You can make a phrase containing any desired words, joining each pair of them with the special cmavo
       <valsi>zei</valsi>. Thus,
@@ -2135,7 +2135,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-QpNm">
       <title><anchor xml:id="c4e7d1" /></title>
 
-      <jbophrase>me la'o ly. spaghetti .ly.</jbophrase>
+      <jbophrase>me la'o ly. <phrase xml:lang="und">spaghetti</phrase> .ly.</jbophrase>
     </example>
     <para role="noindent">
       <indexterm type="general"><primary>spaghetti</primary></indexterm>
@@ -2180,7 +2180,7 @@
       <indexterm type="general"><primary>borrowings</primary><secondary>fu'ivla form without categorizing rafsi</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>zi'evla</primary></indexterm>
-      <indexterm type="general"><primary>zi'evla</primary><secondary>as term for Stage 4 fu'ivla</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">zi'evla</phrase></primary><secondary>as term for Stage 4 fu'ivla</secondary>
       </indexterm>
       Finally, Stage 4 fu'ivla do not have any rafsi classifier. Without the classifier, a borrowing can be shorter, which suits a concept so common or so important that its word must be made as short as possible. This book also calls these free-form borrowings
       <valsi>zi'evla</valsi>
@@ -2231,16 +2231,16 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>slinku'i test</primary><secondary>definition</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary><secondary>definition</secondary>
           </indexterm>
           must not be gismu or lujvo, or any combination of cmavo, gismu, and lujvo; furthermore, a fu'ivla with a CV cmavo joined to the front of it must not have the form of a lujvo (the so-called
-          <quote>slinku'i test</quote>, explained after this list);
+          <quote><phrase xml:lang="jbo">slinku'i</phrase> test</quote>, explained after this list);
         </para>
 
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>y</primary><secondary>letter</secondary>
+          <indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>letter</secondary>
             <tertiary>prohibition from fu'ivla</tertiary>
           </indexterm>
           cannot contain
@@ -2278,7 +2278,7 @@
       This is a fairly liberal definition and allows quite a lot of possibilities within
       <quote>fu'ivla space</quote>. Stage 3 fu'ivla can be made easily on the fly, as lujvo can, because the procedure for forming them, given below, guarantees a word that cannot violate any of the rules, provided that the word passes the simple checks in its step 4. Stage 4 fu'ivla require running tests that are not simple to characterize or perform, and should be made only after deliberation and by someone knowledgeable about all the considerations that apply.
     </para>
-    <para>Here we explain<indexterm type="general"><primary>slinku'i test</primary><secondary>explained</secondary>
+    <para>Here we explain<indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary><secondary>explained</secondary>
       </indexterm> the most famous of those tests in detail. Recall the rule: a fu'ivla with a CV cmavo joined to its front must not have the form of a lujvo. Look at a word in isolation and you cannot see the trap this rule guards against. Take <valsi valid="false">slinku'i</valsi>, the traditional example that gives the test its name. It is deliberately illegal, and it is another inheritance from Loglan.</para>
     <para>
       By itself,
@@ -2294,9 +2294,9 @@
     </para>
     <para>As it happens, all three are rafsi of real gismu, and the result means something like <quote>robe-chain-caretaker</quote>. But that doesn't matter. Word resolution uses only the shapes of rafsi, never the dictionary, so that listeners can split up words they have never heard before. The lujvo reading wins, because a fu'ivla form loses every conflict with another reading. So a word that a cmavo can capture in this way cannot be a fu'ivla at all.</para>
     <para>
-      <indexterm type="general"><primary>slinku'i test</primary><secondary>quick form of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary><secondary>quick form of</secondary>
       </indexterm>
-      Here is the quick test for a candidate. Remove its initial consonant. If the rest is a well-formed lujvo, or can end one, the rule bans the candidate. In the traditional jargon, such a candidate is a slinku'i.
+      Here is the quick test for a candidate. Remove its initial consonant. If the rest is a well-formed lujvo, or can end one, the rule bans the candidate. In the traditional jargon, such a candidate is a <phrase role="cited-form" xml:lang="jbo">slinku'i</phrase>.
     </para>
     <para>
       For example, if you remove the
@@ -2314,10 +2314,10 @@
       states the test as the grammar rule named
       <quote>slinkuhi</quote>.
     </para>
-    <para><indexterm type="general"><primary>fu'ivla</primary><secondary>repairing a slinku'i form</secondary>
-      </indexterm><indexterm type="general"><primary>slinku'i test</primary><secondary>relation to tosmabru test</secondary>
-      </indexterm>If a borrowing lands on a slinku'i form, you must reshape it, as with the other prohibitions. The test word suggests the springy toy called a Slinky. The actual dictionary word for a Slinky is <valsi>slinkuui</valsi>. It is the same borrowing, with its final syllables respelled with a glide, so the part after the initial consonant no longer scans as a string of rafsi. A change to a Stage 3 form with a categorizing rafsi (described below) always works as well.</para>
-    <para>Finally, notice that this test and the tosmabru test of <xref linkend="section-rafsi" /> are mirror images of one question about word boundaries. A classical lujvo that can lose a leading CV cmavo must hold itself together with a y-hyphen. A candidate fu'ivla that a leading CV cmavo can capture is simply banned outright. Together, the two rules make a stream of Lojban sounds resolve into words in exactly one way.</para>
+    <para><indexterm type="general"><primary>fu'ivla</primary><secondary>repairing a <phrase xml:lang="jbo">slinku'i</phrase> form</secondary>
+      </indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary><secondary>relation to <phrase xml:lang="jbo">tosmabru</phrase> test</secondary>
+      </indexterm>If a borrowing lands on a <phrase xml:lang="jbo">slinku'i</phrase> form, you must reshape it, as with the other prohibitions. The test word suggests the springy toy called a Slinky. The actual dictionary word for a Slinky is <valsi>slinkuui</valsi>. It is the same borrowing, with its final syllables respelled with a glide, so the part after the initial consonant no longer scans as a string of rafsi. A change to a Stage 3 form with a categorizing rafsi (described below) always works as well.</para>
+    <para>Finally, notice that this test and the <phrase xml:lang="jbo">tosmabru</phrase> test of <xref linkend="section-rafsi" /> are mirror images of one question about word boundaries. A classical lujvo that can lose a leading CV cmavo must hold itself together with a y-hyphen. A candidate fu'ivla that a leading CV cmavo can capture is simply banned outright. Together, the two rules make a stream of Lojban sounds resolve into words in exactly one way.</para>
     <para>
       <indexterm type="general"><primary>fu'ivla</primary><secondary>algorithm for constructing</secondary>
       </indexterm>
@@ -2353,7 +2353,7 @@
           <letteral>r</letteral>
           and the rest of the fu'ivla begins with
           <letteral>n</letteral>
-          (or vice versa), or if the rafsi ends in "r" and the rest of the fu'ivla begins with "tc", "ts", "dj", or "dz" (using "n" would result in a phonotactically impermissible cluster), use an 
+          (or vice versa), or if the rafsi ends in "<phrase xml:lang="jbo">r</phrase>" and the rest of the fu'ivla begins with "<phrase xml:lang="jbo">tc</phrase>", "<phrase xml:lang="jbo">ts</phrase>", "<phrase xml:lang="jbo">dj</phrase>", or "<phrase xml:lang="jbo">dz</phrase>" (using "<phrase xml:lang="jbo">n</phrase>" would result in a phonotactically impermissible cluster), use an
         l-hyphen. (This is the only use of 
         l-hyphen in Lojban.)
         </para>
@@ -2421,7 +2421,7 @@
         <indexterm type="general"><primary>maple trees</primary></indexterm>
 
 
-        <indexterm type="general"><primary>Acer</primary></indexterm>
+        <indexterm type="general"><primary><phrase xml:lang="la">Acer</phrase></primary></indexterm>
 
 
         <indexterm type="general"><primary>maple sugar</primary></indexterm>
@@ -2432,7 +2432,7 @@
 
       <lojbanization>
         <natlang>
-          Acer
+          <phrase xml:lang="la">Acer</phrase>
           <comment>(the scientific name of maple trees)</comment>
         </natlang>
 
@@ -2480,7 +2480,7 @@
         <indexterm type="general"><primary>syllabic pronunciations of consonants</primary><secondary>in fu'ivla</secondary>
         </indexterm>
 
-        <indexterm type="general"><primary>brie</primary></indexterm>
+        <indexterm type="general"><primary><phrase xml:lang="fr">brie</phrase></primary></indexterm>
 
 
         <anchor xml:id="c4e7d5" />
@@ -2488,7 +2488,7 @@
 
       <lojbanization>
         <natlang>
-          brie
+          <phrase xml:lang="fr">brie</phrase>
           <comment>(from French)</comment>
         </natlang>
 
@@ -2593,10 +2593,10 @@
       <letteral>u</letteral>, and the apostrophe then begins the next syllable. As a result,
       <valsi>ku'arka</valsi>
       has the three syllables
-      <quote>ku</quote>,
-      <quote>'ar</quote>, and
-      <quote>ka</quote>. (Older texts spell it
-      <quote>kuarka</quote>, under an old rule that is no longer in force, and such words need a new spelling: see
+      <quote><phrase xml:lang="jbo">ku</phrase></quote>,
+      <quote><phrase xml:lang="jbo">'ar</phrase></quote>, and
+      <quote><phrase xml:lang="jbo">ka</phrase></quote>. (Older texts spell it
+      <quote><phrase xml:lang="jbo">kuarka</phrase></quote>, under an old rule that is no longer in force, and such words need a new spelling: see
       <xref linkend="appendix-changes" />.)
     </para>
     <example role="lojbanization-example" xml:id="example-random-id-FTfQ">
@@ -2632,7 +2632,7 @@
       <rafsi>ler-</rafsi>
       represents
       <valsi>lerfu</valsi>
-      (<quote>letter</quote>). Note the l-hyphen in "lerldjamo", since "lerndjamo" contains the forbidden cluster "ndj".
+      (<quote>letter</quote>). Note the l-hyphen in "<phrase xml:lang="jbo">lerldjamo</phrase>", since "<phrase xml:lang="jbo">lerndjamo</phrase>" contains the forbidden cluster "<phrase xml:lang="jbo">ndj</phrase>".
     </para>
 
     <para>
@@ -2818,7 +2818,7 @@
       <xref linkend="example-random-id-qJGv" />
       and
       <xref linkend="example-random-id-qjh0" />. They are there because
-      <quote>ea</quote>
+      <quote><phrase xml:lang="jbo">ea</phrase></quote>
       is not a valid diphthong in Lojban, and a brivla cannot run the two vowels together directly. (A comma cannot help here. It is only an aid to pronunciation, and it cannot make an invalid word valid: see
       <xref linkend="chapter-phonology" />.) Arguably, some form of the native name
       <quote>Chosen</quote>
@@ -3549,7 +3549,7 @@
       <tr>
         <td>Hindi</td>
         <td>
-          <quote>Krishna</quote>
+          <quote><phrase xml:lang="hi-Latn">Krishna</phrase></quote>
         </td>
         <td>
           <cmevla>.kricnas.</cmevla>
@@ -3799,7 +3799,7 @@
           </listitem>
           <listitem>
             <para>
-              <indexterm type="general"><primary>tosmabru test</primary></indexterm>
+              <indexterm type="general"><primary><phrase xml:lang="jbo">tosmabru</phrase> test</primary></indexterm>
               Put a 
         y-hyphen after any 4-letter rafsi form.
             </para>
@@ -4144,7 +4144,7 @@
       </tr>
     </informaltable>
     <para><indexterm type="general"><primary>Logical Language Group</primary><secondary>example</secondary>
-      </indexterm>So the form <valsi>blolei</valsi> is preferred, but only by a tiny margin over <valsi valid="maybe">blokle</valsi>; "lotlei" and "lotkle" are only slightly worse. The form <valsi valid="maybe">lo'ikle</valsi> suffers because of its apostrophe, and <valsi valid="maybe">lo'irlei</valsi> because it has both an apostrophe and a hyphen.</para>
+      </indexterm>So the form <valsi>blolei</valsi> is preferred, but only by a tiny margin over <valsi valid="maybe">blokle</valsi>; "<phrase role="cited-form" xml:lang="jbo">lotlei</phrase>" and "<phrase role="cited-form" xml:lang="jbo">lotkle</phrase>" are only slightly worse. The form <valsi valid="maybe">lo'ikle</valsi> suffers because of its apostrophe, and <valsi valid="maybe">lo'irlei</valsi> because it has both an apostrophe and a hyphen.</para>
     <para>Our third example will produce both a lujvo and a cmevla from the tanru <jbophrase>logji bangu girzu</jbophrase>, or <quote>logical-language group</quote> in English. (<quote>The Logical Language Group</quote> is the name of the publisher of the first edition of this book and the organization for the promotion of Lojban.)</para>
     <para>
       The available rafsi are
@@ -5191,7 +5191,7 @@
         <td>
           <para>
             Chinese (from
-            <quote xml:lang="cmn-Latn">Zhōngguó</quote>)
+            <quote><phrase xml:lang="cmn-Latn">Zhōngguó</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5285,7 +5285,7 @@
         <td>
           <para>
             German (from
-            <quote xml:lang="de">Deutsch</quote>)
+            <quote><phrase xml:lang="de">Deutsch</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5296,7 +5296,7 @@
         <td>
           <para>
             French (from
-            <quote xml:lang="fr">Français</quote>)
+            <quote><phrase xml:lang="fr">Français</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5536,7 +5536,7 @@
         <td>
           <para>
             South American (from
-            <quote xml:lang="qu">Quechua</quote>)
+            <quote><phrase xml:lang="qu">Quechua</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5607,7 +5607,7 @@
         <td>
           <para>
             Greek (from
-            <quote xml:lang="el-Latn">Hellas</quote>)
+            <quote><phrase xml:lang="el-Latn">Hellas</phrase></quote>)
           </para>
         </td>
       </tr>
@@ -5742,7 +5742,7 @@
       </listitem>
     </orderedlist>
     <para>The rule that replaces the final vowel does work when no such collision happens. The fu'ivla <valsi>.enri</valsi> from rule 3 combines with <valsi>kukte</valsi> in two ways: the full form gives <valsi valid="maybe">.enri'ykukte</valsi>, and the form with the final vowel replaced gives <valsi valid="maybe">.enrykukte</valsi>. (A delicious henry? The meaning is the problem of whoever coins the word.) Nobody can misread <rafsi>enr-</rafsi> as a string of ordinary rafsi, so the shorter form is safe, and speakers usually prefer it.</para>
-    <para>The whole result is a single brivla, and this has one more consequence. The finished lujvo is stressed on its penultimate syllable, like any other brivla, no matter where the fu'ivla had its stress when it stood on its own. So <valsi valid="maybe">spageti'ykukte</valsi> is stressed on <quote>kuk</quote>. If you try to keep the original stress of <valsi>spageti</valsi>, as in <valsi valid="false">spagEti'ykukte</valsi>, the result is not a word.</para>
+    <para>The whole result is a single brivla, and this has one more consequence. The finished lujvo is stressed on its penultimate syllable, like any other brivla, no matter where the fu'ivla had its stress when it stood on its own. So <valsi valid="maybe">spageti'ykukte</valsi> is stressed on <quote><phrase xml:lang="jbo">kuk</phrase></quote>. If you try to keep the original stress of <valsi>spageti</valsi>, as in <valsi valid="false">spagEti'ykukte</valsi>, the result is not a word.</para>
     <para>As always, the results must satisfy the general rules for word forms. In particular, the whole word must not fall apart into smaller words, and the hyphens are there to prevent exactly that. Fu'ivla get no short rafsi of the kind assigned to gismu; only the forms above exist.</para>
     <para>Sometimes even this is too clumsy, or the non-Lojban element is not a fu'ivla at all. In these cases <valsi>zei</valsi> is still available, and it works with any kind of word, as <xref linkend="section-rafsi" /> describes.</para>
   </section>

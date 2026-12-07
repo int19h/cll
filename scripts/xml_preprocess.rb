@@ -38,7 +38,7 @@ def convert!( node:, newname:, role: nil, lang: nil )
     role = node.name
   end
   if lang
-    node['xml:lang'] = lang
+    node['xml:lang'] ||= lang
   end
   if ['tr', 'td'].include? newname
     node['class'] = role
@@ -150,6 +150,9 @@ $document = Nokogiri::XML(File.open ARGV[0]) do |config|
   config.options = Nokogiri::XML::ParseOptions::DTDLOAD   # Needed for the external DTD to be loaded
 end
 
+# A Lojban row keeps its language regardless of how it is laid out below.
+$document.css('jbo,jbophrase').each { |node| node['xml:lang'] ||= 'jbo' }
+
 ##      <lujvo-making>
 ##        <jbo>bralo'i</jbo>
 ##        <gloss><quote>big-boat</quote></gloss>
@@ -173,7 +176,10 @@ $document.css('lujvo-making').each do |node|
   end
 
   # Make things into rows
-  node.children.each { |e| e.element? && e.replace("<tr><td>#{e}</td></tr>") }
+  node.element_children.each do |child|
+    row = child.replace("<tr><td>#{child}</td></tr>").first
+    row['xml:lang'] = child['xml:lang'] if has_role?(child, 'jbo')
+  end
 
   tableify node
 end
@@ -200,8 +206,10 @@ $document.css('interlinear-gloss').each do |node|
     elsif child.name == 'mmlmath'
       child.replace("<tr class='informalequation'><td colspan='0'>#{child}</td></tr>" )
     else
+      phrase_row = child.name == 'jbophrase'
       convert!( node: child, newname: 'para' )
-      child.replace("<tr class='para'><td colspan='0'>#{child}</td></tr>" )
+      row = child.replace("<tr class='para'><td colspan='0'>#{child}</td></tr>" ).first
+      row['xml:lang'] = child['xml:lang'] if phrase_row
     end
   end
 
@@ -232,7 +240,8 @@ $document.css('interlinear-gloss-itemized').each do |node|
             grandchild.content = '-'
           else
             if grandchild[:elidable] != 'false'
-              grandchild.content = "[#{grandchild.content}]"
+              grandchild.prepend_child(Nokogiri::XML::Text.new('[', $document))
+              grandchild.add_child(Nokogiri::XML::Text.new(']', $document))
             end
           end
         end
@@ -267,7 +276,11 @@ end
 
 ## <dbmath>3:22:40 + 0:3:33 = 3:26:13</dbmath>
 $document.css('dbmath').each { |e| convert!( node: e, newname: 'mathphrase' ) ; e.replace("<informalequation role='dbmath'>#{e}</informalequation>" ) }
-$document.css('mmlmath').each { |e| e.replace( "<informalequation role='mmlmath'><math display='block'>#{e.children.to_xml}</math></informalequation>" ) }
+$document.css('mmlmath').each do |node|
+  content = node.children.to_xml
+  convert!(node: node, newname: 'informalequation')
+  node.inner_html = "<math display='block'>#{content}</math>"
+end
 
 ##       <pronunciation>
 ##         <jbo>.e'o ko ko kurji</jbo>
@@ -342,7 +355,8 @@ $document.css('lojbanization').each do |node|
   handle_children( node: node, allowed_children_names: [ 'jbo', 'natlang' ] ) do |child|
     origname=child.name
     convert!( node: child, newname: 'para', role: child['role'] )
-    child.replace("<tr class='#{origname}'><td colspan='0'>#{child}</td></tr>")
+    row = child.replace("<tr class='#{origname}'><td colspan='0'>#{child}</td></tr>").first
+    row['xml:lang'] = child['xml:lang'] if origname == 'jbo'
   end
   tableify node
 end
@@ -355,14 +369,15 @@ $document.css('jbophrase').each do |node|
     # A jbophrase makes an *index* entry.  A frame such as "ke ... ke'e"
     # also links each of its words to the glossary, as a valsi does.
     hidden = hidden_element?(node)
-    frame = jbophrase_frame( node.text ) unless hidden || [ 'false', 'maybe' ].include?(node[:valid])
+    frame = jbophrase_frame( node.text ) unless hidden || node.element_children.any? || [ 'false', 'maybe' ].include?(node[:valid])
     if frame
       linked = frame.each_with_index.map do |part, i|
         if i.even?
           term = %Q{<glossterm role="valsi" linkend="valsi-#{slugify(part)}">#{part}</glossterm>}
           %Q{<indexterm type="lojban-word"><primary role="valsi">#{part}</primary></indexterm>#{term}}
         else
-          part
+          # The ellipsis is notation; each neighbouring word keeps its link.
+          part.sub(/\.\.\.|…/) { |notation| %Q{<phrase role="example-label" xml:lang="en">#{notation}</phrase>} }
         end
       end
     end
@@ -477,7 +492,8 @@ $document.css('cmavo-list').each do |node|
           role="attitudinal-scale-#{grandchild[:point]}".gsub("'",'h')
         end
 
-        convert!( node: grandchild, newname: 'para', role: role )
+        lang = 'jbo' if %w[cmavo gismu rafsi compound pseudo-cmavo].include?(grandchild.name)
+        convert!( node: grandchild, newname: 'para', role: role, lang: lang )
       end
 
       child.children.each { |e| e.element? && e.replace("<td class='#{e['role']}'>#{e}</td>") }
@@ -537,6 +553,15 @@ end
 
 $document.css('letteral,diphthong,cmevla,morphology,rafsi').each do |node|
   convert!( node: node, newname: 'foreignphrase', lang: 'jbo' )
+end
+
+# Bare lexical headwords and targets are Lojban. Mixed labels identify
+# their own runs, leaving the surrounding text in the book's language.
+$document.css('indexterm[type="lojban-word"]').each do |term|
+  term.css('primary, see, seealso').each do |label|
+    next if label.at_xpath('.//*[@xml:lang]')
+    label['xml:lang'] ||= 'jbo'
+  end
 end
 
 $document.css('comment').each do |node|

@@ -613,7 +613,7 @@
       </indexterm><indexterm type="general"><primary>syllable break</primary><secondary>contrasted with pause</secondary>
       </indexterm><indexterm type="general"><primary>syllable break</primary><secondary>representation in Lojban</secondary>
       </indexterm><indexterm type="general"><primary>comma</primary><secondary>definition of</secondary>
-      </indexterm>The comma, by contrast, is only a reading aid, and it has no sound of its own. It marks a syllable break within a word, usually one that is not obvious to the reader. Unlike the period, a comma must never be pronounced as a pause or a glottal stop, because that would split the word into two words. Nor does a comma change which vowel pairs a word may contain, or how a pair is pronounced: a pair that is not allowed without the comma is not allowed with it, and a pair that is allowed sounds the same either way. In content words and structural words (the brivla and cmavo described later in this chapter), the rules of word form allow only one division into syllables (see <xref linkend="section-stress" />), so a comma there can only mark a break that already exists. Writing <valsi>klama</valsi> as <quote>kla,ma</quote> shows the reader where its two syllables meet, but the word is the same without the comma, and in such words the comma is always redundant. Lojbanized names (cmevla) are freer, since a name need not divide into syllables at all. The Nuxalk word for the northeast wind, <phrase role="IPA">[spʰs]</phrase>, makes the valid Lojban name <cmevla>.sps.</cmevla>, although neither <letteral>s</letteral> nor <letteral>p</letteral> can be the nucleus of a Lojban syllable. (By the same reasoning, <cmevla>.t.</cmevla> is a valid name too, and it even has a dictionary entry, as a name given to cats. Take that as a bit of fun, not as a naming convention; the cats were not consulted.) Where a name does divide into syllables, a comma can show the reader where the breaks fall. In <xref linkend="example-random-id-RxtI" />, the spelling <quote>.me,iin.</quote> marks the division that the spelling <cmevla>.meiin.</cmevla> already decides. A comma cannot split a diphthong, and it cannot make an invalid sequence of letters valid. Because the comma adds no sound, no two Lojban words can differ only by the presence or placement of a comma.</para>
+      </indexterm>The comma, by contrast, is only a reading aid, and it has no sound of its own. It marks a syllable break within a word, usually one that is not obvious to the reader. Unlike the period, a comma must never be pronounced as a pause or a glottal stop, because that would split the word into two words. Nor does a comma change which vowel pairs a word may contain, or how a pair is pronounced: a pair that is not allowed without the comma is not allowed with it, and a pair that is allowed sounds the same either way. In content words and structural words (the brivla and cmavo described later in this chapter), the rules of word form allow only one division into syllables (see <xref linkend="section-stress" />), so a comma there can only mark a break that already exists. Writing <valsi>klama</valsi> as <quote><phrase xml:lang="jbo">kla,ma</phrase></quote> shows the reader where its two syllables meet, but the word is the same without the comma, and in such words the comma is always redundant. Lojbanized names (cmevla) are freer, since a name need not divide into syllables at all. The Nuxalk word for the northeast wind, <phrase role="IPA">[spʰs]</phrase>, makes the valid Lojban name <cmevla>.sps.</cmevla>, although neither <letteral>s</letteral> nor <letteral>p</letteral> can be the nucleus of a Lojban syllable. (By the same reasoning, <cmevla>.t.</cmevla> is a valid name too, and it even has a dictionary entry, as a name given to cats. Take that as a bit of fun, not as a naming convention; the cats were not consulted.) Where a name does divide into syllables, a comma can show the reader where the breaks fall. In <xref linkend="example-random-id-RxtI" />, the spelling <quote><phrase xml:lang="jbo">.me,iin.</phrase></quote> marks the division that the spelling <cmevla>.meiin.</cmevla> already decides. A comma cannot split a diphthong, and it cannot make an invalid sequence of letters valid. Because the comma adds no sound, no two Lojban words can differ only by the presence or placement of a comma.</para>
     <para role="status-note" condition="status:de-facto;also:historical">
       <indexterm type="general"><primary>comma</primary><secondary>change from first edition</secondary>
       </indexterm>
@@ -635,7 +635,7 @@
       <letteral>m</letteral>,
       <letteral>n</letteral>, or
       <letteral>r</letteral>
-      (discussed later) falls. A consonant is syllabic only where the rules of word form make it so, as in a fu'ivla: in <valsi valid="maybe">bangrkore'a</valsi>, the <letteral>r</letteral> is the nucleus of the syllable <morphology>gr</morphology>, and the spelling <quote>ban,gr,kore'a</quote> only shows that existing division. Commas are never required.
+      (discussed later) falls. A consonant is syllabic only where the rules of word form make it so, as in a fu'ivla: in <valsi valid="maybe">bangrkore'a</valsi>, the <letteral>r</letteral> is the nucleus of the syllable <morphology>gr</morphology>, and the spelling <quote><phrase xml:lang="jbo">ban,gr,kore'a</phrase></quote> only shows that existing division. Commas are never required.
     </para>
     <para>
       <indexterm type="general"><primary>period</primary><secondary>example of</secondary>
@@ -915,14 +915,14 @@
       (<xref linkend="example-random-id-RxtI" /> shows the same grouping after
       <letteral>e</letteral>.)
     </para>
-    <para>As a result, the cmavo <valsi>ia</valsi> and names like <cmevla>.iolandas.</cmevla> are fine. But a form like <quote>kuarka</quote> is not a possible Lojban word. To borrow such a word, change the glide into a true vowel in its own syllable by putting an apostrophe at the transition. The result is <valsi>ku'arka</valsi>, with three syllables and no glide. (See <xref linkend="chapter-morphology" /> for how to form borrowings.)</para>
+    <para>As a result, the cmavo <valsi>ia</valsi> and names like <cmevla>.iolandas.</cmevla> are fine. But a form like <quote><phrase xml:lang="jbo">kuarka</phrase></quote> is not a possible Lojban word. To borrow such a word, change the glide into a true vowel in its own syllable by putting an apostrophe at the transition. The result is <valsi>ku'arka</valsi>, with three syllables and no glide. (See <xref linkend="chapter-morphology" /> for how to form borrowings.)</para>
     <para>The combinations <morphology>iy</morphology> and <morphology>uy</morphology> (a glide before the vowel <letteral>y</letteral>) can occur in Lojbanized names. As pure word forms, the formal definition also counts them among the unassigned cmavo forms (see <xref linkend="chapter-morphology" />), but no standard word uses them.</para>
     <para role="status-note" condition="status:bpfk-approved;also:de-facto;date:2014-12-27">
       <indexterm type="general"><primary>consonant-glide-vowel ban</primary></indexterm>
       The consonant-glide-vowel ban is approved by the BPFK. Older texts contain words that people coined before the ban, like
-      <quote>kuarka</quote>
+      <quote><phrase xml:lang="jbo">kuarka</phrase></quote>
       or
-      <quote>.niuport.</quote>. Today you must respell such words. Usually you change the glide to a full vowel with an apostrophe (<cmevla>.ni'uport.</cmevla>), or you double the glide letter. See
+      <quote><phrase xml:lang="jbo">.niuport.</phrase></quote>. Today you must respell such words. Usually you change the glide to a full vowel with an apostrophe (<cmevla>.ni'uport.</cmevla>), or you double the glide letter. See
       <xref linkend="appendix-changes" />.
     </para>
     <para>
@@ -1341,7 +1341,7 @@
       </listitem>
     </orderedlist>
     <para>
-      <indexterm type="general"><primary>y</primary><secondary>use in avoiding forbidden consonant pairs</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>use in avoiding forbidden consonant pairs</secondary>
       </indexterm>
       These rules apply to all kinds of words, even Lojbanized names. If a name would normally contain a forbidden consonant pair, a
       <letteral>y</letteral>
@@ -2096,7 +2096,7 @@
       <rafsi>kas</rafsi>
       and
       <rafsi>mlu</rafsi>, divides as
-      <quote>ka,smlu</quote>, because the triple
+      <quote><phrase xml:lang="jbo">ka,smlu</phrase></quote>, because the triple
       <morphology>sml</morphology>
       can begin a syllable.
     </para>
@@ -2427,8 +2427,8 @@
         <td>
           An allowed variant of Lojban
           <letteral>v</letteral>. Not an English sound; the Spanish
-          <quote xml:lang="es">b</quote>          or
-          <quote xml:lang="es">v</quote>          between vowels. This sound should not be used for Lojban
+          <quote><phrase xml:lang="es">b</phrase></quote>          or
+          <quote><phrase xml:lang="es">v</phrase></quote>          between vowels. This sound should not be used for Lojban
           <letteral>b</letteral>.
         </td>
       </tr>
@@ -2462,8 +2462,8 @@
         <td>
           An allowed variant of Lojban
           <letteral>e</letteral>. This sound is not found in English, but is the Spanish
-          <quote xml:lang="es">e</quote>, or the tense
-          <quote xml:lang="it">e</quote>          of Italian. The vowel of English
+          <quote><phrase xml:lang="es">e</phrase></quote>, or the tense
+          <quote><phrase xml:lang="it">e</phrase></quote>          of Italian. The vowel of English
           <quote>say</quote>          is similar except for the off-glide: you can learn to make this sound by holding your tongue steady while saying the first part of the English vowel.
         </td>
       </tr>
@@ -2555,8 +2555,8 @@
           <quote>u</quote>          of
           <quote>just</quote>          in some varieties of GA, those which make the word sound more or less like
           <quote>jist</quote>. Also Russian
-          <quote xml:lang="ru-Latn">y</quote>          as in
-          <quote xml:lang="ru-Latn">byt'</quote>          (to be); like a schwa
+          <quote><phrase xml:lang="ru-Latn">y</phrase></quote>          as in
+          <quote><phrase xml:lang="ru-Latn">byt'</phrase></quote>          (to be); like a schwa
           <phrase role="IPA">[ə]</phrase>, but higher in the mouth.
         </td>
       </tr>
@@ -2677,8 +2677,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>o</letteral>. As in the French
-          <quote xml:lang="fr">haute (cuisine)</quote>          or Spanish
-          <quote xml:lang="es">como</quote>. There is no exact English equivalent of this sound. The nearest GA equivalent is the
+          <quote><phrase xml:lang="fr">haute (cuisine)</phrase></quote>          or Spanish
+          <quote><phrase xml:lang="es">como</phrase></quote>. There is no exact English equivalent of this sound. The nearest GA equivalent is the
           <quote>o</quote>          of
           <quote>dough</quote>          or
           <quote>joke</quote>, but it is essential that the off-glide (a
@@ -2725,7 +2725,7 @@
         <td>
           One version of Lojban
           <letteral>r</letteral>. Not an English sound. The Spanish
-          <quote xml:lang="es">rr</quote>          and the Scots
+          <quote><phrase xml:lang="es">rr</phrase></quote>          and the Scots
           <quote><phrase xml:lang="sco">r</phrase></quote>, a tongue-tip trill.
         </td>
       </tr>
@@ -2761,12 +2761,11 @@
         <td>
           One version of Lojban
           <letteral>r</letteral>. Not an English sound. The French or German
-          <phrase xml:lang="de">
-            <quote xml:lang="fr">r</quote>          </phrase>
+          <quote>r</quote>
           in
           <!--not sure how else to designate two languages at once-->
-          <quote xml:lang="fr">reine</quote>          or
-          <quote xml:lang="de">rot</quote>          respectively. A uvular trill.
+          <quote><phrase xml:lang="fr">reine</phrase></quote>          or
+          <quote><phrase xml:lang="de">rot</phrase></quote>          respectively. A uvular trill.
         </td>
       </tr>
       <tr>
@@ -2814,8 +2813,8 @@
         <td>
           An allowed variant of Lojban
           <letteral>c</letteral>. Not an English sound. The Hindi retroflex
-          <quote xml:lang="hi-Latn">s</quote>          with dot below, or Klingon
-          <quote xml:lang="tlh">S</quote>.
+          <quote><phrase xml:lang="hi-Latn">s</phrase></quote>          with dot below, or Klingon
+          <quote><phrase xml:lang="tlh">S</phrase></quote>.
         </td>
       </tr>
       <tr>
@@ -2851,8 +2850,8 @@
         <td>
           The preferred pronunciation of Lojban
           <letteral>u</letteral>. As in the French
-          <quote xml:lang="fr">boule</quote> or German
-          <quote xml:lang="de">Stuhl</quote>. There is no exact English equivalent of this sound. The nearest sound appears in
+          <quote><phrase xml:lang="fr">boule</phrase></quote> or German
+          <quote><phrase xml:lang="de">Stuhl</phrase></quote>. There is no exact English equivalent of this sound. The nearest sound appears in
           <quote>boot</quote> or
           <quote>cool</quote>, but many dialects pronounce these with an off-glide, which should not be present when speaking Lojban.
         </td>
@@ -2895,7 +2894,7 @@
           <quote><phrase xml:lang="sco">gh</phrase></quote>          in Scots
           <quote><phrase xml:lang="sco">might</phrase></quote>          and
           <quote><phrase xml:lang="sco">night</phrase></quote>. The German
-          <quote xml:lang="de">Ach-Laut</quote>. To pronounce
+          <quote><phrase xml:lang="de">Ach-Laut</phrase></quote>. To pronounce
           <phrase role="IPA">[x]</phrase>, force air through your throat without vibrating your vocal chords; there should be lots of scrape.
         </td>
       </tr>
@@ -2905,8 +2904,8 @@
         </td>
         <td>
           A possible Lojban buffer vowel. Not an English sound: the
-          <quote xml:lang="de">ü</quote>          of German
-          <quote xml:lang="de">hübsch</quote>.
+          <quote><phrase xml:lang="de">ü</phrase></quote>          of German
+          <quote><phrase xml:lang="de">hübsch</phrase></quote>.
         </td>
       </tr>
       <tr>
@@ -3083,7 +3082,7 @@
       <tr>
         <td><phrase role="IPA">[x]</phrase></td>
         <td>
-          The Lojban <letteral>x</letteral>. Similar to the <quote>ch</quote> in the German <quote><phrase xml:lang="de">Bach</phrase></quote> or Scottish <quote>loch</quote>. Pronounce like a strong <quote>h</quote> with friction in your throat.
+          The Lojban <letteral>x</letteral>. Similar to the <quote><phrase xml:lang="de">ch</phrase></quote> in the German <quote><phrase xml:lang="de">Bach</phrase></quote> or Scottish <quote>loch</quote>. Pronounce like a strong <quote>h</quote> with friction in your throat.
         </td>
       </tr>
       <tr>
@@ -3101,7 +3100,7 @@
       <tr>
         <td><phrase role="IPA">[ʒ]</phrase></td>
         <td>
-          The Lojban <letteral>j</letteral>. The <quote>s</quote> in <quote>treasure</quote> or <quote>j</quote> in <quote>Jacques</quote>.
+          The Lojban <letteral>j</letteral>. The <quote>s</quote> in <quote>treasure</quote> or <quote><phrase xml:lang="fr">j</phrase></quote> in <quote><phrase xml:lang="fr">Jacques</phrase></quote>.
         </td>
       </tr>
     </informaltable>
@@ -3686,10 +3685,10 @@
         <td></td>
       </tr>
     </informaltable>
-    <para>The Lojban letter <quote>y</quote> is mapped onto the hard sign <quote><phrase xml:lang="bg">ъ</phrase></quote>, as in Bulgarian. The apostrophe, comma, and period are unchanged. Diphthongs are written as vowel pairs, as in the Roman representation. Capital Lojban letters are written using the corresponding capital Cyrillic letters.</para>
+    <para>The Lojban letter <quote><phrase xml:lang="jbo">y</phrase></quote> is mapped onto the hard sign <quote><phrase xml:lang="bg">ъ</phrase></quote>, as in Bulgarian. The apostrophe, comma, and period are unchanged. Diphthongs are written as vowel pairs, as in the Roman representation. Capital Lojban letters are written using the corresponding capital Cyrillic letters.</para>
     <para><indexterm type="general"><primary>Tolkien</primary><secondary>and non-standard Lojban orthography</secondary>
       </indexterm><indexterm type="general"><primary>non-standard orthographies</primary><secondary>Tengwar</secondary>
-      </indexterm>An orthography using the Tengwar of Féanor has also been devised for Lojban. The Tengwar is a fictional orthography invented by J. R. R. Tolkien and described in the Appendixes to <citetitle pubwork="book">The Lord Of The Rings</citetitle>. The following mapping, which closely resembles that used for Westron, will be meaningful only to those who have read those appendixes. In brief, the tincotéma and parmatéma are used in the conventional ways; the calmatéma represents palatal consonants, and the quessetéma represents velar consonants.</para>
+      </indexterm>An orthography using the Tengwar of Féanor has also been devised for Lojban. The Tengwar is a fictional orthography invented by J. R. R. Tolkien and described in the Appendixes to <citetitle pubwork="book">The Lord Of The Rings</citetitle>. The following mapping, which closely resembles that used for Westron, will be meaningful only to those who have read those appendixes. In brief, the <phrase xml:lang="qya">tincotéma</phrase> and <phrase xml:lang="qya">parmatéma</phrase> are used in the conventional ways; the <phrase xml:lang="qya">calmatéma</phrase> represents palatal consonants, and the <phrase xml:lang="qya">quessetéma</phrase> represents velar consonants.</para>
 
     <informaltable>
       <colgroup />
@@ -3931,7 +3930,7 @@
       </tr>
     </informaltable>
 
-    <para>The letters <quote xml:lang="qya">vala</quote> and <quote xml:lang="qya">anna</quote> are used for <letteral>u</letteral> and <letteral>i</letteral> only when those letters represent glides. Of the additional letters, <letteral>r</letteral>, <letteral>l</letteral>, <letteral>s</letteral>, and <letteral>z</letteral> are written with <quote xml:lang="qya">rómen</quote>, <quote xml:lang="qya">lambe</quote>, <quote xml:lang="qya">silme</quote>, and <quote xml:lang="qya">áre</quote> / <quote xml:lang="qya">esse</quote> respectively; the inverted forms are used as free variants.</para>
+    <para>The letters <quote><phrase xml:lang="qya">vala</phrase></quote> and <quote><phrase xml:lang="qya">anna</phrase></quote> are used for <letteral>u</letteral> and <letteral>i</letteral> only when those letters represent glides. Of the additional letters, <letteral>r</letteral>, <letteral>l</letteral>, <letteral>s</letteral>, and <letteral>z</letteral> are written with <quote><phrase xml:lang="qya">rómen</phrase></quote>, <quote><phrase xml:lang="qya">lambe</phrase></quote>, <quote><phrase xml:lang="qya">silme</phrase></quote>, and <quote><phrase xml:lang="qya">áre</phrase></quote> / <quote><phrase xml:lang="qya">esse</phrase></quote> respectively; the inverted forms are used as free variants.</para>
     <para>
       <indexterm type="general"><primary>non-standard orthographies</primary><secondary>zbalermorna</secondary>
       </indexterm>
@@ -4152,7 +4151,7 @@
                 <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
               </member>
               <member>
-                <letteral>combining .y'y.bu</letteral>
+                <letteral><phrase xml:lang="en">combining</phrase> .y'y.bu</letteral>
               </member>
             </simplelist>
           </td>
@@ -4294,36 +4293,36 @@
       </informaltable>
     </para>
     <para>
-      Diacritic elements are written above radical elements, e.g. <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">drani</quote>),
-      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
-      (<quote xml:lang="jbo">roda</quote>),
-      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
-      (<quote xml:lang="jbo">rode</quote>),
-      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
-      (<quote xml:lang="jbo">rodi</quote>).
+      Diacritic elements are written above radical elements, e.g. <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote><phrase xml:lang="jbo">drani</phrase></quote>),
+      <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
+      (<quote><phrase xml:lang="jbo">roda</phrase></quote>),
+      <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
+      (<quote><phrase xml:lang="jbo">rode</phrase></quote>),
+      <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
+      (<quote><phrase xml:lang="jbo">rodi</phrase></quote>).
     </para>
     <para>
 Words in zbalermorna are separated with spaces.
     </para>
     <para>
-    The radical element for the Lojban letter <quote xml:lang="jbo">i</quote> (<quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels; it is not interchangeable with <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo">    </foreignphrase></quote>. Similarly, the element for <quote xml:lang="jbo">u</quote> (<quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels and is not interchangeable with <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo">    </foreignphrase></quote>).
+    The radical element for the Lojban letter <quote><phrase xml:lang="jbo">i</phrase></quote> (<quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels; it is not interchangeable with <quote><foreignphrase role="zbalermorna" xml:lang="jbo">    </foreignphrase></quote>. Similarly, the element for <quote><phrase xml:lang="jbo">u</phrase></quote> (<quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels and is not interchangeable with <quote><foreignphrase role="zbalermorna" xml:lang="jbo">    </foreignphrase></quote>).
     </para>
-    <para>When a fu'ivla or a cmavo starts with <quote xml:lang="jbo">i</quote> or <quote xml:lang="jbo">u</quote> and a vowel follows it, then in zbalermorna the radical for the initial period is not used.</para>
+    <para>When a fu'ivla or a cmavo starts with <quote><phrase xml:lang="jbo">i</phrase></quote> or <quote><phrase xml:lang="jbo">u</phrase></quote> and a vowel follows it, then in zbalermorna the radical for the initial period is not used.</para>
     <para>
       An example would be
-      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo">  </foreignphrase></quote>
-      (<quote xml:lang="jbo">do .io .ui</quote> with no initial periods).
+      <quote><foreignphrase role="zbalermorna" xml:lang="jbo">  </foreignphrase></quote>
+      (<quote><phrase xml:lang="jbo">do .io .ui</phrase></quote> with no initial periods).
     </para>
     <para>The symbol for the period after a word can also optionally be omitted, for a word of any class, when that word is the last word of the text or when the current and the next word are separated with a space. Periods in front of and after cmevla are not required, and are discouraged when they would fall at text borders or next to a space separating them from other words.</para>
-    <para>In zbalermorna there is an alternate form of the apostrophe, called the <quote>combining .y'y.bu</quote> or <quote>attitudinal shorthand</quote>. It exists to make it more natural to write a period and an apostrophe in two consecutive syllables (a sequence that accounts for the majority of the set of attitudinals). The <quote>combining .y'y.bu</quote> spans both syllables and replaces the radical elements in them.</para>
+    <para>In zbalermorna there is an alternate form of the apostrophe, called the <quote>combining <phrase xml:lang="jbo">.y'y.bu</phrase></quote> or <quote>attitudinal shorthand</quote>. It exists to make it more natural to write a period and an apostrophe in two consecutive syllables (a sequence that accounts for the majority of the set of attitudinals). The <quote>combining <phrase xml:lang="jbo">.y'y.bu</phrase></quote> spans both syllables and replaces the radical elements in them.</para>
     <para>
       Examples would be
-      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
-      (<quote xml:lang="jbo">.i'i</quote>),
-      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
-      (<quote xml:lang="jbo">.a'e</quote>),
-      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
-      (<quote xml:lang="jbo">.y'y.bu</quote>).
+      <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
+      (<quote><phrase xml:lang="jbo">.i'i</phrase></quote>),
+      <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
+      (<quote><phrase xml:lang="jbo">.a'e</phrase></quote>),
+      <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
+      (<quote><phrase xml:lang="jbo">.y'y.bu</phrase></quote>).
     </para>
     <para>
       There is an additional set of elements for vowels, called <quote>full vowel elements</quote>:
@@ -4437,16 +4436,16 @@ Words in zbalermorna are separated with spaces.
     </para>
     <para>
       These full vowel elements are to be used in cmevla and fu'ivla instead of diacritic elements.
-      Symbols <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (for <letteral>i</letteral> before vowels) and
-      <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (for <letteral>u</letteral> before vowels) are used as previously explained. Examples of cmevla would be
+      Symbols <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (for <letteral>i</letteral> before vowels) and
+      <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (for <letteral>u</letteral> before vowels) are used as previously explained. Examples of cmevla would be
       <simplelist type="horiz">
         <member>
-          <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">.katrinas.</quote> with no periods)
+          <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote><phrase xml:lang="jbo">.katrinas.</phrase></quote> with no periods)
         </member>
       </simplelist>
       <simplelist type="horiz">
         <member>
-          <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">.djein.</quote> with no periods)
+          <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote><phrase xml:lang="jbo">.djein.</phrase></quote> with no periods)
         </member>
       </simplelist>
     </para>
@@ -4458,19 +4457,19 @@ There are two reasons for using full vowel elements.
     </para>
     <para>
       Secondly, to spell a vowel that follows a written comma. With full vowel elements, the script can keep the spelling distinction between, for example,
-      <quote xml:lang="jbo">.uein.</quote>
+      <quote><phrase xml:lang="jbo">.uein.</phrase></quote>
       and
-      <quote xml:lang="jbo">.ue,in.</quote>. This distinction is only one of spelling, because the comma adds no sound (see
+      <quote><phrase xml:lang="jbo">.ue,in.</phrase></quote>. This distinction is only one of spelling, because the comma adds no sound (see
       <xref linkend="section-lojban-characters" />). An example would be
       <simplelist type="horiz">
         <member>
-          <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">.uein.</quote>)
+          <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote><phrase xml:lang="jbo">.uein.</phrase></quote>)
         </member>
       </simplelist>
        as opposed to
       <simplelist type="horiz">
         <member>
-          <quote xml:lang="jbo"><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote xml:lang="jbo">.ue,in.</quote>)
+          <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote><phrase xml:lang="jbo">.ue,in.</phrase></quote>)
         </member>
       </simplelist>
     </para>

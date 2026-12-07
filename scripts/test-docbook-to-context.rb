@@ -419,16 +419,33 @@ class ContextBookTest < Minitest::Test
 
   def test_status_and_special_fonts_and_missing_reference_report
     input = book(<<~XML)
-      <para role="status-note">Status <foreignphrase role="extra zbalermorna" xml:lang="jbo">&#xEDB0;&#xEDB2;</foreignphrase>
+      <para role="status-note">Status <foreignphrase role="extra zbalermorna" xml:lang="jbo"> &#xEDB0;&#xEDB2; </foreignphrase>
       <foreignphrase xml:lang="jbo">mi</foreignphrase>
       <phrase xml:lang="ko">한국</phrase><phrase xml:lang="zh">中文</phrase><xref linkend="outside"/></para>
     XML
     output = input.to_tex
     assert_includes output, '\\startCLLstatus'
-    assert_includes output, "{\\CLLcrisa \uEDB0\uEDB2}"
-    assert_includes output, '{\\it mi}'
+    assert_includes output, "{\\language[jbo]{\\CLLcrisa  \uEDB0\uEDB2 }}"
+    assert_includes output, '{\\language[jbo]{\\it mi}}'
     %w[CLLkorean CLLchinese].each { |font| assert_includes output, "\\#{font}" }
     assert_equal ['outside'], input.report['missing_references']
+  end
+
+  def test_row_and_quote_language_keep_their_nested_boundaries
+    output = book(<<~XML).to_tex
+      <chapter><title>Languages</title>
+        <informaltable><tr class="jbo" xml:lang="jbo">
+          <td>zoi gy. <phrase xml:lang="en">hello</phrase> .gy.</td>
+        </tr><tr class="gloss"><td>an English greeting</td></tr></informaltable>
+        <para>English <quote><phrase xml:lang="fr">été</phrase></quote> again.</para>
+        <para><phrase xml:lang="jbo" role="rafsi">sor</phrase></para>
+      </chapter>
+    XML
+    assert_includes output, '\CLLinstalllanguage{jbo}'
+    assert_includes output, '{\it {\language[jbo]zoi gy. {\language[en]hello} .gy.}}'
+    assert_includes output, '{\bf an English greeting}'
+    assert_includes output, 'English “{\language[fr]été}” again.'
+    assert_includes output, '{\\language[jbo]{\\it sor}}'
   end
 
   def test_crisa_font_enables_ligatures

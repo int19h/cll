@@ -51,8 +51,8 @@
     </para>
   </section>
   <section xml:id="section-changes-gadri">
-    <title><anchor xml:id="a03-gadri" />The article system (xorlo)</title>
-    <para><indexterm type="general"><primary>xorlo</primary><secondary>summary of changes</secondary>
+    <title><anchor xml:id="a03-gadri" />The article system (<phrase role="cited-form" xml:lang="jbo">xorlo</phrase>)</title>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">xorlo</phrase></primary><secondary>summary of changes</secondary>
       </indexterm>This change is <emphasis>ratified by the LLG</emphasis>. The BPFK first checkpointed it in 2004, the LLG adopted it as the working baseline in 2007, and an LLG vote ratified it in 2020. What the vote made official was one particular revision of the committee's gadri page: MediaWiki revision 123823 (3 April 2020). The vote also added two corrections, both expressly stated: a typo (<valsi valid="maybe">mokla</valsi> for <valsi>moklu</valsi>), and a repaired final clause in the unicorn example of the page.</para>
     <para>This is the largest change in the book. <xref linkend="chapter-sumti" /> teaches it, and it is fundamental to <xref linkend="chapter-quantifiers" />. In the first edition, every description carried hidden default quantifiers: <jbophrase>lo broda</jbophrase> meant <jbophrase>su'o lo ro broda</jbophrase>, and <jbophrase>le broda</jbophrase> meant <jbophrase>ro le su'o broda</jbophrase>. The reform abolishes all default quantifiers. An unquantified description is a <emphasis>constant</emphasis>, and it refers to whatever things the context supplies. (Formally, <jbophrase>lo broda</jbophrase> is <jbophrase>zo'e noi ke'a broda</jbophrase>.)</para>
     <para>
@@ -67,7 +67,7 @@
       <listitem><para>
         An inner quantifier states the count of the referents.
       </para></listitem>
-      <listitem><para><jbophrase>PA broda</jbophrase> means <jbophrase>PA da poi broda</jbophrase>, and is no longer an abbreviation of <jbophrase>PA lo broda</jbophrase>.</para></listitem>
+      <listitem><para><jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> broda</jbophrase> means <jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> da poi broda</jbophrase>, and is no longer an abbreviation of <jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> lo broda</jbophrase>.</para></listitem>
       <listitem><para><emphasis>Groups</emphasis> (<valsi>gunma</valsi>), which have properties of their own and allow those properties to be collectively satisfied, replace the old mass doctrine, in which a mass has the properties of its components.</para></listitem>
       <listitem><para>The gloss of <valsi>me</valsi> is sharper: <quote>is/are among the referents of</quote>, not <quote>is one of</quote>. This clarification comes from a working document, and no official body has voted on it separately. But the ratified expansions rely on it.</para></listitem>
       <listitem><para>
@@ -122,7 +122,7 @@
         <para><indexterm type="general"><primary>dotside</primary><secondary>change summary</secondary></indexterm>This change is <emphasis>approved by the BPFK</emphasis>: a recorded BPFK vote adopted it on 8 August 2015, with seven votes in favor and one abstention. The LLG never separately ratified it. Every cmevla has a dot at the start and at the end, and the first edition's ban on <valsi>la</valsi>, <valsi>lai</valsi>, <valsi>la'i</valsi>, and <valsi>doi</valsi> inside cmevla no longer applies. This edition uses the rule throughout.</para>
       </listitem>
       <listitem>
-        <para><indexterm type="general"><primary>consonant-glide-vowel ban</primary><secondary>change summary</secondary></indexterm>This change is <emphasis>approved by the BPFK</emphasis> and <emphasis>established usage</emphasis>. The committee approved it on 27 December 2014, in a vote from the transition period before its reauthorization in 2015, and the surveyed grammars of word forms implement it. No word can contain a consonant directly followed by a glide. So this edition spells the first edition's <quote>kuarka</quote> and <quote>.niuport.</quote> as <valsi>ku'arka</valsi> and <cmevla>.ni'uport.</cmevla> (see <xref linkend="chapter-phonology" /> and <xref linkend="chapter-morphology" />).</para>
+        <para><indexterm type="general"><primary>consonant-glide-vowel ban</primary><secondary>change summary</secondary></indexterm>This change is <emphasis>approved by the BPFK</emphasis> and <emphasis>established usage</emphasis>. The committee approved it on 27 December 2014, in a vote from the transition period before its reauthorization in 2015, and the surveyed grammars of word forms implement it. No word can contain a consonant directly followed by a glide. So this edition spells the first edition's <quote><phrase xml:lang="jbo">kuarka</phrase></quote> and <quote><phrase xml:lang="jbo">.niuport.</phrase></quote> as <valsi>ku'arka</valsi> and <cmevla>.ni'uport.</cmevla> (see <xref linkend="chapter-phonology" /> and <xref linkend="chapter-morphology" />).</para>
       </listitem>
       <listitem>
         <para>
@@ -171,8 +171,8 @@
         <para>The first edition allowed a comma to sound like an apostrophe, <phrase role="IPA">[h]</phrase>. But it also said that commas never distinguish words, and no official decision ever settled that conflict. The working grammar of word forms resolves it: it ignores commas entirely.</para>
         <para>
           The first edition also allowed three other uses of the comma. It let a comma force a division between syllables, or another grouping of syllables. It let names contain commas with a sound, as in
-          <quote>.i,ai,i,ai,on.</quote>. And it let a comma separate syllables in a borrowing, to permit a sequence of vowels. For example,
-          <quote>bang,r,kore,a</quote>
+          <quote><phrase xml:lang="jbo">.i,ai,i,ai,on.</phrase></quote>. And it let a comma separate syllables in a borrowing, to permit a sequence of vowels. For example,
+          <quote><phrase xml:lang="jbo">bang,r,kore,a</phrase></quote>
           is now
           <valsi valid="maybe">bangrkore'a</valsi>, with an apostrophe.
         </para>
@@ -185,10 +185,10 @@
         <para><indexterm type="general"><primary>syllabication</primary><secondary>change summary</secondary></indexterm>This change is <emphasis>established usage</emphasis>: it follows the working grammar of word forms, which fixes the rafsi, hyphens, and fu'ivla syllables of each word, and jbotci gives the same divisions for the words that it recognizes. Each brivla and cmavo now has exactly one division into syllables (see <xref linkend="section-stress" />). Each vowel takes as many of the consonants before it as can begin a syllable, so a syllable break need not fall where two rafsi meet. A consonant is syllabic only where the word forms make it so, as in a fu'ivla, and the consonantal hyphen of a lujvo (<letteral>r</letteral> or <letteral>n</letteral>) or of a Stage 3 fu'ivla is a consonant, not a syllable of its own. The hyphen <letteral>y</letteral> of a lujvo is a vowel, and it forms its own syllable.</para>
         <para>
           The first edition called its syllabication rules conventional only. It let some brivla divide in more than one way, and a comma could show the choice:
-          <valsi valid="maybe">klezba</valsi> could be <quote>klez,ba</quote> or <quote>kle,zba</quote>,
-          <valsi>da'udja</valsi> could be <quote>da'UD,ja</quote> or <quote>da'U,dja</quote>, and
-          <valsi valid="maybe">bisydja</valsi> could be <quote>BI,syd,ja</quote> or <quote>BI,sy,dja</quote>. The <letteral>r</letteral> of
-          <valsi valid="maybe">sairgoi</valsi> could be pronounced syllabically, as <quote>sai,r,goi</quote>, or not, as <quote>sair,goi</quote>, and in principle any <letteral>l</letteral>, <letteral>m</letteral>, <letteral>n</letteral>, or <letteral>r</letteral> could be pronounced syllabically. The first edition also set off the hyphen of a Stage 3 fu'ivla with commas, as in <quote>lerf,r,djamo</quote>, and said that it need not be pronounced as a separate syllable. Under the grammar, these words divide as <quote>kle,zba</quote>, <quote>da'U,dja</quote>, <quote>BI,sy,dja</quote>, <quote>sair,goi</quote>, and <quote>ler,fr,djamo</quote>.
+          <valsi valid="maybe">klezba</valsi> could be <quote><phrase xml:lang="jbo">klez,ba</phrase></quote> or <quote><phrase xml:lang="jbo">kle,zba</phrase></quote>,
+          <valsi>da'udja</valsi> could be <quote><phrase xml:lang="jbo">da'UD,ja</phrase></quote> or <quote><phrase xml:lang="jbo">da'U,dja</phrase></quote>, and
+          <valsi valid="maybe">bisydja</valsi> could be <quote><phrase xml:lang="jbo">BI,syd,ja</phrase></quote> or <quote><phrase xml:lang="jbo">BI,sy,dja</phrase></quote>. The <letteral>r</letteral> of
+          <valsi valid="maybe">sairgoi</valsi> could be pronounced syllabically, as <quote><phrase xml:lang="jbo">sai,r,goi</phrase></quote>, or not, as <quote><phrase xml:lang="jbo">sair,goi</phrase></quote>, and in principle any <letteral>l</letteral>, <letteral>m</letteral>, <letteral>n</letteral>, or <letteral>r</letteral> could be pronounced syllabically. The first edition also set off the hyphen of a Stage 3 fu'ivla with commas, as in <quote><phrase xml:lang="jbo">lerf,r,djamo</phrase></quote>, and said that it need not be pronounced as a separate syllable. Under the grammar, these words divide as <quote><phrase xml:lang="jbo">kle,zba</phrase></quote>, <quote><phrase xml:lang="jbo">da'U,dja</phrase></quote>, <quote><phrase xml:lang="jbo">BI,sy,dja</phrase></quote>, <quote><phrase xml:lang="jbo">sair,goi</phrase></quote>, and <quote><phrase xml:lang="jbo">ler,fr,djamo</phrase></quote>.
         </para>
       </listitem>
     </itemizedlist>
@@ -217,7 +217,7 @@
         </para>
       </listitem>
       <listitem>
-        <para><indexterm type="general"><primary>fi'o</primary><secondary>restriction changes summary</secondary></indexterm>This change is <emphasis>established usage</emphasis>: the surveyed parsers implement it. Two parser restrictions that the first edition placed on <valsi>fi'o</valsi> modals no longer apply, so modal connectives and sticky modals now parse. Direct negation still does not parse. See <xref linkend="chapter-sumti-tcita" />.</para>
+        <para><indexterm type="general"><primary><phrase xml:lang="jbo">fi'o</phrase></primary><secondary>restriction changes summary</secondary></indexterm>This change is <emphasis>established usage</emphasis>: the surveyed parsers implement it. Two parser restrictions that the first edition placed on <valsi>fi'o</valsi> modals no longer apply, so modal connectives and sticky modals now parse. Direct negation still does not parse. See <xref linkend="chapter-sumti-tcita" />.</para>
       </listitem>
       <listitem>
         <para><indexterm type="general"><primary>geks</primary><secondary>tags before, change summary</secondary></indexterm>This change is also <emphasis>established usage</emphasis>: the surveyed parsers implement it, and no official body voted on it. A tense or modal tag can now stand directly before a forethought connective, as in <jbophrase>pu ge broda gi brode</jbophrase>, and the grammar reads it as a tag on the whole connected bridi. The grammar of the first edition rejected this outright, unless <valsi>ke</valsi> followed the tag. But the first edition's own prose used the bare form (see <xref linkend="chapter-connectives" />).</para>
@@ -232,14 +232,14 @@
       <jbophrase>broda ba'o lo nu brode</jbophrase>, the <emphasis>main</emphasis> bridi carries the contour, at the time of the tagged event. This is the same as
       <jbophrase>ba'o broda ca lo nu brode</jbophrase>.
     </para>
-    <para>The first edition read it the other way around: the tagged event was the process, and the main bridi was at the named phase of that process. So <jbophrase>mi klama le zarci pu'o le nu mi citka</jbophrase> meant <quote>before my eating begins, I go to the store</quote>. You must reread text from the first edition accordingly, and that includes the famous old example of this book, <quote xml:lang="jbo">mi morsi ba'o le nu mi jmive</quote>, <quote>I am dead after living</quote>.</para>
+    <para>The first edition read it the other way around: the tagged event was the process, and the main bridi was at the named phase of that process. So <jbophrase>mi klama le zarci pu'o le nu mi citka</jbophrase> meant <quote>before my eating begins, I go to the store</quote>. You must reread text from the first edition accordingly, and that includes the famous old example of this book, <quote><phrase xml:lang="jbo">mi morsi ba'o le nu mi jmive</phrase></quote>, <quote>I am dead after living</quote>.</para>
     <para>Contours used directly as tenses do not change, and neither do the sentence-connective forms, which keep their meaning from the first edition. So ZAhO is the one tense whose subordinate and coordinate forms use the <emphasis>same</emphasis> sentence order (see <xref linkend="chapter-tenses" />).</para>
   </section>
   <section xml:id="section-changes-meanings">
     <title><anchor xml:id="a03-meanings" />Word meanings</title>
     <itemizedlist>
       <listitem>
-        <para><indexterm type="general"><primary>e-series attitudinals</primary><secondary>change summary</secondary></indexterm>This change is <emphasis>this edition's choice</emphasis>. The senses taught here come from the language-definition committee's rework of these cmavo. The committee drafted and discussed that rework, but it never completed or adopted it. Coinages like <valsi>.e'ende</valsi> (<quote>exhorts</quote>) and <valsi>.e'inde</valsi> (<quote>instructs</quote>) build on the new senses.</para>
+        <para><indexterm type="general"><primary><phrase xml:lang="jbo">e</phrase>-series attitudinals</primary><secondary>change summary</secondary></indexterm>This change is <emphasis>this edition's choice</emphasis>. The senses taught here come from the language-definition committee's rework of these cmavo. The committee drafted and discussed that rework, but it never completed or adopted it. Coinages like <valsi>.e'ende</valsi> (<quote>exhorts</quote>) and <valsi>.e'inde</valsi> (<quote>instructs</quote>) build on the new senses.</para>
         <para>In detail, <valsi>.e'e</valsi> is exhortation (in the first edition, competence), and <valsi>.e'i</valsi> is command (in the first edition, constraint). The opposite on the <valsi>.e'o</valsi> scale is now offer, and <jbophrase>.ai nai</jbophrase> is unintentionality, not refusal. The official word lists keep the old senses, so expect to meet them in older text (see <xref linkend="chapter-attitudinals" />).</para>
       </listitem>
       <listitem>
@@ -284,7 +284,7 @@
         </para>
       </listitem>
       <listitem>
-        <para><indexterm type="general"><primary>ro</primary><secondary>existential import, change summary</secondary></indexterm>This change is <emphasis>established usage</emphasis>: it comes from a working document of the definition effort, the committee's draft section <quote>Inexact Numbers</quote>, which was never checkpointed. In the first edition, a restricted universal claim with <valsi>ro</valsi> implied that something satisfies its restriction. This edition teaches that such a claim is true when the restriction is empty, so <jbophrase>ro da poi broda cu brode</jbophrase> is true if nothing is a broda. See <xref linkend="section-any" />.</para>
+        <para><indexterm type="general"><primary><phrase xml:lang="jbo">ro</phrase></primary><secondary>existential import, change summary</secondary></indexterm>This change is <emphasis>established usage</emphasis>: it comes from a working document of the definition effort, the committee's draft section <quote>Inexact Numbers</quote>, which was never checkpointed. In the first edition, a restricted universal claim with <valsi>ro</valsi> implied that something satisfies its restriction. This edition teaches that such a claim is true when the restriction is empty, so <jbophrase>ro da poi broda cu brode</jbophrase> is true if nothing is a broda. See <xref linkend="section-any" />.</para>
       </listitem>
       <listitem>
         <para><indexterm type="lojban-word"><primary>me'i</primary><secondary>default number, change summary</secondary></indexterm>This change is <emphasis>established usage</emphasis>: it comes from the same draft section, <quote>Inexact Numbers</quote>. In the first edition, a bare <valsi>me'i</valsi> meant <jbophrase>me'i pa</jbophrase>, <quote>fewer than one</quote>, which is the same as <valsi>no</valsi>. This edition reads it as <jbophrase>me'i ro</jbophrase>, <quote>not all</quote>, and keeps <valsi>pa</valsi> as the default for <valsi>su'o</valsi>, <valsi>su'e</valsi>, and <valsi>za'u</valsi>. See <xref linkend="section-approximation" />.</para>
@@ -295,7 +295,7 @@
       <listitem>
         <para>
           <indexterm type="general"><primary>terminology</primary><secondary>changes of, in this edition</secondary></indexterm>
-          These changes are <emphasis>this edition's choice</emphasis>. This edition makes three changes of terminology. It says <emphasis>group</emphasis> where the first edition said <emphasis>mass</emphasis>. It adopts the term <valsi>zi'evla</valsi> (<quote>free words</quote>) for free-form borrowings. And it uses <emphasis>cmevla</emphasis> for the class of name words throughout.
+          These changes are <emphasis>this edition's choice</emphasis>. This edition makes three changes of terminology. It says <emphasis>group</emphasis> where the first edition said <emphasis>mass</emphasis>. It adopts the term <valsi>zi'evla</valsi> (<quote>free words</quote>) for free-form borrowings. And it uses <emphasis><phrase xml:lang="jbo">cmevla</phrase></emphasis> for the class of name words throughout.
         </para>
       </listitem>
     </itemizedlist>
@@ -304,11 +304,11 @@
     <title><anchor xml:id="a03-unchanged" />Debated but not changed</title>
     <para>Readers who know the community discussion may expect some changes that this edition deliberately does not make, because they have neither adoption by a vote nor established usage:</para>
     <itemizedlist>
-      <listitem><para><indexterm type="general"><primary>na</primary><secondary>scope of, unchanged</secondary></indexterm>A <valsi>na</valsi> before the selbri still negates the whole bridi. The proposal for a narrower scope in place was never adopted by any official body. (The positions of <valsi>na</valsi> relative to a tense do now differ, however. That is a resolution in established usage: tersmu, a program that translates Lojban into logical formulas, implements it, and <xref linkend="chapter-negation" /> teaches it.)</para></listitem>
+      <listitem><para><indexterm type="general"><primary><phrase xml:lang="jbo">na</phrase></primary><secondary>scope of, unchanged</secondary></indexterm>A <valsi>na</valsi> before the selbri still negates the whole bridi. The proposal for a narrower scope in place was never adopted by any official body. (The positions of <valsi>na</valsi> relative to a tense do now differ, however. That is a resolution in established usage: tersmu, a program that translates Lojban into logical formulas, implements it, and <xref linkend="chapter-negation" /> teaches it.)</para></listitem>
       <listitem><para><indexterm type="general"><primary>distance tenses</primary><secondary>medium readings, unchanged</secondary></indexterm>The middle members of the space and time series for distance and interval (<valsi>va</valsi>, <valsi>za</valsi>, <valsi>ve'a</valsi>, <valsi>ze'a</valsi>) keep the <quote>medium</quote> readings they had in the first edition. A regularization to <quote>unspecified</quote> circulated only as a proposal, and so did a new reading of the tagged sumti of a distance word, as the distance itself rather than the reference point. See <xref linkend="chapter-tenses" />.</para></listitem>
       <listitem><para><indexterm type="general"><primary>termsets</primary><secondary>unchanged</secondary></indexterm>Termsets remain official; no official body adopted a proposal to eliminate them.</para></listitem>
-      <listitem><para><indexterm type="general"><primary>su'oi</primary><secondary>never adopted</secondary></indexterm><indexterm type="general"><primary>ro'oi</primary><secondary>never adopted</secondary></indexterm>To read the ratified, number-neutral <valsi>lo</valsi> as half of a formal system of plural logic is an unofficial analysis. The plural quantifiers proposed in that system, <valsi>su'oi</valsi> and <valsi>ro'oi</valsi>, were never adopted by any official body, and the standard grammar does not accept them. See <xref linkend="chapter-dialects" />.</para></listitem>
-      <listitem><para><indexterm type="general"><primary>lo'e</primary><secondary>unsettled status</secondary></indexterm><indexterm type="general"><primary>le'e</primary><secondary>unsettled status</secondary></indexterm><indexterm type="general"><primary>jei</primary><secondary>unsettled status</secondary></indexterm>The words <valsi>lo'e</valsi>, <valsi>le'e</valsi>, and <valsi>jei</valsi> remain as unsettled as the first edition left them. This book marks them as such where it teaches them.</para></listitem>
+      <listitem><para><indexterm type="general"><primary><phrase xml:lang="jbo">su'oi</phrase></primary><secondary>never adopted</secondary></indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">ro'oi</phrase></primary><secondary>never adopted</secondary></indexterm>To read the ratified, number-neutral <valsi>lo</valsi> as half of a formal system of plural logic is an unofficial analysis. The plural quantifiers proposed in that system, <valsi>su'oi</valsi> and <valsi>ro'oi</valsi>, were never adopted by any official body, and the standard grammar does not accept them. See <xref linkend="chapter-dialects" />.</para></listitem>
+      <listitem><para><indexterm type="general"><primary><phrase xml:lang="jbo">lo'e</phrase></primary><secondary>unsettled status</secondary></indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">le'e</phrase></primary><secondary>unsettled status</secondary></indexterm><indexterm type="general"><primary><phrase xml:lang="jbo">jei</phrase></primary><secondary>unsettled status</secondary></indexterm>The words <valsi>lo'e</valsi>, <valsi>le'e</valsi>, and <valsi>jei</valsi> remain as unsettled as the first edition left them. This book marks them as such where it teaches them.</para></listitem>
     </itemizedlist>
   </section>
 </appendix>

@@ -438,7 +438,7 @@
       <quote>John went to the door</quote>, a full sentence, or by one of a variety of other English grammatical constructions. Lojban cannot tolerate such grammatical looseness.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>as a part of Lojban connective system</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>as a part of Lojban connective system</secondary>
       </indexterm>
       <indexterm type="general"><primary>logical connectives</primary><secondary>selma'o</secondary>
         <tertiary>enumerated</tertiary>
@@ -472,30 +472,30 @@
       <valsi>nai</valsi>. Which auxiliaries are used with which logical connection cmavo, and with what grammar and meaning, will be explained in the following sections. The uses of each of these auxiliary cmavo relates to its other uses in other parts of Lojban grammar.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>introduction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>introduction</secondary>
       </indexterm>
       <indexterm type="general"><primary>jek</primary><secondary>definition</secondary>
       </indexterm>
       <indexterm type="general"><primary>ek</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>-ek</primary><secondary>in name for logical connectives</secondary>
+      <indexterm type="general"><primary>-<phrase xml:lang="jbo">ek</phrase></primary><secondary>in name for logical connectives</secondary>
       </indexterm>
       <indexterm type="general"><primary>compound logical connectives</primary><secondary>naming convention</secondary>
       </indexterm>
       For convenience, each of the types of compound cmavo used for logical connection is designated by a Lojban name. The name is derived by changing the final
       <quote>-A</quote>
       of the selma'o name to
-      <quote>-ek</quote>; the reasons for using
-      <quote>-ek</quote>
+      <quote>-<phrase role="cited-form" xml:lang="jbo">ek</phrase></quote>; the reasons for using
+      <quote>-<phrase role="cited-form" xml:lang="jbo">ek</phrase></quote>
       are buried deep in the history of the Loglan Project. Thus, compound cmavo based on selma'o A are known as eks, and those based on selma'o JA are known as jeks. (When writing in English, it is conventional to use
       <quote>eks</quote>
       as the plural of
-      <quote>ek</quote>.) When the term
+      <quote><phrase role="cited-form" xml:lang="jbo">ek</phrase></quote>.) When the term
       <quote>logical connective</quote>
       is used in this chapter, it refers to one or more of these kinds of compound cmavo.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>places in grammar where used</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>places in grammar where used</secondary>
       </indexterm>
       <indexterm type="general"><primary>ijek</primary><secondary>definition</secondary>
       </indexterm>
@@ -509,9 +509,9 @@
 
 
     <para>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>as opposed to JA</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>as opposed to JA</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>GI selma'o</primary><secondary>as opposed to GA</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GI selma'o</primary><secondary>as opposed to GA</secondary>
       </indexterm>
       <indexterm type="general"><primary>ijoik</primary><secondary>as name for compound cmavo</secondary>
       </indexterm>
@@ -584,7 +584,7 @@
       before the selbri, but Lojban also allows us to place the negation within the connective itself.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>with negation</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>with negation</secondary>
       </indexterm>
       To negate the first or left-hand bridi, prefix
       <valsi>na</valsi>
@@ -727,9 +727,9 @@
     </example>
     <para role="indent">
       <indexterm type="lojban-word"><primary>nai</primary></indexterm>
-      <indexterm type="lojban-word"><primary>na</primary><secondary>order in logical connectives with &quot;se&quot;</secondary>
+      <indexterm type="lojban-word"><primary>na</primary><secondary>order in logical connectives with &quot;<phrase xml:lang="jbo">se</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>se</primary><secondary>order in logical connectives with &quot;na&quot;</secondary>
+      <indexterm type="lojban-word"><primary>se</primary><secondary>order in logical connectives with &quot;<phrase xml:lang="jbo">na</phrase>&quot;</secondary>
       </indexterm>
       If both
       <valsi>na</valsi>
@@ -741,15 +741,15 @@
       <valsi>se</valsi>.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>with I</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>with I</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>I selma'o</primary><secondary>with JA</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">I selma'o</primary><secondary>with JA</secondary>
       </indexterm>
       <indexterm type="general"><primary>ijeks</primary><secondary>syntax of</secondary>
       </indexterm>
       The full syntax of ijeks, therefore, is:
     </para>
-    <grammar-template>.i [na] [se] JA [nai]
+    <grammar-template><phrase role="cited-form" xml:lang="jbo">.i</phrase> [<phrase role="cited-form" xml:lang="jbo">na</phrase>] [<phrase role="cited-form" xml:lang="jbo">se</phrase>] JA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>where the cmavo in brackets are optional.</para>
   </section>
@@ -784,7 +784,7 @@
     </example>
     <para role="noindent">provides additional information without requiring any change in the form of what has come before; changes which may not be possible or practical, especially in speaking. (The meaning, however, may be changed by the use of a negating connective.) Afterthought connectives make it possible to construct all the important truth-functional relationships in a variety of ways.</para>
     <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>as opposed to forethought connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>as opposed to forethought connectives</secondary>
       </indexterm>
       <indexterm type="general"><primary>afterthought bridi connectives</primary><secondary>contrasted with forethought bridi connectives</secondary>
       </indexterm>
@@ -989,7 +989,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>GA selma'o</primary><secondary>conversion and negation</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GA selma'o</primary><secondary>conversion and negation</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>nai</primary></indexterm>
       <indexterm type="lojban-word"><primary>se</primary></indexterm>
@@ -999,7 +999,7 @@
       The syntax of geks is:
     </para>
     <grammar-template>
-      [se] GA [nai]
+      [<phrase role="cited-form" xml:lang="jbo">se</phrase>] GA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>
       <indexterm type="lojban-word"><primary>nai</primary></indexterm>
@@ -1011,7 +1011,7 @@
 
     <grammar-template>
       <valsi>gi</valsi>
-      [nai]
+      [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
   </section>
   <section xml:id="section-sumti-connection">
@@ -1040,7 +1040,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>transformation to I + JA</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>transformation to I + JA</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>.e</primary></indexterm>
       <indexterm type="general"><primary>logical connection</primary><secondary>transformation between forms</secondary>
@@ -1051,7 +1051,7 @@
       <xref linkend="section-tanru" />), can always be transformed into a logical connection between sentences that expresses the same truth function.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>introduction</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>introduction</secondary>
       </indexterm>
       <indexterm type="general"><primary>eks</primary><secondary>in sumti forethought logical connection</secondary>
       </indexterm>
@@ -1092,7 +1092,7 @@
       is highly stilted English, but the first line (of which it is a literal translation) is excellent Lojban.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>GA selma'o</primary><secondary>in sumti connection</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GA selma'o</primary><secondary>in sumti connection</secondary>
       </indexterm>
       <indexterm type="general"><primary>geks</primary><secondary>in forethought sumti connection</secondary>
       </indexterm>
@@ -1300,8 +1300,8 @@
   </section>
   <section xml:id="section-afterthought-connectives-grouping">
     <title><anchor xml:id="c14s8" />Grouping of afterthought connectives</title>
-    <para>      <indexterm type="lojban-word"><primary>bo</primary><secondary>in logical connectives</secondary>      </indexterm>      <indexterm type="general"><primary>logical connection</primary><secondary>with &quot;bo&quot;</secondary>        <tertiary>precedence</tertiary>      </indexterm>
-      <indexterm type="general"><primary>logical connectives</primary><secondary>grouping with &quot;bo&quot;</secondary>
+    <para>      <indexterm type="lojban-word"><primary>bo</primary><secondary>in logical connectives</secondary>      </indexterm>      <indexterm type="general"><primary>logical connection</primary><secondary>with &quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>        <tertiary>precedence</tertiary>      </indexterm>
+      <indexterm type="general"><primary>logical connectives</primary><secondary>grouping with &quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
       There are several ways in Lojban to render
       <xref linkend="example-random-id-BSuT" />
@@ -1359,7 +1359,7 @@
     <para role="indent">
       <indexterm type="lojban-word"><primary>bo</primary><secondary>and forethought connectives</secondary>
       </indexterm>
-      <indexterm type="general"><primary>forethought connectives and bo</primary></indexterm>
+      <indexterm type="general"><primary>forethought connectives and <phrase xml:lang="jbo">bo</phrase></primary></indexterm>
       Forethought connectives, however, never can be suffixed with
       <valsi>bo</valsi>, for every use of forethought connectives clearly indicates the intended pattern of grouping.
     </para>
@@ -1376,7 +1376,7 @@
       <jbophrase>mi nelci la .djan. .ebo la .martas. .abo la .meris.</jbophrase>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>logical connectives</primary><secondary>right-grouping with bo</secondary>
+      <indexterm type="general"><primary>logical connectives</primary><secondary>right-grouping with <phrase xml:lang="jbo">bo</phrase></secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>bo</primary><secondary>right-grouping</secondary>
       </indexterm>
@@ -1426,7 +1426,7 @@
       <para>I kiss you and you kiss me, if I love you and you love me.</para>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>complex logical connectives</primary><secondary>grouping with bo</secondary>
+      <indexterm type="general"><primary>complex logical connectives</primary><secondary>grouping with <phrase xml:lang="jbo">bo</phrase></secondary>
       </indexterm>
       where the semantics tells us that the instances of
       <quote>and</quote>
@@ -1514,10 +1514,10 @@
       <para>I walk to either the market and the house, or the school and the office.</para>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>sumti</primary><secondary>beginning with &quot;ke&quot;</secondary>
+      <indexterm type="general"><primary>sumti</primary><secondary>beginning with &quot;<phrase xml:lang="jbo">ke</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>logical connection</primary><secondary>of sumti</secondary>
-        <tertiary>restriction on ke</tertiary>
+        <tertiary>restriction on <phrase xml:lang="jbo">ke</phrase></tertiary>
       </indexterm>
       <indexterm type="general"><primary>logical connection</primary><secondary>of sumti</secondary>
         <tertiary>grouping with parentheses</tertiary>
@@ -1575,7 +1575,7 @@
   </section>
   <section xml:id="section-compound-bridi">
     <title><anchor xml:id="c14s9" />Compound bridi</title>
-    <para>      <indexterm type="lojban-word"><primary>GIhA selma'o</primary><secondary>introduction</secondary>      </indexterm>      <indexterm type="general"><primary>logical connection</primary><secondary>of selbri</secondary>      </indexterm>      So far we have seen how to handle two sentences that need have no similarity at all (bridi connection) and sentences that are identical except for a difference in one sumti (sumti connection). It would seem natural to ask how to logically connect sentences that are identical except for having different selbri.
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">GIhA selma'o</primary><secondary>introduction</secondary>      </indexterm>      <indexterm type="general"><primary>logical connection</primary><secondary>of selbri</secondary>      </indexterm>      So far we have seen how to handle two sentences that need have no similarity at all (bridi connection) and sentences that are identical except for a difference in one sumti (sumti connection). It would seem natural to ask how to logically connect sentences that are identical except for having different selbri.
     </para>
 
 
@@ -1702,9 +1702,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>bridi-tails</primary><secondary>eliding &quot;vau&quot; in</secondary>
+      <indexterm type="general"><primary>bridi-tails</primary><secondary>eliding &quot;<phrase xml:lang="jbo">vau</phrase>&quot; in</secondary>
       </indexterm>
-      <indexterm type="general"><primary>compound bridi with more than one sumti in common</primary><secondary>with vau</secondary>
+      <indexterm type="general"><primary>compound bridi with more than one sumti in common</primary><secondary>with <phrase xml:lang="jbo">vau</phrase></secondary>
       </indexterm>
       The
       <valsi>vau</valsi>
@@ -1729,7 +1729,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-RfIR">
       <title><anchor xml:id="c14e9d8" /></title>
 
-      <jbophrase>mi klama lo zarci [vau] gi'e nelci la .djan. [vau] [vau]</jbophrase>
+      <jbophrase>mi klama lo zarci <phrase role="example-label" xml:lang="en">[</phrase>vau<phrase role="example-label" xml:lang="en">]</phrase> gi'e nelci la .djan. <phrase role="example-label" xml:lang="en">[</phrase>vau<phrase role="example-label" xml:lang="en">]</phrase> <phrase role="example-label" xml:lang="en">[</phrase>vau<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
     </example>
     <para role="noindent">
       where the double
@@ -1804,7 +1804,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>GIhA selma'o</primary><secondary>conversion and negation</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GIhA selma'o</primary><secondary>conversion and negation</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>nai</primary></indexterm>
       <indexterm type="lojban-word"><primary>se</primary></indexterm>
@@ -1815,13 +1815,13 @@
     </para>
 
     <grammar-template>
-      [na] [se] GIhA [nai]
+      [<phrase role="cited-form" xml:lang="jbo">na</phrase>] [<phrase role="cited-form" xml:lang="jbo">se</phrase>] GIhA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>which is exactly parallel to the syntax of eks.</para>
   </section>
   <section xml:id="section-multiple-compound-bridi">
     <title><anchor xml:id="c14s10" />Multiple compound bridi</title>
-    <para>      <indexterm type="general"><primary>compound bridi</primary><secondary>multiple with &quot;bo&quot;</secondary>      </indexterm>      Giheks can be combined with      <valsi>bo</valsi>
+    <para>      <indexterm type="general"><primary>compound bridi</primary><secondary>multiple with &quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>      </indexterm>      Giheks can be combined with      <valsi>bo</valsi>
       in the same way as eks:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-DpCN">
@@ -1833,7 +1833,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>compound bridi</primary><secondary>multiple with &quot;ke…ke'e&quot;</secondary>
+      <indexterm type="general"><primary>compound bridi</primary><secondary>multiple with &quot;<phrase xml:lang="jbo">ke</phrase>…<phrase xml:lang="jbo">ke'e</phrase>&quot;</secondary>
       </indexterm>
       is equivalent in meaning to
       <xref linkend="example-random-id-Uu7D" />
@@ -1867,9 +1867,9 @@
     </example>
     <para role="noindent">
       <indexterm type="general"><primary>logical connection</primary><secondary>of bridi-tails</secondary>
-        <tertiary>restriction on ke</tertiary>
+        <tertiary>restriction on <phrase xml:lang="jbo">ke</phrase></tertiary>
       </indexterm>
-      <indexterm type="general"><primary>multiple compound bridi</primary><secondary>restriction on &quot;ke&quot;</secondary>
+      <indexterm type="general"><primary>multiple compound bridi</primary><secondary>restriction on &quot;<phrase xml:lang="jbo">ke</phrase>&quot;</secondary>
       </indexterm>
       is the gihek version of
       <xref linkend="example-random-id-0mJM" />. The same rule about using
@@ -2304,7 +2304,7 @@
 
     <para>
       <indexterm type="general"><primary>logical connection</primary><secondary>in tanru</secondary>
-        <tertiary>grouping with bo</tertiary>
+        <tertiary>grouping with <phrase xml:lang="jbo">bo</phrase></tertiary>
       </indexterm>
       It suffices to note here, then, a few purely grammatical points about tanru logical connection.
       <valsi>bo</valsi>
@@ -2320,7 +2320,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>logical connection</primary><secondary>in tanru</secondary>
-        <tertiary>grouping with ke</tertiary>
+        <tertiary>grouping with <phrase xml:lang="jbo">ke</phrase></tertiary>
       </indexterm>
       The components of tanru may be grouped with
       <valsi>ke</valsi>
@@ -2348,7 +2348,7 @@
       may be elided.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>conversion and negation</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>conversion and negation</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>nai</primary></indexterm>
       <indexterm type="lojban-word"><primary>se</primary></indexterm>
@@ -2358,12 +2358,12 @@
       The syntax of jeks is:
     </para>
     <grammar-template>
-      [na] [se] JA [nai]
+      [<phrase role="cited-form" xml:lang="jbo">na</phrase>] [<phrase role="cited-form" xml:lang="jbo">se</phrase>] JA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>parallel to eks and giheks.</para>
 
     <para>
-      <indexterm type="lojban-word"><primary>GUhA selma'o</primary><secondary>conversion and negation</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GUhA selma'o</primary><secondary>conversion and negation</secondary>
       </indexterm>
       <indexterm type="general"><primary>guhek</primary><secondary>definition</secondary>
       </indexterm>
@@ -2375,7 +2375,7 @@
       </indexterm>
     </para>
     <grammar-template>
-      [se] GUhA [nai]
+      [<phrase role="cited-form" xml:lang="jbo">se</phrase>] GUhA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>
       <indexterm type="general"><primary>logical connection</primary><secondary>of tanru as opposed to bridi-tail</secondary>
@@ -2397,9 +2397,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>compared with GUhA</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>compared with GUhA</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>GUhA selma'o</primary><secondary>compared with JA</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GUhA selma'o</primary><secondary>compared with JA</secondary>
       </indexterm>
       <indexterm type="general"><primary>tanru connection grouping</primary><secondary>guheks unmarked tanru</secondary>
       </indexterm>
@@ -2488,7 +2488,7 @@
       <xref linkend="example-random-id-gKaM" />
       are equivalent in meaning.
     </para>
-    <para><indexterm type="general"><primary>truth questions</primary><secondary>answering in English with &quot;no&quot;</secondary>
+    <para><indexterm type="general"><primary>truth questions</primary><secondary>answering in English with &quot;<phrase xml:lang="en">no</phrase>&quot;</secondary>
       </indexterm><indexterm type="general"><primary>truth questions</primary><secondary>answering in English with &quot;yes&quot;</secondary>
       </indexterm><indexterm type="general"><primary>truth questions</primary><secondary>as yes-or-no questions</secondary>
       </indexterm>A truth question can be answered <quote>yes</quote> or <quote>no</quote>, depending on whether the underlying statement is true or false, respectively. The standard way of saying <quote>yes</quote> in Lojban is <valsi>go'i</valsi>, and of saying <quote>no</quote> is <valsi>na</valsi> <valsi>go'i</valsi>. (The reasons for this rule are explained in <xref linkend="section-ri-gohi-series" />.) In answer to <xref linkend="example-random-id-gKaM" />, the possible answers are:</para>
@@ -2830,9 +2830,9 @@
       <xref linkend="section-changes-gadri" />).
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>opposed to JOI</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>opposed to JOI</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>opposed to JOI</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>opposed to JOI</secondary>
       </indexterm>
       <indexterm type="general"><primary>non-logical connection</primary><secondary>in tanru</secondary>
         <tertiary>distinguishing from connection of sumti</tertiary>
@@ -2840,9 +2840,9 @@
       <indexterm type="general"><primary>non-logical connection</primary><secondary>of sumti</secondary>
         <tertiary>distinguishing from connection in tanru</tertiary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>joi</primary><secondary>grammar of &quot;joi&quot; contrasted with jeks</secondary>
+      <indexterm type="lojban-word"><primary>joi</primary><secondary>grammar of &quot;<phrase xml:lang="jbo">joi</phrase>&quot; contrasted with jeks</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>joi</primary><secondary>grammar of &quot;joi&quot; contrasted with eks</secondary>
+      <indexterm type="lojban-word"><primary>joi</primary><secondary>grammar of &quot;<phrase xml:lang="jbo">joi</phrase>&quot; contrasted with eks</secondary>
       </indexterm>
       <indexterm type="general"><primary>non-logical connection</primary><secondary>and elidability of terminators</secondary>
       </indexterm>
@@ -2853,7 +2853,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-NN93">
       <title>
         <anchor xml:id="c14e14d4" />
-        <indexterm type="general"><primary>terminators</primary><secondary>eliding &quot;ku&quot; in non-logical connections</secondary>
+        <indexterm type="general"><primary>terminators</primary><secondary>eliding &quot;<phrase xml:lang="jbo">ku</phrase>&quot; in non-logical connections</secondary>
         </indexterm>
       </title>
 
@@ -3005,7 +3005,7 @@
       </tr>
     </informaltable>
     <para>
-      <indexterm type="general"><primary>joiks</primary><secondary>use of &quot;se&quot; in</secondary>
+      <indexterm type="general"><primary>joiks</primary><secondary>use of &quot;<phrase xml:lang="jbo">se</phrase>&quot; in</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>se</primary><secondary>as grammatical in JOI compounds</secondary>
       </indexterm>
@@ -3044,7 +3044,7 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>set</primary><secondary>by listing members with &quot;ce&quot;</secondary>
+      <indexterm type="general"><primary>set</primary><secondary>by listing members with &quot;<phrase xml:lang="jbo">ce</phrase>&quot;</secondary>
       </indexterm>
       In
       <xref linkend="example-random-id-cwG8" />
@@ -3095,11 +3095,11 @@
     <para>
       <indexterm type="lojban-word"><primary>jo'u</primary><secondary>result of connection with</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>jo'u</primary><secondary>contrasted with &quot;ce'o&quot;</secondary>
+      <indexterm type="lojban-word"><primary>jo'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">ce'o</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>jo'u</primary><secondary>contrasted with &quot;ce&quot;</secondary>
+      <indexterm type="lojban-word"><primary>jo'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">ce</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>jo'u</primary><secondary>contrasted with &quot;joi&quot;</secondary>
+      <indexterm type="lojban-word"><primary>jo'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">joi</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>individuals into set</primary><secondary>by non-logical connection</secondary>
       </indexterm>
@@ -3190,7 +3190,7 @@
     <para>
 
 
-      <indexterm type="general"><primary>respectively</primary><secondary>specifying with &quot;fa'u&quot;</secondary>
+      <indexterm type="general"><primary>respectively</primary><secondary>specifying with &quot;<phrase xml:lang="jbo">fa'u</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>connection</primary><secondary>non-distributed</secondary>
       </indexterm>
@@ -3214,9 +3214,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>.e</primary><secondary>contrasted with &quot;fa'u&quot;</secondary>
+      <indexterm type="lojban-word"><primary>.e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">fa'u</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>fa'u</primary><secondary>contrasted with &quot;.e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>fa'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">.e</phrase>&quot;</secondary>
       </indexterm>
       Here the information carried by the English adverb
       <quote>respectively</quote>, namely that James loves Mary and George loves Martha, is divided between the two occurrences of
@@ -3273,7 +3273,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>termsets</primary><secondary>compared to fa'u</secondary>
+      <indexterm type="general"><primary>termsets</primary><secondary>compared to <phrase xml:lang="jbo">fa'u</phrase></secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>fa'u</primary><secondary>compared to termsets</secondary>
       </indexterm>
@@ -3347,10 +3347,10 @@
     </example>
     <para role="noindent"><indexterm type="general"><primary>and</primary><secondary>contrasted with cross-product</secondary>
       </indexterm><indexterm type="general"><primary>cross-product</primary><secondary>contrasted with &quot;and&quot;</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>.e</primary><secondary>contrasted with &quot;pi'u&quot;</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>pi'u</primary><secondary>contrasted with &quot;.e&quot;</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>.e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">pi'u</phrase>&quot;</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>pi'u</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">.e</phrase>&quot;</secondary>
       </indexterm>means that each of the pairs James/Mary, George/Mary, James/Martha, and George/Martha love each other. It is therefore similar in meaning to <xref linkend="example-random-id-7bv3" />; that example, however, speaks only of the men loving the women, not vice versa.</para>
-    <para><indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>compared to logical connectives</secondary>
+    <para><indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>compared to logical connectives</secondary>
       </indexterm><indexterm type="general"><primary>non-logical connectives</primary><secondary>grouping</secondary>
       </indexterm><indexterm type="general"><primary>joiks</primary><secondary>grouping</secondary>
       </indexterm>Joiks may be combined with <valsi>bo</valsi> or with <valsi>ke</valsi> in the same way as eks and jeks. This allows grouping of non-logical connections between sumti and tanru units, in complete parallelism with logical connections:</para>
@@ -3430,10 +3430,10 @@
       associates speaking in Lojban with John, and speaking under George's compulsion with Frank. We do not know what language Frank uses, or whether John speaks under anyone's compulsion.
     </para>
 
-    <para><indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>usage with I</secondary>
+    <para><indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>usage with I</secondary>
       </indexterm><indexterm type="general"><primary>sequence of events</primary><secondary>expressing non-time-related sequences</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>.ice'o</primary><secondary>contrasted with &quot;.ibabo&quot;</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>ce'o</primary><secondary>&quot;.ice'o&quot; contrasted with &quot;.ibabo&quot;</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>.ice'o</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">.ibabo</phrase>&quot;</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>ce'o</primary><secondary>&quot;<phrase xml:lang="jbo">.ice'o</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">.ibabo</phrase>&quot;</secondary>
       </indexterm><indexterm type="general"><primary>sentences</primary><secondary>connecting non-logically</secondary>
       </indexterm><indexterm type="general"><primary>non-logical connectives</primary><secondary>sentence</secondary>
       </indexterm><indexterm type="general"><primary>ijoik</primary><secondary>definition</secondary>
@@ -3461,13 +3461,13 @@
       </interlinear-gloss>
     </example>
     <para role="indent"><indexterm type="lojban-word"><primary>tu'e</primary><secondary>use in lists</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>tu'e</primary><secondary>effect on &quot;di'e&quot;</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>di'e</primary><secondary>effect of &quot;tu'e&quot;/&quot;tu'u&quot; on</secondary>
-      </indexterm><indexterm type="general"><primary>lists</primary><secondary>use of &quot;tu'e&quot;/&quot;tu'u&quot; in</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>tu'e</primary><secondary>effect on &quot;<phrase xml:lang="jbo">di'e</phrase>&quot;</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>di'e</primary><secondary>effect of &quot;<phrase xml:lang="jbo">tu'e</phrase>&quot;/&quot;<phrase xml:lang="jbo">tu'u</phrase>&quot; on</secondary>
+      </indexterm><indexterm type="general"><primary>lists</primary><secondary>use of &quot;<phrase xml:lang="jbo">tu'e</phrase>&quot;/&quot;<phrase xml:lang="jbo">tu'u</phrase>&quot; in</secondary>
       </indexterm><xref linkend="example-random-id-27xU" /> represents a list of things to be done in priority order. The order is important, hence the need for a sequence connective, but it does not necessarily represent a time order (the dog may end up getting walked first). Note the use of <valsi>tu'e</valsi> and <valsi>tu'u</valsi> as general brackets around the whole list. This is related to, but distinct from, their use in <xref linkend="section-afterthought-connectives-grouping" />, because there is no logical connective between the introductory phrase <jbophrase>mi ba gasnu la'edi'e</jbophrase> and the rest. The brackets effectively show how large an utterance the word <valsi>di'e</valsi>, which means <quote>the following utterance</quote>, refers to.</para>
     <para>Similarly, <valsi>.i</valsi> <valsi>joi</valsi> is used to connect sentences that represent the components of a joint event such as a joint cause. The Lojban equivalent of <quote>Fran hit her head and fell out of the boat, so that she drowned</quote> would join the events <quote>Fran hit her head</quote> and <quote>Fran fell out of the boat</quote> with <valsi>.i</valsi> <valsi>joi</valsi>.</para>
-    <para><indexterm type="general"><primary>scalar negation of non-logical connective</primary></indexterm><indexterm type="general"><primary>non-logical connectives</primary><secondary>effect of &quot;nai&quot; on</secondary>
-      </indexterm><indexterm type="general"><primary>joiks</primary><secondary>effect of &quot;nai&quot; on</secondary>
+    <para><indexterm type="general"><primary>scalar negation of non-logical connective</primary></indexterm><indexterm type="general"><primary>non-logical connectives</primary><secondary>effect of &quot;<phrase xml:lang="jbo">nai</phrase>&quot; on</secondary>
+      </indexterm><indexterm type="general"><primary>joiks</primary><secondary>effect of &quot;<phrase xml:lang="jbo">nai</phrase>&quot; on</secondary>
       </indexterm><indexterm type="lojban-word"><primary>nai</primary><secondary>effect on joiks</secondary>
       </indexterm>The following <valsi>nai</valsi>, if present, does not negate either of the things to be connected. Instead it specifies that some other connection (logical or non-logical) is applicable: it is a scalar negation:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-mMdb">
@@ -3718,7 +3718,7 @@
     <para role="indent">
 
 
-      <indexterm type="lojban-word"><primary>GAhO selma'o</primary><secondary>grammar of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GAhO selma'o</primary><secondary>grammar of</secondary>
       </indexterm>
       As these examples should make clear, the GAhO cmavo that applies to a given endpoint is the one that stands physically adjacent to it: the left-hand endpoint is referred to by the first GAhO, and the right-hand endpoint by the second GAhO. It is ungrammatical to have just one GAhO.
     </para>
@@ -3738,15 +3738,15 @@
       <quote>open</quote>. In mathematics, inclusive intervals are referred to as closed intervals, and exclusive intervals as open ones.)
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>BIhI selma'o</primary><secondary>grammar of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">BIhI selma'o</primary><secondary>grammar of</secondary>
       </indexterm>
       BIhI joiks are grammatical anywhere that other joiks are, including in tanru connection and (as ijoiks) between sentences. No meanings have been found for these uses.
     </para>
 
     <para>
-      <indexterm type="general"><primary>intervals</primary><secondary>effect of &quot;nai&quot; on</secondary>
+      <indexterm type="general"><primary>intervals</primary><secondary>effect of &quot;<phrase xml:lang="jbo">nai</phrase>&quot; on</secondary>
       </indexterm>
-      <indexterm type="general"><primary>nai</primary><secondary>effect on intervals</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">nai</phrase></primary><secondary>effect on intervals</secondary>
       </indexterm>
       <indexterm type="general"><primary>negated intervals</primary><secondary>meaning of</secondary>
       </indexterm>
@@ -3770,9 +3770,9 @@
     </example>
     <para role="indent">
       The complete syntax of joiks is:
-      <indexterm type="lojban-word"><primary>GAhO selma'o</primary><secondary>usage with JOI</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GAhO selma'o</primary><secondary>usage with JOI</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>conversion and negation</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>conversion and negation</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>nai</primary></indexterm>
       <indexterm type="lojban-word"><primary>se</primary></indexterm>
@@ -3783,23 +3783,23 @@
       <itemizedlist>
         <listitem>
           <para>
-            [se] JOI  [nai]
+            [<phrase role="cited-form" xml:lang="jbo">se</phrase>] JOI  [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
           </para>
         </listitem>
         <listitem>
           <para>
-            [se] BIhI [nai]
+            [<phrase role="cited-form" xml:lang="jbo">se</phrase>] BIhI [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
           </para>
         </listitem>
         <listitem>
           <para>
-            GAhO [se] BIhI [nai] GAhO
+            GAhO [<phrase role="cited-form" xml:lang="jbo">se</phrase>] BIhI [<phrase role="cited-form" xml:lang="jbo">nai</phrase>] GAhO
           </para>
         </listitem>
       </itemizedlist>
     </grammar-template>
     <para>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>in forethought connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>in forethought connectives</secondary>
       </indexterm>
       <indexterm type="general"><primary>joigik</primary><secondary>definition</secondary>
       </indexterm>
@@ -3817,12 +3817,12 @@
       for
       <valsi>bi'o</valsi>. In Lojban too, non-logical connectives can be expressed in forethought. Rather than using a separate selma'o, the forethought logical connectives are constructed from the afterthought ones by suffixing
       <valsi>gi</valsi>. Such a compound cmavo is not unnaturally called a
-      <quote>joigik</quote>; the syntax of joigiks is any of:
-      <indexterm type="lojban-word"><primary>GAhO selma'o</primary><secondary>usage with JOI in forethought connectives</secondary>
+      <quote><phrase role="cited-form" xml:lang="jbo">joigik</phrase></quote>; the syntax of joigiks is any of:
+      <indexterm type="lojban-word"><primary xml:lang="en">GAhO selma'o</primary><secondary>usage with JOI in forethought connectives</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>conversion and negation in forethought connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>conversion and negation in forethought connectives</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>BIhI selma'o</primary><secondary>usage with JOI in forethought connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">BIhI selma'o</primary><secondary>usage with JOI in forethought connectives</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>nai</primary></indexterm>
       <indexterm type="lojban-word"><primary>se</primary></indexterm>
@@ -3833,17 +3833,17 @@
       <itemizedlist>
         <listitem>
           <para>
-            [se] JOI  [nai] GI
+            [<phrase role="cited-form" xml:lang="jbo">se</phrase>] JOI  [<phrase role="cited-form" xml:lang="jbo">nai</phrase>] GI
           </para>
         </listitem>
         <listitem>
           <para>
-            [se] BIhI [nai] GI
+            [<phrase role="cited-form" xml:lang="jbo">se</phrase>] BIhI [<phrase role="cited-form" xml:lang="jbo">nai</phrase>] GI
           </para>
         </listitem>
         <listitem>
           <para>
-            GAhO [se] BIhI [nai] GAhO GI
+            GAhO [<phrase role="cited-form" xml:lang="jbo">se</phrase>] BIhI [<phrase role="cited-form" xml:lang="jbo">nai</phrase>] GAhO GI
           </para>
         </listitem>
       </itemizedlist>
@@ -3895,7 +3895,7 @@
     <para role="indent">
 
 
-      <indexterm type="lojban-word"><primary>GAhO selma'o</primary><secondary>position in forethought intervals</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GAhO selma'o</primary><secondary>position in forethought intervals</secondary>
       </indexterm>
       <indexterm type="general"><primary>forethought intervals</primary><secondary>GAhO position</secondary>
       </indexterm>
@@ -3906,24 +3906,24 @@
     <title><anchor xml:id="c14s17" />Logical and non-logical connectives within mekso</title>
     <para>      <indexterm type="general"><primary>mathematical expressions</primary><secondary>connectives in</secondary>      </indexterm>      <indexterm type="general"><primary>non-logical connection</primary><secondary>in mathematical expressions</secondary>      </indexterm>      <indexterm type="general"><primary>logical connection</primary><secondary>in mathematical expressions</secondary>
       </indexterm>
-      Lojban has a separate grammar embedded within the main grammar for representing mathematical expressions (or mekso in Lojban) such as
+      Lojban has a separate grammar embedded within the main grammar for representing mathematical expressions (or <phrase role="cited-form" xml:lang="jbo">mekso</phrase> in Lojban) such as
       <quote>2 + 2</quote>. Mathematical expressions are explained fully in
       <xref linkend="chapter-mekso" />. The basic components of mekso are operands, like
       <quote>2</quote>, and operators, like
       <quote>+</quote>. Both of these may be either logically or non-logically connected.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>usage in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>usage in mekso</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>GUhA selma'o</primary><secondary>usage in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GUhA selma'o</primary><secondary>usage in mekso</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>usage in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>usage in mekso</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>GA selma'o</primary><secondary>usage in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GA selma'o</primary><secondary>usage in mekso</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>usage in mekso</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>usage in mekso</secondary>
       </indexterm>
-      <indexterm type="general"><primary>connecting operators</primary><secondary>with &quot;bo&quot; in connective</secondary>
+      <indexterm type="general"><primary>connecting operators</primary><secondary>with &quot;<phrase xml:lang="jbo">bo</phrase>&quot; in connective</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>bo</primary><secondary>in joiks for operators</secondary>
       </indexterm>
@@ -3950,11 +3950,11 @@
     <para>
       <indexterm type="general"><primary>operators</primary><secondary>analogue of tanru in</secondary>
       </indexterm>
-      <indexterm type="general"><primary>connecting operators</primary><secondary>with &quot;ke&quot; in connective</secondary>
+      <indexterm type="general"><primary>connecting operators</primary><secondary>with &quot;<phrase xml:lang="jbo">ke</phrase>&quot; in connective</secondary>
       </indexterm>
-      <indexterm type="general"><primary>connecting operands</primary><secondary>with &quot;ke&quot; in connective</secondary>
+      <indexterm type="general"><primary>connecting operands</primary><secondary>with &quot;<phrase xml:lang="jbo">ke</phrase>&quot; in connective</secondary>
       </indexterm>
-      <indexterm type="general"><primary>connecting operands</primary><secondary>with &quot;bo&quot; in connective</secondary>
+      <indexterm type="general"><primary>connecting operands</primary><secondary>with &quot;<phrase xml:lang="jbo">bo</phrase>&quot; in connective</secondary>
       </indexterm>
       In addition, eks with
       <valsi>bo</valsi>
@@ -4241,9 +4241,9 @@
       applying to the second bridi-tail only.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>usage with BO</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>usage with BO</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ek…&quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ek…&quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
       Adding tense or modal information to a logical connective is permitted only in the following situations:
     </para>
@@ -4261,15 +4261,15 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>A selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
 
 
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in joik…&quot;ke&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in joik…&quot;<phrase xml:lang="jbo">ke</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ek…&quot;ke&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ek…&quot;<phrase xml:lang="jbo">ke</phrase>&quot;</secondary>
       </indexterm>
       Between an ek (or joik) and
       <valsi>ke</valsi>, as in:
@@ -4288,11 +4288,11 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>GIhA selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GIhA selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
 
 
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in gihek…&quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in gihek…&quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
       Between a gihek and
       <valsi>bo</valsi>, as in:
@@ -4314,9 +4314,9 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>GIhA selma'o</primary><secondary>usage in tensed connectives with KE</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">GIhA selma'o</primary><secondary>usage in tensed connectives with KE</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in gihek…&quot;ke&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in gihek…&quot;<phrase xml:lang="jbo">ke</phrase>&quot;</secondary>
       </indexterm>
       Between a gihek and
       <valsi>ke</valsi>, as in:
@@ -4335,15 +4335,15 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>I selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">I selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
 
 
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ijoik…&quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ijoik…&quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ijek…&quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ijek…&quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
       Between an ijek (or ijoik) and
       <valsi>bo</valsi>, as in:
@@ -4359,17 +4359,17 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>I selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">I selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>usage in tensed connectives with TUhE</secondary>
       </indexterm>
 
 
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ijoik…&quot;tu'e&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ijoik…&quot;<phrase xml:lang="jbo">tu'e</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ijek…&quot;tu'e&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in ijek…&quot;<phrase xml:lang="jbo">tu'e</phrase>&quot;</secondary>
       </indexterm>
       Between an ijek (or ijoik) and
       <valsi>tu'e</valsi>, as in:
@@ -4384,15 +4384,15 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>JOI selma'o</primary><secondary>usage in tensed connectives</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">JOI selma'o</primary><secondary>usage in tensed connectives</secondary>
       </indexterm>
 
 
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in joik…&quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in joik…&quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in jek…&quot;bo&quot;</secondary>
+      <indexterm type="general"><primary>tensed logical connectives</primary><secondary>in jek…&quot;<phrase xml:lang="jbo">bo</phrase>&quot;</secondary>
       </indexterm>
       And finally, between a jek (or joik) and
       <valsi>bo</valsi>, as in:
@@ -4406,10 +4406,10 @@
         <natlang>I am a doctor and future rich person.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="lojban-word"><primary>tu'e</primary><secondary>contrasted with &quot;bo&quot; for tensed logical connection</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>bo</primary><secondary>contrasted with &quot;tu'e&quot; for tensed logical connection</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>ke</primary><secondary>contrasted with &quot;bo&quot; for tensed logical connection</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>bo</primary><secondary>contrasted with &quot;ke&quot; for tensed logical connection</secondary>
+    <para role="indent"><indexterm type="lojban-word"><primary>tu'e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">bo</phrase>&quot; for tensed logical connection</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>bo</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">tu'e</phrase>&quot; for tensed logical connection</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>ke</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">bo</phrase>&quot; for tensed logical connection</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>bo</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">ke</phrase>&quot; for tensed logical connection</secondary>
       </indexterm>As <xref linkend="example-random-id-AhnP" /> and <xref linkend="example-random-id-GBgP" /> show, the choice between <valsi>bo</valsi> and <valsi>ke</valsi> (or <valsi>tu'e</valsi>) is arbitrary when only two things are being connected. If there were no tense information to include, of course neither would be required; it is only the rule that tense information must always be sandwiched between the logical connective and a following <valsi>bo</valsi>, <valsi>ke</valsi>, or <valsi>tu'e</valsi> that calls for one of these grouping cmavo in <xref linkend="example-random-id-129L" /> and <xref linkend="example-random-id-APPE" /> through <xref linkend="example-random-id-Ce09" />.</para>
     <para><indexterm type="general"><primary>mathematical expressions</primary><secondary>tensed connection in</secondary>
       </indexterm><indexterm type="general"><primary>tensed connectives</primary><secondary>in mathematical expressions</secondary>
@@ -4466,7 +4466,7 @@
   </section>
   <section xml:id="section-abstractors">
     <title><anchor xml:id="c14s19" />Abstractor connection and connection within abstractions</title>
-    <para>      <indexterm type="lojban-word"><primary>JA selma'o</primary><secondary>connecting abstractions</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>NU selma'o</primary><secondary>with connectives</secondary>      </indexterm>      <indexterm type="general"><primary>jeks</primary><secondary>connecting abstractors</secondary>
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">JA selma'o</primary><secondary>connecting abstractions</secondary>      </indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">NU selma'o</primary><secondary>with connectives</secondary>      </indexterm>      <indexterm type="general"><primary>jeks</primary><secondary>connecting abstractors</secondary>
       </indexterm>
       <indexterm type="general"><primary>abstractions</primary><secondary>logical connection of</secondary>
       </indexterm>

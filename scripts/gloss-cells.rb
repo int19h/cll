@@ -52,7 +52,14 @@ def table_row_by_words node
     elsif child.element?
       # Copy the inline node directly to preserve its text and whitespace.
       newchildren << node.document.create_element('td') unless merge_with_previous
-      newchildren.last << child.dup
+      inline = child.dup
+      if %w[jbo gloss].include?(node.name) && inline['xml:lang']
+        # A quotation can use the row's no-split marker inside a language span.
+        inline.xpath('.//text()[contains(., "--")]').each do |text|
+          text.content = text.content.gsub('--', "\u00A0")
+        end
+      end
+      newchildren.last << inline
       merge_with_previous = false
 
       # Handle the text coming right after an element, for example <place>x1</place>--and--…,
@@ -63,6 +70,7 @@ def table_row_by_words node
     end
   end
   newnode = node.replace( "<tr class='#{node.name}'></tr>" ).first
+  newnode['xml:lang'] = node['xml:lang'] if node['xml:lang']
   newnode.children = Nokogiri::XML::NodeSet.new( node.document, newchildren )
 
   return newnode

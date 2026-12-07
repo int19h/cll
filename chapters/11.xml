@@ -35,7 +35,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>KEI selma'o</primary><secondary>eliding</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">KEI selma'o</primary><secondary>eliding</secondary>
       </indexterm>
       <indexterm type="general"><primary>observatives</primary><secondary>and abstractions</secondary>
       </indexterm>
@@ -45,8 +45,8 @@
       <valsi>kei</valsi>
       had been elided.
     </para>
-    <para><indexterm type="general"><primary>kei</primary><secondary>elision before a tagged selbri</secondary>
-      </indexterm><indexterm type="general"><primary>tags</primary><secondary>binding across an elided kei</secondary>
+    <para><indexterm type="general"><primary><phrase xml:lang="jbo">kei</phrase></primary><secondary>elision before a tagged selbri</secondary>
+      </indexterm><indexterm type="general"><primary>tags</primary><secondary>binding across an elided <phrase xml:lang="jbo">kei</phrase></secondary>
       </indexterm>A tense or modal tag standing directly in front of a selbri binds to that selbri exactly as <valsi>cu</valsi> does. This is the rule for tag binding (see <xref linkend="section-tenses-introduction" /> for its status). So in <jbophrase>lo nu klama ba brode</jbophrase>, the <valsi>ba</valsi> itself ends the abstraction, with no need for <valsi>kei</valsi>, and it opens the main selbri <valsi>brode</valsi>. Older texts and grammars group this differently (see <xref linkend="appendix-changes" />).</para>
     <para>
       If you <emphasis>want</emphasis> the tag inside the abstraction, you have two choices. You can follow the tag with a sumti:
@@ -100,7 +100,7 @@
         <gloss>That-named John -- desires the event-of being-a-soldier. -</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>abstractions</primary><secondary>le contrasted with lo before</secondary>
+    <para role="indent"><indexterm type="general"><primary>abstractions</primary><secondary><phrase xml:lang="jbo">le</phrase> contrasted with <phrase xml:lang="jbo">lo</phrase> before</secondary>
       </indexterm>The choice of descriptor matters for abstractions just as it does for anything else (see <xref linkend="section-basic-descriptors" />). The form <jbophrase>le nu</jbophrase> points to a particular event that the speaker has in mind. The form <jbophrase>lo nu</jbophrase> refers to whatever event really fits the description, and it is the usual choice when the speaker means no particular occasion.</para>
     <para role="indent">When a description containing an abstraction stands at the end of a bridi, or just before the main selbri with its <valsi>cu</valsi>, <valsi>kei</valsi> can normally be elided. The same holds when a <emphasis>bare</emphasis> tense or tag stands directly before the main selbri, in the place of the <valsi>cu</valsi>: by the binding rule above, the tag closes the abstraction exactly as <valsi>cu</valsi> does. A tag that heads a larger construction, however, does not close it. An example is the <jbophrase>ba bo</jbophrase> of a bridi-tail connective.</para>
     <para>
@@ -706,7 +706,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>property abstractions</primary><secondary>specifying determining place with &quot;ce'u&quot;</secondary>
+      <indexterm type="general"><primary>property abstractions</primary><secondary>specifying determining place with &quot;<phrase xml:lang="jbo">ce'u</phrase>&quot;</secondary>
       </indexterm>
       The
       <quote>X</quote>
@@ -789,7 +789,7 @@
     </example>
     <para role="noindent">which is also a possible interpretation.</para>
     <para>
-      <indexterm type="general"><primary>property abstractions</primary><secondary>use of multiple &quot;ce'u&quot; for relationship abstraction</secondary>
+      <indexterm type="general"><primary>property abstractions</primary><secondary>use of multiple &quot;<phrase xml:lang="jbo">ce'u</phrase>&quot; for relationship abstraction</secondary>
       </indexterm>
       <indexterm type="general"><primary>relationship abstraction</primary></indexterm>
       It is also possible to have more than one
@@ -892,7 +892,7 @@
     </definition>
     <para>
       Note: the best way to express the <place>x2</place> places of abstract sumti is to use something like
-      <jbophrase>lo ni ... kei be</jbophrase>. See
+      <jbophrase>lo ni <phrase role="example-label" xml:lang="en">...</phrase> kei be</jbophrase>. See
       <xref linkend="example-random-id-zvfX" />
       for the use of this construction.
     </para>
@@ -1037,7 +1037,7 @@
       is an instance of improperly marked
       <quote>sumti raising</quote>, a concept discussed further in
       <xref linkend="section-sumti-raising" />, a properly marked sumti-raising would be
-      <jbophrase>mi djuno tu'a lo nu la .frank. cu bebna [kei]</jbophrase>).
+      <jbophrase>mi djuno tu'a lo nu la .frank. cu bebna <phrase role="example-label" xml:lang="en">[</phrase>kei<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>).
     </para>
     <para>Try again:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-oCgP">
@@ -1124,11 +1124,11 @@
         <tertiary>writing, etc.</tertiary>
       </indexterm>
       <indexterm type="lojban-word"><primary>se du'u</primary></indexterm>
-      <indexterm type="lojban-word"><primary>du'u</primary><secondary>se du'u</secondary>
+      <indexterm type="lojban-word"><primary>du'u</primary><secondary><phrase xml:lang="jbo">se du'u</phrase></secondary>
       </indexterm>
       <indexterm type="general"><primary>linguistic behavior</primary></indexterm>
       and
-      <jbophrase>lo se du'u ...</jbophrase>
+      <jbophrase>lo se du'u <phrase role="example-label" xml:lang="en">...</phrase></jbophrase>
       is very useful in filling places of selbri which refer to speaking, writing, or other linguistic behavior regarding bridi:
     </para>
 
@@ -1253,9 +1253,9 @@
     <para role="indent">
       <indexterm type="general"><primary>know who</primary><secondary>contrasted with know that</secondary>
       </indexterm>
-      <indexterm type="general"><primary>indirect questions</primary><secondary>&quot;ma kau&quot; contrasted with &quot;la .djan. kau&quot;</secondary>
+      <indexterm type="general"><primary>indirect questions</primary><secondary>&quot;<phrase xml:lang="jbo">ma kau</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">la .djan. kau</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>kau</primary><secondary>&quot;ma kau&quot; contrasted with &quot;la .djan. kau&quot;</secondary>
+      <indexterm type="lojban-word"><primary>kau</primary><secondary>&quot;<phrase xml:lang="jbo">ma kau</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">la .djan. kau</phrase>&quot;</secondary>
       </indexterm>
       In
       <xref linkend="example-random-id-QUxG" />, we have chosen to use
@@ -1316,7 +1316,7 @@
       <para>Who is it that I know goes to the store?</para>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>indirect questions without &quot;kau&quot;</primary></indexterm>
+      <indexterm type="general"><primary>indirect questions without &quot;<phrase xml:lang="jbo">kau</phrase>&quot;</primary></indexterm>
       <indexterm type="general"><primary>indirect question involving sumti</primary></indexterm>
       It is actually not necessary to use
       <jbophrase>lo du'u</jbophrase>
@@ -1588,7 +1588,7 @@
       <para>I try the door.</para>
     </example>
     <para role="noindent">
-      <indexterm type="general"><primary>abstractions</primary><secondary>simplification to sumti with &quot;tu'a&quot;</secondary>
+      <indexterm type="general"><primary>abstractions</primary><secondary>simplification to sumti with &quot;<phrase xml:lang="jbo">tu'a</phrase>&quot;</secondary>
       </indexterm>
       where it is understood that what I try is actually not the door itself, but the act of opening it. The same simplification can be done in Lojban, but it must be marked explicitly using a cmavo. The relevant cmavo is
       <valsi>tu'a</valsi>, which belongs to selma'o LAhE. The Lojban equivalent of
@@ -1659,7 +1659,7 @@
       is the name of a person, and not the name of some event.)
     </para>
     <para>
-      <indexterm type="general"><primary>abstractions</primary><secondary>simplification to sumti with &quot;jai&quot;</secondary>
+      <indexterm type="general"><primary>abstractions</primary><secondary>simplification to sumti with &quot;<phrase xml:lang="jbo">jai</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>abstractions</primary><secondary>making concrete</secondary>
       </indexterm>
@@ -1739,7 +1739,7 @@
   <section xml:id="section-events-and-contours">
     <title><anchor xml:id="c11s11" />Event-type abstractors and event contour tenses</title>
     <para>      This section is a logical continuation of      <xref linkend="section-event-types" />.    </para>    <para>
-      <indexterm type="lojban-word"><primary>NU selma'o</primary><secondary>event-type abstractors</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">NU selma'o</primary><secondary>event-type abstractors</secondary>
       </indexterm>
       There exists a relationship between the four types of events explained in
       <xref linkend="section-event-types" />

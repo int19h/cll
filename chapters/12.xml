@@ -1439,7 +1439,7 @@
       <quote>happier than</quote>, while
       <valsi valid="maybe">selgekmau</valsi>
       means
-      <quote>making people happier than, more enjoyable than, more of a 'se gleki' than</quote>. If something is less enjoyable than something else, we can say it is
+      <quote>making people happier than, more enjoyable than, more of a '<phrase xml:lang="jbo">se gleki</phrase>' than</quote>. If something is less enjoyable than something else, we can say it is
       <jbophrase>se selgekmau</jbophrase>.
     </para>
     <para>
@@ -1472,7 +1472,7 @@
   </section>
   <section xml:id="section-abstraction-lujvo">
     <title><anchor xml:id="c12s12" />Abstract lujvo</title>
-    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>&quot;nu&quot; lujvo</secondary>      </indexterm>      <indexterm type="general"><primary>abstract lujvo</primary></indexterm>      <indexterm type="general"><primary>lujvo</primary><secondary>abstract</secondary>      </indexterm>
+    <para>      <indexterm type="general"><primary>lujvo place structure</primary><secondary>&quot;<phrase xml:lang="jbo">nu</phrase>&quot; lujvo</secondary>      </indexterm>      <indexterm type="general"><primary>abstract lujvo</primary></indexterm>      <indexterm type="general"><primary>lujvo</primary><secondary>abstract</secondary>      </indexterm>
       The cmavo of NU can participate in the construction of lujvo of a particularly simple and well-patterned kind. Consider that old standard example,
       <valsi>klama</valsi>:
     </para>
@@ -1487,7 +1487,7 @@
     </example>
     <para role="indent">
       The selbri
-      <jbophrase>nu klama [kei]</jbophrase>
+      <jbophrase>nu klama <phrase role="example-label" xml:lang="en">[</phrase>kei<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
       has only one place, the event-of-going, but the full five places exist implicitly between
       <valsi>nu</valsi>
       and
@@ -1517,7 +1517,7 @@
     <para>
       <indexterm type="general"><primary>lujvo place structure</primary><secondary>multi-place abstraction lujvo</secondary>
       </indexterm>
-      <indexterm type="general"><primary>lujvo place structure</primary><secondary>&quot;ni&quot; lujvo</secondary>
+      <indexterm type="general"><primary>lujvo place structure</primary><secondary>&quot;<phrase xml:lang="jbo">ni</phrase>&quot; lujvo</secondary>
       </indexterm>
       For those abstractors which have a second place as well, the standard convention is to place this place after, rather than before, the places of the brivla being abstracted. The place structure of
       <valsi>nilkla</valsi>, the lujvo derived from
@@ -1682,7 +1682,7 @@
       In accordance with the procedure for analyzing three-part lujvo given in
       <xref linkend="section-n-part-lujvo" />, we will first create an intermediate lujvo,
       <valsi>nuncti</valsi>, whose veljvo is
-      <jbophrase>nu citka [kei]</jbophrase>. By the rules given in
+      <jbophrase>nu citka <phrase role="example-label" xml:lang="en">[</phrase>kei<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>. By the rules given in
       <xref linkend="section-abstraction-lujvo" />,
       <valsi>nuncti</valsi>
       has the place structure

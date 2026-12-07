@@ -82,7 +82,7 @@
       alone.
     </para>
     <para>
-      <indexterm type="general"><primary>title</primary><secondary>specifying with &quot;tu'e…tu'u&quot;</secondary>
+      <indexterm type="general"><primary>title</primary><secondary>specifying with &quot;<phrase xml:lang="jbo">tu'e</phrase>…<phrase xml:lang="jbo">tu'u</phrase>&quot;</secondary>
       </indexterm>
       Similarly, a group of sentences can be preceded by
       <valsi>tu'e</valsi>
@@ -614,7 +614,7 @@
       into
       <xref linkend="example-random-id-nDeV" />
       produces an ungrammatical result, because
-      <jbophrase valid="false">* ... lo zarci fa'u lo briju</jbophrase>
+      <jbophrase valid="false"><phrase role="example-label" xml:lang="en">*</phrase> <phrase role="example-label" xml:lang="en">...</phrase> lo zarci fa'u lo briju</jbophrase>
       is ungrammatical Lojban: the first
       <jbophrase>lo zarci</jbophrase>
       has to be closed with its proper terminator
@@ -859,12 +859,12 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>after 5th place</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>after 5th place</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>se</primary></indexterm>
-      <indexterm type="lojban-word"><primary>FA selma'o</primary><secondary>after 5th place</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">FA selma'o</primary><secondary>after 5th place</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>SE selma'o</primary><secondary>after 5th place</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">SE selma'o</primary><secondary>after 5th place</secondary>
       </indexterm>
       <indexterm type="general"><primary>subscripts</primary><secondary>and sumti re-ordering</secondary>
       </indexterm>
@@ -924,23 +924,23 @@
       <valsi>sexixa</valsi>.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>ko'a-series</primary><secondary>after tenth</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>after tenth</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>da-series</primary><secondary>after third</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">da</phrase>-series</primary><secondary>after third</secondary>
       </indexterm>
       <indexterm type="general"><primary>subscripts</primary><secondary>and pro-sumti</secondary>
       </indexterm>
-      Lojban provides two groups of pro-sumti, both belonging to selma'o KOhA. The ko'a-series cmavo are used to refer to explicitly specified sumti to which they have been bound using
-      <valsi>goi</valsi>. The da-series, on the other hand, are existentially or universally quantified variables. (These concepts are explained more fully in
-      <xref linkend="chapter-quantifiers" />.) There are ten ko'a-series cmavo and 3 da-series cmavo available.
+      Lojban provides two groups of pro-sumti, both belonging to selma'o KOhA. The <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series cmavo are used to refer to explicitly specified sumti to which they have been bound using
+      <valsi>goi</valsi>. The <phrase role="cited-form" xml:lang="jbo">da</phrase>-series, on the other hand, are existentially or universally quantified variables. (These concepts are explained more fully in
+      <xref linkend="chapter-quantifiers" />.) There are ten <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series cmavo and 3 <phrase role="cited-form" xml:lang="jbo">da</phrase>-series cmavo available.
     </para>
     <para>
       <indexterm type="lojban-word"><primary>da</primary></indexterm>
-      <indexterm type="lojban-word"><primary>da-series</primary><secondary>more than three variables under one scope</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">da</phrase>-series</primary><secondary>more than three variables under one scope</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ko'a-series</primary><secondary>more than three variables under one scope</secondary>
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ko'a</phrase>-series</primary><secondary>more than three variables under one scope</secondary>
       </indexterm>
-      If more are required, any cmavo of the ko'a-series or the da-series can be subscripted:
+      If more are required, any cmavo of the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series or the <phrase role="cited-form" xml:lang="jbo">da</phrase>-series can be subscripted:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-Bday">
       <title><anchor xml:id="c19e6d7" /></title>
@@ -950,7 +950,7 @@
         <gloss>X sub 4</gloss>
       </interlinear-gloss>
     </example>
-    <para role="noindent">is the 4th bound variable of the 1st sequence of the da-series, and</para>
+    <para role="noindent">is the 4th bound variable of the 1st sequence of the <phrase role="cited-form" xml:lang="jbo">da</phrase>-series, and</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-gfXT">
       <title><anchor xml:id="c19e6d8" /></title>
 
@@ -960,7 +960,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      is the 19th free variable of the 3rd sequence of the ko'a-series. This convention allows 10 sequences of ko'a-type pro-sumti and 3 sequences of da-type pro-sumti, each with as many members as needed. Note that
+      is the 19th free variable of the 3rd sequence of the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series. This convention allows 10 sequences of ko'a-type pro-sumti and 3 sequences of da-type pro-sumti, each with as many members as needed. Note that
       <jbophrase>daxivo</jbophrase>
       and
       <jbophrase>dexivo</jbophrase>
@@ -968,7 +968,7 @@
       <valsi>sexixa</valsi>
       and
       <jbophrase>vexixa</jbophrase>
-      above. Exactly similar treatment can be given to the bu'a-series of selma'o GOhA and to the gismu pro-bridi
+      above. Exactly similar treatment can be given to the <phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series of selma'o GOhA and to the gismu pro-bridi
       <valsi>broda</valsi>,
       <valsi>brode</valsi>,
       <valsi>brodi</valsi>,
@@ -997,7 +997,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      and can be used to extend the number of pro-sumti as well, since lerfu strings outside mathematical contexts are grammatically and semantically equivalent to pro-sumti of the ko'a-series. (In
+      and can be used to extend the number of pro-sumti as well, since lerfu strings outside mathematical contexts are grammatically and semantically equivalent to pro-sumti of the <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series. (In
       <xref linkend="example-random-id-wez6" />, note the required terminator
       <valsi>boi</valsi>
       after each
@@ -1153,7 +1153,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>UI selma'o</primary><secondary>scope of</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">UI selma'o</primary><secondary>scope of</secondary>
       </indexterm>
       Lojban has a complex system of
       <quote>attitudinals</quote>, words which indicate the speaker's attitude to what is being said. The attitudinals include indicators of emotion, intensity markers, discursives (which show the structure of discourse), and evidentials (which indicate
@@ -1325,7 +1325,7 @@
 
       <interlinear-gloss>
         <jbo>lo'u mi--du--do--du--la--.djan. le'u</jbo>
-        <gloss>[quote] mi--du--do--du--la--.djan. [unquote]</gloss>
+        <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">mi--du--do--du--la--.djan.</phrase> [unquote]</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>na tergerna la .lojban.</jbo>
@@ -1343,15 +1343,15 @@
 
       <interlinear-gloss>
         <jbo>lu le--mlatu--cu--viska--le--finpe li'u zo'u</jbo>
-        <gloss>[quote] le--mlatu--cu--viska--le--finpe [unquote] :</gloss>
+        <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">le--mlatu--cu--viska--le--finpe</phrase> [unquote] :</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… lo'u viska--le le'u cu selbasti</jbo>
-        <gloss>… [quote] viska--le [unquote] - is-replaced-by</gloss>
+        <gloss>… [quote] <phrase role="cited-form" xml:lang="jbo">viska--le</phrase> [unquote] - is-replaced-by</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… .ei lo'u viska--lo le'u</jbo>
-        <gloss>… [obligation!] [quote] viska--lo [unquote].</gloss>
+        <gloss>… [obligation!] [quote] <phrase role="cited-form" xml:lang="jbo">viska--lo</phrase> [unquote].</gloss>
         <natlang>
           In the sentence
           <jbophrase>le mlatu cu viska le finpe</jbophrase>,
@@ -1407,7 +1407,7 @@
 
       <interlinear-gloss>
         <jbo>la .tcarlis. cusku lo'u <phrase>lo ninmu cu morsi</phrase> le'u</jbo>
-        <gloss>- Charlie says [quote] <phrase>lo ninmu cu morsi</phrase> [unquote].</gloss>
+        <gloss>- Charlie says [quote] <phrase xml:lang="jbo">lo ninmu cu morsi</phrase> [unquote].</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… .iku'i ri jmive</jbo>
@@ -1433,7 +1433,7 @@
     <para>The metalinguistic erasers <valsi>si</valsi>, <valsi>sa</valsi>, and <valsi>su</valsi>, discussed in <xref linkend="section-erasure" />, do not operate in text between <valsi>lo'u</valsi> and <valsi>le'u</valsi>. In fact, <emphasis>nothing</emphasis> operates inside a <jbophrase>lo'u…le'u</jbophrase> quotation: the very first <valsi>le'u</valsi> ends it, unconditionally. There is no way to smuggle a <valsi>le'u</valsi> inside, not even with <valsi>zo</valsi>.</para>
     <para>As a result, <jbophrase>lo'u…le'u</jbophrase> quotations cannot nest, and a closed quotation cannot be reopened. If you want to add more quoted words, join a second quotation to the first with <valsi>joi</valsi>. If the text you want to quote itself contains <valsi>le'u</valsi>, use <valsi>zoi</valsi> instead (see <xref linkend="section-more-quotations" />). Note that <valsi>le'u</valsi> is not an elidable terminator; it is required.</para>
     <para role="status-note" condition="status:checkpointed;date:2005-02-11">
-      <indexterm type="general"><primary>lo'u</primary><secondary>rules, status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">lo'u</phrase></primary><secondary>rules, status of</secondary>
       </indexterm>
       The
       <jbophrase>lo'u&hellip;le'u</jbophrase>
@@ -1475,7 +1475,7 @@
       acts on a single word only, there is no corresponding terminator. Brevity, then, is a great advantage of
       <valsi>zo</valsi>, since the terminators for other kinds of quotation are rarely or never elidable.
     </para>
-    <para>The cmavo <valsi>zoi</valsi> (of selma'o ZOI) is a quotation mark for quoting non-Lojban text. Its syntax is <jbophrase>zoi .X. text .X</jbophrase>, where X is a single Lojban word (called the delimiting word) which is separated from the quoted text by pauses, and which is not found in the written text or spoken phoneme stream. Both occurrences of the delimiting word are required; neither can be elided. Within this construct the delimiting word serves only as a bracket, and it loses whatever grammatical function it has elsewhere. One choice, which is not required, is the lerfu word (of selma'o BY) which corresponds to the Lojban name of the language being quoted:</para>
+    <para>The cmavo <valsi>zoi</valsi> (of selma'o ZOI) is a quotation mark for quoting non-Lojban text. Its syntax is <jbophrase>zoi .<phrase role="example-label" xml:lang="en">X</phrase>. <phrase xml:lang="en">text</phrase> .<phrase role="example-label" xml:lang="en">X</phrase></jbophrase>, where X is a single Lojban word (called the delimiting word) which is separated from the quoted text by pauses, and which is not found in the written text or spoken phoneme stream. Both occurrences of the delimiting word are required; neither can be elided. Within this construct the delimiting word serves only as a bracket, and it loses whatever grammatical function it has elsewhere. One choice, which is not required, is the lerfu word (of selma'o BY) which corresponds to the Lojban name of the language being quoted:</para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-wYzm">
       <title><anchor xml:id="c19e10d2" /></title>
@@ -1646,13 +1646,13 @@
       <interlinear-gloss>
         <jbophrase>la'o dy. <phrase xml:lang="de">Goethe</phrase> .dy. cu me la'o ly. <phrase xml:lang="la">Homo sapiens</phrase> .ly.</jbophrase>
 
-        <natlang>Goethe is a Homo sapiens.</natlang>
+        <natlang><phrase xml:lang="de">Goethe</phrase> is a <phrase xml:lang="la">Homo sapiens</phrase>.</natlang>
 
       </interlinear-gloss>
     </example>
     <para role="indent">Using <valsi>la'o</valsi> for all names rather than Lojbanizing, however, makes for very cumbersome text. A rough equivalent of <valsi>la'o</valsi> might be <jbophrase>la me zoi</jbophrase>. Here <valsi>me</valsi> turns the <valsi>zoi</valsi> quotation into a selbri meaning <quote>is among the referents of the quoted thing</quote>, and then <valsi>la</valsi> builds a name from that selbri (see <xref linkend="chapter-selbri" /> for <valsi>me</valsi>).</para>
     <para role="status-note" condition="status:checkpointed;date:2005-02-11">
-      <indexterm type="general"><primary>zoi</primary><secondary>delimiter rules, status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">zoi</phrase></primary><secondary>delimiter rules, status of</secondary>
       </indexterm>
       The
       <valsi>zoi</valsi>
@@ -2084,7 +2084,7 @@
         <gloss>That is-a-blue house, er, er, is-a-black house.</gloss>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>erasure</primary><secondary>of quotations with &quot;zo&quot;</secondary>
+    <para role="indent"><indexterm type="general"><primary>erasure</primary><secondary>of quotations with &quot;<phrase xml:lang="jbo">zo</phrase>&quot;</secondary>
       </indexterm>For purposes of erasure, a construct that the word-level machinery binds into a single unit counts as one word. These constructs are:</para>
     <itemizedlist role="bullets">
       <listitem>
@@ -2124,7 +2124,7 @@
       <valsi>zo</valsi>
       captures it and forms the quotation
       <jbophrase>zo si</jbophrase>
-      (<quote>the word si</quote>). The second
+      (<quote>the word <phrase role="cited-form" xml:lang="jbo">si</phrase></quote>). The second
       <valsi>si</valsi>
       then erases that quotation as a single unit. (Older texts follow a different accounting here: see
       <xref linkend="appendix-changes" />.)
@@ -2290,7 +2290,7 @@
       asks only that the following word be a starting marker of the same kind (here, any cmavo of selma'o LE), not that it be the same word.
     </para>
     <para role="status-note" condition="status:unsettled;also:proposed">
-      <indexterm type="general"><primary>sa</primary><secondary>unsettled status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">sa</phrase></primary><secondary>unsettled status of</secondary>
       </indexterm>
       The word
       <valsi>sa</valsi>
@@ -2339,7 +2339,7 @@
       abandons the whole discussion.
     </para>
     <para role="status-note" condition="status:de-facto;also:unsettled">
-      <indexterm type="general"><primary>su</primary><secondary>status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">su</phrase></primary><secondary>status of</secondary>
       </indexterm>
       The boundary rule above is established usage, and implementations are uneven. The standard camxes grammar erases back to the boundary and keeps the boundary, as described. But at least one other current parser mishandles the boundary itself. Erasure from the start of a text works everywhere (see
       <xref linkend="appendix-changes" />).
@@ -2371,7 +2371,7 @@
       has no grammatical significance: it can appear anywhere at all in a Lojban sentence except in the middle of a word.
     </para>
     <para>Even the word-level machinery of this chapter treats <valsi>.y.</valsi> as if it were silence. A hesitation between a word and an erasing <valsi>si</valsi>, for example, changes nothing. The single exception is the letteral <valsi>.ybu</valsi> (the name of the letter <letteral>y</letteral>), which that machinery recognizes as a unit before anything else happens (see <xref linkend="chapter-letterals" />).</para>
-    <para role="status-note" condition="status:checkpointed;date:2005-02-11">This<indexterm type="general"><primary>y</primary><secondary>word-level invisibility, status</secondary>
+    <para role="status-note" condition="status:checkpointed;date:2005-02-11">This<indexterm type="general"><primary><phrase xml:lang="jbo">y</phrase></primary><secondary>word-level invisibility, status</secondary>
       </indexterm> invisibility of <valsi>.y.</valsi> to the word-level machinery comes from a BPFK checkpoint, and so does the <valsi>.ybu</valsi> exception. The checkpoint includes even one consequence: <valsi>zo</valsi> cannot quote <valsi>.y.</valsi> at all.</para>
   </section>
   <section xml:id="section-faho">
@@ -2410,7 +2410,7 @@
       </listitem>
     </itemizedlist>
     <para role="status-note" condition="status:checkpointed;date:2005-02-11">
-      <indexterm type="general"><primary>fa'o</primary><secondary>status of</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">fa'o</phrase></primary><secondary>status of</secondary>
       </indexterm>
       The
       <valsi>fa'o</valsi>

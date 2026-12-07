@@ -469,7 +469,7 @@ Dir.mktmpdir do |dir|
   stdout, stderr, status = run_generator(scripts, build, '-t')
   check.(status.success?, "audio rerun failed\n#{stderr}")
   check.(stderr.include?('Generating new glossary file.'), "adding a pronunciation file reused the cache:\n#{stderr}")
-  check.(stdout.include?('<guibutton>klama</guibutton>'), 'the new pronunciation file did not add a button')
+  check.(stdout.include?('<guibutton xml:lang="en">klama</guibutton>'), 'the new pronunciation file did not add a button')
 
   File.write(File.join(scripts, 'util.rb'), File.read(File.join(scripts, 'util.rb')) + "\n# cache bust\n")
   _stdout, stderr, status = run_generator(scripts, build, '-t')

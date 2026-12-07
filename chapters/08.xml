@@ -34,7 +34,7 @@
       <xref linkend="chapter-anaphoric-cmavo" />.)
     </para>
     <para>
-      <indexterm type="general"><primary>reference</primary><secondary>ambiguity of &quot;ti&quot;/&quot;ta&quot;/&quot;tu&quot;</secondary>
+      <indexterm type="general"><primary>reference</primary><secondary>ambiguity of &quot;<phrase xml:lang="jbo">ti</phrase>&quot;/&quot;<phrase xml:lang="jbo">ta</phrase>&quot;/&quot;<phrase xml:lang="jbo">tu</phrase>&quot;</secondary>
       </indexterm>
       However, even with the assistance of a pointing finger, or pointing lips, or whatever may be appropriate in the local culture, it is often hard for a listener to tell just what is being pointed at. Suppose one is pointing at a person (in particular, in the direction of his or her face), and says:
     </para>
@@ -71,7 +71,7 @@
     <para>
       <indexterm type="lojban-word"><primary>ke'a</primary><secondary>as referent for relativized sumti</secondary>
       </indexterm>
-      <indexterm type="general"><primary>reference</primary><secondary>to relativized sumti with &quot;ke'a&quot;</secondary>
+      <indexterm type="general"><primary>reference</primary><secondary>to relativized sumti with &quot;<phrase xml:lang="jbo">ke'a</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>relativized sumti</primary><secondary>definition</secondary>
       </indexterm>
@@ -475,7 +475,7 @@
       Some types of relative clauses (those which have a certain selbri) can be expressed using a shortcut called a relative phrase, which saves spelling out the relationship that the full clause states. Relative phrases are introduced by cmavo of selma'o GOI, and consist of a GOI cmavo followed by a single sumti.
     </para>
     <para>
-      <indexterm type="general"><primary>loose association</primary><secondary>expressing with &quot;pe&quot;</secondary>
+      <indexterm type="general"><primary>loose association</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">pe</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>pe</primary><secondary>as loose association</secondary>
       </indexterm>
@@ -509,9 +509,9 @@
       <xref linkend="example-random-id-qM1W" />, the link between the chair and the speaker is of the loosest kind.
     </para>
     <para>
-      <indexterm type="general"><primary>specificity</primary><secondary>expressing with &quot;po&quot;</secondary>
+      <indexterm type="general"><primary>specificity</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">po</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>possession</primary><secondary>expressing with &quot;po&quot;</secondary>
+      <indexterm type="general"><primary>possession</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">po</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>po</primary><secondary>as restrictive possession</secondary>
       </indexterm>
@@ -538,9 +538,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>po</primary><secondary>contrasted with &quot;pe&quot;</secondary>
+      <indexterm type="lojban-word"><primary>po</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">pe</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>pe</primary><secondary>contrasted with &quot;po&quot;</secondary>
+      <indexterm type="lojban-word"><primary>pe</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">po</phrase>&quot;</secondary>
       </indexterm>
       <xref linkend="example-random-id-qM3D" />
       and
@@ -569,12 +569,12 @@
       in Lojban).
     </para>
     <para>
-      <indexterm type="general"><primary>inalienable possession</primary><secondary>expressing with &quot;po'e&quot;</secondary>
+      <indexterm type="general"><primary>inalienable possession</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">po'e</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>intrinsic possession</primary><secondary>expressing with &quot;po'e&quot;</secondary>
+      <indexterm type="general"><primary>intrinsic possession</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">po'e</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>possession</primary><secondary>intrinsic</secondary>
-        <tertiary>expressing with po'e</tertiary>
+        <tertiary>expressing with <phrase xml:lang="jbo">po'e</phrase></tertiary>
       </indexterm>
       <indexterm type="lojban-word"><primary>po'e</primary><secondary>as intrinsic possession</secondary>
       </indexterm>
@@ -628,9 +628,9 @@
       </indexterm>
       <indexterm type="general"><primary>intrinsic possession</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>po</primary><secondary>contrasted with &quot;po'e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>po</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">po'e</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>po'e</primary><secondary>contrasted with &quot;po&quot;</secondary>
+      <indexterm type="lojban-word"><primary>po'e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">po</phrase>&quot;</secondary>
       </indexterm>
       <xref linkend="example-random-id-qM3Q" />
       and
@@ -702,7 +702,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>identity</primary><secondary>expressing with &quot;po'u&quot;</secondary>
+      <indexterm type="general"><primary>identity</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">po'u</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>po'u</primary><secondary>as identity</secondary>
       </indexterm>
@@ -811,17 +811,17 @@
     </para>
 
     <para>
-      <indexterm type="general"><primary>incidental identification</primary><secondary>expressing with &quot;no'u&quot;</secondary>
+      <indexterm type="general"><primary>incidental identification</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">no'u</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>incidental association</primary><secondary>expressing with &quot;ne&quot;</secondary>
+      <indexterm type="general"><primary>incidental association</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">ne</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>po'u</primary><secondary>compared with &quot;no'u&quot;</secondary>
+      <indexterm type="lojban-word"><primary>po'u</primary><secondary>compared with &quot;<phrase xml:lang="jbo">no'u</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>pe</primary><secondary>compared with &quot;ne&quot;</secondary>
+      <indexterm type="lojban-word"><primary>pe</primary><secondary>compared with &quot;<phrase xml:lang="jbo">ne</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>no'u</primary><secondary>compared with &quot;po'u&quot;</secondary>
+      <indexterm type="lojban-word"><primary>no'u</primary><secondary>compared with &quot;<phrase xml:lang="jbo">po'u</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>ne</primary><secondary>compared with &quot;pe&quot;</secondary>
+      <indexterm type="lojban-word"><primary>ne</primary><secondary>compared with &quot;<phrase xml:lang="jbo">pe</phrase>&quot;</secondary>
       </indexterm>
       Finally, the cmavo
       <valsi>ne</valsi>
@@ -850,9 +850,9 @@
       <xref linkend="example-random-id-Arj8" />, the white dog is already fully identified (after all, presumably the listener knows which dog bit him or her!). The fact that it is yours is merely incidental to the main bridi claim.
     </para>
     <para>
-      <indexterm type="lojban-word"><primary>po'u</primary><secondary>contrasted with no'u</secondary>
+      <indexterm type="lojban-word"><primary>po'u</primary><secondary>contrasted with <phrase xml:lang="jbo">no'u</phrase></secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>no'u</primary><secondary>contrasted with po'u</secondary>
+      <indexterm type="lojban-word"><primary>no'u</primary><secondary>contrasted with <phrase xml:lang="jbo">po'u</phrase></secondary>
       </indexterm>
       Distinguishing between
       <valsi>po'u</valsi>
@@ -915,7 +915,7 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>ge'u</primary><secondary>effect of following logical connective on elidability</secondary>
       </indexterm>
-      <indexterm type="general"><primary>logical connectives</primary><secondary>effect on elidability of &quot;ge'u&quot; from preceding relative phrase</secondary>
+      <indexterm type="general"><primary>logical connectives</primary><secondary>effect on elidability of &quot;<phrase xml:lang="jbo">ge'u</phrase>&quot; from preceding relative phrase</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>ge'u</primary><secondary>elidability of from relative phrases</secondary>
       </indexterm>
@@ -934,7 +934,7 @@
       </cmavo-entry>
     </cmavo-list>
     <para role="indent">
-      <indexterm type="general"><primary>multiple relative clauses</primary><secondary>attaching with &quot;zi'e&quot;</secondary>
+      <indexterm type="general"><primary>multiple relative clauses</primary><secondary>attaching with &quot;<phrase xml:lang="jbo">zi'e</phrase>&quot;</secondary>
       </indexterm>
       Sometimes it is necessary or useful to attach more than one relative clause to a sumti. This is made possible in Lojban by the cmavo
       <valsi>zi'e</valsi>
@@ -963,11 +963,11 @@
       <xref linkend="chapter-connectives" />), it cannot be converted into a logical connection between sentences.
     </para>
     <para>
-      <indexterm type="general"><primary>relative phrase</primary><secondary>connecting to relative clause with &quot;zi'e&quot;</secondary>
+      <indexterm type="general"><primary>relative phrase</primary><secondary>connecting to relative clause with &quot;<phrase xml:lang="jbo">zi'e</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clause</primary><secondary>connecting to relative phrase with &quot;zi'e&quot;</secondary>
+      <indexterm type="general"><primary>relative clause</primary><secondary>connecting to relative phrase with &quot;<phrase xml:lang="jbo">zi'e</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>multiple relative clauses</primary><secondary>connecting different kinds with &quot;zi'e&quot;</secondary>
+      <indexterm type="general"><primary>multiple relative clauses</primary><secondary>connecting different kinds with &quot;<phrase xml:lang="jbo">zi'e</phrase>&quot;</secondary>
       </indexterm>
       It is perfectly correct to use
       <valsi>zi'e</valsi>
@@ -1279,7 +1279,7 @@
     </example>
     <para role="indent">Both <xref linkend="example-random-id-qmDS" /> and <xref linkend="example-random-id-qmdX" /> say the same thing. Some people go to the market, and, incidentally, they are white. These people are whichever people the context supplies as the referents of <jbophrase>lo prenu</jbophrase>. With no outer quantifier, there is no selection step for the two positions to straddle, so the place of the <valsi>ku</valsi> makes no difference here.</para>
     <para role="status-note" condition="status:llg-ratified;also:checkpointed,historical;date:2020-04-18">
-      <indexterm type="general"><primary>relative clauses</primary><secondary>on lo, older analysis</secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>on <phrase xml:lang="jbo">lo</phrase>, older analysis</secondary>
       </indexterm>
       Older texts draw a sharp contrast between these two examples (see
       <xref linkend="appendix-changes" />).
@@ -1307,7 +1307,7 @@
     </example>
     <para role="indent">In <xref linkend="example-random-id-sQn1" />, the relative clause qualifies the quantified sumti: it describes the selected people who go. In <xref linkend="example-random-id-sQn2" />, it describes the referents of <jbophrase>lo prenu</jbophrase> before the selection is made, so the sentence claims the incidental whiteness of every one of the people in question. That is not all humanity, because <jbophrase>lo prenu</jbophrase> refers only to the people that the context supplies. But it is still perhaps more people than the speaker intends.</para>
     <para>
-      <indexterm type="general"><primary>relative clauses on &quot;lo&quot;</primary><secondary>syntax suggestion</secondary>
+      <indexterm type="general"><primary>relative clauses on &quot;<phrase xml:lang="jbo">lo</phrase>&quot;</primary><secondary>syntax suggestion</secondary>
       </indexterm>
       So here is the safe strategy for a
       <valsi>noi</valsi>
@@ -1322,7 +1322,7 @@
       </indexterm>
       <indexterm type="general"><primary>relative clauses</primary><secondary>as part of name</secondary>
       </indexterm>
-      <indexterm type="general"><primary>relative clauses</primary><secondary>impact of la on placement</secondary>
+      <indexterm type="general"><primary>relative clauses</primary><secondary>impact of <phrase xml:lang="jbo">la</phrase> on placement</secondary>
       </indexterm>
       When the descriptor is
       <valsi>la</valsi>, indicating that what follows is a selbri used for naming, then the positioning of relative clauses has a different significance. A relative clause inside the
@@ -1498,7 +1498,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>possessive sumti</primary><secondary>effect on elidability of ku</secondary>
+      <indexterm type="general"><primary>possessive sumti</primary><secondary>effect on elidability of <phrase xml:lang="jbo">ku</phrase></secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>ku</primary><secondary>effect of possessive sumti on elidability of</secondary>
       </indexterm>
@@ -1559,9 +1559,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>ku'o</primary><secondary>effect of &quot;vau&quot; on elidability</secondary>
+      <indexterm type="lojban-word"><primary>ku'o</primary><secondary>effect of &quot;<phrase xml:lang="jbo">vau</phrase>&quot; on elidability</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>vau</primary><secondary>effect on elidability of &quot;ku'o&quot;</secondary>
+      <indexterm type="lojban-word"><primary>vau</primary><secondary>effect on elidability of &quot;<phrase xml:lang="jbo">ku'o</phrase>&quot;</secondary>
       </indexterm>
       Note that
       <xref linkend="example-random-id-cVjs" />
@@ -1620,9 +1620,9 @@
     <para role="noindent">Such a clause may serve to identify the author of the quotation, or to give some other relevant but subsidiary fact about it. All such relative clauses appear only after the simple sumti, never before it.</para>
 
     <para>
-      <indexterm type="lojban-word"><primary>NAhE selma'o</primary><secondary>effect of relative clause placement with</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">NAhE selma'o</primary><secondary>effect of relative clause placement with</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>LAhE selma'o</primary><secondary>effect of relative clause placement with</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">LAhE selma'o</primary><secondary>effect of relative clause placement with</secondary>
       </indexterm>
       <indexterm type="general"><primary>relative clauses and NAhE</primary><secondary>placement considerations</secondary>
       </indexterm>
@@ -1699,8 +1699,8 @@
       <jbophrase>la .djordj.</jbophrase>, the immediately preceding simple sumti.
     </para>
 
-    <para><indexterm type="general"><primary>relative clause scope</primary><secondary>extending to preceding sumti with &quot;vu'o&quot;</secondary>
-      </indexterm><indexterm type="general"><primary>relative clause scope</primary><secondary>extending to preceding sumti with &quot;vu'o&quot;</secondary>
+    <para><indexterm type="general"><primary>relative clause scope</primary><secondary>extending to preceding sumti with &quot;<phrase xml:lang="jbo">vu'o</phrase>&quot;</secondary>
+      </indexterm><indexterm type="general"><primary>relative clause scope</primary><secondary>extending to preceding sumti with &quot;<phrase xml:lang="jbo">vu'o</phrase>&quot;</secondary>
       </indexterm>To make a relative clause attach to both parts of the logically connected sumti in <xref linkend="example-random-id-EYgE" />, we need a new cmavo, <valsi>vu'o</valsi> (of selma'o VUhO). It goes between the sumti and the relative clause, and it stretches the sphere of influence of that relative clause over the entire preceding sumti, however many logical or non-logical connectives that sumti may contain.</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-9XPz">
       <title><anchor xml:id="c8e8d6" /></title>
@@ -1756,7 +1756,7 @@
   </section>
   <section xml:id="section-relative-clauses-and-vocatives">
     <title><anchor xml:id="c8s9" />Relative clauses in vocative phrases</title>
-    <para>      <indexterm type="lojban-word"><primary>DOI selma'o</primary><secondary>with relative clauses</secondary>      </indexterm>      <indexterm type="lojban-word"><primary>COI selma'o</primary><secondary>with relative clauses</secondary>      </indexterm>      Vocative phrases are explained in more detail in
+    <para>      <indexterm type="lojban-word"><primary xml:lang="en">DOI selma'o</primary><secondary>with relative clauses</secondary>      </indexterm>      <indexterm type="lojban-word"><primary xml:lang="en">COI selma'o</primary><secondary>with relative clauses</secondary>      </indexterm>      Vocative phrases are explained in more detail in
       <xref linkend="section-vocative-syntax" />. Briefly, they are a method of indicating who a sentence or discourse is addressed to: of identifying the intended listener. They take three general forms, all beginning with cmavo from selma'o COI or DOI (called
       <quote>vocative words</quote>; there can be one or many), followed by either a cmevla, a selbri, or a sumti. Here are three examples:
     </para>
@@ -1888,7 +1888,7 @@
     <para role="indent">
       <indexterm type="lojban-word"><primary>ke'a</primary><secondary>with subscript; use for outer sumti reference</secondary>
       </indexterm>
-      <indexterm type="general"><primary>subscripts</primary><secondary>use with &quot;ke'a&quot; for outer sumti reference</secondary>
+      <indexterm type="general"><primary>subscripts</primary><secondary>use with &quot;<phrase xml:lang="jbo">ke'a</phrase>&quot; for outer sumti reference</secondary>
       </indexterm>
       <indexterm type="general"><primary>inner sumti</primary><secondary>referring to from within relative clause within relative clause</secondary>
       </indexterm>

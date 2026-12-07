@@ -98,13 +98,20 @@ document.addEventListener("DOMContentLoaded", async function () {
 	}
 
 	var terms = Array.from(document.querySelectorAll(".guibutton"));
-	for (var i = 0; i < terms.length; i++) {
-		var Node = terms[i]
-		var slug = encodeValsiForWeb(Node.innerText);
-		var li = "<button class='tutci' onclick=\"(function (){var s=new Audio('./assets/media/vreji/" + slug + ".mp3');s.play()})()\">▶</button>"
-		Node.parentNode.style.whiteSpace = 'nowrap';
-		Node.parentNode.insertAdjacentHTML('beforeend', li)
-		Node.remove()
+	for (const marker of terms) {
+		const slug = encodeValsiForWeb(marker.innerText);
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'tutci';
+		button.textContent = '▶';
+		const xml = 'http://www.w3.org/XML/1998/namespace';
+		if (marker.hasAttribute('lang')) button.lang = marker.lang;
+		const xmlLanguage = marker.getAttribute('xml:lang');
+		if (xmlLanguage !== null) button.setAttributeNS(xml, 'xml:lang', xmlLanguage);
+		button.addEventListener('click', () => new Audio('./assets/media/vreji/' + slug + '.mp3').play());
+		marker.parentNode.style.whiteSpace = 'nowrap';
+		marker.parentNode.append(button);
+		marker.remove();
 	}
 	await Promise.all(loads);
 });

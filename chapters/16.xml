@@ -146,7 +146,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>something</primary><secondary>unspecified definite with &quot;zo'e&quot;</secondary>
+      <indexterm type="general"><primary>something</primary><secondary>unspecified definite with &quot;<phrase xml:lang="jbo">zo'e</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>zo'e</primary><secondary>as a translation for &quot;something&quot;</secondary>
       </indexterm>
@@ -175,9 +175,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>contrasted with &quot;da&quot;</secondary>
+      <indexterm type="lojban-word"><primary>zo'e</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">da</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>da</primary><secondary>contrasted with &quot;zo'e&quot;</secondary>
+      <indexterm type="lojban-word"><primary>da</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">zo'e</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>existential claims</primary><secondary>definition</secondary>
       </indexterm>
@@ -267,9 +267,9 @@
     <para role="indent">
 
 
-      <indexterm type="lojban-word"><primary>da prami de</primary><secondary>contrasted with &quot;da prami da&quot;</secondary>
+      <indexterm type="lojban-word"><primary>da prami de</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">da prami da</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>da prami da</primary><secondary>contrasted with &quot;da prami de&quot;</secondary>
+      <indexterm type="lojban-word"><primary>da prami da</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">da prami de</phrase>&quot;</secondary>
       </indexterm>
       What
       <xref linkend="example-random-id-wBYE" />
@@ -359,7 +359,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>everything</primary><secondary>expressing with &quot;ro da&quot;</secondary>
+      <indexterm type="general"><primary>everything</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">ro da</phrase>&quot;</secondary>
       </indexterm>
       When the variable cmavo
       <valsi>da</valsi>
@@ -699,7 +699,7 @@
       when in fact there are obvious counterexamples which we are ignoring for the sake of making a rhetorical point. Such statements are plain falsehoods in Lojban, unless saved by a context (such as tense) which implicitly restricts them.
     </para>
     <para>
-      <indexterm type="general"><primary>re-ordering logical variables with &quot;se&quot;</primary></indexterm>
+      <indexterm type="general"><primary>re-ordering logical variables with &quot;<phrase xml:lang="jbo">se</phrase>&quot;</primary></indexterm>
       <indexterm type="lojban-word"><primary>se</primary><secondary>using to re-order logical variables</secondary>
       </indexterm>
       How can we express
@@ -733,10 +733,10 @@
       </indexterm>
       <indexterm type="lojban-word"><primary>ro</primary><secondary>dropping from multiple appearances on logical variables</secondary>
       </indexterm>
-      <indexterm type="general"><primary>logical variables</primary><secondary>with &quot;poi&quot;</secondary>
+      <indexterm type="general"><primary>logical variables</primary><secondary>with &quot;<phrase xml:lang="jbo">poi</phrase>&quot;</secondary>
         <tertiary>in multiple appearances</tertiary>
       </indexterm>
-      <indexterm type="general"><primary>logical variables</primary><secondary>with &quot;ro&quot;</secondary>
+      <indexterm type="general"><primary>logical variables</primary><secondary>with &quot;<phrase xml:lang="jbo">ro</phrase>&quot;</secondary>
         <tertiary>in multiple appearances</tertiary>
       </indexterm>
       If a variable occurs more than once, then any
@@ -804,7 +804,7 @@
       <title>
         <anchor xml:id="c16e6d1" />
         <indexterm type="general"><primary>something sees me</primary></indexterm>
-        <indexterm type="general"><primary>something</primary><secondary>expressing using &quot;su'o&quot;</secondary>
+        <indexterm type="general"><primary>something</primary><secondary>expressing using &quot;<phrase xml:lang="jbo">su'o</phrase>&quot;</secondary>
         </indexterm></title>
 
       <interlinear-gloss>
@@ -918,7 +918,7 @@
       which were casually mentioned at the beginning of this Section. In fact,
       <jbophrase>ro prenu</jbophrase>, a so-called
       <quote>indefinite description</quote>, is shorthand for
-      <jbophrase>ro DA poi prenu</jbophrase>, where
+      <jbophrase>ro <phrase role="example-label" xml:lang="en">DA</phrase> poi prenu</jbophrase>, where
       <quote>DA</quote>
       represents a fictitious variable that hasn't been used yet and will not be used in future. (Even if all three of
       <valsi>da</valsi>,
@@ -1071,9 +1071,9 @@
     <para>
       <indexterm type="lojban-word"><primary>ro</primary><secondary>effect of order when multiple in sentence</secondary>
       </indexterm>
-      <indexterm type="general"><primary>indefinite sumti</primary><secondary>compared to sumti with &quot;lo&quot;</secondary>
+      <indexterm type="general"><primary>indefinite sumti</primary><secondary>compared to sumti with &quot;<phrase xml:lang="jbo">lo</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>sumti with &quot;lo&quot;</primary><secondary>compared to indefinite sumti</secondary>
+      <indexterm type="general"><primary>sumti with &quot;<phrase xml:lang="jbo">lo</phrase>&quot;</primary><secondary>compared to indefinite sumti</secondary>
       </indexterm>
       <indexterm type="general"><primary>quantified sumti</primary><secondary>different types contrasted for scope for distribution</secondary>
       </indexterm>
@@ -1091,7 +1091,7 @@
       <jbophrase>la .djan. cu batci la .spat.</jbophrase>
       raises none.
     </para>
-    <para>Scope questions arise only for genuinely quantified terms. These are bare <jbophrase>PA broda</jbophrase> (which is <jbophrase>PA da poi broda</jbophrase>), and descriptions with an <emphasis>explicit outer</emphasis> quantifier, like <jbophrase>re lo ci mlatu</jbophrase>. You can group those in termsets exactly as you can the variables above. When both quantifiers are <valsi>ro</valsi>, the grouping doesn't matter, because universal claims are independent of order:</para>
+    <para>Scope questions arise only for genuinely quantified terms. These are bare <jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> broda</jbophrase> (which is <jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> da poi broda</jbophrase>), and descriptions with an <emphasis>explicit outer</emphasis> quantifier, like <jbophrase>re lo ci mlatu</jbophrase>. You can group those in termsets exactly as you can the variables above. When both quantifiers are <valsi>ro</valsi>, the grouping doesn't matter, because universal claims are independent of order:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-MADY">
       <title><anchor xml:id="c16e7d6" /></title>
 
@@ -1134,7 +1134,7 @@
     <para role="indent">
       <indexterm type="general"><primary>any</primary><secondary>as a restricted universal claim</secondary>
       </indexterm>
-      <indexterm type="general"><primary>existential import</primary><secondary>of ro</secondary>
+      <indexterm type="general"><primary>existential import</primary><secondary>of <phrase xml:lang="jbo">ro</phrase></secondary>
       </indexterm>
       <xref linkend="example-random-id-7Kn8" />
       claims no more than
@@ -1164,7 +1164,7 @@
       out of the relative clause. Both say that somebody goes to the store and does not walk across the field. If nobody goes to the store, both are false.
     </para>
     <para role="status-note" condition="status:de-facto">
-      <indexterm type="general"><primary>ro</primary><secondary>existential import of, status</secondary>
+      <indexterm type="general"><primary><phrase xml:lang="jbo">ro</phrase></primary><secondary>existential import of, status</secondary>
       </indexterm>
       This is a change from the first edition, where a
       <valsi>ro</valsi>
@@ -1346,7 +1346,7 @@
   <section xml:id="section-negation-boundaries">
     <title><anchor xml:id="c16s9" />Negation boundaries</title>
     <para><indexterm type="general"><primary>there is a Y</primary><secondary>expression &quot;there is a Y&quot; in English</secondary>        <tertiary>notation convention</tertiary>      </indexterm>This section, along with <xref linkend="section-connectives" /> through <xref linkend="section-demorgans-law" />, is in effect a continuation of <xref linkend="chapter-negation" />. It introduces features of Lojban negation that require an understanding of prenexes and variables. In the examples below, <quote>there is a Y</quote> and the like must be understood as <quote>there is at least one Y, possibly more</quote>.</para>
-    <para role="status-note" condition="status:unsettled"><indexterm type="general"><primary>na</primary><secondary>scope of, status</secondary>
+    <para role="status-note" condition="status:unsettled"><indexterm type="general"><primary><phrase xml:lang="jbo">na</phrase></primary><secondary>scope of, status</secondary>
       </indexterm>The scope of <valsi>na</valsi> is an open question. This book teaches the first edition's rule for the whole bridi. Under this rule, <valsi>na</valsi> before the selbri equals <valsi>naku</valsi> at the left end of the prenex, so it has scope even over quantifiers that come before it. <xref linkend="appendix-changes" /> lists the alternatives.</para>
     <para>
       <indexterm type="general"><primary>bridi negation</primary><secondary>two forms of</secondary>
@@ -1376,9 +1376,9 @@
       </indexterm>
       <indexterm type="general"><primary>external bridi negation</primary><secondary>definition</secondary>
       </indexterm>
-      <indexterm type="general"><primary>bridi negation</primary><secondary>na before selbri compared to naku in prenex</secondary>
+      <indexterm type="general"><primary>bridi negation</primary><secondary><phrase xml:lang="jbo">na</phrase> before selbri compared to <phrase xml:lang="jbo">naku</phrase> in prenex</secondary>
       </indexterm>
-      <indexterm type="general"><primary>bridi negation</primary><secondary>naku in prenex compared to na before selbri</secondary>
+      <indexterm type="general"><primary>bridi negation</primary><secondary><phrase xml:lang="jbo">naku</phrase> in prenex compared to <phrase xml:lang="jbo">na</phrase> before selbri</secondary>
       </indexterm>
       To represent a bridi negation using a prenex, remove the
       <valsi>na</valsi>
@@ -1575,9 +1575,9 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>naku su'oda</primary><secondary>as expansion of &quot;noda&quot;</secondary>
+      <indexterm type="lojban-word"><primary>naku su'oda</primary><secondary>as expansion of &quot;<phrase xml:lang="jbo">noda</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>noda</primary><secondary>expanding to &quot;naku su'oda&quot;</secondary>
+      <indexterm type="lojban-word"><primary>noda</primary><secondary>expanding to &quot;<phrase xml:lang="jbo">naku su'oda</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>no</primary><secondary>expanding quantifier</secondary>
       </indexterm>
@@ -1827,7 +1827,7 @@
     <itemizedlist>
       <listitem>
         <para>
-          <indexterm type="general"><primary>prenex manipulation</primary><secondary>moving &quot;naku&quot; past bound variable</secondary>
+          <indexterm type="general"><primary>prenex manipulation</primary><secondary>moving &quot;<phrase xml:lang="jbo">naku</phrase>&quot; past bound variable</secondary>
           </indexterm>
           Within a prenex, whenever you move
           <valsi>naku</valsi>
@@ -1836,9 +1836,9 @@
       </listitem>
       <listitem>
         <para>
-          <indexterm type="general"><primary>prenex manipulation</primary><secondary>exporting &quot;na&quot; from left of prenex</secondary>
+          <indexterm type="general"><primary>prenex manipulation</primary><secondary>exporting &quot;<phrase xml:lang="jbo">na</phrase>&quot; from left of prenex</secondary>
           </indexterm>
-          <indexterm type="general"><primary>prenex manipulation</primary><secondary>importing &quot;na&quot; from selbri</secondary>
+          <indexterm type="general"><primary>prenex manipulation</primary><secondary>importing &quot;<phrase xml:lang="jbo">na</phrase>&quot; from selbri</secondary>
           </indexterm>
           A
           <valsi>na</valsi>
@@ -1853,7 +1853,7 @@
     <title><anchor xml:id="c16s11" />Using <valsi>naku</valsi> outside a prenex</title>
     <para>Let us consider the English sentence</para>    <example role="interlinear-gloss-example" xml:id="example-random-id-hp0j">      <title><anchor xml:id="c16e11d1" /><indexterm type="general"><primary>some do not go to school</primary></indexterm></title>
 
-      <jbophrase>Some children do not go to school.</jbophrase>
+      <para><emphasis>Some children do not go to school.</emphasis></para>
     </example>
     <para role="indent">
       We cannot express this directly with
@@ -1886,7 +1886,7 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      <indexterm type="general"><primary>contradictory negation</primary><secondary>using &quot;naku&quot; before selbri</secondary>
+      <indexterm type="general"><primary>contradictory negation</primary><secondary>using &quot;<phrase xml:lang="jbo">naku</phrase>&quot; before selbri</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>naku</primary><secondary>outside of prenex</secondary>
       </indexterm>
@@ -1919,9 +1919,9 @@
       can be used in most of the places where a sumti may appear. We'll see what this means in a moment.
     </para>
     <para>
-      <indexterm type="general"><primary>inverting quantifiers</primary><secondary>with movement relative to &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>inverting quantifiers</primary><secondary>with movement relative to &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
-      <indexterm type="general"><primary>quantifiers</primary><secondary>effect of moving &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>quantifiers</primary><secondary>effect of moving &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>naku</primary><secondary>effect on moving quantifiers</secondary>
       </indexterm>
@@ -1992,9 +1992,9 @@
     <para role="noindent">
       <indexterm type="lojban-word"><primary>naku</primary><secondary>negation; rationale for considering an advanced technique</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>naku</primary><secondary>effect on conversion with &quot;se&quot; on negation boundary</secondary>
+      <indexterm type="lojban-word"><primary>naku</primary><secondary>effect on conversion with &quot;<phrase xml:lang="jbo">se</phrase>&quot; on negation boundary</secondary>
       </indexterm>
-      <indexterm type="general"><primary>conversion with &quot;se&quot;</primary><secondary>effect of &quot;naku&quot; negation boundary on conversion</secondary>
+      <indexterm type="general"><primary>conversion with &quot;<phrase xml:lang="jbo">se</phrase>&quot;</primary><secondary>effect of &quot;<phrase xml:lang="jbo">naku</phrase>&quot; negation boundary on conversion</secondary>
       </indexterm>
       or rather,
       <xref linkend="example-random-id-rHwu" />
@@ -2031,9 +2031,9 @@
       have been hidden.
     </para>
     <para>
-      <indexterm type="general"><primary>exporting negation to prenex</primary><secondary>&quot;naku&quot; contrasted with internal bridi negation</secondary>
+      <indexterm type="general"><primary>exporting negation to prenex</primary><secondary>&quot;<phrase xml:lang="jbo">naku</phrase>&quot; contrasted with internal bridi negation</secondary>
       </indexterm>
-      <indexterm type="general"><primary>exporting negation to prenex</primary><secondary>internal bridi negation contrasted with &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>exporting negation to prenex</primary><secondary>internal bridi negation contrasted with &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
       It is trivial to export an internal bridi negation expressed with
       <valsi>na</valsi>
@@ -2130,9 +2130,9 @@
       negation, then quantified variables that cross the negation boundary must be inverted.
     </para>
     <para>
-      <indexterm type="general"><primary>negation manipulation</primary><secondary>&quot;na&quot; contrasted with &quot;naku&quot; in difficulty of</secondary>
+      <indexterm type="general"><primary>negation manipulation</primary><secondary>&quot;<phrase xml:lang="jbo">na</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">naku</phrase>&quot; in difficulty of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>negation manipulation</primary><secondary>&quot;naku&quot; contrasted with &quot;na&quot; in difficulty of</secondary>
+      <indexterm type="general"><primary>negation manipulation</primary><secondary>&quot;<phrase xml:lang="jbo">naku</phrase>&quot; contrasted with &quot;<phrase xml:lang="jbo">na</phrase>&quot; in difficulty of</secondary>
       </indexterm>
       Clearly, if all of Lojban negation was built on
       <valsi>naku</valsi>
@@ -2153,7 +2153,7 @@
       clauses; it isn't clear what these mean, and we recommend avoiding such constructs.
     </para>
     <para>
-      <indexterm type="general"><primary>double negation</primary><secondary>and &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>double negation</primary><secondary>and &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>naku</primary><secondary>multiple in sentence</secondary>
       </indexterm>
@@ -2220,7 +2220,7 @@
 
 
     <para>
-      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and moving a logical connective relative to &quot;naku&quot;</secondary>
+      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and moving a logical connective relative to &quot;<phrase xml:lang="jbo">naku</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and distributing a negation</secondary>
       </indexterm>
@@ -2439,9 +2439,9 @@
       <xref linkend="example-random-id-qHQ2" />.
     </para>
     <para>
-      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and internal &quot;naku&quot; negations</secondary>
+      <indexterm type="general"><primary>DeMorgan's Law</primary><secondary>and internal &quot;<phrase xml:lang="jbo">naku</phrase>&quot; negations</secondary>
       </indexterm>
-      <indexterm type="general"><primary>internal naku negations</primary><secondary>and DeMorgan's Law</secondary>
+      <indexterm type="general"><primary>internal <phrase xml:lang="jbo">naku</phrase> negations</primary><secondary>and DeMorgan's Law</secondary>
       </indexterm>
       DeMorgan's Law must also be applied to internal
       <valsi>naku</valsi>
@@ -2528,7 +2528,7 @@
       <jbophrase>re nanmu</jbophrase>, since
       <valsi>bu'a</valsi>
       is grammatically equivalent to a brivla like
-      <valsi>nanmu</valsi>. However, indefinite descriptions involving the bu'a-series cannot be imported from the prenex.
+      <valsi>nanmu</valsi>. However, indefinite descriptions involving the <phrase role="cited-form" xml:lang="jbo">bu'a</phrase>-series cannot be imported from the prenex.
     </para>
     <para>
       <indexterm type="general"><primary>selbri variables</primary><secondary>form when not in prenex</secondary>
@@ -2609,7 +2609,7 @@
       </indexterm>
       <indexterm type="general"><primary>prenex scope</primary><secondary>informal</secondary>
       </indexterm>
-      <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by &quot;.i&quot;</secondary>
+      <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by &quot;<phrase xml:lang="jbo">.i</phrase>&quot;</secondary>
       </indexterm>
       <indexterm type="general"><primary>prenex scope</primary><secondary>for sentences joined by ijeks</secondary>
       </indexterm>

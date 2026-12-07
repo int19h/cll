@@ -236,17 +236,17 @@
       <quote>rose</quote>. The sound of
       <letteral>x</letteral>
       is not found in English in normal words. It is found as
-      <quote xml:lang="sco">ch</quote>
+      <quote><phrase xml:lang="sco">ch</phrase></quote>
       in Scottish
-      <quote xml:lang="sco">loch</quote>,
+      <quote><phrase xml:lang="sco">loch</phrase></quote>,
       as
-      <quote xml:lang="es">j</quote>
+      <quote><phrase xml:lang="es">j</phrase></quote>
       in Spanish
-      <quote xml:lang="es">junta</quote>,
+      <quote><phrase xml:lang="es">junta</phrase></quote>,
       and as
-      <quote xml:lang="de">ch</quote>
+      <quote><phrase xml:lang="de">ch</phrase></quote>
       in German
-      <quote xml:lang="de">Bach</quote>;
+      <quote><phrase xml:lang="de">Bach</phrase></quote>;
       it also appears in the English interjection
       <quote>yecchh!</quote>. It gets easier to say as you practice it. The letter
       <letteral>r</letteral>
@@ -892,7 +892,7 @@
       cmavo are said to convert the selbri.
     </para>
     <para>More than one of these operators may be used on a given selbri at one time, and in such a case they are evaluated from left to right. Stacking them, though, is seldom the clearest choice, since there are better tools for complex manipulation of the sumti places. See <xref linkend="section-SE" /> for details.</para>
-    <para><indexterm type="general"><primary>passive voice</primary></indexterm>The effect is similar to what in English is called the <quote>passive voice</quote>. In Lojban, the converted selbri has a new place structure that is renumbered to reflect the place reversal, and this has consequences when such a conversion is used in combination with other constructs such as <jbophrase>lo selbri [ku]</jbophrase> (see <xref linkend="section-description-sumti" />).</para>
+    <para><indexterm type="general"><primary>passive voice</primary></indexterm>The effect is similar to what in English is called the <quote>passive voice</quote>. In Lojban, the converted selbri has a new place structure that is renumbered to reflect the place reversal, and this has consequences when such a conversion is used in combination with other constructs such as <jbophrase>lo <phrase role="example-label" xml:lang="en">selbri</phrase> <phrase role="example-label" xml:lang="en">[</phrase>ku<phrase role="example-label" xml:lang="en">]</phrase></jbophrase> (see <xref linkend="section-description-sumti" />).</para>
   </section>
   <section xml:id="section-structure-of-utterances">
     <title><anchor xml:id="c2s8" />The basic structure of longer utterances</title>
@@ -1342,7 +1342,7 @@
       </interlinear-gloss-itemized>
     </example>
     <para role="indent">
-      <indexterm type="lojban-word"><primary>KU selma'o</primary><secondary>quick-tour version</secondary>
+      <indexterm type="lojban-word"><primary xml:lang="en">KU selma'o</primary><secondary>quick-tour version</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>ku</primary><secondary>quick-tour version</secondary>
       </indexterm>
@@ -1931,7 +1931,7 @@
       <xref linkend="example-random-id-fVMN" />.
     </para>
     <para><indexterm type="general"><primary>affirmative answer</primary><secondary>quick-tour version</secondary>
-      </indexterm><indexterm type="lojban-word"><primary>go'i</primary><secondary>with xu; quick-tour version</secondary>
+      </indexterm><indexterm type="lojban-word"><primary>go'i</primary><secondary>with <phrase xml:lang="jbo">xu</phrase>; quick-tour version</secondary>
       </indexterm><indexterm type="lojban-word"><primary>xu go'i</primary><secondary>quick-tour version</secondary>
       </indexterm>The answer <quote>Yes</quote> may be given by simply restating the bridi without the <valsi>xu</valsi> question word. Lojban has a shorthand for doing this: the word <valsi>go'i</valsi>, mentioned in <xref linkend="section-some-brivla" />. Instead of a negative answer, the bridi may be restated in such a way as to make it true. If this can be done by substituting sumti, it may be done with <valsi>go'i</valsi> as well. For example:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k1gU">

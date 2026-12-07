@@ -3302,6 +3302,125 @@ def collapse_row_marks(prefixed):
     return _apply_edits(prefixed, edits)
 
 
+# The reading bar of a comparison page (issue #471): the contents pop-up
+# only. Every Pages deploy rebuilds the comparisons of all published
+# versions with these tools, and a page loads only its own version's
+# final.css and assets, which can predate the book's reading bar. So the
+# bar carries its own style and script and uses no file of the release.
+# Older releases set a 9pt root font on screen, so the bar sizes itself
+# in em of the reader's default text size instead of in rem.
+# The pop-up opens and closes without script (the Popover API). Without
+# that API, the button and the list stay hidden.
+READING_STYLE = '''<style id="diff-reading-style">
+@media screen {
+  :root { scroll-padding-top: max(3.5rem, 56px); }
+  #diff-reading-bar, #diff-reading-contents, .diff-reading-space { font-size: medium; }
+  .diff-reading-space { height: 2.75em; }
+  #diff-reading-bar { position: fixed; z-index: 4; top: 0; left: 0; right: 0;
+    box-sizing: border-box; max-width: 100vw; height: 2.75em; padding: 0 0.25em;
+    display: flex; align-items: center; background: #fff; color: #000;
+    border-bottom: 1px solid #d9d7d2; }
+  .diff-reading-title { flex: 1; min-width: 0; padding: 0 2.6em 0 0.35em; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 0.95em; }
+  .diff-reading-icon { display: grid; flex: none; place-items: center; box-sizing: border-box;
+    width: 2.5em; height: 2.5em; padding: 0; border: 0; border-radius: 3px;
+    background: none; color: #0b486b; font: inherit; cursor: pointer; }
+  .diff-reading-icon:hover,
+  :root:has(#diff-reading-contents:popover-open) #diff-reading-bar .diff-reading-icon {
+    background: rgba(11, 72, 107, 0.08); }
+  .diff-reading-icon:focus-visible, #diff-reading-contents a:focus-visible {
+    outline: 2px solid #0b486b; outline-offset: -2px; }
+  .diff-reading-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor;
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .diff-reading-icon svg .fill { fill: currentColor; stroke: none; }
+  #diff-reading-contents { position: fixed; inset: auto; top: calc(2.75em + 4px); left: 0.25em;
+    box-sizing: border-box; width: min(30em, calc(100vw - 16px));
+    max-height: min(42em, calc(100dvh - 2.75em - 16px)); margin: 0; padding: 0;
+    overflow: auto; overscroll-behavior: contain; color: #000; background: #fff;
+    border: 1px solid #8c8c8c; border-radius: 3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 10px 28px rgba(0, 0, 0, 0.14);
+    line-height: 1.35; text-align: left; hyphens: manual; }
+  #diff-reading-contents > * { font-size: 0.95em; }
+  .diff-reading-head { position: sticky; z-index: 1; top: 0; display: flex;
+    justify-content: space-between; align-items: center; padding: 0.15em 0.25em 0.15em 1em;
+    background: #fff; border-bottom: 1px dotted grey; font-variant: small-caps;
+    letter-spacing: 0.03em; }
+  #diff-reading-contents dl { margin: 0; padding: 0; }
+  #diff-reading-contents .diff-reading-list > dl { padding: 0.35em 0; }
+  #diff-reading-contents dd { margin: 0 0 0 1.5em; }
+  #diff-reading-contents dt { padding: 0.25em 1em; }
+  #diff-reading-contents ul { margin: 0; padding: 0; list-style: none; }
+  #diff-reading-contents .diff-reading-list > ul { padding: 0.35em 0; }
+  #diff-reading-contents li > ul { margin-left: 1.5em; }
+  #diff-reading-contents li > span { display: block; padding: 0.25em 1em; }
+  #diff-reading-contents a { color: #0b486b; text-decoration: none; border-bottom: 0; }
+  #diff-reading-contents a:hover { text-decoration: underline; }
+  @media (max-width: 32em) {
+    #diff-reading-contents:popover-open { left: 8px; right: 8px; width: auto;
+      max-width: calc(100vw - 16px); height: calc(100dvh - 2.75em - 16px); max-height: none; }
+  }
+  @media (max-height: 30em) {
+    #diff-reading-bar { position: absolute; }
+    :root { scroll-padding-top: 0.5em; }
+  }
+}
+@supports not selector(:popover-open) {
+  #diff-reading-contents, #diff-reading-bar .diff-reading-icon { display: none; }
+}
+@media print {
+  #diff-reading-bar, #diff-reading-contents, .diff-reading-space { display: none !important; }
+}
+</style>'''
+READING_ICON_TOC = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">'
+                    '<circle class="fill" cx="3.6" cy="5" r="1.15"/><circle class="fill" cx="3.6" cy="10" r="1.15"/>'
+                    '<circle class="fill" cx="3.6" cy="15" r="1.15"/><path d="M7.5 5h10M7.5 10h10M7.5 15h10"/></svg>')
+READING_ICON_CLOSE = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">'
+                      '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>')
+# A followed link closes the pop-up. The script has no markup characters,
+# so the page stays well-formed XML.
+READING_SCRIPT = '''<script>
+document.addEventListener('click', function (event) {
+  var contents = document.getElementById('diff-reading-contents');
+  if (!contents || !contents.hidePopover || !event.target.closest) return;
+  if (event.target.closest('#diff-reading-contents a[href^="#"]')) contents.hidePopover();
+});
+</script>'''
+
+
+def reading_bar(page, title):
+    """Add the bar and its contents pop-up: a copy of the book's own table
+    of contents with its change marks. A page without a table of contents
+    is returned unchanged."""
+    walk = _TocWalk(page)
+    walk.feed(page)
+    walk.close()
+    if not walk.regions:
+        return page
+    start, end = walk.regions[0]
+    toc = page[start:end]
+    # The copy is not a ToC region of its own and repeats no ids.
+    toc = re.sub(r'^<div\b[^>]*>', '<div class="diff-reading-list">', toc, count=1)
+    # Drop its heading: xhtml's <p><strong>, or xhtml5's div.toc-title.
+    toc = re.sub(r'^(<div class="diff-reading-list">)\s*(?:<p>\s*<strong>[^<]*</strong>\s*</p>'
+                 r'|<div class="toc-title">[^<]*</div>)', r'\1', toc, count=1)
+    toc = re.sub(r'\s(?:xml:)?id="[^"]*"', '', toc)
+    esc = lambda x: x.replace('&', '&amp;').replace('<', '&lt;')
+    bar = ('<header id="diff-reading-bar"><nav aria-label="Book">'
+           '<button type="button" class="diff-reading-icon" popovertarget="diff-reading-contents"'
+           ' title="Table of contents" aria-label="Table of contents">%s</button></nav>'
+           '<div class="diff-reading-title">%s</div></header><div class="diff-reading-space"></div>'
+           % (READING_ICON_TOC, esc(title)))
+    contents = ('<nav id="diff-reading-contents" role="doc-toc" aria-labelledby="diff-reading-label"'
+                ' popover="auto"><div class="diff-reading-head"><span id="diff-reading-label">Contents</span>'
+                '<button type="button" class="diff-reading-icon" popovertarget="diff-reading-contents"'
+                ' popovertargetaction="hide" title="Close contents" aria-label="Close contents">%s</button>'
+                '</div>%s</nav>%s' % (READING_ICON_CLOSE, toc, READING_SCRIPT))
+    page = page.replace('</head>', READING_STYLE + '</head>', 1)
+    page = re.sub(r'(<body\b[^>]*>)', lambda m: m.group(1) + bar, page, count=1)
+    head, tail = page.rsplit('</body>', 1)
+    return head + contents + '</body>' + tail
+
+
 def finish(argv):
     """docbook-diff.py finish BUILT_INDEX OUT_DIR --old-label X --new-label Y
     [--assets PREFIX] [--stats FILE]
@@ -3352,6 +3471,7 @@ def finish(argv):
     if not n:
         sys.exit('docbook-diff finish: no <body> in %s' % a.index)
     page = mark_rows(mark_toc(page, sections), added_rows)
+    page = reading_bar(page, 'Changes from %s to %s' % (a.old_label, a.new_label))
     out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'difference.html').write_text(page, encoding='utf-8')

@@ -107,7 +107,7 @@
     flex: none;
     place-items: center;
     box-sizing: border-box;
-    width: 2.5rem;
+    width: var(--reading-target-width, 2.5rem);
     height: 2.5rem;
     padding: 0;
     border: 0;
@@ -301,7 +301,11 @@
   .reading-direction { display: block; font-variant: small-caps; color: var(--cll-muted, #555); }
 
   @media (max-width: 32em) {
-    .reading-nav { --reading-side: 2.75rem; }
+    .reading-nav {
+      /* Leave room for all four controls and the title at large text sizes. */
+      --reading-target-width: min(2.5rem, 15vw);
+      --reading-side: calc(var(--reading-target-width) + 0.25rem);
+    }
     .reading-bar .reading-wide { display: none; }
     .reading-bar .reading-more-toggle { display: grid; }
     #reading-contents:popover-open {

@@ -2,11 +2,14 @@
 """Check the effective language of displayed text in built XHTML and EPUB."""
 
 import argparse
+from collections import Counter
 from copy import deepcopy
 from functools import cache
 from importlib import import_module
 from pathlib import Path
+import posixpath
 import re
+from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 documents = import_module('check-mathml-output').documents
@@ -25,6 +28,8 @@ FIXTURE = {
                                 ('” after “hello”.', 'en')],
     'language-single-word-citation': [('zo si cu rafsi zo .bab.', 'jbo'), ('The word “', 'en'),
                                       ('si', 'jbo'), ('” and the name “ Bob ”', 'en')],
+    'language-bracket-citation': [('For', 'en'), ('lo ve klama be fo da', 'jbo'),
+                                  ('(the route taken by someone [', 'en'), ('da', 'jbo'), (']).', 'en')],
     'language-prose-citation': [('It forms', 'en'), ('zo si', 'jbo'), ('( “ the word', 'en'),
                                  ('si', 'jbo'), ('” ).', 'en')],
     'language-connective-pattern': [('Rule 52 uses “ gihek [stag]', 'en'), ('bo', 'jbo'), ('” .', 'en')],
@@ -58,14 +63,15 @@ INDEX_LABELS = {
 }
 
 
-def text_runs(node, inherited, attribute):
+def text_runs(node, inherited, attribute, *, omit=()):
     language = node.get(attribute, inherited)
     # Text inside a child inherits that child's language. Its tail is back
     # in the parent's scope, including closing quotation marks.
     if node.text:
         yield node.text, language
     for child in node:
-        yield from text_runs(child, language, attribute)
+        if not omit or not omit.intersection(classes(child)):
+            yield from text_runs(child, language, attribute, omit=omit)
         if child.tail:
             yield child.tail, language
 
@@ -74,6 +80,8 @@ LOJBAN_QUOTE = re.compile(r"(?<!\S)(lu|lo'u) (.+?) (li'u|le'u)(?![\w'])")
 LOJBAN_WORD = r"\.?[a-z]+(?:'[a-z]+)*\.?"
 LOJBAN_SINGLE_QUOTE = re.compile(rf"(?<![\w'])\b(?:zo|ra'oi|ma'oi) ({LOJBAN_WORD})(?![\w'])")
 PROSE_WORD = re.compile(rf"\bthe word ({LOJBAN_WORD})(?![\w'])", re.I)
+BRACKET_ECHO = re.compile(rf"\s+\([^()]*?\[({LOJBAN_WORD})\][^()]*?\)")
+ENDING_PHRASE = re.compile(rf"({LOJBAN_WORD}) ({LOJBAN_WORD})$")
 GLOSS_QUOTE = re.compile(r"\[quote\] (.+?) \[(?:unquote|end-quote)\]")
 TRANSLATED_QUOTE = re.compile(r'“([^”]+)”|"([^"]+)"')
 LOJBAN_DIALECT = re.compile(r"(?<!\S)jo'au (\S+)")
@@ -266,13 +274,11 @@ def english_row_citations(root, name, failures):
 
 
 def prose_citations(node, name, number, failures):
-    """Check prose that names the payload of a 'zo' form in the same paragraph."""
-    count = 0
+    """Check a cited word against an explicit source in the same paragraph."""
+    count = bracket_count = 0
     for attribute in ('lang', XML_LANG):
         text, languages = text_with_languages(text_runs(node, 'en', attribute))
-        if 'zo ' not in text:
-            continue
-        quoted = quoted_words(text, languages)
+        quoted = quoted_words(text, languages) if 'zo ' in text else set()
         for match in PROSE_WORD.finditer(text):
             # Sentence punctuation is not part of the spelling of an undotted word.
             word = match[1] if match[1] in quoted else match[1].rstrip('.')
@@ -281,7 +287,92 @@ def prose_citations(node, name, number, failures):
                 start = match.start(1)
                 if not span_has_language(text, languages, start, start + len(word), 'jbo'):
                     failures.add((name, f'paragraph {number}', attribute, word, 'citation did not inherit jbo'))
-    return count
+        for match in BRACKET_ECHO.finditer(text):
+            # An English explanation immediately after a Lojban phrase can
+            # repeat that phrase's final word in brackets, as in “someone [da]”.
+            preceding = ENDING_PHRASE.search(text[:match.start()])
+            if (preceding and preceding[2] == match[1]
+                    and span_has_language(text, languages, *preceding.span(), 'jbo')):
+                bracket_count += attribute == 'lang'
+                if not span_has_language(text, languages, *match.span(1), 'jbo'):
+                    failures.add((name, f'paragraph {number}', attribute, match[1], 'bracket citation did not inherit jbo'))
+    return count, bracket_count
+
+
+TITLE_NUMBER = re.compile(r"^(?:(?:Chapter|Appendix|Part) )?(?:[0-9]+|[A-Z])(?:\.[0-9]+)*\. ")
+TITLE_CONTROLS = {'reading-quiet', 'reading-direction'}
+TITLE_ALIASES = {'Title page', 'Title page and full contents', 'Start of chapter'}
+
+
+def ancestors(node, parents):
+    while node in parents:
+        node = parents[node]
+        yield node
+
+
+def title_signature(node, parents, attribute):
+    language = next((parent.get(attribute) for parent in ancestors(node, parents) if attribute in parent.attrib), None)
+    text, languages = text_with_languages(text_runs(node, language, attribute, omit=TITLE_CONTROLS))
+    prefix = TITLE_NUMBER.match(text)
+    start = prefix.end() if prefix else 0
+    return text[start:], tuple(lang for char, lang in zip(text[start:], languages[start:]) if not char.isspace())
+
+
+def navigation_titles(root, name, parents, headings, copies):
+    def signature(node):
+        return tuple(title_signature(node, parents, attr) for attr in ('lang', XML_LANG))
+
+    def add(node, href, surface):
+        url = urlsplit(href)
+        if url.scheme or url.netloc:
+            return
+        page = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path))) if url.path else name
+        copies.append((name, surface, (page, unquote(url.fragment)), signature(node)))
+
+    running_head = next((node for node in root.iter() if 'reading-running-head' in classes(node)), None)
+    chapter = next((link.get('href') for link in running_head if link.get('href')), '') if running_head is not None else ''
+    for node in root.iter():
+        roles = classes(node)
+        kind = node.tag.rsplit('}', 1)[-1]
+        if kind in {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'} and 'title' in roles:
+            title = signature(node)
+            headings.setdefault((name, ''), title)
+            ident = next((parent.get('id') for parent in ancestors(node, parents) if parent.get('id')), None)
+            if ident:
+                headings.setdefault((name, ident), title)
+        elif 'reading-title' in roles:
+            add(node, '', 'current page')
+        elif 'reading-chapter-toggle' in roles:
+            # The single-page pop-up starts each chapter's list with its
+            # heading link. A section chunk uses the running chapter link.
+            start = next((link.get('href') for link in parents[node].iter()
+                          if 'reading-entry' in classes(link) and ''.join(link.itertext()).strip() == 'Start of chapter'), None)
+            add(node, start or chapter, 'chapter toggle')
+        elif kind == 'a' and (href := node.get('href')):
+            if 'reading-entry' in roles:
+                if ''.join(node.itertext()).strip() not in TITLE_ALIASES:
+                    add(node, href, 'reading contents')
+            elif 'reading-end-link' in roles:
+                add(node, href, 'end navigation')
+            elif running_head is parents.get(node) and running_head is not None:
+                add(node, href, 'running chapter title')
+            elif any('toc' in classes(parent) or parent.get('{http://www.idpf.org/2007/ops}type') == 'toc'
+                     for parent in ancestors(node, parents)):
+                add(node, href, 'book contents')
+
+
+def check_navigation_titles(headings, copies, failures):
+    counts = Counter()
+    for name, surface, target, title in copies:
+        counts[surface] += 1
+        heading = headings.get(target)
+        for index, attribute in enumerate(('lang', XML_LANG)):
+            text = title[index][0]
+            if heading is None:
+                failures.add((name, surface, attribute, text, f'has no body heading at {target}'))
+            elif title[index] != heading[index]:
+                failures.add((name, surface, attribute, text, f'differs from the body heading at {target}'))
+    return counts
 
 
 def normalized_runs(node, inherited, attribute):
@@ -322,8 +413,9 @@ def check(path, fixture):
     generated = set()
     index_labels = set()
     citations = 0
-    prose = 0
+    prose = bracket_citations = 0
     patterns = terminals = 0
+    headings, copies = {}, []
     failures = set()
     for kind, name, data in documents(path):
         if kind != 'pages':
@@ -333,6 +425,7 @@ def check(path, fixture):
         for attribute in ('lang', XML_LANG):
             check_lojban_spelling(root, name, attribute, failures)
         parents = {child: parent for parent in root.iter() for child in parent}
+        navigation_titles(root, name, parents, headings, copies)
         for number, node in enumerate(root.iter(), 1):
             if GRAMMAR_PATTERNS.intersection(classes(node)):
                 ancestors = []
@@ -344,7 +437,9 @@ def check(path, fixture):
                     patterns += 1
                     terminals += check_grammar_pattern(node, name, number, ancestors, failures)
             if node.tag.endswith('}p') and 'jbophrase' not in classes(node):
-                prose += prose_citations(node, name, number, failures)
+                quoted, bracketed = prose_citations(node, name, number, failures)
+                prose += quoted
+                bracket_citations += bracketed
             if node.tag.endswith('}tr') and 'jbo' in node.get('class', '').split():
                 rows += 1
                 for attr in ('lang', XML_LANG):
@@ -398,6 +493,7 @@ def check(path, fixture):
                 assert actual[-len(expected):] == expected, (
                     f'{path}/{name} #{ident} {attr}\nexpected {expected!r}\nactual   {actual!r}'
                 )
+    navigation_counts = check_navigation_titles(headings, copies, failures)
     assert seen == fixture.keys(), f'{path}: missing cases {fixture.keys() - seen}'
     if fixture:
         assert generated == {'index link', 'glossary headword', 'index headword'}, (path, generated)
@@ -406,7 +502,8 @@ def check(path, fixture):
     assert citations, f'{path}: no citations in English rows checked'
     print(f'{path}: {rows} Lojban rows, {len(seen)} fixture cases, '
           f'{citations} citations in English rows, {prose} in prose, {len(failures)} language failures')
-    print(f'{path}: {patterns} grammar patterns, {terminals} literal cmavo checked')
+    print(f'{path}: {patterns} grammar patterns, {terminals} literal cmavo checked, {bracket_citations} bracket citations')
+    print(f'{path}: {sum(navigation_counts.values())} navigation title copies {dict(navigation_counts)}')
     for name, location, attribute, citation, message in sorted(failures):
         print(f'  {name}, {location}: {citation!r} {message} ({attribute})')
     return not failures

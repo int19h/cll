@@ -765,10 +765,10 @@
       characters used in Lojbanic writing to represent pause and syllable break respectively have been assigned the lerfu words
       <jbophrase>me'o denpa bu</jbophrase>
       (literally,
-      <quote>pause bu</quote>) and
+      <quote>pause <phrase role="cited-form" xml:lang="jbo">bu</phrase></quote>) and
       <jbophrase>me'o slaka bu</jbophrase>
       (literally,
-      <quote>syllable bu</quote>). The written space is mandatory here, because
+      <quote>syllable <phrase role="cited-form" xml:lang="jbo">bu</phrase></quote>). The written space is mandatory here, because
       <valsi>denpa</valsi>
       and
       <valsi>slaka</valsi>

@@ -1,7 +1,7 @@
 <chapter xml:id="chapter-language-boundaries">
-  <title>Effective language</title>
+  <title>Effective language for <phrase xml:lang="jbo">coi</phrase></title>
   <section xml:id="section-language-boundaries">
-    <title>Language boundaries</title>
+    <title>Language boundaries in <phrase xml:lang="jbo">mi</phrase></title>
     <para xml:id="language-citation-anchor">In the <phrase role=" cited-form example-citation " xml:lang="jbo">mi</phrase>-series, consider <valsi>klama</valsi>.</para>
     <para xml:id="language-quote">English <quote><phrase xml:lang="fr">français</phrase></quote> English.</para>
     <example xml:id="language-word-cells">
@@ -59,6 +59,7 @@
       <title>The English translation</title>
       <interlinear-gloss><jbo>lu na go'i li'u</jbo><gloss>[quote] no [unquote]</gloss></interlinear-gloss>
     </example>
+    <para xml:id="language-bracket-citation">For <jbophrase>lo ve klama be fo da</jbophrase> (the route taken by someone [<phrase role="cited-form" xml:lang="jbo">da</phrase>]).</para>
     <para xml:id="language-prose-citation">It forms <phrase xml:lang="jbo">zo si</phrase> (<quote>the word <phrase xml:lang="jbo">si</phrase></quote>).</para>
     <para xml:id="language-connective-pattern">Rule 52 uses <quote>gihek [stag] <phrase xml:lang="jbo">bo</phrase></quote>.</para>
     <informaltable xml:id="language-grammar-template">

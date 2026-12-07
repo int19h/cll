@@ -6,13 +6,22 @@ const {chromium} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 const source = readFileSync(join(__dirname, 'reading-bar-tap-targets.js'), 'utf8');
 const targets = '(' + source + ')()';
+const openMenu = '(' + source + ")('menu')";
 const paths = process.argv.slice(2).map(path => pathToFileURL(resolve(path)).href);
 const screenshots = process.env.READING_BAR_SCREENSHOTS;
 
-async function probe(page, url, size, width) {
-  await page.setViewportSize({width, height: 900});
+async function load(page, url) {
   await page.goto(url);
   await page.locator('.reading-theme-ready').first().waitFor({state: 'attached'});
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
+async function probe(page, url, size, width) {
+  await page.setViewportSize({width, height: 900});
+  await load(page, url);
   const {font, viewport, issues, actions} = await page.evaluate(targets);
   assert.equal(font, size + 'px', 'effective browser default');
   assert.equal(viewport, width, 'effective viewport');
@@ -23,12 +32,16 @@ async function probe(page, url, size, width) {
     if (screenshots && width === 320 && size === 32) {
       await page.screenshot({path: join(screenshots, 'chromium-' + (section ? 'section' : 'single') + '-320-200.png')});
     }
-    for (const {name, x, y, target, href} of actions) {
+    for (const [index, {name, target, href}] of actions.entries()) {
+      if (index > 0) await load(page, url);
+      const measured = await page.evaluate(targets);
+      const {x, y} = measured.actions.find(action => action.name === name);
       await page.touchscreen.tap(x, y);
       if (target) {
-        const open = await page.locator('.reading-popover:popover-open').getAttribute('id', {timeout: 1000})
-          .catch(() => null);
-        if (open !== target) issues.push('Tapping ' + name + ' opened ' + open);
+        await page.locator('.reading-popover:popover-open').waitFor({timeout: 1000}).catch(() => {});
+        const menu = await page.evaluate(openMenu);
+        if (menu?.id !== target) issues.push('Tapping ' + name + ' opened ' + menu?.id);
+        else if (menu.clipped) issues.push(name + ' panel is outside the visible viewport');
       } else {
         await page.waitForURL(href, {timeout: 1500}).catch(() => {});
         if (page.url() !== href) {
@@ -36,8 +49,6 @@ async function probe(page, url, size, width) {
           issues.push('Tapping ' + name + ' left the URL at ' + page.url() + ' with ' + open + ' open');
         }
       }
-      if (page.url() !== url) await page.goto(url);
-      else await page.evaluate(() => document.querySelector('.reading-popover:popover-open')?.hidePopover());
     }
   }
   console.log(JSON.stringify({engine: 'chromium', font, viewport, url, controls: actions.length, issues}));

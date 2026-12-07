@@ -13,9 +13,10 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from gi.repository import Gdk, GLib, Gtk, WebKit2
 
-TARGETS = "(" + Path(__file__).with_name("reading-bar-tap-targets.js").read_text() + ")()"
+SOURCE = "(" + Path(__file__).with_name("reading-bar-tap-targets.js").read_text() + ")"
+TARGETS = SOURCE + "()"
 TAP_WIDTHS = (320, 360, 390)
-OPEN_MENU = "document.querySelector('.reading-popover:popover-open')?.id || null"
+OPEN_MENU = SOURCE + "('menu')"
 
 
 def until(condition, timeout=10):
@@ -82,8 +83,10 @@ def probe(view, window, url, size, width):
             if action["target"] is not None:
                 until(lambda: evaluate(view, OPEN_MENU) is not None, timeout=1)
                 opened = evaluate(view, OPEN_MENU)
-                if opened != action["target"]:
+                if opened is None or opened["id"] != action["target"]:
                     issues.append(f"Tapping {name} opened {opened}")
+                elif opened["clipped"]:
+                    issues.append(f"{name} panel is outside the visible viewport")
             elif not until(lambda: view.get_uri() == action["href"], timeout=1.5):
                 opened = evaluate(view, OPEN_MENU)
                 issues.append(f"Tapping {name} left the URL at {view.get_uri()} with {opened} open")

@@ -233,10 +233,13 @@ rel v1.3.6-rc2 true true
 rel v1.3.6 true false cll-typst.pdf cll-1.0-html.tar.gz notes.txt
 printf '1.3.7\tedition/1.3.7\thtml\n1.3.6\tedition/1.3.6\thtml,epub,pdf,pdf-weasyprint\n1.3.6-rc2\tedition/1.3.6-rc2\thtml,pdf-weasyprint\n1.3.6-rc1\tedition/1.3.6-rc1\tpdf-weasyprint\n1.3.5\tedition/1.3.5\n' > "$w/versions.tsv"
 run_bv() {
+  : > "$w/log/outputs"
   ( cd "$w" && PATH="$w/bin:$PATH" REL="$w/rel" LOG="$w/log" GITHUB_REPOSITORY=o/r BASELINE_COMMIT=b \
-      FORCE_REBUILD="${1:-false}" bash scripts/build-versions.sh versions.tsv origin/baseline "$w/out" ) > "$w/log/run" 2>&1
+      GITHUB_OUTPUT="$w/log/outputs" FORCE_REBUILD="${1:-false}" bash scripts/build-versions.sh versions.tsv origin/baseline "$w/out" ) > "$w/log/run" 2>&1
 }
 if run_bv; then echo "ok   build-versions.sh runs"; else echo "FAIL build-versions.sh"; cat "$w/log/run"; fails=$((fails + 1)); fi
+eq "checks source-built HTML versions and skips published versions" \
+  "width_versions=1.3.6-rc2 1.3.6 1.3.7" "$(cat "$w/log/outputs")"
 eq "order, formats and previous final release" \
 "1.3.5 formats=html,epub,pdf prev= label= diffs_only=1|1.3.6-rc1 formats=pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=1|1.3.6-rc2 formats=html,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.6 formats=html,epub,pdf,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.7 formats=html prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" \
   "$(paste -sd'|' "$w/log/build-site")"
@@ -274,6 +277,8 @@ tar -C "$warm" -czf "$archive" 1.3.5
 : > "$w/log/build-site"
 run_bv
 eq "second run restores everything from the cache" "" "$(cat "$w/log/build-site")"
+eq "checks the same source-built HTML on cache hits" \
+  "width_versions=1.3.6-rc2 1.3.6 1.3.7" "$(cat "$w/log/outputs")"
 assembled="$t/assembled"
 mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"

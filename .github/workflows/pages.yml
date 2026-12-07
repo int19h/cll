@@ -109,6 +109,7 @@ jobs:
         run: echo "sha=$(git rev-parse origin/baseline/uncll-1.2.16)" >> "$GITHUB_OUTPUT"
 
       - name: Build or restore each published version
+        id: versions
         env:
           GH_TOKEN: ${{ github.token }}
           FORCE_REBUILD: ${{ inputs.force_rebuild || 'false' }}
@@ -132,6 +133,26 @@ jobs:
 
       - name: Generate landing pages
         run: bash scripts/gen-site-index.sh build/_site
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        if: steps.versions.outputs.width_versions != '' && steps.formats.outputs.weasyprint != 'true'
+        with: { node-version: '24.22.1' }
+
+      - name: Install browsers for the phone-width check
+        if: steps.versions.outputs.width_versions != ''
+        run: |
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-width" playwright-core@1.64.1
+          node "$RUNNER_TEMP/cll-width/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
+
+      - name: Check new book editions and comparisons at phone widths
+        if: steps.versions.outputs.width_versions != ''
+        env:
+          WIDTH_VERSIONS: ${{ steps.versions.outputs.width_versions }}
+          PLAYWRIGHT_CORE: ${{ runner.temp }}/cll-width/node_modules/playwright-core
+        run: |
+          git show origin/main:tests/browser-page-width.cjs > "$RUNNER_TEMP/cll-width/check.cjs"
+          read -ra versions <<< "$WIDTH_VERSIONS"
+          bash scripts/check-site-width.sh "$RUNNER_TEMP/cll-width/check.cjs" build/_site "${versions[@]}"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

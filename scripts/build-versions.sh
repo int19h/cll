@@ -206,6 +206,7 @@ fi
 
 cache_exists="$(release_field "$cache_tag" id)"
 prev=""; prevlabel=""; prev_commit=""
+width_versions=()
 # oldest first. The content commit of each final release is the previous
 # side of diff_from_previous for the versions after it. A published
 # release contributes its tag commit. Any other release contributes its
@@ -255,6 +256,9 @@ while IFS=$'\t' read -r ver ref formats; do
   else
     commit="$(git rev-parse "origin/$ref")"
     source_rev="origin/$ref"
+  fi
+  if [ -z "$published" ] && site_has_format "$formats" html; then
+    width_versions+=("$ver")
   fi
   build_version="$(site_edition_version "$ver" "$ref" "$commit")"
   want="$(expect "$ver" "$commit" "$prev_commit" "$released" "$formats")"
@@ -357,3 +361,9 @@ while IFS=$'\t' read -r ver ref formats; do
   fi
   echo "::endgroup::"
 done <<< "$rows"
+
+# The Pages width gate checks source-built HTML, including matching cache hits.
+# Published book files are served verbatim from their release assets.
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  printf 'width_versions=%s\n' "${width_versions[*]}" >> "$GITHUB_OUTPUT"
+fi

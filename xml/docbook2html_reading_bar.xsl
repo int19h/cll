@@ -35,7 +35,9 @@
         <div class="reading-right">
           <xsl:call-template name="reading-about-links"><xsl:with-param name="icons-only" select="true()"/></xsl:call-template>
           <div class="reading-settings reading-wide" hidden="hidden">
-            <!-- The width control will go before the theme control. -->
+            <button type="button" class="reading-icon reading-width-toggle" popovertarget="reading-width" title="Text width" aria-label="Text width">
+              <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'width'"/></xsl:call-template>
+            </button>
             <button type="button" class="reading-icon reading-theme-toggle" popovertarget="reading-theme" title="Colour theme" aria-label="Colour theme">
               <span data-theme-icon="automatic"><xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'automatic'"/></xsl:call-template></span>
               <span data-theme-icon="light" hidden="hidden"><xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'light'"/></xsl:call-template></span>
@@ -89,6 +91,18 @@
     </xsl:call-template>
     <section id="reading-theme" class="reading-popover reading-menu reading-theme-menu" popover="auto" role="group" aria-label="Colour theme">
       <xsl:call-template name="reading-theme-choices"/>
+    </section>
+    <section id="reading-width" class="reading-popover reading-menu reading-width-menu" popover="auto" role="group" aria-labelledby="reading-width-label">
+      <div class="reading-width-head">
+        <label id="reading-width-label" for="reading-width-range">Text width</label>
+        <output id="reading-width-value" for="reading-width-range">100%</output>
+        <button type="button" class="reading-width-reset" aria-label="Reset text width" disabled="disabled">Reset</button>
+      </div>
+      <div class="reading-width-row">
+        <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'page-narrow'"/></xsl:call-template>
+        <input type="range" id="reading-width-range" min="30" max="57" step="1" value="38" aria-valuetext="100%"/>
+        <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'page-wide'"/></xsl:call-template>
+      </div>
     </section>
     <section id="reading-more" class="reading-popover reading-menu reading-more-menu" popover="auto" role="group" aria-label="More">
       <div class="reading-more-themes" role="group" aria-labelledby="reading-more-label" hidden="hidden">
@@ -219,6 +233,7 @@
     <xsl:param name="chapter"/>
     <xsl:variable name="here" select="."/>
     <nav id="reading-contents" class="reading-popover" role="doc-toc" aria-labelledby="reading-contents-label" popover="auto">
+      <xsl:if test="$single"><xsl:attribute name="data-follow">location</xsl:attribute></xsl:if>
       <div class="reading-contents-layout">
         <div class="reading-popover-head">
           <span id="reading-contents-label">Contents</span>
@@ -319,6 +334,9 @@
     <icon xmlns="" name="info"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="M10 9v5"/><circle class="fill" cx="10" cy="6.3" r="0.95"/></svg></icon>
     <icon xmlns="" name="github"><svg xmlns="http://www.w3.org/2000/svg" class="i-github" viewBox="0 0 16 16" aria-hidden="true"><path id="reading-github-mark" class="fill" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></icon>
     <icon xmlns="" name="github-reference"><svg xmlns="http://www.w3.org/2000/svg" class="i-github" viewBox="0 0 16 16" aria-hidden="true"><use class="fill" href="#reading-github-mark"/></svg></icon>
+    <icon xmlns="" name="width"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 4v12M17.5 4v12M5.5 10h9M8 7.5 5.5 10 8 12.5M12 7.5l2.5 2.5-2.5 2.5"/></svg></icon>
+    <icon xmlns="" name="page-narrow"><svg xmlns="http://www.w3.org/2000/svg" class="i-page" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="2.5" width="17" height="19" rx="2"/><path d="M9.5 8h5M9.5 12h5M9.5 16h5"/></svg></icon>
+    <icon xmlns="" name="page-wide"><svg xmlns="http://www.w3.org/2000/svg" class="i-page" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="2.5" width="17" height="19" rx="2"/><path d="M6.5 8h11M6.5 12h11M6.5 16h11"/></svg></icon>
     <icon xmlns="" name="more"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><circle class="fill" cx="4.5" cy="10" r="1.5"/><circle class="fill" cx="10" cy="10" r="1.5"/><circle class="fill" cx="15.5" cy="10" r="1.5"/></svg></icon>
     <icon xmlns="" name="close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></icon>
     <icon xmlns="" name="check"><svg xmlns="http://www.w3.org/2000/svg" data-icon="check" class="check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5 8 14l7.5-8"/></svg></icon>

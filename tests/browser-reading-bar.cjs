@@ -10,6 +10,271 @@ const screenshots = process.env.READING_BAR_SCREENSHOTS;
 const tocToggle = page => page.getByRole('button', {name: 'Table of contents', exact: true});
 const contents = page => page.locator('#reading-contents');
 const current = page => contents(page).locator('[aria-current="page"]');
+const widthToggle = page => page.getByRole('button', {name: 'Text width', exact: true});
+const em = 16;
+
+// Records the text width that the head script set before the body existed.
+function recordEarlyWidth() {
+  new MutationObserver((records, observer) => {
+    if (!document.body) return;
+    observer.disconnect();
+    window.cllEarlyWidth = document.documentElement.style.getPropertyValue('--cll-measure');
+  }).observe(document, {childList: true, subtree: true});
+}
+
+async function bodyWidth(page) {
+  return page.evaluate(() => getComputedStyle(document.body).maxWidth);
+}
+
+// The page follows the slider at the next animation frame.
+async function nextFrames(page) {
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
+async function widthState(page) {
+  await nextFrames(page);
+  const slider = page.getByRole('slider', {name: 'Text width'});
+  return {
+    value: await slider.inputValue(),
+    text: await slider.getAttribute('aria-valuetext'),
+    shown: await page.locator('#reading-width-value').textContent(),
+    reset: await page.getByRole('button', {name: 'Reset text width'}).isDisabled(),
+    body: await bodyWidth(page),
+    stored: await page.evaluate(() => localStorage.getItem('cll-width')),
+  };
+}
+
+// The text width setting: both ends, reload, Reset, and the 40em rule.
+async function textWidth(page, url, file) {
+  const slider = page.getByRole('slider', {name: 'Text width'});
+  const popup = page.locator('#reading-width');
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+  await widthToggle(page).click();
+  await popup.waitFor();
+  assert.deepEqual([await slider.getAttribute('min'), await slider.getAttribute('max'), await slider.getAttribute('step')],
+    ['30', '57', '1']);
+  assert.equal(await popup.getAttribute('role'), 'group');
+  assert.equal(await popup.locator('svg.i-page').count(), 2);
+  assert.deepEqual(await widthState(page),
+    {value: '38', text: '100%', shown: '100%', reset: true, body: 38 * em + 'px', stored: null});
+  // A disabled Reset shows no hover tint.
+  const resetBox0 = await page.getByRole('button', {name: 'Reset text width'}).boundingBox();
+  await page.mouse.move(resetBox0.x + resetBox0.width / 2, resetBox0.y + resetBox0.height / 2);
+  assert.equal(await page.locator('.reading-width-reset').evaluate(node => getComputedStyle(node).backgroundColor),
+    'rgba(0, 0, 0, 0)', 'A disabled Reset has no hover tint');
+  await page.mouse.move(5, 500);
+  const toggleBox = await widthToggle(page).boundingBox();
+  const popupBox = await popup.boundingBox();
+  assert.ok(Math.abs(popupBox.x + popupBox.width - toggleBox.x - toggleBox.width) < 1,
+    'The width pop-up must end under the right edge of its icon');
+
+  await slider.focus();
+  await page.keyboard.press('End');
+  assert.deepEqual(await widthState(page),
+    {value: '57', text: '150%', shown: '150%', reset: false, body: 57 * em + 'px', stored: '57'});
+  const text = await page.locator('main').boundingBox();
+  assert.ok(text.width > 55 * em, 'The text column must follow the setting');
+  // Two rows: the label, its value right after it, and Reset at the right
+  // end; then the slider. The tab order follows: Reset, then the slider.
+  const reset = page.getByRole('button', {name: 'Reset text width'});
+  const [labelBox, valueBox, resetBox, sliderBox, menuBox] = await Promise.all(
+    [page.locator('#reading-width-label'), page.locator('#reading-width-value'), reset, slider, popup].map(node => node.boundingBox()));
+  assert.ok(valueBox.x - (labelBox.x + labelBox.width) < em, 'The value follows its label');
+  assert.ok(Math.abs(valueBox.y + valueBox.height - labelBox.y - labelBox.height) < 0.25 * em, 'The value sits on the label line');
+  assert.ok(resetBox.y < labelBox.y + labelBox.height && resetBox.y + resetBox.height <= sliderBox.y + 0.5,
+    'Reset is on the top row, above the slider');
+  assert.ok(menuBox.x + menuBox.width - resetBox.x - resetBox.width < 1.5 * em, 'Reset is at the right end');
+  assert.equal(await popup.evaluate(node => node.children.length), 2, 'The width pop-up has two rows');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await reset.evaluate(node => node === document.activeElement), true, 'Reset comes before the slider');
+  await page.keyboard.press('Tab');
+  assert.equal(await slider.evaluate(node => node === document.activeElement), true, 'The slider follows Reset');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal((await widthState(page)).body, 56 * em + 'px');
+  await page.keyboard.press('Home');
+  assert.deepEqual(await widthState(page),
+    {value: '30', text: '79%', shown: '79%', reset: false, body: 30 * em + 'px', stored: '30'});
+
+  // The stored value applies before the body draws, also after a reload.
+  await page.addInitScript(recordEarlyWidth);
+  await page.reload();
+  if (!file || await page.evaluate(() => localStorage.getItem('cll-width')) !== null) {
+    assert.equal(await page.evaluate(() => window.cllEarlyWidth), '30em');
+    assert.equal(await bodyWidth(page), 30 * em + 'px');
+    await widthToggle(page).click();
+    assert.deepEqual(await widthState(page),
+      {value: '30', text: '79%', shown: '79%', reset: false, body: 30 * em + 'px', stored: '30'});
+  } else {
+    await widthToggle(page).click();
+    await slider.fill('30');
+  }
+
+  // At 40em or less the control is hidden and the stored value has no effect.
+  await page.keyboard.press('Escape');
+  for (const [width, shown, body] of [[40 * em, false, 38 * em], [40 * em + 1, true, 30 * em], [390, false, 38 * em]]) {
+    await page.setViewportSize({width, height: 900});
+    assert.equal(await widthToggle(page).isVisible(), shown, `Text width icon at ${width}px`);
+    assert.equal(await bodyWidth(page), body + 'px', `Text width at ${width}px`);
+  }
+  await page.setViewportSize({width: 1366, height: 900});
+
+  await widthToggle(page).click();
+  await page.getByRole('button', {name: 'Reset text width'}).click();
+  assert.deepEqual(await widthState(page),
+    {value: '38', text: '100%', shown: '100%', reset: true, body: 38 * em + 'px', stored: null});
+  assert.equal(await slider.evaluate(node => node === document.activeElement), true,
+    'Reset gives the focus back to the slider');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  assert.equal(await page.evaluate(() => window.cllEarlyWidth), '');
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+}
+
+// A width change keeps the reader's place: the paragraph at the top of the
+// text stays there, and the bar keeps naming the same section. On the
+// single page the text above would otherwise move by thousands of pixels.
+async function keepsPlace(page) {
+  const slider = page.getByRole('slider', {name: 'Text width'});
+  const place = () => page.evaluate(() => {
+    const node = document.querySelector('[data-place-probe]');
+    return {
+      top: node.getBoundingClientRect().top,
+      current: document.querySelector('#reading-contents [aria-current="location"]')?.getAttribute('href'),
+      title: document.querySelector('#reading-bar .reading-title').textContent.replace(/\s+/g, ' ').trim(),
+    };
+  });
+  // A paragraph two thirds down the page, its first line just under the bar.
+  await page.evaluate(() => {
+    const paragraphs = [...document.querySelectorAll('main p')].filter(node => node.getClientRects().length);
+    const node = paragraphs.find(node => node.getBoundingClientRect().top + scrollY > document.documentElement.scrollHeight * 2 / 3) || paragraphs.at(-1);
+    node.dataset.placeProbe = '';
+  });
+  // WebKit can restore the scroll position of an earlier reload late, so
+  // place the paragraph until it stays.
+  const bar = await page.locator('#reading-bar').evaluate(node => node.getBoundingClientRect().bottom);
+  let before;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await page.evaluate(bar => {
+      scrollBy(0, document.querySelector('[data-place-probe]').getBoundingClientRect().top - bar - 4);
+    }, bar);
+    await nextFrames(page);
+    await page.waitForTimeout(200);
+    before = await place();
+    if (Math.abs(before.top - bar - 4) < 1) break;
+  }
+  assert.ok(Math.abs(before.top - bar - 4) < 1, `The paragraph must start under the bar, at ${before.top}`);
+  const same = async (step) => {
+    await nextFrames(page);
+    await page.waitForTimeout(100);
+    const after = await place();
+    assert.ok(Math.abs(after.top - before.top) < 4, `${step}: the paragraph moved from ${before.top} to ${after.top}`);
+    assert.equal(after.current, before.current, `${step}: the current section`);
+    assert.equal(after.title, before.title, `${step}: the bar title`);
+  };
+  await widthToggle(page).click();
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await same('one step');
+  await page.keyboard.press('End');
+  await same('End');
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft');
+  await same('six quick steps');
+  await page.keyboard.press('Home');
+  await same('Home');
+  const box = await slider.boundingBox();
+  await page.mouse.move(box.x + 4, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, {steps: 8});
+  await page.mouse.up();
+  await same('a drag');
+  await page.getByRole('button', {name: 'Reset text width'}).click();
+  await same('Reset');
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => delete document.querySelector('[data-place-probe]').dataset.placeProbe);
+}
+
+// Each bar icon is tinted while its pop-up is open, and only then.
+async function tints(page) {
+  const shown = [];
+  for (const name of ['toc', 'width', 'theme', 'more']) {
+    const selector = `#reading-bar .reading-${name}-toggle`;
+    if (await page.locator(selector).isVisible()) shown.push(selector);
+  }
+  assert.ok(shown.length >= 1, 'At least one pop-up icon');
+  const tinted = async () => page.evaluate(selectors => selectors.filter(selector =>
+    getComputedStyle(document.querySelector(selector)).backgroundColor !== 'rgba(0, 0, 0, 0)'), shown);
+  const expect = async (want, step) => {
+    await page.mouse.move(5, 600);
+    await page.waitForFunction(([selectors, want]) => JSON.stringify(selectors.filter(selector =>
+      getComputedStyle(document.querySelector(selector)).backgroundColor !== 'rgba(0, 0, 0, 0)')) === JSON.stringify(want),
+      [shown, want], {timeout: 2000}).catch(() => {});
+    assert.deepEqual(await tinted(), want, step);
+  };
+  for (const selector of shown) {
+    await page.locator(selector).click();
+    await expect([selector], 'open ' + selector);
+    await page.keyboard.press('Escape');
+    await expect([], 'Escape closes ' + selector);
+  }
+  if (shown.length < 2) return;
+  await page.locator(shown[0]).click();
+  await expect([shown[0]], 'open ' + shown[0]);
+  await page.locator(shown[1]).click();
+  await expect([shown[1]], 'switch to ' + shown[1]);
+  await page.keyboard.press('Escape');
+  await expect([], 'Escape after a switch');
+}
+
+// The single page follows the section that reaches the top third of the window.
+async function followReader(page) {
+  const title = () => page.locator('#reading-bar .reading-title').evaluate(node =>
+    [...node.childNodes].filter(child => !child.matches?.('.reading-quiet')).map(child => child.textContent).join('').replace(/\s+/g, ' ').trim());
+  const marked = () => contents(page).locator('[aria-current]').evaluateAll(nodes =>
+    nodes.map(node => [node.getAttribute('href'), node.getAttribute('aria-current')]));
+  const bookTitle = (await page.locator('.book > .titlepage .title').first().textContent()).trim();
+  const settle = async (expected) => {
+    await page.waitForFunction(([href]) =>
+      document.querySelector('#reading-contents [aria-current="location"]')?.getAttribute('href') === href, [expected]);
+  };
+  await page.evaluate(() => scrollTo(0, 0));
+  await settle('#' + await page.locator('.book').getAttribute('id'));
+  assert.equal(await title(), bookTitle);
+
+  const place = async (id, offset) => page.evaluate(([id, offset]) => {
+    const target = document.getElementById(id);
+    scrollBy(0, target.getBoundingClientRect().top - (innerHeight / 3 + offset));
+  }, [id, offset]);
+  await place('section-reading-inline', -20);
+  await settle('#section-reading-inline');
+  assert.equal(await title(), '2.2.1. A subsection on the same page');
+  assert.deepEqual(await marked(), [['#section-reading-inline', 'location']]);
+  await place('section-reading-inline', 20);
+  await settle('#section-reading-navigation');
+  assert.equal(await title(), '2.2. Reading navigation');
+  assert.deepEqual(await marked(), [['#section-reading-navigation', 'location']]);
+  // The bar keeps the language of a Lojban title.
+  await place('chapter-language-boundaries', -5);
+  await settle('#chapter-language-boundaries');
+  assert.equal(await title(), 'Chapter 4. Effective language for coi');
+  assert.equal(await page.locator('#reading-bar .reading-title [lang="jbo"]').textContent(), 'coi');
+  assert.equal(await page.locator('#reading-bar .reading-title [id]').count(), 0);
+
+  await place('section-reading-navigation', -20);
+  await settle('#section-reading-navigation');
+  await tocToggle(page).click();
+  await contents(page).waitFor();
+  const entry = contents(page).locator('[aria-current="location"]');
+  assert.equal(await entry.evaluate(node => node.closest('details').open), true);
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('#reading-contents');
+    const row = panel.querySelector('[aria-current]').getBoundingClientRect();
+    const list = panel.querySelector('ol').getBoundingClientRect();
+    return row.top >= list.top - 1 && row.bottom <= list.bottom + 1;
+  });
+  await contents(page).getByRole('button', {name: 'Close contents'}).click();
+  await contents(page).waitFor({state: 'hidden'});
+}
 
 async function checkFocus(locator) {
   assert.deepEqual(await locator.evaluate(node => {
@@ -39,6 +304,14 @@ async function keyboard(page) {
     await page.keyboard.press('Tab');
     await checkFocus(page.getByRole('navigation', {name: 'Book'}).getByRole('link', {name}));
   }
+  await page.keyboard.press('Tab');
+  await checkFocus(widthToggle(page));
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await checkFocus(page.getByRole('slider', {name: 'Text width'}));
+  await page.keyboard.press('Escape');
+  await page.locator('#reading-width').waitFor({state: 'hidden'});
+  await checkFocus(widthToggle(page));
   await page.keyboard.press('Tab');
   const {toggle, menu} = themeControls(page);
   await checkFocus(toggle);
@@ -124,14 +397,52 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
       await keyboard(page);
     }
     if (single) await originalLandmarks(page, url, single);
+    if (!flags.noScript && !narrow && !flags.forced && colorScheme === 'light') {
+      if (single) await followReader(page);
+      await textWidth(page, url, url.startsWith('file:'));
+      if (single) await keepsPlace(page);
+    }
+    if (single && flags.noScript) {
+      assert.equal(await contents(page).locator('[aria-current]').count(), 0);
+    }
+    if (narrow || flags.noScript) {
+      assert.equal(await widthToggle(page).isVisible(), false);
+    }
 
+    // The observer reports the reader's position after the first layout.
+    if (single && !flags.noScript) await contents(page).locator('[aria-current="location"]').waitFor({state: 'attached'});
+    if (!flags.forced) await tints(page);
     await tocToggle(page).click();
     await contents(page).waitFor();
     assert.equal(await contents(page).getAttribute('role'), 'doc-toc');
+    if (!flags.forced) {
+      // With script, no screen :has() rule applies in any style sheet: in
+      // Chromium it restyles the whole single page after every change to
+      // the bar title. A file: page cannot read its style rules.
+      if (url.startsWith('http')) assert.deepEqual(await page.evaluate(() => {
+        const active = [];
+        const inert = media => /scripting:\s*none/.test(media) || /^\s*print\s*$/.test(media);
+        const walk = (rules, media, where) => {
+          for (const rule of rules) {
+            if (rule.selectorText?.includes(':has(') && !inert(media)) active.push(where + ': ' + rule.selectorText);
+            if (rule.cssRules) walk(rule.cssRules, rule.conditionText ? media + ' ' + rule.conditionText : media, where);
+          }
+        };
+        let read = 0;
+        for (const sheet of document.styleSheets) {
+          walk(sheet.cssRules, sheet.media.mediaText, sheet.href || 'inline style');
+          read++;
+        }
+        if (read < 4) active.push('only ' + read + ' style sheets');
+        return active;
+      }), []);
+    }
     const chapters = contents(page).locator('details');
     if (single) {
       assert.ok(await chapters.count() >= 2);
-      assert.equal(await contents(page).locator('details[open]').count(), 0);
+      // Only the chapter of the current section opens.
+      assert.equal(await contents(page).locator('details[open]').count(),
+        await contents(page).locator('details [aria-current="location"]').count());
     } else {
       assert.equal(await chapters.count(), 1);
       assert.equal(await chapters.first().getAttribute('open'), 'open');

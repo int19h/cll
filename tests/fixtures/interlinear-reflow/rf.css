@@ -1,0 +1,47 @@
+@supports (width: 1ch) and (width: calc(1em - 1px)) {
+  @media screen {
+    div.rfw { overflow: hidden; }
+    table.rf { display: block; position: relative; }
+    table.rf > tbody { display: block; }
+
+    table.rf tr.w {
+      display: block;
+      line-height: 0;
+      text-align: left;
+      font-style: normal;
+      font-weight: normal;
+      margin-left: calc(-0.4em - 1px);
+    }
+    table.rf tr.a { position: absolute; top: 0; left: 0; right: 0; }
+
+    table.rf tr.w > td {
+      display: inline-block;
+      vertical-align: top;
+      box-sizing: content-box;
+      height: 1.25em;
+      line-height: 1.25;
+      white-space: nowrap;
+      padding: 0.2em 0.15em 0.2em 0.4em;
+      border-left-width: 1px;
+      border-left-style: dotted;
+      border-right: 0;
+    }
+    table.rf tr.jbo > td > span.c { font-style: italic; }
+    table.rf tr.gloss > td > span.c { font-weight: bold; }
+
+    table.rf.n1 tr.w > td { margin-bottom: 0.5em; }
+    table.rf.n2 tr.w > td { margin-bottom: 2.15em; }
+    table.rf.n3 tr.w > td { margin-bottom: 3.8em; }
+    table.rf.n4 tr.w > td { margin-bottom: 5.45em; }
+    table.rf.n1 tr.w { margin-bottom: -0.5em; }
+    table.rf.n2 tr.w { margin-bottom: -2.15em; }
+    table.rf.n3 tr.w { margin-bottom: -3.8em; }
+    table.rf.n4 tr.w { margin-bottom: -5.45em; }
+    table.rf tr.r2 { padding-top: 1.65em; }
+    table.rf tr.r3 { padding-top: 3.3em; }
+    table.rf tr.r4 { padding-top: 4.95em; }
+
+    table.rf tr.x { display: block; }
+    table.rf tr.x > td { display: block; border: 0; }
+  }
+}

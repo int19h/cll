@@ -61,6 +61,17 @@
     </example>
     <para xml:id="language-prose-citation">It forms <phrase xml:lang="jbo">zo si</phrase> (<quote>the word <phrase xml:lang="jbo">si</phrase></quote>).</para>
     <para xml:id="language-connective-pattern">Rule 52 uses <quote>gihek [stag] <phrase xml:lang="jbo">bo</phrase></quote>.</para>
+    <para xml:id="language-placeholder-pattern"><jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> me <phrase role="example-label" xml:lang="en">sumti</phrase> me'u</jbophrase></para>
+    <cmavo-list xml:id="language-annotation-cell">
+      <cmavo-entry><cmavo>coi</cmavo><gismu>[<phrase role="example-label" xml:lang="en">cmavo:</phrase> mi]</gismu></cmavo-entry>
+    </cmavo-list>
+    <example xml:id="language-annotated-speaker">
+      <title>Dialogue</title>
+      <interlinear-gloss>
+        <jbo><phrase role="example-label" xml:lang="en">A:</phrase> mi klama</jbo>
+        <gloss>A: I go.</gloss>
+      </interlinear-gloss>
+    </example>
     <example xml:id="language-lojbanization">
       <title>Borrowing</title>
       <lojbanization>
@@ -97,6 +108,7 @@
         <tertiary>German <phrase xml:lang="de">ß</phrase> in words</tertiary>
       </indexterm>
       <indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary></indexterm>
+      <indexterm type="general"><primary>dropping &quot;KEhE&quot;</primary></indexterm>
       <indexterm type="general"><primary>jeks</primary>
         <secondary>compared with geks</secondary>
       </indexterm>

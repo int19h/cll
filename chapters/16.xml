@@ -918,7 +918,7 @@
       which were casually mentioned at the beginning of this Section. In fact,
       <jbophrase>ro prenu</jbophrase>, a so-called
       <quote>indefinite description</quote>, is shorthand for
-      <jbophrase>ro DA poi prenu</jbophrase>, where
+      <jbophrase>ro <phrase role="example-label" xml:lang="en">DA</phrase> poi prenu</jbophrase>, where
       <quote>DA</quote>
       represents a fictitious variable that hasn't been used yet and will not be used in future. (Even if all three of
       <valsi>da</valsi>,
@@ -1091,7 +1091,7 @@
       <jbophrase>la .djan. cu batci la .spat.</jbophrase>
       raises none.
     </para>
-    <para>Scope questions arise only for genuinely quantified terms. These are bare <jbophrase>PA broda</jbophrase> (which is <jbophrase>PA da poi broda</jbophrase>), and descriptions with an <emphasis>explicit outer</emphasis> quantifier, like <jbophrase>re lo ci mlatu</jbophrase>. You can group those in termsets exactly as you can the variables above. When both quantifiers are <valsi>ro</valsi>, the grouping doesn't matter, because universal claims are independent of order:</para>
+    <para>Scope questions arise only for genuinely quantified terms. These are bare <jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> broda</jbophrase> (which is <jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> da poi broda</jbophrase>), and descriptions with an <emphasis>explicit outer</emphasis> quantifier, like <jbophrase>re lo ci mlatu</jbophrase>. You can group those in termsets exactly as you can the variables above. When both quantifiers are <valsi>ro</valsi>, the grouping doesn't matter, because universal claims are independent of order:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-MADY">
       <title><anchor xml:id="c16e7d6" /></title>
 

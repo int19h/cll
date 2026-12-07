@@ -2229,12 +2229,12 @@
       The ratified definitions of the descriptors (gadri) depend on this
       <quote>among</quote>
       reading. They expand
-      <jbophrase>lo PA sumti</jbophrase>
+      <jbophrase>lo <phrase role="example-label" xml:lang="en">PA sumti</phrase></jbophrase>
       as
-      <jbophrase>lo PA me sumti</jbophrase>. They expand a quantified term
-      <jbophrase>PA sumti</jbophrase>
+      <jbophrase>lo <phrase role="example-label" xml:lang="en">PA</phrase> me <phrase role="example-label" xml:lang="en">sumti</phrase></jbophrase>. They expand a quantified term
+      <jbophrase><phrase role="example-label" xml:lang="en">PA sumti</phrase></jbophrase>
       as
-      <jbophrase>PA da poi ke'a me sumti</jbophrase>
+      <jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> da poi ke'a me <phrase role="example-label" xml:lang="en">sumti</phrase></jbophrase>
       (see
       <xref linkend="section-quantified-descriptions" />).
     </para>

@@ -27,6 +27,9 @@ FIXTURE = {
     'language-prose-citation': [('It forms', 'en'), ('zo si', 'jbo'), ('( “ the word', 'en'),
                                  ('si', 'jbo'), ('” ).', 'en')],
     'language-connective-pattern': [('Rule 52 uses “ gihek [stag]', 'en'), ('bo', 'jbo'), ('” .', 'en')],
+    'language-placeholder-pattern': [('PA', 'en'), ("me", 'jbo'), ('sumti', 'en'), ("me'u", 'jbo')],
+    'language-annotation-cell': [('coi [', 'jbo'), ('cmavo:', 'en'), ('mi]', 'jbo')],
+    'language-annotated-speaker': [('A:', 'en'), ('mi klama', 'jbo'), ('A: I go.', 'en')],
     'language-lojbanization': [('brie', 'fr'), ('(from French)', 'en'), ('bri', 'jbo'), ('(Lojbanize)', 'en')],
     'language-lujvo': [("bralo'i", 'jbo'), ('ship', 'en')],
     'language-pronunciation': [('coi do', 'jbo'), ('Say hello.', 'en')],
@@ -38,6 +41,7 @@ FIXTURE = {
                                 ('(name)', 'en'), ('.xirik. bu', 'jbo')],
 }
 INDEX_LABELS = {
+    'dropping "KEhE"': [('dropping "KEhE"', 'en')],
     'jeks': [('jeks', 'en')],
     'compared with geks': [('compared with geks', 'en')],
     'modal sumti': [('modal sumti', 'en')],
@@ -75,6 +79,53 @@ TRANSLATED_DIALECT = re.compile(r"in the (\S+) dialect\b")
 
 def classes(node):
     return node.get('class', '').split()
+
+
+ABSENT_LETTERS = re.compile(r'[hqw]', re.I)
+LETTER_TOKEN = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*")
+UPPERCASE_TOKEN = re.compile(r"(?<![\w,.'])[A-Z][A-Zh]*(?![\w,.'])")
+ANNOTATION_LABEL = re.compile(r"(?<![\w'’])[a-z]+(?:['’][a-z]+)*:")
+LETTERAL_EXCEPTIONS = {
+    'section-orthography': 'O',
+    'section-oddball-orthographies': 'h',
+    'section-cmevla': 'h',
+}
+
+
+def check_lojban_spelling(root, name, attribute, failures):
+    """Catch visible metalanguage in Lojban text, including generated index labels."""
+    def check_text(value, lang, location, pronunciation, letteral_exception):
+        if not value or lang != 'jbo' or value.strip() == letteral_exception:
+            return
+        for token in LETTER_TOKEN.finditer(value):
+            word = token[0]
+            if ABSENT_LETTERS.search(word):
+                failures.add((name, location, attribute, word, 'has a letter outside the Lojban alphabet'))
+        if not pronunciation:
+            for token in UPPERCASE_TOKEN.findall(value):
+                failures.add((name, location, attribute, token, 'is an uppercase token in Lojban text'))
+        for token in ANNOTATION_LABEL.findall(value):
+            failures.add((name, location, attribute, token, 'is an annotation label in Lojban text'))
+
+    def visit(node, lang=None, pronunciation=False, section=None):
+        if not node.tag.startswith('{http://www.w3.org/1999/xhtml}'):
+            return
+        kind = node.tag.rsplit('}', 1)[-1]
+        if kind in {'head', 'script', 'style'}:
+            return
+        lang = node.get(attribute, lang)
+        roles = classes(node)
+        pronunciation = pronunciation or 'pronunciation-jbo' in roles
+        section = node.get('id', section) if kind == 'section' else section
+        letteral_exception = LETTERAL_EXCEPTIONS.get(section) if 'foreignphrase' in roles else None
+        location = f'element {numbers[node]}'
+        check_text(node.text, lang, location, pronunciation, letteral_exception)
+        for child in node:
+            visit(child, lang, pronunciation, section=section)
+            check_text(child.tail, lang, location, pronunciation, letteral_exception=None)
+
+    numbers = {node: number for number, node in enumerate(root.iter(), 1)}
+    visit(root)
 
 
 def text_with_languages(runs):
@@ -246,6 +297,8 @@ def check(path, fixture):
             continue
         root = ET.fromstring(data)
         citations += english_row_citations(root, name, failures)
+        for attribute in ('lang', XML_LANG):
+            check_lojban_spelling(root, name, attribute, failures)
         parents = {child: parent for parent in root.iter() for child in parent}
         for number, node in enumerate(root.iter(), 1):
             if node.tag.endswith('}p') and 'jbophrase' not in classes(node):

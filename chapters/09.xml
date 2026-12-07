@@ -3153,7 +3153,7 @@
     </example>
     <para role="indent">In <xref linkend="example-random-id-1UGf" />, <valsi>bai</valsi> is made sticky, and so Frank's compelling applies to every following bridi. The modal <valsi>bau</valsi> is not sticky, and so the language may vary from bridi to bridi; if it isn't specified in a particular bridi, no assumption can safely be made about its value.</para>
     <para><indexterm type="general"><primary>sticky modals</primary><secondary>canceling</secondary>
-      </indexterm>To cancel stickiness, use the form <jbophrase>BAI ki ku</jbophrase>, which stops any modal value for the specified BAI from being passed to the next bridi. To cancel stickiness for all modals at once, and also for any sticky tenses that exist (<valsi>ki</valsi> is used for both modals and tenses), use <valsi>ki</valsi> by itself, either before the selbri or (in the form <jbophrase>ki ku</jbophrase>) anywhere in the bridi:</para>
+      </indexterm>To cancel stickiness, use the form <jbophrase><phrase role="example-label" xml:lang="en">BAI</phrase> ki ku</jbophrase>, which stops any modal value for the specified BAI from being passed to the next bridi. To cancel stickiness for all modals at once, and also for any sticky tenses that exist (<valsi>ki</valsi> is used for both modals and tenses), use <valsi>ki</valsi> by itself, either before the selbri or (in the form <jbophrase>ki ku</jbophrase>) anywhere in the bridi:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-sYdo">
       <title><anchor xml:id="c9e14d3" /></title>
 

@@ -89,9 +89,9 @@
   <xsl:param name="generate.consistent.ids" select="1"/>
   <xsl:param name="autolink.index.see" select="0"/>
 
-  <!-- A cited form wraps text that used to be part of its parent's text
-       node. Keep it out of DocBook's automatic numbering so links to
-       later indexed words do not acquire different fragments. -->
+  <!-- A cited form or an example label wraps text that used to be part
+       of its parent's text node. Keep these spans out of DocBook's
+       numbering so later indexed words keep their existing fragments. -->
   <xsl:template name="object.id">
     <xsl:param name="object" select="."/>
     <xsl:choose>
@@ -100,13 +100,13 @@
       <xsl:when test="$generate.consistent.ids != 0">
         <xsl:for-each select="$object">
           <xsl:choose>
-            <xsl:when test="ancestor-or-self::phrase[contains(concat(' ', normalize-space(@role), ' '), ' cited-form ')]">
+            <xsl:when test="ancestor-or-self::phrase[contains(concat(' ', normalize-space(@role), ' '), ' cited-form ') or contains(concat(' ', normalize-space(@role), ' '), ' example-label ')]">
               <xsl:text>id-cited-form-</xsl:text>
               <xsl:number level="multiple" count="*"/>
             </xsl:when>
             <xsl:otherwise>
               <xsl:text>id-</xsl:text>
-              <xsl:number level="multiple" count="*[not(self::phrase[contains(concat(' ', normalize-space(@role), ' '), ' cited-form ')])]"/>
+              <xsl:number level="multiple" count="*[not(self::phrase[contains(concat(' ', normalize-space(@role), ' '), ' cited-form ') or contains(concat(' ', normalize-space(@role), ' '), ' example-label ')])]"/>
             </xsl:otherwise>
           </xsl:choose>
         </xsl:for-each>

@@ -1568,17 +1568,17 @@
       <title><anchor xml:id="c7e6d10" /></title>
 
       <interlinear-gloss>
-        <jbo>A: mi ba klama lo zarci</jbo>
+        <jbo><phrase role="example-label" xml:lang="en">A:</phrase> mi ba klama lo zarci</jbo>
         <gloss>A: I [future] go-to the store.</gloss>
         <natlang>A: I am going to the store.</natlang>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>B: mi nelci lo si'o mi go'i</jbo>
+        <jbo><phrase role="example-label" xml:lang="en">B:</phrase> mi nelci lo si'o mi go'i</jbo>
         <gloss>B: I like the concept-of I [repeat-last-bridi].</gloss>
         <natlang>B: I like the idea of my going.</natlang>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>A: do go'e</jbo>
+        <jbo><phrase role="example-label" xml:lang="en">A:</phrase> do go'e</jbo>
         <gloss>A: You [repeat-last-bridi-but-one].</gloss>
         <natlang>A: You'll go, too.</natlang>
       </interlinear-gloss>

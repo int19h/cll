@@ -3725,7 +3725,7 @@
     <cmavo-list>
       <cmavo-entry>
         <cmavo>mi'e</cmavo>
-        <gismu>[<phrase role="example-label" xml:lang="en">cmavo:</phrase> mi]</gismu>
+        <gismu xml:lang="en">[<phrase role="example-label" xml:lang="en">cmavo:</phrase> <phrase role="cited-form" xml:lang="jbo">mi</phrase>]</gismu>
         <attitudinal-scale point="sai">self-identification</attitudinal-scale>
         <attitudinal-scale point="nai">non-identification</attitudinal-scale>
       </cmavo-entry>

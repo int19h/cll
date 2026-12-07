@@ -61,6 +61,13 @@
     </example>
     <para xml:id="language-prose-citation">It forms <phrase xml:lang="jbo">zo si</phrase> (<quote>the word <phrase xml:lang="jbo">si</phrase></quote>).</para>
     <para xml:id="language-connective-pattern">Rule 52 uses <quote>gihek [stag] <phrase xml:lang="jbo">bo</phrase></quote>.</para>
+    <informaltable xml:id="language-grammar-template">
+      <tr><td><grammar-template>X <phrase role="cited-form" xml:lang="jbo">.i</phrase> BAI <phrase role="cited-form" xml:lang="jbo">bo</phrase> Y</grammar-template></td></tr>
+    </informaltable>
+    <para xml:id="language-grammar-frame"><jbophrase>ke ... ke'e</jbophrase></para>
+    <cmavo-list xml:id="language-pseudo-cmavo">
+      <cmavo-entry><pseudo-cmavo xml:lang="en">[N]<phrase role="cited-form" xml:lang="jbo">roi</phrase></pseudo-cmavo></cmavo-entry>
+    </cmavo-list>
     <para xml:id="language-placeholder-pattern"><jbophrase><phrase role="example-label" xml:lang="en">PA</phrase> me <phrase role="example-label" xml:lang="en">sumti</phrase> me'u</jbophrase></para>
     <cmavo-list xml:id="language-annotation-cell">
       <cmavo-entry><cmavo>coi</cmavo><gismu>[<phrase role="example-label" xml:lang="en">cmavo:</phrase> mi]</gismu></cmavo-entry>

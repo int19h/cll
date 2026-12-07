@@ -4688,7 +4688,7 @@
       <indexterm type="lojban-word"><primary>ma'o</primary><secondary>potential ambiguity caveat</secondary>
       </indexterm>
       There is a potential semantic ambiguity in
-      <jbophrase>ma'o fy. [te'u]</jbophrase>
+      <jbophrase>ma'o fy. <phrase role="example-label" xml:lang="en">[</phrase>te'u<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
       if
       <valsi>fy.</valsi>
       is already in use as a variable: it comes to mean

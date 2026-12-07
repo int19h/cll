@@ -892,7 +892,7 @@
     </definition>
     <para>
       Note: the best way to express the <place>x2</place> places of abstract sumti is to use something like
-      <jbophrase>lo ni ... kei be</jbophrase>. See
+      <jbophrase>lo ni <phrase role="example-label" xml:lang="en">...</phrase> kei be</jbophrase>. See
       <xref linkend="example-random-id-zvfX" />
       for the use of this construction.
     </para>
@@ -1037,7 +1037,7 @@
       is an instance of improperly marked
       <quote>sumti raising</quote>, a concept discussed further in
       <xref linkend="section-sumti-raising" />, a properly marked sumti-raising would be
-      <jbophrase>mi djuno tu'a lo nu la .frank. cu bebna [kei]</jbophrase>).
+      <jbophrase>mi djuno tu'a lo nu la .frank. cu bebna <phrase role="example-label" xml:lang="en">[</phrase>kei<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>).
     </para>
     <para>Try again:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-oCgP">
@@ -1128,7 +1128,7 @@
       </indexterm>
       <indexterm type="general"><primary>linguistic behavior</primary></indexterm>
       and
-      <jbophrase>lo se du'u ...</jbophrase>
+      <jbophrase>lo se du'u <phrase role="example-label" xml:lang="en">...</phrase></jbophrase>
       is very useful in filling places of selbri which refer to speaking, writing, or other linguistic behavior regarding bridi:
     </para>
 

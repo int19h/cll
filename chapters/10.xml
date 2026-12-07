@@ -3250,19 +3250,19 @@
       <tr>
         <td>subordinate</td>
         <td>
-          <grammar-template>X TENSE lo nu Y</grammar-template>
+          <grammar-template>X TENSE <phrase role="cited-form" xml:lang="jbo">lo</phrase> <phrase role="cited-form" xml:lang="jbo">nu</phrase> Y</grammar-template>
         </td>
       </tr>
       <tr>
         <td>afterthought coordinate</td>
         <td>
-          <grammar-template>Y .i+TENSE+bo X</grammar-template>
+          <grammar-template>Y <phrase role="cited-form" xml:lang="jbo">.i</phrase>+TENSE+<phrase role="cited-form" xml:lang="jbo">bo</phrase> X</grammar-template>
         </td>
       </tr>
       <tr>
         <td>forethought coordinate</td>
         <td>
-          <grammar-template>TENSE+gi Y gi X</grammar-template>
+          <grammar-template>TENSE+<phrase role="cited-form" xml:lang="jbo">gi</phrase> Y <phrase role="cited-form" xml:lang="jbo">gi</phrase> X</grammar-template>
         </td>
       </tr>
     </informaltable>
@@ -3273,19 +3273,19 @@
       <tr>
         <td>subordinate</td>
         <td>
-          <grammar-template>X ZAhO lo nu Y</grammar-template>
+          <grammar-template>X ZAhO <phrase role="cited-form" xml:lang="jbo">lo</phrase> <phrase role="cited-form" xml:lang="jbo">nu</phrase> Y</grammar-template>
         </td>
       </tr>
       <tr>
         <td>afterthought coordinate</td>
         <td>
-          <grammar-template>X .i+ZAhO+bo Y</grammar-template>
+          <grammar-template>X <phrase role="cited-form" xml:lang="jbo">.i</phrase>+ZAhO+<phrase role="cited-form" xml:lang="jbo">bo</phrase> Y</grammar-template>
         </td>
       </tr>
       <tr>
         <td>forethought coordinate</td>
         <td>
-          <grammar-template>ZAhO+gi X gi Y</grammar-template>
+          <grammar-template>ZAhO+<phrase role="cited-form" xml:lang="jbo">gi</phrase> X <phrase role="cited-form" xml:lang="jbo">gi</phrase> Y</grammar-template>
         </td>
       </tr>
     </informaltable>
@@ -4391,17 +4391,17 @@
     <simplelist>
       <member>
         <grammar-template>
-          X .i BAI bo Y
+          X <phrase role="cited-form" xml:lang="jbo">.i</phrase> BAI <phrase role="cited-form" xml:lang="jbo">bo</phrase> Y
       </grammar-template>
       </member>
       <member>
         <grammar-template>
-          BAI gi Y gi X
+          BAI <phrase role="cited-form" xml:lang="jbo">gi</phrase> Y <phrase role="cited-form" xml:lang="jbo">gi</phrase> X
       </grammar-template>
       </member>
       <member>
         <grammar-template>
-          X BAI lo nu Y
+          X BAI <phrase role="cited-form" xml:lang="jbo">lo</phrase> <phrase role="cited-form" xml:lang="jbo">nu</phrase> Y
       </grammar-template>
       </member>
     </simplelist>
@@ -4413,21 +4413,21 @@
     <simplelist>
       <member>
         <grammar-template>
-          X .i TENSE bo Y
+          X <phrase role="cited-form" xml:lang="jbo">.i</phrase> TENSE <phrase role="cited-form" xml:lang="jbo">bo</phrase> Y
       </grammar-template>
       </member>
       <member>
         <grammar-template>
-          TENSE gi X gi Y
+          TENSE <phrase role="cited-form" xml:lang="jbo">gi</phrase> X <phrase role="cited-form" xml:lang="jbo">gi</phrase> Y
       </grammar-template>
       </member>
       <member>
         <grammar-template>
-          Y TENSE lo nu X
+          Y TENSE <phrase role="cited-form" xml:lang="jbo">lo</phrase> <phrase role="cited-form" xml:lang="jbo">nu</phrase> X
       </grammar-template>
       </member>
     </simplelist>
-    <para>neglecting the question of what is claimed. (ZAhO tenses are again the exception. Because their sumtcita interpretation is reversed, the subordinate mate of the two connective schemata is <grammar-template>X ZAhO lo nu Y</grammar-template>, with the sentences in the same order: see <xref linkend="section-tense-connection" />.) In the modal sentence schemata, the modal tag is always followed by Y, the sentence representing the event in the <place>x1</place> place of the gismu that underlies the BAI. In the tensed sentences, no such simple rule exists.</para>
+    <para>neglecting the question of what is claimed. (ZAhO tenses are again the exception. Because their sumtcita interpretation is reversed, the subordinate mate of the two connective schemata is <grammar-template>X ZAhO <phrase role="cited-form" xml:lang="jbo">lo</phrase> <phrase role="cited-form" xml:lang="jbo">nu</phrase> Y</grammar-template>, with the sentences in the same order: see <xref linkend="section-tense-connection" />.) In the modal sentence schemata, the modal tag is always followed by Y, the sentence representing the event in the <place>x1</place> place of the gismu that underlies the BAI. In the tensed sentences, no such simple rule exists.</para>
   </section>
   <section xml:id="section-tense-questions">
     <title><anchor xml:id="c10s24" />Tense questions: <valsi>cu'e</valsi></title>
@@ -4738,7 +4738,7 @@
               <description>once</description>
             </cmavo-entry>
             <cmavo-entry>
-              <pseudo-cmavo>[<phrase role="example-label" xml:lang="en">N</phrase>]roi</pseudo-cmavo>
+              <pseudo-cmavo xml:lang="en">[<phrase role="example-label" xml:lang="en">N</phrase>]<phrase role="cited-form" xml:lang="jbo">roi</phrase></pseudo-cmavo>
               <description>[N] times</description>
             </cmavo-entry>
             <cmavo-entry>
@@ -4754,7 +4754,7 @@
               <description>the second time</description>
             </cmavo-entry>
             <cmavo-entry>
-              <pseudo-cmavo>[<phrase role="example-label" xml:lang="en">N</phrase>]re'u</pseudo-cmavo>
+              <pseudo-cmavo xml:lang="en">[<phrase role="example-label" xml:lang="en">N</phrase>]<phrase role="cited-form" xml:lang="jbo">re'u</phrase></pseudo-cmavo>
               <description>the [N]th time</description>
             </cmavo-entry>
           </cmavo-list>

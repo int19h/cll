@@ -376,7 +376,8 @@ $document.css('jbophrase').each do |node|
           term = %Q{<glossterm role="valsi" linkend="valsi-#{slugify(part)}">#{part}</glossterm>}
           %Q{<indexterm type="lojban-word"><primary role="valsi">#{part}</primary></indexterm>#{term}}
         else
-          part
+          # The ellipsis is notation; each neighbouring word keeps its link.
+          part.sub(/\.\.\.|…/) { |notation| %Q{<phrase role="example-label" xml:lang="en">#{notation}</phrase>} }
         end
       end
     end

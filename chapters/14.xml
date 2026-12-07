@@ -749,7 +749,7 @@
       </indexterm>
       The full syntax of ijeks, therefore, is:
     </para>
-    <grammar-template>.i [na] [se] JA [nai]
+    <grammar-template><phrase role="cited-form" xml:lang="jbo">.i</phrase> [<phrase role="cited-form" xml:lang="jbo">na</phrase>] [<phrase role="cited-form" xml:lang="jbo">se</phrase>] JA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>where the cmavo in brackets are optional.</para>
   </section>
@@ -999,7 +999,7 @@
       The syntax of geks is:
     </para>
     <grammar-template>
-      [se] GA [nai]
+      [<phrase role="cited-form" xml:lang="jbo">se</phrase>] GA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>
       <indexterm type="lojban-word"><primary>nai</primary></indexterm>
@@ -1011,7 +1011,7 @@
 
     <grammar-template>
       <valsi>gi</valsi>
-      [nai]
+      [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
   </section>
   <section xml:id="section-sumti-connection">
@@ -1729,7 +1729,7 @@
     <example role="interlinear-gloss-example" xml:id="example-random-id-RfIR">
       <title><anchor xml:id="c14e9d8" /></title>
 
-      <jbophrase>mi klama lo zarci [vau] gi'e nelci la .djan. [vau] [vau]</jbophrase>
+      <jbophrase>mi klama lo zarci <phrase role="example-label" xml:lang="en">[</phrase>vau<phrase role="example-label" xml:lang="en">]</phrase> gi'e nelci la .djan. <phrase role="example-label" xml:lang="en">[</phrase>vau<phrase role="example-label" xml:lang="en">]</phrase> <phrase role="example-label" xml:lang="en">[</phrase>vau<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
     </example>
     <para role="noindent">
       where the double
@@ -1815,7 +1815,7 @@
     </para>
 
     <grammar-template>
-      [na] [se] GIhA [nai]
+      [<phrase role="cited-form" xml:lang="jbo">na</phrase>] [<phrase role="cited-form" xml:lang="jbo">se</phrase>] GIhA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>which is exactly parallel to the syntax of eks.</para>
   </section>
@@ -2358,7 +2358,7 @@
       The syntax of jeks is:
     </para>
     <grammar-template>
-      [na] [se] JA [nai]
+      [<phrase role="cited-form" xml:lang="jbo">na</phrase>] [<phrase role="cited-form" xml:lang="jbo">se</phrase>] JA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>parallel to eks and giheks.</para>
 
@@ -2375,7 +2375,7 @@
       </indexterm>
     </para>
     <grammar-template>
-      [se] GUhA [nai]
+      [<phrase role="cited-form" xml:lang="jbo">se</phrase>] GUhA [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
     </grammar-template>
     <para>
       <indexterm type="general"><primary>logical connection</primary><secondary>of tanru as opposed to bridi-tail</secondary>
@@ -3783,17 +3783,17 @@
       <itemizedlist>
         <listitem>
           <para>
-            [se] JOI  [nai]
+            [<phrase role="cited-form" xml:lang="jbo">se</phrase>] JOI  [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
           </para>
         </listitem>
         <listitem>
           <para>
-            [se] BIhI [nai]
+            [<phrase role="cited-form" xml:lang="jbo">se</phrase>] BIhI [<phrase role="cited-form" xml:lang="jbo">nai</phrase>]
           </para>
         </listitem>
         <listitem>
           <para>
-            GAhO [se] BIhI [nai] GAhO
+            GAhO [<phrase role="cited-form" xml:lang="jbo">se</phrase>] BIhI [<phrase role="cited-form" xml:lang="jbo">nai</phrase>] GAhO
           </para>
         </listitem>
       </itemizedlist>
@@ -3833,17 +3833,17 @@
       <itemizedlist>
         <listitem>
           <para>
-            [se] JOI  [nai] GI
+            [<phrase role="cited-form" xml:lang="jbo">se</phrase>] JOI  [<phrase role="cited-form" xml:lang="jbo">nai</phrase>] GI
           </para>
         </listitem>
         <listitem>
           <para>
-            [se] BIhI [nai] GI
+            [<phrase role="cited-form" xml:lang="jbo">se</phrase>] BIhI [<phrase role="cited-form" xml:lang="jbo">nai</phrase>] GI
           </para>
         </listitem>
         <listitem>
           <para>
-            GAhO [se] BIhI [nai] GAhO GI
+            GAhO [<phrase role="cited-form" xml:lang="jbo">se</phrase>] BIhI [<phrase role="cited-form" xml:lang="jbo">nai</phrase>] GAhO GI
           </para>
         </listitem>
       </itemizedlist>

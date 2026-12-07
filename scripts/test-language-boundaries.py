@@ -3,6 +3,7 @@
 
 import argparse
 from copy import deepcopy
+from functools import cache
 from importlib import import_module
 from pathlib import Path
 import re
@@ -27,6 +28,9 @@ FIXTURE = {
     'language-prose-citation': [('It forms', 'en'), ('zo si', 'jbo'), ('( “ the word', 'en'),
                                  ('si', 'jbo'), ('” ).', 'en')],
     'language-connective-pattern': [('Rule 52 uses “ gihek [stag]', 'en'), ('bo', 'jbo'), ('” .', 'en')],
+    'language-grammar-template': [('X', 'en'), ('.i', 'jbo'), ('BAI', 'en'), ('bo', 'jbo'), ('Y', 'en')],
+    'language-grammar-frame': [('ke', 'jbo'), ('...', 'en'), ("ke'e", 'jbo')],
+    'language-pseudo-cmavo': [('[N]', 'en'), ('roi', 'jbo')],
     'language-placeholder-pattern': [('PA', 'en'), ("me", 'jbo'), ('sumti', 'en'), ("me'u", 'jbo')],
     'language-annotation-cell': [('coi [', 'jbo'), ('cmavo:', 'en'), ('mi]', 'jbo')],
     'language-annotated-speaker': [('A:', 'en'), ('mi klama', 'jbo'), ('A: I go.', 'en')],
@@ -194,6 +198,34 @@ def parallel_rows(root):
             previous_source = source if 'informaltable' in classes(child) else None
 
 
+GRAMMAR_PATTERNS = {'grammar-template', 'pseudo-cmavo'}
+PATTERN_WORD = re.compile(r"(?<![\w'’])\.?[A-Za-z]+(?:['’][A-Za-z]+)*(?![\w'’])")
+
+
+@cache
+def cmavo_spellings():
+    dictionary = Path(__file__).resolve().parent.parent / 'dictionary' / 'all_words.xml'
+    return {word.get('word').lstrip('.') for word in ET.parse(dictionary).iter('valsi')
+            if word.get('type') in {'cmavo', 'cmavo-compound'}}
+
+
+def check_grammar_pattern(node, name, number, ancestors, failures):
+    """Check literal cmavo in formal patterns using the published dictionary."""
+    terminals = 0
+    for attribute in ('lang', XML_LANG):
+        inherited = next((parent.get(attribute) for parent in ancestors if attribute in parent.attrib), None)
+        text, languages = text_with_languages(text_runs(node, inherited, attribute))
+        for match in PATTERN_WORD.finditer(text):
+            spelling = match[0].lstrip('.').replace('’', "'")
+            if spelling in cmavo_spellings():
+                terminals += attribute == 'lang'
+                if not span_has_language(text, languages, *match.span(), 'jbo'):
+                    # The offset distinguishes repeated terminals in one pattern.
+                    location = f'grammar pattern at element {number}, character {match.start() + 1}'
+                    failures.add((name, location, attribute, match[0], 'literal cmavo did not inherit jbo'))
+    return terminals
+
+
 def span_has_language(text, languages, start, end, expected):
     return all(languages[i] == expected for i in range(start, end) if not text[i].isspace())
 
@@ -291,6 +323,7 @@ def check(path, fixture):
     index_labels = set()
     citations = 0
     prose = 0
+    patterns = terminals = 0
     failures = set()
     for kind, name, data in documents(path):
         if kind != 'pages':
@@ -301,6 +334,15 @@ def check(path, fixture):
             check_lojban_spelling(root, name, attribute, failures)
         parents = {child: parent for parent in root.iter() for child in parent}
         for number, node in enumerate(root.iter(), 1):
+            if GRAMMAR_PATTERNS.intersection(classes(node)):
+                ancestors = []
+                parent = parents.get(node)
+                while parent is not None:
+                    ancestors.append(parent)
+                    parent = parents.get(parent)
+                if not any(GRAMMAR_PATTERNS.intersection(classes(parent)) for parent in ancestors):
+                    patterns += 1
+                    terminals += check_grammar_pattern(node, name, number, ancestors, failures)
             if node.tag.endswith('}p') and 'jbophrase' not in classes(node):
                 prose += prose_citations(node, name, number, failures)
             if node.tag.endswith('}tr') and 'jbo' in node.get('class', '').split():
@@ -364,6 +406,7 @@ def check(path, fixture):
     assert citations, f'{path}: no citations in English rows checked'
     print(f'{path}: {rows} Lojban rows, {len(seen)} fixture cases, '
           f'{citations} citations in English rows, {prose} in prose, {len(failures)} language failures')
+    print(f'{path}: {patterns} grammar patterns, {terminals} literal cmavo checked')
     for name, location, attribute, citation, message in sorted(failures):
         print(f'  {name}, {location}: {citation!r} {message} ({attribute})')
     return not failures

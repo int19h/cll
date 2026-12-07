@@ -1048,7 +1048,7 @@
     </definition>
     <para>
       The place structure of
-      <jbophrase>se ke blanu zdani [ke'e]</jbophrase>
+      <jbophrase>se ke blanu zdani <phrase role="example-label" xml:lang="en">[</phrase>ke'e<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
       is therefore:
     </para>
     <definition>
@@ -1288,7 +1288,7 @@
         <natlang>I see you using my left eye.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent">The compound cmavo <valsi>sepi'o</valsi> is much shorter than <jbophrase>fi'o se pilno [fe'u]</jbophrase>, and can be thought of as a single word meaning <quote>with-tool</quote>. The modal tag <valsi>pi'o</valsi>, with no <valsi>se</valsi>, similarly means <quote>with-tool-user</quote>, probably a less useful concept. Nevertheless, the parallelism with the place structure of <valsi>pilno</valsi> makes the additional syllable worthwhile.</para>
+    <para role="indent">The compound cmavo <valsi>sepi'o</valsi> is much shorter than <jbophrase>fi'o se pilno <phrase role="example-label" xml:lang="en">[</phrase>fe'u<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>, and can be thought of as a single word meaning <quote>with-tool</quote>. The modal tag <valsi>pi'o</valsi>, with no <valsi>se</valsi>, similarly means <quote>with-tool-user</quote>, probably a less useful concept. Nevertheless, the parallelism with the place structure of <valsi>pilno</valsi> makes the additional syllable worthwhile.</para>
     <para><indexterm type="general"><primary>conversion</primary><secondary>effect on BAI</secondary>
       </indexterm><indexterm type="lojban-word"><primary xml:lang="en">BAI selma'o</primary><secondary>effect of conversion on</secondary>
       </indexterm>Some BAI cmavo make sense with as well as without a SE cmavo. For example, <valsi>ka'a</valsi>, the BAI corresponding to the gismu <valsi>klama</valsi>, has five usable forms corresponding to the five places of <valsi>klama</valsi> respectively:</para>

@@ -4212,6 +4212,6 @@
 <!ELEMENT definition (#PCDATA|content|indexterm|valsi|place)*>
 <!ELEMENT description (#PCDATA|dbinlinemath|emphasis|indexterm|letteral|quote|rafsi|subscript|superscript|valsi|xref|place)*>
 <!ELEMENT gloss (#PCDATA|cmavo|comment|dbinlinemath|elidable|emphasis|jbophrase|phrase|quote|selbri|subscript|sumti|valsi|place)*>
-<!ELEMENT grammar-template (#PCDATA|itemizedlist|valsi|place)*>
+<!ELEMENT grammar-template (#PCDATA|itemizedlist|phrase|valsi|place)*>
 <!ELEMENT natlang (#PCDATA|comment|dbinlinemath|dbmath|emphasis|jbophrase|quote|valsi|place)*>
 <!ELEMENT sumti (#PCDATA|subscript|valsi|place)*>

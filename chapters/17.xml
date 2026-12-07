@@ -1483,7 +1483,7 @@
       <title><anchor xml:id="c17e9d6" /><indexterm type="general"><primary>A gives B to C</primary></indexterm></title>
 
       <interlinear-gloss>
-        <jbophrase>.abu [boi] dunda by. boi cy. [boi]</jbophrase>
+        <jbophrase>.abu <phrase role="example-label" xml:lang="en">[</phrase>boi<phrase role="example-label" xml:lang="en">]</phrase> dunda by. boi cy. <phrase role="example-label" xml:lang="en">[</phrase>boi<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
         <natlang>A gives B to C</natlang>
 
       </interlinear-gloss>
@@ -3176,7 +3176,7 @@
           <quote>a̋</quote>)
         </td>
         <td>
-          <jbophrase>.re'akut. bu  [re .akut.]</jbophrase>
+          <jbophrase>.re'akut. bu  <phrase role="example-label" xml:lang="en">[</phrase>re .akut.<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
         </td>
       </tr>
       <tr>

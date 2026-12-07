@@ -1487,7 +1487,7 @@
     </example>
     <para role="indent">
       The selbri
-      <jbophrase>nu klama [kei]</jbophrase>
+      <jbophrase>nu klama <phrase role="example-label" xml:lang="en">[</phrase>kei<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>
       has only one place, the event-of-going, but the full five places exist implicitly between
       <valsi>nu</valsi>
       and
@@ -1682,7 +1682,7 @@
       In accordance with the procedure for analyzing three-part lujvo given in
       <xref linkend="section-n-part-lujvo" />, we will first create an intermediate lujvo,
       <valsi>nuncti</valsi>, whose veljvo is
-      <jbophrase>nu citka [kei]</jbophrase>. By the rules given in
+      <jbophrase>nu citka <phrase role="example-label" xml:lang="en">[</phrase>kei<phrase role="example-label" xml:lang="en">]</phrase></jbophrase>. By the rules given in
       <xref linkend="section-abstraction-lujvo" />,
       <valsi>nuncti</valsi>
       has the place structure

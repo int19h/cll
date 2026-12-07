@@ -614,7 +614,7 @@
       into
       <xref linkend="example-random-id-nDeV" />
       produces an ungrammatical result, because
-      <jbophrase valid="false">* ... lo zarci fa'u lo briju</jbophrase>
+      <jbophrase valid="false"><phrase role="example-label" xml:lang="en">*</phrase> <phrase role="example-label" xml:lang="en">...</phrase> lo zarci fa'u lo briju</jbophrase>
       is ungrammatical Lojban: the first
       <jbophrase>lo zarci</jbophrase>
       has to be closed with its proper terminator

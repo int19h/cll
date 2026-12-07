@@ -44,6 +44,34 @@
     }
   }
 
+  // A change of the text width reflows the column. Browser scroll
+  // anchoring does not help, because a change of max-width on an ancestor
+  // suppresses it, and on the single page the text would move by up to a
+  // chapter. The anchor is the first small element in the text column just
+  // under the bar; the bar and its pop-ups do not count.
+  function readingAnchor() {
+    const bar = document.getElementById('reading-bar');
+    const top = Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0) + 1;
+    const column = document.body.getBoundingClientRect();
+    for (let y = top; y < innerHeight * 2 / 3; y += 12) {
+      for (const share of [0.5, 0.25, 0.1]) {
+        for (const node of document.elementsFromPoint(column.left + column.width * share, y)) {
+          if (node === document.body || node === root) break;
+          if (node.closest('#reading-bar, .reading-popover')) continue;
+          const box = node.getBoundingClientRect();
+          if (box.height < innerHeight / 2) return {node, top: box.top};
+        }
+      }
+    }
+    return null;
+  }
+
+  function keepPlace(change) {
+    const anchor = document.body && scrollY > 0 ? readingAnchor() : null;
+    change();
+    if (anchor) scrollBy(0, anchor.node.getBoundingClientRect().top - anchor.top);
+  }
+
   // The single-page edition: follow the section the reader is in. Only
   // crossings of the top third of the window call back, so scrolling does
   // no work in between. A section is current while it is the last one in
@@ -197,8 +225,19 @@
       value.textContent = percent;
       reset.disabled = width === widths.standard;
     }
+    // A width change relays the whole column, which takes about a second
+    // on the single page. The value shows at once; the page follows at
+    // most once per frame, with the latest value.
+    let pendingWidth = null;
     function chooseWidth(width) {
-      applyWidth(width);
+      if (pendingWidth === null) {
+        requestAnimationFrame(() => {
+          const latest = pendingWidth;
+          pendingWidth = null;
+          if (latest !== currentWidth) keepPlace(() => applyWidth(latest));
+        });
+      }
+      pendingWidth = width;
       showWidth(width);
       try {
         if (width === widths.standard) {
@@ -224,7 +263,7 @@
         restoreTheme();
         showChoice();
         const width = storedWidth();
-        applyWidth(width);
+        if (width !== currentWidth) keepPlace(() => applyWidth(width));
         if (range && value && reset) showWidth(width);
       }
     });

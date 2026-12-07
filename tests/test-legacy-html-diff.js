@@ -129,7 +129,7 @@ test("reading controls stay out of the comparison and the book text stays in", (
   const readingPage = newPage
     .replace("</head>", '<link rel="stylesheet" href="assets/css/reading-bar.css" /><style id="reading-print">hide controls</style></head>')
     .replace("<body>", '<body><a id="reading-skip">Skip to text</a><header id="reading-bar"><nav>Book navigation</nav></header><main id="text" tabindex="-1"><h1 class="reading-running-head">Running head</h1>')
-    .replace("</body>", '</main><nav id="reading-end">End links</nav><nav id="reading-contents"><ol><li><details><summary>Contents</summary></details></li></ol></nav><section id="reading-theme">Theme</section><section id="reading-more"><div>More links</div></section></body>');
+    .replace("</body>", '</main><nav id="reading-end">End links</nav><nav id="reading-contents"><ol><li><details><summary>Contents</summary></details></li></ol></nav><section id="reading-theme" class="reading-popover reading-menu reading-theme-menu" popover="auto">Theme</section><section id="reading-width" class="reading-popover reading-menu reading-width-menu" popover="auto"><div class="reading-width-head"><label>Text width</label><output>100%</output><button>Reset</button></div><div class="reading-width-row"><input type="range"/></div></section><section id="reading-more" class="reading-popover reading-menu reading-more-menu" popover="auto"><div>More links</div></section></body>');
   const oldInfo = '<div class="back-to-info-link"><a href="http://www.lojban.org/cll">Book Info Page</a></div>';
   const previousEdition = oldPage.replace("<body>", "<body>" + oldInfo + "<hr />")
     .replace("</body>", "<hr />" + oldInfo + "</body>");

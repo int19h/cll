@@ -127,7 +127,7 @@
     outline-offset: -2px;
   }
 
-  .reading-icon:not(.reading-unavailable):hover, .reading-menu button:hover, .reading-menu a:hover,
+  .reading-icon:not(.reading-unavailable):hover, .reading-menu button:not(:disabled):hover, .reading-menu a:hover,
   #reading-contents summary:hover, #reading-end a:hover {
     background: var(--reading-tint);
   }

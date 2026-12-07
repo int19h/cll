@@ -23,7 +23,8 @@ const bookOnly = new RegExp([
   String.raw`<a id="reading-skip"[^>]*>[\s\S]*?</a>`,
   String.raw`<header id="reading-bar"[^>]*>[\s\S]*?</header>`,
   String.raw`<nav id="reading-(?:end|contents)"[^>]*>[\s\S]*?</nav>`,
-  String.raw`<section id="reading-(?:theme|more)"[^>]*>[\s\S]*?</section>`,
+  // Every pop-up section of the bar shares this class.
+  String.raw`<section\b(?=[^>]*\sclass=["']reading-popover[\s"'])[^>]*>[\s\S]*?</section>`,
   String.raw`<h1 class="reading-running-head">[\s\S]*?</h1>`,
   String.raw`<div\b(?=[^>]*\sclass=["']theme-switch["'])[^>]*>[\s\S]*?</div>`,
 ].map(pattern => String.raw`\s*${pattern}`).join("|"), "gi");

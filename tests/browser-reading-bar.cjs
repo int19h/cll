@@ -26,7 +26,13 @@ async function bodyWidth(page) {
   return page.evaluate(() => getComputedStyle(document.body).maxWidth);
 }
 
+// The page follows the slider at the next animation frame.
+async function nextFrames(page) {
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
 async function widthState(page) {
+  await nextFrames(page);
   const slider = page.getByRole('slider', {name: 'Text width'});
   return {
     value: await slider.inputValue(),
@@ -51,6 +57,12 @@ async function textWidth(page, url, file) {
   assert.equal(await popup.locator('svg.i-page').count(), 2);
   assert.deepEqual(await widthState(page),
     {value: '38', text: '100%', shown: '100%', reset: true, body: 38 * em + 'px', stored: null});
+  // A disabled Reset shows no hover tint.
+  const resetBox0 = await page.getByRole('button', {name: 'Reset text width'}).boundingBox();
+  await page.mouse.move(resetBox0.x + resetBox0.width / 2, resetBox0.y + resetBox0.height / 2);
+  assert.equal(await page.locator('.reading-width-reset').evaluate(node => getComputedStyle(node).backgroundColor),
+    'rgba(0, 0, 0, 0)', 'A disabled Reset has no hover tint');
+  await page.mouse.move(5, 500);
   const toggleBox = await widthToggle(page).boundingBox();
   const popupBox = await popup.boundingBox();
   assert.ok(Math.abs(popupBox.x + popupBox.width - toggleBox.x - toggleBox.width) < 1,
@@ -116,6 +128,93 @@ async function textWidth(page, url, file) {
   await page.reload();
   assert.equal(await page.evaluate(() => window.cllEarlyWidth), '');
   assert.equal(await bodyWidth(page), 38 * em + 'px');
+}
+
+// A width change keeps the reader's place: the paragraph at the top of the
+// text stays there, and the bar keeps naming the same section. On the
+// single page the text above would otherwise move by thousands of pixels.
+async function keepsPlace(page) {
+  const slider = page.getByRole('slider', {name: 'Text width'});
+  const place = () => page.evaluate(() => {
+    const node = document.querySelector('[data-place-probe]');
+    return {
+      top: node.getBoundingClientRect().top,
+      current: document.querySelector('#reading-contents [aria-current="location"]')?.getAttribute('href'),
+      title: document.querySelector('#reading-bar .reading-title').textContent.replace(/\s+/g, ' ').trim(),
+    };
+  });
+  // A paragraph two thirds down the page, its first line just under the bar.
+  await page.evaluate(() => {
+    const paragraphs = [...document.querySelectorAll('main p')].filter(node => node.getClientRects().length);
+    const node = paragraphs.find(node => node.getBoundingClientRect().top + scrollY > document.documentElement.scrollHeight * 2 / 3) || paragraphs.at(-1);
+    node.dataset.placeProbe = '';
+    const bar = document.getElementById('reading-bar').getBoundingClientRect().bottom;
+    scrollBy(0, node.getBoundingClientRect().top - bar + 4);
+  });
+  await nextFrames(page);
+  await page.waitForTimeout(200);
+  const before = await place();
+  const same = async (step) => {
+    await nextFrames(page);
+    await page.waitForTimeout(100);
+    const after = await place();
+    assert.ok(Math.abs(after.top - before.top) < 4, `${step}: the paragraph moved from ${before.top} to ${after.top}`);
+    assert.equal(after.current, before.current, `${step}: the current section`);
+    assert.equal(after.title, before.title, `${step}: the bar title`);
+  };
+  await widthToggle(page).click();
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await same('one step');
+  await page.keyboard.press('End');
+  await same('End');
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft');
+  await same('six quick steps');
+  await page.keyboard.press('Home');
+  await same('Home');
+  const box = await slider.boundingBox();
+  await page.mouse.move(box.x + 4, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, {steps: 8});
+  await page.mouse.up();
+  await same('a drag');
+  await page.getByRole('button', {name: 'Reset text width'}).click();
+  await same('Reset');
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => delete document.querySelector('[data-place-probe]').dataset.placeProbe);
+}
+
+// Each bar icon is tinted while its pop-up is open, and only then.
+async function tints(page) {
+  const shown = [];
+  for (const name of ['toc', 'width', 'theme', 'more']) {
+    const selector = `#reading-bar .reading-${name}-toggle`;
+    if (await page.locator(selector).isVisible()) shown.push(selector);
+  }
+  assert.ok(shown.length >= 1, 'At least one pop-up icon');
+  const tinted = async () => page.evaluate(selectors => selectors.filter(selector =>
+    getComputedStyle(document.querySelector(selector)).backgroundColor !== 'rgba(0, 0, 0, 0)'), shown);
+  const expect = async (want, step) => {
+    await page.mouse.move(5, 600);
+    await page.waitForFunction(([selectors, want]) => JSON.stringify(selectors.filter(selector =>
+      getComputedStyle(document.querySelector(selector)).backgroundColor !== 'rgba(0, 0, 0, 0)')) === JSON.stringify(want),
+      [shown, want], {timeout: 2000}).catch(() => {});
+    assert.deepEqual(await tinted(), want, step);
+  };
+  for (const selector of shown) {
+    await page.locator(selector).click();
+    await expect([selector], 'open ' + selector);
+    await page.keyboard.press('Escape');
+    await expect([], 'Escape closes ' + selector);
+  }
+  if (shown.length < 2) return;
+  await page.locator(shown[0]).click();
+  await expect([shown[0]], 'open ' + shown[0]);
+  await page.locator(shown[1]).click();
+  await expect([shown[1]], 'switch to ' + shown[1]);
+  await page.keyboard.press('Escape');
+  await expect([], 'Escape after a switch');
 }
 
 // The single page follows the section that reaches the top third of the window.
@@ -292,6 +391,7 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
     if (!flags.noScript && !narrow && !flags.forced && colorScheme === 'light') {
       if (single) await followReader(page);
       await textWidth(page, url, url.startsWith('file:'));
+      if (single) await keepsPlace(page);
     }
     if (single && flags.noScript) {
       assert.equal(await contents(page).locator('[aria-current]').count(), 0);
@@ -302,27 +402,29 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
 
     // The observer reports the reader's position after the first layout.
     if (single && !flags.noScript) await contents(page).locator('[aria-current="location"]').waitFor({state: 'attached'});
+    if (!flags.forced) await tints(page);
     await tocToggle(page).click();
     await contents(page).waitFor();
     assert.equal(await contents(page).getAttribute('role'), 'doc-toc');
     if (!flags.forced) {
-      // The open pop-up tints its icon, with or without script.
-      await page.waitForFunction(() =>
-        getComputedStyle(document.querySelector('.reading-toc-toggle')).backgroundColor !== 'rgba(0, 0, 0, 0)');
-      // With script, no :has() rule applies: in Chromium it restyles the
-      // whole single page after every change to the bar title. A file: page
-      // cannot read its style rules.
+      // With script, no screen :has() rule applies in any style sheet: in
+      // Chromium it restyles the whole single page after every change to
+      // the bar title. A file: page cannot read its style rules.
       if (url.startsWith('http')) assert.deepEqual(await page.evaluate(() => {
         const active = [];
-        const walk = (rules, media) => {
+        const inert = media => /scripting:\s*none/.test(media) || /^\s*print\s*$/.test(media);
+        const walk = (rules, media, where) => {
           for (const rule of rules) {
-            if (rule.selectorText?.includes(':has(') && !/scripting:\s*none/.test(media)) active.push(rule.selectorText);
-            if (rule.cssRules) walk(rule.cssRules, rule.conditionText ? media + ' ' + rule.conditionText : media);
+            if (rule.selectorText?.includes(':has(') && !inert(media)) active.push(where + ': ' + rule.selectorText);
+            if (rule.cssRules) walk(rule.cssRules, rule.conditionText ? media + ' ' + rule.conditionText : media, where);
           }
         };
+        let read = 0;
         for (const sheet of document.styleSheets) {
-          if (sheet.href?.endsWith('/reading-bar.css')) walk(sheet.cssRules, '');
+          walk(sheet.cssRules, sheet.media.mediaText, sheet.href || 'inline style');
+          read++;
         }
+        if (read < 4) active.push('only ' + read + ' style sheets');
         return active;
       }), []);
     }

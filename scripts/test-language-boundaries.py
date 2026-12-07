@@ -255,7 +255,7 @@ def prose_citations(node, name, number, failures):
 def normalized_runs(node, inherited, attribute):
     # Exclude the example heading from assertions about the example rows.
     for child in tuple(node):
-        if child.get('class') == 'title':
+        if {'title', 'example-title'}.intersection(classes(child)):
             node.remove(child)
     runs = []
     for text, lang in text_runs(node, inherited, attribute):

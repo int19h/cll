@@ -1270,6 +1270,11 @@ class TocFinishTests(unittest.TestCase):
             no_script = style.index('@media (scripting: none)')
             self.assertGreater(style.index(':has('), no_script)
             self.assertEqual(style.count(':has('), 1)
+            # The list scrolls under a heading that does not stick over it,
+            # and the script sets the landing offset from the bar's height.
+            self.assertNotIn('sticky', style)
+            self.assertRegex(style, r'\.diff-reading-list \{[^}]*overflow: auto')
+            self.assertIn('scrollPaddingTop', variant)
             self.assertNotIn('<link', head)
             nav = re.search(r'<nav id="diff-reading-contents"[^>]*>(.*?)</nav>', variant, re.S)
             self.assertIsNotNone(nav)

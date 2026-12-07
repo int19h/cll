@@ -3313,6 +3313,9 @@ def collapse_row_marks(prefixed):
 # that API, the button and the list stay hidden.
 READING_STYLE = '''<style id="diff-reading-style">
 @media screen {
+  /* Clears the bar at the default text size without script. The release
+     CSS pins rem to 9pt while the bar follows the reader's text size, so
+     the script below sets this from the bar's real height. */
   :root { scroll-padding-top: max(3.5rem, 56px); }
   #diff-reading-bar, #diff-reading-contents, .diff-reading-space { font-size: medium; }
   .diff-reading-space { height: 2.75em; }
@@ -3342,12 +3345,17 @@ READING_STYLE = '''<style id="diff-reading-style">
   #diff-reading-contents { position: fixed; inset: auto; top: calc(2.75em + 4px); left: 0.25em;
     box-sizing: border-box; width: min(30em, calc(100vw - 16px));
     max-height: min(42em, calc(100dvh - 2.75em - 16px)); margin: 0; padding: 0;
-    overflow: auto; overscroll-behavior: contain; color: #000; background: #fff;
+    overflow: hidden; color: #000; background: #fff;
     border: 1px solid #8c8c8c; border-radius: 3px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 10px 28px rgba(0, 0, 0, 0.14);
     line-height: 1.35; text-align: left; hyphens: manual; }
+  /* The list scrolls on its own under the heading, so the heading never
+     covers a focused link. */
+  #diff-reading-contents:popover-open { display: flex; flex-direction: column; }
   #diff-reading-contents > * { font-size: 0.95em; }
-  .diff-reading-head { position: sticky; z-index: 1; top: 0; display: flex;
+  #diff-reading-contents .diff-reading-list { flex: 1 1 auto; min-height: 0;
+    overflow: auto; overscroll-behavior: contain; }
+  .diff-reading-head { flex: none; display: flex;
     justify-content: space-between; align-items: center; padding: 0.15em 0.25em 0.15em 1em;
     background: #fff; border-bottom: 1px dotted grey; font-variant: small-caps;
     letter-spacing: 0.03em; }
@@ -3382,10 +3390,23 @@ READING_ICON_TOC = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
                     '<circle class="fill" cx="3.6" cy="15" r="1.15"/><path d="M7.5 5h10M7.5 10h10M7.5 15h10"/></svg>')
 READING_ICON_CLOSE = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">'
                       '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>')
-# A followed link closes the pop-up, and the open pop-up tints its button.
+# The script keeps link targets clear of the bar at every text size. A
+# followed link closes the pop-up, and the open pop-up tints its button.
 # The script has no markup characters, so the page stays well-formed XML.
 READING_SCRIPT = '''<script>
 (function () {
+  var bar = document.getElementById('diff-reading-bar');
+  function clearBar() {
+    var fixed = getComputedStyle(bar).position === 'fixed';
+    document.documentElement.style.scrollPaddingTop =
+      fixed ? Math.ceil(bar.getBoundingClientRect().height + 12) + 'px' : '';
+  }
+  if (bar) {
+    clearBar();
+    // The bar changes height with the text size, also after load.
+    window.addEventListener('resize', clearBar);
+    if (window.ResizeObserver) new ResizeObserver(clearBar).observe(bar);
+  }
   var contents = document.getElementById('diff-reading-contents');
   if (!contents || !contents.hidePopover) return;
   var toggle = document.querySelector('#diff-reading-bar .diff-reading-icon');

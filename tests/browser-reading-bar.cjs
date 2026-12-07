@@ -148,12 +148,21 @@ async function keepsPlace(page) {
     const paragraphs = [...document.querySelectorAll('main p')].filter(node => node.getClientRects().length);
     const node = paragraphs.find(node => node.getBoundingClientRect().top + scrollY > document.documentElement.scrollHeight * 2 / 3) || paragraphs.at(-1);
     node.dataset.placeProbe = '';
-    const bar = document.getElementById('reading-bar').getBoundingClientRect().bottom;
-    scrollBy(0, node.getBoundingClientRect().top - bar + 4);
   });
-  await nextFrames(page);
-  await page.waitForTimeout(200);
-  const before = await place();
+  // WebKit can restore the scroll position of an earlier reload late, so
+  // place the paragraph until it stays.
+  const bar = await page.locator('#reading-bar').evaluate(node => node.getBoundingClientRect().bottom);
+  let before;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await page.evaluate(bar => {
+      scrollBy(0, document.querySelector('[data-place-probe]').getBoundingClientRect().top - bar - 4);
+    }, bar);
+    await nextFrames(page);
+    await page.waitForTimeout(200);
+    before = await place();
+    if (Math.abs(before.top - bar - 4) < 1) break;
+  }
+  assert.ok(Math.abs(before.top - bar - 4) < 1, `The paragraph must start under the bar, at ${before.top}`);
   const same = async (step) => {
     await nextFrames(page);
     await page.waitForTimeout(100);

@@ -225,19 +225,21 @@
       value.textContent = percent;
       reset.disabled = width === widths.standard;
     }
-    // A width change relays the whole column, which takes about a second
-    // on the single page. The value shows at once; the page follows at
-    // most once per frame, with the latest value.
+    // A width change lays out the whole column again, which takes about a
+    // second on the single page. The value shows at once. The page follows
+    // at most once per frame, with the latest value, and on the single page
+    // only when a drag ends ('change'), not at every step of it.
+    const single = document.getElementById('reading-contents')?.dataset.follow === 'location';
     let pendingWidth = null;
-    function chooseWidth(width) {
-      if (pendingWidth === null) {
+    function chooseWidth(width, live = true) {
+      if (live && pendingWidth === null) {
         requestAnimationFrame(() => {
           const latest = pendingWidth;
           pendingWidth = null;
           if (latest !== currentWidth) keepPlace(() => applyWidth(latest));
         });
       }
-      pendingWidth = width;
+      if (live) pendingWidth = width;
       showWidth(width);
       try {
         if (width === widths.standard) {
@@ -250,7 +252,8 @@
       }
     }
     if (range && value && reset) {
-      range.addEventListener('input', () => chooseWidth(Number(range.value)));
+      range.addEventListener('input', () => chooseWidth(Number(range.value), !single));
+      range.addEventListener('change', () => chooseWidth(Number(range.value)));
       reset.addEventListener('click', () => {
         chooseWidth(widths.standard);
         range.focus();

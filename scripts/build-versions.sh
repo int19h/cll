@@ -3,6 +3,10 @@
 # Build or restore every published version of the site (issue #128).
 #
 #   scripts/build-versions.sh <versions.tsv> <baseline-ref> <out-dir>
+#   scripts/build-versions.sh --prepare-width-check <versions.tsv>
+#
+# The preparation command saves the release snapshot to SITE_RELEASES_JSON
+# and prints whether the build needs the browser tools.
 #
 # The site output of a version, <out-dir>/<version>/, is kept as the
 # archive cll-<version>-html.tar.gz. It unpacks to <version>/ and holds a
@@ -36,7 +40,7 @@
 # - While a Pages deploy runs, do not publish a release. Wait for the whole
 #   deploy to finish. A fresh read does not lock the release. Publication
 #   can still race with the following asset requests.
-# - Prepare files before changing releases. At each version's end, read
+# - Build and check files before changing releases. At each version's end, read
 #   the live draft state and keep that release's uploads and deletions
 #   together. Guard cache uploads with their own fresh draft read too.
 #
@@ -81,35 +85,61 @@
 #                       published version rebuilds its diffs. Published
 #                       releases stay as they are.
 #   BASELINE_COMMIT     the baseline commit, recorded in BUILD-INFO
+#   SITE_RELEASES_JSON  optional saved snapshot from --prepare-width-check
+#   CLL_WIDTH_CHECKER   path to the browser checker for source-built HTML
 set -euo pipefail
 
-tsv="${1:?usage: build-versions.sh <versions.tsv> <baseline-ref> <out-dir>}"
-baseline="${2:?missing baseline ref}"
-outdir="$(mkdir -p "${3:?missing out-dir}" && cd "$3" && pwd)"
+prepare_width_check=false
+if [ "${1:-}" = --prepare-width-check ]; then
+  prepare_width_check=true
+  shift
+  : "${SITE_RELEASES_JSON:?missing destination for release snapshot}"
+fi
+tsv="${1:?missing versions.tsv}"
 repo="${GITHUB_REPOSITORY:?}"
-force="${FORCE_REBUILD:-false}"
-baseline_commit="${BASELINE_COMMIT:?}"
 # shellcheck source=site-versions.sh
 . scripts/site-versions.sh
 rows="$(site_rows "$tsv")"
-bs_sha="$(cat scripts/build-site.sh scripts/site-versions.sh scripts/docbook-diff.py scripts/docbook-diff-gloss.rb scripts/docbook-diff.xsl scripts/docbook-diff-html5.xsl scripts/docbook-diff-style.xsl | sha256sum | cut -c1-64)"
-# Must match runs-on in .github/workflows/pages.yml (issue #312).
-toolchain="ubuntu-26.04"
-cache_tag="site-build-cache"
 dl="$(mktemp -d)"
 safe_rm="$PWD/scripts/safe-rm-tree.sh"
 trap '"$safe_rm" --root "$(dirname "$dl")" "$dl"' EXIT
 
-# The initial snapshot selects build inputs. Before any asset changes,
-# read that release again. The tag endpoint does not
-# return drafts, and an error here must stop the run rather than look
-# like a missing release.
-releases="$dl/releases.json"
-gh api --paginate "repos/$repo/releases" --jq '.[]' | jq -s . > "$releases"
+# Use the same release snapshot to select browser tools and build inputs.
+# The tag endpoint omits drafts, so list releases here. Before any asset
+# change, read that draft's live state again.
+releases="${SITE_RELEASES_JSON:-$dl/releases.json}"
+if "$prepare_width_check" || [ -z "${SITE_RELEASES_JSON:-}" ]; then
+  gh api --paginate "repos/$repo/releases" --jq '.[]' | jq -s . > "$releases"
+fi
+jq -e 'type == "array"' "$releases" >/dev/null
 
 release_field() { # <tag> <jq-field>
   jq -r --arg t "$1" "map(select(.tag_name == \$t)) | if length > 0 then .[0].$2 else \"\" end" "$releases"
 }
+is_published() { # <tag>
+  [ -n "$(release_field "$1" id)" ] && [ "$(release_field "$1" draft)" != true ]
+}
+
+if "$prepare_width_check"; then
+  while IFS=$'\t' read -r ver ref formats; do
+    if site_has_format "$formats" html && ! is_published "v$ver"; then
+      echo true
+      exit 0
+    fi
+  done <<< "$rows"
+  echo false
+  exit 0
+fi
+
+baseline="${2:?missing baseline ref}"
+outdir="$(mkdir -p "${3:?missing out-dir}" && cd "$3" && pwd)"
+force="${FORCE_REBUILD:-false}"
+baseline_commit="${BASELINE_COMMIT:?}"
+bs_sha="$(cat scripts/build-site.sh scripts/site-versions.sh scripts/docbook-diff.py scripts/docbook-diff-gloss.rb scripts/docbook-diff.xsl scripts/docbook-diff-html5.xsl scripts/docbook-diff-style.xsl | sha256sum | cut -c1-64)"
+# Must match runs-on in .github/workflows/pages.yml (issue #312).
+toolchain="ubuntu-26.04"
+cache_tag="site-build-cache"
+
 has_asset() { # <tag> <name>
   jq -e --arg t "$1" --arg n "$2" \
     'map(select(.tag_name == $t)) | .[0].assets // [] | any(.name == $n)' "$releases" >/dev/null
@@ -186,7 +216,7 @@ matches() { # <ver> <expected-fields> <formats>
 # including cache writes. A published release cannot be repaired here.
 while IFS=$'\t' read -r ver ref formats; do
   tag="v$ver"
-  if [ -n "$(release_field "$tag" id)" ] && [ "$(release_field "$tag" draft)" != true ]; then
+  if is_published "$tag"; then
     expected="$(site_release_files "$formats" "$ver" | sort)"
     actual="$(jq -r --arg t "$tag" '.[] | select(.tag_name == $t) | .assets[].name' "$releases" | sort)"
     if [ "$actual" != "$expected" ]; then
@@ -199,7 +229,7 @@ done <<< "$rows"
 
 # The cache must stay a draft, or the uploads below would change a
 # published release.
-if [ -n "$(release_field "$cache_tag" id)" ] && [ "$(release_field "$cache_tag" draft)" != "true" ]; then
+if is_published "$cache_tag"; then
   echo "the release $cache_tag is published; make it a draft again before deploying" >&2
   exit 1
 fi
@@ -226,7 +256,7 @@ while IFS=$'\t' read -r ver ref formats; do
   fi
   published=""
   released=""
-  if [ -n "$(release_field "$tag" id)" ] && [ "$(release_field "$tag" draft)" != "true" ]; then
+  if is_published "$tag"; then
     # A published release must carry every file of its formats. The site
     # serves exactly these files, so a missing one is an error, not a
     # reason to build from source.
@@ -297,8 +327,20 @@ while IFS=$'\t' read -r ver ref formats; do
     fi
     { echo "version=$ver"; echo "ref=$ref"; echo "$want";
       echo "pages_commit=$(git rev-parse HEAD)"; echo "workflow_run=${GITHUB_RUN_ID:-local}"; } > "$outdir/$ver/BUILD-INFO"
-    tar -C "$outdir" -czf "$dl/$archive" "$ver"
     store_cache=yes
+  fi
+
+  # Skip published versions. Their comparisons load the release's own CSS,
+  # which a deploy cannot change. Check source-built cache hits again.
+  if [ -z "$published" ] && site_has_format "$formats" html; then
+    if ! bash scripts/check-site-width.sh "${CLL_WIDTH_CHECKER:?missing browser width checker}" "$outdir" "$ver"; then
+      echo "::error::[$ver] phone-width check failed before release and cache writes" >&2
+      exit 1
+    fi
+  fi
+
+  if [ -n "$store_cache" ]; then
+    tar -C "$outdir" -czf "$dl/$archive" "$ver"
   fi
 
   # Attach the requested files to a draft. Clean up only known format

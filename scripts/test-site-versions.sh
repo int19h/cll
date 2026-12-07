@@ -123,6 +123,12 @@ if [ -z "${DIFFS_ONLY:-}" ]; then
   if site_has_format "$formats" html; then mkdir -p "$d/xhtml_no_chunks" "$d/xhtml_section_chunks"; echo "built $CLL_BUILD_VERSION" > "$d/xhtml_no_chunks/index.html"; echo "built $CLL_BUILD_VERSION" > "$d/xhtml_section_chunks/index.html"; fi
   for f in $(site_download_files "$formats" "$ver"); do echo "built $ver $CLL_BUILD_VERSION" > "$d/$f"; done
 fi
+if site_has_format "$formats" html; then
+  for comparison in diff_from_official diff_from_uncll diff_from_previous; do
+    mkdir -p "$d/$comparison"
+    printf '<p>Comparison</p>\n' | tee "$d/$comparison/"difference{,_prefixed}.html >/dev/null
+  done
+fi
 cat > "$d/index.html" <<HTML
 <!doctype html><html lang="en"><head><title>Version $ver</title>
 </head><body>Version $ver</body></html>
@@ -136,6 +142,20 @@ if [ -n "${ADD_DURING_BUILD:-}" ]; then
   echo added > "$REL/$ADD_DURING_BUILD/cll-0.9-rc1-html.tar.gz"
   echo added > "$REL/$ADD_DURING_BUILD/late-asset.txt"
 fi
+EOF
+cat > "$w/scripts/check-site-width.sh" <<'EOF'
+#!/bin/bash
+set -euo pipefail
+echo "width $3" >> "$LOG/events"
+book="$2/$3"
+test -s "$book/xhtml_section_chunks/index.html"
+test -s "$book/xhtml_no_chunks/index.html"
+for comparison in diff_from_official diff_from_uncll diff_from_previous; do
+  for page in "$book/$comparison/"difference{,_prefixed}.html; do
+    test -s "$page"
+  done
+done
+[ "${FAIL_WIDTH:-}" != "$3" ]
 EOF
 cat > "$w/bin/git" <<'EOF'
 #!/bin/bash
@@ -232,11 +252,27 @@ rel v1.3.6-rc1 false true cll-weasyprint.pdf
 rel v1.3.6-rc2 true true
 rel v1.3.6 true false cll-typst.pdf cll-1.0-html.tar.gz notes.txt
 printf '1.3.7\tedition/1.3.7\thtml\n1.3.6\tedition/1.3.6\thtml,epub,pdf,pdf-weasyprint\n1.3.6-rc2\tedition/1.3.6-rc2\thtml,pdf-weasyprint\n1.3.6-rc1\tedition/1.3.6-rc1\tpdf-weasyprint\n1.3.5\tedition/1.3.5\n' > "$w/versions.tsv"
+prepare_width() {
+  ( cd "$w" && PATH="$w/bin:$PATH" REL="$w/rel" LOG="$w/log" GITHUB_REPOSITORY=o/r \
+    SITE_RELEASES_JSON="$w/releases.json" bash scripts/build-versions.sh --prepare-width-check "$1" )
+}
 run_bv() {
   ( cd "$w" && PATH="$w/bin:$PATH" REL="$w/rel" LOG="$w/log" GITHUB_REPOSITORY=o/r BASELINE_COMMIT=b \
-      FORCE_REBUILD="${1:-false}" bash scripts/build-versions.sh versions.tsv origin/baseline "$w/out" ) > "$w/log/run" 2>&1
+      CLL_WIDTH_CHECKER=stub.cjs FORCE_REBUILD="${1:-false}" bash scripts/build-versions.sh versions.tsv origin/baseline "$w/out" ) > "$w/log/run" 2>&1
 }
-if run_bv; then echo "ok   build-versions.sh runs"; else echo "FAIL build-versions.sh"; cat "$w/log/run"; fails=$((fails + 1)); fi
+printf '1.3.5\tedition/1.3.5\thtml\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/no-width.tsv"
+eq "published HTML and source-built PDF-only skip browser setup" false "$(prepare_width no-width.tsv)"
+eq "source-built HTML needs browser setup" true "$(prepare_width versions.tsv)"
+if SITE_RELEASES_JSON="$w/releases.json" run_bv; then
+  echo "ok   build-versions.sh runs with the prepared snapshot"
+else
+  echo "FAIL build-versions.sh with the prepared snapshot"
+  cat "$w/log/run"
+  fails=$((fails + 1))
+fi
+checked_versions=$'width 1.3.6-rc2\nwidth 1.3.6\nwidth 1.3.7'
+eq "checks source-built HTML versions and skips published versions" \
+  "$checked_versions" "$(grep '^width ' "$w/log/events" || true)"
 eq "order, formats and previous final release" \
 "1.3.5 formats=html,epub,pdf prev= label= diffs_only=1|1.3.6-rc1 formats=pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=1|1.3.6-rc2 formats=html,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.6 formats=html,epub,pdf,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.7 formats=html prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" \
   "$(paste -sd'|' "$w/log/build-site")"
@@ -271,9 +307,11 @@ printf '<html><head><title>Comparison</title></head><body>Cached on 2001-02-03.<
   > "$warm/1.3.5/$comparison"
 tar -C "$warm" -czf "$archive" 1.3.5
 # A second run restores every version from the cache.
-: > "$w/log/build-site"
+: > "$w/log/build-site"; : > "$w/log/events"
 run_bv
 eq "second run restores everything from the cache" "" "$(cat "$w/log/build-site")"
+eq "checks the same source-built HTML on cache hits" \
+  "$checked_versions" "$(grep '^width ' "$w/log/events" || true)"
 assembled="$t/assembled"
 mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"
@@ -404,6 +442,47 @@ cached_race() {
   eq "cached publication race changes no release" "" "$(cat "$w/log/gh")"
 }
 cached_race
+
+# A failed width check must stop both a fresh build and a cache hit before
+# any draft or cache mutation. A known stale format makes deletion observable.
+width_write_order() {
+  local original="$w" w="$t/width-order"
+  mkdir -p "$w/scripts" "$w/bin" "$w/rel" "$w/log"
+  cp "$original/scripts/"* "$w/scripts/"
+  cp "$original/bin/"* "$w/bin/"
+  rel v1.4 true false cll-typst.pdf
+  printf '1.4\tedition/1.4\thtml,epub\n' > "$w/versions.tsv"
+
+  local source
+  for source in build cache; do
+    if [ "$source" = cache ]; then
+      : > "$w/log/events"
+      run_bv
+      eq "passing width check precedes draft upload, removal and cache writes" \
+        $'width 1.4\nview v1.4\nupload v1.4\ndelete v1.4\ncreate site-build-cache\nview site-build-cache\nupload site-build-cache' \
+        "$(cat "$w/log/events")"
+      printf 'stale format\n' > "$w/rel/v1.4/cll-typst.pdf"
+    fi
+    : > "$w/log/events"; : > "$w/log/gh"; : > "$w/log/build-site"
+    if FAIL_WIDTH=1.4 run_bv; then
+      echo "FAIL width rejection stops the $source path"; fails=$((fails + 1))
+    else
+      echo "ok   width rejection stops the $source path"
+    fi
+    eq "failed $source gate runs before any release write" "width 1.4" "$(cat "$w/log/events")"
+    eq "failed $source gate writes no draft or cache assets" "" "$(cat "$w/log/gh")"
+    eq "failed $source gate preserves the stale draft asset" yes \
+      "$([ -f "$w/rel/v1.4/cll-typst.pdf" ] && echo yes || echo no)"
+    if [ "$source" = build ]; then
+      eq "failed width check creates no cache release" no \
+        "$([ -e "$w/rel/site-build-cache.json" ] && echo yes || echo no)"
+    else
+      eq "rejected cache hit is checked without a rebuild" "" "$(cat "$w/log/build-site")"
+      eq "rejected cache hit was restored" 1 "$(grep -c 'restored from site-build-cache' "$w/log/run" || true)"
+    fi
+  done
+}
+width_write_order
 
 # A published version's comparison tree is the release tag's commit.
 main_w=$w

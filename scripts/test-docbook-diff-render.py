@@ -90,6 +90,18 @@ class DeletedSectionRenderTests(unittest.TestCase):
         self.assertNotIn('href="#c1s2"><span class="diff-toc-deleted"', page)
         self.assertNotIn('href="#c1s3"><span class="diff-toc-deleted"', page)
 
+        # Issue #471: the contents pop-up repeats the real ToC, marks and all.
+        for variant in (page, prefixed):
+            toc_start = variant.index('<div class="toc">')
+            toc = variant[toc_start:variant.index('</div>', toc_start)]
+            nav = re.search(r'<nav id="diff-reading-contents"[^>]*>(.*?)</nav>', variant, re.S)
+            self.assertIsNotNone(nav)
+            self.assertNotIn('Table of Contents', nav.group(1))
+            links = re.compile(r'href="(#[^"]+)"')
+            self.assertEqual(links.findall(nav.group(1)), links.findall(toc))
+            self.assertGreater(len(links.findall(toc)), 3)
+            self.assertEqual(nav.group(1).count('diff-toc-deleted'), toc.count('diff-toc-deleted'))
+
 
 if __name__ == '__main__':
     unittest.main()

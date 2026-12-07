@@ -1105,6 +1105,16 @@ STATS = {
 }
 
 
+def without_reading_bar(page):
+    """The page without the reading bar, its pop-up, style and script."""
+    for pattern in (r'<style id="diff-reading-style">.*?</style>',
+                    r'<header id="diff-reading-bar">.*?</header><div class="diff-reading-space"></div>',
+                    r'<nav id="diff-reading-contents".*?</nav><script>.*?</script>'):
+        page, count = re.subn(pattern, '', page, count=1, flags=re.S)
+        assert count == 1, pattern
+    return page
+
+
 def text_of(page):
     """Visible text of a page, for comparing output against its input."""
     class Texts(HTMLParser):
@@ -1220,6 +1230,7 @@ class TocFinishTests(unittest.TestCase):
         # The toc-title div nested inside the ToC used to match the ToC
         # region pattern too, duplicating the whole table of contents.
         page, _ = self.finish()
+        page = without_reading_bar(page)
         self.assertEqual(page.count('class="toc-title"'), 1)
         for href in ('#chapter-a', '#section-a', '#section-b',
                      '#section-c', '#section-d'):
@@ -1234,12 +1245,64 @@ class TocFinishTests(unittest.TestCase):
     def test_output_text_matches_input_apart_from_marks(self):
         page, prefixed = self.finish()
         want = text_of(PAGE_HEAD + PAGE_BODY)
-        self.assertEqual(text_of(self.without_banner(page)), want)
-        stripped = prefixed
+        self.assertEqual(text_of(self.without_banner(without_reading_bar(page))), want)
+        stripped = without_reading_bar(prefixed)
         for mark in ('[*]', '[+]', '[\u2212]'):
             stripped = stripped.replace('<span class="diffmark">%s</span>' % mark,
                                         '')
         self.assertEqual(text_of(self.without_banner(stripped)), want)
+
+    def test_reading_bar_holds_a_marked_copy_of_the_contents(self):
+        # Issue #471: a bar with the contents pop-up, self-contained so that
+        # the comparisons of older releases, whose assets predate the book's
+        # reading bar, get it too.
+        page, prefixed = self.finish()
+        for variant in (page, prefixed):
+            body = variant[variant.index('<body'):]
+            self.assertTrue(re.match(r'<body[^>]*><header id="diff-reading-bar">', body), body[:200])
+            self.assertIn('popovertarget="diff-reading-contents"', variant)
+            self.assertIn('<div class="diff-reading-title">Changes from Old to New</div>', variant)
+            head = variant[:variant.index('</head>')]
+            self.assertIn('<style id="diff-reading-style">', head)
+            # A :has() rule outside the no-script block would restyle the
+            # whole page in Chromium after every DOM change.
+            style = re.search(r'<style id="diff-reading-style">(.*?)</style>', head, re.S).group(1)
+            no_script = style.index('@media (scripting: none)')
+            self.assertGreater(style.index(':has('), no_script)
+            self.assertEqual(style.count(':has('), 1)
+            # The list scrolls under a heading that does not stick over it,
+            # and the script sets the landing offset from the bar's height.
+            self.assertNotIn('sticky', style)
+            self.assertRegex(style, r'\.diff-reading-list \{[^}]*overflow: auto')
+            self.assertIn('scrollPaddingTop', variant)
+            self.assertNotIn('<link', head)
+            nav = re.search(r'<nav id="diff-reading-contents"[^>]*>(.*?)</nav>', variant, re.S)
+            self.assertIsNotNone(nav)
+            self.assertIn('popover="auto"', nav.group(0))
+            self.assertIn('role="doc-toc"', nav.group(0))
+            self.assertTrue(variant.index('</nav><script>') > variant.index('class="chapter"'),
+                            'The pop-up comes at the end of the body')
+            copy = nav.group(1)
+            # Every entry of the book's contents, with its change mark.
+            for href in ('#chapter-a', '#section-a', '#section-b',
+                         '#section-c', '#section-d', '#glossary'):
+                self.assertEqual(copy.count('href="%s"' % href), 1, href)
+            self.assertIn('<span class="diff-toc-changed" title="Changed material">1.1.</span>', copy)
+            self.assertIn('<span class="diff-toc-deleted" title="Deleted material">1.4.</span>', copy)
+            self.assertNotIn('toc-title', copy)
+            self.assertNotIn('<div class="toc"', copy)
+            self.assertNotIn(' id="', copy.replace(' id="diff-reading-label"', ''))
+            self.assertEqual(copy.count('<div'), copy.count('</div>'))
+        self.assertIn('<span class="diffmark">[*]</span><span class="diff-toc-changed"',
+                      re.search(r'<nav id="diff-reading-contents".*?</nav>', prefixed, re.S).group(0))
+        # The bar keeps an XHTML page well-formed, and a page without a
+        # table of contents gets none.
+        page = PAGE_HEAD.replace('<html>', '<html xmlns="http://www.w3.org/1999/xhtml">') + PAGE_BODY
+        for variant in self.finish(page=page):
+            self.assertIn('diff-reading-contents', variant)
+            ET.fromstring(variant)
+        page = PAGE_HEAD[:PAGE_HEAD.index('<div class="toc">')] + PAGE_BODY
+        self.assertNotIn('diff-reading', self.finish(page=page)[0])
 
     def test_prefixed_banner_explains_markers(self):
         page, prefixed = self.finish()

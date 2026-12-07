@@ -45,7 +45,7 @@
       <title>A single quoted word</title>
       <interlinear-gloss>
         <jbo>zo si cu rafsi zo .bab.</jbo>
-        <gloss>The word <quote><phrase xml:lang="jbo">si</phrase></quote> and the name <quote>Bob</quote></gloss>
+        <gloss>The word <phrase>“<phrase xml:lang="jbo">si</phrase>”</phrase> and the name <quote>Bob</quote></gloss>
       </interlinear-gloss>
     </example>
     <example>

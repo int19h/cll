@@ -1701,7 +1701,7 @@
     <para>Single-word quotation: quotes the following single Lojban word.</para>
     <interlinear-gloss>
       <jbo>zo si cu lojbo valsi</jbo>
-      <gloss>The-word <quote><phrase role="cited-form" xml:lang="jbo">si</phrase></quote> -- is-a-Lojbanic word.</gloss>
+      <gloss>The-word <phrase>“<phrase role="cited-form" xml:lang="jbo">si</phrase>”</phrase> -- is-a-Lojbanic word.</gloss>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZOI" xreflabel="ZOI" />

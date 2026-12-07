@@ -1660,7 +1660,7 @@
       selma'o ZEhA (<xref linkend="section-interval-sizes" />)
     </bridgehead>
 
-    <para>A tense indicating the size of an interval in time (long, medium, or short).</para>
+    <para>A tense specifying duration in time; the middle cmavo <valsi>ze'a</valsi> leaves the length of that interval open.</para>
     <interlinear-gloss>
       <jbo>mi pu ze'i citka</jbo>
       <gloss>I [past] [short-interval] eat.</gloss>
@@ -1671,7 +1671,7 @@
       selma'o ZI (<xref linkend="section-temporal-tenses" />)
     </bridgehead>
 
-    <para>A tense indicating distance in time (a long, medium or short time ago or in the future).</para>
+    <para>A tense indicating distance in time (a short time, a long time, or some time ago or in the future).</para>
     <interlinear-gloss>
       <jbo>mi pu zi citka</jbo>
       <gloss>I [past] [short-distance] eat.</gloss>

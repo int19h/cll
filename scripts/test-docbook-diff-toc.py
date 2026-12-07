@@ -1264,6 +1264,12 @@ class TocFinishTests(unittest.TestCase):
             self.assertIn('<div class="diff-reading-title">Changes from Old to New</div>', variant)
             head = variant[:variant.index('</head>')]
             self.assertIn('<style id="diff-reading-style">', head)
+            # A :has() rule outside the no-script block would restyle the
+            # whole page in Chromium after every DOM change.
+            style = re.search(r'<style id="diff-reading-style">(.*?)</style>', head, re.S).group(1)
+            no_script = style.index('@media (scripting: none)')
+            self.assertGreater(style.index(':has('), no_script)
+            self.assertEqual(style.count(':has('), 1)
             self.assertNotIn('<link', head)
             nav = re.search(r'<nav id="diff-reading-contents"[^>]*>(.*?)</nav>', variant, re.S)
             self.assertIsNotNone(nav)

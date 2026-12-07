@@ -3325,9 +3325,15 @@ READING_STYLE = '''<style id="diff-reading-style">
   .diff-reading-icon { display: grid; flex: none; place-items: center; box-sizing: border-box;
     width: 2.5em; height: 2.5em; padding: 0; border: 0; border-radius: 3px;
     background: none; color: #0b486b; font: inherit; cursor: pointer; }
-  .diff-reading-icon:hover,
-  :root:has(#diff-reading-contents:popover-open) #diff-reading-bar .diff-reading-icon {
+  .diff-reading-icon:hover, #diff-reading-bar .diff-reading-icon[data-open] {
     background: rgba(11, 72, 107, 0.08); }
+  /* A :root:has rule makes Chromium restyle the whole page after every
+     DOM change, such as MathJax output, so it serves only readers
+     without script. */
+  @media (scripting: none) {
+    :root:has(#diff-reading-contents:popover-open) #diff-reading-bar .diff-reading-icon {
+      background: rgba(11, 72, 107, 0.08); }
+  }
   .diff-reading-icon:focus-visible, #diff-reading-contents a:focus-visible {
     outline: 2px solid #0b486b; outline-offset: -2px; }
   .diff-reading-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor;
@@ -3376,14 +3382,20 @@ READING_ICON_TOC = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
                     '<circle class="fill" cx="3.6" cy="15" r="1.15"/><path d="M7.5 5h10M7.5 10h10M7.5 15h10"/></svg>')
 READING_ICON_CLOSE = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">'
                       '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>')
-# A followed link closes the pop-up. The script has no markup characters,
-# so the page stays well-formed XML.
+# A followed link closes the pop-up, and the open pop-up tints its button.
+# The script has no markup characters, so the page stays well-formed XML.
 READING_SCRIPT = '''<script>
-document.addEventListener('click', function (event) {
+(function () {
   var contents = document.getElementById('diff-reading-contents');
-  if (!contents || !contents.hidePopover || !event.target.closest) return;
-  if (event.target.closest('#diff-reading-contents a[href^="#"]')) contents.hidePopover();
-});
+  if (!contents || !contents.hidePopover) return;
+  var toggle = document.querySelector('#diff-reading-bar .diff-reading-icon');
+  contents.addEventListener('toggle', function (event) {
+    toggle.toggleAttribute('data-open', event.newState === 'open');
+  });
+  contents.addEventListener('click', function (event) {
+    if (event.target.closest('a[href^="#"]')) contents.hidePopover();
+  });
+})();
 </script>'''
 
 

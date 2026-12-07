@@ -17,6 +17,7 @@ SOURCE = "(" + Path(__file__).with_name("reading-bar-tap-targets.js").read_text(
 TARGETS = SOURCE + "()"
 TAP_WIDTHS = (320, 360, 390)
 OPEN_MENU = SOURCE + "('menu')"
+WIDTH_MENU = SOURCE + "('width')"
 
 
 def until(condition, timeout=10):
@@ -69,6 +70,11 @@ def probe(view, window, url, size, width):
     width_shown = any(action["name"] == "Text width" for action in actions)
     if width_shown != (width > 40 * size):
         issues.append(f"Text width shown: {width_shown} at {width}px")
+    wrapped = None
+    if width_shown:
+        layout = evaluate(view, WIDTH_MENU)
+        issues.extend(layout["issues"])
+        wrapped = layout["wrapped"]
     if width in TAP_WIDTHS:
         section = "/xhtml_section_chunks/" in url
         assert len(actions) == (4 if section else 2), actions
@@ -100,7 +106,7 @@ def probe(view, window, url, size, width):
                 evaluate(view, "(document.querySelector('.reading-popover:popover-open')?.hidePopover(), null)")
     print(json.dumps({
         "engine": "webkitgtk", "font": measured["font"], "viewport": width, "url": url,
-        "controls": len(actions), "issues": issues,
+        "controls": len(actions), "wrapped": wrapped, "issues": issues,
     }), flush=True)
     return issues
 

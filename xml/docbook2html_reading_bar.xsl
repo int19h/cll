@@ -96,13 +96,13 @@
       <div class="reading-width-head">
         <label id="reading-width-label" for="reading-width-range">Text width</label>
         <output id="reading-width-value" for="reading-width-range">100%</output>
+        <button type="button" class="reading-width-reset" aria-label="Reset text width" disabled="disabled">Reset</button>
       </div>
       <div class="reading-width-row">
         <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'page-narrow'"/></xsl:call-template>
         <input type="range" id="reading-width-range" min="30" max="57" step="1" value="38" aria-valuetext="100%"/>
         <xsl:call-template name="reading-icon"><xsl:with-param name="name" select="'page-wide'"/></xsl:call-template>
       </div>
-      <button type="button" class="reading-width-reset" aria-label="Reset text width" disabled="disabled">Reset</button>
     </section>
     <section id="reading-more" class="reading-popover reading-menu reading-more-menu" popover="auto" role="group" aria-label="More">
       <div class="reading-more-themes" role="group" aria-labelledby="reading-more-label" hidden="hidden">

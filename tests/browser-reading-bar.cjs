@@ -62,6 +62,21 @@ async function textWidth(page, url, file) {
     {value: '57', text: '150%', shown: '150%', reset: false, body: 57 * em + 'px', stored: '57'});
   const text = await page.locator('main').boundingBox();
   assert.ok(text.width > 55 * em, 'The text column must follow the setting');
+  // Two rows: the label, its value right after it, and Reset at the right
+  // end; then the slider. The tab order follows: Reset, then the slider.
+  const reset = page.getByRole('button', {name: 'Reset text width'});
+  const [labelBox, valueBox, resetBox, sliderBox, menuBox] = await Promise.all(
+    [page.locator('#reading-width-label'), page.locator('#reading-width-value'), reset, slider, popup].map(node => node.boundingBox()));
+  assert.ok(valueBox.x - (labelBox.x + labelBox.width) < em, 'The value follows its label');
+  assert.ok(Math.abs(valueBox.y + valueBox.height - labelBox.y - labelBox.height) < 0.25 * em, 'The value sits on the label line');
+  assert.ok(resetBox.y < labelBox.y + labelBox.height && resetBox.y + resetBox.height <= sliderBox.y + 0.5,
+    'Reset is on the top row, above the slider');
+  assert.ok(menuBox.x + menuBox.width - resetBox.x - resetBox.width < 1.5 * em, 'Reset is at the right end');
+  assert.equal(await popup.evaluate(node => node.children.length), 2, 'The width pop-up has two rows');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await reset.evaluate(node => node === document.activeElement), true, 'Reset comes before the slider');
+  await page.keyboard.press('Tab');
+  assert.equal(await slider.evaluate(node => node === document.activeElement), true, 'The slider follows Reset');
   await page.keyboard.press('ArrowLeft');
   assert.equal((await widthState(page)).body, 56 * em + 'px');
   await page.keyboard.press('Home');

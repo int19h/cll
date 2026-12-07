@@ -7,6 +7,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const source = readFileSync(join(__dirname, 'reading-bar-tap-targets.js'), 'utf8');
 const targets = '(' + source + ')()';
 const openMenu = '(' + source + ")('menu')";
+const widthMenu = '(' + source + ")('width')";
 const paths = process.argv.slice(2).map(path => pathToFileURL(resolve(path)).href);
 const screenshots = process.env.READING_BAR_SCREENSHOTS;
 
@@ -28,6 +29,17 @@ async function probe(page, url, size, width) {
   // The text width control appears only on windows wider than 40em.
   const widthShown = actions.some(action => action.name === 'Text width');
   if (widthShown !== width > 40 * size) issues.push('Text width shown: ' + widthShown + ' at ' + width + 'px');
+  let wrapped;
+  if (widthShown) {
+    const layout = await page.evaluate(widthMenu);
+    issues.push(...layout.issues);
+    wrapped = layout.wrapped;
+    if (screenshots && (width === 40 * size + 1 || width === 1280)) {
+      await page.evaluate(() => document.getElementById('reading-width').showPopover());
+      await page.screenshot({path: join(screenshots, `chromium-width-${size}-${width}.png`), clip: {x: Math.max(0, width - 420), y: 0, width: Math.min(width, 420), height: 260}});
+      await page.evaluate(() => document.getElementById('reading-width').hidePopover());
+    }
+  }
 
   if ([320, 360, 390].includes(width)) {
     const section = url.includes('/xhtml_section_chunks/');
@@ -54,7 +66,7 @@ async function probe(page, url, size, width) {
       }
     }
   }
-  console.log(JSON.stringify({engine: 'chromium', font, viewport, url, controls: actions.length, issues}));
+  console.log(JSON.stringify({engine: 'chromium', font, viewport, url, controls: actions.length, wrapped, issues}));
   return issues;
 }
 

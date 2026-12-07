@@ -289,32 +289,35 @@
       right: calc(0.25rem + 2.5rem + 0.3rem);
       width: 17rem;
       max-width: calc(100vw - 1rem);
-      padding: 0.5rem 1rem 0.75rem;
+      padding: 0.5rem 1rem;
     }
   }
 
+  /* One row: the label, its value, and Reset at the right end. With
+     large text Reset wraps under the label and stays at the right. */
   .reading-width-head {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: baseline;
-    font-variant: small-caps;
-    letter-spacing: 0.03em;
+    column-gap: 0.5em;
+    row-gap: 0.25rem;
+    white-space: nowrap;
   }
 
-  #reading-width-value { font-variant: normal; font-variant-numeric: tabular-nums; color: var(--cll-muted, #555); }
+  #reading-width-label { font-variant: small-caps; letter-spacing: 0.03em; }
+  #reading-width-value { font-variant-numeric: tabular-nums; color: var(--cll-muted, #555); }
 
   .reading-width-row {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    margin: 0.4rem 0 0.6rem;
+    margin: 0.4rem 0 0;
   }
 
   .reading-popover svg.i-page { width: 24px; height: 24px; color: var(--cll-link, #0b486b); }
   #reading-width-range { flex: 1; min-width: 0; height: 2rem; margin: 0; font: inherit; accent-color: var(--cll-link, #0b486b); }
 
   .reading-width-reset {
-    display: block;
     margin-left: auto;
     padding: 0.35rem 0.9rem;
     border: 1px solid var(--reading-edge);

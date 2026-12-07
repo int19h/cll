@@ -21,7 +21,7 @@
       <gloss>John and/or Jane goes-to the store</gloss>
     </interlinear-gloss>
 
-    <para>Also used to create vowel lerfu words when followed with “bu”.</para>
+    <para>Also used to create vowel lerfu words when followed with “<phrase role="cited-form" xml:lang="jbo">bu</phrase>”.</para>
     <bridgehead>
       <anchor xml:id="BAI" xreflabel="BAI" />
       selma'o BAI (<xref linkend="section-BAI" />)
@@ -200,7 +200,7 @@
       selma'o CEI (<xref linkend="section-koha-broda-series" />)
     </bridgehead>
 
-    <para>Assigns a selbri definition to one of the five pro-bridi gismu: “broda”, “brode”, “brodi”, “brodo”, or “brodu”, for later use.</para>
+    <para>Assigns a selbri definition to one of the five pro-bridi gismu: “<phrase role="cited-form" xml:lang="jbo">broda</phrase>”, “<phrase role="cited-form" xml:lang="jbo">brode</phrase>”, “<phrase role="cited-form" xml:lang="jbo">brodi</phrase>”, “<phrase role="cited-form" xml:lang="jbo">brodo</phrase>”, or “<phrase role="cited-form" xml:lang="jbo">brodu</phrase>”, for later use.</para>
     <interlinear-gloss>
       <jbophrase>ti slasi je mlatu bo cidja lante gacri cei broda</jbophrase>
       <natlang>This is a plastic cat-food can cover, or thingy.</natlang>
@@ -1701,7 +1701,7 @@
     <para>Single-word quotation: quotes the following single Lojban word.</para>
     <interlinear-gloss>
       <jbo>zo si cu lojbo valsi</jbo>
-      <gloss>The-word “si” -- is-a-Lojbanic word.</gloss>
+      <gloss>The-word <quote><phrase role="cited-form" xml:lang="jbo">si</phrase></quote> -- is-a-Lojbanic word.</gloss>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ZOI" xreflabel="ZOI" />

@@ -4915,11 +4915,11 @@
           <para>set or reset sticky tense</para>
           <cmavo-list>
             <cmavo-entry>
-              <cmavo>tense+ ki</cmavo>
+              <cmavo><phrase xml:lang="en">tense+</phrase> ki</cmavo>
               <description>set</description>
             </cmavo-entry>
             <cmavo-entry>
-              <cmavo>ki alone</cmavo>
+              <cmavo>ki <phrase xml:lang="en">alone</phrase></cmavo>
               <description>reset</description>
             </cmavo-entry>
           </cmavo-list>

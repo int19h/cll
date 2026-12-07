@@ -41,6 +41,26 @@
         <natlang>Before “<phrase xml:lang="jbo">mi du do</phrase>” after “hello”.</natlang>
       </interlinear-gloss>
     </example>
+    <example xml:id="language-single-word-citation">
+      <title>A single quoted word</title>
+      <interlinear-gloss>
+        <jbo>zo si cu rafsi zo .bab.</jbo>
+        <gloss>The word <quote><phrase xml:lang="jbo">si</phrase></quote> and the name <quote>Bob</quote></gloss>
+      </interlinear-gloss>
+    </example>
+    <example>
+      <title>A Lojban word spelled like an English translation</title>
+      <interlinear-gloss>
+        <jbo>lo'u no le'u</jbo>
+        <gloss>[quote] <phrase xml:lang="jbo">no</phrase> [unquote]</gloss>
+      </interlinear-gloss>
+    </example>
+    <example>
+      <title>The English translation</title>
+      <interlinear-gloss><jbo>lu na go'i li'u</jbo><gloss>[quote] no [unquote]</gloss></interlinear-gloss>
+    </example>
+    <para xml:id="language-prose-citation">It forms <phrase xml:lang="jbo">zo si</phrase> (<quote>the word <phrase xml:lang="jbo">si</phrase></quote>).</para>
+    <para xml:id="language-connective-pattern">Rule 52 uses <quote>gihek [stag] <phrase xml:lang="jbo">bo</phrase></quote>.</para>
     <example xml:id="language-lojbanization">
       <title>Borrowing</title>
       <lojbanization>
@@ -77,9 +97,10 @@
         <tertiary>German <phrase xml:lang="de">ß</phrase> in words</tertiary>
       </indexterm>
       <indexterm type="general"><primary><phrase xml:lang="jbo">slinku'i</phrase> test</primary></indexterm>
-      <indexterm type="general"><primary><phrase xml:lang="jbo">jek</phrase>s</primary>
-        <secondary>compared with <phrase xml:lang="jbo">gek</phrase>s</secondary>
+      <indexterm type="general"><primary>jeks</primary>
+        <secondary>compared with geks</secondary>
       </indexterm>
+      <indexterm type="general"><primary>the suffix &quot;-<phrase xml:lang="jbo">ek</phrase>&quot;</primary></indexterm>
       <indexterm type="general"><primary>fourteen &quot;e&quot;s</primary></indexterm>
       <indexterm type="general"><primary xml:lang="jbo">le</primary></indexterm>
       <indexterm type="lojban-word"><primary>le</primary></indexterm>

@@ -22,6 +22,11 @@ FIXTURE = {
                                 ('Before [quote]', 'en'), ('mi du do', 'jbo'),
                                 ('[unquote] after Before “', 'en'), ('mi du do', 'jbo'),
                                 ('” after “hello”.', 'en')],
+    'language-single-word-citation': [('zo si cu rafsi zo .bab.', 'jbo'), ('The word “', 'en'),
+                                      ('si', 'jbo'), ('” and the name “ Bob ”', 'en')],
+    'language-prose-citation': [('It forms', 'en'), ('zo si', 'jbo'), ('( “ the word', 'en'),
+                                 ('si', 'jbo'), ('” ).', 'en')],
+    'language-connective-pattern': [('Rule 52 uses “ gihek [stag]', 'en'), ('bo', 'jbo'), ('” .', 'en')],
     'language-lojbanization': [('brie', 'fr'), ('(from French)', 'en'), ('bri', 'jbo'), ('(Lojbanize)', 'en')],
     'language-lujvo': [("bralo'i", 'jbo'), ('ship', 'en')],
     'language-pronunciation': [('coi do', 'jbo'), ('Say hello.', 'en')],
@@ -33,6 +38,8 @@ FIXTURE = {
                                 ('(name)', 'en'), ('.xirik. bu', 'jbo')],
 }
 INDEX_LABELS = {
+    'jeks': [('jeks', 'en')],
+    'compared with geks': [('compared with geks', 'en')],
     'modal sumti': [('modal sumti', 'en')],
     'sumti': [('sumti', 'jbo')],
     'seltcita sumti': [('seltcita sumti', 'jbo')],
@@ -56,6 +63,9 @@ def text_runs(node, inherited, attribute):
 
 
 LOJBAN_QUOTE = re.compile(r"(?<!\S)(lu|lo'u) (.+?) (li'u|le'u)(?![\w'])")
+LOJBAN_WORD = r"\.?[a-z]+(?:'[a-z]+)*\.?"
+LOJBAN_SINGLE_QUOTE = re.compile(rf"(?<![\w'])\b(?:zo|ra'oi|ma'oi) ({LOJBAN_WORD})(?![\w'])")
+PROSE_WORD = re.compile(rf"\bthe word ({LOJBAN_WORD})(?![\w'])", re.I)
 GLOSS_QUOTE = re.compile(r"\[quote\] (.+?) \[(?:unquote|end-quote)\]")
 TRANSLATED_QUOTE = re.compile(r'“([^”]+)”|"([^"]+)"')
 LOJBAN_DIALECT = re.compile(r"(?<!\S)jo'au (\S+)")
@@ -63,62 +73,131 @@ GLOSS_DIALECT = re.compile(r"\[dialect:\] (\S+)")
 TRANSLATED_DIALECT = re.compile(r"in the (\S+) dialect\b")
 
 
-def row_text(row, language, attribute):
-    """Represent word-cell boundaries as spaces and retain inline language."""
+def classes(node):
+    return node.get('class', '').split()
+
+
+def text_with_languages(runs):
     pieces = []
     languages = []
-    for cell in row:
-        if cell.tag.endswith('}td'):
-            for value, lang in text_runs(cell, language, attribute):
-                pieces.append(value)
-                languages.extend([lang] * len(value))
-            pieces.append(' ')
-            languages.append(language)
-    text = ''
+    for value, language in runs:
+        pieces.append(value)
+        languages.extend([language] * len(value))
+    text = []
     tags = []
     for match in re.finditer(r'\S+', ''.join(pieces)):
         if text:
-            text += ' '
             tags.append(None)
-        text += match[0]
+        text.append(match[0])
         tags.extend(languages[match.start():match.end()])
-    return text, tags
+    return ' '.join(text), tags
+
+
+def row_text(row, attribute):
+    """Represent word-cell boundaries as spaces and retain inline language."""
+    lang = row.get(attribute, 'en')
+
+    def cells():
+        for cell in row:
+            if cell.tag.endswith('}td'):
+                yield from text_runs(cell, lang, attribute)
+                yield ' ', lang
+
+    return text_with_languages(cells())
+
+
+def table_rows(node):
+    """Read the rows of one table, without descending into nested tables."""
+    if 'informaltable' in classes(node):
+        node = next((child for child in node if child.tag.endswith('}table')), None)
+    if node is not None and node.tag.endswith('}table'):
+        for child in node:
+            if child.tag.endswith('}tr'):
+                yield child
+            elif child.tag.endswith('}tbody'):
+                yield from (row for row in child if row.tag.endswith('}tr'))
+
+
+def parallel_rows(root):
+    """Pair a gloss with its table's source and a translation with its source group."""
+    for parent in root.iter():
+        # Read these wrappers at their parent's level. The converter can split
+        # off a translation into an immediately following sibling wrapper.
+        if 'informaltable' in classes(parent):
+            continue
+        previous_source = None
+        for child in parent:
+            source = None
+            translation_source = None
+            if 'informaltable' in classes(child):
+                translation_source = previous_source
+            for row in table_rows(child):
+                roles = classes(row)
+                if 'jbo' in roles or ('para' in roles and any('jbophrase' in classes(p) for p in row.iter())):
+                    source = row
+                elif 'gloss' in roles and source is not None:
+                    yield source, row, 'gloss'
+                elif 'para' in roles and any('natlang' in classes(p) for p in row.iter()):
+                    if source is not None or translation_source is not None:
+                        yield source if source is not None else translation_source, row, 'translation'
+            previous_source = source if 'informaltable' in classes(child) else None
+
+
+def span_has_language(text, languages, start, end, expected):
+    return all(languages[i] == expected for i in range(start, end) if not text[i].isspace())
+
+
+def quoted_words(text, languages):
+    return {m[1] for m in LOJBAN_SINGLE_QUOTE.finditer(text)
+            if span_has_language(text, languages, *m.span(), 'jbo')}
 
 
 def english_row_citations(root, name, failures):
-    rows = [node for node in root.iter() if node.tag.endswith('}tr')]
-    # Look for exact citations of quoted material in the parallel Lojban text.
-    # Translations of that material, and other English quotes, can stay English.
-    quotes = set()
-    dialects = set()
-    for row in rows:
-        if 'jbo' not in row.get('class', '').split():
-            continue
-        text, _ = row_text(row, 'jbo', 'lang')
-        quotes.update(m[2] for m in LOJBAN_QUOTE.finditer(text)
-                      if (m[1], m[3]) in {('lu', "li'u"), ("lo'u", "le'u")})
-        dialects.update(LOJBAN_DIALECT.findall(text))
-
+    numbers = {row: number for number, row in enumerate(
+        (node for node in root.iter() if node.tag.endswith('}tr')), 1)}
     count = 0
-    for number, row in enumerate(rows, 1):
-        classes = row.get('class', '').split()
-        if 'gloss' in classes:
-            searches = ((GLOSS_QUOTE, quotes), (GLOSS_DIALECT, dialects))
-        elif 'para' in classes and any('natlang' in child.get('class', '').split() for child in row.iter()):
-            searches = ((TRANSLATED_QUOTE, quotes), (TRANSLATED_DIALECT, dialects))
-        else:
-            continue
+    for source, row, kind in parallel_rows(root):
         for attribute in ('lang', XML_LANG):
-            text, languages = row_text(row, 'en', attribute)
-            for pattern, cited in searches:
+            original, original_languages = row_text(source, attribute)
+            quotes = {m[2] for m in LOJBAN_QUOTE.finditer(original)
+                      if (m[1], m[3]) in {('lu', "li'u"), ("lo'u", "le'u")}
+                      and span_has_language(original, original_languages, *m.span(2), 'jbo')}
+            quotes.update(quoted_words(original, original_languages))
+            dialects = set(LOJBAN_DIALECT.findall(original))
+            patterns = ((GLOSS_QUOTE, quotes), (GLOSS_DIALECT, dialects)) if kind == 'gloss' else (
+                (TRANSLATED_DIALECT, dialects),)
+            text, languages = row_text(row, attribute)
+            for pattern, cited in (*patterns, (TRANSLATED_QUOTE, quotes)):
                 for match in pattern.finditer(text):
-                    first, last = match.span(match.lastindex)
-                    if match[match.lastindex] not in cited:
+                    value = match[match.lastindex]
+                    if value not in cited:
                         continue
                     count += attribute == 'lang'
-                    actual = {languages[i] for i in range(first, last) if not text[i].isspace()}
-                    if actual != {'jbo'}:
-                        failures.add((name, number, attribute, match[match.lastindex]))
+                    location = (name, f'row {numbers[row]}', attribute, value)
+                    if not span_has_language(text, languages, *match.span(match.lastindex), 'jbo'):
+                        failures.add((*location, 'citation did not inherit jbo'))
+                    if pattern is TRANSLATED_QUOTE and (languages[match.start()] != 'en'
+                                                        or languages[match.end() - 1] != 'en'):
+                        failures.add((*location, 'quotation marks did not inherit English'))
+    return count
+
+
+def prose_citations(node, name, number, failures):
+    """Check prose that names the payload of a 'zo' form in the same paragraph."""
+    count = 0
+    for attribute in ('lang', XML_LANG):
+        text, languages = text_with_languages(text_runs(node, 'en', attribute))
+        if 'zo ' not in text:
+            continue
+        quoted = quoted_words(text, languages)
+        for match in PROSE_WORD.finditer(text):
+            # Sentence punctuation is not part of the spelling of an undotted word.
+            word = match[1] if match[1] in quoted else match[1].rstrip('.')
+            if word in quoted:
+                count += attribute == 'lang'
+                start = match.start(1)
+                if not span_has_language(text, languages, start, start + len(word), 'jbo'):
+                    failures.add((name, f'paragraph {number}', attribute, word, 'citation did not inherit jbo'))
     return count
 
 
@@ -160,6 +239,7 @@ def check(path, fixture):
     generated = set()
     index_labels = set()
     citations = 0
+    prose = 0
     failures = set()
     for kind, name, data in documents(path):
         if kind != 'pages':
@@ -167,14 +247,16 @@ def check(path, fixture):
         root = ET.fromstring(data)
         citations += english_row_citations(root, name, failures)
         parents = {child: parent for parent in root.iter() for child in parent}
-        for node in root.iter():
+        for number, node in enumerate(root.iter(), 1):
+            if node.tag.endswith('}p') and 'jbophrase' not in classes(node):
+                prose += prose_citations(node, name, number, failures)
             if node.tag.endswith('}tr') and 'jbo' in node.get('class', '').split():
                 rows += 1
                 for attr in ('lang', XML_LANG):
                     assert node.get(attr) == 'jbo', f'{path}/{name}: Lojban row lost {attr}'
             if fixture:
-                classes = node.get('class', '').split()
-                if node.tag.endswith('}dt') or (node.tag.endswith('}li') and 'dt' in classes):
+                roles = classes(node)
+                if node.tag.endswith('}dt') or (node.tag.endswith('}li') and 'dt' in roles):
                     runs = index_label_runs(node, 'lang')
                     index_label = ' '.join(text for text, _ in runs)
                     if index_label in INDEX_LABELS:
@@ -184,10 +266,10 @@ def check(path, fixture):
                             assert actual == INDEX_LABELS[index_label], (path, name, index_label, attr, actual)
                 expected = None
                 label = ' '.join(''.join(node.itertext()).split()) if node.tag.endswith(('}a', '}span')) else ''
-                if label == 'Language of klama in use' and 'indexterm' in classes:
+                if label == 'Language of klama in use' and 'indexterm' in roles:
                     expected = [('Language of', 'en'), ('klama', 'jbo'), ('in use', 'en')]
                     generated.add('index link')
-                elif 'glossterm' in classes and node.tag.endswith('}span') and (node.text or '').strip() == 'klama':
+                elif 'glossterm' in roles and node.tag.endswith('}span') and (node.text or '').strip() == 'klama':
                     for attr in ('lang', XML_LANG):
                         assert node.get(attr) == 'jbo', (path, name, 'glossary headword', attr)
                     generated.add('glossary headword')
@@ -228,9 +310,9 @@ def check(path, fixture):
     assert rows, f'{path}: no Lojban example rows checked'
     assert citations, f'{path}: no citations in English rows checked'
     print(f'{path}: {rows} Lojban rows, {len(seen)} fixture cases, '
-          f'{citations} citations in English rows, {len(failures)} language failures')
-    for name, row, attribute, citation in sorted(failures):
-        print(f'  {name}, row {row}: {citation!r} did not inherit jbo ({attribute})')
+          f'{citations} citations in English rows, {prose} in prose, {len(failures)} language failures')
+    for name, location, attribute, citation, message in sorted(failures):
+        print(f'  {name}, {location}: {citation!r} {message} ({attribute})')
     return not failures
 
 

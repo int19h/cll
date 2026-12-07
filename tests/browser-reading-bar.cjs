@@ -290,6 +290,27 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
     await tocToggle(page).click();
     await contents(page).waitFor();
     assert.equal(await contents(page).getAttribute('role'), 'doc-toc');
+    if (!flags.forced) {
+      // The open pop-up tints its icon, with or without script.
+      await page.waitForFunction(() =>
+        getComputedStyle(document.querySelector('.reading-toc-toggle')).backgroundColor !== 'rgba(0, 0, 0, 0)');
+      // With script, no :has() rule applies: in Chromium it restyles the
+      // whole single page after every change to the bar title. A file: page
+      // cannot read its style rules.
+      if (url.startsWith('http')) assert.deepEqual(await page.evaluate(() => {
+        const active = [];
+        const walk = (rules, media) => {
+          for (const rule of rules) {
+            if (rule.selectorText?.includes(':has(') && !/scripting:\s*none/.test(media)) active.push(rule.selectorText);
+            if (rule.cssRules) walk(rule.cssRules, rule.conditionText ? media + ' ' + rule.conditionText : media);
+          }
+        };
+        for (const sheet of document.styleSheets) {
+          if (sheet.href?.endsWith('/reading-bar.css')) walk(sheet.cssRules, '');
+        }
+        return active;
+      }), []);
+    }
     const chapters = contents(page).locator('details');
     if (single) {
       assert.ok(await chapters.count() >= 2);

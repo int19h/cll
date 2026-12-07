@@ -137,6 +137,14 @@
       });
     }
 
+    // Tint the bar icon of an open pop-up.
+    for (const popup of document.querySelectorAll('.reading-popover[popover]')) {
+      const toggles = document.querySelectorAll(`#reading-bar [popovertarget="${popup.id}"]`);
+      popup.addEventListener('toggle', event => {
+        for (const toggle of toggles) toggle.toggleAttribute('data-open', event.newState === 'open');
+      });
+    }
+
     // The narrow menu shares the same choices without repeating their SVG
     // markup in every cached page. Its group is hidden without script.
     const moreThemes = document.querySelector('.reading-more-themes');

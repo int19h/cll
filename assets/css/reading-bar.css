@@ -132,11 +132,18 @@
     background: var(--reading-tint);
   }
 
-  :root:has(#reading-contents:popover-open) .reading-toc-toggle,
-  :root:has(#reading-theme:popover-open) .reading-theme-toggle,
-  :root:has(#reading-width:popover-open) .reading-width-toggle,
-  :root:has(#reading-more:popover-open) .reading-more-toggle {
-    background: var(--reading-tint);
+  /* The open state of a pop-up tints its icon. theme.js sets data-open.
+     A :root:has() rule makes Chromium restyle the whole document after
+     any DOM change, about 40 ms on the single page, so it serves only
+     readers without script. */
+  #reading-bar .reading-icon[data-open] { background: var(--reading-tint); }
+
+  @media (scripting: none) {
+    :root:has(#reading-contents:popover-open) .reading-toc-toggle,
+    :root:has(#reading-theme:popover-open) .reading-theme-toggle,
+    :root:has(#reading-more:popover-open) .reading-more-toggle {
+      background: var(--reading-tint);
+    }
   }
 
   #reading-bar svg, .reading-popover svg {

@@ -100,12 +100,18 @@
       const list = contents.querySelector('ol');
       const follow = contents.dataset.follow === 'location' && 'IntersectionObserver' in window;
       if (follow) followReader(contents);
+      // The single page opens the chapter of the current section before
+      // the pop-up shows, so the list never draws with it closed.
+      if (follow) {
+        contents.addEventListener('beforetoggle', event => {
+          if (event.newState !== 'open') return;
+          const chapter = contents.querySelector('[aria-current]')?.closest('details');
+          if (chapter) chapter.open = true;
+        });
+      }
       contents.addEventListener('toggle', event => {
         if (event.newState !== 'open') return;
         const current = contents.querySelector('[aria-current]');
-        // The single page opens the chapter of the current section.
-        const chapter = follow && current?.closest('details');
-        if (chapter) chapter.open = true;
         if (current && current.getClientRects().length) {
           const offset = current.getBoundingClientRect().top - list.getBoundingClientRect().top;
           list.scrollTop += offset - (list.clientHeight - current.offsetHeight) / 2;

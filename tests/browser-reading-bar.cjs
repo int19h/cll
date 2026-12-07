@@ -285,6 +285,8 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
       assert.equal(await widthToggle(page).isVisible(), false);
     }
 
+    // The observer reports the reader's position after the first layout.
+    if (single && !flags.noScript) await contents(page).locator('[aria-current="location"]').waitFor({state: 'attached'});
     await tocToggle(page).click();
     await contents(page).waitFor();
     assert.equal(await contents(page).getAttribute('role'), 'doc-toc');

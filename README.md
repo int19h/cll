@@ -23,8 +23,8 @@ A release keeps the files that it had when it was published, so an older release
 
 ### In every format
 
-- Single Lojban words that the text discusses link to their entries in the glossary.
-  The lines of Lojban in the examples, longer Lojban phrases in the text, and the reading passages in Appendix A have no links.
+- Many Lojban words in the text link to their entries in the glossary, but not all of them.
+  Longer Lojban phrases mostly have no links, and the Lojban lines of the examples and the reading passages in Appendix A have none.
 - Each rule that changed after the first edition has a status label, which gives the authority of the rule, and a mark in the margin.
   The label links to the list of statuses in the appendix on changes from the first edition.
   The shape of the mark differs for each status, so a black-and-white print keeps the statuses apart.
@@ -35,7 +35,7 @@ A release keeps the files that it had when it was published, so an older release
 
 Each release has two forms on the site: section by section (one page for each section) and single page (the whole book on one page).
 The HTML book is tested in Chromium (the engine of Chrome and Edge) and WebKit (the engine of Safari), at desktop widths and at phone widths of 320 and 390 pixels.
-The word cards, the contents panel, the text size, and offline reading are also tested in Firefox.
+The word cards, the contents panel, the text size, and the saved offline copy are also tested in Firefox.
 Safari itself and real phones are not tested.
 
 What the HTML book offers and lacks:
@@ -46,21 +46,23 @@ What the HTML book offers and lacks:
 - The text follows the default text size of your browser.
 - When you hover over a linked Lojban word, focus it with the keyboard, or tap it, a card shows its glossary definition and any examples. On a touch screen, a second tap on the word opens the glossary.
 - In the section-by-section form, play buttons next to recorded words, examples, and glossary entries play their pronunciation. The single-page form has no play buttons.
-- Each release on the site also has comparison pages. They show the whole book with the changes from CLL 1.1, from unCLL 1.2.16, and from the previous release marked in place.
+- Each release on the site also has comparison pages, which show the whole book with the changes marked in place. They compare it with CLL 1.1 and with unCLL 1.2.16, an earlier community version. Releases after the first also compare it with the previous release.
 - Without JavaScript, the links and the contents panel still work, and the theme follows the system.
-  The word cards, the play buttons, the theme choice, the text width setting, and offline reading need JavaScript.
+  The word cards, the play buttons, the theme choice, the text width setting, the section name in the single-page bar, and saving the online book for offline reading need JavaScript.
 
 Offline reading:
 
-- After you open the online book once, the browser keeps a copy of the form that you opened and can show it with no network.
-  On that first visit, it fetches all pages of that form in the background: about 7 MB over the network for the section-by-section form, and about 6 MB for the single-page form.
-  The copy then takes about 24 MB or 17 MB of storage.
-  If the browser's data saver is on, it keeps no copy.
-- The copy holds only that form. The site's start page, the page of each release, the other form, and the comparison pages do not open without a network. To read offline, open a page of the form itself, for example from a bookmark.
-- The copy has no audio. Without a network, the play buttons are missing or do not play.
-- Offline reading is tested in Chromium and Firefox, not in Safari or on a phone.
-- To read from disk instead, download `cll-<version>-html.tar.gz` from the release and unpack it.
-  The archive is about 170 MB. It holds both forms with their recordings, the comparison pages, the ePub, and the PDFs.
+- After you open the online book once, the browser saves a copy of the form that you opened and can show it with no network.
+  On that first visit, it fetches all files of that form in the background.
+  For the single-page form, this is about 21 MB over the network, and the copy takes about 36 MB of storage.
+  For the section-by-section form, it is about 7 MB over the network and 24 MB of storage.
+  In that form, the Chinese and Korean fonts add up to 15 MB and 19 MB more when you open a page that uses them.
+  If the browser's data saver is on, it saves no copy.
+- The saved copy holds only that form. The site's start page, the page of each release, the other form, and the comparison pages do not open without a network. To read offline, open a page of the form itself, for example from a bookmark.
+- The saved copy has no audio. Without a network, the play buttons are missing or do not play.
+- The saved copy is tested in Chromium and Firefox, not in Safari or on a phone.
+- To read from disk instead, with or without JavaScript, download `cll-<version>-html.tar.gz` from the release and unpack it.
+  The archive is about 170 MB. It holds both forms, the recordings, the comparison pages, the ePub, and the PDFs.
   In the `<version>` folder, open `xhtml_section_chunks/index.html` for the section-by-section form, or `xhtml_no_chunks/index.html` for the single-page form.
   The word cards and the bar work from disk.
   In a book opened from disk, Chromium-based browsers do not show the play buttons next to words and examples. Firefox shows them.
@@ -82,7 +84,7 @@ Known problems:
 
 The ePub is an EPUB 3 book.
 It is tested by hand in Apple Books and Kindle on macOS, an iPhone 15 Pro, and a previous-generation iPad mini.
-Kindle is also tested on a Kindle Oasis, and Google Play Books on Android.
+Kindle is also tested on a Kindle Oasis, and Google Play Books is tested on Android.
 Kindle converts the ePub before it shows it, so the book can look different there.
 Browser tests check the layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
 No other reader is tested.

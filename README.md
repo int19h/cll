@@ -9,7 +9,7 @@ Report errors and suggest changes in the [issues](https://github.com/int19h/cll/
 
 ## Reading formats
 
-The book comes as an HTML book for browsers, an ePub for e-book readers, and PDFs.
+The book comes as an HTML book for browsers, an ePub for e-book readers, and two PDFs for print and for PDF viewers.
 Each release on the [releases page](https://github.com/int19h/cll/releases) has these files:
 
 | Format | File or link | Releases |
@@ -19,14 +19,15 @@ Each release on the [releases page](https://github.com/int19h/cll/releases) has 
 | PDF made by Prince | `cll.pdf` | All |
 | PDF made by WeasyPrint | `cll-weasyprint.pdf` | 1.3.6 and later |
 
-A release keeps the files that it had when it was published.
-Releases 1.3.7 and earlier lack most of the features below, such as the bar of the HTML book, its dark theme, the word cards and pop-ups, and offline reading.
+Release 1.3.7 is the newest release.
+This section describes the next release.
+The books on the site today lack most of its features, such as the bar of the HTML book, its dark theme, the word cards and pop-ups, and offline reading.
 
 ### In every format
 
 - Single Lojban words that the text discusses link to their entries in the glossary.
   The lines of Lojban in the examples, longer Lojban phrases in the text, and the reading passages in Appendix A have no links.
-- Each rule that changed after the first edition has a status label and a mark in the margin.
+- Each rule that changed after the first edition has a status label, which gives the authority of the rule, and a mark in the margin.
   The label links to the list of statuses in the appendix on changes from the first edition.
   The shape of the mark differs for each status, so a black-and-white print keeps the statuses apart.
   In the HTML book, the label is also a colored badge.
@@ -34,43 +35,47 @@ Releases 1.3.7 and earlier lack most of the features below, such as the bar of t
 
 ### HTML book
 
-Each version has two forms: one page for each section, and the whole book on one page.
-The HTML book is tested in Chromium and WebKit (the engine of Safari), at desktop widths and at phone widths of 320 and 390 pixels.
-The word cards, the contents, the text size, and offline reading are also tested in Firefox.
+Each release has two forms on the site: section by section (one page for each section) and single page (the whole book on one page).
+The HTML book is tested in Chromium (the engine of Chrome and Edge) and WebKit (the engine of Safari), at desktop widths and at phone widths of 320 and 390 pixels.
+The word cards, the contents panel, the text size, and offline reading are also tested in Firefox.
 Safari itself and real phones are not tested.
 
-What the HTML book offers:
+What the HTML book offers and lacks:
 
 - A bar at the top of the page opens the contents panel and the theme choice: Automatic (follows the system), Light, or Dark. In the dark theme, the black ink of the diagrams turns light.
-- The bar names the current page. In the form with one page for each section, it also links to the previous and next pages. In the one-page form, it names the section that you are reading as you scroll.
-- In windows wider than 640 pixels at the default text size (40em), the bar also lets you set the width of the text column.
-- The text follows the default font size of your browser.
+- The bar names the current page. In the section-by-section form, it also links to the previous and next pages. In the single-page form, it names the section that you are reading as you scroll.
+- In windows wider than 640 pixels at the default text size, the bar also lets you set the width of the text column.
+- The text follows the default text size of your browser.
 - When you hover over a linked Lojban word, focus it with the keyboard, or tap it, a card shows its glossary definition and any examples. On a touch screen, a second tap on the word opens the glossary.
-- In the form with one page for each section, play buttons next to recorded words, examples, and glossary entries play their pronunciation. The one-page form has no play buttons.
+- In the section-by-section form, play buttons next to recorded words, examples, and glossary entries play their pronunciation. The single-page form has no play buttons.
+- Each release on the site also has comparison pages. They show the whole book with the changes from CLL 1.1, from unCLL 1.2.16, and from the previous release marked in place.
 - Without JavaScript, the links and the contents panel still work, and the theme follows the system.
+  The word cards, the play buttons, the theme choice, the text width setting, and offline reading need JavaScript.
 
 Offline reading:
 
 - After you open the online book once, the browser keeps a copy of the form that you opened and can show it with no network.
-  On that first visit, it downloads the whole form in the background, more than 15 MB.
+  On that first visit, it fetches all pages of that form in the background: about 7 MB over the network for the section-by-section form, and about 6 MB for the single-page form.
+  The copy then takes about 24 MB or 17 MB of storage.
   If the browser's data saver is on, it keeps no copy.
-- The copy holds only that form. The site's start page, the page of each version, the other form, and the comparison pages do not open without a network. To read offline, open a page of the form itself, for example from a bookmark.
+- The copy holds only that form. The site's start page, the page of each release, the other form, and the comparison pages do not open without a network. To read offline, open a page of the form itself, for example from a bookmark.
 - The copy has no audio. Without a network, the play buttons are missing or do not play.
 - Offline reading is tested in Chromium and Firefox, not in Safari or on a phone.
 - To read from disk instead, download `cll-<version>-html.tar.gz` from the release and unpack it.
-  In the `<version>` folder, open `xhtml_section_chunks/index.html` for one page per section, or `xhtml_no_chunks/index.html` for the whole book on one page.
+  The archive of release 1.3.7 is about 170 MB. It holds both forms with their recordings, the comparison pages, the ePub, and the PDFs.
+  In the `<version>` folder, open `xhtml_section_chunks/index.html` for the section-by-section form, or `xhtml_no_chunks/index.html` for the single-page form.
   The word cards and the bar work from disk.
-  Chromium-based browsers do not show the play buttons next to words and examples in a book opened from disk.
+  In a book opened from disk, Chromium-based browsers do not show the play buttons next to words and examples. Firefox shows them.
 
 Known problems:
 
 - With a large default text size, some pages are wider than a phone screen, and the page moves sideways.
   The title page does this at 125% and above (tested up to 200%).
-  An index page and a gloss table in the chapter on dialects do it at 175% and 200%.
+  An index page and an example with word-by-word glosses in the chapter on dialects do it at 175% and 200%.
   A smaller text size avoids it.
 - Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
-- The play buttons have no visible focus ring, and a screen reader announces them only as "▶", without saying what plays.
-- In the one-page form without JavaScript, the contents panel stays open after you follow a link in it. Close it with its close button or the Escape key.
+- The play buttons have no visible focus ring, and a screen reader does not say what they play.
+- In the single-page form without JavaScript, the contents panel stays open after you follow a link in it. Close it with its close button or the Escape key.
 - If you change the theme, other open tabs show the change only after you reload them.
 - The comparison pages and browser printing always use the light theme.
 - Some comparison pages are much wider than the window, on phones and on desktops.
@@ -79,18 +84,20 @@ Known problems:
 
 The ePub is an EPUB 3 book.
 It is tested by hand in Apple Books, Google Play Books on Android, and Kindle.
-Browser tests check its layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
+Kindle converts the ePub before it shows it, so the book can look different there.
+Browser tests check the layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
 No other reader is tested.
 
-What the ePub offers:
+What the ePub offers and lacks:
 
 - The reader's settings control the text size and the theme.
 - In dark themes, the diagrams keep a white backing, so their black ink stays readable. For the built-in dark themes of Thorium, a style rule turns the ink light instead. Only the browser tests check this rule.
-- A linked Lojban word opens its glossary definition. Readers that show footnotes as pop-ups show the definition in a pop-up instead of leaving the page. Apple Books, Google Play Books, and Kindle do this. Other readers open the glossary.
+- A linked Lojban word opens its glossary definition. Readers that show footnotes as pop-ups show the definition in a pop-up instead of leaving the page. Apple Books, Google Play Books, and Kindle do this. A reader without footnote pop-ups opens the glossary entry instead.
 - The ePub has no audio.
 
 Known problems:
 
+- On a phone, the examples with word-by-word glosses do not fit the screen well ([#443](https://github.com/int19h/cll/issues/443)). Google Play Books squeezes their columns and breaks words inside themselves. Apple Books shrinks each example to fit, so long examples become too small to read. Kindle shows each example small, with a zoom button.
 - Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
 - Google Play Books shows its own font unless you set the font to "Original".
   With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.
@@ -101,10 +108,11 @@ Known problems:
 
 ### PDFs
 
-Prince and WeasyPrint render the same print stylesheet on a page of 159 × 240 mm.
+`cll.pdf`, made by Prince, is the main PDF. `cll-weasyprint.pdf` is a second rendering of the same text by WeasyPrint.
+Both use the same print stylesheet on a page of 159 × 240 mm.
 No PDF viewer app is tested. Scripts check the page numbers, the bookmarks, and the page breaks of the finished PDFs.
 
-What the PDFs offer:
+What the PDFs offer and lack:
 
 - The contents, the indexes, and the cross-references give page numbers for reading on paper.
 - The contents entries, the cross-references, the status labels, and linked Lojban words are links, but they look like ordinary text. In the WeasyPrint PDF, the page numbers in the indexes are links too.
@@ -113,7 +121,8 @@ What the PDFs offer:
 
 Known problems:
 
-- The two engines break lines and pages in different places. WeasyPrint sets mathematics with MathJax, in a different font from Prince.
+- The two PDFs break lines and pages in different places, so their page numbers differ. A page number from one PDF does not fit the other.
+- Mathematics uses a different font in the WeasyPrint PDF.
 
 ## Repository layout
 

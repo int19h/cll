@@ -1,0 +1,658 @@
+# frozen_string_literal: true
+
+# Interlinear examples that wrap to the screen width (issue #443).
+#
+# The shared HTML cleanup calls InterlinearReflow.transform! on each page of
+# the online HTML and of the ePub, after HtmlTableSpans. The PDF recipes do
+# not call it. scripts/interlinear_reflow_css.rb then writes the style rules
+# for the classes that the pages use.
+#
+# The step does these things to each interlinear table with word rows
+# (rows of class jbo or gloss):
+#   - In the online HTML, it joins the rows that xml_preprocess.rb marked as
+#     continuation lines. In the ePub, it only removes the marker.
+#   - It wraps the content of each word cell in span.c (div.c if the cell
+#     holds paragraphs), breaks a cell text that is wider than the line
+#     limit, and measures each cell in Linux Libertine.
+#   - It writes the classes of the layout: rf, s, mM and the size classes on
+#     the table, w, o, dR-A and eR-B on a word row, the width class and nN
+#     on a word cell, x on another row, and rfw on the wrapper.
+# A table with content that the measuring code does not know stays plain.
+require 'nokogiri'
+
+module InterlinearReflow
+  # Every tunable number of the layout. The style rules and the build use
+  # only these values.
+  module Config
+    # The longest text line of a word cell, in ch. A wider cell text gets
+    # forced line breaks after a hyphen, a slash, a space or a no-break space.
+    LINE_LIMIT_CH = 20.0
+    # The safety margin on a measured column width (7 percent).
+    WIDTH_MARGIN = 1.07
+    # A column width is rounded up to a multiple of 0.1ch. The class wN
+    # means N tenths of 1ch.
+    WIDTH_STEPS_PER_CH = 10
+    # The line height of a cell text, and the padding above and below it.
+    LINE_HEIGHT_EM = 1.25
+    TEXT_PADDING_EM = 0.2
+    # The gap between two wrapped lines of an example.
+    LINE_GAP_EM = 0.5
+    # The left and right padding of a word cell with the rows in one place,
+    # and the right padding with the rows below each other.
+    CELL_PADDING_EM = 0.4
+    BELOW_RIGHT_PADDING_EM = 1.2
+    # The minimum width of the wrapper of an example.
+    WRAPPER_MIN_WIDTH_EM = 3
+    # The width half of the switch: a table that is narrower than
+    # M ch + 2 * CELL_PADDING_EM + this many pixels has its rows below each
+    # other (two borders, the left padding of the table, and slack).
+    THRESHOLD_EXTRA_PX = 6
+    # The gain of the switch values: clamp(lower, clamp(-1px, x * GAIN, 1px)
+    # * GAIN, upper).
+    SWITCH_GAIN = 9999
+    # The height half of the switch. Each block takes the page height as
+    # FACTOR percent of the column width. The first block applies to every
+    # screen, and each later block wins over the block before it.
+    BLOCKS = [
+      { family: 'g', factor: 30, media: 'screen' },
+      { family: 'h', factor: 90, media: 'screen and (orientation: portrait)' },
+      { family: 'k', factor: 150,
+        media: 'screen and (orientation: portrait) and (max-device-width: 500px)' }
+    ].freeze
+    # The size of 1ch in em that the shape numbers assume. The shape number
+    # of a block is 1 / (FACTOR / 100 * CH_EM), rounded to 0.01.
+    CH_EM = 0.55
+    # The outer width of a column for the height half: its width class plus
+    # the padding of 0.8em and the border, for a font in which 1em is at most
+    # 2.3ch.
+    COLUMN_EXTRA_CH = 2.1
+    # The height of a row that is not a word row (an equation), for the
+    # height half.
+    OTHER_ROW_EM = 2.5
+    # A MathML subscript is this fraction of the size of its base, and a
+    # MathML place name is this much wider than its glyphs. The values are
+    # calibrated against Chromium, WebKit and Firefox.
+    MATH_SCRIPT_SCALE = 0.71
+    MATH_EXTRA_EM = 0.12
+    # The size of sub and sup text (the browser's "smaller").
+    SMALLER_SCALE = 0.83
+  end
+
+  class Error < StandardError; end
+
+  FONT_DIR = File.expand_path('../assets/fonts', __dir__)
+  WORD_ROWS = %w[jbo gloss].freeze
+  CONTINUATION = 'continuation'
+  MATHML = 'http://www.w3.org/1998/Math/MathML'
+  BREAK_AFTER = ['-', '/', ' ', " "].freeze
+
+  # The elements and classes that may appear in a word cell. Anything else
+  # leaves the table plain. A class list must match one of the listed ones.
+  KNOWN_HTML = {
+    'span' => [%w[quote], %w[phrase], %w[cited-form], %w[foreignphrase], %w[example-label],
+               %w[emphasis], %w[mathphrase], %w[math-keep], %w[math-nobreak math-compact]],
+    'em' => [[], %w[foreignphrase], %w[glossterm]],
+    'a' => [%w[indexterm], %w[glossterm]],
+    'p' => [%w[sumti], %w[selbri], %w[elidable], %w[cmavo], %w[comment]],
+    'sub' => [[]]
+  }.freeze
+  KNOWN_MATHML = %w[math mrow msub mi mn mo].freeze
+  # The elements that do not break inside (white-space: nowrap or atomic).
+  ATOMIC_CLASSES = %w[math-keep math-nobreak].freeze
+
+  # A minimal reader of the advance widths of an OpenType font.
+  class Font
+    attr_reader :units
+
+    def initialize(path)
+      @data = File.binread(path)
+      tables = {}
+      count = u16(4)
+      count.times do |index|
+        record = 12 + index * 16
+        tables[@data[record, 4]] = u32(record + 8)
+      end
+      @units = u16(tables.fetch('head') + 18)
+      metrics = u16(tables.fetch('hhea') + 34)
+      hmtx = tables.fetch('hmtx')
+      @advances = Array.new(metrics) { |glyph| u16(hmtx + glyph * 4) }
+      @cmap = read_cmap(tables.fetch('cmap'))
+    end
+
+    # The advance of a character in em, or nil if the font has no glyph.
+    def advance(char)
+      glyph = @cmap[char.ord]
+      return nil if glyph.nil? || glyph.zero?
+
+      @advances[[glyph, @advances.length - 1].min].to_f / @units
+    end
+
+    private
+
+    def u16(offset) = @data.getbyte(offset) << 8 | @data.getbyte(offset + 1)
+    def u32(offset) = u16(offset) << 16 | u16(offset + 2)
+    def s16(offset) = (value = u16(offset)) >= 0x8000 ? value - 0x10000 : value
+
+    def read_cmap(base)
+      subtables = (0...u16(base + 2)).map do |index|
+        record = base + 4 + index * 8
+        [u16(record), u16(record + 2), base + u32(record + 4)]
+      end
+      full = subtables.find { |platform, encoding, _| platform == 3 && encoding == 10 } ||
+             subtables.find { |platform, encoding, _| platform.zero? && encoding >= 4 }
+      return read_format12(full[2]) if full && u16(full[2]) == 12
+
+      basic = subtables.find { |platform, encoding, _| platform == 3 && encoding == 1 } ||
+              subtables.find { |platform, _, _| platform.zero? }
+      raise Error, 'no Unicode cmap' unless basic && u16(basic[2]) == 4
+
+      read_format4(basic[2])
+    end
+
+    def read_format12(offset)
+      map = {}
+      u32(offset + 12).times do |index|
+        group = offset + 16 + index * 12
+        first = u32(group)
+        last = u32(group + 4)
+        glyph = u32(group + 8)
+        (first..last).each { |code| map[code] = glyph + code - first }
+      end
+      map
+    end
+
+    def read_format4(offset)
+      map = {}
+      segments = u16(offset + 6) / 2
+      ends = offset + 14
+      starts = ends + segments * 2 + 2
+      deltas = starts + segments * 2
+      ranges = deltas + segments * 2
+      segments.times do |index|
+        last = u16(ends + index * 2)
+        first = u16(starts + index * 2)
+        delta = s16(deltas + index * 2)
+        range = u16(ranges + index * 2)
+        (first..last).each do |code|
+          next if code == 0xFFFF
+
+          glyph = if range.zero?
+                    (code + delta) & 0xFFFF
+                  else
+                    address = ranges + index * 2 + range + (code - first) * 2
+                    value = u16(address)
+                    value.zero? ? 0 : (value + delta) & 0xFFFF
+                  end
+          map[code] = glyph
+        end
+      end
+      map
+    end
+  end
+
+  # The faces of the book font, and the math font.
+  class Fonts
+    FACES = {
+      regular: 'linux-libertine/LinLibertine_R.otf',
+      italic: 'linux-libertine/LinLibertine_RI.otf',
+      bold: 'linux-libertine/LinLibertine_RB.otf',
+      bold_italic: 'linux-libertine/LinLibertine_RBI.otf'
+    }.freeze
+
+    def initialize(dir = FONT_DIR)
+      @faces = FACES.to_h { |face, file| [face, Font.new(File.join(dir, file))] }
+      @math = Font.new(File.join(dir, 'libertinus-math/LibertinusMath-Regular.otf'))
+      @zero = @faces[:regular].advance('0')
+    end
+
+    # The width of a text in ch (the "0" of the regular face), or nil if a
+    # character has no glyph.
+    def text_ch(text, face, scale = 1.0)
+      total = 0.0
+      text.each_char do |char|
+        width = @faces.fetch(face).advance(char)
+        return nil if width.nil?
+
+        total += width
+      end
+      total * scale / @zero
+    end
+
+    def math_ch(text, scale)
+      total = 0.0
+      text.each_char do |char|
+        width = @math.advance(char)
+        return nil if width.nil?
+
+        total += width
+      end
+      total * scale / @zero
+    end
+
+    def em_ch(value) = value / @zero
+  end
+
+  # A piece of the text of a cell: a run of characters or an atomic box.
+  Item = Struct.new(:width, :node, :offset, :space, :breakable)
+
+  class UnknownContent < StandardError; end
+
+  module_function
+
+  def fonts
+    @fonts ||= Fonts.new
+  end
+
+  def classes(node) = node['class'].to_s.split
+  def element?(node, name) = node.element? && node.name == name
+
+  def add_class(node, *names)
+    node['class'] = (classes(node) + names).uniq.join(' ')
+  end
+
+  def remove_class(node, name)
+    rest = classes(node) - [name]
+    if rest.empty?
+      node.remove_attribute('class')
+    else
+      node['class'] = rest.join(' ')
+    end
+  end
+
+  def interlinear_table?(node)
+    element?(node, 'table') && (classes(node) & %w[interlinear-gloss interlinear-gloss-itemized]).any?
+  end
+
+  def rows(table)
+    table.xpath('./*[local-name()="tr"] | ./*[local-name()="tbody"]/*[local-name()="tr"]')
+  end
+
+  def word_row?(row) = (classes(row) & WORD_ROWS).any?
+  def row_kind(row) = (classes(row) & WORD_ROWS).first
+  def marked?(row) = classes(row).include?(CONTINUATION)
+  def cells(row) = row.element_children.select { |cell| cell.name == 'td' || cell.name == 'th' }
+
+  # edition: :online, :epub or :plain. :plain only removes the markers.
+  # Returns the tables left plain for unknown content, as messages.
+  def transform!(document, edition)
+    raise Error, "unknown edition #{edition}" unless %i[online epub plain].include?(edition)
+
+    tables = document.xpath('//*[local-name()="table"]').select { |table| interlinear_table?(table) }
+    tables.each { |table| check_markers!(table) }
+    if edition == :online
+      tables = join!(tables)
+    else
+      tables.each { |table| rows(table).each { |row| remove_class(row, CONTINUATION) if marked?(row) } }
+    end
+    return [] if edition == :plain
+
+    plain = []
+    tables.each do |table|
+      next unless rows(table).any? { |row| word_row?(row) }
+
+      begin
+        layout!(table, edition)
+      rescue UnknownContent => error
+        plain << "#{table_label(table)}: #{error.message}"
+      end
+    end
+    plain
+  end
+
+  def table_label(table)
+    example = table.ancestors.find { |node| node.element? && node['id'] && classes(node).include?('example') }
+    text = table.text.gsub(/\s+/, ' ').strip[0, 40]
+    example ? "#{example['id']} (#{text})" : "table (#{text})"
+  end
+
+  # A marked gloss row needs a marked jbo row before it in its table.
+  def check_markers!(table)
+    seen_jbo = false
+    rows(table).each do |row|
+      next unless marked?(row)
+
+      case row_kind(row)
+      when 'jbo' then seen_jbo = true
+      when 'gloss'
+        raise Error, "#{table_label(table)}: a continuation gloss row has no continuation jbo row before it" unless seen_jbo
+      else
+        raise Error, "#{table_label(table)}: a continuation marker on a row that is not a word row"
+      end
+    end
+  end
+
+  # The joining rules of the online HTML. Returns the tables that remain.
+  def join!(tables)
+    tables.reject do |table|
+      join_inside!(table)
+      join_previous!(table)
+    end
+  end
+
+  # Rule 1: a marked row after a row of its class joins that row.
+  def join_inside!(table)
+    rows(table).each do |row|
+      next unless marked?(row)
+
+      before = row.xpath('preceding-sibling::*').select { |other| row_kind(other) == row_kind(row) }.last
+      next unless before
+
+      cells(row).each { |cell| before.add_child(cell) }
+      row.remove
+    end
+  end
+
+  # Rule 2: a table whose first jbo row is marked joins the previous table of
+  # its example. Rule 3: a marked row with nothing to join loses its marker.
+  # Returns true if the table was removed.
+  def join_previous!(table)
+    first = rows(table).find { |row| row_kind(row) == 'jbo' }
+    unless first && marked?(first)
+      rows(table).each { |row| remove_class(row, CONTINUATION) }
+      return false
+    end
+
+    wrapper = table.parent
+    previous = wrapper&.previous_element
+    target = previous && previous.element_children.find { |child| interlinear_table?(child) }
+    unless wrapper && classes(wrapper).include?('informaltable') && target &&
+           classes(previous).include?('informaltable')
+      rows(table).each { |row| remove_class(row, CONTINUATION) }
+      return false
+    end
+    unless rows(target).all? { |row| word_row?(row) }
+      raise Error, "#{table_label(table)}: the table before a continuation has other rows than word rows"
+    end
+
+    counts = Hash.new(0)
+    targets = Hash.new { |hash, kind| hash[kind] = rows(target).select { |row| row_kind(row) == kind } }
+    rows(table).each do |row|
+      if word_row?(row)
+        kind = row_kind(row)
+        into = targets[kind][counts[kind]]
+        raise Error, "#{table_label(table)}: a continuation row has no #{kind} row to join" unless into
+
+        counts[kind] += 1
+        cells(row).each { |cell| into.add_child(cell) }
+      else
+        (target.at_xpath('./*[local-name()="tbody"]') || target).add_child(row)
+      end
+    end
+    wrapper.remove
+    true
+  end
+
+  # The face of an element's text, from the face of its parent.
+  def face_of(node, face)
+    italic = %i[italic bold_italic].include?(face)
+    bold = %i[bold bold_italic].include?(face)
+    italic = true if node.name == 'em'
+    bold = true if classes(node).include?('selbri')
+    if italic && bold then :bold_italic
+    elsif italic then :italic
+    elsif bold then :bold
+    else :regular
+    end
+  end
+
+  def check_known!(node)
+    node.traverse do |child|
+      next unless child.element?
+
+      if child.namespace&.href == MATHML
+        raise UnknownContent, "MathML element #{child.name}" unless KNOWN_MATHML.include?(child.name)
+        next
+      end
+      allowed = KNOWN_HTML[child.name]
+      next if child == node
+
+      unless allowed&.include?(classes(child))
+        raise UnknownContent, "element #{child.name}#{classes(child).map { |name| ".#{name}" }.join}"
+      end
+    end
+  end
+
+  # The items of the text of a node, in document order.
+  def items(node, face, scale, list = [])
+    node.children.each do |child|
+      if child.text?
+        child.content.each_char.with_index do |char, offset|
+          space = char.match?(/[ \t\n\r]/)
+          width = space ? fonts.text_ch(' ', face, scale) : fonts.text_ch(char, face, scale)
+          raise UnknownContent, "no glyph for U+#{char.ord.to_s(16).upcase}" if width.nil?
+
+          list << Item.new(width, child, offset, space, BREAK_AFTER.include?(char) || space)
+        end
+      elsif child.element?
+        if child.namespace&.href == MATHML
+          list << Item.new(math_width(child, scale) + Config::MATH_EXTRA_EM * scale * em_scale, nil, nil, false, false)
+        elsif (classes(child) & ATOMIC_CLASSES).any?
+          inner = items(child, face_of(child, face), scale)
+          list << Item.new(line_width(inner), nil, nil, false, false)
+        else
+          child_scale = child.name == 'sub' ? scale * Config::SMALLER_SCALE : scale
+          items(child, face_of(child, face), child_scale, list)
+        end
+      end
+    end
+    list
+  end
+
+  # 1em in ch.
+  def em_scale = fonts.em_ch(1.0)
+
+  def math_width(node, scale)
+    case node.name
+    when 'mi'
+      text = node.text
+      if text.length == 1 && text.match?(/[a-z]/)
+        text = [0x1D44E + text.ord - 'a'.ord].pack('U')
+        text = "ℎ" if node.text == 'h'
+      elsif text.length == 1 && text.match?(/[A-Z]/)
+        text = [0x1D434 + text.ord - 'A'.ord].pack('U')
+      end
+      fonts.math_ch(text, scale) || raise(UnknownContent, "no math glyph in #{node.text}")
+    when 'mn', 'mo'
+      fonts.math_ch(node.text, scale) || raise(UnknownContent, "no math glyph in #{node.text}")
+    else
+      node.element_children.each_with_index.sum do |child, index|
+        sub = %w[msub].include?(node.name) && index.positive? ? Config::MATH_SCRIPT_SCALE : 1.0
+        math_width(child, scale * sub)
+      end
+    end
+  end
+
+  # The width of a line: white space collapses, and leading and trailing
+  # white space takes no room.
+  def line_width(list)
+    width = 0.0
+    pending = 0.0
+    started = false
+    previous_space = false
+    list.each do |item|
+      if item.space
+        pending = item.width if started && !previous_space
+        previous_space = true
+      else
+        width += pending + item.width
+        pending = 0.0
+        started = true
+        previous_space = false
+      end
+    end
+    width
+  end
+
+  # Break a cell text that is wider than the limit. Returns the widths of
+  # its lines in ch.
+  def break_cell!(content, face)
+    list = items(content, face, 1.0)
+    return [line_width(list)] if line_width(list) <= Config::LINE_LIMIT_CH
+
+    # Pieces end after a break character.
+    pieces = [[]]
+    list.each do |item|
+      pieces.last << item
+      pieces << [] if item.breakable
+    end
+    pieces.pop if pieces.last.empty?
+    lines = [[]]
+    breaks = []
+    pieces.each do |piece|
+      if lines.last.any? { |item| !item.space } &&
+         line_width(lines.last + piece) > Config::LINE_LIMIT_CH
+        breaks << lines.last.last
+        lines << []
+      end
+      lines.last.concat(piece)
+    end
+    # Insert the breaks from the end, so that earlier offsets stay valid.
+    breaks.reverse_each do |item|
+      text = item.node
+      rest = text.content[(item.offset + 1)..]
+      text.content = text.content[0..item.offset]
+      br = text.document.create_element('br')
+      text.add_next_sibling(br)
+      br.add_next_sibling(text.document.create_text_node(rest)) unless rest.empty?
+    end
+    lines.map { |line| line_width(line) }
+  end
+
+  def block_content?(cell)
+    cell.element_children.any? { |child| child.name == 'p' }
+  end
+
+  # Wrap the content of a word cell, break and measure it. Returns the
+  # widths of its lines in ch.
+  def prepare_cell!(cell, face)
+    wrapper = cell.document.create_element(block_content?(cell) ? 'div' : 'span')
+    wrapper['class'] = 'c'
+    cell.children.each { |child| wrapper.add_child(child) }
+    cell.add_child(wrapper)
+    break_cell!(wrapper, face)
+  end
+
+  def round_up(value, steps)
+    (value * steps - 1e-9).ceil
+  end
+
+  def layout!(table, edition)
+    word_rows = rows(table).select { |row| word_row?(row) }
+    other_rows = rows(table).reject { |row| word_row?(row) }
+    wrapper = table.parent
+    unless wrapper && classes(wrapper).include?('informaltable')
+      raise UnknownContent, 'the table has no informaltable wrapper'
+    end
+
+    face = { 'jbo' => :italic, 'gloss' => :bold }
+    # Check every cell before the first change, so that a table with unknown
+    # content stays exactly as it was.
+    word_rows.each do |row|
+      cells(row).each do |cell|
+        raise UnknownContent, 'a cell spans columns or rows' if cell['colspan'] || cell['rowspan']
+
+        check_known!(cell)
+        items(cell, face.fetch(row_kind(row)), 1.0)
+      end
+    end
+    measured = word_rows.map do |row|
+      cells(row).map { |cell| prepare_cell!(cell, face.fetch(row_kind(row))) }
+    end
+    lines = measured.map { |row| row.map(&:length).max || 1 }
+    columns = measured.map(&:length).max
+    widths = (0...columns).map do |index|
+      widest = measured.map { |row| row[index]&.max || 0.0 }.max
+      round_up(widest * Config::WIDTH_MARGIN, Config::WIDTH_STEPS_PER_CH)
+    end
+
+    single = word_rows.length == 1
+    if single
+      add_class(table, 'rf', 's')
+    else
+      widest = widths.max.to_f / Config::WIDTH_STEPS_PER_CH
+      add_class(table, 'rf', "m#{round_up(widest, 1)}")
+      if edition == :epub
+        size_pairs(widths, lines, other_rows.length).each_with_index do |(width, height), block|
+          add_class(table, size_class(Config::BLOCKS[block][:family], width, height))
+        end
+      end
+    end
+
+    word_rows.each_with_index do |row, index|
+      names = ['w']
+      if index.positive?
+        names << 'o' << "d#{index}-#{lines[0...index].sum}"
+      end
+      below = [word_rows.length - 1 - index, lines[(index + 1)..].sum + lines[index] - 1]
+      names << "e#{below[0]}-#{below[1]}" unless below == [0, 0]
+      add_class(row, *names)
+      cells(row).each_with_index do |cell, column|
+        names = []
+        names << "w#{widths[column]}" unless single
+        count = measured[index][column].length
+        names << "n#{count}" if count > 1
+        add_class(cell, *names) unless names.empty?
+      end
+    end
+    other_rows.each { |row| add_class(row, 'x') }
+    add_class(wrapper, 'rfw')
+  end
+
+  # The name of a size class: the family letter, W in ch and H in
+  # hundredths of 1em. g80-755 is the pair W = 80ch, H = 7.55em of the
+  # first block.
+  def size_class(family, width, height)
+    "#{family}#{width}-#{(height * 100).round}"
+  end
+
+  def parse_size_class(name)
+    match = /\A([a-z])(\d+)-(\d+)\z/.match(name)
+    match && [match[1], match[2].to_i, match[3].to_i / 100.0]
+  end
+
+  def shape_number(factor)
+    (1.0 / (factor / 100.0 * Config::CH_EM)).round(2)
+  end
+
+  # The lines into which the columns wrap at a width.
+  def wrap_count(columns, width)
+    count = 1
+    current = 0.0
+    columns.each do |column|
+      if current.positive? && current + column > width + 1e-9
+        count += 1
+        current = 0.0
+      end
+      current += column
+    end
+    count
+  end
+
+  # One pair (W in ch, H in em) for each block.
+  def size_pairs(widths, lines, other_rows)
+    columns = widths.map { |width| width.to_f / Config::WIDTH_STEPS_PER_CH + Config::COLUMN_EXTRA_CH }
+    pitch = lines.sum * Config::LINE_HEIGHT_EM + lines.length * 2 * Config::TEXT_PADDING_EM + Config::LINE_GAP_EM
+    extra = Config::OTHER_ROW_EM * other_rows
+    sums = []
+    columns.each_index do |first|
+      total = 0.0
+      columns[first..].each do |column|
+        total += column
+        sums << total
+      end
+    end
+    candidates = sums.uniq.sort.select { |sum| sum >= columns.max - 1e-9 }
+    least = {}
+    (1..columns.length).each do |count|
+      width = candidates.find { |candidate| wrap_count(columns, candidate) <= count }
+      least[count] = (width / 2.0 - 1e-9).ceil * 2
+    end
+    Config::BLOCKS.map do |block|
+      shape = shape_number(block[:factor])
+      count = least.keys.min_by do |key|
+        [[least[key] / shape, key * pitch + extra].max, key]
+      end
+      [least[count], (count * pitch + extra).round(2)]
+    end
+  end
+end

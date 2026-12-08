@@ -200,7 +200,13 @@ $document.css('interlinear-gloss').each do |node|
 
   handle_children( node: node, allowed_children_names: [ 'jbo', 'jbophrase', 'gloss', 'dbmath', 'mmlmath', 'natlang', 'para' ] ) do |child|
     if child.name == 'jbo' or child.name == 'gloss'
-      table_row_by_words child
+      # A line that starts with "…" continues the line before it.
+      # table_row_by_words deletes the "…", so mark the row first. The
+      # screen editions join such rows (scripts/interlinear_reflow.rb).
+      # The class has no style rule, so the PDFs do not change.
+      continued = child.text.lstrip.start_with?('…')
+      row = table_row_by_words child
+      row['class'] = "#{row['class']} continuation" if continued
     elsif child.name == 'dbmath'
       child.replace("<tr class='informalequation'><td colspan='0'>#{child}</td></tr>")
     elsif child.name == 'mmlmath'

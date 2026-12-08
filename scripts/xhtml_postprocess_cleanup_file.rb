@@ -48,6 +48,28 @@ rescue HtmlTableSpans::Error => error
   exit! 1
 end
 
+# Interlinear examples that wrap (issue #443): online, epub or plain.
+# The PDF recipes leave the variable empty, so their HTML keeps the
+# continuation marker and has no layout classes.
+interlinear = ENV.fetch('CLL_INTERLINEAR', '')
+unless interlinear.empty?
+  unless %w[online epub plain].include?(interlinear)
+    warn "CLL_INTERLINEAR must be online, epub or plain, not #{interlinear}"
+    $stderr.flush
+    exit! 1
+  end
+  require "#{mydir}/interlinear_reflow.rb"
+  begin
+    InterlinearReflow.transform!($document, interlinear.to_sym).each do |message|
+      warn "#{page_name}: interlinear table left plain: #{message}"
+    end
+  rescue InterlinearReflow::Error => error
+    warn "#{page_name}: #{error.message}"
+    $stderr.flush
+    exit! 1
+  end
+end
+
 if mode == 'none'
   print HtmlFormat.write($document)
 else

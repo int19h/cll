@@ -104,5 +104,4 @@ It sits outside `build/weasyprint` because the build's XML cleanup parses that f
 The main stylesheet still supplies fonts, page dimensions, and most formatting.
 
 The output preserves the book's style, but line breaks and page breaks can differ from Prince.
-The wide table in Example 10.74 clips at the page edge in both backends.
 The backend does not claim pixel equality or a printer-specific PDF standard.

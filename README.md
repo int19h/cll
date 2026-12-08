@@ -12,97 +12,107 @@ Report errors and suggest changes in the [issues](https://github.com/int19h/cll/
 The book comes as an HTML book for browsers, an ePub for e-book readers, and PDFs.
 Each release on the [releases page](https://github.com/int19h/cll/releases) has these files:
 
-| Format | File | Releases |
+| Format | File or link | Releases |
 | --- | --- | --- |
 | HTML book | Online at <https://int19h.github.io/cll/>, and `cll-<version>-html.tar.gz` to read from disk | All |
 | ePub | `cll.epub` | All |
 | PDF made by Prince | `cll.pdf` | All |
 | PDF made by WeasyPrint | `cll-weasyprint.pdf` | 1.3.6 and later |
 
-The Typst and ConTeXt PDFs are experimental, and no release includes them.
+A release keeps the files that it had when it was published.
+Releases 1.3.7 and earlier lack most of the features below, such as the bar of the HTML book, its dark theme, the word cards and pop-ups, and offline reading.
 
-This section describes the formats as `main` builds them.
-The files of a published release do not change, so an older release can lack features that this section describes.
+### In every format
+
+- Lojban words that the text discusses link to their entries in the glossary.
+  Words inside the numbered examples, longer Lojban phrases in the text, and the reading passages in Appendix A have no links.
+- A label marks the status of each rule that changed after the first edition.
+  In the HTML book, the label is a colored badge that links to the list of statuses.
+  In the PDFs, a mark in the margin goes with the label, and its shape differs for each status, so a black-and-white print keeps the statuses apart.
+- The HTML book and the ePub bring their own fonts, including fonts for mathematics, Chinese, Korean, and Zbalermorna, a writing system for Lojban.
 
 ### HTML book
 
 Each version has two forms: one page for each section, and the whole book on one page.
-The automated browser tests use Chromium, Firefox, and WebKit (the engine of Safari), at desktop widths and at phone widths of 320 and 390 pixels.
-They do not run Safari itself or a real phone.
+The HTML book is tested in Chromium and WebKit (the engine of Safari), at desktop widths and at phone widths of 320 and 390 pixels.
+The word cards, the contents, the text size, and offline reading are also tested in Firefox.
+Safari itself and real phones are not tested.
 
 What the HTML book offers:
 
-- A bar at the top of the page opens the contents and the theme choice: Automatic (follows the system), Light, or Dark.
-- In windows wider than 40em (640 pixels at the default text size), the bar also sets the width of the text column.
-- In the one-page form, the bar names the section that you are reading.
+- A bar at the top of the page opens the contents panel and the theme choice: Automatic (follows the system), Light, or Dark.
+- The bar names the current page. In the form with one page for each section, it also links to the previous and next pages. In the one-page form, it names the section that you are reading as you scroll.
+- In windows wider than 640 pixels at the default text size (40em), the bar also lets you set the width of the text column.
 - The text follows the default font size of your browser.
-- Hover over a Lojban word, focus it with the keyboard, or tap it, and a card shows its glossary definition with examples. On a touch screen, a second tap on the word opens the glossary.
-- Play buttons next to recorded words and examples play their pronunciation.
-- Without JavaScript, the links and the contents still work, and the theme follows the system.
+- When you hover over a linked Lojban word, focus it with the keyboard, or tap it, a card shows its glossary definition and any examples. On a touch screen, a second tap on the word opens the glossary.
+- In the form with one page for each section, play buttons next to recorded words, examples, and glossary entries play their pronunciation. The one-page form has no play buttons.
+- Without JavaScript, the links and the contents panel still work, and the theme follows the system.
 
 Offline reading:
 
-- After you open the online book once, the browser keeps a copy of that form and can show it with no network.
+- After you open the online book once, the browser keeps a copy of the form that you opened and can show it with no network.
   On that first visit, it downloads the whole form in the background, more than 15 MB.
   If the browser's data saver is on, it keeps no copy.
-- The offline copy has no audio, so the play buttons need a network.
-- The comparison pages are not kept for offline reading.
-- To read from disk instead, download `cll-<version>-html.tar.gz` from the release, unpack it, and open `index.html` in the `<version>` folder.
+- The copy holds only that form. The site's start page, the page of each version, the other form, and the comparison pages do not open without a network. To read offline, open a page of the form itself, for example from a bookmark.
+- The copy has no audio. Without a network, the play buttons are missing or do not play.
+- Offline reading is tested in Chromium and Firefox, not in Safari or on a phone.
+- To read from disk instead, download `cll-<version>-html.tar.gz` from the release and unpack it.
+  In the `<version>` folder, open `xhtml_section_chunks/index.html` for one page per section, or `xhtml_no_chunks/index.html` for the whole book on one page.
   The word cards and the bar work from disk.
-- Tests of the offline copy ran in Chromium and Firefox. The first release that has it needs a test in Safari and on a phone before publication.
+  Chromium-based browsers do not show the play buttons next to words and examples in a book opened from disk.
 
 Known problems:
 
 - With a large default text size, some pages are wider than a phone screen, and the page moves sideways.
-  The title page does this at 125% and above.
+  The title page does this at text sizes from 125% to 200%.
   An index page and a gloss table in the chapter on dialects do it at 175% and 200%.
   A smaller text size avoids it.
-- In the one-page form without JavaScript, the contents stays open after you follow a link in it. Close it with its close button or the Escape key.
-- If you change the theme, other open tabs show the change after they reload.
+- Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
+- The play buttons have no visible focus ring, and a screen reader announces them only as "▶", without saying what plays.
+- In the one-page form without JavaScript, the contents panel stays open after you follow a link in it. Close it with its close button or the Escape key.
+- If you change the theme, other open tabs show the change only after you reload them.
 - The comparison pages and browser printing always use the light theme.
+- Some comparison pages are much wider than the window, on phones and on desktops.
 
 ### ePub
 
 The ePub is an EPUB 3 book.
-Each build checks it with EPUBCheck 5.4.0, and an error stops the build.
-The ePub is tested by hand in Apple Books, Google Play Books on Android, and Kindle.
+It is tested by hand in Apple Books, Google Play Books on Android, and Kindle.
 Browser tests check its layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
 No other reader is tested.
 
 What the ePub offers:
 
 - The reader's settings control the text size and the theme.
-- In dark themes, the diagrams keep a white backing, so their black ink stays readable. In the dark themes of Thorium, the ink turns light instead.
-- Each Lojban word links to its definition in the glossary. Readers that show footnotes as pop-ups show the definition and its examples in a pop-up. Apple Books, Google Play Books, and Kindle do this. Other readers open the glossary.
-- The book carries its own fonts, including the fonts for Zbalermorna, Chinese, and Korean, and a math font.
+- In dark themes, the diagrams keep a white backing, so their black ink stays readable. For the built-in dark themes of Thorium, a style rule turns the ink light instead. Only the browser tests check this rule.
+- A linked Lojban word opens its glossary definition. Readers that show footnotes as pop-ups show the definition in a pop-up instead of leaving the page. Apple Books, Google Play Books, and Kindle do this. Other readers open the glossary.
 - The ePub has no audio.
 
 Known problems:
 
-- Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without the examples. The glossary entry has them.
-- In Google Play Books, set the font to "Original" to see the book's fonts.
-  The Zbalermorna text uses private-use characters, and only the book's own font shows them.
+- Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
+- Google Play Books shows its own font unless you set the font to "Original".
+  With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.
 - Google Play Books can end a page with a glossary headword and put its definition on the next page.
-- Section headings and contents entries are justified. On a phone, a heading that wraps can show wide gaps between words, as it does in Google Play Books.
-- In Chromium-based readers such as Thorium, a high-contrast system theme turns the backing of the diagrams black, and their black ink disappears. Turn the contrast theme off to read the diagrams.
-- At 200% text, in windows a little wider than 512 pixels, the title on the title page runs past the edge of the screen.
+- Section headings and contents entries are justified, as in the HTML book. On a phone, a heading that wraps can show wide gaps between words, as it does in Google Play Books.
+- In Chromium-based readers such as Thorium, a dark high-contrast system theme turns the backing of the diagrams black, and their black ink disappears. Turn the contrast theme off to read the diagrams.
+- At 200% text, in windows a little wider than 512 pixels, the title on the title page runs past the edge of the screen. A smaller text size avoids it.
 
 ### PDFs
 
 Prince and WeasyPrint render the same print stylesheet on a page of 159 × 240 mm.
+No PDF viewer app is tested. Scripts check the page numbers, the bookmarks, and the page breaks of the finished PDFs.
 
 What the PDFs offer:
 
-- Cross-references and Lojban words are links. Each Lojban word links to its glossary entry.
+- The contents, the indexes, and the cross-references give page numbers for reading on paper.
+- Cross-references and linked Lojban words are links, but they look like ordinary text.
 - A bookmark outline follows the chapters and sections.
-- A mark in the margin shows the status of each rule that changed after the first edition. Its shape differs for each status, so a black-and-white print keeps the statuses apart.
-- A script compares the page numbers in the contents and in the page references of both PDFs with the actual pages. The automated checks do not run it.
 - The PDFs have no audio and no pop-ups.
 
 Known problems:
 
 - The two engines break lines and pages in different places. WeasyPrint sets mathematics with MathJax, in a different font from Prince.
-- The wide table in Example 10.74 runs past the edge of the page in both PDFs.
 
 ## Repository layout
 

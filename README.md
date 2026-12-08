@@ -19,9 +19,7 @@ Each release on the [releases page](https://github.com/int19h/cll/releases) has 
 | PDF made by Prince | `cll.pdf` | All |
 | PDF made by WeasyPrint | `cll-weasyprint.pdf` | 1.3.6 and later |
 
-Release 1.3.7 is the newest release.
-This section describes the next release.
-The books on the site today lack most of its features, such as the bar of the HTML book, its dark theme, the word cards and pop-ups, and offline reading.
+A release keeps the files that it had when it was published, so an older release can lack some of the features below.
 
 ### In every format
 
@@ -62,7 +60,7 @@ Offline reading:
 - The copy has no audio. Without a network, the play buttons are missing or do not play.
 - Offline reading is tested in Chromium and Firefox, not in Safari or on a phone.
 - To read from disk instead, download `cll-<version>-html.tar.gz` from the release and unpack it.
-  The archive of release 1.3.7 is about 170 MB. It holds both forms with their recordings, the comparison pages, the ePub, and the PDFs.
+  The archive is about 170 MB. It holds both forms with their recordings, the comparison pages, the ePub, and the PDFs.
   In the `<version>` folder, open `xhtml_section_chunks/index.html` for the section-by-section form, or `xhtml_no_chunks/index.html` for the single-page form.
   The word cards and the bar work from disk.
   In a book opened from disk, Chromium-based browsers do not show the play buttons next to words and examples. Firefox shows them.
@@ -83,7 +81,8 @@ Known problems:
 ### ePub
 
 The ePub is an EPUB 3 book.
-It is tested by hand in Apple Books, Google Play Books on Android, and Kindle.
+It is tested by hand in Apple Books and Kindle on macOS, an iPhone 15 Pro, and a previous-generation iPad mini.
+Kindle is also tested on a Kindle Oasis, and Google Play Books on Android.
 Kindle converts the ePub before it shows it, so the book can look different there.
 Browser tests check the layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
 No other reader is tested.

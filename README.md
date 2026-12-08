@@ -53,11 +53,9 @@ What the HTML book offers and lacks:
 Offline reading:
 
 - After you open the online book once, the browser saves a copy of the form that you opened and can show it with no network.
-  On that first visit, it fetches all files of that form in the background.
-  For the single-page form, this is about 21 MB over the network, and the copy takes about 36 MB of storage.
-  For the section-by-section form, it is about 7 MB over the network and 24 MB of storage.
-  In that form, the Chinese and Korean fonts add up to 15 MB and 19 MB more when you open a page that uses them.
-  If the browser's data saver is on, it saves no copy.
+  The first visit downloads about 7 MB for the section-by-section form or about 21 MB for the single-page form, and the copy takes about 24 MB or 17 MB of storage.
+- The Chinese and Korean fonts are saved only when a page that uses them loads again while online. If you need them offline, open such a page once more before you go offline.
+- If the browser's data saver is on, it saves no copy.
 - The saved copy holds only that form. The site's start page, the page of each release, the other form, and the comparison pages do not open without a network. To read offline, open a page of the form itself, for example from a bookmark.
 - The saved copy has no audio. Without a network, the play buttons are missing or do not play.
 - The saved copy is tested in Chromium and Firefox, not in Safari or on a phone.

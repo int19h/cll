@@ -17,6 +17,7 @@ SOURCE = "(" + Path(__file__).with_name("reading-bar-tap-targets.js").read_text(
 TARGETS = SOURCE + "()"
 TAP_WIDTHS = (320, 360, 390)
 OPEN_MENU = SOURCE + "('menu')"
+WIDTH_MENU = SOURCE + "('width')"
 
 
 def until(condition, timeout=10):
@@ -65,6 +66,15 @@ def probe(view, window, url, size, width):
     assert measured["viewport"] == width, measured
     issues = measured["issues"]
     actions = measured["actions"]
+    # The text width control appears only on windows wider than 40em.
+    width_shown = any(action["name"] == "Text width" for action in actions)
+    if width_shown != (width > 40 * size):
+        issues.append(f"Text width shown: {width_shown} at {width}px")
+    wrapped = None
+    if width_shown:
+        layout = evaluate(view, WIDTH_MENU)
+        issues.extend(layout["issues"])
+        wrapped = layout["wrapped"]
     if width in TAP_WIDTHS:
         section = "/xhtml_section_chunks/" in url
         assert len(actions) == (4 if section else 2), actions
@@ -96,7 +106,7 @@ def probe(view, window, url, size, width):
                 evaluate(view, "(document.querySelector('.reading-popover:popover-open')?.hidePopover(), null)")
     print(json.dumps({
         "engine": "webkitgtk", "font": measured["font"], "viewport": width, "url": url,
-        "controls": len(actions), "issues": issues,
+        "controls": len(actions), "wrapped": wrapped, "issues": issues,
     }), flush=True)
     return issues
 
@@ -117,7 +127,7 @@ def main():
     for size in (16, 24, 32):
         settings.set_default_font_size(size)
         assert settings.get_default_font_size() == size
-        for width in (*TAP_WIDTHS, 32 * size - 1, 32 * size + 1, 1280):
+        for width in (*TAP_WIDTHS, 32 * size - 1, 32 * size + 1, 40 * size - 1, 40 * size + 1, 1280):
             for url in urls:
                 issues.extend(probe(view, window, url, size, width))
     window.destroy()

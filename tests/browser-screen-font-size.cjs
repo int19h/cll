@@ -145,6 +145,16 @@ async function measurePage(page, cdp, url, coverage) {
         await page.getByRole('button', {name: 'Table of contents', exact: true}).click();
         await sample('contents', size, width);
         await page.keyboard.press('Escape');
+        const widthToggle = page.getByRole('button', {name: 'Text width', exact: true});
+        if (await widthToggle.isVisible()) {
+          await widthToggle.click();
+          await sample('text width', size, width);
+          await page.keyboard.press('Escape');
+        } else {
+          // At 40em or less the control is hidden: nothing to compare.
+          if (!states.has('text width')) states.set('text width', new Map());
+          states.get('text width').set(`${size}/${width}`, new Map());
+        }
 
         // The app computes the card's inline size when it opens. Reopen it
         // at each setting so that we measure what the reader would see.

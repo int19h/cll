@@ -74,6 +74,10 @@ module InterlinearReflow
     # calibrated against Chromium, WebKit and Firefox.
     MATH_SCRIPT_SCALE = 0.71
     MATH_EXTRA_EM = 0.12
+    # A formula in a cell has this negative margin above and below, so it
+    # does not make its line taller (Firefox draws x with a subscript 0.12em
+    # taller than a line).
+    MATH_LINE_MARGIN_EM = 0.25
     # The size of sub and sup text (the browser's "smaller").
     SMALLER_SCALE = 0.83
   end
@@ -85,6 +89,7 @@ module InterlinearReflow
   CONTINUATION = 'continuation'
   MATHML = 'http://www.w3.org/1998/Math/MathML'
   BREAK_AFTER = ['-', '/', ' ', " "].freeze
+  HARD_BREAK_AFTER = ['-', '/'].freeze
 
   # The elements and classes that may appear in a word cell. Anything else
   # leaves the table plain. A class list must match one of the listed ones.
@@ -98,7 +103,11 @@ module InterlinearReflow
   }.freeze
   KNOWN_MATHML = %w[math mrow msub mi mn mo].freeze
   # The elements that do not break inside (white-space: nowrap or atomic).
-  ATOMIC_CLASSES = %w[math-keep math-nobreak].freeze
+  ATOMIC_CLASSES = %w[math-nobreak].freeze
+  # The elements with white-space: nowrap. A line breaks inside them only
+  # after a hyphen or a slash, with a forced break, so a formula keeps the
+  # punctuation next to it.
+  NOWRAP_CLASSES = %w[math-keep].freeze
 
   # A minimal reader of the advance widths of an OpenType font.
   class Font
@@ -413,7 +422,7 @@ module InterlinearReflow
   end
 
   # The items of the text of a node, in document order.
-  def items(node, face, scale, list = [])
+  def items(node, face, scale, list = [], nowrap: false)
     node.children.each do |child|
       if child.text?
         child.content.each_char.with_index do |char, offset|
@@ -421,7 +430,8 @@ module InterlinearReflow
           width = space ? fonts.text_ch(' ', face, scale) : fonts.text_ch(char, face, scale)
           raise UnknownContent, "no glyph for U+#{char.ord.to_s(16).upcase}" if width.nil?
 
-          list << Item.new(width, child, offset, space, BREAK_AFTER.include?(char) || space)
+          breakable = nowrap ? HARD_BREAK_AFTER.include?(char) : BREAK_AFTER.include?(char) || space
+          list << Item.new(width, child, offset, space, breakable)
         end
       elsif child.element?
         if child.namespace&.href == MATHML
@@ -431,7 +441,8 @@ module InterlinearReflow
           list << Item.new(line_width(inner), nil, nil, false, false)
         else
           child_scale = child.name == 'sub' ? scale * Config::SMALLER_SCALE : scale
-          items(child, face_of(child, face), child_scale, list)
+          items(child, face_of(child, face), child_scale, list,
+                nowrap: nowrap || (classes(child) & NOWRAP_CLASSES).any?)
         end
       end
     end

@@ -99,9 +99,15 @@ module InterlinearReflow
     em(lines * Config::LINE_HEIGHT_EM + rows * 2 * Config::TEXT_PADDING_EM)
   end
 
-  def switch(low, value, high)
+  # The switch is low where value is negative and high where it is positive.
+  # Where value is exactly 0 it gives 0, clamped. With from_high, it gives
+  # high there instead, so a value that leans to high at 0 can share the
+  # state of the other values at 0 (the rows below each other).
+  def switch(low, value, high, from_high: false)
     gain = Config::SWITCH_GAIN
-    "clamp(#{low}, clamp(-1px, #{value} * #{gain}, 1px) * #{gain}, #{high})"
+    step = "clamp(-1px, #{value} * #{gain}, 1px) * #{gain}"
+    step = "#{high} + #{step}" if from_high
+    "clamp(#{low}, #{step}, #{high})"
   end
 
   def cell_padding = em(2 * Config::CELL_PADDING_EM)
@@ -112,7 +118,7 @@ module InterlinearReflow
     rules = [
       "#{selector} tr.o { margin-left: #{switch('-100% + 1px', neg, '0px')}; }",
       "#{selector} tr.w > td { padding-right: " \
-      "#{switch(em(Config::CELL_PADDING_EM), neg, em(Config::BELOW_RIGHT_PADDING_EM))}; }"
+      "#{switch(em(Config::CELL_PADDING_EM), neg, em(Config::BELOW_RIGHT_PADDING_EM), from_high: true)}; }"
     ]
     rooms.sort.each do |kind, rows, lines, count|
       case kind
@@ -169,7 +175,9 @@ module InterlinearReflow
     wrapper = online ? '' : ' overflow: clip visible;'
     first = [
       "div.rfw { overflow-x: auto; overflow-y: hidden;#{wrapper} min-width: calc(#{em(Config::WRAPPER_MIN_WIDTH_EM)}); }",
-      'table.rf { display: flex; flex-wrap: wrap; align-content: flex-start; text-align: left; ' \
+      # The class twice: master.css sets the padding and the margin of
+      # "div.example-contents table" to 0, which beats a single class.
+      'table.rf.rf { display: flex; flex-wrap: wrap; align-content: flex-start; text-align: left; ' \
       "padding-left: calc(1px); margin-bottom: calc(-#{gap}); break-inside: avoid; page-break-inside: avoid; }",
       'table.rf > tbody { display: contents; }',
       'table.rf tr.w { display: flex; flex-wrap: wrap; align-content: flex-start; flex-grow: 0; flex-shrink: 0; ' \
@@ -185,7 +193,14 @@ module InterlinearReflow
       'overflow-wrap: break-word; }',
       'table.rf.s tr.w > td > .c { max-width: calc(100%); }',
       'table.rf tr.jbo > td > .c { font-style: italic; }',
-      'table.rf tr.gloss > td > .c { font-weight: bold; }'
+      'table.rf tr.gloss > td > .c { font-weight: bold; }',
+      # A subscript or a formula would make its line taller than the line
+      # height, and the cell taller than the other cells of its column. A
+      # formula is one box on the line (the math element, or the inline
+      # block .math-nobreak around it), so negative margins hold it in.
+      'table.rf tr.w > td > .c sub { line-height: calc(0em); }',
+      "table.rf tr.w > td > .c math, table.rf tr.w > td > .c .math-nobreak { margin-top: calc(-#{em(Config::MATH_LINE_MARGIN_EM)}); " \
+      "margin-bottom: calc(-#{em(Config::MATH_LINE_MARGIN_EM)}); }"
     ]
     usage.widths.sort.each do |width|
       size = number(width.to_f / Config::WIDTH_STEPS_PER_CH)
@@ -234,7 +249,9 @@ module InterlinearReflow
     table = "table#{'.rf' * 5}"
     [
       'div.rfw { overflow: visible; overflow-x: auto; min-width: 0; }',
-      "#{table} { display: table; padding-left: 0; margin-bottom: 0; min-width: 0; text-align: inherit; " \
+      # No text-align: the first block sets the value that master.css gives
+      # a table on screen, so the plain table has it too.
+      "#{table} { display: table; padding-left: 0; margin-bottom: 0; min-width: 0; " \
       'break-inside: auto; page-break-inside: auto; }',
       "#{table} > tbody { display: table-row-group; }",
       "#{table} tr.w, #{table} tr.x { display: table-row; box-sizing: content-box; margin-left: 0; " \
@@ -247,6 +264,8 @@ module InterlinearReflow
       "#{table} tr.w > td:last-child { border-right: 0; }",
       "#{table} tr.jbo { font-style: italic; }",
       "#{table} tr.gloss { font-weight: bold; }",
+      "#{table} tr.w > td > .c sub { line-height: inherit; }",
+      "#{table} tr.w > td > .c math, #{table} tr.w > td > .c .math-nobreak { margin-top: 0; margin-bottom: 0; }",
       "#{table} tr.w > td > .c { line-height: inherit; min-height: 0; padding-top: 0; padding-bottom: 0; " \
       'max-width: none; overflow-wrap: normal; z-index: auto; }'
     ]

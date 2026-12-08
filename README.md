@@ -24,12 +24,13 @@ Releases 1.3.7 and earlier lack most of the features below, such as the bar of t
 
 ### In every format
 
-- Lojban words that the text discusses link to their entries in the glossary.
-  Words inside the numbered examples, longer Lojban phrases in the text, and the reading passages in Appendix A have no links.
-- A label marks the status of each rule that changed after the first edition.
-  In the HTML book, the label is a colored badge that links to the list of statuses.
-  In the PDFs, a mark in the margin goes with the label, and its shape differs for each status, so a black-and-white print keeps the statuses apart.
-- The HTML book and the ePub bring their own fonts, including fonts for mathematics, Chinese, Korean, and Zbalermorna, a writing system for Lojban.
+- Single Lojban words that the text discusses link to their entries in the glossary.
+  The lines of Lojban in the examples, longer Lojban phrases in the text, and the reading passages in Appendix A have no links.
+- Each rule that changed after the first edition has a status label and a mark in the margin.
+  The label links to the list of statuses in the appendix on changes from the first edition.
+  The shape of the mark differs for each status, so a black-and-white print keeps the statuses apart.
+  In the HTML book, the label is also a colored badge.
+- The book brings its own fonts, including fonts for mathematics, Chinese, Korean, and Zbalermorna, a writing system for Lojban.
 
 ### HTML book
 
@@ -40,7 +41,7 @@ Safari itself and real phones are not tested.
 
 What the HTML book offers:
 
-- A bar at the top of the page opens the contents panel and the theme choice: Automatic (follows the system), Light, or Dark.
+- A bar at the top of the page opens the contents panel and the theme choice: Automatic (follows the system), Light, or Dark. In the dark theme, the black ink of the diagrams turns light.
 - The bar names the current page. In the form with one page for each section, it also links to the previous and next pages. In the one-page form, it names the section that you are reading as you scroll.
 - In windows wider than 640 pixels at the default text size (40em), the bar also lets you set the width of the text column.
 - The text follows the default font size of your browser.
@@ -64,7 +65,7 @@ Offline reading:
 Known problems:
 
 - With a large default text size, some pages are wider than a phone screen, and the page moves sideways.
-  The title page does this at text sizes from 125% to 200%.
+  The title page does this at 125% and above (tested up to 200%).
   An index page and a gloss table in the chapter on dialects do it at 175% and 200%.
   A smaller text size avoids it.
 - Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
@@ -106,7 +107,7 @@ No PDF viewer app is tested. Scripts check the page numbers, the bookmarks, and 
 What the PDFs offer:
 
 - The contents, the indexes, and the cross-references give page numbers for reading on paper.
-- Cross-references and linked Lojban words are links, but they look like ordinary text.
+- The contents entries, the cross-references, the status labels, and linked Lojban words are links, but they look like ordinary text. In the WeasyPrint PDF, the page numbers in the indexes are links too.
 - A bookmark outline follows the chapters and sections.
 - The PDFs have no audio and no pop-ups.
 

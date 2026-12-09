@@ -121,7 +121,8 @@ jobs:
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
           # The fixture chapter interlinear-reflow-chapter.xml has one example
           # of each shape: continuation lines, a split, a long gloss, an
-          # equation row, an itemized example and two Lojban rows.
+          # equation row, an itemized example, two Lojban rows, and a layout
+          # table whose cells hold glosses (the shape of the picture captions).
           reflow=chapter-interlinear-reflow-test.html
           for browser in chromium webkit; do
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200

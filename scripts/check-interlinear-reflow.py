@@ -35,7 +35,7 @@ NEUTRAL = {
     # Properties that act only on a flex container or a flex item.
     'flex-wrap': None, 'flex-grow': None, 'flex-shrink': None, 'flex': None,
     'align-content': None, 'align-items': None, 'z-index': None,
-    'overflow-x': {'auto'}, 'overflow-y': {'hidden'}, 'overflow': {'clip visible', 'visible visible', 'visible'},
+    'overflow-x': {'auto'}, 'overflow-y': {'hidden'}, 'overflow': {'clip visible', 'visible visible'},
     'text-align': {'left'}, 'box-sizing': {'border-box'},
     'border-left-style': {'dotted'}, 'border-right-style': {'dotted'},
     'border-left-color': None, 'border-right-color': None,
@@ -545,6 +545,7 @@ MUTATIONS = [
     ('no Kindle example reset', lambda c: c.replace('div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }', '', 1)),
     ('no outer table width', lambda c: c.replace('div.rfo > table { width: calc(100%); }', '', 1)),
     ('no wrapper width in a cell', lambda c: c.replace('div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }', '', 1)),
+    ('one-value overflow on another rule', lambda c: c.replace('div.rfo > table { width: calc(100%); }', 'div.rfo > table { width: calc(100%); overflow: visible; }', 1)),
     ('outer box visible in one value', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; }', 'div.rfo.rfo { overflow: visible; }', 1)),
     ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; }', 'div.rfo.rfo { overflow: clip visible; }', 1)),
     ('no Kindle wrapper reset', lambda c: c.replace('div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }', '', 1)),

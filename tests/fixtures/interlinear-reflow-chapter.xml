@@ -84,5 +84,47 @@
         <gloss>I either-or go</gloss>
       </interlinear-gloss>
     </example>
+    <para>A layout table that holds glosses, as on the page of picture captions in chapter 1:</para>
+    <informaltable class="vertsep" xml:id="reflow-layout-table">
+      <colgroup />
+      <tr>
+        <td>Chapter 6</td>
+        <td>
+          <interlinear-gloss>
+            <jbo>loi re nanmu cu bevri lo re nanmu</jbo>
+            <gloss>The-group-of two men - carry the two men</gloss>
+            <natlang>Two men (jointly) carry two men (both of them).</natlang>
+          </interlinear-gloss>
+        </td>
+      </tr>
+      <tr>
+        <td>Chapter 7</td>
+        <td>
+          <interlinear-gloss>
+            <jbo>ma drani danfu</jbo>
+            <gloss>[What-sumti] is-the-correct type-of-answer?</gloss>
+          </interlinear-gloss>
+          <interlinear-gloss>
+            <jbo>.i ri .i do'i</jbo>
+            <gloss>- The-previous-sentence. - An-unspecified-utterance.</gloss>
+          </interlinear-gloss>
+        </td>
+      </tr>
+      <tr>
+        <td>Chapter 8</td>
+        <td>
+          <interlinear-gloss>
+            <jbo>ko viska re prenu poi bruna la .santas.</jbo>
+            <gloss>[You!] see two persons who-are brothers-of that-named Santa.</gloss>
+          </interlinear-gloss>
+        </td>
+      </tr>
+      <tr>
+        <td>Chapter 9</td>
+        <td>
+          <para> (none) </para>
+        </td>
+      </tr>
+    </informaltable>
   </section>
 </chapter>

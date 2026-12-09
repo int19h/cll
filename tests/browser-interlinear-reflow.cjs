@@ -687,9 +687,9 @@ async function pagebreak(browser, engine, files, options, report) {
           const unsplit = firefox && outer && [...outer.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
           // Below a page of 10.2em, a layout table can be wider than the
           // page, and the box around it shows what it does not hold. That is
-          // the designed limit of the box, so its cells count as known.
+          // the designed limit of the box, so a cell outside the page counts
+          // as known there. A cell that a page edge cuts is still a fault.
           const narrow = outer && pageWidth < 10.2 * parseFloat(getComputedStyle(outer.parentElement).fontSize);
-          const limit = unsplit || narrow;
           const columnsOf = [];
           rows.forEach(row => __rf.cellsOf(row).forEach((cell, i) => {
             cells++;
@@ -700,7 +700,7 @@ async function pagebreak(browser, engine, files, options, report) {
               const text = cell.querySelector(':scope > .c');
               const parts = rs => rs.map(r => Math.round(r.height)).join('+');
               const textRects = text ? [...text.getClientRects()].filter(r => r.width > 0 && r.height > 0) : [];
-              if (tall || limit) known++;
+              if (tall || unsplit) known++;
               else faults.push(`a page edge cuts a cell (${parts(rects)} px, text ${parts(textRects)} px): ${cell.textContent.trim()}`);
               return;
             }
@@ -708,7 +708,7 @@ async function pagebreak(browser, engine, files, options, report) {
             const column = colOf(r);
             const x = r.left - origin.left - column * pitch;
             if (x < -1 || x + r.width > pageWidth + 1 + 1 || r.top < origin.top - 1 || r.bottom > origin.top + pageHeight + 1) {
-              if (limit) known++;
+              if (unsplit || narrow) known++;
               else faults.push('a cell is outside every page: ' + cell.textContent.trim());
             }
             if (one) (columnsOf[i] = columnsOf[i] || new Set()).add(column);

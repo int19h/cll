@@ -9,7 +9,10 @@
 //             --fonts=book,wide --pointer=all|sample --a11y (Chromium).
 //   fallback  Emulations of readers without the layout. Every box must equal
 //             the page without layout rules. PAGE is an ePub page.
-//   pagebreak The page break test: the page in columns of a fixed height.
+//   pagebreak The page break test: the page in columns of a fixed height,
+//             with a full new layout before each read. In WebKit, a cut
+//             cell in a table taller than the page is a known limit: the
+//             test prints its count (KNOWN) and does not fail on it.
 //   switch    The four tests of the size switch. PAGE is an ePub page.
 //   font      Every cell text 8 percent wider than measured.
 //   narrow    Text columns from 0 to 9.6em.
@@ -428,10 +431,20 @@ async function layout(browser, engine, files, options, report) {
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
           await fontsLoaded(page);
-          const result = await page.evaluate(({bookFonts, halves, copy}) => {
+          const result = await page.evaluate(({bookFonts, halves, copy, scrollBoxes}) => {
             const out = {faults: [], states: {}, tables: 0};
             for (const table of __rf.tables()) {
               out.tables++;
+              // Chromium and Firefox do not split a scroll box across pages,
+              // so in the ePub no box around the table may scroll or hide.
+              if (scrollBoxes) for (let el = table.parentElement; el; el = el.parentElement) {
+                const style = getComputedStyle(el);
+                for (const value of [style.overflowX, style.overflowY])
+                  if (/^(auto|scroll|hidden)$/.test(value)) {
+                    out.faults.push(((table.closest('[id]') || {}).id || '?') + ': an ancestor is a scroll box: ' + el.tagName.toLowerCase() + '.' + [...el.classList].join('.') + ' ' + value);
+                    break;
+                  }
+              }
               const {state, faults} = __rf.check(table, {bookFonts, halves, copy});
               out.states[state] = (out.states[state] || 0) + 1;
               const label = (table.closest('[id]') || {}).id || '?';
@@ -449,7 +462,8 @@ async function layout(browser, engine, files, options, report) {
               if (wide > Math.max(plain, scroll.clientWidth) + 0.5) out.faults.push('the layout makes the page scroll sideways: ' + wide + ' > ' + plain);
             }
             return out;
-          }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no'});
+          }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no',
+              scrollBoxes: file.includes('/epub/') && (options.variant || 'full') === 'full'});
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);
           report.note(`${where}: ${result.tables} tables, states ${JSON.stringify(result.states)}`);
@@ -577,25 +591,37 @@ async function pagebreak(browser, engine, files, options, report) {
   const steps = Number(options.steps || 31);
   const pageWidth = 390, pageHeight = 700, gap = 40;
   for (const file of files) for (const size of sizes) {
+    // Only the page columns and the text size. The test turns no rule of the
+    // shipped stylesheet off.
     const columns = `html { font-size: ${size}% !important; } body { margin: 0 !important; padding: 0 !important; width: ${pageWidth}px !important; max-width: none !important; height: ${pageHeight}px !important; columns: ${pageWidth}px auto; column-gap: ${gap}px; column-fill: auto; overflow: visible !important; } div.rf-spacer { break-inside: avoid; }`
-      // master.css gives div.example "overflow-x: auto". That makes every
-      // example one box that a page edge cannot break, with or without the
-      // layout. The test lets the example break, so it tests the layout.
-      + ' div.example { overflow: visible !important; }' + (options.css || '');
+      + (options.css || '');
     const {context, page} = await openPage(browser, file, {width: 1200, height: pageHeight + 100, extraCss: columns, variant: options.variant || 'full'});
+    let known = 0;
     for (let step = 0; step < steps; step++) {
-      const result = await page.evaluate(({step, steps, pageWidth, pageHeight, gap}) => {
+      const result = await page.evaluate(({step, steps, pageWidth, pageHeight, gap, webkit}) => {
         let spacer = document.querySelector('div.rf-spacer');
         if (!spacer) { spacer = document.createElement('div'); spacer.className = 'rf-spacer'; document.body.prepend(spacer); }
         spacer.style.height = (step * pageHeight / steps) + 'px';
+        // A full new layout before the read. WebKit moves the boxes below a
+        // spacer that changes and does not lay the flex items out again, so
+        // without it the test reads boxes that no reader shows.
+        document.body.style.display = 'none';
+        void document.body.offsetHeight;
+        document.body.style.display = '';
+        void document.body.offsetHeight;
         const origin = document.body.getBoundingClientRect();
         const pitch = pageWidth + gap;
         const faults = [];
-        let cells = 0;
+        let cells = 0, known = 0;
         const colOf = rect => Math.floor((rect.left - origin.left + 0.5) / pitch);
         for (const table of __rf.tables()) {
           const rows = __rf.wordRows(table);
           const one = __rf.state(table) === 'one';
+          // WebKit does not break a flex container between its lines, so it
+          // cuts a table that is taller than the page at the page edge. That
+          // is a known limit (the parts of the table add up to more than one
+          // page). Chromium and Firefox have no such limit.
+          const tall = webkit && [...table.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
           const columnsOf = [];
           rows.forEach(row => __rf.cellsOf(row).forEach((cell, i) => {
             cells++;
@@ -606,7 +632,8 @@ async function pagebreak(browser, engine, files, options, report) {
               const text = cell.querySelector(':scope > .c');
               const parts = rs => rs.map(r => Math.round(r.height)).join('+');
               const textRects = text ? [...text.getClientRects()].filter(r => r.width > 0 && r.height > 0) : [];
-              faults.push(`a page edge cuts a cell (${parts(rects)} px, text ${parts(textRects)} px): ${cell.textContent.trim()}`);
+              if (tall) known++;
+              else faults.push(`a page edge cuts a cell (${parts(rects)} px, text ${parts(textRects)} px): ${cell.textContent.trim()}`);
               return;
             }
             const r = rects[0];
@@ -618,10 +645,12 @@ async function pagebreak(browser, engine, files, options, report) {
           }));
           if (one && columnsOf.some(set => set && set.size > 1)) faults.push('a column of a table in one place is on two pages: ' + ((table.closest('[id]') || {}).id || '?'));
         }
-        return {faults, cells};
-      }, {step, steps, pageWidth, pageHeight, gap});
+        return {faults, cells, known};
+      }, {step, steps, pageWidth, pageHeight, gap, webkit: engine === 'webkit'});
       report.add(`${engine} ${file.split('/').pop()} ${size}% step ${step}`, result.faults);
+      known += result.known;
     }
+    if (engine === 'webkit') report.note(`KNOWN ${known} cut cells in tables taller than the page: ${file.split('/').pop()} ${size}%`);
     await context.close();
   }
 }

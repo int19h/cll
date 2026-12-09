@@ -18,6 +18,7 @@ breaks a correct stylesheet in each guarded way and makes sure that the css
 check rejects each one.
 """
 
+import copy
 import re
 import sys
 from pathlib import Path
@@ -27,7 +28,7 @@ import tinycss2
 
 XHTML = '{http://www.w3.org/1999/xhtml}'
 WORD_ROWS = {'jbo', 'gloss'}
-LAYOUT_CLASS = re.compile(r'\A(rf|rfw|s|w|o|x|c|m\d+|w\d+|n\d+|[de]\d+-\d+|[ghk]\d+-\d+)\Z')
+LAYOUT_CLASS = re.compile(r'\A(rf|rfw|rfe|rfs|s|w|o|x|c|m\d+|w\d+|n\d+|[de]\d+-\d+|[ghk]\d+-\d+)\Z')
 SIZE_CLASS = re.compile(r'\.[ghk]\d+-\d+')
 VIEWPORT = re.compile(r'\d(vh|vw|vmin|vmax|[dsl]v[hw]|vi|vb)\b')
 NEUTRAL = {
@@ -220,6 +221,20 @@ def check_css(css, edition):
         for decl in declarations(rule):
             if decl.lower_name in ('display', 'position', 'float', 'white-space'):
                 faults.append(f'outside the layout blocks{where}: {selector}: {decl.lower_name}')
+    # master.css makes div.example a scroll box, which Chromium and Firefox
+    # do not split across pages. The ePub removes it from each example with
+    # the layout, and the Kindle block sets it back.
+    scroll = [r for r in first_rules if text(r.prelude) == 'div.example.rfe'
+              and any(d.lower_name == 'overflow' and text(d.value) == 'clip visible' for d in declarations(r))]
+    kindle = [r for rule, _, rules, _ in later
+              if rule.lower_at_keyword == 'media' and text(rule.prelude) == 'amzn-kf8'
+              for r in rules if text(r.prelude).startswith('div.example.rfe')]
+    if edition == 'epub' and not scroll:
+        faults.append('the first block does not remove the scroll box of div.example.rfe')
+    if edition == 'epub' and not kindle:
+        faults.append('the Kindle block does not set the scroll box of div.example.rfe back')
+    if edition == 'online' and any(text(r.prelude).startswith('div.example.rfe') for r in first_rules):
+        faults.append('the online stylesheet changes div.example.rfe')
     if edition == 'online':
         for rule, _, _, _ in later:
             if not (rule.lower_at_keyword == 'media' and text(rule.prelude) == 'screen'):
@@ -314,6 +329,7 @@ def check_markup(build, base=None):
         tables = plain = 0
         for path, root in pages(folder):
             where = f'{name}/{path.relative_to(folder)}'
+            parents = {child: parent for parent in root.iter() for child in parent}
             for table in interlinear_tables(root):
                 for node in table.iter():
                     # MathML keeps its own style attributes (mtd in an
@@ -327,6 +343,13 @@ def check_markup(build, base=None):
                     faults.append(f'{where}: a table with word rows has no layout')
                     continue
                 tables += 1
+                # Rows that lie over each other must pair word by word, so a
+                # Lojban row never follows a gloss row in one table.
+                kinds = [next(iter(WORD_ROWS & set(classes(row)))) for row in word_rows(table)]
+                if any(a == 'gloss' and b == 'jbo' for a, b in zip(kinds, kinds[1:])):
+                    faults.append(f'{where}: a table holds more than one printed line')
+                if 'rfs' in classes(table) and not split_follows(table, parents):
+                    faults.append(f'{where}: a split part does not follow the wrapper of an interlinear table')
                 nodes = [table] + table_rows(table) + [cell for row in word_rows(table) for cell in row]
                 for node in nodes:
                     for cls in classes(node):
@@ -342,6 +365,32 @@ def check_markup(build, base=None):
     return faults
 
 
+def split_follows(table, parents):
+    """A split part sits in a wrapper right after the wrapper of a table."""
+    wrapper = parents.get(table)
+    outer = parents.get(wrapper) if wrapper is not None else None
+    if outer is None:
+        return False
+    siblings = list(outer)
+    index = siblings.index(wrapper)
+    return index > 0 and any(True for _ in interlinear_tables(siblings[index - 1]))
+
+
+def rejoin(tables):
+    """The tables with each split part (class rfs) put back into the table
+    before it. Only a split may differ from the base."""
+    out = []
+    for table in tables:
+        if 'rfs' in classes(table) and out:
+            into = out[-1]
+            body = next((child for child in into if local(child) == 'tbody'), into)
+            for row in table_rows(table):
+                body.append(copy.deepcopy(row))
+        else:
+            out.append(copy.deepcopy(table))
+    return out
+
+
 def compare_epub(head, base):
     faults = []
     head_pages = {path.relative_to(head): root for path, root in pages(head)}
@@ -350,7 +399,7 @@ def compare_epub(head, base):
         faults.append(f'epub: the pages differ: {sorted(set(head_pages) ^ set(base_pages))[:5]}')
     compared = 0
     for name in sorted(set(head_pages) & set(base_pages)):
-        new = [strip_layout(t) for t in interlinear_tables(head_pages[name])]
+        new = [strip_layout(t) for t in rejoin(list(interlinear_tables(head_pages[name])))]
         old = [strip_layout(t) for t in interlinear_tables(base_pages[name])]
         if len(new) != len(old):
             faults.append(f'epub/{name}: {len(new)} interlinear tables, the base has {len(old)}')
@@ -403,6 +452,8 @@ MUTATIONS = [
     ('later block without counterpart', lambda c: c.replace('@media screen and (orientation: portrait) {\n',
                                                             '@media screen and (orientation: portrait) {\n  table.rf.h2-100 tr.q { margin-left: clamp(0px, 1px, 2px); }\n', 1)),
     ('viewport unit', lambda c: re.sub(r'(table\.rf\.k\d+-\d+ tr\.o \{ margin-left: clamp\()-100%', r'\1-100vh', c, count=1)),
+    ('no example scroll box rule', lambda c: c.replace('div.example.rfe { overflow: clip visible; }', '', 1)),
+    ('no Kindle example reset', lambda c: c.replace('div.example.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }', '', 1)),
     ('height feature', lambda c: c.replace('@media screen and (orientation: portrait) {', '@media screen and (min-height: 600px) {', 1)),
 ]
 

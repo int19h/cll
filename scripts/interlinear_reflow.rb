@@ -300,6 +300,7 @@ module InterlinearReflow
     end
     return [] if edition == :plain
 
+    tables = tables.flat_map { |table| split!(table) }
     plain = []
     tables.each do |table|
       next unless rows(table).any? { |row| word_row?(row) }
@@ -394,6 +395,69 @@ module InterlinearReflow
     end
     wrapper.remove
     true
+  end
+
+  # The printed lines of a table: each is a run of jbo rows and the gloss
+  # rows after it. A row that is not a word row stays with the printed line
+  # before it (or the first one).
+  def printed_lines(table)
+    lines = []
+    rows(table).each do |row|
+      kind = row_kind(row)
+      previous = lines.last&.reverse&.find { |other| word_row?(other) }
+      if lines.empty? || (kind == 'jbo' && previous && row_kind(previous) == 'gloss')
+        lines << [row]
+      else
+        lines.last << row
+      end
+    end
+    lines
+  end
+
+  # A table in which a jbo row follows a gloss row holds more than one
+  # printed line. Rows that lie over each other in the layout must pair word
+  # by word, so each printed line becomes its own table, with its own
+  # wrapper. Returns the tables.
+  def split!(table)
+    lines = printed_lines(table)
+    return [table] if lines.length < 2
+
+    wrapper = table.parent
+    unless wrapper && classes(wrapper).include?('informaltable') && wrapper.element_children.length == 1
+      raise Error, "#{table_label(table)}: a table with more than one printed line has no wrapper of its own"
+    end
+
+    body = table.at_xpath('./*[local-name()="tbody"]')
+    after = wrapper
+    lines.drop(1).map do |line|
+      new_wrapper = empty_copy(wrapper)
+      new_table = empty_copy(table)
+      # rfs marks a part split off the table before it (for the checks).
+      add_class(new_table, 'rfs')
+      new_wrapper.add_child(new_table)
+      into = new_table
+      if body
+        into = empty_copy(body)
+        new_table.add_child(into)
+      end
+      line.each { |row| into.add_child(row) }
+      after.add_next_sibling(new_wrapper)
+      after = new_wrapper
+      new_table
+    end.unshift(table)
+  end
+
+  # A copy of an element without its children and without its id.
+  def empty_copy(node)
+    copy = node.document.create_element(node.name)
+    copy.namespace = node.namespace
+    node.attribute_nodes.each do |attribute|
+      next if attribute.name == 'id'
+
+      prefix = attribute.namespace&.prefix
+      copy[prefix ? "#{prefix}:#{attribute.name}" : attribute.name] = attribute.value
+    end
+    copy
   end
 
   # The face of an element's text, from the face of its parent.
@@ -612,6 +676,13 @@ module InterlinearReflow
     end
     other_rows.each { |row| add_class(row, 'x') }
     add_class(wrapper, 'rfw')
+    # master.css makes div.example a scroll box, and Chromium and Firefox do
+    # not split a scroll box across pages. The ePub marks the example so
+    # that its rules can remove the scroll box.
+    if edition == :epub
+      example = table.ancestors.find { |node| node.element? && node.name == 'div' && classes(node).include?('example') }
+      add_class(example, 'rfe') if example
+    end
   end
 
   # The name of a size class: the family letter, W in ch and H in

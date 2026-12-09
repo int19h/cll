@@ -75,10 +75,56 @@ class JoinTest < Minitest::Test
     assert_equal %w[The man [is] bites the dog.], cell_texts(gloss)
   end
 
-  def test_the_epub_keeps_marked_rows_inside_a_table
+  def test_the_epub_splits_a_table_with_two_printed_lines
     document = page(example(table(FIRST + SECOND)))
     R.transform!(document, :epub)
-    assert_equal 4, rows_of(tables(document)[0]).length
+    assert_equal 2, tables(document).length
+    assert_equal 2, document.xpath('//*[local-name()="div"]').count { |node| classes_of(node).include?('informaltable') }
+    assert_equal %w[lo nanmu cu], cell_texts(rows_of(tables(document)[0])[0])
+    assert_equal %w[batci lo gerku], cell_texts(rows_of(tables(document)[1])[0])
+    tables(document).each do |node|
+      assert_equal 2, rows_of(node).length
+      assert_includes classes_of(node.parent), 'rfw'
+    end
+  end
+
+  def test_two_jbo_rows_above_one_gloss_row_stay_one_table
+    rows = [['jbo', %w[lo nanmu]], ['jbo', %w[le nanmu]], ['gloss', %w[the man]]]
+    document = page(example(table(rows)))
+    R.transform!(document, :epub)
+    assert_equal 1, tables(document).length
+  end
+
+  def test_an_other_row_stays_with_the_printed_line_before_it
+    rows = FIRST + [['informalequation', 3], ['jbo', %w[batci lo gerku]], ['gloss', %w[bites the dog.]]]
+    document = page(example(table(rows)))
+    R.transform!(document, :epub)
+    kinds = tables(document).map { |node| rows_of(node).map { |row| classes_of(row).first } }
+    assert_equal [%w[jbo gloss informalequation], %w[jbo gloss]], kinds
+  end
+
+  def test_the_online_html_splits_what_stays_in_the_class_after_joining
+    rows = FIRST + [['jbo', %w[batci lo gerku]], ['gloss', %w[bites the dog.]]]
+    document = page(example(table(rows)))
+    R.transform!(document, :online)
+    assert_equal 2, tables(document).length
+  end
+
+  def test_a_split_does_not_copy_ids
+    document = page(example(table(FIRST + SECOND)))
+    tables(document)[0]['id'] = 't1'
+    tables(document)[0].parent['id'] = 'w1'
+    R.transform!(document, :epub)
+    assert_equal 1, document.xpath('//*[@id="t1"]').length
+    assert_equal 1, document.xpath('//*[@id="w1"]').length
+  end
+
+  def test_only_the_epub_marks_the_example
+    [[:epub, 1], [:online, 0]].each do |edition, count|
+      document = page(example(table(FIRST)))
+      R.transform!(document, edition)
+      assert_equal count, document.xpath('//*[local-name()="div"]').count { |node| classes_of(node).include?('rfe') }
+    end
   end
 
   def test_an_equation_row_moves_to_the_end_of_the_joined_table

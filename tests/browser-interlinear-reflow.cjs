@@ -455,8 +455,8 @@ async function layout(browser, engine, files, options, report) {
             const scroll = document.scrollingElement;
             const wide = scroll.scrollWidth;
             if (wide > scroll.clientWidth + 0.5) {
-              const marked = [...document.querySelectorAll('.rf, .rfw')].map(el => [el, el.className]);
-              for (const [el] of marked) el.classList.remove('rf', 'rfw');
+              const marked = [...document.querySelectorAll('.rf, .rfw, .rfe')].map(el => [el, el.className]);
+              for (const [el] of marked) el.classList.remove('rf', 'rfw', 'rfe');
               const plain = scroll.scrollWidth;
               for (const [el, name] of marked) el.className = name;
               if (wide > Math.max(plain, scroll.clientWidth) + 0.5) out.faults.push('the layout makes the page scroll sideways: ' + wide + ' > ' + plain);

@@ -11,12 +11,15 @@
 # (rows of class jbo or gloss):
 #   - In the online HTML, it joins the rows that xml_preprocess.rb marked as
 #     continuation lines. In the ePub, it only removes the marker.
+#   - It splits a table in which a jbo row follows a gloss row into one
+#     table for each printed line (class rfs on each later part).
 #   - It wraps the content of each word cell in span.c (div.c if the cell
 #     holds paragraphs), breaks a cell text that is wider than the line
 #     limit, and measures each cell in Linux Libertine.
 #   - It writes the classes of the layout: rf, s, mM and the size classes on
 #     the table, w, o, dR-A and eR-B on a word row, the width class and nN
-#     on a word cell, x on another row, and rfw on the wrapper.
+#     on a word cell, x on another row, rfw on the wrapper, and in the ePub
+#     rfe on the div.example around the table.
 # A table with content that the measuring code does not know stays plain.
 require 'nokogiri'
 

@@ -88,6 +88,16 @@ class JoinTest < Minitest::Test
     end
   end
 
+  def test_the_stylesheet_takes_a_split_table
+    document = page(example(table(FIRST + SECOND)))
+    R.transform!(document, :epub)
+    usage = R::Usage.new
+    usage.add_document(document, 'sample')
+    css = R.stylesheet(usage, :epub)
+    assert_includes css, 'div.example.rfe { overflow: clip visible; }'
+    refute_includes R.stylesheet(usage, :online), 'div.example.rfe'
+  end
+
   def test_two_jbo_rows_above_one_gloss_row_stay_one_table
     rows = [['jbo', %w[lo nanmu]], ['jbo', %w[le nanmu]], ['gloss', %w[the man]]]
     document = page(example(table(rows)))

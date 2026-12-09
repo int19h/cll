@@ -74,7 +74,9 @@ module InterlinearReflow
       end
       @rooms.merge(used)
       table_classes.each do |cls|
-        if cls == 's'
+        # s: a single-column table. rfs: a part split off the table before
+        # it. Neither has rules of its own.
+        if %w[s rfs].include?(cls)
           next
         elsif cls.match?(/\Am\d+\z/) || InterlinearReflow.parse_size_class(cls)
           @groups[cls].merge(used)

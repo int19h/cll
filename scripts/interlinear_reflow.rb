@@ -295,7 +295,9 @@ module InterlinearReflow
     raise Error, "unknown edition #{edition}" unless %i[online epub plain].include?(edition)
 
     tables = document.xpath('//*[local-name()="table"]').select { |table| interlinear_table?(table) }
-    tables.each { |table| check_markers!(table) }
+    # Plain mode (the comparison pages) only removes the markers. Its tables
+    # can hold rows that the comparison duplicated, so it checks nothing.
+    tables.each { |table| check_markers!(table) } unless edition == :plain
     if edition == :online
       tables = join!(tables)
     else
@@ -347,22 +349,50 @@ module InterlinearReflow
     end
   end
 
-  # Rule 1: a marked row after a row of its class joins that row.
+  # Rule 1: a printed line whose first jbo row is marked joins the printed
+  # line before it in its table.
   def join_inside!(table)
-    rows(table).each do |row|
-      next unless marked?(row)
-
-      before = row.xpath('preceding-sibling::*').select { |other| row_kind(other) == row_kind(row) }.last
-      next unless before
-
-      cells(row).each { |cell| before.add_child(cell) }
-      row.remove
+    target = nil
+    printed_lines(table).each do |line|
+      first = line.find { |row| row_kind(row) == 'jbo' }
+      if target && first && marked?(first)
+        append_line!(target, line.select { |row| word_row?(row) }, table)
+        line.each { |row| row.remove if word_row?(row) }
+      else
+        target = line
+      end
     end
   end
 
-  # Rule 2: a table whose first jbo row is marked joins the previous table of
-  # its example. Rule 3: a marked row with nothing to join loses its marker.
-  # Returns true if the table was removed.
+  # Append the cells of the word rows of a continuation to the word rows of
+  # the printed line before it: the n-th row of a kind joins the n-th row of
+  # that kind. In the source each printed line pairs its cells by position
+  # on its own, so the rows of the earlier line first get the same length:
+  # empty cells at the end of the shorter rows.
+  def append_line!(line, rows_to_add, table)
+    words = line.select { |row| word_row?(row) }
+    width = words.map { |row| cells(row).length }.max || 0
+    words.each do |row|
+      (width - cells(row).length).times do
+        cell = row.document.create_element('td')
+        cell.namespace = row.namespace
+        row.add_child(cell)
+      end
+    end
+    counts = Hash.new(0)
+    rows_to_add.each do |row|
+      kind = row_kind(row)
+      into = words.select { |other| row_kind(other) == kind }[counts[kind]]
+      raise Error, "#{table_label(table)}: a continuation row has no #{kind} row to join" unless into
+
+      counts[kind] += 1
+      cells(row).each { |cell| into.add_child(cell) }
+    end
+  end
+
+  # Rule 2: a table whose first jbo row is marked joins the last printed
+  # line of the previous table of its example. Rule 3: a marked row with
+  # nothing to join loses its marker. Returns true if the table was removed.
   def join_previous!(table)
     first = rows(table).find { |row| row_kind(row) == 'jbo' }
     unless first && marked?(first)
@@ -382,19 +412,9 @@ module InterlinearReflow
       raise Error, "#{table_label(table)}: the table before a continuation has other rows than word rows"
     end
 
-    counts = Hash.new(0)
-    targets = Hash.new { |hash, kind| hash[kind] = rows(target).select { |row| row_kind(row) == kind } }
-    rows(table).each do |row|
-      if word_row?(row)
-        kind = row_kind(row)
-        into = targets[kind][counts[kind]]
-        raise Error, "#{table_label(table)}: a continuation row has no #{kind} row to join" unless into
-
-        counts[kind] += 1
-        cells(row).each { |cell| into.add_child(cell) }
-      else
-        (target.at_xpath('./*[local-name()="tbody"]') || target).add_child(row)
-      end
+    append_line!(printed_lines(target).last, rows(table).select { |row| word_row?(row) }, table)
+    rows(table).reject { |row| word_row?(row) }.each do |row|
+      (target.at_xpath('./*[local-name()="tbody"]') || target).add_child(row)
     end
     wrapper.remove
     true

@@ -178,6 +178,64 @@ class JoinTest < Minitest::Test
     assert_match(/other rows than word rows/, error.message)
   end
 
+  # The columns of a table: for each cell position, the texts of the word
+  # rows (nil where a row is shorter).
+  def columns(node)
+    word = rows_of(node).select { |row| %w[jbo gloss].include?(classes_of(row).first) }
+    width = word.map { |row| R.cells(row).length }.max
+    (0...width).map { |i| word.map { |row| R.cells(row)[i]&.text } }
+  end
+
+  UNEVEN = [['jbo', %w[lo nanmu]], ['gloss', %w[the man from]]].freeze
+  REST = [['jbo continuation', %w[cu klama]], ['gloss continuation', %w[goes there]]].freeze
+
+  def test_a_join_to_a_table_with_uneven_rows_keeps_the_pairs
+    document = page(example(table(UNEVEN), table(REST)))
+    R.transform!(document, :online)
+    assert_equal [%w[lo the], %w[nanmu man], ['', 'from'], %w[cu goes], %w[klama there]],
+                 columns(tables(document)[0])
+  end
+
+  def test_a_join_inside_a_table_with_uneven_rows_keeps_the_pairs
+    document = page(example(table(UNEVEN + REST)))
+    R.transform!(document, :online)
+    assert_equal 1, tables(document).length
+    assert_equal [%w[lo the], %w[nanmu man], ['', 'from'], %w[cu goes], %w[klama there]],
+                 columns(tables(document)[0])
+  end
+
+  def test_three_printed_lines_with_uneven_rows_keep_the_pairs
+    third = [['jbo continuation', %w[.i]], ['gloss continuation', %w[and so on]]]
+    document = page(example(table(UNEVEN), table(REST), table(third)))
+    R.transform!(document, :online)
+    assert_equal [%w[lo the], %w[nanmu man], ['', 'from'], %w[cu goes], %w[klama there],
+                  %w[.i and], [nil, 'so'], [nil, 'on']], columns(tables(document)[0])
+  end
+
+  def test_a_longer_jbo_row_gets_an_empty_gloss
+    rows = [['jbo', %w[lo nanmu cu]], ['gloss', %w[the man]]]
+    document = page(example(table(rows), table(REST)))
+    R.transform!(document, :online)
+    assert_equal [%w[lo the], %w[nanmu man], ['cu', ''], %w[cu goes], %w[klama there]],
+                 columns(tables(document)[0])
+  end
+
+  def test_a_join_goes_to_the_last_printed_line_of_the_previous_table
+    two = [['jbo', %w[a b]], ['gloss', %w[A B]], ['jbo', %w[c]], ['gloss', %w[C D]]]
+    document = page(example(table(two), table(REST)))
+    R.transform!(document, :online)
+    # The previous table holds two printed lines, so the online HTML splits it.
+    assert_equal [[%w[a A], %w[b B]], [%w[c C], ['', 'D'], %w[cu goes], %w[klama there]]],
+                 tables(document).map { |node| columns(node) }
+  end
+
+  def test_plain_mode_takes_any_markers
+    rows = [['jbo', %w[lo]], ['gloss continuation', %w[the]]]
+    document = page(example(table(rows)))
+    assert_empty R.transform!(document, :plain)
+    refute_includes document.to_xml, 'continuation'
+  end
+
   def test_plain_mode_only_removes_the_marker
     document = page(example(table(FIRST), table(SECOND)))
     assert_empty R.transform!(document, :plain)

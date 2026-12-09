@@ -16,6 +16,8 @@
 //   switch    The four tests of the size switch. PAGE is an ePub page.
 //   font      Every cell text 8 percent wider than measured.
 //   narrow    Text columns from 0 to 9.6em.
+//   overlay   With the page scripts: each word card that opens from a
+//             reflowed cell paints above every cell. PAGE is an online page.
 // ENGINE is chromium, webkit or firefox. The shared Playwright is
 // PLAYWRIGHT_CORE (default playwright-core).
 //
@@ -852,10 +854,67 @@ async function narrow(browser, engine, files, options, report) {
   }
 }
 
+// Test F2 of the code review: an overlay that the page script opens from a
+// word inside a reflowed cell paints above every cell. The page runs its
+// scripts. Each word card link inside a cell opens its card from the
+// keyboard, and each later cell text inside the card must be under it.
+async function overlay(browser, engine, files, options, report) {
+  const widths = list(options.widths, '390,1000').map(Number);
+  let links = 0;
+  for (const file of files) for (const width of widths) {
+    const context = await browser.newContext({viewport: {width, height: 844}});
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(file).href, {waitUntil: 'load'});
+    await page.evaluate(() => document.fonts.ready);
+    const count = await page.locator('table.rf tr.w > td > .c a[href*="#"]').count();
+    const where = `${engine} ${file.split('/').slice(-2).join('/')} ${width}px`;
+    const faults = [];
+    for (let i = 0; i < count; i++) {
+      const link = page.locator('table.rf tr.w > td > .c a[href*="#"]').nth(i);
+      await link.evaluate(a => { a.scrollIntoView({block: 'start'}); window.scrollBy(0, -150); });
+      await page.keyboard.press('Shift');
+      await link.evaluate(a => { a.blur(); a.focus({preventScroll: true}); });
+      const opened = await page.waitForSelector('#cll-word-card', {timeout: 3000}).then(() => true, () => false);
+      if (!opened) continue;
+      links++;
+      await page.waitForTimeout(300);
+      const result = await page.evaluate(() => {
+        const card = document.getElementById('cll-word-card');
+        const box = card.getBoundingClientRect();
+        const out = [];
+        for (const span of document.querySelectorAll('table.rf tr.w > td > .c')) {
+          if (span.contains(card)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(span);
+          for (const r of range.getClientRects()) {
+            const left = Math.max(r.left, box.left) + 1, right = Math.min(r.right, box.right) - 1;
+            const top = Math.max(r.top, box.top) + 1, bottom = Math.min(r.bottom, box.bottom) - 1;
+            if (left >= right || top >= bottom) continue;
+            const x = (left + right) / 2, y = (top + bottom) / 2;
+            if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+            const hit = document.elementFromPoint(x, y);
+            if (!card.contains(hit)) out.push(`the text "${span.textContent.trim()}" of a later cell is on top of the card`);
+            break;
+          }
+        }
+        return {word: document.activeElement.textContent.trim(), faults: out};
+      });
+      for (const f of result.faults) faults.push(`card of "${result.word}": ${f}`);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#cll-word-card', {state: 'detached', timeout: 3000}).catch(() => {});
+    }
+    report.add(where, faults);
+    await context.close();
+  }
+  // A run without any card would test nothing.
+  report.add(`${engine} overlay`, links ? [] : ['no word card opened from a reflowed cell']);
+  report.note(`${engine}: ${links} word cards opened from reflowed cells`);
+}
+
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
   const [mode, engine, ...paths] = positional;
-  const modes = {layout, fallback, noclamp, pagebreak, switch: switchTests, font, narrow};
+  const modes = {layout, fallback, noclamp, pagebreak, switch: switchTests, font, narrow, overlay};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
   const files = paths.map(path => resolve(path));

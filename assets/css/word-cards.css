@@ -52,6 +52,14 @@
     border-width: 0 1px 1px 0;
   }
 
+  /* The text of a cell of a reflowed interlinear table (issue #443) has
+     z-index 1, so it is a stacking context. A card or its arrow inside it
+     would paint at that level, under the text of the later cells. While
+     the cell holds one, the cell rises above them. */
+  table.rf tr.w > td > .c:has(.word-card, .word-card-active) {
+    z-index: 6;
+  }
+
   .word-card {
     position: fixed;
     z-index: 5;

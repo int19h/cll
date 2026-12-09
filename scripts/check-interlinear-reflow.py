@@ -381,6 +381,7 @@ def check_markup(build, base=None):
         for name in ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub'):
             if (build / name).is_dir() and (base / name).is_dir():
                 faults += compare_targets(build / name, base / name, name)
+                faults += compare_columns(build / name, base / name, name)
     return faults
 
 
@@ -408,6 +409,55 @@ def rejoin(tables):
         else:
             out.append(copy.deepcopy(table))
     return out
+
+
+def cell_text(cell):
+    return ' '.join(''.join(cell.itertext()).split())
+
+
+def page_columns(root):
+    """The word columns of a page, in order: for each printed line of each
+    interlinear table, for each cell position, the texts of its word rows.
+    A row shorter than its line gives an empty text. A printed line is a run
+    of jbo rows and the gloss rows after it."""
+    out = []
+    for table in interlinear_tables(root):
+        lines = []
+        for row in word_rows(table):
+            kind = 'jbo' if 'jbo' in classes(row) else 'gloss'
+            if not lines or (kind == 'jbo' and lines[-1][-1][0] == 'gloss'):
+                lines.append([])
+            lines[-1].append((kind, [cell_text(c) for c in row if local(c) in ('td', 'th')]))
+        for line in lines:
+            width = max(len(cells) for _, cells in line)
+            for i in range(width):
+                out.append(tuple(cells[i] if i < len(cells) else '' for _, cells in line))
+    return out
+
+
+def compare_columns(head, base, name):
+    """Each output keeps the pairs of words and glosses of the base: the
+    join, the split and the padding may change the tables, not the columns."""
+    faults = []
+    base_pages = {path.relative_to(base): root for path, root in pages(base)}
+    compared = 0
+    for path, root in pages(head):
+        other = base_pages.get(path.relative_to(head))
+        if other is None:
+            continue
+        new, old = page_columns(root), page_columns(other)
+        compared += len(old)
+        where = f'{name}/{path.relative_to(head)}'
+        if len(new) != len(old):
+            faults.append(f'{where}: {len(new)} word columns, the base has {len(old)}')
+        # Each run of differing columns, by its first column.
+        previous = False
+        for at, (a, b) in enumerate(zip(new, old)):
+            if a != b and not previous:
+                faults.append(f'{where}: the word columns differ from the base at column {at + 1}: {a} for {b}')
+            previous = a != b
+    print(f'{name}: {compared} word columns compared with the base')
+    return faults
 
 
 def compare_epub(head, base):

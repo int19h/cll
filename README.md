@@ -99,6 +99,7 @@ Known problems:
 - On a phone, the examples with word-by-word glosses are made for the full screen and a text size of up to 125% ([#443](https://github.com/int19h/cll/issues/443)).
   An example then wraps onto more lines, and each gloss stays under its word.
   At a larger text size, more examples show all of their Lojban words first and all of their glosses below them.
+  In Apple Books at a large text size, a long example can be cut at the edge of a page.
   If Google Play Books shares the screen with another app, an example can lose its glosses. Return to the full screen to see them.
   On a phone, this layout is tested only in Google Play Books.
   Kindle does not wrap the examples. It shows each example small, with a zoom button.

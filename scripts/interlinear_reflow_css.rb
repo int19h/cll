@@ -236,9 +236,10 @@ module InterlinearReflow
     m_groups.each do |name|
       first << "table.rf.#{name} { min-width: calc(#{width_threshold(m_number(name))}); min-width: clamp(0px, 0px, 0px); }"
     end
-    first << 'table.rf tr.x { display: flex; flex-grow: 0; flex-shrink: 0; flex-basis: calc(100%); }'
+    first << 'table.rf tr.x { display: flex; flex-grow: 0; flex-shrink: 0; flex-basis: calc(100%); min-width: calc(0px); }'
     # A formula does not wrap. If it is wider than the column, it scrolls in
-    # its own row, because the wrapper of the ePub clips.
+    # its own row, because the wrapper of the ePub clips. The row has no
+    # minimum width, or it would keep the width of the formula.
     first << "table.rf tr.x > td { flex: none; box-sizing: border-box; width: calc(100%); margin: calc(-#{gap}) 0 calc(#{gap}) 0; " \
              'overflow-x: auto; }'
 

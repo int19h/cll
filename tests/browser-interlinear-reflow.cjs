@@ -786,9 +786,12 @@ async function narrow(browser, engine, files, options, report) {
         const scrolls = (el, r, stop) => {
           for (; el && el !== stop.parentElement; el = el.parentElement) {
             if (!/auto|scroll/.test(getComputedStyle(el).overflowX) || el.scrollWidth <= el.clientWidth) continue;
-            const b = el.getBoundingClientRect();
-            if (r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5 && r.left >= b.left - el.scrollLeft - 0.5 &&
-                r.right <= b.left - el.scrollLeft + el.scrollWidth + 0.5) return true;
+            // scrollWidth is a whole number and counts the advance of a
+            // glyph. The box of an italic glyph reaches past it.
+            const b = el.getBoundingClientRect(), slack = Math.max(1.5, 0.1 * parseFloat(getComputedStyle(el).fontSize));
+            const left = b.left - el.scrollLeft, top = b.top - el.scrollTop;
+            if (r.left >= left - slack && r.right <= left + el.scrollWidth + slack &&
+                r.top >= top - slack && r.bottom <= top + Math.max(el.scrollHeight, b.height) + slack) return true;
           }
           return false;
         };

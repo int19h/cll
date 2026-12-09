@@ -459,15 +459,18 @@ async function layout(browser, engine, files, options, report) {
               const label = (table.closest('[id]') || {}).id || '?';
               for (const f of faults) out.faults.push(label + ': ' + f);
             }
-            // The boxes around a wrapper (F3 of the code review). In a column
-            // of 10.2em or more: in the ePub, no character lies outside a box
-            // with rfe or rfo, unless a scroll box inside it brings it into
-            // view; online, no box with rfo scrolls sideways. On a wide page,
-            // each table inside a box with rfo has its rows in one place.
-            // The limit of 10.2em holds for the book fonts. A wider font
-            // raises the least width of the plain content around the
-            // tables (the captions, the titles of examples), so the test
-            // checks these boxes with the book fonts only.
+            // The boxes around a wrapper (F3 of the code review). In the
+            // ePub, no character lies outside a box with rfe or rfo, unless
+            // a scroll box inside it brings it into view. Online, no box with
+            // rfo scrolls sideways. On a wide page, each table inside a box
+            // with rfo has its rows in one place. The limits: a box with rfe
+            // of 9.6em or more (the general limit), and a box with rfo of
+            // 10.2em or more (the limit of the layout table). With a wider
+            // font, the title of an example (two no-break spaces, no break
+            // point) can be wider than its box. That is a known limit, so
+            // with that font the check skips the characters of div.example-
+            // title, and it checks only the boxes with rfe: the least width
+            // of the plain content in a layout table grows with the font.
             const scrollsInto = (el, r, stop) => {
               for (; el && el !== stop; el = el.parentElement) {
                 const style = getComputedStyle(el);
@@ -477,10 +480,11 @@ async function layout(browser, engine, files, options, report) {
               }
               return false;
             };
-            for (const box of bookFonts ? document.querySelectorAll('div.rfe, div.rfo') : []) {
+            for (const box of document.querySelectorAll(bookFonts ? 'div.rfe, div.rfo' : 'div.rfe')) {
               const b = box.getBoundingClientRect();
               const em = parseFloat(getComputedStyle(box).fontSize);
-              if (b.width < 10.2 * em - 0.5) continue;
+              const outer = box.classList.contains('rfo');
+              if (b.width < (outer ? 10.2 : 9.6) * em - 0.5) continue;
               const label = ((box.closest('[id]') || {}).id || '?') + ' ' + box.className;
               if (epub) {
                 let cut = 0, sample = '';
@@ -488,6 +492,7 @@ async function layout(browser, engine, files, options, report) {
                 for (let node = walker.nextNode(); node; node = walker.nextNode()) {
                   for (let i = 0; i < node.length; i++) {
                     if (/\s/.test(node.data[i])) continue;
+                    if (!bookFonts && node.parentElement.closest('div.example-title')) continue;
                     const range = document.createRange();
                     range.setStart(node, i); range.setEnd(node, i + 1);
                     const r = range.getBoundingClientRect();
@@ -499,10 +504,10 @@ async function layout(browser, engine, files, options, report) {
                   }
                 }
                 if (cut) out.faults.push(`${label}: ${cut} characters outside a box of ${(b.width / em).toFixed(1)}em: ${sample}`);
-              } else if (box.classList.contains('rfo') && box.scrollWidth > box.clientWidth + 1) {
+              } else if (outer && box.scrollWidth > box.clientWidth + 1) {
                 out.faults.push(`${label}: a box of ${(b.width / em).toFixed(1)}em scrolls sideways (${box.scrollWidth} > ${box.clientWidth})`);
               }
-              if (widePage && box.classList.contains('rfo'))
+              if (widePage && outer)
                 for (const table of box.querySelectorAll('table.rf'))
                   if (__rf.state(table) !== 'one') out.faults.push(`${label}: on a wide page a table inside has the state ${__rf.state(table)}`);
             }

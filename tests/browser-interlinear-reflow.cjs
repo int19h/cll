@@ -61,13 +61,14 @@ const VARIANTS = {
   // A reader with the layout rules as Play Books reads them: no @supports.
   playbooks: css => splitBlocks(css).filter(b => !(isLayout(b) && kindOf(b) === 'supports')).join(''),
   // No flexbox and no calc(): KOReader. Such a reader also does not know
-  // overflow: clip, which came to every engine years after flexbox. (With
+  // overflow: clip or text-wrap-mode, which came to every engine years after
+  // flexbox. (With
   // clip, the wrapper is no formatting context, and the margin of a table
   // outside an example would collapse through it.)
   nofc: css => splitBlocks(css).map(b => {
     if (!isLayout(b)) return b;
     if (kindOf(b) === 'supports' || kindOf(b) === 'kindle') return '';
-    return dropDeclarations(b, /flex|calc\(|clamp\(|contents|align-|overflow:\s*clip/);
+    return dropDeclarations(b, /flex|calc\(|clamp\(|contents|align-|overflow:\s*clip|text-wrap-mode/);
   }).join(''),
   // Kindle: calc(), no flexbox, no clamp(), no @supports, and the Kindle block.
   kindle: css => splitBlocks(css).map(b => {
@@ -397,6 +398,13 @@ class Report {
       kinds.set(kind, (kinds.get(kind) || 0) + 1);
     }
     for (const [kind, count] of [...kinds].sort((a, b) => b[1] - a[1])) console.log(`KIND ${count} ${kind}`);
+    // The count of faults for each page, variant and text size.
+    const places = new Map();
+    for (const fault of this.faults) {
+      const place = fault.split(': ')[0].replace(/ step \d+$/, '').replace(/ \d+px$/, '');
+      places.set(place, (places.get(place) || 0) + 1);
+    }
+    for (const [place, count] of [...places].sort((a, b) => b[1] - a[1]).slice(0, 40)) console.log(`WHERE ${count} ${place}`);
     const shown = this.faults.slice(0, 200);
     for (const fault of shown) console.log('FAIL ' + fault);
     if (this.faults.length > shown.length) console.log(`... and ${this.faults.length - shown.length} more`);

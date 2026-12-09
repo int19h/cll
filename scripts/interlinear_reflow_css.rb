@@ -208,8 +208,10 @@ module InterlinearReflow
       "margin-bottom: calc(-#{em(Config::MATH_LINE_MARGIN_EM)}); }",
       # A group that keeps a formula with its punctuation (.math-keep, white-space:
       # nowrap) may wrap in a cell. The forced breaks keep each of its lines
-      # to 20ch, but a column can be narrower than that (300% on a phone).
-      'table.rf tr.w > td > .c .math-keep { white-space: normal; }'
+      # to 20ch, but a column can be narrower than that (200% on a phone).
+      # text-wrap-mode is newer than flexbox in every engine, so a reader
+      # without flexbox does not apply it.
+      'table.rf tr.w > td > .c .math-keep { text-wrap-mode: wrap; }'
     ]
     usage.widths.sort.each do |width|
       size = number(width.to_f / Config::WIDTH_STEPS_PER_CH)
@@ -279,7 +281,7 @@ module InterlinearReflow
       "#{table} tr.gloss { font-weight: bold; }",
       "#{table} tr.w > td > .c sub { line-height: inherit; }",
       "#{table} tr.w > td > .c math, #{table} tr.w > td > .c .math-nobreak { margin-top: 0; margin-bottom: 0; }",
-      "#{table} tr.w > td > .c .math-keep { white-space: nowrap; }",
+      "#{table} tr.w > td > .c .math-keep { text-wrap-mode: nowrap; }",
       "#{table} tr.w > td > .c { line-height: inherit; min-height: 0; padding-top: 0; padding-bottom: 0; " \
       'max-width: none; overflow-wrap: normal; z-index: auto; }'
     ]

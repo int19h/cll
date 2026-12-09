@@ -69,7 +69,7 @@ Known problems:
 
 - With a large default text size, some pages are wider than a phone screen, and the page moves sideways.
   The title page does this at 125% and above (tested up to 200%).
-  An index page and an example with word-by-word glosses in the chapter on dialects do it at 175% and 200%.
+  An index page and some pages of the chapter on dialects do it at 175% and 200%.
   A smaller text size avoids it.
 - Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
 - The play buttons have no visible focus ring, and a screen reader does not say what they play.
@@ -96,7 +96,12 @@ What the ePub offers and lacks:
 
 Known problems:
 
-- On a phone, the examples with word-by-word glosses do not fit the screen well ([#443](https://github.com/int19h/cll/issues/443)). Google Play Books squeezes their columns and breaks words inside themselves. Apple Books shrinks each example to fit, so long examples become too small to read. Kindle shows each example small, with a zoom button.
+- On a phone, the examples with word-by-word glosses are made for the full screen and a text size of up to 125% ([#443](https://github.com/int19h/cll/issues/443)).
+  An example then wraps onto more lines, and each gloss stays under its word.
+  At a larger text size, more examples show all of their Lojban words first and all of their glosses below them.
+  If Google Play Books shares the screen with another app, an example can lose its glosses. Return to the full screen to see them.
+  On a phone, this layout is tested only in Google Play Books.
+  Kindle does not wrap the examples. It shows each example small, with a zoom button.
 - Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
 - Google Play Books shows its own font unless you set the font to "Original".
   With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.

@@ -42,9 +42,9 @@ NEUTRAL = {
     # The row is normal, and the text repeats the italic or the bold of the row.
     'font-style': {'normal', 'italic'}, 'font-weight': {'normal', 'bold'},
     'break-inside': {'avoid'}, 'page-break-inside': {'avoid'},
-    # Only on .math-keep in a cell: it adds places to wrap, which matter only
-    # in a table narrower than the widest line of the group.
-    'white-space': {'normal'},
+    # Only on .math-keep in a cell. It came to every engine years after
+    # flexbox (Chrome 130, Firefox 124, Safari 17.4).
+    'text-wrap-mode': {'wrap'},
 }
 ALLOWED_FEATURES = {'orientation', 'max-device-width'}
 

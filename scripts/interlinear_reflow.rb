@@ -646,7 +646,10 @@ module InterlinearReflow
   # The height in em that the height half assumes for a row that is not a
   # word row.
   def other_row_height(row)
-    formula_lines = [row.xpath('.//m:mtr', 'm' => MATHML).length, 1].max
+    # The ePub packaging (group_display_clauses in epub_pages.rb) later
+    # puts the clause after ", then" on a line of its own.
+    clauses = row.xpath('.//m:mo', 'm' => MATHML).count { |operator| operator.text.strip == ', then' }
+    formula_lines = [row.xpath('.//m:mtr', 'm' => MATHML).length, 1].max + clauses
     fractions = row.xpath('.//m:mfrac', 'm' => MATHML).length
     formula_lines * Config::OTHER_ROW_EM + fractions * Config::FRACTION_EXTRA_EM
   end

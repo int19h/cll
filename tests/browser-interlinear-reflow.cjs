@@ -60,11 +60,14 @@ const VARIANTS = {
   none: css => splitBlocks(css).filter(b => !isLayout(b)).join(''),
   // A reader with the layout rules as Play Books reads them: no @supports.
   playbooks: css => splitBlocks(css).filter(b => !(isLayout(b) && kindOf(b) === 'supports')).join(''),
-  // No flexbox and no calc(): KOReader.
+  // No flexbox and no calc(): KOReader. Such a reader also does not know
+  // overflow: clip, which came to every engine years after flexbox. (With
+  // clip, the wrapper is no formatting context, and the margin of a table
+  // outside an example would collapse through it.)
   nofc: css => splitBlocks(css).map(b => {
     if (!isLayout(b)) return b;
     if (kindOf(b) === 'supports' || kindOf(b) === 'kindle') return '';
-    return dropDeclarations(b, /flex|calc\(|clamp\(|contents|align-/);
+    return dropDeclarations(b, /flex|calc\(|clamp\(|contents|align-|overflow:\s*clip/);
   }).join(''),
   // Kindle: calc(), no flexbox, no clamp(), no @supports, and the Kindle block.
   kindle: css => splitBlocks(css).map(b => {
@@ -366,7 +369,8 @@ async function openPage(browser, file, {width = 1000, height = 800, variant = 'f
 }
 
 // Without scripts, Firefox never settles document.fonts.ready, so the test
-// polls the status after a layout.
+// polls the status after a layout. A new window width can need a face that
+// was not loaded yet, so the test waits again after each resize.
 async function fontsLoaded(page) {
   for (let i = 0; i < 200; i++) {
     const status = await page.evaluate(() => { void document.body.offsetHeight; return document.fonts.status; });
@@ -415,6 +419,7 @@ async function layout(browser, engine, files, options, report) {
         const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: extra, variant: options.variant || 'full'});
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
+          await fontsLoaded(page);
           const result = await page.evaluate(({bookFonts, halves, copy}) => {
             const out = {faults: [], states: {}, tables: 0};
             for (const table of __rf.tables()) {
@@ -549,6 +554,7 @@ async function noclamp(browser, engine, files, options, report) {
     const {context, page} = await openPage(browser, file, {width: widths[0], variant: 'noclamp', extraCss: sizeCss(size)});
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
+      await fontsLoaded(page);
       const states = await page.evaluate(() => __rf.tables().map(t => __rf.state(t)));
       const bad = states.filter(s => s !== 'one' && s !== 'single');
       report.add(`${engine} ${file.split('/').pop()} noclamp ${size}% ${width}px`, bad.length ? [`${bad.length} tables not in one place: ${[...new Set(bad)].join(' ')}`] : []);
@@ -705,6 +711,7 @@ async function switchTests(browser, engine, files, options, report) {
       const shots = [];
       for (const height of heights) {
         await page.setViewportSize({width, height});
+        await fontsLoaded(page);
         shots.push(await page.evaluate(() => __rf.tables().map(t => { const b = t.getBoundingClientRect(); return __rf.state(t) + ' ' + b.width.toFixed(2) + 'x' + b.height.toFixed(2); })));
       }
       const faults = [];
@@ -725,6 +732,7 @@ async function font(browser, engine, files, options, report) {
     const {context, page} = await openPage(browser, file, {width: widths[0]});
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
+      await fontsLoaded(page);
       const faults = await page.evaluate(() => {
         for (const span of document.querySelectorAll('table.rf tr.w > td > .c')) {
           span.style.letterSpacing = '';
@@ -764,6 +772,18 @@ async function narrow(browser, engine, files, options, report) {
         style.textContent = `div.example-contents, div.example-contents ~ *, body > *, section, div.section { max-width: none !important; }
           div.example-contents { width: ${column}em !important; margin: 0 !important; padding: 0 !important; }`;
         let cut = 0, total = 0;
+        // A formula does not wrap. A character that its scroll box (the
+        // wrapper of the online HTML, or the row of a formula) can bring
+        // into view counts as inside.
+        const scrolls = (el, r, stop) => {
+          for (; el && el !== stop.parentElement; el = el.parentElement) {
+            if (!/auto|scroll/.test(getComputedStyle(el).overflowX) || el.scrollWidth <= el.clientWidth) continue;
+            const b = el.getBoundingClientRect();
+            if (r.top >= b.top - 0.5 && r.bottom <= b.bottom + 0.5 && r.left >= b.left - el.scrollLeft - 0.5 &&
+                r.right <= b.left - el.scrollLeft + el.scrollWidth + 0.5) return true;
+          }
+          return false;
+        };
         for (const table of __rf.tables()) {
           const w = table.parentElement.getBoundingClientRect();
           const walker = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);
@@ -775,7 +795,8 @@ async function narrow(browser, engine, files, options, report) {
               const r = range.getBoundingClientRect();
               if (!r.width) continue;
               total++;
-              if (r.left < w.left - 0.5 || r.right > w.right + 0.5 || r.top < w.top - 0.5 || r.bottom > w.bottom + 0.5) cut++;
+              if ((r.left < w.left - 0.5 || r.right > w.right + 0.5 || r.top < w.top - 0.5 || r.bottom > w.bottom + 0.5) &&
+                  !scrolls(node.parentElement, r, table.parentElement)) cut++;
             }
           }
         }

@@ -235,7 +235,10 @@ module InterlinearReflow
       first << "table.rf.#{name} { min-width: calc(#{width_threshold(m_number(name))}); min-width: clamp(0px, 0px, 0px); }"
     end
     first << 'table.rf tr.x { display: flex; flex-grow: 0; flex-shrink: 0; flex-basis: calc(100%); }'
-    first << "table.rf tr.x > td { flex: none; box-sizing: border-box; width: calc(100%); margin: calc(-#{gap}) 0 calc(#{gap}) 0; }"
+    # A formula does not wrap. If it is wider than the column, it scrolls in
+    # its own row, because the wrapper of the ePub clips.
+    first << "table.rf tr.x > td { flex: none; box-sizing: border-box; width: calc(100%); margin: calc(-#{gap}) 0 calc(#{gap}) 0; " \
+             'overflow-x: auto; }'
 
     css = +"#{HEADER}\n"
     css << block(Config::BLOCKS[0][:media], first)
@@ -268,6 +271,7 @@ module InterlinearReflow
       "#{table} tr.w > td, #{table} tr.x > td { display: table-cell; box-sizing: content-box; width: auto; " \
       "min-width: 0; max-width: none; margin: 0; padding: #{em(Config::TEXT_PADDING_EM)} #{em(Config::CELL_PADDING_EM)}; " \
       'break-inside: auto; page-break-inside: auto; }',
+      "#{table} tr.x > td { overflow: visible; }",
       "#{table} tr.w > td { border-left: 1px dotted currentColor; border-right: 1px dotted currentColor; }",
       "#{table} tr.w > td:first-child { border-left: 0; }",
       "#{table} tr.w > td:last-child { border-right: 0; }",

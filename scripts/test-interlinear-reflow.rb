@@ -289,6 +289,12 @@ class SizePairTest < Minitest::Test
       </math></td></tr>
     XML
     assert_in_delta 6.0, R.other_row_height(row), 1e-9
+    clause = Nokogiri::XML(<<~XML).root
+      <tr xmlns="http://www.w3.org/1999/xhtml"><td><math xmlns="http://www.w3.org/1998/Math/MathML">
+        <mrow><mi>a</mi><mo>, then</mo><mfrac><mi>b</mi><mi>c</mi></mfrac></mrow>
+      </math></td></tr>
+    XML
+    assert_in_delta 6.0, R.other_row_height(clause), 1e-9
     plain = Nokogiri::XML('<tr xmlns="http://www.w3.org/1999/xhtml"><td>x</td></tr>').root
     assert_in_delta 2.5, R.other_row_height(plain), 1e-9
   end

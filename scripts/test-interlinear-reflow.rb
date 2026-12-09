@@ -95,7 +95,7 @@ class JoinTest < Minitest::Test
     usage.add_document(document, 'sample')
     css = R.stylesheet(usage, :epub)
     assert_includes css, 'div.rfe.rfe { overflow: clip visible; }'
-    assert_includes css, 'div.rfo.rfo { overflow: visible; }'
+    assert_includes css, 'div.rfo.rfo { overflow: visible visible; }'
     online = R.stylesheet(usage, :online)
     refute_includes online, '.rfe'
     refute_includes online, 'div.rfo.rfo {'

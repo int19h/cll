@@ -69,14 +69,14 @@ const VARIANTS = {
   // A reader with the layout rules as Play Books reads them: no @supports.
   playbooks: css => splitBlocks(css).filter(b => !(isLayout(b) && kindOf(b) === 'supports')).join(''),
   // No flexbox and no calc(): KOReader. Such a reader also does not know
-  // overflow: clip or text-wrap-mode, which came to every engine years after
-  // flexbox. (With
+  // overflow: clip, the form of overflow with two values, or text-wrap-mode,
+  // which came to every engine years after flexbox. (With
   // clip, the wrapper is no formatting context, and the margin of a table
   // outside an example would collapse through it.)
   nofc: css => splitBlocks(css).map(b => {
     if (!isLayout(b)) return b;
     if (kindOf(b) === 'supports' || kindOf(b) === 'kindle') return '';
-    return dropDeclarations(b, /flex|calc\(|clamp\(|contents|align-|overflow:\s*clip|text-wrap-mode/);
+    return dropDeclarations(b, /flex|calc\(|clamp\(|contents|align-|overflow:\s*\S+\s+[^;\s]|text-wrap-mode/);
   }).join(''),
   // Kindle: calc(), no flexbox, no clamp(), no @supports, and the Kindle block.
   kindle: css => splitBlocks(css).map(b => {

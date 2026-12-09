@@ -257,10 +257,13 @@ module InterlinearReflow
     # scroll box across pages. Around a table with the layout, the ePub
     # clips the box of an example. The box of an outer table shows what it
     # does not hold, which only happens below a column of about 10em. A
-    # reader without clip keeps the scroll box. The class twice beats the
+    # reader without clip keeps the scroll box. Both rules use the form with
+    # two values, which came to the engines with clip: a reader without
+    # calc() drops it, so it keeps the formatting context of the scroll box
+    # when it also drops the width rules above. The class twice beats the
     # single class of master.css.
     first << 'div.rfe.rfe { overflow: clip visible; }' unless online
-    first << 'div.rfo.rfo { overflow: visible; }' unless online
+    first << 'div.rfo.rfo { overflow: visible visible; }' unless online
 
     css = +"#{HEADER}\n"
     css << block(Config::BLOCKS[0][:media], first)

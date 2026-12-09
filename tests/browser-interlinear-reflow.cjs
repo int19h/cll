@@ -417,6 +417,10 @@ class Report {
 }
 
 // Test 2 (and test 3 with --a11y).
+// An ePub page declares the ePub namespace. The test reads that from the
+// page, not from its path, so that a copy of the ePub folder counts too.
+const isEpubPage = file => readFileSync(file, 'utf8').slice(0, 2000).includes('xmlns:epub=');
+
 async function layout(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,600,1000').map(Number);
   const sizes = list(options.sizes, '100,150,200').map(Number);
@@ -463,7 +467,7 @@ async function layout(browser, engine, files, options, report) {
             }
             return out;
           }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no',
-              scrollBoxes: file.includes('/epub/') && (options.variant || 'full') === 'full'});
+              scrollBoxes: isEpubPage(file) && (options.variant || 'full') === 'full'});
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);
           report.note(`${where}: ${result.tables} tables, states ${JSON.stringify(result.states)}`);
@@ -480,7 +484,7 @@ async function layout(browser, engine, files, options, report) {
         if (options.a11y && engine === 'chromium' && size === sizes[0] && font === fonts[0]) {
           // Test 3 is about a joined example, so it runs on the online HTML.
           const locator = page.locator('table.rf', {hasText: '[within]'}).first();
-          if (!file.includes('/epub/') && await locator.count() > 0) {
+          if (!isEpubPage(file) && await locator.count() > 0) {
           const snapshot = await locator.ariaSnapshot();
           const lojban = snapshot.lastIndexOf('gerku'), gloss = snapshot.indexOf('The');
           const words = ["lo", "nanmu", "ca'u", "ne'i", "batci", "gerku", "The", "man", "[front]", "[within]", "bites", "dog."];

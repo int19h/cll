@@ -28,16 +28,14 @@ import tinycss2
 
 XHTML = '{http://www.w3.org/1999/xhtml}'
 WORD_ROWS = {'jbo', 'gloss'}
-# The boxes that master.css makes scroll boxes (overflow-x: auto).
-SCROLL_BOXES = {'example', 'informaltable', 'table'}
-LAYOUT_CLASS = re.compile(r'\A(rf|rfw|rfe|rfs|s|w|o|x|c|m\d+|w\d+|n\d+|[de]\d+-\d+|[ghk]\d+-\d+)\Z')
+LAYOUT_CLASS = re.compile(r'\A(rf|rfw|rfe|rfo|rfs|s|w|o|x|c|m\d+|w\d+|n\d+|[de]\d+-\d+|[ghk]\d+-\d+)\Z')
 SIZE_CLASS = re.compile(r'\.[ghk]\d+-\d+')
 VIEWPORT = re.compile(r'\d(vh|vw|vmin|vmax|[dsl]v[hw]|vi|vb)\b')
 NEUTRAL = {
     # Properties that act only on a flex container or a flex item.
     'flex-wrap': None, 'flex-grow': None, 'flex-shrink': None, 'flex': None,
     'align-content': None, 'align-items': None, 'z-index': None,
-    'overflow-x': {'auto'}, 'overflow-y': {'hidden'}, 'overflow': {'clip visible'},
+    'overflow-x': {'auto'}, 'overflow-y': {'hidden'}, 'overflow': {'clip visible', 'visible'},
     'text-align': {'left'}, 'box-sizing': {'border-box'},
     'border-left-style': {'dotted'}, 'border-right-style': {'dotted'},
     'border-left-color': None, 'border-right-color': None,
@@ -223,21 +221,35 @@ def check_css(css, edition):
         for decl in declarations(rule):
             if decl.lower_name in ('display', 'position', 'float', 'white-space'):
                 faults.append(f'outside the layout blocks{where}: {selector}: {decl.lower_name}')
-    # master.css makes div.example, div.informaltable and div.table scroll
-    # boxes, which Chromium and Firefox do not split across pages. The ePub
-    # removes them around each table with the layout, and the Kindle block
-    # sets them back.
-    scroll = [r for r in first_rules if text(r.prelude) == 'div.rfe.rfe'
-              and any(d.lower_name == 'overflow' and text(d.value) == 'clip visible' for d in declarations(r))]
-    kindle = [r for rule, _, rules, _ in later
-              if rule.lower_at_keyword == 'media' and text(rule.prelude) == 'amzn-kf8'
-              for r in rules if text(r.prelude) == 'div.rfe.rfe.rfe']
-    if edition == 'epub' and not scroll:
-        faults.append('the first block does not remove the scroll boxes (div.rfe)')
-    if edition == 'epub' and not kindle:
-        faults.append('the Kindle block does not set the scroll boxes (div.rfe) back')
-    if edition == 'online' and any('.rfe' in text(r.prelude) for r in first_rules):
-        faults.append('the online stylesheet changes the scroll boxes (div.rfe)')
+    # The rules of the boxes around a wrapper. master.css makes div.example,
+    # div.informaltable and div.table scroll boxes, which Chromium and
+    # Firefox do not split across pages. The ePub clips the box of an
+    # example (rfe) and shows what the box of an outer table (rfo) does not
+    # hold. Both editions keep the least width of a table with the layout
+    # out of the cell of an outer table. The Kindle block sets it all back.
+    def has(rules, selector, name, value):
+        return any(text(r.prelude) == selector and any(d.lower_name == name and text(d.value) == value
+                                                       for d in declarations(r)) for r in rules)
+    kindle_rules = [r for rule, _, rules, _ in later
+                    if rule.lower_at_keyword == 'media' and text(rule.prelude) == 'amzn-kf8' for r in rules]
+    required = [('div.rfo > table', 'width', 'calc(100%)'),
+                ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
+                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)')]
+    if edition == 'epub':
+        required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible')]
+    for selector, name, value in required:
+        if not has(first_rules, selector, name, value):
+            faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
+    if edition == 'epub':
+        for selector, name, value in [('div.rfe.rfe.rfe', 'overflow-x', 'auto'), ('div.rfo.rfo.rfo', 'overflow-x', 'auto'),
+                                      ('div.rfo.rfo.rfo > table', 'width', 'auto'),
+                                      ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'width', 'auto'),
+                                      ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'min-width', '0')]:
+            if not has(kindle_rules, selector, name, value):
+                faults.append(f'the Kindle block does not set {selector} {{ {name} }} back')
+    if edition == 'online' and any(re.search(r'\.rf[eo]\b', text(r.prelude)) and
+                                   any(d.lower_name.startswith('overflow') for d in declarations(r)) for r in first_rules):
+        faults.append('the online stylesheet changes the scroll boxes (div.rfe, div.rfo)')
     if edition == 'online':
         for rule, _, _, _ in later:
             if not (rule.lower_at_keyword == 'media' and text(rule.prelude) == 'screen'):
@@ -348,12 +360,16 @@ def check_markup(build, base=None):
                     faults.append(f'{where}: a table with word rows has no layout')
                     continue
                 tables += 1
-                if name == 'epub':
-                    node = parents.get(parents.get(table))
-                    while node is not None:
-                        if local(node) == 'div' and SCROLL_BOXES & set(classes(node)) and 'rfe' not in classes(node):
-                            faults.append(f'{where}: a scroll box around a table has no class rfe')
-                        node = parents.get(node)
+                # The boxes around the wrapper: rfe on a div.example (the ePub
+                # only), rfo on a div.informaltable or div.table.
+                node = parents.get(parents.get(table))
+                while node is not None:
+                    names = set(classes(node))
+                    if local(node) == 'div' and 'example' in names and ('rfe' in names) != (name == 'epub'):
+                        faults.append(f'{where}: an example around a table has the wrong class rfe')
+                    if local(node) == 'div' and names & {'informaltable', 'table'} and 'rfo' not in names:
+                        faults.append(f'{where}: an outer table box around a table has no class rfo')
+                    node = parents.get(node)
                 # Rows that lie over each other must pair word by word, so a
                 # Lojban row never follows a gloss row in one table.
                 kinds = [next(iter(WORD_ROWS & set(classes(row)))) for row in word_rows(table)]
@@ -527,6 +543,10 @@ MUTATIONS = [
     ('viewport unit', lambda c: re.sub(r'(table\.rf\.k\d+-\d+ tr\.o \{ margin-left: clamp\()-100%', r'\1-100vh', c, count=1)),
     ('no example scroll box rule', lambda c: c.replace('div.rfe.rfe { overflow: clip visible; }', '', 1)),
     ('no Kindle example reset', lambda c: c.replace('div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }', '', 1)),
+    ('no outer table width', lambda c: c.replace('div.rfo > table { width: calc(100%); }', '', 1)),
+    ('no wrapper width in a cell', lambda c: c.replace('div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }', '', 1)),
+    ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible; }', 'div.rfo.rfo { overflow: clip visible; }', 1)),
+    ('no Kindle wrapper reset', lambda c: c.replace('div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }', '', 1)),
     ('height feature', lambda c: c.replace('@media screen and (orientation: portrait) {', '@media screen and (min-height: 600px) {', 1)),
 ]
 

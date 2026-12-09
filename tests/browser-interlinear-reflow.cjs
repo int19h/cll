@@ -12,7 +12,10 @@
 //   pagebreak The page break test: the page in columns of a fixed height,
 //             with a full new layout before each read. In WebKit, a cut
 //             cell in a table taller than the page is a known limit: the
-//             test prints its count (KNOWN) and does not fail on it.
+//             test prints its count (KNOWN) and does not fail on it. In
+//             Firefox, a cell of a table inside a layout table taller than
+//             the page is a known limit too: Firefox does not split such a
+//             layout table.
 //   switch    The four tests of the size switch. PAGE is an ePub page.
 //   font      Every cell text 8 percent wider than measured.
 //   narrow    Text columns from 0 to 9.6em.
@@ -437,7 +440,7 @@ async function layout(browser, engine, files, options, report) {
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
           await fontsLoaded(page);
-          const result = await page.evaluate(({bookFonts, halves, copy, scrollBoxes}) => {
+          const result = await page.evaluate(({bookFonts, halves, copy, scrollBoxes, epub, widePage}) => {
             const out = {faults: [], states: {}, tables: 0};
             for (const table of __rf.tables()) {
               out.tables++;
@@ -456,6 +459,49 @@ async function layout(browser, engine, files, options, report) {
               const label = (table.closest('[id]') || {}).id || '?';
               for (const f of faults) out.faults.push(label + ': ' + f);
             }
+            // The boxes around a wrapper (F3 of the code review). In a column
+            // of 10.2em or more: in the ePub, no character lies outside a box
+            // with rfe or rfo, unless a scroll box inside it brings it into
+            // view; online, no box with rfo scrolls sideways. On a wide page,
+            // each table inside a box with rfo has its rows in one place.
+            const scrollsInto = (el, r, stop) => {
+              for (; el && el !== stop; el = el.parentElement) {
+                const style = getComputedStyle(el);
+                if (!/auto|scroll/.test(style.overflowX) || el.scrollWidth <= el.clientWidth) continue;
+                const b = el.getBoundingClientRect();
+                if (r.left >= b.left - el.scrollLeft - 2 && r.right <= b.left - el.scrollLeft + el.scrollWidth + 2) return true;
+              }
+              return false;
+            };
+            for (const box of document.querySelectorAll('div.rfe, div.rfo')) {
+              const b = box.getBoundingClientRect();
+              const em = parseFloat(getComputedStyle(box).fontSize);
+              if (b.width < 10.2 * em - 0.5) continue;
+              const label = ((box.closest('[id]') || {}).id || '?') + ' ' + box.className;
+              if (epub) {
+                let cut = 0, sample = '';
+                const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+                for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                  for (let i = 0; i < node.length; i++) {
+                    if (/\s/.test(node.data[i])) continue;
+                    const range = document.createRange();
+                    range.setStart(node, i); range.setEnd(node, i + 1);
+                    const r = range.getBoundingClientRect();
+                    if (!r.width) continue;
+                    if ((r.right > b.right + 1 || r.left < b.left - 1) && !scrollsInto(node.parentElement, r, box)) {
+                      cut++;
+                      if (sample.length < 30) sample += node.data[i];
+                    }
+                  }
+                }
+                if (cut) out.faults.push(`${label}: ${cut} characters outside a box of ${(b.width / em).toFixed(1)}em: ${sample}`);
+              } else if (box.classList.contains('rfo') && box.scrollWidth > box.clientWidth + 1) {
+                out.faults.push(`${label}: a box of ${(b.width / em).toFixed(1)}em scrolls sideways (${box.scrollWidth} > ${box.clientWidth})`);
+              }
+              if (widePage && box.classList.contains('rfo'))
+                for (const table of box.querySelectorAll('table.rf'))
+                  if (__rf.state(table) !== 'one') out.faults.push(`${label}: on a wide page a table inside has the state ${__rf.state(table)}`);
+            }
             // The page may scroll sideways for other reasons (a long word in
             // a heading at a large text size). The layout must not add to it.
             const scroll = document.scrollingElement;
@@ -469,7 +515,8 @@ async function layout(browser, engine, files, options, report) {
             }
             return out;
           }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no',
-              scrollBoxes: isEpubPage(file) && (options.variant || 'full') === 'full'});
+              scrollBoxes: isEpubPage(file) && (options.variant || 'full') === 'full',
+              epub: isEpubPage(file), widePage: width >= 1000 && size === 100});
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);
           report.note(`${where}: ${result.tables} tables, states ${JSON.stringify(result.states)}`);
@@ -604,7 +651,7 @@ async function pagebreak(browser, engine, files, options, report) {
     const {context, page} = await openPage(browser, file, {width: 1200, height: pageHeight + 100, extraCss: columns, variant: options.variant || 'full'});
     let known = 0;
     for (let step = 0; step < steps; step++) {
-      const result = await page.evaluate(({step, steps, pageWidth, pageHeight, gap, webkit}) => {
+      const result = await page.evaluate(({step, steps, pageWidth, pageHeight, gap, webkit, firefox}) => {
         let spacer = document.querySelector('div.rf-spacer');
         if (!spacer) { spacer = document.createElement('div'); spacer.className = 'rf-spacer'; document.body.prepend(spacer); }
         spacer.style.height = (step * pageHeight / steps) + 'px';
@@ -628,6 +675,12 @@ async function pagebreak(browser, engine, files, options, report) {
           // is a known limit (the parts of the table add up to more than one
           // page). Chromium and Firefox have no such limit.
           const tall = webkit && [...table.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
+          // Firefox does not split a layout table across pages at all, also
+          // with plain tables. A table with the layout inside a layout table
+          // that is taller than a page then runs past the page. That is a
+          // known limit too.
+          const outer = table.closest('div.rfo > table');
+          const unsplit = firefox && outer && [...outer.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
           const columnsOf = [];
           rows.forEach(row => __rf.cellsOf(row).forEach((cell, i) => {
             cells++;
@@ -638,25 +691,28 @@ async function pagebreak(browser, engine, files, options, report) {
               const text = cell.querySelector(':scope > .c');
               const parts = rs => rs.map(r => Math.round(r.height)).join('+');
               const textRects = text ? [...text.getClientRects()].filter(r => r.width > 0 && r.height > 0) : [];
-              if (tall) known++;
+              if (tall || unsplit) known++;
               else faults.push(`a page edge cuts a cell (${parts(rects)} px, text ${parts(textRects)} px): ${cell.textContent.trim()}`);
               return;
             }
             const r = rects[0];
             const column = colOf(r);
             const x = r.left - origin.left - column * pitch;
-            if (x < -1 || x + r.width > pageWidth + 1 + 1 || r.top < origin.top - 1 || r.bottom > origin.top + pageHeight + 1)
-              faults.push('a cell is outside every page: ' + cell.textContent.trim());
+            if (x < -1 || x + r.width > pageWidth + 1 + 1 || r.top < origin.top - 1 || r.bottom > origin.top + pageHeight + 1) {
+              if (unsplit) known++;
+              else faults.push('a cell is outside every page: ' + cell.textContent.trim());
+            }
             if (one) (columnsOf[i] = columnsOf[i] || new Set()).add(column);
           }));
           if (one && columnsOf.some(set => set && set.size > 1)) faults.push('a column of a table in one place is on two pages: ' + ((table.closest('[id]') || {}).id || '?'));
         }
         return {faults, cells, known};
-      }, {step, steps, pageWidth, pageHeight, gap, webkit: engine === 'webkit'});
+      }, {step, steps, pageWidth, pageHeight, gap, webkit: engine === 'webkit', firefox: engine === 'firefox'});
       report.add(`${engine} ${file.split('/').pop()} ${size}% step ${step}`, result.faults);
       known += result.known;
     }
     if (engine === 'webkit') report.note(`KNOWN ${known} cut cells in tables taller than the page: ${file.split('/').pop()} ${size}%`);
+    if (engine === 'firefox') report.note(`KNOWN ${known} cells of an unsplit layout table: ${file.split('/').pop()} ${size}%`);
     await context.close();
   }
 }
@@ -902,6 +958,7 @@ async function overlay(browser, engine, files, options, report) {
       for (const f of result.faults) faults.push(`card of "${result.word}": ${f}`);
       await page.keyboard.press('Escape');
       await page.waitForSelector('#cll-word-card', {state: 'detached', timeout: 3000}).catch(() => {});
+      if (await page.locator('.word-card-host').count()) faults.push(`card of "${result.word}": a lifted box keeps its mark after the card closes`);
     }
     report.add(where, faults);
     await context.close();

@@ -95,7 +95,11 @@ class JoinTest < Minitest::Test
     usage.add_document(document, 'sample')
     css = R.stylesheet(usage, :epub)
     assert_includes css, 'div.rfe.rfe { overflow: clip visible; }'
-    refute_includes R.stylesheet(usage, :online), '.rfe'
+    assert_includes css, 'div.rfo.rfo { overflow: visible; }'
+    online = R.stylesheet(usage, :online)
+    refute_includes online, '.rfe'
+    refute_includes online, 'div.rfo.rfo {'
+    assert_includes online, 'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
   end
 
   def test_two_jbo_rows_above_one_gloss_row_stay_one_table
@@ -132,10 +136,12 @@ class JoinTest < Minitest::Test
   def test_the_epub_marks_every_scroll_box_around_the_wrapper
     inner = table(FIRST)
     outer = %(<div class="informaltable"><table class="vertsep"><tr><td>#{inner}</td></tr></table></div>)
-    document = page(%(<div class="example" id="ex1"><div class="example-contents">#{outer}</div></div>))
-    R.transform!(document, :epub)
-    marked = document.xpath('//*[local-name()="div"]').select { |node| classes_of(node).include?('rfe') }
-    assert_equal [%w[example rfe], %w[informaltable rfe]], marked.map { |node| classes_of(node) }
+    { epub: [%w[example rfe], %w[informaltable rfo]], online: [%w[informaltable rfo]] }.each do |edition, want|
+      document = page(%(<div class="example" id="ex1"><div class="example-contents">#{outer}</div></div>))
+      R.transform!(document, edition)
+      marked = document.xpath('//*[local-name()="div"]').select { |node| (classes_of(node) & %w[rfe rfo]).any? }
+      assert_equal want, marked.map { |node| classes_of(node) }, edition
+    end
   end
 
   def test_only_the_epub_marks_the_example

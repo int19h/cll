@@ -244,12 +244,23 @@ module InterlinearReflow
     # minimum width, or it would keep the width of the formula.
     first << "table.rf tr.x > td { flex: none; box-sizing: border-box; width: calc(100%); margin: calc(-#{gap}) 0 calc(#{gap}) 0; " \
              'overflow-x: auto; }'
+    # A table with the layout in a cell of another table (the page of
+    # picture captions): a table cell is never narrower than the least width
+    # of its content, which for the layout is its widest column. A wrapper
+    # of width 0 adds nothing to that least width, and its minimum width
+    # gives it the whole cell. The outer table takes the width of its box,
+    # or the cell would be only as wide as its plain text.
+    first << 'div.rfo > table { width: calc(100%); }'
+    first << 'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
     # master.css makes div.example, div.informaltable and div.table scroll
     # boxes (overflow-x: auto), and Chromium and Firefox do not split a
     # scroll box across pages. Around a table with the layout, the ePub
-    # clips instead. A reader without clip keeps the scroll box. The class
-    # twice beats the single class of master.css.
+    # clips the box of an example. The box of an outer table shows what it
+    # does not hold, which only happens below a column of about 10em. A
+    # reader without clip keeps the scroll box. The class twice beats the
+    # single class of master.css.
     first << 'div.rfe.rfe { overflow: clip visible; }' unless online
+    first << 'div.rfo.rfo { overflow: visible; }' unless online
 
     css = +"#{HEADER}\n"
     css << block(Config::BLOCKS[0][:media], first)
@@ -273,6 +284,9 @@ module InterlinearReflow
     [
       'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; }',
       'div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }',
+      'div.rfo.rfo.rfo { overflow: visible; overflow-x: auto; }',
+      'div.rfo.rfo.rfo > table { width: auto; }',
+      'div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }',
       # No text-align: the first block sets the value that master.css gives
       # a table on screen, so the plain table has it too.
       "#{table} { display: table; padding-left: 0; min-width: 0; " \

@@ -52,12 +52,13 @@
     border-width: 0 1px 1px 0;
   }
 
-  /* The text of a cell of a reflowed interlinear table (issue #443) has
-     z-index 1, so it is a stacking context. A card or its arrow inside it
-     would paint at that level, under the text of the later cells. While
-     the cell holds one, the cell rises above them. */
-  table.rf tr.w > td > .c:has(.word-card, .word-card-active) {
-    z-index: 6;
+  /* An ancestor of an open card that has a z-index, such as the text of a
+     cell of a reflowed interlinear table (issue #443), is a stacking
+     context. The script marks it while the card is open, so that the card
+     and its arrow paint above the later content of that level. The mark
+     must beat the rule that gives the ancestor its z-index. */
+  .word-card-host {
+    z-index: 6 !important;
   }
 
   .word-card {

@@ -685,6 +685,11 @@ async function pagebreak(browser, engine, files, options, report) {
           // known limit too.
           const outer = table.closest('div.rfo > table');
           const unsplit = firefox && outer && [...outer.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
+          // Below a page of 10.2em, a layout table can be wider than the
+          // page, and the box around it shows what it does not hold. That is
+          // the designed limit of the box, so its cells count as known.
+          const narrow = outer && pageWidth < 10.2 * parseFloat(getComputedStyle(outer.parentElement).fontSize);
+          const limit = unsplit || narrow;
           const columnsOf = [];
           rows.forEach(row => __rf.cellsOf(row).forEach((cell, i) => {
             cells++;
@@ -695,7 +700,7 @@ async function pagebreak(browser, engine, files, options, report) {
               const text = cell.querySelector(':scope > .c');
               const parts = rs => rs.map(r => Math.round(r.height)).join('+');
               const textRects = text ? [...text.getClientRects()].filter(r => r.width > 0 && r.height > 0) : [];
-              if (tall || unsplit) known++;
+              if (tall || limit) known++;
               else faults.push(`a page edge cuts a cell (${parts(rects)} px, text ${parts(textRects)} px): ${cell.textContent.trim()}`);
               return;
             }
@@ -703,7 +708,7 @@ async function pagebreak(browser, engine, files, options, report) {
             const column = colOf(r);
             const x = r.left - origin.left - column * pitch;
             if (x < -1 || x + r.width > pageWidth + 1 + 1 || r.top < origin.top - 1 || r.bottom > origin.top + pageHeight + 1) {
-              if (unsplit) known++;
+              if (limit) known++;
               else faults.push('a cell is outside every page: ' + cell.textContent.trim());
             }
             if (one) (columnsOf[i] = columnsOf[i] || new Set()).add(column);
@@ -715,8 +720,7 @@ async function pagebreak(browser, engine, files, options, report) {
       report.add(`${engine} ${file.split('/').pop()} ${size}% step ${step}`, result.faults);
       known += result.known;
     }
-    if (engine === 'webkit') report.note(`KNOWN ${known} cut cells in tables taller than the page: ${file.split('/').pop()} ${size}%`);
-    if (engine === 'firefox') report.note(`KNOWN ${known} cells of an unsplit layout table: ${file.split('/').pop()} ${size}%`);
+    report.note(`KNOWN ${known} cells at a known limit (WebKit: a table taller than the page; Firefox: an unsplit layout table; all: a layout table in a page under 10.2em): ${file.split('/').pop()} ${size}%`);
     await context.close();
   }
 }

@@ -376,6 +376,10 @@ def check_markup(build, base=None):
                             faults.append(f'{where}: class {cls} has no rule')
         counts[name] = (tables, plain)
         print(f'{name}: {tables} tables with the layout, {plain} left plain')
+    # The ePub does not join, so its pages keep the pairs of the source. The
+    # online pages of the same name must have the same word columns.
+    if (build / 'xhtml_section_chunks').is_dir() and (build / 'epub').is_dir():
+        faults += compare_columns(build / 'xhtml_section_chunks', build / 'epub', 'xhtml_section_chunks against epub')
     if base is not None:
         faults += compare_epub(build / 'epub', base / 'epub')
         for name in ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub'):
@@ -447,7 +451,7 @@ def compare_columns(head, base, name):
             continue
         new, old = page_columns(root), page_columns(other)
         compared += len(old)
-        where = f'{name}/{path.relative_to(head)}'
+        where = f'{name}: {path.relative_to(head)}'
         if len(new) != len(old):
             faults.append(f'{where}: {len(new)} word columns, the base has {len(old)}')
         # Each run of differing columns, by its first column.
@@ -456,7 +460,7 @@ def compare_columns(head, base, name):
             if a != b and not previous:
                 faults.append(f'{where}: the word columns differ from the base at column {at + 1}: {a} for {b}')
             previous = a != b
-    print(f'{name}: {compared} word columns compared with the base')
+    print(f'{name}: {compared} word columns compared')
     return faults
 
 

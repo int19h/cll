@@ -1,0 +1,88 @@
+<chapter xml:id="chapter-interlinear-reflow-test">
+  <title>Interlinear reflow test chapter</title>
+  <section xml:id="section-interlinear-reflow-test">
+    <title>Shapes of interlinear examples</title>
+    <para>Each example below has one shape that the interlinear layout handles (issue #443).</para>
+
+    <example role="interlinear-gloss-example" xml:id="reflow-uneven-tables">
+      <title>A continuation table after a line with more glosses than words</title>
+      <interlinear-gloss>
+        <jbo>mi klama lo bartu be lo zdani</jbo>
+        <gloss>I go-to the outside of the house from</gloss>
+      </interlinear-gloss>
+      <interlinear-gloss>
+        <jbo>… lo nenri be lo zdani zu'i zu'i</jbo>
+        <gloss>… the inside of the house [by-typical-route] [by-typical-means]</gloss>
+      </interlinear-gloss>
+    </example>
+
+    <example role="interlinear-gloss-example" xml:id="reflow-uneven-inside">
+      <title>A continuation line inside one table, after a line with more words than glosses</title>
+      <interlinear-gloss>
+        <jbo>lo nanmu ca'u vi ni'a va ri'u vu</jbo>
+        <gloss>The man [front] [short] [down] [medium] [right]</gloss>
+        <jbo>… ne'i batci lo gerku</jbo>
+        <gloss>… [within] bites the dog, as <valsi>klama</valsi> does.</gloss>
+      </interlinear-gloss>
+    </example>
+
+    <example role="interlinear-gloss-example" xml:id="reflow-two-lines">
+      <title>Two printed lines without a continuation marker</title>
+      <interlinear-gloss>
+        <jbo>mi klama</jbo>
+        <gloss>I go</gloss>
+        <jbo>do stali</jbo>
+        <gloss>you stay</gloss>
+      </interlinear-gloss>
+    </example>
+
+    <example role="interlinear-gloss-example" xml:id="reflow-long-gloss">
+      <title>A gloss longer than the line limit</title>
+      <interlinear-gloss>
+        <jbo>lo cmalu nixli ckule</jbo>
+        <gloss>the small-in-size-and-scope girl-type-of-person school-for-young-people</gloss>
+      </interlinear-gloss>
+    </example>
+
+    <example role="interlinear-gloss-example" xml:id="reflow-equation">
+      <title>An equation row</title>
+      <interlinear-gloss>
+        <jbo>re fi'u ze</jbo>
+        <gloss>two fraction seven</gloss>
+        <mmlmath>
+          <mfrac>
+            <mn>2</mn>
+            <mn>7</mn>
+          </mfrac>
+        </mmlmath>
+      </interlinear-gloss>
+    </example>
+
+    <example role="interlinear-gloss-example" xml:id="reflow-itemized">
+      <title>An itemized example</title>
+      <interlinear-gloss-itemized>
+        <jbo>
+          <sumti>mi</sumti>
+          <elidable>cu</elidable>
+          <selbri>klama</selbri>
+          <sumti>lo zarci</sumti>
+        </jbo>
+        <gloss>
+          <sumti>I</sumti>
+          <elidable>separator</elidable>
+          <selbri>go</selbri>
+          <sumti>to the market</sumti>
+        </gloss>
+      </interlinear-gloss-itemized>
+    </example>
+
+    <example role="interlinear-gloss-example" xml:id="reflow-two-jbo-rows">
+      <title>Two Lojban rows over one gloss row</title>
+      <interlinear-gloss>
+        <jbo>mi nagi'o klama</jbo>
+        <jbo>mi gi'onai klama</jbo>
+        <gloss>I either-or go</gloss>
+      </interlinear-gloss>
+    </example>
+  </section>
+</chapter>

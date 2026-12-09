@@ -110,7 +110,8 @@ jobs:
         run: |
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml \
-            tests/fixtures/page-width-chapter.xml tests/fixtures/language-boundaries-chapter.xml
+            tests/fixtures/page-width-chapter.xml tests/fixtures/language-boundaries-chapter.xml \
+            tests/fixtures/interlinear-reflow-chapter.xml
       - name: Check the interlinear layout in built HTML and EPUB
         run: |
           # The ePub build installs tinycss2 in build/epub-font-tools.
@@ -118,8 +119,14 @@ jobs:
           build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/xhtml_no_chunks/final.css online
           build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/epub/final.css epub
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
+          # The fixture chapter interlinear-reflow-chapter.xml has one example
+          # of each shape: continuation lines, a split, a long gloss, an
+          # equation row, an itemized example and two Lojban rows.
+          reflow=chapter-interlinear-reflow-test.html
           for browser in chromium webkit; do
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200
+            node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200
+            node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
           done
       - name: Check language boundaries in built HTML and EPUB
         run: |

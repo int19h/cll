@@ -248,7 +248,7 @@
 
   function dismiss({restore = true, focusTrigger = false} = {}) {
     if (state.phase === 'idle') return;
-    const {link, card, timer, frame, leave} = state;
+    const {link, card, timer, frame, leave, hosts} = state;
     const focus = document.activeElement;
     const restoreFocus = focusTrigger || (restore && card &&
       (card.contains(focus) || (pointer?.focusedCard === card && !hasPageFocus(focus))));
@@ -261,6 +261,7 @@
         link.removeAttribute('aria-expanded');
         link.removeAttribute('aria-controls');
         link.classList.remove('word-card-active');
+        for (const host of hosts || []) host.classList.remove('word-card-host');
         delete link.dataset.wordCardPointer;
         link.style.removeProperty('--word-card-pointer-x');
         link.style.removeProperty('--word-card-pointer-y');
@@ -318,6 +319,21 @@
     return state === pending;
   }
 
+  // An ancestor with a z-index is a stacking context, for example the text
+  // of a cell of a reflowed interlinear table. The card and its arrow would
+  // paint at the level of that ancestor, under later content of the same
+  // level. Each such ancestor rises while the card is open.
+  function liftHosts(link) {
+    const hosts = [];
+    for (let node = link.parentElement; node && node !== document.body; node = node.parentElement) {
+      if (getComputedStyle(node).zIndex !== 'auto') {
+        node.classList.add('word-card-host');
+        hosts.push(node);
+      }
+    }
+    return hosts;
+  }
+
   function show(pending) {
     if (state !== pending) return;
     pending.ready = true; // This request's delay elapsed. Dismissal discards it.
@@ -343,6 +359,7 @@
       return;
     }
     link.classList.add('word-card-active');
+    state.hosts = liftHosts(link);
     link.setAttribute('aria-expanded', 'true');
     link.setAttribute('aria-controls', card.id);
     place(state);

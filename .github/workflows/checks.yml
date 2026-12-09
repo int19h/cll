@@ -110,7 +110,25 @@ jobs:
         run: |
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml \
-            tests/fixtures/page-width-chapter.xml tests/fixtures/language-boundaries-chapter.xml
+            tests/fixtures/page-width-chapter.xml tests/fixtures/language-boundaries-chapter.xml \
+            tests/fixtures/interlinear-reflow-chapter.xml
+      - name: Check the interlinear layout in built HTML and EPUB
+        run: |
+          # The ePub build installs tinycss2 in build/epub-font-tools.
+          build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py markup build
+          build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/xhtml_no_chunks/final.css online
+          build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/epub/final.css epub
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
+          # The fixture chapter interlinear-reflow-chapter.xml has one example
+          # of each shape: continuation lines, a split, a long gloss, an
+          # equation row, an itemized example, two Lojban rows, and a layout
+          # table whose cells hold glosses (the shape of the picture captions).
+          reflow=chapter-interlinear-reflow-test.html
+          for browser in chromium webkit; do
+            node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200
+            node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200
+            node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
+          done
       - name: Check language boundaries in built HTML and EPUB
         run: |
           python3 scripts/test-language-boundaries.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub
@@ -262,6 +280,8 @@ jobs:
         run: |
           python3 scripts/test-build-epub.py CoverRendering FontToolInstaller
           build/epub-font-tools/bin/python scripts/test-build-epub.py FontSubsets EpubAssets
+      - name: The guard of the interlinear layout rules rejects broken rules
+        run: build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py self-test
       - name: Install pinned EPUBCheck
         run: ./scripts/install-epubcheck.sh build/tools/epubcheck
       - name: EPUBCheck pin and error status
@@ -314,6 +334,7 @@ jobs:
           ruby scripts/test-html-format.rb
           ruby scripts/test-html-table-spans.rb
           ruby scripts/test-html-link-previews.rb
+          ruby scripts/test-interlinear-reflow.rb
       - name: Gloss column lint self-test
         run: ruby scripts/test-lint-gloss-columns.rb
       - name: Interlinear gloss columns

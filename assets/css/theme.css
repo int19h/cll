@@ -59,6 +59,13 @@
       border-right-color: var(--cll-rule);
     }
 
+    /* The wrapped interlinear examples (issue #443) give every word cell
+       both borders, with the colour of the borders above. */
+    table.rf tr.w > td {
+      border-left-color: var(--cll-rule);
+      border-right-color: var(--cll-rule);
+    }
+
     table.vertsep > tbody > tr {
       border-bottom-color: var(--cll-rule);
     }

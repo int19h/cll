@@ -226,10 +226,14 @@ book_xhtml_drivers = $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml5/docbook.xsl
 comparison_xhtml_driver := xml/docbook2html_diff.xsl
 xhtml_driver = $(call resolved_paths,$(xsl_file))
 xhtml_checker = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),$(xhtml_driver)),,$(mathml_checker))
+# Interlinear examples that wrap (issue #443). The comparison pages keep
+# their examples plain: the comparison marks change text inside the cells.
+interlinear_edition = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),$(xhtml_driver)),plain,online)
+interlinear_inputs := scripts/interlinear_reflow.rb scripts/interlinear_reflow_css.rb $(addprefix assets/fonts/linux-libertine/,LinLibertine_R.otf LinLibertine_RI.otf LinLibertine_RB.otf LinLibertine_RBI.otf) assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
 	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)")
 
-$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver
+$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs)
 	rm -f "$@"
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	mkdir -p $(builddir)/xhtml_$*_chunks
@@ -243,7 +247,8 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 	cp -avr $(builddir)/sance.js $(builddir)/xhtml_$*_chunks/assets/scripts/sance.js
 	cp $(builddir)/words-data.js $(builddir)/xhtml_$*_chunks/assets/scripts/words-data.js
-	CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
+	CLL_INTERLINEAR=$(interlinear_edition) CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
+	$(if $(filter online,$(interlinear_edition)),ruby scripts/interlinear_reflow_css.rb online $(builddir)/xhtml_$*_chunks)
 # Comparison pages include annotations and can include deleted text.
 	$(if $(xhtml_checker),python3 $(xhtml_checker) --expect-cards "$(builddir)/xhtml_$*_chunks")
 ifneq ($(offline),no)
@@ -374,7 +379,7 @@ $(builddir)/cll.epub: $(epub_package_inputs)
 # path would be resolved against that directory (issue #208).
 # epubnavdir is defined and checked at the top of this file.
 
-$(builddir)/epub-xhtml/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl xml/docbook2html_config_epub.xsl assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(dtd_files) $(epub_copied_files)
+$(builddir)/epub-xhtml/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl xml/docbook2html_config_epub.xsl assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(dtd_files) $(epub_copied_files) $(interlinear_inputs)
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/epub-xhtml" "$(epubnavdir)"
 	mkdir -p $(builddir)/epub-xhtml/ $(epubnavdir)/
 	xmlto -m xml/docbook2html_config_epub.xsl --stringparam cll.epub.nav.file=$(epubnavdir)/toc.xhtml --stringparam generate.manifest=1 --stringparam manifest=$(epubnavdir)/spine.txt -o $(builddir)/epub-xhtml/ -x $(xsl_base)/xhtml5/chunk.xsl xhtml $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
@@ -386,7 +391,8 @@ $(builddir)/epub-xhtml/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbo
 	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/scripts"
 	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/media/examples"
 	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/media/vreji"
-	scripts/xhtml_postprocess_cleanup.sh $(builddir)/epub-xhtml/
+	CLL_INTERLINEAR=epub scripts/xhtml_postprocess_cleanup.sh $(builddir)/epub-xhtml/
+	ruby scripts/interlinear_reflow_css.rb epub $(builddir)/epub-xhtml
 
 #*******
 # HTML5 contract and the Nu Html Checker. Not part of the chunk recipe:

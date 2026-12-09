@@ -330,7 +330,9 @@ def check_markup(build, base=None):
         for path, root in pages(folder):
             where = f'{name}/{path.relative_to(folder)}'
             parents = {child: parent for parent in root.iter() for child in parent}
+            previous = None
             for table in interlinear_tables(root):
+                before, previous = previous, table
                 for node in table.iter():
                     # MathML keeps its own style attributes (mtd in an
                     # equation row), which the base has too.
@@ -348,8 +350,16 @@ def check_markup(build, base=None):
                 kinds = [next(iter(WORD_ROWS & set(classes(row)))) for row in word_rows(table)]
                 if any(a == 'gloss' and b == 'jbo' for a, b in zip(kinds, kinds[1:])):
                     faults.append(f'{where}: a table holds more than one printed line')
-                if 'rfs' in classes(table) and not split_follows(table, parents):
-                    faults.append(f'{where}: a split part does not follow the wrapper of an interlinear table')
+                if 'rfs' in classes(table):
+                    # A split part starts a printed line: its first word row
+                    # is a jbo row, and the table before it ends with a gloss
+                    # row.
+                    first = word_rows(table)[:1]
+                    last = word_rows(before)[-1:] if before is not None else []
+                    if not split_follows(table, parents):
+                        faults.append(f'{where}: a split part does not follow the wrapper of an interlinear table')
+                    elif not (first and 'jbo' in classes(first[0]) and last and 'gloss' in classes(last[0])):
+                        faults.append(f'{where}: a split part does not start a printed line')
                 nodes = [table] + table_rows(table) + [cell for row in word_rows(table) for cell in row]
                 for node in nodes:
                     for cls in classes(node):

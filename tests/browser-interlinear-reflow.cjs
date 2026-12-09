@@ -286,12 +286,15 @@ window.__rf = (() => {
       const range = document.createRange();
       range.selectNode(table);
       selection.addRange(range);
-      const copied = selection.toString().replace(/\s+/g, ' ');
+      // A forced break in a cell copies as a line break, so the comparison
+      // drops all white space. Chromium copies a MathML x as the italic
+      // letter U+1D465, which NFKC turns back into x.
+      const copied = selection.toString().normalize('NFKC').replace(/\s+/g, '');
       selection.removeAllRanges();
       let at = 0;
       outer: for (const row of cells)
         for (const cell of row) {
-          const word = cell.textContent.replace(/\s+/g, ' ').trim();
+          const word = cell.textContent.normalize('NFKC').replace(/\s+/g, '');
           if (!word) continue;
           const found = copied.indexOf(word, at);
           if (found < 0) { fault('the copy does not give the rows in order at "' + word + '"'); break outer; }
@@ -382,6 +385,14 @@ class Report {
   note(text) { this.notes.push(text); }
   finish() {
     for (const note of this.notes) console.log(note);
+    // The count of each kind of fault, without the place and the words.
+    const kinds = new Map();
+    for (const fault of this.faults) {
+      const kind = fault.split(': ').slice(1).join(': ').replace(/^[^:]*-id-[^:]*: |^section-[^:]*: /, '')
+        .replace(/"[^"]*"/g, '"…"').replace(/: [^:]*$/, '').replace(/[0-9]+(\.[0-9]+)?/g, 'N');
+      kinds.set(kind, (kinds.get(kind) || 0) + 1);
+    }
+    for (const [kind, count] of [...kinds].sort((a, b) => b[1] - a[1])) console.log(`KIND ${count} ${kind}`);
     const shown = this.faults.slice(0, 200);
     for (const fault of shown) console.log('FAIL ' + fault);
     if (this.faults.length > shown.length) console.log(`... and ${this.faults.length - shown.length} more`);
@@ -399,7 +410,8 @@ async function layout(browser, engine, files, options, report) {
   for (const file of files) {
     for (const font of fonts) {
       for (const size of sizes) {
-        const extra = sizeCss(size) + (font === 'wide' ? WIDE_FONT : '');
+        // --css adds rules, for example to break the layout on purpose.
+        const extra = sizeCss(size) + (font === 'wide' ? WIDE_FONT : '') + (options.css || '');
         const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: extra, variant: options.variant || 'full'});
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
@@ -782,7 +794,10 @@ async function main() {
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
   const files = paths.map(path => resolve(path));
-  const browser = await playwright[engine].launch();
+  // Chromium on Linux hints the fonts and rounds every glyph advance and 1ch
+  // to whole pixels (Libertine "0": 7px for 7.44px at 16px). Phones and the
+  // other engines do not, so the test turns the hinting off.
+  const browser = await playwright[engine].launch(engine === 'chromium' ? {args: ['--font-render-hinting=none']} : {});
   const report = new Report(`${mode} ${engine}`);
   try {
     await modes[mode](browser, engine, files, options, report);

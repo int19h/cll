@@ -67,8 +67,12 @@ module InterlinearReflow
     # 2.3ch.
     COLUMN_EXTRA_CH = 2.1
     # The height of a row that is not a word row (an equation), for the
-    # height half.
+    # height half: OTHER_ROW_EM for each line of the formula (each mtr of
+    # an mtable), and FRACTION_EXTRA_EM more for each fraction. Measured in
+    # the three engines: one line 1.7 to 2.0em, a fraction 2.4 to 2.8em,
+    # and two lines with a fraction (Example 18.120) 5.4 to 5.9em.
     OTHER_ROW_EM = 2.5
+    FRACTION_EXTRA_EM = 1.0
     # A MathML subscript is this fraction of the size of its base, and a
     # MathML place name is this much wider than its glyphs. The values are
     # calibrated against Chromium, WebKit and Firefox.
@@ -583,7 +587,7 @@ module InterlinearReflow
       widest = widths.max.to_f / Config::WIDTH_STEPS_PER_CH
       add_class(table, 'rf', "m#{round_up(widest, 1)}")
       if edition == :epub
-        size_pairs(widths, lines, other_rows.length).each_with_index do |(width, height), block|
+        size_pairs(widths, lines, other_rows.sum { |row| other_row_height(row) }).each_with_index do |(width, height), block|
           add_class(table, size_class(Config::BLOCKS[block][:family], width, height))
         end
       end
@@ -639,11 +643,20 @@ module InterlinearReflow
     count
   end
 
-  # One pair (W in ch, H in em) for each block.
-  def size_pairs(widths, lines, other_rows)
+  # The height in em that the height half assumes for a row that is not a
+  # word row.
+  def other_row_height(row)
+    formula_lines = [row.xpath('.//m:mtr', 'm' => MATHML).length, 1].max
+    fractions = row.xpath('.//m:mfrac', 'm' => MATHML).length
+    formula_lines * Config::OTHER_ROW_EM + fractions * Config::FRACTION_EXTRA_EM
+  end
+
+  # One pair (W in ch, H in em) for each block. OTHER_HEIGHT is the height
+  # in em of the rows that are not word rows.
+  def size_pairs(widths, lines, other_height)
     columns = widths.map { |width| width.to_f / Config::WIDTH_STEPS_PER_CH + Config::COLUMN_EXTRA_CH }
     pitch = lines.sum * Config::LINE_HEIGHT_EM + lines.length * 2 * Config::TEXT_PADDING_EM + Config::LINE_GAP_EM
-    extra = Config::OTHER_ROW_EM * other_rows
+    extra = other_height
     sums = []
     columns.each_index do |first|
       total = 0.0

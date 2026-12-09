@@ -42,6 +42,9 @@ NEUTRAL = {
     # The row is normal, and the text repeats the italic or the bold of the row.
     'font-style': {'normal', 'italic'}, 'font-weight': {'normal', 'bold'},
     'break-inside': {'avoid'}, 'page-break-inside': {'avoid'},
+    # Only on .math-keep in a cell: it adds places to wrap, which matter only
+    # in a table narrower than the widest line of the group.
+    'white-space': {'normal'},
 }
 ALLOWED_FEATURES = {'orientation', 'max-device-width'}
 
@@ -387,7 +390,7 @@ def compare_targets(head, base, name):
 # Self-test of the css check.
 
 MUTATIONS = [
-    ('first block not @media screen', lambda c: c.replace('@media screen {\n  div.rfw', '@media all {\n  div.rfw', 1)),
+    ('first block not @media screen', lambda c: c.replace('@media screen {\n  div.rfw.rfw', '@media all {\n  div.rfw.rfw', 1)),
     ('at-rule in the first block', lambda c: c.replace('  table.rf > tbody', '  @supports (display: flex) { table.rf { gap: 0; } }\n  table.rf > tbody', 1)),
     ('attribute selector', lambda c: c.replace('  table.rf > tbody', '  table.rf[class] { padding-left: calc(1px); }\n  table.rf > tbody', 1)),
     ('display block', lambda c: c.replace('table.rf > tbody { display: contents; }', 'table.rf > tbody { display: block; }', 1)),

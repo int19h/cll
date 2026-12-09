@@ -279,7 +279,18 @@ class SizePairTest < Minitest::Test
   end
 
   def test_an_equation_row_adds_to_the_height
-    assert_equal [[22, 6.3], [16, 10.1], [16, 10.1]], R.size_pairs([125, 46], [1, 1], 1)
+    assert_equal [[22, 6.3], [16, 10.1], [16, 10.1]], R.size_pairs([125, 46], [1, 1], 2.5)
+  end
+
+  def test_the_height_of_a_formula_row_counts_its_lines_and_fractions
+    row = Nokogiri::XML(<<~XML).root
+      <tr xmlns="http://www.w3.org/1999/xhtml"><td><math xmlns="http://www.w3.org/1998/Math/MathML">
+        <mtable><mtr><mtd><mi>a</mi></mtd></mtr><mtr><mtd><mfrac><mi>b</mi><mi>c</mi></mfrac></mtd></mtr></mtable>
+      </math></td></tr>
+    XML
+    assert_in_delta 6.0, R.other_row_height(row), 1e-9
+    plain = Nokogiri::XML('<tr xmlns="http://www.w3.org/1999/xhtml"><td>x</td></tr>').root
+    assert_in_delta 2.5, R.other_row_height(plain), 1e-9
   end
 
   def test_the_width_is_at_least_the_widest_column
@@ -325,7 +336,7 @@ class StylesheetTest < Minitest::Test
 
   def test_epub_rules_of_the_spec
     _, css = built(LONG, :epub)
-    assert_includes css, 'div.rfw { overflow-x: auto; overflow-y: hidden; overflow: clip visible; min-width: calc(3em); }'
+    assert_includes css, 'div.rfw.rfw { overflow-x: auto; overflow-y: hidden; overflow: clip visible; min-width: calc(3em); margin-bottom: calc(-0.5em); }'
     assert_includes css, 'table.rf tr.e1-4 > td { padding-bottom: calc(5.4em); }'
     assert_includes css, 'table.rf tr.e0-3 > td { padding-bottom: calc(3.75em); }'
     assert_includes css, 'table.rf tr.e0-3 > td.n4 { padding-bottom: calc(0em); }'

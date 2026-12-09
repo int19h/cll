@@ -174,11 +174,16 @@ module InterlinearReflow
     pad = em(Config::TEXT_PADDING_EM)
     wrapper = online ? '' : ' overflow: clip visible;'
     first = [
-      "div.rfw { overflow-x: auto; overflow-y: hidden;#{wrapper} min-width: calc(#{em(Config::WRAPPER_MIN_WIDTH_EM)}); }",
+      # The margin below the last wrapped line moves to the wrapper, whose
+      # plain margin is 0 everywhere. A table outside an example (the
+      # catalogue of selma'o) keeps its plain margin of 0.4em. The class
+      # twice: master.css sets the margin of "div.example-contents div".
+      "div.rfw.rfw { overflow-x: auto; overflow-y: hidden;#{wrapper} min-width: calc(#{em(Config::WRAPPER_MIN_WIDTH_EM)}); " \
+      "margin-bottom: calc(-#{gap}); }",
       # The class twice: master.css sets the padding and the margin of
       # "div.example-contents table" to 0, which beats a single class.
       'table.rf.rf { display: flex; flex-wrap: wrap; align-content: flex-start; text-align: left; ' \
-      "padding-left: calc(1px); margin-bottom: calc(-#{gap}); break-inside: avoid; page-break-inside: avoid; }",
+      "padding-left: calc(1px); break-inside: avoid; page-break-inside: avoid; }",
       'table.rf > tbody { display: contents; }',
       'table.rf tr.w { display: flex; flex-wrap: wrap; align-content: flex-start; flex-grow: 0; flex-shrink: 0; ' \
       'flex-basis: calc(100%); min-width: calc(0px); margin-right: calc(-1px); box-sizing: border-box; ' \
@@ -200,7 +205,11 @@ module InterlinearReflow
       # block .math-nobreak around it), so negative margins hold it in.
       'table.rf tr.w > td > .c sub { line-height: calc(0em); }',
       "table.rf tr.w > td > .c math, table.rf tr.w > td > .c .math-nobreak { margin-top: calc(-#{em(Config::MATH_LINE_MARGIN_EM)}); " \
-      "margin-bottom: calc(-#{em(Config::MATH_LINE_MARGIN_EM)}); }"
+      "margin-bottom: calc(-#{em(Config::MATH_LINE_MARGIN_EM)}); }",
+      # A group that keeps a formula with its punctuation (.math-keep, white-space:
+      # nowrap) may wrap in a cell. The forced breaks keep each of its lines
+      # to 20ch, but a column can be narrower than that (300% on a phone).
+      'table.rf tr.w > td > .c .math-keep { white-space: normal; }'
     ]
     usage.widths.sort.each do |width|
       size = number(width.to_f / Config::WIDTH_STEPS_PER_CH)
@@ -248,10 +257,10 @@ module InterlinearReflow
   def kindle_rules
     table = "table#{'.rf' * 5}"
     [
-      'div.rfw { overflow: visible; overflow-x: auto; min-width: 0; }',
+      'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; }',
       # No text-align: the first block sets the value that master.css gives
       # a table on screen, so the plain table has it too.
-      "#{table} { display: table; padding-left: 0; margin-bottom: 0; min-width: 0; " \
+      "#{table} { display: table; padding-left: 0; min-width: 0; " \
       'break-inside: auto; page-break-inside: auto; }',
       "#{table} > tbody { display: table-row-group; }",
       "#{table} tr.w, #{table} tr.x { display: table-row; box-sizing: content-box; margin-left: 0; " \
@@ -266,6 +275,7 @@ module InterlinearReflow
       "#{table} tr.gloss { font-weight: bold; }",
       "#{table} tr.w > td > .c sub { line-height: inherit; }",
       "#{table} tr.w > td > .c math, #{table} tr.w > td > .c .math-nobreak { margin-top: 0; margin-bottom: 0; }",
+      "#{table} tr.w > td > .c .math-keep { white-space: nowrap; }",
       "#{table} tr.w > td > .c { line-height: inherit; min-height: 0; padding-top: 0; padding-bottom: 0; " \
       'max-width: none; overflow-wrap: normal; z-index: auto; }'
     ]

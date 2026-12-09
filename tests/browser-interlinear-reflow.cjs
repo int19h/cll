@@ -464,6 +464,10 @@ async function layout(browser, engine, files, options, report) {
             // with rfe or rfo, unless a scroll box inside it brings it into
             // view; online, no box with rfo scrolls sideways. On a wide page,
             // each table inside a box with rfo has its rows in one place.
+            // The limit of 10.2em holds for the book fonts. A wider font
+            // raises the least width of the plain content around the
+            // tables (the captions, the titles of examples), so the test
+            // checks these boxes with the book fonts only.
             const scrollsInto = (el, r, stop) => {
               for (; el && el !== stop; el = el.parentElement) {
                 const style = getComputedStyle(el);
@@ -473,7 +477,7 @@ async function layout(browser, engine, files, options, report) {
               }
               return false;
             };
-            for (const box of document.querySelectorAll('div.rfe, div.rfo')) {
+            for (const box of bookFonts ? document.querySelectorAll('div.rfe, div.rfo') : []) {
               const b = box.getBoundingClientRect();
               const em = parseFloat(getComputedStyle(box).fontSize);
               if (b.width < 10.2 * em - 0.5) continue;

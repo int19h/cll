@@ -19,7 +19,7 @@
 #   - It writes the classes of the layout: rf, s, mM and the size classes on
 #     the table, w, o, dR-A and eR-B on a word row, the width class and nN
 #     on a word cell, x on another row, rfw on the wrapper, and in the ePub
-#     rfe on the div.example around the table.
+#     rfe on each scroll box of master.css around the wrapper.
 # A table with content that the measuring code does not know stays plain.
 require 'nokogiri'
 
@@ -450,6 +450,13 @@ module InterlinearReflow
     end.unshift(table)
   end
 
+  # The boxes that master.css makes scroll boxes (overflow-x: auto).
+  SCROLL_BOXES = %w[example informaltable table].freeze
+
+  def scroll_box?(node)
+    element?(node, 'div') && (classes(node) & SCROLL_BOXES).any?
+  end
+
   # A copy of an element without its children and without its id.
   def empty_copy(node)
     copy = node.document.create_element(node.name)
@@ -679,12 +686,15 @@ module InterlinearReflow
     end
     other_rows.each { |row| add_class(row, 'x') }
     add_class(wrapper, 'rfw')
-    # master.css makes div.example a scroll box, and Chromium and Firefox do
-    # not split a scroll box across pages. The ePub marks the example so
-    # that its rules can remove the scroll box.
+    # master.css makes div.example, div.informaltable and div.table scroll
+    # boxes, and Chromium and Firefox do not split a scroll box across
+    # pages. The ePub marks each such box around the wrapper (an example, or
+    # a layout table that holds the table) so that its rules can remove the
+    # scroll box.
     if edition == :epub
-      example = table.ancestors.find { |node| node.element? && node.name == 'div' && classes(node).include?('example') }
-      add_class(example, 'rfe') if example
+      wrapper.ancestors.each do |node|
+        add_class(node, 'rfe') if scroll_box?(node)
+      end
     end
   end
 

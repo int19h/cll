@@ -28,6 +28,8 @@ import tinycss2
 
 XHTML = '{http://www.w3.org/1999/xhtml}'
 WORD_ROWS = {'jbo', 'gloss'}
+# The boxes that master.css makes scroll boxes (overflow-x: auto).
+SCROLL_BOXES = {'example', 'informaltable', 'table'}
 LAYOUT_CLASS = re.compile(r'\A(rf|rfw|rfe|rfs|s|w|o|x|c|m\d+|w\d+|n\d+|[de]\d+-\d+|[ghk]\d+-\d+)\Z')
 SIZE_CLASS = re.compile(r'\.[ghk]\d+-\d+')
 VIEWPORT = re.compile(r'\d(vh|vw|vmin|vmax|[dsl]v[hw]|vi|vb)\b')
@@ -221,20 +223,21 @@ def check_css(css, edition):
         for decl in declarations(rule):
             if decl.lower_name in ('display', 'position', 'float', 'white-space'):
                 faults.append(f'outside the layout blocks{where}: {selector}: {decl.lower_name}')
-    # master.css makes div.example a scroll box, which Chromium and Firefox
-    # do not split across pages. The ePub removes it from each example with
-    # the layout, and the Kindle block sets it back.
-    scroll = [r for r in first_rules if text(r.prelude) == 'div.example.rfe'
+    # master.css makes div.example, div.informaltable and div.table scroll
+    # boxes, which Chromium and Firefox do not split across pages. The ePub
+    # removes them around each table with the layout, and the Kindle block
+    # sets them back.
+    scroll = [r for r in first_rules if text(r.prelude) == 'div.rfe.rfe'
               and any(d.lower_name == 'overflow' and text(d.value) == 'clip visible' for d in declarations(r))]
     kindle = [r for rule, _, rules, _ in later
               if rule.lower_at_keyword == 'media' and text(rule.prelude) == 'amzn-kf8'
-              for r in rules if text(r.prelude).startswith('div.example.rfe')]
+              for r in rules if text(r.prelude) == 'div.rfe.rfe.rfe']
     if edition == 'epub' and not scroll:
-        faults.append('the first block does not remove the scroll box of div.example.rfe')
+        faults.append('the first block does not remove the scroll boxes (div.rfe)')
     if edition == 'epub' and not kindle:
-        faults.append('the Kindle block does not set the scroll box of div.example.rfe back')
-    if edition == 'online' and any(text(r.prelude).startswith('div.example.rfe') for r in first_rules):
-        faults.append('the online stylesheet changes div.example.rfe')
+        faults.append('the Kindle block does not set the scroll boxes (div.rfe) back')
+    if edition == 'online' and any('.rfe' in text(r.prelude) for r in first_rules):
+        faults.append('the online stylesheet changes the scroll boxes (div.rfe)')
     if edition == 'online':
         for rule, _, _, _ in later:
             if not (rule.lower_at_keyword == 'media' and text(rule.prelude) == 'screen'):
@@ -345,6 +348,12 @@ def check_markup(build, base=None):
                     faults.append(f'{where}: a table with word rows has no layout')
                     continue
                 tables += 1
+                if name == 'epub':
+                    node = parents.get(parents.get(table))
+                    while node is not None:
+                        if local(node) == 'div' and SCROLL_BOXES & set(classes(node)) and 'rfe' not in classes(node):
+                            faults.append(f'{where}: a scroll box around a table has no class rfe')
+                        node = parents.get(node)
                 # Rows that lie over each other must pair word by word, so a
                 # Lojban row never follows a gloss row in one table.
                 kinds = [next(iter(WORD_ROWS & set(classes(row)))) for row in word_rows(table)]
@@ -462,8 +471,8 @@ MUTATIONS = [
     ('later block without counterpart', lambda c: c.replace('@media screen and (orientation: portrait) {\n',
                                                             '@media screen and (orientation: portrait) {\n  table.rf.h2-100 tr.q { margin-left: clamp(0px, 1px, 2px); }\n', 1)),
     ('viewport unit', lambda c: re.sub(r'(table\.rf\.k\d+-\d+ tr\.o \{ margin-left: clamp\()-100%', r'\1-100vh', c, count=1)),
-    ('no example scroll box rule', lambda c: c.replace('div.example.rfe { overflow: clip visible; }', '', 1)),
-    ('no Kindle example reset', lambda c: c.replace('div.example.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }', '', 1)),
+    ('no example scroll box rule', lambda c: c.replace('div.rfe.rfe { overflow: clip visible; }', '', 1)),
+    ('no Kindle example reset', lambda c: c.replace('div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }', '', 1)),
     ('height feature', lambda c: c.replace('@media screen and (orientation: portrait) {', '@media screen and (min-height: 600px) {', 1)),
 ]
 

@@ -94,8 +94,8 @@ class JoinTest < Minitest::Test
     usage = R::Usage.new
     usage.add_document(document, 'sample')
     css = R.stylesheet(usage, :epub)
-    assert_includes css, 'div.example.rfe { overflow: clip visible; }'
-    refute_includes R.stylesheet(usage, :online), 'div.example.rfe'
+    assert_includes css, 'div.rfe.rfe { overflow: clip visible; }'
+    refute_includes R.stylesheet(usage, :online), '.rfe'
   end
 
   def test_two_jbo_rows_above_one_gloss_row_stay_one_table
@@ -127,6 +127,15 @@ class JoinTest < Minitest::Test
     R.transform!(document, :epub)
     assert_equal 1, document.xpath('//*[@id="t1"]').length
     assert_equal 1, document.xpath('//*[@id="w1"]').length
+  end
+
+  def test_the_epub_marks_every_scroll_box_around_the_wrapper
+    inner = table(FIRST)
+    outer = %(<div class="informaltable"><table class="vertsep"><tr><td>#{inner}</td></tr></table></div>)
+    document = page(%(<div class="example" id="ex1"><div class="example-contents">#{outer}</div></div>))
+    R.transform!(document, :epub)
+    marked = document.xpath('//*[local-name()="div"]').select { |node| classes_of(node).include?('rfe') }
+    assert_equal [%w[example rfe], %w[informaltable rfe]], marked.map { |node| classes_of(node) }
   end
 
   def test_only_the_epub_marks_the_example

@@ -244,10 +244,12 @@ module InterlinearReflow
     # minimum width, or it would keep the width of the formula.
     first << "table.rf tr.x > td { flex: none; box-sizing: border-box; width: calc(100%); margin: calc(-#{gap}) 0 calc(#{gap}) 0; " \
              'overflow-x: auto; }'
-    # master.css makes div.example a scroll box (overflow-x: auto), and
-    # Chromium and Firefox do not split a scroll box across pages. The ePub
-    # clips instead. A reader without clip keeps the scroll box.
-    first << 'div.example.rfe { overflow: clip visible; }' unless online
+    # master.css makes div.example, div.informaltable and div.table scroll
+    # boxes (overflow-x: auto), and Chromium and Firefox do not split a
+    # scroll box across pages. Around a table with the layout, the ePub
+    # clips instead. A reader without clip keeps the scroll box. The class
+    # twice beats the single class of master.css.
+    first << 'div.rfe.rfe { overflow: clip visible; }' unless online
 
     css = +"#{HEADER}\n"
     css << block(Config::BLOCKS[0][:media], first)
@@ -270,7 +272,7 @@ module InterlinearReflow
     table = "table#{'.rf' * 5}"
     [
       'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; }',
-      'div.example.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }',
+      'div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }',
       # No text-align: the first block sets the value that master.css gives
       # a table on screen, so the plain table has it too.
       "#{table} { display: table; padding-left: 0; min-width: 0; " \

@@ -261,10 +261,14 @@ module InterlinearReflow
     # two values. Every engine that parses that form also has calc() and
     # flexbox, so a reader that drops the width rules above drops this rule
     # too, and keeps the formatting context of the scroll box. (The
-    # one-value form would lose it there.) The class twice beats the single
-    # class of master.css.
-    first << 'div.rfe.rfe { overflow: clip visible; }' unless online
-    first << 'div.rfo.rfo { overflow: visible visible; }' unless online
+    # one-value form would lose it there.) Without the scroll box, the box
+    # would also lose its own formatting context, and the margins of its
+    # content would collapse with the margins outside it. display: flow-root
+    # keeps that context, so the space around an example stays as online.
+    # Every engine with clip knows flow-root. The class twice beats the
+    # single class of master.css.
+    first << 'div.rfe.rfe { overflow: clip visible; display: flow-root; }' unless online
+    first << 'div.rfo.rfo { overflow: visible visible; display: flow-root; }' unless online
 
     css = +"#{HEADER}\n"
     css << block(Config::BLOCKS[0][:media], first)
@@ -274,7 +278,14 @@ module InterlinearReflow
       rules = sorted_groups(usage, /\A#{later[:family]}\d/).flat_map { |name| size_group(name, usage.groups[name]) }
       css << block(later[:media], rules)
     end
-    supports = m_groups.flat_map { |name| width_group("table.rf.rf.#{name}", m_number(name), usage.groups[name]) }
+    # master.css keeps every div.informaltable, the wrapper too, from a page
+    # break, and the first block keeps the table from one. WebKit then
+    # misplaces a table that fits on the page when it moves the two boxes
+    # to the next page. The table keeps its rule, so the wrapper needs none.
+    # A reader without flexbox shows a plain table and keeps the rule of
+    # master.css on the wrapper.
+    supports = ['div.rfw.rfw { break-inside: auto; page-break-inside: auto; }']
+    supports += m_groups.flat_map { |name| width_group("table.rf.rf.#{name}", m_number(name), usage.groups[name]) }
     css << "@supports (display: flex) {\n#{block('screen', supports).gsub(/^/, '  ')}}\n"
     css << block('amzn-kf8', kindle_rules)
     css
@@ -286,7 +297,8 @@ module InterlinearReflow
   def kindle_rules
     table = "table#{'.rf' * 5}"
     [
-      'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; }',
+      'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; ' \
+      'break-inside: avoid; page-break-inside: avoid; }',
       'div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }',
       'div.rfo.rfo.rfo { overflow: visible; overflow-x: auto; }',
       'div.rfo.rfo.rfo > table { width: auto; }',

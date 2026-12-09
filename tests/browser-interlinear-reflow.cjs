@@ -511,6 +511,60 @@ async function layout(browser, engine, files, options, report) {
                 for (const table of box.querySelectorAll('table.rf'))
                   if (__rf.state(table) !== 'one') out.faults.push(`${label}: on a wide page a table inside has the state ${__rf.state(table)}`);
             }
+            // The space around each box with rfe or rfo (finding A of the
+            // round 3 ruling). Without a scroll box, the box needs its own
+            // formatting context, or the margins of its content collapse with
+            // the margins outside it. The space from the text before the box
+            // to its first text, and from its last text to the text after it,
+            // must be the space of the same page with scroll boxes, within
+            // 1 px. A box that would scroll there is not compared.
+            if (scrollBoxes) {
+              const textBox = node => {
+                if (!node.data.trim()) return null;
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                const rects = [...range.getClientRects()].filter(r => r.width && r.height);
+                return rects.length ? {top: Math.min(...rects.map(r => r.top)), bottom: Math.max(...rects.map(r => r.bottom))} : null;
+              };
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+              const step = (from, forward, inside) => {
+                walker.currentNode = from;
+                for (let node = forward ? walker.nextNode() : walker.previousNode(); node; node = forward ? walker.nextNode() : walker.previousNode()) {
+                  if (inside !== undefined && inside !== null && !inside.contains(node)) return null;
+                  const b = textBox(node);
+                  if (b) return b;
+                }
+                return null;
+              };
+              const spaces = () => [...document.querySelectorAll('div.rfe, div.rfo')].map(box => {
+                let last = box;
+                while (last.lastChild) last = last.lastChild;
+                const first = step(box, true, box);
+                const final = textBox(last) || step(last, false, box);
+                const before = step(box, false, null);
+                const after = step(last, true, null);
+                return {box, above: before && first ? first.top - before.bottom : null,
+                        below: after && final ? after.top - final.bottom : null};
+              });
+              const got = spaces();
+              const style = document.createElement('style');
+              style.textContent = 'div.rfe.rfe.rfe.rfe, div.rfo.rfo.rfo.rfo { overflow: visible !important; overflow-x: auto !important; display: block !important; }';
+              document.head.append(style);
+              void document.body.offsetHeight;
+              const base = spaces();
+              const scrolls = base.map(({box}) => box.scrollWidth > box.clientWidth + 1);
+              style.remove();
+              void document.body.offsetHeight;
+              got.forEach((g, i) => {
+                if (scrolls[i]) return;
+                const label = ((g.box.closest('[id]') || {}).id || '?') + ' ' + g.box.className;
+                for (const side of ['above', 'below']) {
+                  const a = g[side], b = base[i][side];
+                  if (a !== null && b !== null && Math.abs(a - b) > 1)
+                    out.faults.push(`${label}: the space ${side} the box is ${a.toFixed(1)} px, with a scroll box ${b.toFixed(1)} px`);
+                }
+              });
+            }
             // The page may scroll sideways for other reasons (a long word in
             // a heading at a large text size). The layout must not add to it.
             const scroll = document.scrollingElement;
@@ -569,6 +623,12 @@ async function fallback(browser, engine, files, options, report) {
     const r = el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(v => Math.round(v * 100) / 100).join(','); };
     for (const table of document.querySelectorAll('table.rf')) {
       out.push('wrapper ' + r(table.parentElement));
+      // The wrapper and its boxes too: in a Kindle-like engine that applies
+      // the @supports block, the Kindle block must set break-inside back.
+      if (props) for (const el of [table.parentElement, table.closest('div.rfe'), table.closest('div.rfo')].filter(Boolean)) {
+        const cs = getComputedStyle(el);
+        out.push('box values ' + props.map(p => p + '=' + cs.getPropertyValue(p)).join(';'));
+      }
       out.push('table ' + r(table) + ' ' + border(table));
       for (const cell of table.querySelectorAll('td')) {
         out.push('cell ' + r(cell) + ' ' + border(cell));

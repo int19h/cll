@@ -174,7 +174,11 @@ def check_css(css, edition):
             value = text(decl.value)
             name = decl.lower_name
             if name == 'display':
-                if value not in ('flex', 'contents'):
+                # flow-root keeps the formatting context of a box that is no
+                # scroll box any more. Only the boxes of the ePub around a
+                # wrapper may have it.
+                box = edition == 'epub' and selector in ('div.rfe.rfe', 'div.rfo.rfo')
+                if value not in ('flex', 'contents') and not (value == 'flow-root' and box):
                     faults.append(f'{selector}: display: {value}')
                 continue
             if 'flex' in name or 'flex' in value or 'calc(' in value or 'clamp(' in value:
@@ -236,7 +240,8 @@ def check_css(css, edition):
                 ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
                 ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)')]
     if edition == 'epub':
-        required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible')]
+        required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible'),
+                     ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root')]
     for selector, name, value in required:
         if not has(first_rules, selector, name, value):
             faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
@@ -244,9 +249,18 @@ def check_css(css, edition):
         for selector, name, value in [('div.rfe.rfe.rfe', 'overflow-x', 'auto'), ('div.rfo.rfo.rfo', 'overflow-x', 'auto'),
                                       ('div.rfo.rfo.rfo > table', 'width', 'auto'),
                                       ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'width', 'auto'),
-                                      ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'min-width', '0')]:
+                                      ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'min-width', '0'),
+                                      ('div.rfw.rfw.rfw', 'break-inside', 'avoid'),
+                                      ('div.rfw.rfw.rfw', 'page-break-inside', 'avoid')]:
             if not has(kindle_rules, selector, name, value):
                 faults.append(f'the Kindle block does not set {selector} {{ {name} }} back')
+        # WebKit misplaces a table that fits on the page when the wrapper and
+        # the table both avoid a break. The @supports block lets the wrapper
+        # break, and only there: a reader without flexbox shows a plain table.
+        supports_rules = [r for rule, _, rules, _ in later if rule.lower_at_keyword == 'supports' for r in rules]
+        for name in ('break-inside', 'page-break-inside'):
+            if not has(supports_rules, 'div.rfw.rfw', name, 'auto'):
+                faults.append(f'the @supports block lacks div.rfw.rfw {{ {name}: auto }}')
     if edition == 'online' and any(re.search(r'\.rf[eo]\b', text(r.prelude)) and
                                    any(d.lower_name.startswith('overflow') for d in declarations(r)) for r in first_rules):
         faults.append('the online stylesheet changes the scroll boxes (div.rfe, div.rfo)')
@@ -541,13 +555,19 @@ MUTATIONS = [
     ('later block without counterpart', lambda c: c.replace('@media screen and (orientation: portrait) {\n',
                                                             '@media screen and (orientation: portrait) {\n  table.rf.h2-100 tr.q { margin-left: clamp(0px, 1px, 2px); }\n', 1)),
     ('viewport unit', lambda c: re.sub(r'(table\.rf\.k\d+-\d+ tr\.o \{ margin-left: clamp\()-100%', r'\1-100vh', c, count=1)),
-    ('no example scroll box rule', lambda c: c.replace('div.rfe.rfe { overflow: clip visible; }', '', 1)),
+    ('no example scroll box rule', lambda c: c.replace('div.rfe.rfe { overflow: clip visible; display: flow-root; }', '', 1)),
+    ('no flow-root on the example box', lambda c: c.replace('div.rfe.rfe { overflow: clip visible; display: flow-root; }', 'div.rfe.rfe { overflow: clip visible; }', 1)),
+    ('no flow-root on the outer box', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible visible; }', 1)),
+    ('flow-root on another element', lambda c: c.replace('table.rf > tbody { display: contents; }', 'table.rf > tbody { display: contents; }\n  div.example-contents { display: flow-root; }', 1)),
+    ('wrapper rule in the first block', lambda c: c.replace('div.rfo > table { width: calc(100%); }', 'div.rfo > table { width: calc(100%); }\n  div.rfw.rfw.rfw.rfw { break-inside: auto; page-break-inside: auto; }', 1)),
+    ('no wrapper rule in @supports', lambda c: c.replace('    div.rfw.rfw { break-inside: auto; page-break-inside: auto; }\n', '', 1)),
+    ('no Kindle wrapper break reset', lambda c: c.replace(' break-inside: avoid; page-break-inside: avoid; }\n  div.rfe.rfe.rfe', ' }\n  div.rfe.rfe.rfe', 1)),
     ('no Kindle example reset', lambda c: c.replace('div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }', '', 1)),
     ('no outer table width', lambda c: c.replace('div.rfo > table { width: calc(100%); }', '', 1)),
     ('no wrapper width in a cell', lambda c: c.replace('div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }', '', 1)),
     ('one-value overflow on another rule', lambda c: c.replace('div.rfo > table { width: calc(100%); }', 'div.rfo > table { width: calc(100%); overflow: visible; }', 1)),
-    ('outer box visible in one value', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; }', 'div.rfo.rfo { overflow: visible; }', 1)),
-    ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; }', 'div.rfo.rfo { overflow: clip visible; }', 1)),
+    ('outer box visible in one value', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible; display: flow-root; }', 1)),
+    ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: clip visible; display: flow-root; }', 1)),
     ('no Kindle wrapper reset', lambda c: c.replace('div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }', '', 1)),
     ('height feature', lambda c: c.replace('@media screen and (orientation: portrait) {', '@media screen and (min-height: 600px) {', 1)),
 ]

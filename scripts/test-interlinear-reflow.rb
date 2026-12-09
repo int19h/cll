@@ -94,11 +94,17 @@ class JoinTest < Minitest::Test
     usage = R::Usage.new
     usage.add_document(document, 'sample')
     css = R.stylesheet(usage, :epub)
-    assert_includes css, 'div.rfe.rfe { overflow: clip visible; }'
-    assert_includes css, 'div.rfo.rfo { overflow: visible visible; }'
+    assert_includes css, 'div.rfe.rfe { overflow: clip visible; display: flow-root; }'
+    assert_includes css, 'div.rfo.rfo { overflow: visible visible; display: flow-root; }'
+    supports = css[css.index('@supports')...css.index('@media amzn-kf8')]
+    assert_includes supports, 'div.rfw.rfw { break-inside: auto; page-break-inside: auto; }'
+    assert_match(/div\.rfw\.rfw\.rfw \{[^}]*break-inside: avoid; page-break-inside: avoid; \}/, css[css.index('@media amzn-kf8')..])
+    refute_includes css[0...css.index('@supports')], 'break-inside: auto'
     online = R.stylesheet(usage, :online)
     refute_includes online, '.rfe'
     refute_includes online, 'div.rfo.rfo {'
+    refute_includes online, 'flow-root'
+    refute_includes online, 'div.rfw.rfw { break-inside'
     assert_includes online, 'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
   end
 

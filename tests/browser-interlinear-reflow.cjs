@@ -772,7 +772,7 @@ async function narrow(browser, engine, files, options, report) {
   const sizes = list(options.sizes, '100,200').map(Number);
   const columns = list(options.columns, '0,0.5,1,2,3,4,5,6,8,9.6').map(Number);
   for (const file of files) for (const size of sizes) {
-    const {context, page} = await openPage(browser, file, {width: 400, extraCss: sizeCss(size)});
+    const {context, page} = await openPage(browser, file, {width: 400, extraCss: sizeCss(size) + (options.css || '')});
     for (const column of columns) {
       const result = await page.evaluate(column => {
         let style = document.querySelector('style.rf-narrow');

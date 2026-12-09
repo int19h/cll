@@ -270,7 +270,7 @@ def strip_layout(element):
             if local(child) == 'br' and child.get('class') is None:
                 kids.append(child.tail or '')
                 continue
-            if local(child) in ('span', 'div') and child.get('class') == 'c':
+            if local(child) in ('span', 'div') and 'c' in classes(child):
                 if child.text:
                     kids.append(child.text)
                 for grand in child:

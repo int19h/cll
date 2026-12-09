@@ -96,7 +96,8 @@ module InterlinearReflow
   HARD_BREAK_AFTER = ['-', '/'].freeze
 
   # The elements and classes that may appear in a word cell. Anything else
-  # leaves the table plain. A class list must match one of the listed ones.
+  # leaves the table plain. The class tokens must be one of the listed sets,
+  # in any order.
   KNOWN_HTML = {
     'span' => [%w[quote], %w[phrase], %w[cited-form], %w[foreignphrase], %w[example-label],
                %w[emphasis], %w[mathphrase], %w[math-keep], %w[math-nobreak math-compact]],
@@ -419,7 +420,7 @@ module InterlinearReflow
       allowed = KNOWN_HTML[child.name]
       next if child == node
 
-      unless allowed&.include?(classes(child))
+      unless allowed&.any? { |names| names.sort == classes(child).sort }
         raise UnknownContent, "element #{child.name}#{classes(child).map { |name| ".#{name}" }.join}"
       end
     end

@@ -167,7 +167,8 @@ class LayoutTest < Minitest::Test
     document, node, = layout(FIRST)
     R.cells(rows_of(node)[1]).each do |cell|
       assert_equal 1, cell.children.length
-      assert_equal %w[span c], [cell.children[0].name, cell.children[0]['class']]
+      assert_equal 'span', cell.children[0].name
+      assert_equal %w[c], classes_of(cell.children[0])
     end
     assert_empty document.xpath('//*[@style]')
   end
@@ -178,7 +179,8 @@ class LayoutTest < Minitest::Test
     _, node, plain = layout(rows)
     assert_empty plain
     wrapper = R.cells(rows_of(node)[0])[0].children[0]
-    assert_equal %w[div c], [wrapper.name, wrapper['class']]
+    assert_equal 'div', wrapper.name
+    assert_equal %w[c], classes_of(wrapper)
     assert_equal 'p', wrapper.children[0].name
   end
 
@@ -427,8 +429,8 @@ class PreprocessTest < Minitest::Test
       File.write(path, book)
       output, error, status = Open3.capture3('ruby', File.join(ROOT, 'scripts/xml_preprocess.rb'), path)
       skip "xml_preprocess.rb needs the full book: #{error.lines.last}" unless status.success?
-      classes = output.scan(/<tr class="([^"]*)"/).flatten
-      assert_equal ['jbo', 'gloss', 'jbo continuation', 'gloss continuation'], classes
+      classes = output.scan(/<tr class="([^"]*)"/).flatten.map(&:split)
+      assert_equal [%w[jbo], %w[gloss], %w[jbo continuation], %w[gloss continuation]], classes
       refute_includes output, '…'
     end
   end

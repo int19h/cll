@@ -1446,8 +1446,9 @@ async function fallback(browser, engine, files, options, report) {
             if (getComputedStyle(ix).display !== 'table') f.push('not a table: display ' + getComputedStyle(ix).display);
             // A table cell is as wide as its longest word, so no word of a
             // cell text breaks inside unless it is wider than the room of the
-            // box. A word here runs to a space or after a hyphen, where a line
-            // may break.
+            // box. A word here runs to a space, or to the end of a hyphen, a
+            // dash or a slash, where a line may break (Firefox breaks after
+            // the slash of "and/or").
             const room = ix.parentElement.clientWidth;
             for (const cell of cells.flat()) {
               const text = __rf.textOf(cell);
@@ -1456,7 +1457,7 @@ async function fallback(browser, engine, files, options, report) {
               let broken = null;
               for (let node = walker.nextNode(); node && !broken; node = walker.nextNode()) {
                 const font = parseFloat(getComputedStyle(node.parentElement).fontSize);
-                for (const m of node.data.matchAll(/[^\s\-\u2010\u2014]+[\-\u2010\u2014]?/g)) {
+                for (const m of node.data.matchAll(/[^\s\-\u2010\u2014/]+[\-\u2010\u2014/]?/g)) {
                   const range = document.createRange();
                   range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
                   const rects = [...range.getClientRects()].filter(r => r.width > 0);

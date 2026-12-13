@@ -97,10 +97,9 @@ class JoinTest < Minitest::Test
     assert_equal 2, usage.tables
     css = R.stylesheet(usage, :epub)
     assert_includes css, 'div.rfe.rfe { overflow: clip visible; display: flow-root; }'
-    assert_includes css, 'div.rfo.rfo { overflow: visible visible; display: flow-root; }'
+    refute_includes css, 'rfo'
     supports = css[css.index('@supports')...css.index('@media amzn-kf8')]
     assert_includes supports, 'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }'
-    assert_includes supports, 'div.rfo .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }'
     assert_match(/div\.rfw\.rfw\.rfw \{[^}]*break-inside: avoid; page-break-inside: avoid; \}/, css[css.index('@media amzn-kf8')..])
     refute_includes css[0...css.index('@supports')], 'break-inside: auto'
     online = R.stylesheet(usage, :online)
@@ -149,7 +148,7 @@ class JoinTest < Minitest::Test
   def test_the_epub_marks_every_scroll_box_around_the_wrapper
     inner = table(FIRST)
     outer = %(<div class="informaltable"><table class="vertsep"><tr><td>#{inner}</td></tr></table></div>)
-    { epub: [%w[example rfe], %w[informaltable rfo]], online: [%w[informaltable rfo]] }.each do |edition, want|
+    { epub: [%w[example rfe]], online: [%w[informaltable rfo]] }.each do |edition, want|
       document = page(%(<div class="example" id="ex1"><div class="example-contents">#{outer}</div></div>))
       R.transform!(document, edition)
       marked = document.xpath('//*[local-name()="div"]').select { |node| (classes_of(node) & %w[rfe rfo]).any? }
@@ -157,36 +156,77 @@ class JoinTest < Minitest::Test
     end
   end
 
-  # In the ePub, the rows and cells of an outer table around an example
-  # stand below each other, so a label stands above its example. The online
-  # outer table keeps its columns. No cell gets a class.
-  def test_the_epub_stacks_the_rows_of_an_outer_table
-    inner = table(FIRST)
-    outer = %(<div class="informaltable"><table class="vertsep"><tr><td>Chapter 7</td><td>#{inner}</td></tr>) +
-            %(<tr><td>Chapter 8</td><td>text</td></tr></table></div>)
-    %i[epub online].each do |edition|
-      document = page(%(<div class="example" id="ex1"><div class="example-contents">#{outer}</div></div>))
-      R.transform!(document, edition)
-      cells = document.xpath('//*[local-name()="table" and @class="vertsep"]/*[local-name()="tr"]/*[local-name()="td"]')
-      assert_equal [[], [], [], []], cells.map { |cell| classes_of(cell) }, edition
+  # In the ePub, the build turns an outer table with a box in a cell into
+  # blocks, a label above each caption: Kindle damages a box inside a table
+  # cell. The online outer table stays, with the class rfo.
+  OUTER = %(<div class="informaltable"><table class="vertsep"><colgroup/><tr><td><a id="i1" class="indexterm"/>Chapter 7</td>) +
+          %(<td>%<inner>s</td></tr><tr><td>Chapter 8</td><td><p id="p2">text</p></td></tr></table></div>)
+
+  def outer_page(outer = OUTER)
+    page(%(<div class="example" id="ex1"><div class="example-contents">#{format(outer, inner: table(FIRST))}</div></div>))
+  end
+
+  def test_the_epub_turns_an_outer_table_into_blocks
+    document = outer_page
+    R.transform!(document, :epub)
+    R.restructure!(document, :epub)
+    assert_empty document.xpath('//*[local-name()="table" and @class="vertsep"]')
+    list = document.xpath('//*[local-name()="div" and @class="rfl"]')
+    assert_equal 1, list.length
+    rows = list.first.element_children
+    assert_equal [%w[rfr rfh rfd]] * 2, rows.map { |row| [row['class'], *row.element_children.map { |part| part['class'] }] }
+    assert_equal ['Chapter 7', 'Chapter 8'], rows.map { |row| row.element_children.first.text.strip }
+    assert_equal 'i1', rows[0].element_children[0].element_children.first['id']
+    assert_equal 'p2', rows[1].element_children[1].element_children.first['id']
+    box = document.xpath('//*[local-name()="table" and contains(@class, "ix")]').first
+    assert box.ancestors.include?(rows[0].element_children[1])
+    refute(box.ancestors.any? { |node| %w[td th].include?(node.name) })
+    assert_empty document.xpath('//*[contains(@class, "rfo")]')
+
+    document = outer_page
+    R.transform!(document, :online)
+    R.restructure!(document, :online)
+    assert_equal 1, document.xpath('//*[local-name()="table" and @class="vertsep"]').length
+    assert_equal 1, document.xpath('//*[local-name()="div" and contains(@class, "rfo")]').length
+    assert_empty document.xpath('//*[contains(@class, "rfl")]')
+  end
+
+  def test_an_outer_table_of_another_form_stops_the_build
+    {
+      'three cells' => OUTER.sub('<td>Chapter 8</td>', '<td>Chapter 8</td><td>x</td>'),
+      'a th' => OUTER.sub('<td>Chapter 8</td>', '<th>Chapter 8</th>'),
+      'a colspan' => OUTER.sub('<td>Chapter 8</td><td>', '<td colspan="2">Chapter 8'),
+      'a caption' => OUTER.sub('<table class="vertsep">', '<table class="vertsep"><caption>c</caption>'),
+      'a thead' => OUTER.sub('<table class="vertsep">', '<table class="vertsep"><thead><tr><td>a</td><td>b</td></tr></thead>'),
+      'no div around the table' => OUTER.sub('<div class="informaltable">', '<div class="other">'),
+      'a list in the cell' => %(<div class="informaltable"><table class="vertsep"><tr><td>Chapter 7</td><td><ul><li>%<inner>s</li></ul></td></tr></table></div>)
+    }.each do |name, outer|
+      document = outer_page(outer)
+      R.transform!(document, :epub)
+      if name == 'a list in the cell'
+        R.restructure!(document, :epub)
+        refute_empty document.xpath('//*[@class="rfl"]'), name
+        next
+      end
+      assert_raises(R::Error, name) { R.restructure!(document, :epub) }
     end
+  end
+
+  def test_the_outer_table_rules_stay_online
     usage = R::Usage.new
-    stack = 'div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, ' \
-            'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { display: block; }'
-    # A stacked cell does not spread its last line, and a table in it stands
-    # at the left (in max(), which Kindle drops: Kindle keeps the columns).
-    cells = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; text-align: left; ' \
-            'text-align-last: auto; }'
-    inner = 'div.rfo > table > tr > td table, div.rfo > table > tbody > tr > td table ' \
-            '{ margin-left: max(0px, 0px); margin-right: max(0px, 0px); }'
     epub = R.stylesheet(usage, :epub)
-    first = epub[/^@media screen \{\n.*?^\}\n/m]
-    assert_includes first, "  #{stack}\n"
-    assert_includes first, "  #{cells}\n"
-    assert_includes first, "  #{inner}\n"
     online = R.stylesheet(usage, :online)
-    refute_includes online, 'div.rfo > table > tr'
-    refute_includes epub + online, 'rfc'
+    refute_includes epub, 'rfo'
+    assert_includes online, "  div.rfo > table { width: calc(100%); }\n"
+    assert_includes online, "  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n"
+    refute_includes online, '.rfl'
+    blocks = "div.rfl > div.rfr { margin: 0; padding: 0.4em 0; }\n" \
+             "div.rfl > div.rfr + div.rfr { border-top: 1px dotted grey; }\n" \
+             'div.rfl > div.rfr > div.rfh { margin: 0 0 0.3em 0; text-indent: 0; text-align: left; text-align-last: left; ' \
+             "break-after: avoid; page-break-after: avoid; }\n" \
+             "div.rfl > div.rfr > div.rfd { margin: 0; text-indent: 0; text-align: left; text-align-last: auto; }\n"
+    # At the top level, outside every block.
+    assert_includes epub, ".ix .kr { display: none; }\n#{blocks}@media not amzn-kf8 {\n"
   end
 
   def test_only_the_epub_marks_the_example

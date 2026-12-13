@@ -122,7 +122,8 @@ jobs:
           # The fixture chapter interlinear-reflow-chapter.xml has one example
           # of each shape: continuation lines, a split, a long gloss, an
           # equation row, an itemized example, two Lojban rows, and a layout
-          # table whose cells hold glosses (the shape of the picture captions).
+          # table whose cells hold glosses (the shape of the picture captions,
+          # which the ePub turns into blocks).
           reflow=chapter-interlinear-reflow-test.html
           for browser in chromium webkit; do
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
@@ -132,7 +133,7 @@ jobs:
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks
             node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
-            # The layout table, whole and with each row alone.
+            # The layout table online, and its blocks in the ePub.
             node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
             # The ePub page as Kindle, KOReader, Play Books and Play Books on
             # iOS read it, and parsed as HTML.

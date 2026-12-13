@@ -19,9 +19,9 @@
 #     limit, and measures each cell in Linux Libertine.
 #   - It writes the classes of the layout: rf, s, mM and the size classes on
 #     the table, w, o, dR-A and eR-B on a word row, the width class and nN
-#     on a word cell, x on another row, rfw on the wrapper, rfo on each
-#     div.informaltable or div.table around the wrapper, and in the ePub
-#     rfe on each div.example around it.
+#     on a word cell, x on another row, rfw on the wrapper, online rfo on
+#     each div.informaltable or div.table around the wrapper, and in the
+#     ePub rfe on each div.example around it.
 # A table with content that the measuring code does not know stays plain.
 #
 # restructure! then replaces each table of the layout with a box of the
@@ -732,17 +732,17 @@ module InterlinearReflow
     # div.informaltable and div.table scroll boxes, and Chromium and Firefox
     # do not split a scroll box across pages.
     # - rfe, the ePub only: a div.example. Its rules clip it instead.
-    # - rfo, both editions: a div.informaltable or div.table, the box of a
+    # - rfo, online only: a div.informaltable or div.table, the box of a
     #   table that holds the table in one of its cells. Its rules keep the
-    #   least width of the table out of that cell, and in the ePub it shows
-    #   what it does not hold.
+    #   least width of the table out of that cell. The ePub turns such a
+    #   table into blocks (unnest_boxes!).
     wrapper.ancestors.each do |node|
       next unless element?(node, 'div')
 
       if classes(node).include?('example')
         add_class(node, 'rfe') if edition == :epub
       elsif (classes(node) & %w[informaltable table]).any?
-        add_class(node, 'rfo')
+        add_class(node, 'rfo') if edition == :online
       end
     end
   end
@@ -764,7 +764,67 @@ module InterlinearReflow
       interlinear_table?(table) && classes(table).include?('rf')
     end
     tables.each { |table| restructure_table!(table, edition) }
+    unnest_boxes!(document) if edition == :epub
     tables.length
+  end
+
+  # Kindle lays out a box inside a table cell with the display and the
+  # float of its table elements, and no rule of its own block reaches that
+  # box. So in the ePub, each layout table with a box in a cell (the page of
+  # picture captions) becomes blocks, one for each row:
+  #   div.rfl > div.rfr > (div.rfh, div.rfd)
+  # The label and the caption keep their child nodes, with their ids and
+  # index anchors. A table of another form stops the build, and so does a
+  # box that still stands in a table cell.
+  def unnest_boxes!(document)
+    boxes = document.xpath('//*[local-name()="table"]').select { |node| classes(node).include?('ix') }
+    outer = boxes.filter_map do |box|
+      cell = box.ancestors.find { |node| node.element? && %w[td th].include?(node.name) }
+      cell&.ancestors&.find { |node| element?(node, 'table') }
+    end
+    outer.uniq.each { |table| unnest_table!(table) }
+    boxes.each do |box|
+      if box.ancestors.any? { |node| node.element? && %w[td th].include?(node.name) }
+        raise Error, "#{table_label(box)}: a box inside a table cell"
+      end
+    end
+  end
+
+  def unnest_table!(table)
+    holder = table.parent
+    fail_with = ->(why) { raise Error, "a layout table with a box in a cell: #{why}" }
+    unless holder.element? && holder.name == 'div' && (classes(holder) & %w[informaltable table]).any? &&
+           holder.element_children.length == 1
+      fail_with.call('it does not stand alone in a div.informaltable or div.table')
+    end
+    # A colgroup or col holds no content, and the blocks have no columns.
+    parts = table.element_children.reject { |part| %w[colgroup col].include?(part.name) }
+    fail_with.call('it has an element other than tr or tbody') unless parts.all? { |part| %w[tr tbody].include?(part.name) }
+    parts.select { |part| part.name == 'tbody' }.each do |body|
+      fail_with.call('a tbody has an element other than tr') unless body.element_children.all? { |row| row.name == 'tr' }
+    end
+    make = lambda do |name, kind|
+      node = table.document.create_element(name)
+      node.namespace = table.namespace
+      node['class'] = kind
+      node
+    end
+    list = make.call('div', 'rfl')
+    list['id'] = holder['id'] if holder['id']
+    rows(table).each do |row|
+      cells = row.element_children
+      unless cells.length == 2 && cells.all? { |cell| cell.name == 'td' && !cell['rowspan'] && !cell['colspan'] }
+        fail_with.call('a row without exactly two td cells, or with a span')
+      end
+      fail_with.call('a cell with an id') if cells.any? { |cell| cell['id'] }
+      out = list.add_child(make.call('div', 'rfr'))
+      %w[rfh rfd].zip(cells).each do |kind, cell|
+        part = out.add_child(make.call('div', kind))
+        cell.children.each { |child| part.add_child(child) }
+      end
+    end
+    holder.replace(list)
+    list
   end
 
   BOX_CLASS = /\A(s|m\d+|[ghk]\d+-\d+)\z/

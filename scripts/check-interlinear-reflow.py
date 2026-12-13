@@ -58,8 +58,18 @@ KOREADER_MEDIA = '(-cr-max-cre-dom-version: 99999999)'
 # below each other.
 OUTER_STACK = ('div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, '
                'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td')
-OUTER_CELLS = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td'
-OUTER_TABLES = 'div.rfo > table > tr > td table, div.rfo > table > tbody > tr > td table'
+# The page of picture captions in the ePub: the build turns its table into
+# blocks, because Kindle damages a box inside a table cell.
+CAPTION_RULES = [('div.rfl > div.rfr', 'padding', '0.4em 0'), ('div.rfl > div.rfr + div.rfr', 'border-top', '1px dotted grey'),
+                 ('div.rfl > div.rfr > div.rfh', 'text-align', 'left'),
+                 ('div.rfl > div.rfr > div.rfh', 'text-align-last', 'left'),
+                 ('div.rfl > div.rfr > div.rfh', 'break-after', 'avoid'),
+                 ('div.rfl > div.rfr > div.rfh', 'page-break-after', 'avoid'),
+                 ('div.rfl > div.rfr > div.rfd', 'text-align', 'left'),
+                 ('div.rfl > div.rfr > div.rfd', 'text-align-last', 'auto')]
+# The page of picture captions: its rows, the rows with a box, and the
+# boxes (chapter 7 has four).
+CAPTIONS_PAGE, CAPTION_ROWS, CAPTION_BOX_ROWS, CAPTION_BOXES = 'section-captions.html', 21, 10, 13
 # The upright block and the phone block of the switch. Each of their rules
 # has a counterpart in the first block: the same selector, apart from the
 # name of the size class.
@@ -82,6 +92,9 @@ ROW_OF_BOX = re.compile(r'(\A|[\s>+~])(table)?\.ix(\.[\w-]+)*\s*>\s*(tr|\.r|\.x)
 # The ePub gives the room of the other rows and the strut of an empty cell
 # in lh units, after the same declaration in em. A room rule of a d or e
 # class has at least one line.
+# The line height of a cell. An lh form must give the value of its em form
+# where a line is that high.
+LINE_HEIGHT_EM = 1.25
 LH = re.compile(r'(?<![\w.-])[\d.]*\d\s*\*?\s*1?lh\b|\b1lh\b')
 ROOM_RULE = re.compile(r'\.r\.[de]\d+-\d+ > \.k\Z')
 
@@ -224,7 +237,7 @@ def is_structure(selector):
 def touches_interlinear(selector):
     for part in selector.split(','):
         part = part.strip()
-        if re.search(r'interlinear|\.(ix|rf[weo]?)\b|\btr\.(jbo|gloss)\b', part):
+        if re.search(r'interlinear|\.(ix|rf[a-z]?)\b|\btr\.(jbo|gloss)\b', part):
             return True
         # A selector whose subject is a bare table element, or a class of
         # the structure.
@@ -234,6 +247,27 @@ def touches_interlinear(selector):
         if re.fullmatch(r'(table|tbody|tr|td|th)(:[\w-]+(\([^)]*\))?)*', last):
             return True
     return False
+
+
+def lh_as_em(value):
+    """An lh form with each line as LINE_HEIGHT_EM, and an em form, with
+    each calc() around one length taken away."""
+    value = re.sub(r'calc\(([\d.]+) \* 1lh \+ ([\d.]+)em\)',
+                   lambda m: f'{float(m[1]) * LINE_HEIGHT_EM + float(m[2]):g}em', value)
+    value = re.sub(r'(?<![\w.])1lh\b', f'{LINE_HEIGHT_EM:g}em', value)
+    while True:
+        plain = re.sub(r'calc\((-?[\d.]+em)\)', r'\1', value)
+        if plain == value:
+            return value
+        value = plain
+
+
+def same_length(a, b):
+    """Two values that differ at most by the rounding of their numbers."""
+    number = r'(-?\d*\.?\d+)'
+    pa, pb = re.split(number, a), re.split(number, b)
+    return len(pa) == len(pb) and all(x == y if i % 2 == 0 else abs(float(x) - float(y)) < 1e-6
+                                      for i, (x, y) in enumerate(zip(pa, pb)))
 
 
 def has(rules, selector, name, value):
@@ -282,7 +316,7 @@ def layout_end(css, start):
     classes of the layout. The ePub build puts other sheets after it."""
     end = start
     for begin, stop in top_blocks(css, start):
-        if not re.search(r'\.(ix|rf[weo])\b', css[begin:stop]):
+        if not re.search(r'\.(ix|rf[a-z])\b', css[begin:stop]):
             break
         end = stop
     return end
@@ -332,8 +366,13 @@ def check_css(css, edition):
             if LH.search(text(decl.value)):
                 if edition == 'online':
                     faults.append(f'{selector}: {decl.lower_name}: lh units online')
-                elif not any(d.lower_name == decl.lower_name and not LH.search(text(d.value)) for d in decls[:index]):
-                    faults.append(f'{selector}: {decl.lower_name}: lh units without an em form before them')
+                else:
+                    before = [d for d in decls[:index] if d.lower_name == decl.lower_name and not LH.search(text(d.value))]
+                    if not before:
+                        faults.append(f'{selector}: {decl.lower_name}: lh units without an em form before them')
+                    elif not same_length(lh_as_em(text(decl.value)), lh_as_em(text(before[-1].value))):
+                        faults.append(f'{selector}: {decl.lower_name}: the lh form {text(decl.value)} is not '
+                                      f'{text(before[-1].value)} with lines of {LINE_HEIGHT_EM:g}em')
         generated = 'content' in names
         if edition == 'online':
             if heads != [('media', ONLINE_MEDIA)]:
@@ -393,10 +432,7 @@ def check_css(css, edition):
         for selector, name, value in [('table.ix', 'border-collapse', 'collapse'), (KR_RULE, 'display', 'table-cell'),
                                       ('table.ix.ix > tbody', 'display', 'table-row-group'),
                                       ('table.ix.ix.ix tr.r > td .math-nobreak', 'display', 'inline'),
-                                      ('div.rfe.rfe.rfe', 'overflow-x', 'auto'), ('div.rfo.rfo.rfo', 'overflow-x', 'auto'),
-                                      ('div.rfo.rfo.rfo > table', 'width', 'auto'),
-                                      ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'width', 'auto'),
-                                      ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'min-width', '0'),
+                                      ('div.rfe.rfe.rfe', 'overflow-x', 'auto'),
                                       ('div.rfw.rfw.rfw', 'break-inside', 'avoid'),
                                       ('div.rfw.rfw.rfw', 'page-break-inside', 'avoid')]:
             if not has(kindle_rules, selector, name, value):
@@ -411,36 +447,39 @@ def check_css(css, edition):
                                       ('table.ix > tbody', 'display', 'block'), ('table.ix > tbody', 'display', 'contents'),
                                       ('.ix .kr', 'display', 'none'),
                                       ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'display', 'block'),
-                                      ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'text-align-last', 'auto')]:
+                                      ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'text-align-last', 'auto')] + CAPTION_RULES:
             if not has(top_rules, selector, name, value):
                 faults.append(f'the top level lacks {selector} {{ {name}: {value} }}')
+        # The tbody adds no box, and a reader without display: contents keeps
+        # the block: contents must come last.
+        for r, _ in top_rules:
+            if text(r.prelude) == 'table.ix > tbody':
+                shown = [text(d.value) for d in declarations(r) if d.lower_name == 'display']
+                if shown and shown[-1] != 'contents':
+                    faults.append(f'table.ix > tbody: the last display is {shown[-1]}, not contents')
         supports_rules = [(r, w) for r, w in rules if w == [('supports', '(display: flex)'), ('media', 'screen')]]
         auto = 'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix'
         for name in ('break-inside', 'page-break-inside'):
             if not has(supports_rules, auto, name, 'auto'):
                 faults.append(f'the @supports block lacks {auto} {{ {name}: auto }}')
-            if not has(supports_rules, 'div.rfo .ix.ix.ix', name, 'avoid'):
-                faults.append(f'the @supports block lacks div.rfo .ix.ix.ix {{ {name}: avoid }}')
+        # The ePub has no table around a box, so no rule of the outer box.
+        for r, _ in rules:
+            if re.search(r'\.rfo\b', text(r.prelude)):
+                faults.append(f'{text(r.prelude)}: a rule of an outer table in the ePub')
     # The rules that a reader needs, in the first block.
     first_rules = [(r, w) for r, w in rules if w == [('media', first_media)]]
     required = [('.ix.ix', 'display', 'flow-root'), ('.ix .r', 'float', 'left'), ('.ix .k', 'display', 'inline-block'),
                 ('.ix .r, .ix .k', 'pointer-events', 'none'), ('.ix .k > .c', 'pointer-events', 'auto'),
-                ('div.rfo > table', 'width', 'calc(100%)'), ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
-                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)'),
                 ('.ix .k', 'max-width', 'calc(100% + 1px)' if edition == 'online' else 'max(calc(100% + 1px), 0px)')]
     required += [('.ix .k > .c .comment', 'font-size', 'inherit'), ('.ix .k > .c .comment', 'font-style', 'inherit')]
     if edition == 'online':
         required += [('.ix.ix::after', 'content', '""'), ('.ix .k > .c', 'white-space', 'pre-wrap'),
-                     ('.ix.s .k', 'padding-right', '0.15em')]
+                     ('.ix.s .k', 'padding-right', '0.15em'),
+                     ('div.rfo > table', 'width', 'calc(100%)'), ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
+                     ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)')]
     else:
-        required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible'),
-                     ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root'),
-                     (OUTER_STACK, 'display', 'block'), (OUTER_CELLS, 'border-left', '0'),
-                     (OUTER_CELLS, 'border-right', '0'), (OUTER_CELLS, 'text-align', 'left'),
-                     ('.ix > tbody > .x', 'clear', 'both'),
-                     (OUTER_CELLS, 'text-align-last', 'auto'), (OUTER_TABLES, 'margin-left', 'max(0px, 0px)'),
-                     (OUTER_TABLES, 'margin-right', 'max(0px, 0px)'),
-                     ('div.rfw.rfw', 'overflow', 'clip visible')]
+        required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfe.rfe', 'display', 'flow-root'),
+                     ('.ix > tbody > .x', 'clear', 'both'), ('div.rfw.rfw', 'overflow', 'clip visible')]
     for selector, name, value in required:
         if not has(first_rules, selector, name, value):
             faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
@@ -621,6 +660,49 @@ def check_box(ix, epub):
     return faults
 
 
+def in_table_cell(ix, parents):
+    node = parents.get(ix)
+    while node is not None:
+        if local(node) in ('td', 'th'):
+            return True
+        node = parents.get(node)
+    return False
+
+
+def check_caption_blocks(root, page, build, rules):
+    """The blocks of a caption list in the ePub: div.rfl > div.rfr > (div.rfh,
+    div.rfd), in the order of the rows of the table on the online page of the
+    same name, with the same text."""
+    faults = []
+    lists = [node for node in root.iter() if local(node) == 'div' and 'rfl' in classes(node)]
+    if page == CAPTIONS_PAGE and len(lists) != 1:
+        faults.append(f'{len(lists)} caption lists, expected 1')
+    for found in lists:
+        for cls in ('rfl', 'rfr', 'rfh', 'rfd'):
+            if cls not in rules:
+                faults.append(f'the class {cls} has no rule')
+        items = list(found)
+        shape = [[(local(part), classes(part)) for part in item] for item in items]
+        if any(local(item) != 'div' or classes(item) != ['rfr'] for item in items) or \
+                any(parts != [('div', ['rfh']), ('div', ['rfd'])] for parts in shape):
+            faults.append('a caption list is not div.rfl > div.rfr > (div.rfh, div.rfd)')
+            continue
+        with_box = sum(1 for item in items if list(boxes(item[1])))
+        count = sum(len(list(boxes(item[1]))) for item in items)
+        if page == CAPTIONS_PAGE and (len(items), with_box, count) != (CAPTION_ROWS, CAPTION_BOX_ROWS, CAPTION_BOXES):
+            faults.append(f'{len(items)} captions, {with_box} with a box, {count} boxes, '
+                          f'expected {CAPTION_ROWS}, {CAPTION_BOX_ROWS} and {CAPTION_BOXES}')
+        online = build / 'xhtml_section_chunks' / page if build else None
+        if online and online.is_file():
+            other = ElementTree.parse(online).getroot()
+            outer = [node for node in other.iter() if local(node) == 'div' and 'rfo' in classes(node)]
+            rows = [row for node in outer for row in node.iter() if local(row) == 'tr' and not classes(row)]
+            words = lambda node: ' '.join(''.join(node.itertext()).split())
+            if [words(item[0]) for item in items] != [words(row[0]) for row in rows]:
+                faults.append('the labels of the caption list differ from the online table')
+    return faults
+
+
 def check_markup(build, base=None):
     faults = []
     for name in ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub'):
@@ -667,11 +749,19 @@ def check_markup(build, base=None):
                     names = set(classes(node))
                     if local(node) == 'div' and 'example' in names and ('rfe' in names) != epub:
                         faults.append(f'{where}: {label}: an example around a box has the wrong class rfe')
-                    if local(node) == 'div' and names & {'informaltable', 'table'} and 'rfo' not in names:
-                        faults.append(f'{where}: {label}: an outer table box around a box has no class rfo')
+                    if local(node) == 'div' and names & {'informaltable', 'table'}:
+                        if epub:
+                            faults.append(f'{where}: {label}: a box inside an outer table in the ePub')
+                        elif 'rfo' not in names:
+                            faults.append(f'{where}: {label}: an outer table box around a box has no class rfo')
                     if 'rfo' in names and 'rfo' not in rules:
                         faults.append(f'{where}: {label}: the class rfo has no rule')
                     node = parents.get(node)
+                # Kindle damages a box inside a table cell.
+                if epub and in_table_cell(ix, parents):
+                    faults.append(f'{where}: {label}: a box inside a table cell in the ePub')
+            if epub:
+                faults += [f'{where}: {fault}' for fault in check_caption_blocks(root, path.name, build, rules)]
         print(f'{name}: {count} examples with the layout, {plain} left plain, {spanned} cells td.kr')
         if not count:
             faults.append(f'{name}: no example has the layout')
@@ -890,17 +980,29 @@ MUTATIONS = [
         'table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n', '', 1)),
     ('no clearing rule', lambda c: c.replace('  .ix.ix::after { content: ""; display: block; clear: both; }\n', '', 1)),
     ('no pointer rule', lambda c: c.replace('  .ix .r, .ix .k { pointer-events: none; }\n', '', 1)),
-    ('no page break rule', lambda c: c.replace('    div.rfo .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }\n', '', 1)),
+    ('no page break rule', lambda c: c.replace(
+        '    div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }\n', '', 1)),
     ('attribute selector', lambda c: c.replace('  .ix .r, .ix .k {', '  .ix[class] { color: red; }\n  .ix .r, .ix .k {', 1)),
     ('viewport unit', lambda c: re.sub(r'(clamp\()-100%', r'\1-100vh', c, count=1)),
     ('height feature', lambda c: c.replace('@media screen and (orientation: portrait) {', '@media screen and (min-height: 600px) {', 1)),
     # The boxes around an example.
     ('no example scroll box rule', lambda c: c.replace('  div.rfe.rfe { overflow: clip visible; display: flow-root; }\n', '', 1)),
-    ('no flow-root on the outer box', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible visible; }', 1)),
-    ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible;', 'div.rfo.rfo { overflow: clip visible;', 1)),
-    ('no outer table width', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '', 1)),
-    ('an outer table that keeps its rows', lambda c: c.replace(OUTER_STACK + ' { display: block; }', OUTER_STACK + ' { display: table; }', 1)),
-    ('outer cells with side borders', lambda c: c.replace(OUTER_CELLS + ' { border-left: 0; border-right: 0;', OUTER_CELLS + ' {', 1)),
+    # The ePub has no outer table around a box: its rules stay online.
+    ('an outer table rule in the ePub', lambda c: c.replace(
+        '  div.rfe.rfe { overflow: clip visible;', '  div.rfo.rfo { overflow: visible visible; display: flow-root; }\n  div.rfe.rfe { overflow: clip visible;', 1)),
+    ('a Kindle rule of an outer table', lambda c: c.replace(
+        '  div.rfe.rfe.rfe {', '  div.rfo.rfo.rfo > table { width: auto; }\n  div.rfe.rfe.rfe {', 1)),
+    # The blocks of the picture captions page.
+    ('no caption row rule', lambda c: c.replace('div.rfl > div.rfr { margin: 0; padding: 0.4em 0; }\n', '', 1)),
+    ('no line between captions', lambda c: c.replace('div.rfl > div.rfr + div.rfr { border-top: 1px dotted grey; }\n', '', 1)),
+    ('a spread label', lambda c: c.replace('text-align: left; text-align-last: left; break-after', 'text-align: left; break-after', 1)),
+    ('a label apart from its caption', lambda c: c.replace(' break-after: avoid; page-break-after: avoid; }\ndiv.rfl', ' }\ndiv.rfl', 1)),
+    ('a spread caption', lambda c: c.replace(
+        'div.rfl > div.rfr > div.rfd { margin: 0; text-indent: 0; text-align: left; text-align-last: auto; }',
+        'div.rfl > div.rfr > div.rfd { margin: 0; text-indent: 0; text-align: left; }', 1)),
+    ('caption rules in a block', lambda c: c.replace(
+        'div.rfl > div.rfr + div.rfr { border-top: 1px dotted grey; }\n',
+        '@media screen {\n  div.rfl > div.rfr + div.rfr { border-top: 1px dotted grey; }\n}\n', 1)),
     # The tbody of a box (an HTML parser adds one where the markup has none).
     ('no top-level tbody rule', lambda c: c.replace('table.ix > tbody { display: block; display: contents; }\n', '', 1)),
     # A block between the box and its floated rows: WebKit cuts cells at the
@@ -917,23 +1019,23 @@ MUTATIONS = [
     ('no KOReader tbody rule', lambda c: c.replace(
         '  table.ix.ix > tbody > tr.r {', '  table.ix.ix > tbody > tr.r { display: table-row; }\n  table.ix.ix > tbody > tr.r {', 1).replace(
         '  table.ix.ix > tbody { display: table-row-group; }\n  table.ix.ix > tbody > tr.r', '  table.ix.ix > tbody > tr.r', 1)),
-    ('no Kindle tbody rule', lambda c: c.replace(
-        '  table.ix { border-collapse: collapse; margin: 0.3em 0; }\n  table.ix.ix > tbody { display: table-row-group; }\n',
-        '  table.ix { border-collapse: collapse; margin: 0.3em 0; }\n', 1)),
+    ('the tbody values in the wrong order', lambda c: c.replace(
+        'table.ix > tbody { display: block; display: contents; }', 'table.ix > tbody { display: contents; display: block; }', 1)),
     ('a spread row of full width', lambda c: c.replace(
         'tr.x > td { display: block; padding: max(0px, 0px) !important; text-align-last: auto; }',
         'tr.x > td { display: block; padding: max(0px, 0px) !important; }', 1)),
     # The lh units of the rooms and the strut.
     ('a room in lh without its em form', lambda c: c.replace(
         'padding-bottom: max(calc(0.2em + calc(5.4em)), 0px) !important; ', '', 1)),
+    ('an lh form with another line count', lambda c: c.replace(' * 1lh + ', ' * 1.2lh + ', 1)),
+    ('an lh form with two lines', lambda c: c.replace('calc(4 * 1lh + 0.4em)', 'calc(2 * 1lh + 0.4em)', 1)),
+    ('a strut of two lines', lambda c: c.replace('height: max(1lh, 0px);', 'height: max(2lh, 0px);', 1)),
     ('a room without its lh form', lambda c: c.replace(
         ' padding-bottom: max(calc(0.2em + calc(calc(4 * 1lh + 0.4em))), 0px) !important;', '', 1)),
     ('a switch room without its lh form', lambda c: re.sub(
         r'( padding-top: max\(calc\(0\.2em \+ clamp\([^;]*1\.65em\)\), 0px\) !important;) padding-top: [^;]*1lh[^;]*;', r'\1', c, count=1)),
     ('a strut in lh without its em form', lambda c: c.replace('height: max(1.25em, 0px); height: max(1lh, 0px);', 'height: max(1lh, 0px);', 1)),
     ('a strut without its lh form', lambda c: c.replace('height: max(1.25em, 0px); height: max(1lh, 0px);', 'height: max(1.25em, 0px);', 1)),
-    ('no wrapper width in a cell', lambda c: c.replace('  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n', '', 1)),
-    ('no Kindle wrapper reset', lambda c: c.replace('  div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }\n', '', 1)),
     ('no Kindle wrapper break reset', lambda c: c.replace(' break-inside: avoid; page-break-inside: avoid; }\n  div.rfe.rfe.rfe', ' }\n  div.rfe.rfe.rfe', 1)),
     # Spec test 10: the structure in @supports, a Kindle cell width, and a
     # switch rule without a counterpart.
@@ -954,8 +1056,6 @@ MUTATIONS = [
     # The example scroll box, the cell width, and the stacked cells.
     ('a one-value overflow on the wrapper', lambda c: c.replace('overflow: clip visible; min-width: calc(', 'overflow: visible; min-width: calc(', 1)),
     ('the old cell width', lambda c: c.replace('max-width: max(calc(100% + 1px), 0px);', 'max-width: max(100%, 0px);', 1)),
-    ('a stacked cell that spreads its last line', lambda c: c.replace(' text-align-last: auto;', '', 1)),
-    ('a centered table in a stacked cell', lambda c: c.replace('  ' + OUTER_TABLES + ' { margin-left: max(0px, 0px); margin-right: max(0px, 0px); }\n', '', 1)),
     # A rule of the site that reaches the structure.
     ('white-space outside', lambda c: c.replace('table td {', 'td { white-space: nowrap; }\ntable td {', 1)),
     ('float outside', lambda c: c.replace('table td {', 'div.example-contents .k { float: right; }\ntable td {', 1)),
@@ -970,6 +1070,8 @@ ONLINE_MUTATIONS = [
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),
     ('the old online cell width', lambda c: c.replace('max-width: calc(100% + 1px);', 'max-width: 100%;', 1)),
+    ('no outer table width', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '', 1)),
+    ('no wrapper width in a cell', lambda c: c.replace('  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n', '', 1)),
     ('an online outer table with stacked rows', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '  div.rfo > table { width: calc(100%); }\n  ' + OUTER_STACK + ' { display: block; }\n', 1)),
 ]
 
@@ -1010,6 +1112,37 @@ def markup_self_test():
         (ix,) = boxes(root)
         if check_box(ix, edition == 'epub'):
             failures.append(f'{edition}: the correct box fails: {check_box(ix, edition == "epub")[:3]}')
+    # A box inside a table cell, and caption lists of a wrong form.
+    root = ElementTree.fromstring(sample_stylesheet('epub', 'page'))
+    (ix,) = boxes(root)
+    parents = {child: parent for parent in root.iter() for child in parent}
+    if in_table_cell(ix, parents):
+        failures.append('markup: the box of the sample counts as inside a table cell')
+    holder = parents[ix]
+    cell = ElementTree.SubElement(ElementTree.SubElement(ElementTree.SubElement(holder, XHTML + 'table'), XHTML + 'tr'), XHTML + 'td')
+    holder.remove(ix)
+    cell.append(ix)
+    parents = {child: parent for parent in root.iter() for child in parent}
+    if not in_table_cell(ix, parents):
+        failures.append('markup: a box inside a table cell: the check accepts it')
+    else:
+        print('rejects (markup): a box inside a table cell')
+    rules = {'rfl', 'rfr', 'rfh', 'rfd'}
+    def caption_page(rows):
+        body = ''.join(f'<div class="rfr">{row}</div>' for row in rows)
+        return ElementTree.fromstring(f'<html xmlns="{XHTML[1:-1]}"><body><div class="rfl">{body}</div></body></html>')
+    good = '<div class="rfh">Chapter 1</div><div class="rfd">x</div>'
+    if check_caption_blocks(caption_page([good] * CAPTION_ROWS), 'other.html', None, rules):
+        failures.append('markup: a correct caption list fails')
+    for name, rows, page in [('a caption without its label', ['<div class="rfd">x</div>'], 'other.html'),
+                             ('a label after its caption', ['<div class="rfd">x</div><div class="rfh">y</div>'], 'other.html'),
+                             ('a caption list of the wrong length', [good] * (CAPTION_ROWS - 1), CAPTIONS_PAGE),
+                             ('captions without boxes', [good] * CAPTION_ROWS, CAPTIONS_PAGE)]:
+        found = check_caption_blocks(caption_page(rows), page, None, rules)
+        if not found:
+            failures.append(f'markup: {name}: the check accepts it')
+        else:
+            print(f'rejects (markup): {name}: {found[0]}')
     for name, mutate in MARKUP_MUTATIONS:
         root = ElementTree.fromstring(sample_stylesheet('epub', 'page'))
         (ix,) = boxes(root)

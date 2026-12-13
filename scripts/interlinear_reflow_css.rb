@@ -295,47 +295,28 @@ module InterlinearReflow
       # plain margin is 0 everywhere. The class twice: master.css sets the
       # margin of "div.example-contents div".
       "div.rfw.rfw { overflow-x: auto; overflow-y: hidden;#{clip} " \
-      "min-width: calc(#{em(Config::WRAPPER_MIN_WIDTH_EM)}); margin-bottom: calc(-#{gap}); }",
-      # An example in a cell of another table (the page of picture
-      # captions): a table cell is never narrower than the least width of
-      # its content. A wrapper of width 0 adds nothing to that least width,
-      # and its minimum width gives it the whole cell. The outer table takes
-      # the width of its box, or the cell would be only as wide as its text.
-      'div.rfo > table { width: calc(100%); }',
-      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
+      "min-width: calc(#{em(Config::WRAPPER_MIN_WIDTH_EM)}); margin-bottom: calc(-#{gap}); }"
     ]
-    return rules if edition == :online
-
-    # In the ePub, the rows of an outer table stand below each other, and so
-    # do its cells: a label such as "Chapter 7" stands on its own line above
-    # its example, and the example gets the whole width of the text. A reader
-    # can lay out one part of the table on its own (Play Books does at a page
-    # break), and then it gives a column of only examples too little width.
-    # A stacked cell is a block of the full width, so each alignment inside
-    # it shows: Play Books spreads the last line of a block
-    # (text-align-last), and master.css centers a table (margin: auto).
-    # Kindle keeps the table with its columns, so the margins stand in
-    # max(), which Kindle drops: there a table stays centered in its cell,
-    # as before.
-    rules += [
-      'div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, ' \
-      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { display: block; }',
-      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; text-align: left; ' \
-      'text-align-last: auto; }',
-      'div.rfo > table > tr > td table, div.rfo > table > tbody > tr > td table { margin-left: max(0px, 0px); margin-right: max(0px, 0px); }'
-    ]
+    # Online, an example in a cell of another table (the page of picture
+    # captions): a table cell is never narrower than the least width of its
+    # content. A wrapper of width 0 adds nothing to that least width, and
+    # its minimum width gives it the whole cell. The outer table takes the
+    # width of its box, or the cell would be only as wide as its text. The
+    # ePub has no such table: the build turns it into blocks.
+    if edition == :online
+      return rules + ['div.rfo > table { width: calc(100%); }',
+                      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }']
+    end
 
     # master.css makes div.example, div.informaltable and div.table scroll
     # boxes (overflow-x: auto), and Chromium and Firefox do not split a
     # scroll box across pages. Around an example, the ePub clips the box of
-    # the example and shows what the box of an outer table does not hold.
-    # Both rules use the form with two values: a reader that does not know
-    # it keeps the scroll box. display: flow-root keeps the formatting
+    # the example. The rule uses the form with two values: a reader that
+    # does not know it keeps the scroll box. display: flow-root keeps the formatting
     # context of the scroll box, so the margins of the content do not
     # collapse with the margins outside it.
     rules + [
       'div.rfe.rfe { overflow: clip visible; display: flow-root; }',
-      'div.rfo.rfo { overflow: visible visible; display: flow-root; }',
       # The title of an example stays with its first line.
       'div.rfe > div.example-title { break-after: avoid; page-break-after: avoid; }'
     ]
@@ -453,8 +434,7 @@ module InterlinearReflow
     supports = m_groups.flat_map { |name| width_group(".ix.ix.#{name}", m_number(name), usage.groups[name], lh: true) }
                        .map { |rule| epub_rule(rule) }
     supports += [
-      'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }',
-      'div.rfo .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }'
+      'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }'
     ]
     css << "@supports (display: flex) {\n#{block('screen', supports, '  ')}}\n"
     # The ePub table has a tbody around its rows, so an XHTML parser and an
@@ -469,6 +449,14 @@ module InterlinearReflow
     css << "table.ix > tbody { display: block; display: contents; }\n"
     css << "#{epub_rule('.ix > tbody > tr.x, .ix > tbody > tr.x > td { display: block; padding: 0; text-align-last: auto; }')}\n"
     css << ".ix .kr { display: none; }\n"
+    # The page of picture captions: the build turns its table into blocks,
+    # a label above each caption. The label is a div: Play Books spreads a
+    # short paragraph over the whole line.
+    css << "div.rfl > div.rfr { margin: 0; padding: 0.4em 0; }\n"
+    css << "div.rfl > div.rfr + div.rfr { border-top: 1px dotted grey; }\n"
+    css << 'div.rfl > div.rfr > div.rfh { margin: 0 0 0.3em 0; text-indent: 0; text-align: left; text-align-last: left; ' \
+           "break-after: avoid; page-break-after: avoid; }\n"
+    css << "div.rfl > div.rfr > div.rfd { margin: 0; text-indent: 0; text-align: left; text-align-last: auto; }\n"
     css << block('not amzn-kf8', generated)
     css << block('amzn-kf8', kindle_rules)
     css << block(KOREADER_MEDIA, koreader_rules)
@@ -509,11 +497,9 @@ module InterlinearReflow
       'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; ' \
       'break-inside: avoid; page-break-inside: avoid; }',
       'div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }',
-      'div.rfo.rfo.rfo { overflow: visible; overflow-x: auto; }',
-      'div.rfo.rfo.rfo > table { width: auto; }',
-      'div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }',
       'table.ix { border-collapse: collapse; margin: 0.3em 0; }',
-      # Kindle applies no display to a table element: a safeguard only.
+      # Kindle applies no display to a table element: a safeguard only. A
+      # box inside a table cell would get them, so the ePub has none there.
       'table.ix.ix > tbody { display: table-row-group; }',
       'table.ix tr.r > td { padding: 0.2em 0.4em; border-left: 1px dotted; border-right: 1px dotted; ' \
       'vertical-align: top; text-align: left; }',

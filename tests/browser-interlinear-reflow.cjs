@@ -34,25 +34,28 @@
 //             but a cell of a box of one row (class s) may move under 0.5 px.
 //             With --against=VARIANT instead of --css, the cells of the full
 //             stylesheet against that variant (nolh: without the lh forms).
+//             A variant (here or in --variant) that changes nothing in the
+//             stylesheet stops the run, because such a run cannot fail.
 //   find      The phrase search of the browser (window.find) finds a word
 //             and a phrase of the Lojban row, online in WebKit and Firefox.
 //             Options: --phrases=PHRASE|PHRASE.
-//   captions  Each layout table with an example in a column (div.rfo). In
-//             the ePub, whole and with each such row alone, as a reader lays
-//             out a page part: the rows and cells stand below each other,
-//             each example takes the whole width of the table, no cell text
-//             runs past its cell, and the page does not scroll sideways.
-//             With the justification of Play Books (text-align and
-//             text-align-last: justify on the page), no line in a stacked
-//             cell is spread, and no table in a stacked cell is centered.
-//             Online, the whole table: no cell text runs past its column,
-//             and the page does not scroll sideways.
+//   captions  Spec test 21, the page of picture captions. In the ePub, the
+//             blocks of its list (div.rfl): each label stands above its
+//             caption, no cell of an example is cut, and no example stands
+//             in a table cell. With the justification of Play Books
+//             (text-align and text-align-last: justify on the page), each
+//             line of a label or a caption has its place with the alignment
+//             forced to the left. Online, the layout table (div.rfo): no
+//             cell text runs past its cell. The page does not scroll
+//             sideways.
 //             Options: --widths=320,411,800 --sizes=100,125.
 //   fallback  Spec test 11: an ePub page with five emulations of its
 //             stylesheet. Kindle: no declaration with max() or clamp(), no
 //             display or float on a table element of the structure, and the
 //             Kindle block applies. Every box is a plain table with each
 //             gloss under its word, and no rule sets a width on a cell.
+//             This holds for a top-level box: no box of the ePub stands in
+//             a table cell.
 //             KOReader: no declaration with max() or clamp(), and the
 //             KOReader block applies. Every box is a plain table with each
 //             gloss under its word. Play Books: no @supports block and no
@@ -61,7 +64,8 @@
 //             same, after a rule that sets the top and bottom padding of
 //             every td to 3px with !important. No gloss text overlaps the
 //             text of the row above. Control: the full stylesheet, which
-//             must lay out the cells unlike each emulation.
+//             must lay out the cells unlike each emulation. An emulation or
+//             a mutation that changes nothing in the stylesheet stops the run.
 //             Options: --emulations=kindle,koreader,playbooks,pbios
 //             --widths=390,1000 --sizes=100 --mutate=NAME (a change of the
 //             stylesheet that the emulation of that name must catch).
@@ -157,9 +161,14 @@ const VARIANTS = {
   // A browser without clamp(): the rows are always paired.
   noclamp: variant(b => (kindOf(b) === 'supports' ? '' : dropDeclarations(b, /clamp\(/))),
   // An engine without the lh unit: the room and the strut keep their em
-  // forms.
-  nolh: variant(b => dropDeclarations(b, /\blh\b/)),
+  // forms. The unit follows a digit, so no word boundary stands before it.
+  nolh: variant(b => dropDeclarations(b, /\dlh\b/)),
 };
+// The stylesheet as a variant reads it, with nothing dropped. A variant or a
+// mutation that gives this text changes nothing, and its run cannot fail.
+const unchanged = variant(b => b);
+const assertChanges = (css, changed, name) =>
+  assert.ok(changed !== css && changed !== unchanged(css), `${name} changes nothing in the stylesheet`);
 
 // The code that runs in the page.
 const LIB = String.raw`
@@ -440,7 +449,9 @@ async function openPage(browser, file, {width = 1000, height = 800, variant = 'f
   assert.ok(href, `${file}: one link to final.css`);
   const cssFile = join(dirname(file), href);
   const css = readFileSync(cssFile, 'utf8');
+  assert.ok(cssText || VARIANTS[variant], `--variant: one of ${Object.keys(VARIANTS).join(', ')}`);
   const variantCss = cssText ? cssText(css) : VARIANTS[variant](css);
+  if (!cssText && variant !== 'full') assertChanges(css, variantCss, `the variant ${variant}`);
   // Inline rules resolve their URLs against the page, so a changed
   // stylesheet needs the folder of the page.
   assert.ok(variantCss === css || dirname(cssFile) === dirname(file), `${file}: --variant and --css need final.css in the folder of the page`);
@@ -1191,12 +1202,13 @@ async function overlay(browser, engine, files, options, report) {
   report.note(`${engine}: ${links} word cards opened from cells of examples`);
 }
 
-// A layout table (in div.rfo) whose column holds examples. A reader can lay
-// out each page part of the table on its own (Play Books does), so in the
-// ePub the test keeps the whole table and then each row with an example
-// alone. There the rows and cells stand below each other, and each example
-// takes the whole width of the table. Online, the outer table keeps its
-// columns, and a browser lays out the whole table.
+// Spec test 21: the page of picture captions. In the ePub, the build turns
+// its layout table into blocks (div.rfl > div.rfr > div.rfh, div.rfd): each
+// label stands above its caption, no cell of an example is cut, and with
+// the justification of Play Books each line of a label or a caption has the
+// place that it has with the alignment forced to the left. Online, the
+// layout table (div.rfo) keeps its columns: no cell text runs past its cell.
+// In both, the page does not scroll sideways.
 async function captions(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,411,800').map(Number);
   const sizes = list(options.sizes, '100,125').map(Number);
@@ -1205,84 +1217,63 @@ async function captions(browser, engine, files, options, report) {
     // Play Books justifies the text of a book, the last line too.
     const justify = epub ? 'html, body { text-align: justify; text-align-last: justify; }\n' : '';
     const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: justify + sizeCss(size) + (options.css || '')});
-    const cases = await page.evaluate(epub => {
-      const out = [];
-      document.querySelectorAll('div.rfo > table').forEach((table, t) => {
-        out.push([t, -1]);
-        if (epub) [...table.rows].forEach((row, r) => { if (row.querySelector('div.rfw')) out.push([t, r]); });
-      });
-      return out;
-    }, epub);
-    if (!cases.length) report.add(`${engine} ${file.split('/').pop()}`, ['no layout table with an example']);
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
-      for (const [t, r] of cases) {
-        const faults = await page.evaluate(([t, r, epub]) => {
-          const table = document.querySelectorAll('div.rfo > table')[t];
-          const rows = [...table.rows];
-          // A page part: the row alone in its table.
-          const removed = r < 0 ? [] : rows.filter((row, i) => i !== r).map(row => [row, row.parentNode, row.nextSibling]);
-          removed.forEach(([row]) => row.remove());
-          void document.body.offsetHeight;
-          const faults = [];
-          const page = document.documentElement;
-          if (page.scrollWidth > page.clientWidth + 1) faults.push(`the page scrolls sideways: ${page.scrollWidth}px in ${page.clientWidth}px`);
-          const box = table.getBoundingClientRect();
-          for (const row of (r < 0 ? rows : [rows[r]]).filter(row => row.querySelector('div.rfw'))) {
-            const cells = [...row.cells];
-            const label = cells[0].textContent.replace(/\s+/g, ' ').trim().slice(0, 20);
-            for (const cell of cells) {
+      const {count, faults} = await page.evaluate(epub => {
+        const faults = [];
+        const html = document.documentElement;
+        if (html.scrollWidth > html.clientWidth + 1) faults.push(`the page scrolls sideways: ${html.scrollWidth}px in ${html.clientWidth}px`);
+        const words = node => node.textContent.replace(/\s+/g, ' ').trim().slice(0, 20);
+        // No cell text of an example runs past its cell, and no cell past
+        // its box or the part around the box.
+        const cut = (part, label) => {
+          const pb = part.getBoundingClientRect();
+          for (const ix of part.querySelectorAll('.ix')) {
+            for (const cell of ix.querySelectorAll('.k')) {
               const cb = cell.getBoundingClientRect();
-              for (const text of cell.querySelectorAll('.ix .c, .ix .z')) {
-                if (text.getBoundingClientRect().right > cb.right + 1) { faults.push(`${label}: a cell text runs past its cell`); break; }
-              }
-              if (epub) {
-                // Stacked: each cell takes the width of the table, below the
-                // cell before it.
-                if (getComputedStyle(cell).display !== 'block') faults.push(`${label}: a cell is not a block`);
-                if (Math.abs(cb.left - box.left) > 1 || Math.abs(cb.width - box.width) > 1) {
-                  faults.push(`${label}: a cell takes ${cb.width.toFixed(0)}px of the ${box.width.toFixed(0)}px of the table`);
-                }
-                const before = cell.previousElementSibling;
-                if (before && before.getBoundingClientRect().bottom > cb.top + 1) faults.push(`${label}: a cell stands beside the cell before it`);
-                // A stacked cell is as wide as the table, so an alignment
-                // inside it shows. No table in it stands centered.
-                for (const inner of cell.querySelectorAll('table')) {
-                  if (inner.closest('.ix')) continue;
-                  const parent = inner.parentElement, ps = getComputedStyle(parent), pb = parent.getBoundingClientRect();
-                  const gap = inner.getBoundingClientRect().left - pb.left - parseFloat(ps.paddingLeft) - parseFloat(ps.borderLeftWidth);
-                  if (gap > 1) faults.push(`${label}: a table in a stacked cell stands ${gap.toFixed(0)}px right of its block`);
-                }
-              }
+              const text = cell.querySelector(':scope > .c, :scope > .z');
+              if (text && text.getBoundingClientRect().right > cb.right + 1) { faults.push(`${label}: a cell text runs past its cell`); return; }
+              if (cb.right > pb.right + 1) { faults.push(`${label}: a cell runs past its part of the page`); return; }
             }
           }
-          // No line of a stacked cell is spread: each line has the same
-          // place with the alignment forced to the left.
-          if (epub) {
-            const lines = () => rows.flatMap(row => [...row.cells]).flatMap(cell => {
-              const out = [];
-              const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
-              for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                if (!node.data.trim() || node.parentElement.closest('.ix')) continue;
-                const range = document.createRange(); range.selectNodeContents(node);
-                for (const r of range.getClientRects()) out.push([r.left, r.width, node.data.trim().slice(0, 20)]);
-              }
-              return out;
-            });
-            const shown = lines();
-            const left = document.createElement('style');
-            left.textContent = 'div.rfo td, div.rfo td * { text-align: left !important; text-align-last: auto !important; }';
-            document.head.append(left);
-            const plain = lines();
-            left.remove();
-            const spread = shown.findIndex((l, i) => !plain[i] || Math.abs(l[0] - plain[i][0]) > 0.5 || Math.abs(l[1] - plain[i][1]) > 0.5);
-            if (spread >= 0) faults.push(`a line in a stacked cell is spread: ${shown[spread][2]}`);
+        };
+        if (!epub) {
+          const tables = [...document.querySelectorAll('div.rfo > table')];
+          for (const table of tables) for (const row of table.rows) for (const cell of row.cells) cut(cell, words(row.cells[0]));
+          return {count: tables.length, faults};
+        }
+        if (document.querySelector('div.rfo, td .ix, th .ix')) faults.push('an example inside a table cell');
+        const lists = [...document.querySelectorAll('div.rfl')];
+        for (const list of lists) for (const row of list.children) {
+          const [head, body] = row.children;
+          const label = words(head);
+          const hb = head.getBoundingClientRect(), bb = body.getBoundingClientRect();
+          if (hb.bottom > bb.top + 1) faults.push(`${label}: the label does not stand above its caption`);
+          cut(body, label);
+        }
+        // The lines of the labels and the captions, outside the examples.
+        const lines = () => lists.flatMap(list => {
+          const out = [];
+          const walker = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.data.trim() || node.parentElement.closest('.ix')) continue;
+            const range = document.createRange(); range.selectNodeContents(node);
+            for (const r of range.getClientRects()) out.push([r.left, r.width, node.data.trim().slice(0, 20)]);
           }
-          removed.reverse().forEach(([row, parent, next]) => parent.insertBefore(row, next));
-          return faults;
-        }, [t, r, epub]);
-        report.add(`${engine} ${file.split('/').pop()} ${size}% ${width}px table ${t} ${r < 0 ? 'whole' : `row ${r} alone`}`, faults);
-      }
+          return out;
+        });
+        const shown = lines();
+        const left = document.createElement('style');
+        left.textContent = 'div.rfl div.rfh, div.rfl div.rfd, div.rfl div.rfh *, div.rfl div.rfd * { text-align: left !important; text-align-last: auto !important; }';
+        document.head.append(left);
+        const plain = lines();
+        left.remove();
+        const spread = shown.findIndex((l, i) => !plain[i] || Math.abs(l[0] - plain[i][0]) > 0.5 || Math.abs(l[1] - plain[i][1]) > 0.5);
+        if (spread >= 0) faults.push(`a line of a label or a caption is spread: ${shown[spread][2]}`);
+        return {count: lists.length, faults};
+      }, epub);
+      if (!count) faults.push(epub ? 'no caption list' : 'no layout table with an example');
+      report.add(`${engine} ${file.split('/').pop()} ${size}% ${width}px`, faults);
     }
     await context.close();
   }
@@ -1296,14 +1287,19 @@ const dropFunctions = css => css.replace(/([^{}]+)\{([^{}]*)\}/g, (all, selector
 // not of the text in a cell.
 const tableElement = selector => selector.split(',').some(part => /\.ix|\.kr/.test(part) &&
   !/(\.c|\.z|math|\.math-[a-z]+|\.comment|::after|sub|\.rf[weo])(\.[\w-]+|:[\w-]+)*\s*$/.test(part.trim()));
+// Kindle applies no display and no float to the table elements of a box at
+// the top level. This holds for a top-level box only: the ePub has no box
+// inside a table cell (the markup check).
+const kindle = css => {
+  css = css.replace(/@media not amzn-kf8/g, '@media not all').replace(/@media amzn-kf8/g, '@media all');
+  const at = css.lastIndexOf('@media all');
+  const isLayout = decl => /^\s*(display|float)\s*:/.test(decl);
+  const head = css.slice(0, at).replace(/([^{}]+)\{([^{}]*)\}/g, (all, selector, body) =>
+    (tableElement(selector) ? selector + '{' + body.split(';').filter(decl => !isLayout(decl)).join(';') + '}' : all));
+  return dropFunctions(head + css.slice(at));
+};
 const EMULATIONS = {
-  kindle: css => {
-    css = css.replace(/@media not amzn-kf8/g, '@media not all').replace(/@media amzn-kf8/g, '@media all');
-    const at = css.lastIndexOf('@media all');
-    const head = css.slice(0, at).replace(/([^{}]+)\{([^{}]*)\}/g, (all, selector, body) => selector + '{' +
-      (tableElement(selector) ? body.split(';').filter(decl => !/^\s*(display|float)\s*:/.test(decl)).join(';') : body) + '}');
-    return dropFunctions(head + css.slice(at));
-  },
+  kindle,
   koreader: css => dropFunctions(css).replace(KOREADER_QUERY, '@media all'),
   playbooks: VARIANTS.nogenerated,
   pbios: css => 'td { padding-top: 3px !important; padding-bottom: 3px !important; }\n' + VARIANTS.nogenerated(css),
@@ -1335,7 +1331,14 @@ async function fallback(browser, engine, files, options, report) {
     const screen = {width, height: width < 500 ? 844 : 800};
     const layoutOf = async emulation => {
       const {context, page} = await openPage(browser, file, {width, height: screen.height, screen, extraCss: sizeCss(size),
-        cssText: css => (emulation === 'control' ? css : EMULATIONS[emulation](mutate(css)))});
+        cssText: css => {
+          if (emulation === 'control') return css;
+          const mutated = mutate(css);
+          if (options.mutate) assertChanges(css, mutated, `the mutation ${options.mutate}`);
+          const emulated = EMULATIONS[emulation](mutated);
+          assertChanges(mutated, emulated, `the emulation ${emulation}`);
+          return emulated;
+        }});
       const result = await page.evaluate(emulation => {
         const out = {boxes: 0, faults: [], cells: []};
         // The rules that set a width on an element.

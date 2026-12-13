@@ -67,6 +67,10 @@ CAPTION_RULES = [('div.rfl > div.rfr', 'padding', '0.4em 0'), ('div.rfl > div.rf
                  ('div.rfl > div.rfr > div.rfh', 'page-break-after', 'avoid'),
                  ('div.rfl > div.rfr > div.rfd', 'text-align', 'left'),
                  ('div.rfl > div.rfr > div.rfd', 'text-align-last', 'auto')]
+# The translation tables of the ePub stand at the left: master.css centers
+# a table outside div.example-contents.
+TRANSLATIONS = ('div.rfd > div.informaltable > table, div.example-contents > div.informaltable > table, '
+                'section > div.informaltable > table.interlinear-gloss')
 # The page of picture captions: its rows, the rows with a box, and the
 # boxes (chapter 7 has four).
 CAPTIONS_PAGE, CAPTION_ROWS, CAPTION_BOX_ROWS, CAPTION_BOXES = 'section-captions.html', 21, 10, 13
@@ -447,7 +451,8 @@ def check_css(css, edition):
                                       ('table.ix > tbody', 'display', 'block'), ('table.ix > tbody', 'display', 'contents'),
                                       ('.ix .kr', 'display', 'none'),
                                       ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'display', 'block'),
-                                      ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'text-align-last', 'auto')] + CAPTION_RULES:
+                                      ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'text-align-last', 'auto')] + \
+                CAPTION_RULES + [(TRANSLATIONS, name, '0') for name in ('margin-left', 'margin-right')]:
             if not has(top_rules, selector, name, value):
                 faults.append(f'the top level lacks {selector} {{ {name}: {value} }}')
         # The tbody adds no box, and a reader without display: contents keeps
@@ -480,9 +485,16 @@ def check_css(css, edition):
     else:
         required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfe.rfe', 'display', 'flow-root'),
                      ('.ix > tbody > .x', 'clear', 'both'), ('div.rfw.rfw', 'overflow', 'clip visible')]
+    required += [('.ix .k', 'display', 'inline-grid'), ('.ix .k', 'justify-items', 'start')]
     for selector, name, value in required:
         if not has(first_rules, selector, name, value):
             faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
+    # A cell is an inline grid, after its inline-block fallback.
+    for r, _ in first_rules:
+        if text(r.prelude) == '.ix .k':
+            shown = [text(d.value) for d in declarations(r) if d.lower_name == 'display']
+            if shown != ['inline-block', 'inline-grid']:
+                faults.append(f'.ix .k: display {shown}, not inline-block and then inline-grid')
     # Online, an outer table keeps its rows and columns.
     if edition == 'online' and any(text(r.prelude) == OUTER_STACK for r, _ in rules):
         faults.append('the online stylesheet stacks the rows of an outer table')
@@ -609,6 +621,8 @@ def check_box(ix, epub):
                 faults.append(f'a cell is not {want[2]}[role=cell]')
             if cell_names[:1] != ['k'] or not all(CELL_CLASS.match(name) for name in cell_names[1:]):
                 faults.append(f'a cell has the classes {cell_names}')
+            # A cell is an inline grid: each child and each run of loose
+            # text would be a grid item of its own, below the one before.
             if (cell.text or '') or len(cell) != 1 or cell[0].tail:
                 faults.append('a cell holds more than its text')
                 continue
@@ -992,6 +1006,14 @@ MUTATIONS = [
         '  div.rfe.rfe { overflow: clip visible;', '  div.rfo.rfo { overflow: visible visible; display: flow-root; }\n  div.rfe.rfe { overflow: clip visible;', 1)),
     ('a Kindle rule of an outer table', lambda c: c.replace(
         '  div.rfe.rfe.rfe {', '  div.rfo.rfo.rfo > table { width: auto; }\n  div.rfe.rfe.rfe {', 1)),
+    # The cell as an inline grid.
+    ('a cell without grid', lambda c: c.replace(' display: inline-grid; justify-items: start;', '', 1)),
+    ('a grid cell without its fallback', lambda c: c.replace('display: inline-block; display: inline-grid;', 'display: inline-grid;', 1)),
+    ('a grid cell that stretches its text', lambda c: c.replace(' justify-items: start;', '', 1)),
+    # The translation tables at the left.
+    ('centered translations', lambda c: c.replace(TRANSLATIONS + ' { margin-left: 0; margin-right: 0; }\n', '', 1)),
+    ('centered translations in a section', lambda c: c.replace(
+        ', section > div.informaltable > table.interlinear-gloss {', ' {', 1)),
     # The blocks of the picture captions page.
     ('no caption row rule', lambda c: c.replace('div.rfl > div.rfr { margin: 0; padding: 0.4em 0; }\n', '', 1)),
     ('no line between captions', lambda c: c.replace('div.rfl > div.rfr + div.rfr { border-top: 1px dotted grey; }\n', '', 1)),
@@ -1066,6 +1088,7 @@ ONLINE_MUTATIONS = [
     ('online block not for print', lambda c: c.replace('@media screen, print {\n', '@media screen {\n', 1)),
     ('no online pre-wrap', lambda c: c.replace('  .ix .k > .c { white-space: pre-wrap; }\n', '', 1)),
     ('lh units online', lambda c: c.replace('height: 1.25em; }', 'height: 1.25em; height: 1lh; }', 1)),
+    ('an online cell without grid', lambda c: c.replace(' display: inline-grid; justify-items: start;', '', 1)),
     ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),
@@ -1074,6 +1097,18 @@ ONLINE_MUTATIONS = [
     ('no wrapper width in a cell', lambda c: c.replace('  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n', '', 1)),
     ('an online outer table with stacked rows', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '  div.rfo > table { width: calc(100%); }\n  ' + OUTER_STACK + ' { display: block; }\n', 1)),
 ]
+
+
+def first_cell(ix):
+    return next(cell for row in box_rows(ix) for cell in row if 'k' in classes(cell))
+
+
+def cell_with_two_children(ix):
+    first_cell(ix).append(ElementTree.Element(XHTML + 'span', {'class': 'z'}))
+
+
+def cell_with_loose_text(ix):
+    first_cell(ix)[0].tail = 'x'
 
 
 def move_rows_up(ix):
@@ -1102,6 +1137,8 @@ MARKUP_MUTATIONS = [
     ('a second tbody', add_second_tbody),
     ('a tbody with a class', classed_tbody),
     ('a row after the tbody', row_after_tbody),
+    ('a cell with two children', cell_with_two_children),
+    ('a cell with loose text', cell_with_loose_text),
 ]
 
 

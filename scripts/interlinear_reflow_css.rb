@@ -235,7 +235,13 @@ module InterlinearReflow
       # A reader whose row takes its width from its content (an HTML parse
       # adds a tbody around the rows) would else break the last letter of a
       # single word onto a line of its own.
-      ".ix .k { display: inline-block; vertical-align: top; box-sizing: border-box; min-width: 0; " \
+      # A cell is an inline grid with one item, its text: Apple Books puts an
+      # inline-block cell of one line lower than a taller cell beside it, as
+      # if it stood on the baseline, but it puts a grid cell at the top. A
+      # reader without inline-grid keeps inline-block. Each cell holds
+      # exactly one element and no loose text, so the grid has one item.
+      ".ix .k { display: inline-block; display: inline-grid; justify-items: start; vertical-align: top; " \
+      "box-sizing: border-box; min-width: 0; " \
       "max-width: calc(100% + 1px); " \
       "padding: #{pad} 0 #{pad} #{side}; margin: 0 0 #{gap} -1px; border: 0; border-left: #{border}; " \
       "border-right: #{border}; white-space: normal; overflow-wrap: break-word; text-indent: 0; " \
@@ -457,6 +463,13 @@ module InterlinearReflow
     css << 'div.rfl > div.rfr > div.rfh { margin: 0 0 0.3em 0; text-indent: 0; text-align: left; text-align-last: left; ' \
            "break-after: avoid; page-break-after: avoid; }\n"
     css << "div.rfl > div.rfr > div.rfd { margin: 0; text-indent: 0; text-align: left; text-align-last: auto; }\n"
+    # A translation stands at the left, below its example: master.css
+    # centers a table, and only the tables inside div.example-contents get a
+    # margin of 0 there. The others stand in a caption block or right in a
+    # section (the catalogue and the sample dialogue). Only a translation
+    # table keeps the class interlinear-gloss: a box does not have it.
+    css << 'div.rfd > div.informaltable > table, div.example-contents > div.informaltable > table, ' \
+           "section > div.informaltable > table.interlinear-gloss { margin-left: 0; margin-right: 0; }\n"
     css << block('not amzn-kf8', generated)
     css << block('amzn-kf8', kindle_rules)
     css << block(KOREADER_MEDIA, koreader_rules)

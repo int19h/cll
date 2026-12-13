@@ -146,3 +146,20 @@ and body settings. Pass `chromium` to use the CI browser.
 ```sh
 node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-screenshots
 ```
+
+### Reader probe for interlinear examples
+
+No desktop browser shows every fault of an ePub reader. The probe tool
+copies a built EPUB and adds the script `tests/interlinear-probe.js` to some
+pages. The copy has its own title and identifier. Open the copy in a reader
+that runs scripts. At the top of each probe page, a box shows the count of
+interlinear examples, the count of faulty examples and the first five faults.
+In a fault, a cell starts lower than the other cells of its line, or a gloss
+does not start at the top of its word. The copy is a test tool. The release
+build does not make it.
+
+```sh
+python3 tests/make-interlinear-probe.py build/cll.epub build/cll-probe.epub
+```
+
+Name pages after the output file to probe other pages.

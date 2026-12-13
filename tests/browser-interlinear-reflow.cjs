@@ -9,7 +9,8 @@
 // MODE is one of:
 //   layout    The layout test: every box is in the state that its rule
 //             gives, and its cells, texts, borders and copy order are right.
-//             A pointer at each text hits that text.
+//             A pointer at each text hits that text. With the full
+//             stylesheet, each cell of a paired box is an inline grid.
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200
 //             --fonts=book,wide --pointer=all|sample|none --variant=NAME
 //             --a11y (the accessibility tree), --spaces=yes|no (the white
@@ -45,9 +46,13 @@
 //             in a table cell. With the justification of Play Books
 //             (text-align and text-align-last: justify on the page), each
 //             line of a label or a caption has its place with the alignment
-//             forced to the left. Online, the layout table (div.rfo): no
-//             cell text runs past its cell. The page does not scroll
-//             sideways.
+//             forced to the left. Each translation table (a table with
+//             only rows tr.para) stands at most 4px from the left of its
+//             block, and the count of the measured translation tables
+//             equals the count in the markup of the page. Online, the
+//             layout table (div.rfo): no cell text runs past its cell. The
+//             page does not scroll sideways. With --any, an ePub page
+//             without a caption list is no fault (a run over every page).
 //             Options: --widths=320,411,800 --sizes=100,125.
 //   fallback  Spec test 11: an ePub page with five emulations of its
 //             stylesheet. Kindle: no declaration with max() or clamp(), no
@@ -288,6 +293,12 @@ window.__rf = (() => {
       if (t && options.bookFonts && t.r > b.r - 1 + (st === 'paired' ? 0.1 * em : 0) + tol)
         fault('a text is ' + ((t.r - b.r + 1) / em).toFixed(2) + 'em wider than its cell: ' + cell.textContent.trim());
       if (t && (t.t < b.t - tol || t.b > b.b + tol)) fault('a text runs out of its cell at the top or bottom: ' + cell.textContent.trim());
+    }
+    // Spec test 7a: a cell of a paired box is an inline grid. Apple Books
+    // puts an inline-block cell of one line lower than a taller cell.
+    if (options.grid && st === 'paired') {
+      const other = all.find(cell => getComputedStyle(cell).display !== 'inline-grid');
+      if (other) fault('a cell of a paired box has display ' + getComputedStyle(other).display + ', not inline-grid');
     }
     if (st === 'paired') {
       const columns = Math.max(...cells.map(r => r.length));
@@ -561,7 +572,7 @@ async function layout(browser, engine, files, options, report) {
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
           await fontsLoaded(page);
-          const result = await page.evaluate(({bookFonts, halves, copy, spaces, scrollBoxes, epub, widePage}) => {
+          const result = await page.evaluate(({bookFonts, halves, copy, spaces, scrollBoxes, grid, epub, widePage}) => {
             const out = {faults: [], states: {}, boxes: 0};
             for (const ix of __rf.boxes()) {
               out.boxes++;
@@ -575,7 +586,7 @@ async function layout(browser, engine, files, options, report) {
                     break;
                   }
               }
-              const {state, faults} = __rf.check(ix, {bookFonts, halves, copy, spaces});
+              const {state, faults} = __rf.check(ix, {bookFonts, halves, copy, spaces, grid});
               out.states[state] = (out.states[state] || 0) + 1;
               for (const f of faults) out.faults.push(__rf.label(ix) + ': ' + f);
             }
@@ -702,7 +713,8 @@ async function layout(browser, engine, files, options, report) {
             }
             return out;
           }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no', spaces: options.spaces === 'yes' || (!epub && options.spaces !== 'no'),
-              scrollBoxes: epub && (options.variant || 'full') === 'full', epub, widePage: width >= 1000 && size === 100});
+              scrollBoxes: epub && (options.variant || 'full') === 'full', grid: (options.variant || 'full') === 'full',
+              epub, widePage: width >= 1000 && size === 100});
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);
           report.note(`${where}: ${result.boxes} examples, states ${JSON.stringify(result.states)}`);
@@ -1212,14 +1224,19 @@ async function overlay(browser, engine, files, options, report) {
 async function captions(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,411,800').map(Number);
   const sizes = list(options.sizes, '100,125').map(Number);
+  let translationCount = 0;
   for (const file of files) for (const size of sizes) {
     const epub = isEpubPage(file);
     // Play Books justifies the text of a book, the last line too.
     const justify = epub ? 'html, body { text-align: justify; text-align-last: justify; }\n' : '';
     const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: justify + sizeCss(size) + (options.css || '')});
+    // The translation tables of the markup: a table that keeps the class
+    // of an interlinear table (a box loses it) and has only rows tr.para.
+    const markup = epub ? [...readFileSync(file, 'utf8').matchAll(/<table class="interlinear-gloss[^"]*"[^>]*>([\s\S]*?)<\/table>/g)]
+      .filter(([, body]) => [...body.matchAll(/<tr\b[^>]*>/g)].every(([row]) => /class="para"/.test(row))).length : 0;
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
-      const {count, faults} = await page.evaluate(epub => {
+      const {count, faults, translations} = await page.evaluate(epub => {
         const faults = [];
         const html = document.documentElement;
         if (html.scrollWidth > html.clientWidth + 1) faults.push(`the page scrolls sideways: ${html.scrollWidth}px in ${html.clientWidth}px`);
@@ -1240,7 +1257,19 @@ async function captions(browser, engine, files, options, report) {
         if (!epub) {
           const tables = [...document.querySelectorAll('div.rfo > table')];
           for (const table of tables) for (const row of table.rows) for (const cell of row.cells) cut(cell, words(row.cells[0]));
-          return {count: tables.length, faults};
+          return {count: tables.length, faults, translations: 0};
+        }
+        // Spec test 21, the class of ruling 8: each translation table in its
+        // own div.informaltable stands at the left edge of its block, not
+        // centered.
+        let translations = 0;
+        for (const table of document.querySelectorAll('table.interlinear-gloss, table.interlinear-gloss-itemized')) {
+          if (table.classList.contains('ix') || [...table.rows].some(row => !row.classList.contains('para'))) continue;
+          translations++;
+          const holder = table.parentElement, area = holder.parentElement;
+          const ab = area.getBoundingClientRect(), cs = getComputedStyle(area);
+          const gap = table.getBoundingClientRect().left - ab.left - parseFloat(cs.paddingLeft) - parseFloat(cs.borderLeftWidth);
+          if (gap > 4) faults.push(`a translation stands ${gap.toFixed(0)}px from the left of its block: ${words(table)}`);
         }
         if (document.querySelector('div.rfo, td .ix, th .ix')) faults.push('an example inside a table cell');
         const lists = [...document.querySelectorAll('div.rfl')];
@@ -1270,13 +1299,16 @@ async function captions(browser, engine, files, options, report) {
         left.remove();
         const spread = shown.findIndex((l, i) => !plain[i] || Math.abs(l[0] - plain[i][0]) > 0.5 || Math.abs(l[1] - plain[i][1]) > 0.5);
         if (spread >= 0) faults.push(`a line of a label or a caption is spread: ${shown[spread][2]}`);
-        return {count: lists.length, faults};
+        return {count: lists.length, faults, translations};
       }, epub);
-      if (!count) faults.push(epub ? 'no caption list' : 'no layout table with an example');
+      if (!count && !(options.any && epub)) faults.push(epub ? 'no caption list' : 'no layout table with an example');
+      if (translations !== markup) faults.push(`${translations} translation tables measured, ${markup} in the markup`);
       report.add(`${engine} ${file.split('/').pop()} ${size}% ${width}px`, faults);
+      if (size === sizes[0] && width === widths[0]) translationCount += translations;
     }
     await context.close();
   }
+  report.note(`${engine}: ${translationCount} translation tables measured on ${files.length} pages`);
 }
 
 // The emulations of spec test 11, on the whole stylesheet text.

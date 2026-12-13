@@ -225,8 +225,13 @@ class JoinTest < Minitest::Test
              'div.rfl > div.rfr > div.rfh { margin: 0 0 0.3em 0; text-indent: 0; text-align: left; text-align-last: left; ' \
              "break-after: avoid; page-break-after: avoid; }\n" \
              "div.rfl > div.rfr > div.rfd { margin: 0; text-indent: 0; text-align: left; text-align-last: auto; }\n"
+    # The translation tables stand at the left.
+    left = 'div.rfd > div.informaltable > table, div.example-contents > div.informaltable > table, ' \
+           "section > div.informaltable > table.interlinear-gloss { margin-left: 0; margin-right: 0; }\n"
     # At the top level, outside every block.
-    assert_includes epub, ".ix .kr { display: none; }\n#{blocks}@media not amzn-kf8 {\n"
+    assert_includes epub, ".ix .kr { display: none; }\n#{blocks}#{left}@media not amzn-kf8 {\n"
+    refute_includes online, 'section > div.informaltable'
+    assert_includes online, '.ix .k { display: inline-block; display: inline-grid; justify-items: start; vertical-align: top; '
   end
 
   def test_only_the_epub_marks_the_example
@@ -569,7 +574,10 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '1.65em)), 0px) !important; padding-top: max(calc(0.2em + clamp(0px, clamp(-1px, (100% - 18ch - 0.8em - 6px) * 9999, 1px) * 9999, calc(1 * 1lh + 0.4em))), 0px) !important; }'
     assert_includes css, '.ix .k > .z { display: inline-block; vertical-align: top; height: max(1.25em, 0px); height: max(1lh, 0px); }'
     assert_includes css, '.ix.ix.m18 .r.f { margin-right: max(clamp(-100%, clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0px), -100%); }'
-    assert_includes css, '.ix .k { display: inline-block; vertical-align: top; box-sizing: border-box; min-width: max(0px, 0px); ' \
+    # A grid cell after the inline-block fallback: Apple Books puts the
+    # top of a grid cell at the top of its row.
+    assert_includes css, '.ix .k { display: inline-block; display: inline-grid; justify-items: start; vertical-align: top; ' \
+                         'box-sizing: border-box; min-width: max(0px, 0px); ' \
                          'max-width: max(calc(100% + 1px), 0px); padding: max(0.2em, 0px) max(0px, 0px) max(0.2em, 0px) max(0.4em, 0px) !important; ' \
                          'margin: max(0px, 0px) max(0px, 0px) max(0.5em, 0px) max(-1px, -1px);'
     assert_includes css, '.ix .r.f { margin-right: max(-100%, -100%); }'

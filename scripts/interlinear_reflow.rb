@@ -832,7 +832,9 @@ module InterlinearReflow
       wrapper = content
     end
     collapse_space!(content)
-    if content.children.empty?
+    # A cell with only no-break spaces (the placeholder of an empty cell in
+    # the source) shows nothing, as an empty cell does.
+    if content.children.empty? || (content.element_children.empty? && content.text.match?(/\A[\u00a0 ]*\z/))
       out.add_child(empty_cell(out))
       return out
     end

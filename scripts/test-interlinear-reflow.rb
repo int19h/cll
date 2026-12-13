@@ -631,6 +631,13 @@ class RestructureTest < Minitest::Test
     assert_equal '<span class="z"/>', cell.children.map(&:to_xml).join
   end
 
+  def test_a_cell_with_only_a_no_break_space_is_empty
+    rows = [['jbo', %w[lo nanmu]], ['gloss', ['The', "\u00a0"]]]
+    _, (box,), = boxes_of(example(table(rows)), :online)
+    cell = box.element_children[1].element_children[1]
+    assert_equal '<span class="z"/>', cell.children.map(&:to_xml).join
+  end
+
   def test_an_itemized_cell_keeps_its_paragraph_classes
     rows = [['jbo', ['<p class="sumti">mi</p>', '<p class="selbri">klama</p>']],
             ['gloss', ['<p class="sumti">I</p>', '<p class="selbri">go</p>']]]

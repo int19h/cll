@@ -10,7 +10,9 @@
 //   layout    The layout test: every box is in the state that its rule
 //             gives, and its cells, texts, borders and copy order are right.
 //             A pointer at each text hits that text. With the full
-//             stylesheet, each cell of a paired box is an inline grid.
+//             stylesheet, each cell of a paired box is an inline grid that
+//             stretches its text (--grid=no skips this check, for the
+//             inline-block fallback).
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200
 //             --fonts=book,wide --pointer=all|sample|none --variant=NAME
 //             --a11y (the accessibility tree), --spaces=yes|no (the white
@@ -73,7 +75,10 @@
 //             a mutation that changes nothing in the stylesheet stops the run.
 //             Options: --emulations=kindle,koreader,playbooks,pbios
 //             --widths=390,1000 --sizes=100 --mutate=NAME (a change of the
-//             stylesheet that the emulation of that name must catch).
+//             stylesheet that the emulation of that name must catch),
+//             --css=RULES, --lines=FILE (adds a JSON line for each page,
+//             size, width and emulation with the line count of each cell
+//             text, to compare two builds).
 //   htmlparse Each ePub page parsed as XHTML and as HTML (an HTML parser
 //             adds a tbody around the rows of a table, as Play Books does).
 //             Every cell and every row of full width has the same box,
@@ -87,7 +92,7 @@
 // The test exits with status 1 and lists the faults if a check fails.
 
 const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
+const {readFileSync, appendFileSync} = require('node:fs');
 const {resolve, dirname, join, extname} = require('node:path');
 const http = require('node:http');
 const {pathToFileURL} = require('node:url');
@@ -296,9 +301,13 @@ window.__rf = (() => {
     }
     // Spec test 7a: a cell of a paired box is an inline grid. Apple Books
     // puts an inline-block cell of one line lower than a taller cell.
+    // The text fills the width of its grid cell, so a long word breaks
+    // inside the cell.
     if (options.grid && st === 'paired') {
       const other = all.find(cell => getComputedStyle(cell).display !== 'inline-grid');
       if (other) fault('a cell of a paired box has display ' + getComputedStyle(other).display + ', not inline-grid');
+      const loose = all.find(cell => getComputedStyle(cell).justifyItems !== 'stretch');
+      if (loose) fault('a cell of a paired box has justify-items ' + getComputedStyle(loose).justifyItems + ', not stretch');
     }
     if (st === 'paired') {
       const columns = Math.max(...cells.map(r => r.length));
@@ -713,7 +722,7 @@ async function layout(browser, engine, files, options, report) {
             }
             return out;
           }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no', spaces: options.spaces === 'yes' || (!epub && options.spaces !== 'no'),
-              scrollBoxes: epub && (options.variant || 'full') === 'full', grid: (options.variant || 'full') === 'full',
+              scrollBoxes: epub && (options.variant || 'full') === 'full', grid: (options.variant || 'full') === 'full' && options.grid !== 'no',
               epub, widePage: width >= 1000 && size === 100});
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);
@@ -1362,7 +1371,7 @@ async function fallback(browser, engine, files, options, report) {
     // A phone upright: the screen is as large as the window.
     const screen = {width, height: width < 500 ? 844 : 800};
     const layoutOf = async emulation => {
-      const {context, page} = await openPage(browser, file, {width, height: screen.height, screen, extraCss: sizeCss(size),
+      const {context, page} = await openPage(browser, file, {width, height: screen.height, screen, extraCss: sizeCss(size) + (options.css || ''),
         cssText: css => {
           if (emulation === 'control') return css;
           const mutated = mutate(css);
@@ -1372,7 +1381,7 @@ async function fallback(browser, engine, files, options, report) {
           return emulated;
         }});
       const result = await page.evaluate(emulation => {
-        const out = {boxes: 0, faults: [], cells: []};
+        const out = {boxes: 0, faults: [], cells: [], lines: []};
         // The rules that set a width on an element.
         const widthRules = [];
         const walk = rules => { for (const rule of rules) {
@@ -1385,6 +1394,19 @@ async function fallback(browser, engine, files, options, report) {
         for (const ix of __rf.boxes()) {
           out.boxes++;
           const rows = __rf.wordRows(ix), cells = rows.map(__rf.cellsOf);
+          // The lines of each cell text, for --lines.
+          for (const cell of cells.flat()) {
+            const text = __rf.textOf(cell);
+            let lines = 0;
+            if (text && text.textContent.trim()) {
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              const font = parseFloat(getComputedStyle(text).fontSize);
+              const tops = [...range.getClientRects()].filter(r => r.width > 0).map(r => r.top).sort((a, b) => a - b);
+              for (let i = 0; i < tops.length; i++) if (!i || tops[i] - tops[i - 1] > 0.6 * font) lines++;
+            }
+            out.lines.push(lines);
+          }
           // The fingerprint for the control: the places of the cells, and
           // the computed styles of the box, its rows, its cells and their
           // generated content.
@@ -1431,6 +1453,7 @@ async function fallback(browser, engine, files, options, report) {
       if (!result.boxes) faults.push('no box');
       if (!options.mutate && result.cells.join(' ') === control.cells.join(' ')) faults.push(`the ${emulation} emulation lays out the cells as the full stylesheet does`);
       report.add(`${engine} ${file.split('/').pop()} ${emulation}${options.mutate ? ' mutated ' + options.mutate : ''} ${size}% ${width}px`, faults);
+      if (options.lines) appendFileSync(options.lines, JSON.stringify({engine, file: file.split('/').pop(), emulation, size, width, lines: result.lines}) + '\n');
     }
   }
 }

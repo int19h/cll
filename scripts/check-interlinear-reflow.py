@@ -485,7 +485,8 @@ def check_css(css, edition):
     else:
         required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfe.rfe', 'display', 'flow-root'),
                      ('.ix > tbody > .x', 'clear', 'both'), ('div.rfw.rfw', 'overflow', 'clip visible')]
-    required += [('.ix .k', 'display', 'inline-grid'), ('.ix .k', 'justify-items', 'start')]
+    required += [('.ix .k', 'display', 'inline-grid'), ('.ix .k', 'justify-items', 'stretch'),
+                 ('.ix .k > .c', 'min-width', '0' if edition == 'online' else 'max(0px, 0px)')]
     for selector, name, value in required:
         if not has(first_rules, selector, name, value):
             faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
@@ -495,6 +496,14 @@ def check_css(css, edition):
             shown = [text(d.value) for d in declarations(r) if d.lower_name == 'display']
             if shown != ['inline-block', 'inline-grid']:
                 faults.append(f'.ix .k: display {shown}, not inline-block and then inline-grid')
+    # The text of a cell keeps its own display in every block of the whole
+    # stylesheet: the cell's grid makes it a block, the fallback keeps it
+    # inline.
+    for r, where in all_rules(rule_list(css)):
+        subjects = [part.strip().split()[-1] for part in text(r.prelude).split(',') if part.strip()]
+        if any(re.search(r'\.c(?![\w-])', subject) for subject in subjects) and \
+                any(d.lower_name == 'display' for d in declarations(r)):
+            faults.append(f'a rule sets the display of a cell text: {text(r.prelude)}')
     # Online, an outer table keeps its rows and columns.
     if edition == 'online' and any(text(r.prelude) == OUTER_STACK for r, _ in rules):
         faults.append('the online stylesheet stacks the rows of an outer table')
@@ -1007,9 +1016,12 @@ MUTATIONS = [
     ('a Kindle rule of an outer table', lambda c: c.replace(
         '  div.rfe.rfe.rfe {', '  div.rfo.rfo.rfo > table { width: auto; }\n  div.rfe.rfe.rfe {', 1)),
     # The cell as an inline grid.
-    ('a cell without grid', lambda c: c.replace(' display: inline-grid; justify-items: start;', '', 1)),
+    ('a cell without grid', lambda c: c.replace(' display: inline-grid; justify-items: stretch;', '', 1)),
     ('a grid cell without its fallback', lambda c: c.replace('display: inline-block; display: inline-grid;', 'display: inline-grid;', 1)),
-    ('a grid cell that stretches its text', lambda c: c.replace(' justify-items: start;', '', 1)),
+    ('a grid cell that does not stretch its text', lambda c: c.replace(' justify-items: stretch;', ' justify-items: start;', 1)),
+    ('a grid item as wide as its longest word', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '', 1)),
+    ('a cell text with a display', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); display: block; }', 1)),
+    ('a cell text with a display in the Kindle block', lambda c: c.replace('@media amzn-kf8 {\n', '@media amzn-kf8 {\n  .ix .k > .c { display: inline; }\n', 1)),
     # The translation tables at the left.
     ('centered translations', lambda c: c.replace(TRANSLATIONS + ' { margin-left: 0; margin-right: 0; }\n', '', 1)),
     ('centered translations in a section', lambda c: c.replace(
@@ -1088,7 +1100,8 @@ ONLINE_MUTATIONS = [
     ('online block not for print', lambda c: c.replace('@media screen, print {\n', '@media screen {\n', 1)),
     ('no online pre-wrap', lambda c: c.replace('  .ix .k > .c { white-space: pre-wrap; }\n', '', 1)),
     ('lh units online', lambda c: c.replace('height: 1.25em; }', 'height: 1.25em; height: 1lh; }', 1)),
-    ('an online cell without grid', lambda c: c.replace(' display: inline-grid; justify-items: start;', '', 1)),
+    ('an online cell without grid', lambda c: c.replace(' display: inline-grid; justify-items: stretch;', '', 1)),
+    ('an online grid item as wide as its longest word', lambda c: c.replace('.ix .k > .c { min-width: 0; }', '', 1)),
     ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),

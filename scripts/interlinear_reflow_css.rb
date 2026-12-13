@@ -240,7 +240,9 @@ module InterlinearReflow
       # if it stood on the baseline, but it puts a grid cell at the top. A
       # reader without inline-grid keeps inline-block. Each cell holds
       # exactly one element and no loose text, so the grid has one item.
-      ".ix .k { display: inline-block; display: inline-grid; justify-items: start; vertical-align: top; " \
+      # The item fills the width of the cell (stretch), so a word wider than
+      # the line breaks inside the cell, as in an inline-block cell.
+      ".ix .k { display: inline-block; display: inline-grid; justify-items: stretch; vertical-align: top; " \
       "box-sizing: border-box; min-width: 0; " \
       "max-width: calc(100% + 1px); " \
       "padding: #{pad} 0 #{pad} #{side}; margin: 0 0 #{gap} -1px; border: 0; border-left: #{border}; " \
@@ -258,6 +260,11 @@ module InterlinearReflow
       # or bold text on the baseline of another face to a half pixel, and
       # the rows of a column then drift apart by a half pixel each line.
       '.ix .k > .c { vertical-align: top; }',
+      # The text is the grid item of its cell. Its automatic minimum width
+      # is the width of its longest word, which would make the column of
+      # the grid, and the text, wider than the cell. Outside a grid the
+      # value does nothing to an inline text.
+      '.ix .k > .c { min-width: 0; }',
       # Online, the space at the end of the cell text stays in a copy:
       # without it, Chromium copies the words of two cells as one word. The
       # step writes the text with single spaces, none after a forced break,

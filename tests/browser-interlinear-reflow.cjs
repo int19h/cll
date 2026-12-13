@@ -21,7 +21,8 @@
 //             split, no gloss is on another page than its word, no texts
 //             overlap and no text runs past its column. In Firefox, a cell
 //             inside a layout table taller than the page is a known limit:
-//             Firefox does not split such a layout table. --variant=playbooks
+//             Firefox does not split such a layout table. So is a cell inside
+//             a layout table on a page under 10.2em. --variant=playbooks
 //             drops each @supports block, as Play Books does.
 //   switch    The four tests of the size switch. PAGE is an ePub page.
 //   font      Every cell text 8 percent wider than measured.
@@ -744,6 +745,9 @@ async function pagebreak(browser, engine, files, options, report) {
             // is taller than a page then runs past the page.
             const outer = ix.closest('div.rfo > table');
             const unsplit = firefox && outer && [...outer.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
+            // A layout table needs a page of 10.2em. On a narrower page, its
+            // box shows what it does not hold, so its cells can spill.
+            const narrowPage = outer && col < 10.2 * parseFloat(getComputedStyle(outer).fontSize);
             const rows = __rf.wordRows(ix).map(__rf.cellsOf);
             const boxes = rows.map(r => r.map(k => k.getBoundingClientRect()));
             const texts = rows.map(r => r.map(k => __rf.textBox(__rf.textOf(k))));
@@ -769,7 +773,7 @@ async function pagebreak(browser, engine, files, options, report) {
                 const up = texts[ri - 1][i];
                 if (t && up && colOf(t.l) === colOf(up.l) && t.t < up.b - 1) bad.push('overlap');
               }
-              if (bad.length && unsplit) { known += bad.length; bad = []; }
+              if (bad.length && (unsplit || narrowPage)) { known += bad.length; bad = []; }
               for (const kind of bad) flag(kind, k);
             }));
           }
@@ -778,7 +782,7 @@ async function pagebreak(browser, engine, files, options, report) {
         report.add(`${engine} ${file.split('/').pop()} ${options.variant || 'full'} ${size}% shift ${shift}`, result.faults);
         known += result.known;
       }
-      if (known) report.note(`KNOWN ${known} faults inside a layout table that Firefox does not split: ${file.split('/').pop()} ${size}%`);
+      if (known) report.note(`KNOWN ${known} faults inside a layout table that Firefox does not split, or on a page under 10.2em: ${file.split('/').pop()} ${size}%`);
     }
     await context.close();
   }

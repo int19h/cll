@@ -5,7 +5,8 @@
 //   tables N, faulty M
 //   up to five faults
 // It measures every box (table.ix). In each line of a word row, all cells
-// start at the same top, within 0.02em. Where the rows of a box lie over
+// start at the same top, within 0.02em. A cell continues the line of the
+// cell before it if it starts at their shared border. Where the rows of a box lie over
 // each other (paired), the cells of a column in every word row start at
 // the top of the cell in the first row, so each wrapped line of a gloss row
 // starts where the line of its Lojban row starts, and no gloss text starts
@@ -13,6 +14,9 @@
 // The script is plain ES5, as some readers run old engines.
 (function () {
   var TOLERANCE = 0.02;
+  // How far, in em, a cell may start from the shared border with the cell
+  // before it and still continue its line.
+  var ADJACENT = 0.25;
   function cellsOf(row) {
     var out = [];
     for (var i = 0; i < row.children.length; i++) {
@@ -43,14 +47,19 @@
       var box = boxes[b], em = parseFloat(getComputedStyle(box).fontSize), tol = TOLERANCE * em, found = [];
       var rows = rowsOf(box), cells = [];
       for (var r = 0; r < rows.length; r++) cells.push(cellsOf(rows[r]));
-      // In each line of a row, the cells start at one top. A cell left of
-      // the cell before it starts a new line.
+      // In each line of a row, the cells start at one top. The script finds
+      // the lines by the horizontal order of the cells, not by the top that
+      // it tests. Neighbour cells of one line share a border: each cell
+      // starts 1px before the end of the cell before it. Any other cell
+      // starts a new line: a line of one cell, the top of a new page column
+      // or a new page. Cells of one line also overlap vertically, so a cell
+      // at the end of a column with no gap after it starts a new line too.
       for (r = 0; r < cells.length; r++) {
-        var top = null, left = -Infinity;
+        var top = null, prev = null;
         for (var i = 0; i < cells[r].length; i++) {
           var q = cells[r][i].getBoundingClientRect();
-          if (q.left < left - 1) top = null;
-          left = q.left;
+          if (prev && !(Math.abs(prev.right - q.left - 1) <= ADJACENT * em && q.top < prev.bottom && q.bottom > prev.top)) top = null;
+          prev = q;
           if (top === null) top = q.top;
           else if (Math.abs(q.top - top) > tol) found.push('row ' + (r + 1) + ', cell ' + (i + 1) + ' is ' + ((q.top - top) / em).toFixed(2) + 'em below its line');
         }

@@ -541,10 +541,12 @@ module InterlinearReflow
   def collect(dir)
     usage = Usage.new
     pages(dir).each do |path|
-      text = File.read(File.join(dir, path))
-      next unless text.include?('<html xmlns=')
+      # Every page must parse. A page counts if its root is the XHTML html
+      # element, whatever the order of its attributes.
+      document = Nokogiri::XML(File.read(File.join(dir, path))) { |config| config.strict.nonet }
+      root = document.root
+      next unless root && root.name == 'html' && root.namespace&.href == 'http://www.w3.org/1999/xhtml'
 
-      document = Nokogiri::XML(text) { |config| config.strict.nonet }
       usage.add_document(document, path)
     end
     usage

@@ -151,12 +151,17 @@ node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-scr
 
 No desktop browser shows every fault of an ePub reader. The probe tool
 copies a built EPUB and adds the script `tests/interlinear-probe.js` to some
-pages. The copy has its own title and identifier. Open the copy in a reader
-that runs scripts. At the top of each probe page, a box shows the count of
-interlinear examples, the count of faulty examples and the first five faults.
-In a fault, a cell starts lower than the other cells of its line, or a gloss
-does not start at the top of its word. The copy is a test tool. The release
-build does not make it.
+pages. The copy has its own title and identifier. The default title ends
+with the first eight hex digits of the SHA-256 of the built EPUB, and
+`--title=TEXT` sets another title. The identifier follows the built EPUB and
+the script. Open the copy in a reader that runs scripts. At the top of each
+probe page, a box shows the count of interlinear examples, the count of
+faulty examples and the first five faults. In a fault, a cell starts lower
+than the other cells of its line, or a gloss does not start at the top of
+its word. The script finds the cells of a line by their horizontal order: a
+cell continues the line if it starts at the border of the cell before it. So
+a line of one cell, a new page column and a new page are no faults. The copy
+is a test tool. The release build does not make it.
 
 ```sh
 python3 tests/make-interlinear-probe.py build/cll.epub build/cll-probe.epub

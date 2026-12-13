@@ -10,13 +10,15 @@ The online HTML uses div and span elements, and the ePub uses table, tr and
 td elements. Each box, row and cell has the ARIA role table, row or cell.
 
 markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks and BUILD/epub
-(the folders that exist). It fails if an example has a style attribute, if
+(the folders that exist). It fails if none of them exists, if BASE lacks one
+of them, or if a page does not parse. It fails if an example has a style attribute, if
 a table with word rows has no layout (left plain), if a box does not have
 the exact markup of its edition, or if a class of a box has no rule in the
 stylesheet of its folder. With BASE, a build of the base revision, it also
 compares the ePub examples with the base tables (the same rows and cells,
 apart from the classes, the cell wrapper and the forced breaks), the word
-columns of each output, and the IDs and link targets of every page.
+columns of each output, and the IDs and links of every page with their
+counts (a link as its destination and its text).
 
 css checks the guard of the layout rules in a built stylesheet. In the
 ePub, each length of the structure stands inside max(), which Kindle does
@@ -28,6 +30,7 @@ rejects each one.
 
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -172,10 +175,12 @@ def pages(folder):
     for path in sorted(folder.rglob('*.html')) + sorted(folder.rglob('*.xhtml')):
         if 'assets' in path.relative_to(folder).parts:
             continue
-        text = path.read_text(encoding='utf-8')
-        if '<html xmlns=' not in text:
+        # Every page must parse. A page counts if its root is the XHTML html
+        # element, whatever the order of its attributes.
+        root = ElementTree.fromstring(path.read_text(encoding='utf-8'))
+        if root.tag != XHTML + 'html':
             continue
-        yield path, ElementTree.fromstring(text)
+        yield path, root
 
 
 # The CSS side.
@@ -236,6 +241,34 @@ def top_level_parts(value):
 
 def is_structure(selector):
     return bool(re.search(r'\.(ix|kr)\b', selector))
+
+
+# The declarations that a rule may set on the parts of a cell: the text
+# (span.c, or any child of a cell that is not span.z), the empty cell
+# (span.z), and the parts inside the text.
+CELL_DECLARATIONS = {
+    'text': {'vertical-align', 'min-width', 'pointer-events', 'font-style', 'font-weight'},
+    'empty': {'display', 'height', 'vertical-align'},
+    'inside': {'font-size', 'font-style', 'line-height', 'margin-top', 'margin-bottom', 'text-wrap-mode'},
+}
+CELL_TEXT_ONLINE = {'white-space'}
+CELL_KINDS = {'text': 'the text of a cell', 'empty': 'the empty mark of a cell', 'inside': 'a part of a cell text'}
+
+
+def cell_part(part):
+    """The part of a cell that a selector part selects: 'text', 'empty' or
+    'inside', or None for a selector outside the cell."""
+    compounds = [c for c in re.split(r'\s*[>+~]\s*|\s+', part.strip()) if c]
+    if not compounds:
+        return None
+    cls = lambda compound, name: re.search(r'\.' + name + r'(?![\w-])', compound)
+    if any(cls(c, 'c') or cls(c, 'z') for c in compounds[:-1]):
+        return 'inside'
+    if cls(compounds[-1], 'z'):
+        return 'empty'
+    if cls(compounds[-1], 'c') or (len(compounds) > 1 and cls(compounds[-2], 'k') and not cls(compounds[-1], 'k')):
+        return 'text'
+    return None
 
 
 def touches_interlinear(selector):
@@ -516,6 +549,19 @@ def check_css(css, edition):
         if any(re.search(r'\.c(?![\w-])', subject) for subject in subjects) and \
                 any(d.lower_name == 'display' for d in declarations(r)):
             faults.append(f'a rule sets the display of a cell text: {text(r.prelude)}')
+    # The text of a cell and the other children of a cell take only known
+    # declarations, in every block of the whole stylesheet. Any other
+    # declaration can change the width or the line breaks of the cell text
+    # (overflow-wrap, justify-self, max-width) or its flow (display).
+    for r, where in all_rules(rule_list(css)):
+        for part in text(r.prelude).split(','):
+            kind = cell_part(part)
+            if kind is None:
+                continue
+            allowed = CELL_DECLARATIONS[kind] | (CELL_TEXT_ONLINE if kind == 'text' and edition == 'online' else set())
+            for d in declarations(r):
+                if d.lower_name not in allowed:
+                    faults.append(f'a rule sets {d.lower_name} on {CELL_KINDS[kind]}: {part.strip()}')
     # Online, an outer table keeps its rows and columns.
     if edition == 'online' and any(text(r.prelude) == OUTER_STACK for r, _ in rules):
         faults.append('the online stylesheet stacks the rows of an outer table')
@@ -738,12 +784,23 @@ def check_caption_blocks(root, page, build, rules):
     return faults
 
 
+EDITIONS = ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub')
+
+
 def check_markup(build, base=None):
     faults = []
-    for name in ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub'):
+    present = [name for name in EDITIONS if (build / name).is_dir()]
+    # A run that checks nothing must not pass.
+    if not present:
+        faults.append(f'{build}: no edition to check ({", ".join(EDITIONS)})')
+    # Each edition of the build needs its base, so that a requested
+    # comparison is never skipped.
+    if base is not None:
+        for name in present:
+            if not (base / name).is_dir():
+                faults.append(f'{name}: the base {base} has no {name} to compare with')
+    for name in present:
         folder = build / name
-        if not folder.is_dir():
-            continue
         epub = name == 'epub'
         css = (folder / 'final.css').read_text(encoding='utf-8')
         rules = selector_classes(css)
@@ -805,9 +862,10 @@ def check_markup(build, base=None):
     if (build / 'xhtml_section_chunks').is_dir() and (build / 'epub').is_dir():
         faults += compare_columns(build / 'xhtml_section_chunks', build / 'epub', 'xhtml_section_chunks against epub')
     if base is not None:
-        faults += compare_epub(build / 'epub', base / 'epub')
-        for name in ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub'):
-            if (build / name).is_dir() and (base / name).is_dir():
+        if (build / 'epub').is_dir() and (base / 'epub').is_dir():
+            faults += compare_epub(build / 'epub', base / 'epub')
+        for name in present:
+            if (base / name).is_dir():
                 faults += compare_targets(build / name, base / name, name)
                 faults += compare_columns(build / name, base / name, name)
     return faults
@@ -955,26 +1013,40 @@ def compare_epub(head, base):
 
 
 def compare_targets(head, base, name):
+    """The same IDs and links as the base, with their counts: each ID, and
+    each internal link as its page, destination and text. The comparison
+    counts and does not order them, so a join of lines, which moves cells,
+    passes, but a duplicated or lost ID and a link to another destination
+    fail."""
     def collect(folder):
-        ids, hrefs = set(), set()
+        ids, links = Counter(), Counter()
         for path, root in pages(folder):
             page = path.relative_to(folder).as_posix()
             for node in root.iter():
                 if node.get('id'):
-                    ids.add((page, node.get('id')))
+                    ids[(page, node.get('id'))] += 1
                 href = node.get('href')
                 if href and '#' in href and not href.startswith(('http:', 'https:')):
-                    hrefs.add((page, href))
-        return ids, hrefs
-    new_ids, new_hrefs = collect(head)
-    old_ids, old_hrefs = collect(base)
+                    links[(page, href, ' '.join(''.join(node.itertext()).split()))] += 1
+        return ids, links
+
+    def differ(new, old):
+        lost, extra = old - new, new - old
+        return lost, extra, sorted(set(lost) | set(extra))[:3]
+    new_ids, new_links = collect(head)
+    old_ids, old_links = collect(base)
     faults = []
-    if new_ids != old_ids:
-        faults.append(f'{name}: IDs differ: {len(old_ids - new_ids)} lost, {len(new_ids - old_ids)} new, '
-                      f'for example {sorted(old_ids ^ new_ids)[:3]}')
-    if new_hrefs != old_hrefs:
-        faults.append(f'{name}: link targets differ: {sorted(old_hrefs ^ new_hrefs)[:3]}')
-    print(f'{name}: {len(new_ids)} IDs and {len(new_hrefs)} link targets compared with the base')
+    duplicated = sorted(key for key, n in new_ids.items() if n > 1 and old_ids[key] < n)
+    if duplicated:
+        faults.append(f'{name}: IDs that occur more often than in the base: {duplicated[:3]}')
+    lost, extra, sample = differ(new_ids, old_ids)
+    if lost or extra:
+        faults.append(f'{name}: IDs differ: {sum(lost.values())} lost, {sum(extra.values())} new, for example {sample}')
+    lost, extra, sample = differ(new_links, old_links)
+    if lost or extra:
+        faults.append(f'{name}: links differ in destination, text or count: {sum(lost.values())} lost, '
+                      f'{sum(extra.values())} new, for example {sample}')
+    print(f'{name}: {sum(new_ids.values())} IDs and {sum(new_links.values())} links compared with the base')
     return faults
 
 
@@ -1034,6 +1106,12 @@ MUTATIONS = [
     ('a grid item as wide as its longest word', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '', 1)),
     ('a cell text with a display', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); display: block; }', 1)),
     ('a cell text with a display in the Kindle block', lambda c: c.replace('@media amzn-kf8 {\n', '@media amzn-kf8 {\n  .ix .k > .c { display: inline; }\n', 1)),
+    ('a cell text that breaks anywhere', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); overflow-wrap: anywhere; }', 1)),
+    ('a cell text as wide as its content', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); justify-self: start; }', 1)),
+    ('a cell text with a largest width', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); max-width: max(100%, 0px); }', 1)),
+    ('a cell child span as a block', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); }\n  .ix .k > span { display: block; }', 1)),
+    ('a word break in a part of a cell text', lambda c: c.replace('.ix .k > .c sub {', '.ix .k > .c sub { word-break: break-all;', 1)),
+    ('a cell text that breaks anywhere in the KOReader block', lambda c: c.replace('@media (-cr-max-cre-dom-version: 99999999) {\n', '@media (-cr-max-cre-dom-version: 99999999) {\n  span.c { overflow-wrap: anywhere; }\n', 1)),
     # The translation tables at the left.
     ('centered translations', lambda c: c.replace(TRANSLATIONS + ' { margin-left: 0; margin-right: 0; }\n', '', 1)),
     ('centered translations in a section', lambda c: c.replace(
@@ -1115,6 +1193,8 @@ ONLINE_MUTATIONS = [
     ('an online grid cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-block; display: inline-grid; justify-items: stretch;', 1)),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
     ('an online grid alignment', lambda c: c.replace('.ix .k > .c { vertical-align: top; }', '.ix .k > .c { vertical-align: top; justify-self: start; }', 1)),
+    ('an online cell text that breaks anywhere', lambda c: c.replace('.ix .k > .c { vertical-align: top; }', '.ix .k > .c { vertical-align: top; overflow-wrap: anywhere; }', 1)),
+    ('an online cell child span as a block', lambda c: c.replace('.ix .k > .c { vertical-align: top; }', '.ix .k > .c { vertical-align: top; }\n  .ix .k > span { display: block; }', 1)),
     ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),

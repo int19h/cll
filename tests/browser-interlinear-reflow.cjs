@@ -79,7 +79,10 @@
 //             stylesheet that the emulation of that name must catch),
 //             --css=RULES, --lines=FILE (adds a JSON line for each page,
 //             size, width and emulation with the line count of each cell
-//             text, to compare two builds).
+//             text, to compare two builds), --lines-base=FILE (the --lines
+//             output of a base run: each cell text must have the same line
+//             count). In the Kindle and KOReader emulations, no word of a
+//             cell text breaks inside if it fits the box.
 //   htmlparse Each ePub page parsed as XHTML and as HTML (an HTML parser
 //             adds a tbody around the rows of a table, as Play Books does).
 //             Every cell and every row of full width has the same box,
@@ -343,13 +346,19 @@ window.__rf = (() => {
       }
     }
     // Wrapped lines: the texts of one row have the same top, the cells do
-    // not overlap, and both ends have a border like the inner borders.
+    // not overlap, and both ends have a border like the inner borders. The
+    // test finds the lines by the horizontal order of the cells, not by the
+    // top that it tests: a cell continues the line of the cell before it if
+    // it starts within 0.25em of their shared border and the two overlap
+    // vertically. Any other cell starts a new line.
     for (const row of cells) {
       const lines = [];
+      let prev = null;
       for (const cell of row) {
         const b = box(cell);
-        const line = lines.find(l => Math.abs(l.t - b.t) < tol);
-        if (line) line.cells.push(cell); else lines.push({t: b.t, cells: [cell]});
+        if (prev && Math.abs(prev.r - b.l - 1) <= 0.25 * em && b.t < prev.b && b.b > prev.t) lines[lines.length - 1].cells.push(cell);
+        else lines.push({cells: [cell]});
+        prev = b;
       }
       for (const line of lines) {
         // The top of the inline box of each text, which follows the line and
@@ -1253,11 +1262,12 @@ async function captions(browser, engine, files, options, report) {
         const faults = [];
         const html = document.documentElement;
         // The page may scroll sideways for other reasons, such as a wide
-        // list table. The layout must not add to it: no wrapper of an
+        // list table. The layout must not add to it: no box, no wrapper of an
         // example and no part of a caption list reaches past the page. (A
-        // wrapper clips the box inside it.)
+        // wrapper clips the box inside it, but the box is in the list, so
+        // the check holds without the clip.)
         if (html.scrollWidth > html.clientWidth + 1) {
-          const past = [...document.querySelectorAll('div.rfw, div.rfe, div.rfo, div.rfl, div.rfl *')]
+          const past = [...document.querySelectorAll('.ix, div.rfw, div.rfe, div.rfo, div.rfl, div.rfl *')]
             .find(el => el.getBoundingClientRect().right > html.clientWidth + 1);
           if (past) faults.push(`the layout makes the page scroll sideways: ${past.tagName.toLowerCase()}.${[...past.classList].join('.')} ends at ` +
             `${Math.round(past.getBoundingClientRect().right)}px in ${html.clientWidth}px`);
@@ -1380,6 +1390,10 @@ async function fallback(browser, engine, files, options, report) {
   const sizes = list(options.sizes, '100').map(Number);
   const mutate = options.mutate ? FALLBACK_MUTATIONS[options.mutate] : css => css;
   assert.ok(mutate, `--mutate: one of ${Object.keys(FALLBACK_MUTATIONS).join(', ')}`);
+  // --lines-base=FILE: the --lines output of a base run. Each cell text must
+  // have the line count that it has there.
+  const linesBase = options['lines-base'] ? new Map(readFileSync(options['lines-base'], 'utf8').split('\n').filter(Boolean).map(line => {
+    const j = JSON.parse(line); return [[j.engine, j.file, j.emulation, j.size, j.width].join(' '), j.lines]; })) : null;
   for (const file of files) for (const size of sizes) for (const width of widths) {
     // A phone upright: the screen is as large as the window.
     const screen = {width, height: width < 500 ? 844 : 800};
@@ -1430,6 +1444,29 @@ async function fallback(browser, engine, files, options, report) {
           const f = [];
           if (emulation === 'kindle' || emulation === 'koreader') {
             if (getComputedStyle(ix).display !== 'table') f.push('not a table: display ' + getComputedStyle(ix).display);
+            // A table cell is as wide as its longest word, so no word of a
+            // cell text breaks inside unless it is wider than the room of the
+            // box. A word here runs to a space or after a hyphen, where a line
+            // may break.
+            const room = ix.parentElement.clientWidth;
+            for (const cell of cells.flat()) {
+              const text = __rf.textOf(cell);
+              if (!text) continue;
+              const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+              let broken = null;
+              for (let node = walker.nextNode(); node && !broken; node = walker.nextNode()) {
+                const font = parseFloat(getComputedStyle(node.parentElement).fontSize);
+                for (const m of node.data.matchAll(/[^\s\-\u2010\u2014]+[\-\u2010\u2014]?/g)) {
+                  const range = document.createRange();
+                  range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+                  const rects = [...range.getClientRects()].filter(r => r.width > 0);
+                  const tops = rects.map(r => r.top).sort((a, b) => a - b);
+                  const width = rects.reduce((sum, r) => sum + r.width, 0);
+                  if (tops.length > 1 && tops[tops.length - 1] - tops[0] > 0.6 * font && width <= room) { broken = m[0]; break; }
+                }
+              }
+              if (broken) { f.push(`a word breaks inside, though it fits the box: ${broken}`); break; }
+            }
             const first = (cells[0] || []).map(c => c.getBoundingClientRect().left);
             cells.slice(1).forEach((row, r) => row.forEach((cell, i) => {
               const left = cell.getBoundingClientRect().left;
@@ -1465,6 +1502,16 @@ async function fallback(browser, engine, files, options, report) {
       const faults = [...result.faults];
       if (!result.boxes) faults.push('no box');
       if (!options.mutate && result.cells.join(' ') === control.cells.join(' ')) faults.push(`the ${emulation} emulation lays out the cells as the full stylesheet does`);
+      if (linesBase) {
+        const key = [engine, file.split('/').pop(), emulation, size, width].join(' ');
+        const base = linesBase.get(key);
+        if (!base) faults.push('no line counts in --lines-base for ' + key);
+        else if (base.length !== result.lines.length) faults.push(`${result.lines.length} cell texts, ${base.length} in --lines-base`);
+        else {
+          const changed = base.filter((n, i) => n !== result.lines[i]).length;
+          if (changed) faults.push(`${changed} of ${base.length} cell texts have another line count than in --lines-base`);
+        }
+      }
       report.add(`${engine} ${file.split('/').pop()} ${emulation}${options.mutate ? ' mutated ' + options.mutate : ''} ${size}% ${width}px`, faults);
       if (options.lines) appendFileSync(options.lines, JSON.stringify({engine, file: file.split('/').pop(), emulation, size, width, lines: result.lines}) + '\n');
     }
@@ -1537,14 +1584,20 @@ async function main() {
   // Chromium on Linux hints the fonts and rounds every glyph advance and 1ch
   // to whole pixels (Libertine "0": 7px for 7.44px at 16px). Phones and the
   // other engines do not, so the test turns the hinting off.
+  // The server closes in every case, also if the browser does not launch or
+  // does not close, so that a failed run exits at once.
   await startServer();
-  const browser = await playwright[engine].launch(engine === 'chromium' ? {args: ['--font-render-hinting=none']} : {});
+  let browser = null;
   const report = new Report(`${mode} ${engine}`);
   try {
+    browser = await playwright[engine].launch(engine === 'chromium' ? {args: ['--font-render-hinting=none']} : {});
     await modes[mode](browser, engine, files, options, report);
   } finally {
-    await browser.close();
-    server.close();
+    try {
+      if (browser) await browser.close();
+    } finally {
+      server.close();
+    }
   }
   process.exitCode = report.finish();
 }

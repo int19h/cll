@@ -860,7 +860,7 @@ def check_markup(build, base=None):
     # The ePub does not join, so its pages keep the pairs of the source. The
     # online pages of the same name must have the same word columns.
     if (build / 'xhtml_section_chunks').is_dir() and (build / 'epub').is_dir():
-        faults += compare_columns(build / 'xhtml_section_chunks', build / 'epub', 'xhtml_section_chunks against epub')
+        faults += compare_columns(build / 'xhtml_section_chunks', build / 'epub', 'xhtml_section_chunks against epub', same_pages=False)
     if base is not None:
         if (build / 'epub').is_dir() and (base / 'epub').is_dir():
             faults += compare_epub(build / 'epub', base / 'epub')
@@ -958,14 +958,20 @@ def page_columns(root):
     return out
 
 
-def compare_columns(head, base, name):
+def compare_columns(head, base, name, same_pages=True):
     """Each output keeps the pairs of words and glosses of the base: the
     join, the split and the padding may change the tables, not the columns."""
     faults = []
     base_pages = {path.relative_to(base): root for path, root in pages(base)}
+    head_pages = {path.relative_to(head): root for path, root in pages(head)}
+    # Against a base, a page on one side only is a fault, so that no page
+    # drops out of the comparison. Two editions have other pages.
+    if same_pages and set(head_pages) != set(base_pages):
+        faults.append(f'{name}: the pages differ from the base: {sorted(map(str, set(head_pages) ^ set(base_pages)))[:5]}')
     compared = 0
-    for path, root in pages(head):
-        other = base_pages.get(path.relative_to(head))
+    for relative, root in sorted(head_pages.items()):
+        path = head / relative
+        other = base_pages.get(relative)
         if other is None:
             continue
         new, old = page_columns(root), page_columns(other)

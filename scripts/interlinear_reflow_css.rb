@@ -280,9 +280,10 @@ module InterlinearReflow
       # A reader can lay out a part of the outer table on its own (Play
       # Books does at a page break). Then a column with only examples would
       # get no width, so the cell of an example takes the width that the
-      # other cells leave. In the ePub, max() hides it from Kindle and
-      # KOReader, which show the plain tables.
-      "div.rfo td.rfc { width: #{edition == :online ? '100%' : 'max(100%, 0px)'}; }"
+      # other cells leave. A width in max() is auto for a table cell in
+      # Chromium, WebKit and Firefox, so the Kindle block and the KOReader
+      # block set it back to auto instead.
+      'div.rfo td.rfc { width: calc(100%); }'
     ]
     return rules if edition == :online
 
@@ -450,7 +451,8 @@ module InterlinearReflow
       'table.ix.ix > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; ' \
       'text-align: left; }',
       'table.ix.ix > tr.x { display: table-row; }',
-      'table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }'
+      'table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }',
+      'div.rfo.rfo.rfo td.rfc { width: auto; }'
     ]
   end
 
@@ -466,6 +468,7 @@ module InterlinearReflow
       'div.rfo.rfo.rfo { overflow: visible; overflow-x: auto; }',
       'div.rfo.rfo.rfo > table { width: auto; }',
       'div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }',
+      'div.rfo.rfo.rfo td.rfc { width: auto; }',
       'table.ix { border-collapse: collapse; margin: 0.3em 0; }',
       'table.ix tr.r > td { padding: 0.2em 0.4em; border-left: 1px dotted; border-right: 1px dotted; ' \
       'vertical-align: top; text-align: left; }',

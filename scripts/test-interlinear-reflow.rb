@@ -165,8 +165,11 @@ class JoinTest < Minitest::Test
       assert_equal [[], ['rfc'], [], []], cells.map { |cell| classes_of(cell) }, edition
     end
     usage = R::Usage.new
-    assert_includes R.stylesheet(usage, :epub), 'div.rfo td.rfc { width: max(100%, 0px); }'
-    assert_includes R.stylesheet(usage, :online), 'div.rfo td.rfc { width: 100%; }'
+    epub = R.stylesheet(usage, :epub)
+    assert_includes epub, 'div.rfo td.rfc { width: calc(100%); }'
+    # Kindle and KOReader show plain tables: both blocks reset the width.
+    assert_equal 2, epub.scan('div.rfo.rfo.rfo td.rfc { width: auto; }').length
+    assert_includes R.stylesheet(usage, :online), 'div.rfo td.rfc { width: calc(100%); }'
   end
 
   def test_only_the_epub_marks_the_example
@@ -519,7 +522,7 @@ class StylesheetTest < Minitest::Test
     assert_includes css, ".ix > tr.x, .ix > tr.x > td { display: block; padding: max(0px, 0px) !important; }\n.ix .kr { display: none; }\n"
     # The block for Kindle, then the block for KOReader with plain lengths.
     assert_includes css, "  table.ix.ix tr.r > td.kr { display: table-cell; }\n}\n@media (-cr-max-cre-dom-version: 99999999) {\n"
-    assert css.end_with?("  table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }\n}\n")
+    assert css.end_with?("  div.rfo.rfo.rfo td.rfc { width: auto; }\n}\n")
     assert_includes css, '  table.ix.ix > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; text-align: left; }'
     # The copy rule, the one-row padding and the print media are online only.
     refute_includes css, 'pre-wrap'

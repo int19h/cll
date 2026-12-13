@@ -58,7 +58,8 @@ KOREADER_RULES = [('table.ix.ix', 'display', 'table'), ('table.ix.ix', 'border-c
                   ('table.ix.ix > tr.r', 'display', 'table-row'), ('table.ix.ix > tr.r', 'float', 'none'),
                   ('table.ix.ix > tr.r > td.k', 'display', 'table-cell'),
                   ('table.ix.ix > tr.r > td.k', 'padding', '0.2em 0.4em'),
-                  ('table.ix.ix > tr.x', 'display', 'table-row'), ('table.ix.ix > tr.x > td', 'display', 'table-cell')]
+                  ('table.ix.ix > tr.x', 'display', 'table-row'), ('table.ix.ix > tr.x > td', 'display', 'table-cell'),
+                  ('div.rfo.rfo.rfo td.rfc', 'width', 'auto')]
 
 
 def classes(element):
@@ -336,6 +337,7 @@ def check_css(css, edition):
                                       ('div.rfo.rfo.rfo > table', 'width', 'auto'),
                                       ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'width', 'auto'),
                                       ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'min-width', '0'),
+                                      ('div.rfo.rfo.rfo td.rfc', 'width', 'auto'),
                                       ('div.rfw.rfw.rfw', 'break-inside', 'avoid'),
                                       ('div.rfw.rfw.rfw', 'page-break-inside', 'avoid')]:
             if not has(kindle_rules, selector, name, value):
@@ -358,7 +360,7 @@ def check_css(css, edition):
                 ('.ix .r, .ix .k', 'pointer-events', 'none'), ('.ix .k > .c', 'pointer-events', 'auto'),
                 ('div.rfo > table', 'width', 'calc(100%)'), ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
                 ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)'),
-                ('div.rfo td.rfc', 'width', '100%' if edition == 'online' else 'max(100%, 0px)')]
+                ('div.rfo td.rfc', 'width', 'calc(100%)')]
     required += [('.ix .k > .c .comment', 'font-size', 'inherit'), ('.ix .k > .c .comment', 'font-style', 'inherit')]
     if edition == 'online':
         required += [('.ix.ix::after', 'content', '""'), ('.ix .k > .c', 'white-space', 'pre-wrap'),
@@ -820,8 +822,10 @@ MUTATIONS = [
     ('no flow-root on the outer box', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible visible; }', 1)),
     ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible;', 'div.rfo.rfo { overflow: clip visible;', 1)),
     ('no outer table width', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '', 1)),
-    ('no width for a cell around an example', lambda c: c.replace('  div.rfo td.rfc { width: max(100%, 0px); }\n', '', 1)),
-    ('a cell width that Kindle reads', lambda c: c.replace('div.rfo td.rfc { width: max(100%, 0px); }', 'div.rfo td.rfc { width: 100%; }', 1)),
+    ('no width for a cell around an example', lambda c: c.replace('  div.rfo td.rfc { width: calc(100%); }\n', '', 1)),
+    ('a cell width in max(), which is auto in a table', lambda c: c.replace('div.rfo td.rfc { width: calc(100%); }', 'div.rfo td.rfc { width: max(100%, 0px); }', 1)),
+    ('no Kindle reset of the cell width', lambda c: c.replace('  div.rfo.rfo.rfo td.rfc { width: auto; }\n', '', 1)),
+    ('no KOReader reset of the cell width', lambda c: c[::-1].replace('  div.rfo.rfo.rfo td.rfc { width: auto; }\n'[::-1], '', 1)[::-1]),
     ('no wrapper width in a cell', lambda c: c.replace('  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n', '', 1)),
     ('no Kindle wrapper reset', lambda c: c.replace('  div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }\n', '', 1)),
     ('no Kindle wrapper break reset', lambda c: c.replace(' break-inside: avoid; page-break-inside: avoid; }\n  div.rfe.rfe.rfe', ' }\n  div.rfe.rfe.rfe', 1)),
@@ -837,7 +841,7 @@ ONLINE_MUTATIONS = [
     ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),
-    ('no online width for a cell around an example', lambda c: c.replace('  div.rfo td.rfc { width: 100%; }\n', '', 1)),
+    ('no online width for a cell around an example', lambda c: c.replace('  div.rfo td.rfc { width: calc(100%); }\n', '', 1)),
 ]
 
 

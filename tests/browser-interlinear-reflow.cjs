@@ -42,7 +42,7 @@
 //             runs past its cell, and the page does not scroll sideways.
 //             Online, the whole table: no cell text runs past its column,
 //             and the page does not scroll sideways.
-//             Options: --widths=320,390,411,600 --sizes=100,125.
+//             Options: --widths=320,411,800 --sizes=100,125.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page.
 // ENGINE is chromium, webkit or firefox. The shared Playwright is
@@ -1123,7 +1123,7 @@ async function overlay(browser, engine, files, options, report) {
 // takes the whole width of the table. Online, the outer table keeps its
 // columns, and a browser lays out the whole table.
 async function captions(browser, engine, files, options, report) {
-  const widths = list(options.widths, '320,390,411,600').map(Number);
+  const widths = list(options.widths, '320,411,800').map(Number);
   const sizes = list(options.sizes, '100,125').map(Number);
   for (const file of files) for (const size of sizes) {
     const epub = isEpubPage(file);

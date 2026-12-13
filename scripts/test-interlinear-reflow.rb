@@ -174,10 +174,9 @@ class JoinTest < Minitest::Test
     stack = 'div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, ' \
             'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { display: block; }'
     # A stacked cell does not spread its last line, and a table in it stands
-    # at the left. The side borders and the margins stand in max(), which
-    # Kindle drops: Kindle keeps the columns and their dotted lines.
-    cells = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left-width: max(0px, 0px); ' \
-            'border-right-width: max(0px, 0px); text-align: left; text-align-last: auto; }'
+    # at the left (in max(), which Kindle drops: Kindle keeps the columns).
+    cells = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; text-align: left; ' \
+            'text-align-last: auto; }'
     inner = 'div.rfo > table > tr > td table, div.rfo > table > tbody > tr > td table ' \
             '{ margin-left: max(0px, 0px); margin-right: max(0px, 0px); }'
     epub = R.stylesheet(usage, :epub)
@@ -185,9 +184,6 @@ class JoinTest < Minitest::Test
     assert_includes first, "  #{stack}\n"
     assert_includes first, "  #{cells}\n"
     assert_includes first, "  #{inner}\n"
-    # KOReader drops max() too, and its block takes the side lines off.
-    assert_includes epub[/^@media \(-cr-max-cre-dom-version: 99999999\) \{\n.*?^\}\n/m],
-                    "  div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; }\n"
     online = R.stylesheet(usage, :online)
     refute_includes online, 'div.rfo > table > tr'
     refute_includes epub + online, 'rfc'

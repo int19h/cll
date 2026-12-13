@@ -314,16 +314,14 @@ module InterlinearReflow
     # A stacked cell is a block of the full width, so each alignment inside
     # it shows: Play Books spreads the last line of a block
     # (text-align-last), and master.css centers a table (margin: auto).
-    # Kindle keeps the table with its columns, so the margins and the side
-    # borders stand in max(), which Kindle drops: there a table stays
-    # centered in its cell, and the dotted lines between the columns stay,
-    # as before. KOReader drops max() too, and its block takes the side
-    # lines off its stacked cells.
+    # Kindle keeps the table with its columns, so the margins stand in
+    # max(), which Kindle drops: there a table stays centered in its cell,
+    # as before.
     rules += [
       'div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, ' \
       'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { display: block; }',
-      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left-width: max(0px, 0px); ' \
-      'border-right-width: max(0px, 0px); text-align: left; text-align-last: auto; }',
+      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; text-align: left; ' \
+      'text-align-last: auto; }',
       'div.rfo > table > tr > td table, div.rfo > table > tbody > tr > td table { margin-left: max(0px, 0px); margin-right: max(0px, 0px); }'
     ]
 
@@ -498,9 +496,7 @@ module InterlinearReflow
       'table.ix.ix > tbody > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; ' \
       'text-align: left; }',
       'table.ix.ix > tbody > tr.x { display: table-row; }',
-      'table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }',
-      # The stacked cells of the captions page, without the max() widths.
-      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; }'
+      'table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }'
     ]
   end
 

@@ -75,10 +75,7 @@ KOREADER_RULES = [('table.ix.ix', 'display', 'table'), ('table.ix.ix', 'border-c
                   ('table.ix.ix > tbody > tr.r > td.k', 'display', 'table-cell'),
                   ('table.ix.ix > tbody > tr.r > td.k', 'padding', '0.2em 0.4em'),
                   ('table.ix.ix > tbody > tr.x', 'display', 'table-row'),
-                  ('table.ix.ix > tbody > tr.x > td', 'display', 'table-cell'),
-                  # KOReader drops the max() side borders of the stacked cells.
-                  ('div.rfo > table > tr > td, div.rfo > table > tbody > tr > td', 'border-left', '0'),
-                  ('div.rfo > table > tr > td, div.rfo > table > tbody > tr > td', 'border-right', '0')]
+                  ('table.ix.ix > tbody > tr.x > td', 'display', 'table-cell')]
 # In the ePub, a tbody holds the rows of a box, so an XHTML parser and an
 # HTML parser build the same tree. No rule names a row as a child of the box.
 ROW_OF_BOX = re.compile(r'(\A|[\s>+~])(table)?\.ix(\.[\w-]+)*\s*>\s*(tr|\.r|\.x)\b')
@@ -438,8 +435,8 @@ def check_css(css, edition):
     else:
         required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible'),
                      ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root'),
-                     (OUTER_STACK, 'display', 'block'), (OUTER_CELLS, 'border-left-width', 'max(0px, 0px)'),
-                     (OUTER_CELLS, 'border-right-width', 'max(0px, 0px)'), (OUTER_CELLS, 'text-align', 'left'),
+                     (OUTER_STACK, 'display', 'block'), (OUTER_CELLS, 'border-left', '0'),
+                     (OUTER_CELLS, 'border-right', '0'), (OUTER_CELLS, 'text-align', 'left'),
                      ('.ix > tbody > .x', 'clear', 'both'),
                      (OUTER_CELLS, 'text-align-last', 'auto'), (OUTER_TABLES, 'margin-left', 'max(0px, 0px)'),
                      (OUTER_TABLES, 'margin-right', 'max(0px, 0px)'),
@@ -903,15 +900,7 @@ MUTATIONS = [
     ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible;', 'div.rfo.rfo { overflow: clip visible;', 1)),
     ('no outer table width', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '', 1)),
     ('an outer table that keeps its rows', lambda c: c.replace(OUTER_STACK + ' { display: block; }', OUTER_STACK + ' { display: table; }', 1)),
-    ('outer cells with side borders', lambda c: c.replace(
-        OUTER_CELLS + ' { border-left-width: max(0px, 0px); border-right-width: max(0px, 0px);', OUTER_CELLS + ' {', 1)),
-    # The side borders without max(): Kindle would lose the dotted lines
-    # between the columns of the captions table.
-    ('outer cell borders that Kindle reads', lambda c: c.replace(
-        OUTER_CELLS + ' { border-left-width: max(0px, 0px); border-right-width: max(0px, 0px);',
-        OUTER_CELLS + ' { border-left: 0; border-right: 0;', 1)),
-    ('no KOReader reset of the stacked borders', lambda c: c.replace(
-        '  ' + OUTER_CELLS + ' { border-left: 0; border-right: 0; }\n', '', 1)),
+    ('outer cells with side borders', lambda c: c.replace(OUTER_CELLS + ' { border-left: 0; border-right: 0;', OUTER_CELLS + ' {', 1)),
     # The tbody of a box (an HTML parser adds one where the markup has none).
     ('no top-level tbody rule', lambda c: c.replace('table.ix > tbody { display: block; display: contents; }\n', '', 1)),
     # A block between the box and its floated rows: WebKit cuts cells at the

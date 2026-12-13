@@ -5,20 +5,27 @@
     check-interlinear-reflow.py css FINAL_CSS online|epub
     check-interlinear-reflow.py self-test
 
-markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks and BUILD/epub
-(the folders that exist). It fails if an interlinear table has a style
-attribute, if a table with word rows has no layout (left plain), or if a
-layout class of the HTML has no rule in the stylesheet of its folder. With
-BASE, a build of the base revision, it also compares the ePub tables with the
-base tables (the same rows and cells, apart from the classes, the cell
-wrapper and the forced breaks), and the IDs and link targets of every page.
+The layout: each example is a box (class ix) of word rows (r) of cells (k).
+The online HTML uses div and span elements, and the ePub uses table, tr and
+td elements. Each box, row and cell has the ARIA role table, row or cell.
 
-css checks the guard of the layout rules in a built stylesheet. self-test
-breaks a correct stylesheet in each guarded way and makes sure that the css
-check rejects each one.
+markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks and BUILD/epub
+(the folders that exist). It fails if an example has a style attribute, if
+a table with word rows has no layout (left plain), if a box does not have
+the exact markup of its edition, or if a class of a box has no rule in the
+stylesheet of its folder. With BASE, a build of the base revision, it also
+compares the ePub examples with the base tables (the same rows and cells,
+apart from the classes, the cell wrapper and the forced breaks), the word
+columns of each output, and the IDs and link targets of every page.
+
+css checks the guard of the layout rules in a built stylesheet. In the
+ePub, each length of the structure stands inside max(), which Kindle does
+not apply, each padding of the structure has !important, and each rule with
+generated content stands in "@media not amzn-kf8". self-test breaks a
+correct stylesheet in each guarded way and makes sure that the css check
+rejects each one.
 """
 
-import copy
 import re
 import sys
 from pathlib import Path
@@ -27,27 +34,21 @@ from xml.etree import ElementTree
 import tinycss2
 
 XHTML = '{http://www.w3.org/1999/xhtml}'
+XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'
 WORD_ROWS = {'jbo', 'gloss'}
-LAYOUT_CLASS = re.compile(r'\A(rf|rfw|rfe|rfo|rfs|s|w|o|x|c|m\d+|w\d+|n\d+|[de]\d+-\d+|[ghk]\d+-\d+)\Z')
-SIZE_CLASS = re.compile(r'\.[ghk]\d+-\d+')
+HEADER = '/* Interlinear examples that wrap to the screen width (issue #443). */'
 VIEWPORT = re.compile(r'\d(vh|vw|vmin|vmax|[dsl]v[hw]|vi|vb)\b')
-NEUTRAL = {
-    # Properties that act only on a flex container or a flex item.
-    'flex-wrap': None, 'flex-grow': None, 'flex-shrink': None, 'flex': None,
-    'align-content': None, 'align-items': None, 'z-index': None,
-    'overflow-x': {'auto'}, 'overflow-y': {'hidden'}, 'overflow': {'clip visible', 'visible visible'},
-    'text-align': {'left'}, 'box-sizing': {'border-box'},
-    'border-left-style': {'dotted'}, 'border-right-style': {'dotted'},
-    'border-left-color': None, 'border-right-color': None,
-    'overflow-wrap': {'break-word'},
-    # The row is normal, and the text repeats the italic or the bold of the row.
-    'font-style': {'normal', 'italic'}, 'font-weight': {'normal', 'bold'},
-    'break-inside': {'avoid'}, 'page-break-inside': {'avoid'},
-    # Only on .math-keep in a cell. It came to every engine years after
-    # flexbox (Chrome 130, Firefox 124, Safari 17.4).
-    'text-wrap-mode': {'wrap'},
-}
 ALLOWED_FEATURES = {'orientation', 'max-device-width'}
+SIZES = {'width', 'min-width', 'max-width', 'height', 'min-height', 'max-height', 'margin', 'margin-left',
+         'margin-right', 'margin-top', 'margin-bottom', 'padding', 'padding-left', 'padding-right',
+         'padding-top', 'padding-bottom'}
+BOX_CLASS = re.compile(r'\A(s|m\d+|[ghk]\d+-\d+)\Z')
+ROOM_CLASS = re.compile(r'\A[de]\d+-\d+\Z')
+CELL_CLASS = re.compile(r'\A[wn]\d+\Z')
+# The classes of the old table. None of them may reach the new box: the
+# rules of the site for them would apply to the new cells.
+OLD_CLASSES = {'interlinear-gloss', 'interlinear-gloss-itemized', 'jbo', 'gloss', 'rf', 'rfs', 'w', 'o'}
+KR_RULE = 'table.ix.ix tr.r > td.kr'
 
 
 def classes(element):
@@ -64,6 +65,10 @@ def interlinear_tables(root):
             yield table
 
 
+def boxes(root):
+    return [node for node in root.iter() if 'ix' in classes(node)]
+
+
 def table_rows(table):
     rows = [child for child in table if local(child) == 'tr']
     for child in table:
@@ -74,6 +79,33 @@ def table_rows(table):
 
 def word_rows(table):
     return [row for row in table_rows(table) if WORD_ROWS & set(classes(row))]
+
+
+def examples(root):
+    """The examples of a page in order: the boxes and the plain interlinear
+    tables (in the base, or left plain)."""
+    return [node for node in root.iter() if 'ix' in classes(node) or
+            (local(node) == 'table' and {'interlinear-gloss', 'interlinear-gloss-itemized'} & set(classes(node)))]
+
+
+def unit_rows(unit):
+    """The rows of a box or a plain table as (kind, cells, row). kind is
+    jbo, gloss or other. A cell list holds the word cells (td.kr is not one)."""
+    out = []
+    if 'ix' in classes(unit):
+        for row in unit:
+            names = classes(row)
+            if 'r' in names:
+                kind = 'jbo' if 'j' in names else 'gloss'
+                out.append((kind, [cell for cell in row if 'k' in classes(cell)], row))
+            else:
+                out.append(('other', list(row), row))
+    else:
+        for row in table_rows(unit):
+            names = set(classes(row))
+            kind = next(iter(WORD_ROWS & names), 'other')
+            out.append((kind, [cell for cell in row if local(cell) in ('td', 'th')], row))
+    return out
 
 
 def pages(folder):
@@ -114,298 +146,407 @@ def selector_classes(css):
     return names
 
 
-def is_layout_selector(selector):
-    return bool(re.search(r'\.rfw?\b', selector))
+def all_rules(parsed):
+    """Each qualified rule with the at-rule preludes around it."""
+    def walk(rules, where):
+        for rule in rules:
+            if rule.type == 'qualified-rule':
+                yield rule, where
+            elif rule.type == 'at-rule' and rule.content is not None:
+                yield from walk(tinycss2.parse_blocks_contents(rule.content, skip_whitespace=True, skip_comments=True),
+                                where + [(rule.lower_at_keyword, text(rule.prelude))])
+    yield from walk(parsed, [])
 
 
-def layout_blocks(parsed):
-    """The top-level at-rules that hold layout rules, with their rules and
-    the preludes of the media queries inside them."""
-    blocks = []
-    for rule in parsed:
-        if rule.type != 'at-rule' or rule.content is None:
+def top_level_parts(value):
+    parts, depth, current = [], 0, ''
+    for char in value:
+        depth += char == '('
+        depth -= char == ')'
+        if char == ' ' and depth == 0:
+            if current:
+                parts.append(current)
+            current = ''
+        else:
+            current += char
+    if current:
+        parts.append(current)
+    return parts
+
+
+def is_structure(selector):
+    return bool(re.search(r'\.(ix|kr)\b', selector))
+
+
+def touches_interlinear(selector):
+    for part in selector.split(','):
+        part = part.strip()
+        if re.search(r'interlinear|\.(ix|rf[weo]?)\b|\btr\.(jbo|gloss)\b', part):
+            return True
+        # A selector whose subject is a bare table element, or a class of
+        # the structure.
+        last = re.split(r'[\s>+~]+', part)[-1]
+        if re.fullmatch(r'(table|tbody|tr|td|th|div|span)?(\.(r|k|c|z|x|j|g|f))+(:[\w-]+(\([^)]*\))?)*', last):
+            return True
+        if re.fullmatch(r'(table|tbody|tr|td|th)(:[\w-]+(\([^)]*\))?)*', last):
+            return True
+    return False
+
+
+def has(rules, selector, name, value):
+    return any(text(r.prelude) == selector and any(d.lower_name == name and text(d.value) == value
+                                                   for d in declarations(r)) for r, _ in rules)
+
+
+def layout_start(css):
+    """The place where the layout rules start: the block around the first
+    wrapper rule. The ePub build drops the comment that heads them."""
+    first = css.find('div.rfw.rfw {')
+    if first < 0:
+        return -1
+    block = css.rfind('@media', 0, first)
+    header = css.rfind(HEADER, 0, first)
+    return header if header >= 0 and header > css.rfind('}', 0, block) else block
+
+
+def top_blocks(css, start):
+    """The top-level blocks and rules from start: (begin, end) pairs."""
+    out, depth, begin, i = [], 0, start, start
+    while i < len(css):
+        char = css[i]
+        if css.startswith('/*', i):
+            i = css.index('*/', i + 2) + 2
             continue
-        inner = tinycss2.parse_blocks_contents(rule.content, skip_whitespace=True, skip_comments=True)
-        flat = []
-        queries = []
-        stack = list(inner)
-        while stack:
-            item = stack.pop(0)
-            if item.type == 'qualified-rule':
-                flat.append(item)
-            elif item.type == 'at-rule' and item.content is not None:
-                if item.lower_at_keyword == 'media':
-                    queries.append(text(item.prelude))
-                stack.extend(tinycss2.parse_blocks_contents(
-                    item.content, skip_whitespace=True, skip_comments=True))
-        if any(is_layout_selector(text(item.prelude)) for item in flat):
-            blocks.append((rule, inner, flat, queries))
-    return blocks
+        if char in '"\'':
+            i = css.index(char, i + 1) + 1
+            continue
+        if char == '{':
+            depth += 1
+        elif char == '}':
+            depth -= 1
+            if depth == 0:
+                out.append((begin, i + 1))
+                begin = i + 1
+        elif char == ';' and depth == 0:
+            out.append((begin, i + 1))
+            begin = i + 1
+        i += 1
+    return out
 
 
-def media_features(prelude):
-    return set(re.findall(r'\(\s*([a-z-]+)\s*:', prelude))
+def layout_end(css, start):
+    """The end of the last block from start in a run of blocks that name the
+    classes of the layout. The ePub build puts other sheets after it."""
+    end = start
+    for begin, stop in top_blocks(css, start):
+        if not re.search(r'\.(ix|rf[weo])\b', css[begin:stop]):
+            break
+        end = stop
+    return end
 
 
 def check_css(css, edition):
     """Return the guard faults of a built stylesheet."""
     faults = []
-    parsed = rule_list(css)
-    blocks = layout_blocks(parsed)
-    if not blocks:
+    at = layout_start(css)
+    if at < 0:
         return ['no layout rules']
-    first_rule, first_inner, first_rules, _ = blocks[0]
-    prelude = text(first_rule.prelude)
-    if first_rule.lower_at_keyword != 'media' or prelude != 'screen':
-        faults.append(f'the first block is @{first_rule.lower_at_keyword} {prelude}, not @media screen')
-    if not any(text(r.prelude) in ('table.rf', 'table.rf.rf') and any(d.lower_name == 'display' for d in declarations(r))
-               for r in first_rules):
-        faults.append('the first block does not hold the table rule')
-    for item in first_inner:
-        if item.type == 'at-rule':
-            faults.append(f'the first block holds @{item.lower_at_keyword}')
-    first_selectors = {}
-    for rule in first_rules:
+    end = layout_end(css, at)
+    site, layout = css[:at] + css[end:], css[at:end]
+    parsed = rule_list(layout)
+    rules = list(all_rules(parsed))
+    if not rules:
+        return ['no layout rules']
+    top = [rule for rule in parsed if rule.type in ('qualified-rule', 'at-rule')]
+    first = top[0]
+    if first.type != 'at-rule' or first.lower_at_keyword != 'media' or text(first.prelude) != 'screen':
+        faults.append('the first block is not @media screen')
+    for rule, heads in rules:
         selector = text(rule.prelude)
+        decls = declarations(rule)
+        names = [d.lower_name for d in decls]
+        kindle = ('media', 'amzn-kf8') in heads
+        not_kindle = ('media', 'not amzn-kf8') in heads
         if '[' in selector:
-            faults.append(f'attribute selector in the first block: {selector}')
-        first_selectors[SIZE_CLASS.sub('.SIZE', selector)] = rule
-        for decl in declarations(rule):
+            faults.append(f'attribute selector: {selector}')
+        for kind, prelude in heads:
+            if kind == 'media':
+                bad = set(re.findall(r'\(\s*([a-z-]+)\s*:', prelude)) - ALLOWED_FEATURES
+                if bad:
+                    faults.append(f'@media {prelude}: feature {", ".join(sorted(bad))}')
+            elif kind != 'supports':
+                faults.append(f'layout rules inside @{kind} {prelude}')
+        for decl in decls:
+            if VIEWPORT.search(text(decl.value)):
+                faults.append(f'{selector}: viewport unit in {decl.lower_name}')
+        generated = 'content' in names
+        if edition == 'online':
+            if heads != [('media', 'screen')]:
+                faults.append(f'{selector}: the online rules stand in one block @media screen')
+            continue
+        # The ePub guards.
+        if generated and heads != [('media', 'not amzn-kf8')]:
+            faults.append(f'{selector}: content outside @media not amzn-kf8')
+        if not_kindle and not generated:
+            faults.append(f'{selector}: a rule without generated content in @media not amzn-kf8')
+        if kindle or not is_structure(selector):
+            continue
+        for decl in decls:
             value = text(decl.value)
-            name = decl.lower_name
-            if name == 'display':
-                # flow-root keeps the formatting context of a box that is no
-                # scroll box any more. Only the boxes of the ePub around a
-                # wrapper may have it.
-                box = edition == 'epub' and selector in ('div.rfe.rfe', 'div.rfo.rfo')
-                if value not in ('flex', 'contents') and not (value == 'flow-root' and box):
-                    faults.append(f'{selector}: display: {value}')
-                continue
-            if 'flex' in name or 'flex' in value or 'calc(' in value or 'clamp(' in value:
-                continue
-            allowed = NEUTRAL.get(name, False)
-            if allowed is False or (allowed is not None and value not in allowed):
-                faults.append(f'{selector}: unguarded declaration {name}: {value}')
-    later = blocks[1:]
-    for rule, _, rules, _ in later:
-        keyword = rule.lower_at_keyword
-        prelude = text(rule.prelude)
-        if keyword == 'media' and prelude == 'amzn-kf8':
-            continue
-        if keyword == 'supports':
-            continue
-        if keyword != 'media':
-            faults.append(f'layout rules inside @{keyword} {prelude}')
-            continue
-        for item in rules:
-            selector = text(item.prelude)
-            if SIZE_CLASS.sub('.SIZE', selector) not in first_selectors:
-                faults.append(f'{prelude}: {selector} has no counterpart in the first block')
-            for decl in declarations(item):
-                if 'clamp(' not in text(decl.value):
-                    faults.append(f'{prelude}: {selector}: {decl.lower_name} without clamp()')
-    # Media features and viewport units of every layout rule.
-    for rule, _, rules, queries in blocks:
-        if rule.lower_at_keyword == 'media':
-            queries = queries + [text(rule.prelude)]
-        for query in queries:
-            bad = media_features(query) - ALLOWED_FEATURES
-            if bad:
-                faults.append(f'@media {query}: feature {", ".join(sorted(bad))}')
-        for item in rules:
-            for decl in declarations(item):
-                if VIEWPORT.search(text(decl.value)):
-                    faults.append(f'{text(item.prelude)}: viewport unit in {decl.lower_name}')
-    # Rules outside the layout blocks that touch an interlinear table.
-    layout_ids = {id(rule) for rule, _, _, _ in blocks}
-    for rule, where in all_rules(parsed, layout_ids):
-        selector = text(rule.prelude)
-        if not touches_interlinear(selector):
-            continue
-        for decl in declarations(rule):
-            if decl.lower_name in ('display', 'position', 'float', 'white-space'):
-                faults.append(f'outside the layout blocks{where}: {selector}: {decl.lower_name}')
-    # The rules of the boxes around a wrapper. master.css makes div.example,
-    # div.informaltable and div.table scroll boxes, which Chromium and
-    # Firefox do not split across pages. The ePub clips the box of an
-    # example (rfe) and shows what the box of an outer table (rfo) does not
-    # hold. Both editions keep the least width of a table with the layout
-    # out of the cell of an outer table. The Kindle block sets it all back.
-    def has(rules, selector, name, value):
-        return any(text(r.prelude) == selector and any(d.lower_name == name and text(d.value) == value
-                                                       for d in declarations(r)) for r in rules)
-    kindle_rules = [r for rule, _, rules, _ in later
-                    if rule.lower_at_keyword == 'media' and text(rule.prelude) == 'amzn-kf8' for r in rules]
-    required = [('div.rfo > table', 'width', 'calc(100%)'),
-                ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
-                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)')]
+            if decl.lower_name in SIZES:
+                for part in top_level_parts(value.replace('!important', '').strip()):
+                    if not (part.startswith('max(') or re.fullmatch(r'auto|none|inherit|initial|unset', part)):
+                        faults.append(f'{selector}: {decl.lower_name}: a length outside max(): {part}')
+            if decl.lower_name.startswith('padding') and not decl.important:
+                faults.append(f'{selector}: {decl.lower_name} without !important')
     if edition == 'epub':
-        required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible'),
-                     ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root')]
-    for selector, name, value in required:
-        if not has(first_rules, selector, name, value):
-            faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
-    if edition == 'epub':
-        for selector, name, value in [('div.rfe.rfe.rfe', 'overflow-x', 'auto'), ('div.rfo.rfo.rfo', 'overflow-x', 'auto'),
+        last = top[-1]
+        if not (last.type == 'at-rule' and last.lower_at_keyword == 'media' and text(last.prelude) == 'amzn-kf8'):
+            faults.append('the Kindle block is not the last block')
+        kindle_rules = [(r, w) for r, w in rules if w == [('media', 'amzn-kf8')]]
+        for selector, name, value in [('table.ix', 'border-collapse', 'collapse'), (KR_RULE, 'display', 'table-cell'),
+                                      ('table.ix.ix.ix tr.r > td .math-nobreak', 'display', 'inline'),
+                                      ('div.rfe.rfe.rfe', 'overflow-x', 'auto'), ('div.rfo.rfo.rfo', 'overflow-x', 'auto'),
                                       ('div.rfo.rfo.rfo > table', 'width', 'auto'),
                                       ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'width', 'auto'),
                                       ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'min-width', '0'),
                                       ('div.rfw.rfw.rfw', 'break-inside', 'avoid'),
                                       ('div.rfw.rfw.rfw', 'page-break-inside', 'avoid')]:
             if not has(kindle_rules, selector, name, value):
-                faults.append(f'the Kindle block does not set {selector} {{ {name} }} back')
-        # WebKit misplaces a table that fits on the page when the wrapper and
-        # the table both avoid a break. The @supports block lets the wrapper
-        # break, and only there: a reader without flexbox shows a plain table.
-        supports_rules = [r for rule, _, rules, _ in later if rule.lower_at_keyword == 'supports' for r in rules]
+                faults.append(f'the Kindle block lacks {selector} {{ {name}: {value} }}')
+        top_rules = [(r, w) for r, w in rules if w == []]
+        for selector, name, value in [('table.ix', 'display', 'block'), ('table.ix', 'border-collapse', 'separate'),
+                                      ('.ix .kr', 'display', 'none'), ('.ix > tr.x, .ix > tr.x > td', 'display', 'block')]:
+            if not has(top_rules, selector, name, value):
+                faults.append(f'the top level lacks {selector} {{ {name}: {value} }}')
+        supports_rules = [(r, w) for r, w in rules if w == [('supports', '(display: flex)'), ('media', 'screen')]]
+        auto = 'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix'
         for name in ('break-inside', 'page-break-inside'):
-            if not has(supports_rules, 'div.rfw.rfw', name, 'auto'):
-                faults.append(f'the @supports block lacks div.rfw.rfw {{ {name}: auto }}')
-    if edition == 'online' and any(re.search(r'\.rf[eo]\b', text(r.prelude)) and
-                                   any(d.lower_name.startswith('overflow') for d in declarations(r)) for r in first_rules):
-        faults.append('the online stylesheet changes the scroll boxes (div.rfe, div.rfo)')
+            if not has(supports_rules, auto, name, 'auto'):
+                faults.append(f'the @supports block lacks {auto} {{ {name}: auto }}')
+            if not has(supports_rules, 'div.rfo .ix.ix.ix', name, 'avoid'):
+                faults.append(f'the @supports block lacks div.rfo .ix.ix.ix {{ {name}: avoid }}')
+    # The rules that a reader needs, in the first block.
+    first_rules = [(r, w) for r, w in rules if w == [('media', 'screen')]]
+    required = [('.ix.ix', 'display', 'flow-root'), ('.ix .r', 'float', 'left'), ('.ix .k', 'display', 'inline-block'),
+                ('.ix .r, .ix .k', 'pointer-events', 'none'), ('.ix .k > .c', 'pointer-events', 'auto'),
+                ('div.rfo > table', 'width', 'calc(100%)'), ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
+                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)')]
     if edition == 'online':
-        for rule, _, _, _ in later:
-            if not (rule.lower_at_keyword == 'media' and text(rule.prelude) == 'screen'):
-                faults.append(f'the online stylesheet has @{rule.lower_at_keyword} {text(rule.prelude)}')
+        required += [('.ix.ix::after', 'content', '""')]
+    else:
+        required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible'),
+                     ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root')]
+    for selector, name, value in required:
+        if not has(first_rules, selector, name, value):
+            faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
+    if edition == 'epub' and not has([(r, w) for r, w in rules if w == [('media', 'not amzn-kf8')]],
+                                     '.ix.ix::after', 'content', '""'):
+        faults.append('the block @media not amzn-kf8 lacks the clearing rule of the box')
+    if edition == 'online' and any(re.search(r'\.rf[eo]\b', text(r.prelude)) and
+                                   any(d.lower_name.startswith('overflow') for d in declarations(r)) for r, _ in rules):
+        faults.append('the online stylesheet changes the scroll boxes (div.rfe, div.rfo)')
+    # Rules of the site that reach an example and change its layout.
+    for rule, where in all_rules(rule_list(site)):
+        selector = text(rule.prelude)
+        if not touches_interlinear(selector):
+            continue
+        for decl in declarations(rule):
+            if decl.lower_name in ('display', 'position', 'float', 'white-space'):
+                heads = ''.join(f' @{kind} {prelude}' for kind, prelude in where)
+                faults.append(f'a site rule{heads}: {selector}: {decl.lower_name}')
     return faults
-
-
-def all_rules(parsed, skip):
-    def walk(rules, where):
-        for rule in rules:
-            if id(rule) in skip:
-                continue
-            if rule.type == 'qualified-rule':
-                yield rule, where
-            elif rule.type == 'at-rule' and rule.content is not None:
-                yield from walk(tinycss2.parse_blocks_contents(rule.content, skip_whitespace=True, skip_comments=True),
-                                f'{where} @{rule.lower_at_keyword} {text(rule.prelude)}')
-    yield from walk(parsed, '')
-
-
-def touches_interlinear(selector):
-    for part in selector.split(','):
-        part = part.strip()
-        if re.search(r'interlinear|\.rfw?\b|\btr\.(jbo|gloss)\b|\.c\b', part):
-            return True
-        # A selector whose subject is a bare table element.
-        last = re.split(r'[\s>+~]+', part)[-1]
-        if re.fullmatch(r'(table|tbody|tr|td|th)(:[\w-]+(\([^)]*\))?)*', last):
-            return True
-    return False
 
 
 # The markup side.
 
-def strip_layout(element):
-    """A canonical form of a table without the layout markup."""
-    def canon(node):
-        tag = local(node)
-        names = [name for name in classes(node) if not LAYOUT_CLASS.match(name)]
-        attrs = {k: v for k, v in node.attrib.items() if k != 'class'}
-        if names:
-            attrs['class'] = ' '.join(names)
-        parts = [tag, sorted(attrs.items())]
-        kids = []
-        if node.text:
-            kids.append(node.text)
-        for child in node:
-            if local(child) == 'br' and child.get('class') is None:
-                kids.append(child.tail or '')
+def nbsp_only(node):
+    return node.text == ' ' and len(node) == 0
+
+
+def html_text(node):
+    """The text of an element outside MathML, in order."""
+    if node.text:
+        yield node.text
+    for child in node:
+        if child.tag.startswith(XHTML):
+            yield from html_text(child)
+        else:
+            yield 'M'
+        if child.tail:
+            yield child.tail
+
+
+def layout_nodes(ix):
+    """The box, its rows, their cells and the wrapper in each cell."""
+    yield ix
+    for row in ix:
+        yield row
+        for cell in row:
+            yield cell
+            if 'k' in classes(cell):
+                yield from cell
+
+
+def check_box(ix, epub):
+    """The faults of the markup of one box."""
+    faults = []
+    want = ('table', 'tr', 'td') if epub else ('div', 'div', 'span')
+    if local(ix) != want[0] or ix.get('role') != 'table':
+        faults.append(f'a box is not {want[0]}[role=table]')
+    names = classes(ix)
+    if names[:1] != ['ix'] or not all(BOX_CLASS.match(name) for name in names[1:]):
+        faults.append(f'a box has the classes {names}')
+    if not epub and any(re.match(r'[ghk]\d', name) for name in names):
+        faults.append('an online box has a size class')
+    if ix.text or any(row.tail for row in ix):
+        faults.append('white space or text between the rows of a box')
+    rows = list(ix)
+    words = [row for row in rows if 'r' in classes(row)]
+    if not words:
+        faults.append('a box without word rows')
+        return faults
+    if ('s' in names) != (len(words) == 1):
+        faults.append('the class s does not match the count of word rows')
+    kinds = []
+    width = max(len([cell for cell in row if 'k' in classes(cell)]) for row in words)
+    spanning = 0
+    for index, row in enumerate(rows):
+        row_names = classes(row)
+        if local(row) != want[1] or row.get('role') != 'row':
+            faults.append(f'a row is not {want[1]}[role=row]')
+        if set(row_names) & OLD_CLASSES:
+            faults.append(f'a row keeps a class of the old table: {row_names}')
+        if 'r' not in row_names:
+            if row_names != ['x'] or len(row) != 1:
+                faults.append(f'a row of the classes {row_names}')
                 continue
-            if local(child) in ('span', 'div') and 'c' in classes(child):
-                if child.text:
-                    kids.append(child.text)
-                for grand in child:
-                    if local(grand) == 'br' and grand.get('class') is None:
-                        kids.append(grand.tail or '')
-                    else:
-                        kids.append(canon(grand))
-                        if grand.tail:
-                            kids.append(grand.tail)
-                if child.tail:
-                    kids.append(child.tail)
+            cell = row[0]
+            if local(cell) != ('td' if epub else 'div') or cell.get('role') != 'cell' or cell.get('class') is not None:
+                faults.append('the cell of a row of full width has the wrong form')
+            if epub and cell.get('colspan') != str(width + (1 if any(len(r) and 'kr' in classes(r[0]) for r in words) else 0)):
+                faults.append(f'the cell of a row of full width spans {cell.get("colspan")} columns')
+            if row is not rows[-1] and 'r' in classes(rows[index + 1]):
+                faults.append('a row of full width before a word row')
+            continue
+        kind = [name for name in ('j', 'g') if name in row_names]
+        rest = [name for name in row_names if name not in ('r', 'j', 'g', 'f')]
+        if row_names[:1] != ['r'] or len(kind) != 1 or not all(ROOM_CLASS.match(name) for name in rest):
+            faults.append(f'a word row has the classes {row_names}')
+        kinds.append(kind[0] if kind else '?')
+        if ('f' in row_names) != (row is not words[-1]):
+            faults.append('the class f is not on each word row but the last')
+        if (row.text or '') or any(cell.tail for cell in row):
+            faults.append('white space or text between the cells of a row')
+        for position, cell in enumerate(row):
+            cell_names = classes(cell)
+            if cell_names == ['kr']:
+                spanning += 1
+                if not epub or position != 0 or cell.get('aria-hidden') != 'true' or cell.get('role') is not None \
+                        or not nbsp_only(cell) or local(cell) != 'td':
+                    faults.append('a cell td.kr has the wrong form')
                 continue
-            kids.append(canon(child))
-            if child.tail:
-                kids.append(child.tail)
-        merged = []
-        for kid in kids:
-            if isinstance(kid, str):
-                if merged and isinstance(merged[-1], str):
-                    merged[-1] += kid
-                else:
-                    merged.append(kid)
+            if local(cell) != want[2] or cell.get('role') != 'cell':
+                faults.append(f'a cell is not {want[2]}[role=cell]')
+            if cell_names[:1] != ['k'] or not all(CELL_CLASS.match(name) for name in cell_names[1:]):
+                faults.append(f'a cell has the classes {cell_names}')
+            if (cell.text or '') or len(cell) != 1 or cell[0].tail:
+                faults.append('a cell holds more than its text')
+                continue
+            content = cell[0]
+            if local(content) != 'span' or classes(content) not in (['c'], ['z']):
+                faults.append('a cell does not hold span.c or span.z')
+            elif classes(content) == ['z']:
+                if content.text or len(content):
+                    faults.append('an empty cell span.z is not empty')
             else:
-                merged.append(kid)
-        merged = [' '.join(k.split()) if isinstance(k, str) else k for k in merged]
-        merged = [k for k in merged if k != '']
-        parts.append(merged)
-        return parts
-    return canon(element)
+                whole = ''.join(html_text(content))
+                last = content[-1].tail if len(content) else content.text
+                if not whole.strip():
+                    faults.append('a cell text span.c without text')
+                elif not (last or '').endswith(' ') or (last or '').endswith('  ') or whole[:1] in ' \t\n\r':
+                    faults.append(f'a cell text does not end with one space: {whole!r}')
+                if re.search(r'[ \t\n\r]{2}|[\t\n\r]', whole):
+                    faults.append(f'a cell text has a run of white space: {whole!r}')
+    # The cell td.kr: over each Lojban row and the gloss rows after it, or
+    # over all word rows of a box with more than one Lojban row.
+    if epub:
+        lojban = [row for row in words if 'j' in classes(row)]
+        expect = []
+        if len(lojban) > 1:
+            expect = [(words[0], len(words))]
+        else:
+            for index, row in enumerate(words):
+                if 'j' not in classes(row):
+                    continue
+                count = 1
+                while index + count < len(words) and 'j' not in classes(words[index + count]):
+                    count += 1
+                if count > 1:
+                    expect.append((row, count))
+        got = [(row, int(row[0].get('rowspan', '0'))) for row in words if len(row) and classes(row[0]) == ['kr']]
+        if got != expect or spanning != len(expect):
+            faults.append(f'the cells td.kr span {[count for _, count in got]}, expected {[count for _, count in expect]}')
+    if any(a == 'g' and b == 'j' for a, b in zip(kinds, kinds[1:])):
+        faults.append('a box holds more than one printed line')
+    for node in ix.iter():
+        if set(classes(node)) & {'interlinear-gloss', 'interlinear-gloss-itemized'}:
+            faults.append('an element of a box keeps the class of an interlinear table')
+    return faults
 
 
 def check_markup(build, base=None):
     faults = []
-    counts = {}
     for name in ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub'):
         folder = build / name
         if not folder.is_dir():
             continue
+        epub = name == 'epub'
         css = (folder / 'final.css').read_text(encoding='utf-8')
         rules = selector_classes(css)
-        tables = plain = 0
+        count = plain = spanned = 0
         for path, root in pages(folder):
             where = f'{name}/{path.relative_to(folder)}'
             parents = {child: parent for parent in root.iter() for child in parent}
-            previous = None
             for table in interlinear_tables(root):
-                before, previous = previous, table
-                for node in table.iter():
+                if word_rows(table):
+                    plain += 1
+                    faults.append(f'{where}: a table with word rows has no layout')
+            for ix in boxes(root):
+                count += 1
+                label = example_label(ix, parents)
+                for node in ix.iter():
                     # MathML keeps its own style attributes (mtd in an
                     # equation row), which the base has too.
                     if node.get('style') is not None and node.tag.startswith(XHTML):
-                        faults.append(f'{where}: a style attribute in an interlinear table')
-                if not word_rows(table):
+                        faults.append(f'{where}: {label}: a style attribute in an example')
+                for node in layout_nodes(ix):
+                    for cls in classes(node):
+                        if cls not in rules:
+                            faults.append(f'{where}: {label}: class {cls} has no rule')
+                faults += [f'{where}: {label}: {fault}' for fault in check_box(ix, epub)]
+                spanned += sum(1 for row in ix if len(row) and classes(row[0]) == ['kr'])
+                # The wrapper and the boxes around it: rfw on the wrapper,
+                # rfe on a div.example (the ePub only), rfo on a
+                # div.informaltable or div.table.
+                wrapper = parents.get(ix)
+                if wrapper is None or local(wrapper) != 'div' or not {'informaltable', 'rfw'} <= set(classes(wrapper)):
+                    faults.append(f'{where}: {label}: a box is not in a wrapper div.informaltable.rfw')
                     continue
-                if 'rf' not in classes(table):
-                    plain += 1
-                    faults.append(f'{where}: a table with word rows has no layout')
-                    continue
-                tables += 1
-                # The boxes around the wrapper: rfe on a div.example (the ePub
-                # only), rfo on a div.informaltable or div.table.
-                node = parents.get(parents.get(table))
+                for cls in classes(wrapper):
+                    if cls not in rules and cls not in ('informaltable',):
+                        faults.append(f'{where}: {label}: class {cls} has no rule')
+                node = parents.get(wrapper)
                 while node is not None:
                     names = set(classes(node))
-                    if local(node) == 'div' and 'example' in names and ('rfe' in names) != (name == 'epub'):
-                        faults.append(f'{where}: an example around a table has the wrong class rfe')
+                    if local(node) == 'div' and 'example' in names and ('rfe' in names) != epub:
+                        faults.append(f'{where}: {label}: an example around a box has the wrong class rfe')
                     if local(node) == 'div' and names & {'informaltable', 'table'} and 'rfo' not in names:
-                        faults.append(f'{where}: an outer table box around a table has no class rfo')
+                        faults.append(f'{where}: {label}: an outer table box around a box has no class rfo')
                     node = parents.get(node)
-                # Rows that lie over each other must pair word by word, so a
-                # Lojban row never follows a gloss row in one table.
-                kinds = [next(iter(WORD_ROWS & set(classes(row)))) for row in word_rows(table)]
-                if any(a == 'gloss' and b == 'jbo' for a, b in zip(kinds, kinds[1:])):
-                    faults.append(f'{where}: a table holds more than one printed line')
-                if 'rfs' in classes(table):
-                    # A split part starts a printed line: its first word row
-                    # is a jbo row, and the table before it ends with a gloss
-                    # row.
-                    first = word_rows(table)[:1]
-                    last = word_rows(before)[-1:] if before is not None else []
-                    if not split_follows(table, parents):
-                        faults.append(f'{where}: a split part does not follow the wrapper of an interlinear table')
-                    elif not (first and 'jbo' in classes(first[0]) and last and 'gloss' in classes(last[0])):
-                        faults.append(f'{where}: a split part does not start a printed line')
-                nodes = [table] + table_rows(table) + [cell for row in word_rows(table) for cell in row]
-                for node in nodes:
-                    for cls in classes(node):
-                        if re.match(r'\A(m\d+|w\d+|n\d+|[de]\d+-\d+|[ghk]\d+-\d+)\Z', cls) and cls not in rules:
-                            faults.append(f'{where}: class {cls} has no rule')
-        counts[name] = (tables, plain)
-        print(f'{name}: {tables} tables with the layout, {plain} left plain')
+        print(f'{name}: {count} examples with the layout, {plain} left plain, {spanned} cells td.kr')
+        if not count:
+            faults.append(f'{name}: no example has the layout')
     # The ePub does not join, so its pages keep the pairs of the source. The
     # online pages of the same name must have the same word columns.
     if (build / 'xhtml_section_chunks').is_dir() and (build / 'epub').is_dir():
@@ -419,30 +560,66 @@ def check_markup(build, base=None):
     return faults
 
 
-def split_follows(table, parents):
-    """A split part sits in a wrapper right after the wrapper of a table."""
-    wrapper = parents.get(table)
-    outer = parents.get(wrapper) if wrapper is not None else None
-    if outer is None:
-        return False
-    siblings = list(outer)
-    index = siblings.index(wrapper)
-    return index > 0 and any(True for _ in interlinear_tables(siblings[index - 1]))
+def example_label(node, parents):
+    while node is not None:
+        if node.get('id') and 'example' in classes(node):
+            return node.get('id')
+        node = parents.get(node)
+    return 'an example'
 
 
-def rejoin(tables):
-    """The tables with each split part (class rfs) put back into the table
-    before it. Only a split may differ from the base."""
+def canon_rows(unit):
+    """A canonical form of the rows of a box or a plain table, without the
+    layout markup: for each row its kind, language and the canonical form
+    of each cell."""
     out = []
-    for table in tables:
-        if 'rfs' in classes(table) and out:
-            into = out[-1]
-            body = next((child for child in into if local(child) == 'tbody'), into)
-            for row in table_rows(table):
-                body.append(copy.deepcopy(row))
+    for kind, cells, row in unit_rows(unit):
+        if kind == 'other':
+            content = cells[0] if len(cells) == 1 else row
+            out.append(('other', canon_content(content)))
         else:
-            out.append(copy.deepcopy(table))
+            out.append((kind, row.get('lang'), row.get(XML_LANG), [canon_content(cell) for cell in cells]))
     return out
+
+
+def canon_content(cell):
+    """The content of a cell: the text and the inline elements, without the
+    wrapper span.c or span.z, the forced breaks, and white space. A
+    paragraph and a span are the same here (an itemized cell), and an empty
+    element shows nothing."""
+    def canon(node):
+        tag = local(node)
+        tag = 'span' if tag == 'p' else tag
+        names = [name for name in classes(node)]
+        attrs = sorted((k, v) for k, v in node.attrib.items() if k != 'class')
+        return [tag, names, attrs, children(node)]
+
+    def children(node):
+        kids = []
+        if node.text:
+            kids.append(node.text)
+        for child in node:
+            if local(child) == 'br' and child.get('class') is None:
+                pass
+            elif local(child) in ('span', 'div') and classes(child) in (['c'], ['z']):
+                kids.extend(children(child))
+            else:
+                part = canon(child)
+                # An empty span or paragraph (an empty itemized cell) shows
+                # nothing.
+                if part[3] or part[0] != 'span' or part[2]:
+                    kids.append(part)
+            if child.tail:
+                kids.append(child.tail)
+        merged = []
+        for kid in kids:
+            if isinstance(kid, str) and merged and isinstance(merged[-1], str):
+                merged[-1] += kid
+            else:
+                merged.append(kid)
+        merged = [' '.join(k.split()) if isinstance(k, str) else k for k in merged]
+        return [k for k in merged if k != '']
+    return children(cell)
 
 
 def cell_text(cell):
@@ -451,17 +628,18 @@ def cell_text(cell):
 
 def page_columns(root):
     """The word columns of a page, in order: for each printed line of each
-    interlinear table, for each cell position, the texts of its word rows.
-    A row shorter than its line gives an empty text. A printed line is a run
-    of jbo rows and the gloss rows after it."""
+    example, for each cell position, the texts of its word rows. A row
+    shorter than its line gives an empty text. A printed line is a run of
+    Lojban rows and the gloss rows after it."""
     out = []
-    for table in interlinear_tables(root):
+    for unit in examples(root):
         lines = []
-        for row in word_rows(table):
-            kind = 'jbo' if 'jbo' in classes(row) else 'gloss'
+        for kind, cells, _ in unit_rows(unit):
+            if kind == 'other':
+                continue
             if not lines or (kind == 'jbo' and lines[-1][-1][0] == 'gloss'):
                 lines.append([])
-            lines[-1].append((kind, [cell_text(c) for c in row if local(c) in ('td', 'th')]))
+            lines[-1].append((kind, [cell_text(c) for c in cells]))
         for line in lines:
             width = max(len(cells) for _, cells in line)
             for i in range(width):
@@ -495,6 +673,8 @@ def compare_columns(head, base, name):
 
 
 def compare_epub(head, base):
+    """Each base table equals the boxes that replace it: one box, or the
+    boxes of its printed lines after a split, in order."""
     faults = []
     head_pages = {path.relative_to(head): root for path, root in pages(head)}
     base_pages = {path.relative_to(base): root for path, root in pages(base)}
@@ -502,15 +682,21 @@ def compare_epub(head, base):
         faults.append(f'epub: the pages differ: {sorted(set(head_pages) ^ set(base_pages))[:5]}')
     compared = 0
     for name in sorted(set(head_pages) & set(base_pages)):
-        new = [strip_layout(t) for t in rejoin(list(interlinear_tables(head_pages[name])))]
-        old = [strip_layout(t) for t in interlinear_tables(base_pages[name])]
-        if len(new) != len(old):
-            faults.append(f'epub/{name}: {len(new)} interlinear tables, the base has {len(old)}')
-            continue
-        for index, (a, b) in enumerate(zip(new, old)):
+        new = [canon_rows(unit) for unit in examples(head_pages[name])]
+        old = [canon_rows(unit) for unit in examples(base_pages[name])]
+        at = 0
+        for index, rows in enumerate(old):
             compared += 1
-            if a != b:
+            got = []
+            while at < len(new) and len(got) < len(rows):
+                got += new[at]
+                at += 1
+            if got != rows:
                 faults.append(f'epub/{name}: table {index + 1} differs from the base')
+                break
+        else:
+            if at != len(new):
+                faults.append(f'epub/{name}: {len(new) - at} examples more than the base')
     print(f'epub: {compared} interlinear tables compared with the base')
     return faults
 
@@ -541,35 +727,42 @@ def compare_targets(head, base, name):
 
 # Self-test of the css check.
 
+def first_padding_without_important(css):
+    return re.sub(r'(\.ix \.k \{[^}]*?padding: [^;]*?) !important;', r'\1;', css, count=1)
+
+
 MUTATIONS = [
+    # The three ePub guards.
+    ('a length outside max()', lambda c: re.sub(r'width: max\((calc\([^;]*?\)), 0px\);', r'width: \1;', c, count=1)),
+    ('a padding without !important', first_padding_without_important),
+    ('content outside @media not amzn-kf8', lambda c: c.replace(
+        '@media not amzn-kf8 {\n  .ix.ix::after { content: ""; display: block; clear: both; }\n}\n', '', 1).replace(
+        '  .ix .r, .ix .k {', '  .ix.ix::after { content: ""; display: block; clear: both; }\n  .ix .r, .ix .k {', 1)),
+    # The blocks.
     ('first block not @media screen', lambda c: c.replace('@media screen {\n  div.rfw.rfw', '@media all {\n  div.rfw.rfw', 1)),
-    ('at-rule in the first block', lambda c: c.replace('  table.rf > tbody', '  @supports (display: flex) { table.rf { gap: 0; } }\n  table.rf > tbody', 1)),
-    ('attribute selector', lambda c: c.replace('  table.rf > tbody', '  table.rf[class] { padding-left: calc(1px); }\n  table.rf > tbody', 1)),
-    ('display block', lambda c: c.replace('table.rf > tbody { display: contents; }', 'table.rf > tbody { display: block; }', 1)),
-    ('unguarded length', lambda c: c.replace('table.rf tr.x { display: flex;', 'table.rf tr.x { width: 100%; display: flex;', 1)),
-    ('unguarded padding', lambda c: re.sub(r'(table\.rf td\.w\d+ \{ flex-basis: calc\([^)]*\);)', r'\1 padding-left: 2px;', c, count=1)),
-    ('position outside', lambda c: c + '\ntable.interlinear-gloss tr { position: relative; }\n'),
-    ('white-space outside', lambda c: c + '\n@media screen { table.interlinear-gloss td { white-space: nowrap; } }\n'),
-    ('later block without clamp', lambda c: re.sub(r'(@media screen and \(orientation: portrait\) and \(max-device-width: 500px\) \{\n  [^\n]*?)\{ ',
-                                                     r'\1{ margin-top: calc(1px); ', c, count=1)),
-    ('later block without counterpart', lambda c: c.replace('@media screen and (orientation: portrait) {\n',
-                                                            '@media screen and (orientation: portrait) {\n  table.rf.h2-100 tr.q { margin-left: clamp(0px, 1px, 2px); }\n', 1)),
-    ('viewport unit', lambda c: re.sub(r'(table\.rf\.k\d+-\d+ tr\.o \{ margin-left: clamp\()-100%', r'\1-100vh', c, count=1)),
-    ('no example scroll box rule', lambda c: c.replace('div.rfe.rfe { overflow: clip visible; display: flow-root; }', '', 1)),
-    ('no flow-root on the example box', lambda c: c.replace('div.rfe.rfe { overflow: clip visible; display: flow-root; }', 'div.rfe.rfe { overflow: clip visible; }', 1)),
-    ('no flow-root on the outer box', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible visible; }', 1)),
-    ('flow-root on another element', lambda c: c.replace('table.rf > tbody { display: contents; }', 'table.rf > tbody { display: contents; }\n  div.example-contents { display: flow-root; }', 1)),
-    ('wrapper rule in the first block', lambda c: c.replace('div.rfo > table { width: calc(100%); }', 'div.rfo > table { width: calc(100%); }\n  div.rfw.rfw.rfw.rfw { break-inside: auto; page-break-inside: auto; }', 1)),
-    ('no wrapper rule in @supports', lambda c: c.replace('    div.rfw.rfw { break-inside: auto; page-break-inside: auto; }\n', '', 1)),
-    ('no Kindle wrapper break reset', lambda c: c.replace(' break-inside: avoid; page-break-inside: avoid; }\n  div.rfe.rfe.rfe', ' }\n  div.rfe.rfe.rfe', 1)),
-    ('no Kindle example reset', lambda c: c.replace('div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }', '', 1)),
-    ('no outer table width', lambda c: c.replace('div.rfo > table { width: calc(100%); }', '', 1)),
-    ('no wrapper width in a cell', lambda c: c.replace('div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }', '', 1)),
-    ('one-value overflow on another rule', lambda c: c.replace('div.rfo > table { width: calc(100%); }', 'div.rfo > table { width: calc(100%); overflow: visible; }', 1)),
-    ('outer box visible in one value', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible; display: flow-root; }', 1)),
-    ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: clip visible; display: flow-root; }', 1)),
-    ('no Kindle wrapper reset', lambda c: c.replace('div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }', '', 1)),
+    ('a rule in @media not amzn-kf8', lambda c: c.replace('@media not amzn-kf8 {\n', '@media not amzn-kf8 {\n  .ix .r { float: left; }\n', 1)),
+    ('the Kindle block not last', lambda c: c + '.ix .kr { display: none; }\n'),
+    ('no Kindle rule for td.kr', lambda c: c.replace(f'  {KR_RULE} {{ display: table-cell; }}\n', '', 1)),
+    ('no hidden td.kr', lambda c: c.replace('.ix .kr { display: none; }\n', '', 1)),
+    ('no top-level table rule', lambda c: c.replace(
+        'table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n', '', 1)),
+    ('no clearing rule', lambda c: c.replace('  .ix.ix::after { content: ""; display: block; clear: both; }\n', '', 1)),
+    ('no pointer rule', lambda c: c.replace('  .ix .r, .ix .k { pointer-events: none; }\n', '', 1)),
+    ('no page break rule', lambda c: c.replace('    div.rfo .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }\n', '', 1)),
+    ('attribute selector', lambda c: c.replace('  .ix .r, .ix .k {', '  .ix[class] { color: red; }\n  .ix .r, .ix .k {', 1)),
+    ('viewport unit', lambda c: re.sub(r'(clamp\()-100%', r'\1-100vh', c, count=1)),
     ('height feature', lambda c: c.replace('@media screen and (orientation: portrait) {', '@media screen and (min-height: 600px) {', 1)),
+    # The boxes around an example.
+    ('no example scroll box rule', lambda c: c.replace('  div.rfe.rfe { overflow: clip visible; display: flow-root; }\n', '', 1)),
+    ('no flow-root on the outer box', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible visible; }', 1)),
+    ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible;', 'div.rfo.rfo { overflow: clip visible;', 1)),
+    ('no outer table width', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '', 1)),
+    ('no wrapper width in a cell', lambda c: c.replace('  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n', '', 1)),
+    ('no Kindle wrapper reset', lambda c: c.replace('  div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }\n', '', 1)),
+    ('no Kindle wrapper break reset', lambda c: c.replace(' break-inside: avoid; page-break-inside: avoid; }\n  div.rfe.rfe.rfe', ' }\n  div.rfe.rfe.rfe', 1)),
+    # A rule of the site that reaches the structure.
+    ('white-space outside', lambda c: c.replace('table td {', 'td { white-space: nowrap; }\ntable td {', 1)),
+    ('float outside', lambda c: c.replace('table td {', 'div.example-contents .k { float: right; }\ntable td {', 1)),
 ]
 
 
@@ -584,7 +777,7 @@ def self_test(css):
         elif not check_css(broken, 'epub'):
             failures.append(f'{name}: the check accepts the broken stylesheet')
         else:
-            print(f'rejects: {name}')
+            print(f'rejects: {name}: {check_css(broken, "epub")[0]}')
     return failures
 
 
@@ -599,6 +792,7 @@ def sample_stylesheet():
         <tr class="gloss"><td>I</td><td>one-or-more-specific-things-each-of-which-I-describe-as</td><td>dog.</td></tr>
         <tr class="informalequation"><td colspan="3">x</td></tr></table></div></div></div></body></html>})
       InterlinearReflow.transform!(doc, :epub)
+      InterlinearReflow.restructure!(doc, :epub)
       usage = InterlinearReflow::Usage.new
       usage.add_document(doc, 'sample')
       print "table td { border-left: 1px dotted grey; }\n" + InterlinearReflow.stylesheet(usage, :epub)

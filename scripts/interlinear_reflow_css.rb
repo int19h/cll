@@ -5,10 +5,18 @@
 #   ruby scripts/interlinear_reflow_css.rb online|epub DIR
 #
 # The command reads every page in DIR after the HTML cleanup, collects the
-# layout classes of the interlinear tables, and appends the rules for them
-# to DIR/final.css. Every number comes from InterlinearReflow::Config.
+# layout classes of the examples, and appends the rules for them to
+# DIR/final.css. Every number comes from InterlinearReflow::Config.
 # The command stops if a table with word rows was left plain, because the
 # measuring code did not know its content.
+#
+# The layout ("structure I"): a box (.ix) holds the word rows (.r). Each
+# row is a float of the full width, and each row except the last (.f) has a
+# right margin of -100%, so all rows share one place. A cell (.k) is an
+# inline block with the width of its column, so the cells of a row wrap
+# like words, at the same places in each row. The room classes give each
+# row the room of the rows above and below it, and the size switch puts
+# the rows below each other where a column is too narrow.
 require 'nokogiri'
 require 'set'
 require_relative 'interlinear_reflow'
@@ -24,7 +32,7 @@ module InterlinearReflow
       @widths = Set.new
       # Room classes: [:d, R, A], [:e, R, B] and [:n, R, B, N].
       @rooms = Set.new
-      # The room classes of the tables of each m class and size class.
+      # The room classes of the boxes of each m class and size class.
       @groups = Hash.new { |hash, key| hash[key] = Set.new }
       @plain = []
       @tables = 0
@@ -33,34 +41,37 @@ module InterlinearReflow
     def add_document(document, name)
       document.xpath('//*[local-name()="table"]').each do |table|
         next unless InterlinearReflow.interlinear_table?(table)
+        next unless InterlinearReflow.rows(table).any? { |row| InterlinearReflow.word_row?(row) }
 
-        word_rows = InterlinearReflow.rows(table).select { |row| InterlinearReflow.word_row?(row) }
-        next if word_rows.empty?
-
-        unless InterlinearReflow.classes(table).include?('rf')
-          @plain << "#{name}: #{InterlinearReflow.table_label(table)}"
-          next
-        end
+        @plain << "#{name}: #{InterlinearReflow.table_label(table)}"
+      end
+      document.xpath('//*[contains(concat(" ", normalize-space(@class), " "), " ix ")]').each do |box|
         @tables += 1
-        add_table(table, word_rows, name)
+        add_box(box, name)
       end
     end
 
-    def add_table(table, word_rows, name)
-      table_classes = InterlinearReflow.classes(table) - %w[interlinear-gloss interlinear-gloss-itemized rf]
+    def add_box(box, name)
       used = Set.new
-      word_rows.each do |row|
-        row_classes = InterlinearReflow.classes(row) - %w[jbo gloss w o]
+      box.element_children.each do |row|
+        row_classes = InterlinearReflow.classes(row)
+        next if row_classes == ['x']
+        raise Error, "#{name}: a row of class #{row_classes.join(' ')} in an example" unless row_classes.include?('r')
+
         below = nil
-        row_classes.each do |cls|
+        (row_classes - %w[r j g f]).each do |cls|
           case cls
           when /\Ad(\d+)-(\d+)\z/ then used << [:d, $1.to_i, $2.to_i]
           when /\Ae(\d+)-(\d+)\z/ then used << (below = [:e, $1.to_i, $2.to_i])
           else raise Error, "#{name}: unknown row class #{cls}"
           end
         end
-        InterlinearReflow.cells(row).each do |cell|
-          InterlinearReflow.classes(cell).each do |cls|
+        row.element_children.each do |cell|
+          cell_classes = InterlinearReflow.classes(cell)
+          next if cell_classes == ['kr'] && cell.name == 'td'
+          raise Error, "#{name}: a cell of class #{cell_classes.join(' ')} in an example" unless cell_classes.include?('k')
+
+          (cell_classes - ['k']).each do |cls|
             case cls
             when /\Aw(\d+)\z/ then @widths << $1.to_i
             when /\An(\d+)\z/
@@ -73,15 +84,14 @@ module InterlinearReflow
         end
       end
       @rooms.merge(used)
-      table_classes.each do |cls|
-        # s: a single-column table. rfs: a part split off the table before
-        # it. Neither has rules of its own.
-        if %w[s rfs].include?(cls)
+      (InterlinearReflow.classes(box) - ['ix']).each do |cls|
+        # s: a box with one word row. It has a fixed rule.
+        if cls == 's'
           next
         elsif cls.match?(/\Am\d+\z/) || InterlinearReflow.parse_size_class(cls)
           @groups[cls].merge(used)
         else
-          raise Error, "#{name}: unknown table class #{cls}"
+          raise Error, "#{name}: unknown box class #{cls}"
         end
       end
     end
@@ -114,36 +124,41 @@ module InterlinearReflow
 
   def cell_padding = em(2 * Config::CELL_PADDING_EM)
 
-  # The rules of one switch group. neg is negative when the rows share one
-  # place, and pos is its opposite.
-  def group_rules(selector, neg, pos, rooms)
-    rules = [
-      "#{selector} tr.o { margin-left: #{switch('-100% + 1px', neg, '0px')}; }",
-      "#{selector} tr.w > td { padding-right: " \
-      "#{switch(em(Config::CELL_PADDING_EM), neg, em(Config::BELOW_RIGHT_PADDING_EM), from_high: true)}; }"
-    ]
-    rooms.sort.each do |kind, rows, lines, count|
+  # The top or bottom padding of a cell: the padding of its text, and the
+  # room of the other rows.
+  def room_padding(value) = "calc(#{em(Config::TEXT_PADDING_EM)} + #{value})"
+
+  def room_rules(box, rooms)
+    rooms.sort.map do |kind, rows, lines, count|
       case kind
-      when :d
-        rules << "#{selector} tr.d#{rows}-#{lines} > td { padding-top: #{switch('0px', pos, room(rows, lines))}; }"
-      when :e
-        rules << "#{selector} tr.e#{rows}-#{lines} > td { padding-bottom: #{switch('0px', pos, room(rows, lines))}; }"
+      when :d then "#{box} .r.d#{rows}-#{lines} > .k { padding-top: #{yield(room(rows, lines))}; }"
+      when :e then "#{box} .r.e#{rows}-#{lines} > .k { padding-bottom: #{yield(room(rows, lines))}; }"
       when :n
-        rules << "#{selector} tr.e#{rows}-#{lines} > td.n#{count} { padding-bottom: " \
-                 "#{switch('0px', pos, room(rows, lines - count + 1))}; }"
+        "#{box} .r.e#{rows}-#{lines} > .k.n#{count} { padding-bottom: #{yield(room(rows, lines - count + 1))}; }"
       end
     end
-    rules
+  end
+
+  # The rules of one switch group. neg is negative when the rows share one
+  # place, and pos is its opposite. Where the rows are below each other,
+  # each row but the last loses its negative margin, a cell gets the right
+  # padding of a box with one row, and the room rules give no room.
+  def group_rules(box, neg, pos, rooms)
+    pad = em(Config::CELL_PADDING_EM)
+    [
+      "#{box} .r.f { margin-right: #{switch('-100%', neg, '0px')}; }",
+      "#{box} .k { padding-right: #{switch('0em', neg, pad, from_high: true)}; }"
+    ] + room_rules(box, rooms) { |value| room_padding(switch('0px', pos, value)) }
   end
 
   def width_threshold(width)
     "#{width}ch + #{cell_padding} + #{Config::THRESHOLD_EXTRA_PX}px"
   end
 
-  def width_group(selector, width, rooms)
+  def width_group(box, width, rooms)
     neg = "(#{width_threshold(width)} - 100%)"
     pos = "(100% - #{width}ch - #{cell_padding} - #{Config::THRESHOLD_EXTRA_PX}px)"
-    group_rules(selector, neg, pos, rooms)
+    group_rules(box, neg, pos, rooms)
   end
 
   def size_group(name, rooms)
@@ -151,7 +166,7 @@ module InterlinearReflow
     factor = Config::BLOCKS.find { |block| block[:family] == family }.fetch(:factor)
     neg = "max(#{width}ch - 100%, #{em(height)} - #{factor}%)"
     pos = "min(100% - #{width}ch, #{factor}% - #{em(height)})"
-    group_rules("table.rf.#{name}", neg, pos, rooms)
+    group_rules(".ix.#{name}", neg, pos, rooms)
   end
 
   def m_number(name) = name[1..].to_i
@@ -163,139 +178,239 @@ module InterlinearReflow
     end
   end
 
-  def block(media, rules)
-    "@media #{media} {\n#{rules.map { |rule| "  #{rule}\n" }.join}}\n"
+  def block(media, rules, indent = '')
+    "#{indent}@media #{media} {\n#{rules.map { |rule| "#{indent}  #{rule}\n" }.join}#{indent}}\n"
   end
 
-  # The whole stylesheet of an edition.
-  def stylesheet(usage, edition)
-    online = edition == :online
-    color = online ? 'grey' : 'currentColor'
+  # The fixed rules of the structure. The class twice on the box beats the
+  # rules of master.css for "div.example-contents div" and
+  # "div.example-contents table".
+  def structure_rules(edition)
     gap = em(Config::LINE_GAP_EM)
     line = em(Config::LINE_HEIGHT_EM)
     pad = em(Config::TEXT_PADDING_EM)
-    wrapper = online ? '' : ' overflow: clip visible;'
-    first = [
-      # The margin below the last wrapped line moves to the wrapper, whose
-      # plain margin is 0 everywhere. A table outside an example (the
-      # catalogue of selma'o) keeps its plain margin of 0.4em. The class
-      # twice: master.css sets the margin of "div.example-contents div".
-      "div.rfw.rfw { overflow-x: auto; overflow-y: hidden;#{wrapper} min-width: calc(#{em(Config::WRAPPER_MIN_WIDTH_EM)}); " \
-      "margin-bottom: calc(-#{gap}); }",
-      # The class twice: master.css sets the padding and the margin of
-      # "div.example-contents table" to 0, which beats a single class.
-      'table.rf.rf { display: flex; flex-wrap: wrap; align-content: flex-start; text-align: left; ' \
-      "padding-left: calc(1px); break-inside: avoid; page-break-inside: avoid; }",
-      'table.rf > tbody { display: contents; }',
-      'table.rf tr.w { display: flex; flex-wrap: wrap; align-content: flex-start; flex-grow: 0; flex-shrink: 0; ' \
-      'flex-basis: calc(100%); min-width: calc(0px); margin-right: calc(-1px); box-sizing: border-box; ' \
-      'font-style: normal; font-weight: normal; }',
-      'table.rf tr.w > td { display: flex; flex-grow: 0; flex-shrink: 0; align-items: flex-start; ' \
-      'box-sizing: border-box; min-width: calc(0px); max-width: clamp(0px, 100%, 100%); ' \
-      "padding-top: calc(0em); padding-bottom: calc(0em); margin-left: calc(-1px); margin-bottom: calc(#{gap}); " \
-      'border-left-style: dotted; border-right-style: dotted; border-left-width: calc(1px); border-right-width: calc(1px); ' \
-      "border-left-color: #{color}; border-right-color: #{color}; break-inside: avoid; page-break-inside: avoid; }",
-      "table.rf tr.w > td > .c { flex: none; z-index: 1; line-height: calc(#{line}); min-height: calc(#{line}); " \
-      "padding-top: calc(#{pad}); padding-bottom: calc(#{pad}); max-width: calc(100% + #{cell_padding}); " \
-      'overflow-wrap: break-word; }',
-      'table.rf.s tr.w > td > .c { max-width: calc(100%); }',
-      'table.rf tr.jbo > td > .c { font-style: italic; }',
-      'table.rf tr.gloss > td > .c { font-weight: bold; }',
+    side = em(Config::CELL_PADDING_EM)
+    math = em(Config::MATH_LINE_MARGIN_EM)
+    border = edition == :online ? '1px dotted grey' : '1px dotted'
+    rules = [
+      # The box keeps an example whole at a page break. An ePub reader that
+      # reads the @supports block below lets it break between two wrapped
+      # lines. A reader that drops that block cuts an example by the order of
+      # its elements, and a cut in a paired example would put glosses under
+      # the wrong words.
+      '.ix.ix { display: flow-root; text-align: left; padding-left: 1px; margin: 0; ' \
+      'break-inside: avoid; page-break-inside: avoid; }',
+      '.ix.ix::after { content: ""; display: block; clear: both; }',
+      # widows and orphans: with the default of 2, Chromium moves the line
+      # before the last one to the next page in a row that has one line more
+      # than the other rows, and the rows then break at different lines.
+      ".ix .r { display: block; float: left; width: 100%; box-sizing: border-box; font-style: normal; " \
+      "font-weight: normal; line-height: #{line}; widows: 1; orphans: 1; }",
+      '.ix .r.f { margin-right: -100%; }',
+      # The right padding is 0, so a text can be 0.4em wider than the build
+      # measured before it wraps. The switch rules set it to 0.4em where the
+      # rows are below each other.
+      ".ix .k { display: inline-block; vertical-align: top; box-sizing: border-box; min-width: 0; max-width: 100%; " \
+      "padding: #{pad} 0 #{pad} #{side}; margin: 0 0 #{gap} -1px; border: 0; border-left: #{border}; " \
+      "border-right: #{border}; white-space: normal; overflow-wrap: break-word; text-indent: 0; " \
+      'break-inside: avoid; page-break-inside: avoid; }',
+      ".ix.s .k { padding-right: #{side}; }",
+      # A cell lies over the cells of the other rows. Only the text takes a
+      # pointer, so a pointer at a word reaches that word.
+      '.ix .r, .ix .k { pointer-events: none; }',
+      '.ix .k > .c { pointer-events: auto; }',
+      # The text aligns with the top of its line, not with the baseline of
+      # the regular face of the cell. Firefox rounds the line of an italic
+      # or bold text on the baseline of another face to a half pixel, and
+      # the rows of a column then drift apart by a half pixel each line.
+      '.ix .k > .c { vertical-align: top; }',
+      # Italic and bold on the text, not on the row: the ch unit of the cell
+      # widths comes from the regular face of the row.
+      '.ix .r.j .k > .c { font-style: italic; }',
+      '.ix .r.g .k > .c { font-weight: bold; }',
+      ".ix .k > .z { display: inline-block; vertical-align: top; height: #{line}; }",
       # A subscript or a formula would make its line taller than the line
       # height, and the cell taller than the other cells of its column. A
       # formula is one box on the line (the math element, or the inline
       # block .math-nobreak around it), so negative margins hold it in.
-      'table.rf tr.w > td > .c sub { line-height: calc(0em); }',
-      "table.rf tr.w > td > .c math, table.rf tr.w > td > .c .math-nobreak { margin-top: calc(-#{em(Config::MATH_LINE_MARGIN_EM)}); " \
-      "margin-bottom: calc(-#{em(Config::MATH_LINE_MARGIN_EM)}); }",
-      # A group that keeps a formula with its punctuation (.math-keep, white-space:
-      # nowrap) may wrap in a cell. The forced breaks keep each of its lines
-      # to 20ch, but a column can be narrower than that (200% on a phone).
-      # text-wrap-mode is newer than flexbox in every engine, so a reader
-      # without flexbox does not apply it.
-      'table.rf tr.w > td > .c .math-keep { text-wrap-mode: wrap; }'
+      '.ix .k > .c sub { line-height: 0; }',
+      ".ix .k > .c math, .ix .k > .c .math-nobreak { margin-top: -#{math}; margin-bottom: -#{math}; }",
+      # A group that keeps a formula with its punctuation (.math-keep,
+      # white-space: nowrap) may wrap in a cell. The forced breaks keep each
+      # of its lines to 20ch, but a column can be narrower than that.
+      '.ix .k > .c .math-keep { text-wrap-mode: wrap; }',
+      # A row of full width (an equation) below the word rows. A formula
+      # does not wrap, so it scrolls in its own row.
+      ".ix > .x { clear: both; margin: -#{gap} 0 #{gap} 0; overflow-x: auto; }"
     ]
-    usage.widths.sort.each do |width|
-      size = number(width.to_f / Config::WIDTH_STEPS_PER_CH)
-      first << "table.rf td.w#{width} { flex-basis: calc(#{size}ch + #{cell_padding} + 2px); }"
-    end
-    first << 'table.rf tr.o { margin-left: calc(-100% + 1px); }'
-    usage.rooms.sort.each do |kind, rows, lines, count|
-      case kind
-      when :d then first << "table.rf tr.d#{rows}-#{lines} > td { padding-top: calc(#{room(rows, lines)}); }"
-      when :e then first << "table.rf tr.e#{rows}-#{lines} > td { padding-bottom: calc(#{room(rows, lines)}); }"
-      when :n
-        first << "table.rf tr.e#{rows}-#{lines} > td.n#{count} { padding-bottom: calc(#{room(rows, lines - count + 1)}); }"
-      end
-    end
-    m_groups = sorted_groups(usage, /\Am\d+\z/)
-    if online
-      m_groups.each { |name| first.concat(width_group("table.rf.#{name}", m_number(name), usage.groups[name])) }
-    else
-      family = Config::BLOCKS[0][:family]
-      sorted_groups(usage, /\A#{family}\d/).each { |name| first.concat(size_group(name, usage.groups[name])) }
-    end
-    m_groups.each do |name|
-      first << "table.rf.#{name} { min-width: calc(#{width_threshold(m_number(name))}); min-width: clamp(0px, 0px, 0px); }"
-    end
-    first << 'table.rf tr.x { display: flex; flex-grow: 0; flex-shrink: 0; flex-basis: calc(100%); min-width: calc(0px); }'
-    # A formula does not wrap. If it is wider than the column, it scrolls in
-    # its own row, because the wrapper of the ePub clips. The row has no
-    # minimum width, or it would keep the width of the formula.
-    first << "table.rf tr.x > td { flex: none; box-sizing: border-box; width: calc(100%); margin: calc(-#{gap}) 0 calc(#{gap}) 0; " \
-             'overflow-x: auto; }'
-    # A table with the layout in a cell of another table (the page of
-    # picture captions): a table cell is never narrower than the least width
-    # of its content, which for the layout is its widest column. A wrapper
-    # of width 0 adds nothing to that least width, and its minimum width
-    # gives it the whole cell. The outer table takes the width of its box,
-    # or the cell would be only as wide as its plain text.
-    first << 'div.rfo > table { width: calc(100%); }'
-    first << 'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
+  end
+
+  # The rules of the boxes around an example (the classes rfw, rfe and rfo
+  # of the build).
+  def wrapper_rules(edition)
+    gap = em(Config::LINE_GAP_EM)
+    clip = edition == :online ? '' : ' overflow: clip visible;'
+    rules = [
+      # The margin below the last wrapped line moves to the wrapper, whose
+      # plain margin is 0 everywhere. The class twice: master.css sets the
+      # margin of "div.example-contents div".
+      "div.rfw.rfw { overflow-x: auto; overflow-y: hidden;#{clip} " \
+      "min-width: calc(#{em(Config::WRAPPER_MIN_WIDTH_EM)}); margin-bottom: calc(-#{gap}); }",
+      # An example in a cell of another table (the page of picture
+      # captions): a table cell is never narrower than the least width of
+      # its content. A wrapper of width 0 adds nothing to that least width,
+      # and its minimum width gives it the whole cell. The outer table takes
+      # the width of its box, or the cell would be only as wide as its text.
+      'div.rfo > table { width: calc(100%); }',
+      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
+    ]
+    return rules if edition == :online
+
     # master.css makes div.example, div.informaltable and div.table scroll
     # boxes (overflow-x: auto), and Chromium and Firefox do not split a
-    # scroll box across pages. Around a table with the layout, the ePub
-    # clips the box of an example. The box of an outer table shows what it
-    # does not hold, which only happens below a column of about 10em. A
-    # reader without clip keeps the scroll box. Both rules use the form with
-    # two values. Every engine that parses that form also has calc() and
-    # flexbox, so a reader that drops the width rules above drops this rule
-    # too, and keeps the formatting context of the scroll box. (The
-    # one-value form would lose it there.) Without the scroll box, the box
-    # would also lose its own formatting context, and the margins of its
-    # content would collapse with the margins outside it. display: flow-root
-    # keeps that context, so the space around an example stays as online.
-    # Every engine with clip knows flow-root. The class twice beats the
-    # single class of master.css.
-    first << 'div.rfe.rfe { overflow: clip visible; display: flow-root; }' unless online
-    first << 'div.rfo.rfo { overflow: visible visible; display: flow-root; }' unless online
+    # scroll box across pages. Around an example, the ePub clips the box of
+    # the example and shows what the box of an outer table does not hold.
+    # Both rules use the form with two values: a reader that does not know
+    # it keeps the scroll box. display: flow-root keeps the formatting
+    # context of the scroll box, so the margins of the content do not
+    # collapse with the margins outside it.
+    rules + [
+      'div.rfe.rfe { overflow: clip visible; display: flow-root; }',
+      'div.rfo.rfo { overflow: visible visible; display: flow-root; }',
+      # The title of an example stays with its first line.
+      'div.rfe > div.example-title { break-after: avoid; page-break-after: avoid; }'
+    ]
+  end
 
+  # The rules for the widths, the room and the size switch.
+  def size_rules(usage, edition)
+    rules = usage.widths.sort.map do |width|
+      size = number(width.to_f / Config::WIDTH_STEPS_PER_CH)
+      ".ix .k.w#{width} { width: calc(#{size}ch + #{cell_padding} + 2px); }"
+    end
+    rules += room_rules('.ix', usage.rooms) { |value| room_padding("calc(#{value})") }
+    m_groups = sorted_groups(usage, /\Am\d+\z/)
+    if edition == :online
+      m_groups.each { |name| rules.concat(width_group(".ix.#{name}", m_number(name), usage.groups[name])) }
+    else
+      family = Config::BLOCKS[0][:family]
+      sorted_groups(usage, /\A#{family}\d/).each { |name| rules.concat(size_group(name, usage.groups[name])) }
+    end
+    m_groups.each do |name|
+      rules << ".ix.#{name} { min-width: calc(#{width_threshold(m_number(name))}); min-width: clamp(0px, 0px, 0px); }"
+    end
+    rules
+  end
+
+  # Kindle applies no declaration with max() or clamp(), so each length of
+  # the structure in the ePub stands inside max(). Kindle then shows its
+  # plain table, and every other reader gets the same value: max(V, 0px)
+  # for a length that is not negative, max(V, V) for a negative length.
+  KINDLE_BLIND = %w[width min-width max-width height min-height max-height margin margin-left margin-right
+                    margin-top margin-bottom padding padding-left padding-right padding-top padding-bottom].freeze
+
+  def top_level_parts(value)
+    parts = []
+    depth = 0
+    current = +''
+    value.each_char do |char|
+      depth += 1 if char == '('
+      depth -= 1 if char == ')'
+      if char == ' ' && depth.zero?
+        parts << current unless current.empty?
+        current = +''
+      else
+        current << char
+      end
+    end
+    parts << current unless current.empty?
+    parts
+  end
+
+  def kindle_blind_length(part)
+    return part if part.match?(/\A(auto|none|inherit|initial|unset)\z/) || part.start_with?('max(')
+    return 'max(0px, 0px)' if part.match?(/\A0(\.0+)?\z/)
+    return "max(#{part}, #{part})" if part.start_with?('-')
+    # The margin of a row that is not the last, from -100% to 0.
+    return "max(#{part}, -100%)" if part.start_with?('clamp(-100%,')
+    raise Error, "a negative length in a function: #{part}" if part.match?(/\A(calc|clamp)\(\s*-/)
+
+    "max(#{part}, 0px)"
+  end
+
+  # Each declaration of a rule body for the ePub: lengths inside max(), and
+  # !important on each padding. Some readers set the top and bottom padding
+  # of a td in a way that wins over a normal rule, and the room for the
+  # other rows is such a padding.
+  def epub_declarations(body)
+    body.split(';').map(&:strip).reject(&:empty?).map do |declaration|
+      name, value = declaration.split(':', 2).map(&:strip)
+      important = value.end_with?('!important')
+      value = value.delete_suffix('!important').strip if important
+      value = top_level_parts(value).map { |part| kindle_blind_length(part) }.join(' ') if KINDLE_BLIND.include?(name)
+      important ||= name.start_with?('padding')
+      "#{name}: #{value}#{' !important' if important}"
+    end.join('; ')
+  end
+
+  def epub_rule(rule)
+    match = /\A(.*?) \{ (.*?) \}\z/.match(rule)
+    raise Error, "an unexpected rule: #{rule}" unless match
+
+    "#{match[1]} { #{epub_declarations(match[2])}; }"
+  end
+
+  # The rules with generated content. If Kindle can read them, Amazon
+  # delivers the book as fixed pages, so in the ePub they stand in a block
+  # that Kindle does not read.
+  def generated?(rule) = rule.match?(/::(after|before)\b[^{]*\{[^}]*\bcontent:/)
+
+  # The whole stylesheet of an edition.
+  def stylesheet(usage, edition)
+    online = edition == :online
+    structure = structure_rules(edition) + size_rules(usage, edition)
     css = +"#{HEADER}\n"
-    css << block(Config::BLOCKS[0][:media], first)
-    return css if online
+    if online
+      css << block(Config::BLOCKS[0][:media], wrapper_rules(edition) + structure)
+      return css
+    end
 
+    generated = structure.select { |rule| generated?(rule) }
+    structure = (structure - generated).map { |rule| epub_rule(rule) }
+    # Every rule that a reader needs stands in "@media screen": some readers
+    # drop each @supports block and each "@media not" block.
+    css << block(Config::BLOCKS[0][:media], wrapper_rules(edition) + structure)
     Config::BLOCKS[1..].each do |later|
       rules = sorted_groups(usage, /\A#{later[:family]}\d/).flat_map { |name| size_group(name, usage.groups[name]) }
-      css << block(later[:media], rules)
+      css << block(later[:media], rules.map { |rule| epub_rule(rule) })
     end
-    # master.css keeps every div.informaltable, the wrapper too, from a page
-    # break, and the first block keeps the table from one. WebKit then
-    # misplaces a table that fits on the page when it moves the two boxes
-    # to the next page. The table keeps its rule, so the wrapper needs none.
-    # A reader without flexbox shows a plain table and keeps the rule of
-    # master.css on the wrapper.
-    supports = ['div.rfw.rfw { break-inside: auto; page-break-inside: auto; }']
-    supports += m_groups.flat_map { |name| width_group("table.rf.rf.#{name}", m_number(name), usage.groups[name]) }
-    css << "@supports (display: flex) {\n#{block('screen', supports).gsub(/^/, '  ')}}\n"
+    # A reader that reads @supports gets the width half of the switch too,
+    # and breaks an example between two wrapped lines. The examples in the
+    # cells of the picture captions page stay whole.
+    m_groups = sorted_groups(usage, /\Am\d+\z/)
+    supports = m_groups.flat_map { |name| width_group(".ix.ix.#{name}", m_number(name), usage.groups[name]) }
+                       .map { |rule| epub_rule(rule) }
+    supports += [
+      'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }',
+      'div.rfo .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }'
+    ]
+    css << "@supports (display: flex) {\n#{block('screen', supports, '  ')}}\n"
+    # The ePub table has no tbody: the rules select a row as a child of the
+    # table. The row of full width and its cell are blocks, and the hidden
+    # cell td.kr is for Kindle only.
+    css << "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
+    css << "#{epub_rule('.ix > tr.x, .ix > tr.x > td { display: block; padding: 0; }')}\n"
+    css << ".ix .kr { display: none; }\n"
+    css << block('not amzn-kf8', generated)
     css << block('amzn-kf8', kindle_rules)
     css
   end
 
-  # The Kindle block sets every property of the other blocks back to the
-  # value of the plain table. The class rf five times wins over every rule
-  # of the other blocks.
+  # Kindle reads only this block of the layout rules: every length of the
+  # structure stands inside max(). It shows a plain table, and keeps the
+  # boxes around it as they are without the layout. The cell td.kr is a
+  # real cell there: Kindle does not cut a table between the rows of a cell.
   def kindle_rules
-    table = "table#{'.rf' * 5}"
     [
       'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; ' \
       'break-inside: avoid; page-break-inside: avoid; }',
@@ -303,27 +418,15 @@ module InterlinearReflow
       'div.rfo.rfo.rfo { overflow: visible; overflow-x: auto; }',
       'div.rfo.rfo.rfo > table { width: auto; }',
       'div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }',
-      # No text-align: the first block sets the value that master.css gives
-      # a table on screen, so the plain table has it too.
-      "#{table} { display: table; padding-left: 0; min-width: 0; " \
-      'break-inside: auto; page-break-inside: auto; }',
-      "#{table} > tbody { display: table-row-group; }",
-      "#{table} tr.w, #{table} tr.x { display: table-row; box-sizing: content-box; margin-left: 0; " \
-      'margin-right: 0; min-width: 0; }',
-      "#{table} tr.w > td, #{table} tr.x > td { display: table-cell; box-sizing: content-box; width: auto; " \
-      "min-width: 0; max-width: none; margin: 0; padding: #{em(Config::TEXT_PADDING_EM)} #{em(Config::CELL_PADDING_EM)}; " \
-      'break-inside: auto; page-break-inside: auto; }',
-      "#{table} tr.x > td { overflow: visible; }",
-      "#{table} tr.w > td { border-left: 1px dotted currentColor; border-right: 1px dotted currentColor; }",
-      "#{table} tr.w > td:first-child { border-left: 0; }",
-      "#{table} tr.w > td:last-child { border-right: 0; }",
-      "#{table} tr.jbo { font-style: italic; }",
-      "#{table} tr.gloss { font-weight: bold; }",
-      "#{table} tr.w > td > .c sub { line-height: inherit; }",
-      "#{table} tr.w > td > .c math, #{table} tr.w > td > .c .math-nobreak { margin-top: 0; margin-bottom: 0; }",
-      "#{table} tr.w > td > .c .math-keep { text-wrap-mode: nowrap; }",
-      "#{table} tr.w > td > .c { line-height: inherit; min-height: 0; padding-top: 0; padding-bottom: 0; " \
-      'max-width: none; overflow-wrap: normal; z-index: auto; }'
+      'table.ix { border-collapse: collapse; margin: 0.3em 0; }',
+      'table.ix tr.r > td { padding: 0.2em 0.4em; border-left: 1px dotted; border-right: 1px dotted; ' \
+      'vertical-align: top; text-align: left; }',
+      'table.ix tr.j > td { font-style: italic; }',
+      'table.ix tr.g > td { font-weight: bold; }',
+      'table.ix tr.x > td { padding: 0.2em 0.4em; text-align: left; }',
+      # Kindle shows the inline block around a formula in a cell as a block.
+      'table.ix.ix.ix tr.r > td .math-nobreak { display: inline; }',
+      'table.ix.ix tr.r > td.kr { display: table-cell; }'
     ]
   end
 
@@ -362,7 +465,7 @@ if $PROGRAM_NAME == __FILE__
     raise InterlinearReflow::Error, "#{final} already holds the rules" if css.include?(InterlinearReflow::HEADER)
 
     File.write(final, "#{css.chomp}\n#{InterlinearReflow.stylesheet(usage, edition.to_sym)}")
-    warn "interlinear: #{usage.tables} tables, #{usage.widths.length} width classes, " \
+    warn "interlinear: #{usage.tables} examples, #{usage.widths.length} width classes, " \
          "#{usage.groups.length} switch groups"
   rescue InterlinearReflow::Error, Nokogiri::XML::SyntaxError => error
     warn "interlinear: #{error.message}"

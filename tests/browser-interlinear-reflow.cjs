@@ -2,25 +2,37 @@
 //
 //   node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value...]
 //
+// The layout: each example is a box (.ix) of word rows (.r) of inline cells
+// (.k). The rows lie over each other ("paired"), or, where a column is too
+// narrow, the rows stand below each other ("below").
+//
 // MODE is one of:
-//   layout    The layout test: every table is in the state that its rule
+//   layout    The layout test: every box is in the state that its rule
 //             gives, and its cells, texts, borders and copy order are right.
+//             A pointer at each text hits that text.
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200
-//             --fonts=book,wide --pointer=all|sample --a11y (Chromium).
-//   fallback  Emulations of readers without the layout. Every box must equal
-//             the page without layout rules. PAGE is an ePub page.
-//   pagebreak The page break test: the page in columns of a fixed height,
-//             with a full new layout before each read. In WebKit, a cut
-//             cell in a table taller than the page is a known limit: the
-//             test prints its count (KNOWN) and does not fail on it. In
-//             Firefox, a cell of a table inside a layout table taller than
-//             the page is a known limit too: Firefox does not split such a
-//             layout table.
+//             --fonts=book,wide --pointer=all|sample|none --variant=NAME
+//             --a11y (the accessibility tree), --spaces=yes|no (the white
+//             space between the words of a copy; online, not in Chromium).
+//   pagebreak The page break test: the page in columns of a fixed height
+//             (--col=330 --page=712 px, text size --em=18 px times --sizes),
+//             with a spacer of --shifts px before the content, and a full
+//             new layout before each read. No cell is cut by a page edge or
+//             split, no gloss is on another page than its word, no texts
+//             overlap and no text runs past its column. In Firefox, a cell
+//             inside a layout table taller than the page is a known limit:
+//             Firefox does not split such a layout table. --variant=playbooks
+//             drops each @supports block, as Play Books does.
 //   switch    The four tests of the size switch. PAGE is an ePub page.
 //   font      Every cell text 8 percent wider than measured.
 //   narrow    Text columns from 0 to 9.6em.
-//   overlay   With the page scripts: each word card that opens from a
-//             reflowed cell paints above every cell. PAGE is an online page.
+//   noclamp   A browser without clamp(): the rows are always paired.
+//   moves     The cells that the rules of --css=RULES move: none may move.
+//   find      The phrase search of the browser (window.find) finds a word
+//             and a phrase of the Lojban row, online in WebKit and Firefox.
+//             Options: --phrases=PHRASE|PHRASE.
+//   overlay   With the page scripts: each word card that opens from a cell
+//             paints above every cell. PAGE is an online page.
 // ENGINE is chromium, webkit or firefox. The shared Playwright is
 // PLAYWRIGHT_CORE (default playwright-core).
 //
@@ -28,13 +40,33 @@
 
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
-const {resolve, dirname, join} = require('node:path');
+const {resolve, dirname, join, extname} = require('node:path');
+const http = require('node:http');
 const {pathToFileURL} = require('node:url');
 
 const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
-// The layout blocks of a stylesheet: the top-level blocks with .rf or .rfw
-// selectors. The rest of the stylesheet stays as it is.
+// A reader parses an ePub page as XHTML. From a file URL, a browser parses
+// a page named .html as HTML, which adds a tbody to each table. The test
+// serves each ePub page as XHTML from a local server.
+const TYPES = {'.css': 'text/css', '.js': 'text/javascript', '.otf': 'font/otf', '.ttf': 'font/ttf', '.woff': 'font/woff',
+  '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif'};
+let server, serverPort;
+async function startServer() {
+  server = http.createServer((request, response) => {
+    const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    let body;
+    try { body = readFileSync(path); } catch { response.writeHead(404); response.end(); return; }
+    const type = /\.x?html$/.test(path) ? (isEpubPage(path) ? 'application/xhtml+xml' : 'text/html') : TYPES[extname(path)] || 'application/octet-stream';
+    response.writeHead(200, {'Content-Type': type});
+    response.end(body);
+  });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  serverPort = server.address().port;
+}
+const pageUrl = file => (isEpubPage(file) ? `http://127.0.0.1:${serverPort}${file.split('/').map(encodeURIComponent).join('/')}` : pathToFileURL(file).href);
+
+// The top-level blocks and rules of a stylesheet.
 function splitBlocks(css) {
   const blocks = [];
   let depth = 0, start = 0, i = 0;
@@ -50,61 +82,36 @@ function splitBlocks(css) {
   blocks.push(css.slice(start));
   return blocks;
 }
-const isLayout = block => /\.rfw?\b/.test(block) && /^\s*(\/\*[\s\S]*?\*\/\s*)*@/.test(block);
+const HEADER = '/* Interlinear examples that wrap to the screen width (issue #443). */';
+// The ePub build drops the comment, so the rules start at the block around
+// the first wrapper rule.
+function layoutParts(css) {
+  const first = css.indexOf('div.rfw.rfw {');
+  assert(first >= 0, 'the stylesheet has no layout rules');
+  const at = css.lastIndexOf('@media', first);
+  return [css.slice(0, at).replace(HEADER, ''), splitBlocks(css.slice(at))];
+}
 const kindOf = block => {
   const head = block.replace(/\/\*[\s\S]*?\*\//g, '').trim().split('{')[0].trim();
   if (head.startsWith('@supports')) return 'supports';
+  if (head.includes('not amzn-kf8')) return 'not-kindle';
   if (head.includes('amzn-kf8')) return 'kindle';
-  if (head.includes('orientation')) return 'later';
-  return 'first';
+  return 'other';
 };
-// Drop every declaration whose text matches the pattern.
 const dropDeclarations = (block, pattern) =>
   block.replace(/(?<=[{;]\s*)[a-z-]+\s*:[^;{}]*;?/g, decl => pattern.test(decl) ? '' : decl);
+const variant = mapper => css => { const [site, blocks] = layoutParts(css); return site + blocks.map(mapper).join(''); };
 
 // The stylesheet variants. Each takes the whole stylesheet text.
 const VARIANTS = {
   full: css => css,
-  none: css => splitBlocks(css).filter(b => !isLayout(b)).join(''),
-  // A reader with the layout rules as Play Books reads them: no @supports.
-  playbooks: css => splitBlocks(css).filter(b => !(isLayout(b) && kindOf(b) === 'supports')).join(''),
-  // No flexbox and no calc(): KOReader. Such a reader also does not know
-  // overflow: clip, the form of overflow with two values, or text-wrap-mode,
-  // which came to every engine years after flexbox. (With
-  // clip, the wrapper is no formatting context, and the margin of a table
-  // outside an example would collapse through it.)
-  nofc: css => splitBlocks(css).map(b => {
-    if (!isLayout(b)) return b;
-    if (kindOf(b) === 'supports' || kindOf(b) === 'kindle') return '';
-    return dropDeclarations(b, /flex|calc\(|clamp\(|contents|align-|overflow:\s*\S+\s+[^;\s]|text-wrap-mode/);
-  }).join(''),
-  // Kindle: calc(), no flexbox, no clamp(), no @supports, and the Kindle block.
-  kindle: css => splitBlocks(css).map(b => {
-    if (!isLayout(b)) return b;
-    if (kindOf(b) === 'supports') return '';
-    if (kindOf(b) === 'kindle') return b.replace('amzn-kf8', 'screen');
-    return dropDeclarations(b, /flex|clamp\(|contents|align-/);
-  }).join(''),
-  // Kindle with clamp().
-  kindle2: css => splitBlocks(css).map(b => {
-    if (!isLayout(b)) return b;
-    if (kindOf(b) === 'supports') return '';
-    if (kindOf(b) === 'kindle') return b.replace('amzn-kf8', 'screen');
-    return dropDeclarations(b, /flex|contents|align-/);
-  }).join(''),
-  // Kindle with clamp() that also applies the @supports block.
-  kindle3: css => splitBlocks(css).map(b => {
-    if (!isLayout(b)) return b;
-    if (kindOf(b) === 'kindle') return b.replace('amzn-kf8', 'screen');
-    if (kindOf(b) === 'supports') return dropDeclarations(b, /flex|contents|align-/).replace(/@supports\s*\([^)]*\)/, '@supports (color: red)');
-    return dropDeclarations(b, /flex|contents|align-/);
-  }).join(''),
-  // A browser without clamp(): the rows are always in one place.
-  noclamp: css => splitBlocks(css).map(b => {
-    if (!isLayout(b)) return b;
-    if (kindOf(b) === 'supports') return '';
-    return dropDeclarations(b, /clamp\(/);
-  }).join(''),
+  none: variant(() => ''),
+  // A reader that drops each @supports block, as Play Books does.
+  playbooks: variant(b => (kindOf(b) === 'supports' ? '' : b)),
+  // A reader that also drops the generated content.
+  nogenerated: variant(b => (kindOf(b) === 'supports' || kindOf(b) === 'not-kindle' ? '' : b)),
+  // A browser without clamp(): the rows are always paired.
+  noclamp: variant(b => (kindOf(b) === 'supports' ? '' : dropDeclarations(b, /clamp\(/))),
 };
 
 // The code that runs in the page.
@@ -112,18 +119,22 @@ const LIB = String.raw`
 window.__rf = (() => {
   const px = value => parseFloat(value) || 0;
   const tol = 0.5;
-  const rowsOf = table => [...table.querySelectorAll(':scope > tr, :scope > tbody > tr')];
-  const wordRows = table => rowsOf(table).filter(row => row.classList.contains('w'));
-  const cellsOf = row => [...row.children].filter(cell => cell.tagName === 'TD' || cell.tagName === 'TH');
+  const boxes = () => [...document.querySelectorAll('.ix')];
+  const wordRows = ix => [...ix.children].filter(row => row.classList.contains('r'));
+  const otherRows = ix => [...ix.children].filter(row => row.classList.contains('x'));
+  const cellsOf = row => [...row.children].filter(cell => cell.classList.contains('k'));
+  const textOf = cell => cell.querySelector(':scope > .c');
   const box = el => { const r = el.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}; };
   const textBox = el => {
+    if (!el || !el.textContent.trim()) return null;
     const range = document.createRange();
     range.selectNodeContents(el);
     const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0);
-    if (!rects.length || !el.textContent.trim()) return null;
+    if (!rects.length) return null;
     return {l: Math.min(...rects.map(r => r.left)), t: Math.min(...rects.map(r => r.top)),
-            r: Math.max(...rects.map(r => r.right)), b: Math.max(...rects.map(r => r.bottom))};
+            r: Math.max(...rects.map(r => r.right)), b: Math.max(...rects.map(r => r.bottom)), rects};
   };
+  const label = el => ((el.closest('[id]') || {}).id || '?');
   const probes = new Map();
   function chOf(el) {
     const cs = getComputedStyle(el);
@@ -138,9 +149,10 @@ window.__rf = (() => {
     }
     return probes.get(key);
   }
-  const contentWidth = table => {
-    const cs = getComputedStyle(table);
-    return table.getBoundingClientRect().width - px(cs.paddingLeft) - px(cs.paddingRight) - px(cs.borderLeftWidth) - px(cs.borderRightWidth);
+  // The width of the rows: the content box of the box.
+  const contentWidth = ix => {
+    const cs = getComputedStyle(ix);
+    return ix.getBoundingClientRect().width - px(cs.paddingLeft) - px(cs.paddingRight) - px(cs.borderLeftWidth) - px(cs.borderRightWidth);
   };
   const BLOCKS = [
     {family: 'g', factor: 30, media: 'screen'},
@@ -148,108 +160,107 @@ window.__rf = (() => {
     {family: 'k', factor: 150, media: 'screen and (orientation: portrait) and (max-device-width: 500px)'},
   ];
   // The state that the rules give, or null near a threshold.
-  function expected(table, halves) {
-    if (table.classList.contains('s')) return null;
-    const row = wordRows(table)[1];
-    const em = px(getComputedStyle(row).fontSize), ch = chOf(row), width = contentWidth(table);
+  function expected(ix, halves) {
+    if (ix.classList.contains('s')) return null;
+    const row = wordRows(ix)[1];
+    const em = px(getComputedStyle(row).fontSize), ch = chOf(row), width = contentWidth(ix);
     if (halves === 'width') {
-      const m = [...table.classList].find(c => /^m\d+$/.test(c));
+      const m = [...ix.classList].find(c => /^m\d+$/.test(c));
       const limit = Number(m.slice(1)) * ch + 0.8 * em + 6;
       if (Math.abs(width - limit) < 1) return null;
-      return width > limit ? 'one' : 'below';
+      return width > limit ? 'paired' : 'below';
     }
     const block = BLOCKS.filter(b => matchMedia(b.media).matches).pop();
-    const name = [...table.classList].find(c => new RegExp('^' + block.family + '\\d+-\\d+$').test(c));
+    const name = [...ix.classList].find(c => new RegExp('^' + block.family + '\\d+-\\d+$').test(c));
     const [, w, h] = name.match(/^[a-z](\d+)-(\d+)$/);
     const a = Number(w) * ch - width, b = Number(h) / 100 * em - block.factor / 100 * width;
     if (Math.abs(a) < 1 || Math.abs(b) < 1) return null;
-    return a < 0 && b < 0 ? 'one' : 'below';
+    return a < 0 && b < 0 ? 'paired' : 'below';
   }
-  // The state of a table from the computed values of its rules.
-  function state(table) {
-    if (table.classList.contains('s')) return 'single';
-    const rows = wordRows(table);
-    const width = contentWidth(table);
+  // The state of a box from the computed values of its rules.
+  function state(ix) {
+    if (ix.classList.contains('s')) return 'single';
+    const rows = wordRows(ix);
+    const width = contentWidth(ix);
     const em = px(getComputedStyle(rows[0]).fontSize);
     const states = new Set();
     rows.forEach((row, index) => {
-      const margin = px(getComputedStyle(row).marginLeft);
-      if (index > 0) {
-        if (Math.abs(margin + width - 1) < tol) states.add('one');
+      if (index < rows.length - 1) {
+        const margin = px(getComputedStyle(row).marginRight);
+        if (Math.abs(margin + width) < tol) states.add('paired');
         else if (Math.abs(margin) < 0.01) states.add('below');
         else states.add('mixed:margin=' + margin.toFixed(3) + '/w=' + width.toFixed(3));
       }
       for (const cell of cellsOf(row)) {
         const cs = getComputedStyle(cell);
         const right = px(cs.paddingRight) / em;
-        if (Math.abs(right - 0.4) < 0.01) states.add('one');
-        else if (Math.abs(right - 1.2) < 0.01) states.add('below');
+        if (Math.abs(right) < 0.01) states.add('paired');
+        else if (Math.abs(right - 0.4) < 0.01) states.add('below');
         else states.add('mixed:pad=' + right.toFixed(3));
-        // With the rows in one place, every cell of a table with two or
-        // more word rows has room above or below its text.
-        states.add(px(cs.paddingTop) + px(cs.paddingBottom) > 0.01 ? 'one' : 'below');
+        // Paired, every cell of a box with two or more word rows has the
+        // room of another row above or below its text.
+        states.add(px(cs.paddingTop) + px(cs.paddingBottom) > 0.4 * em + 0.01 ? 'paired' : 'below');
       }
     });
     return states.size === 1 ? [...states][0] : 'mixed:' + [...states].join(',');
   }
-  // The checks of the layout test for one table. Returns a list of faults.
-  function check(table, options) {
+  // The checks of the layout test for one box. Returns a list of faults.
+  function check(ix, options) {
     const faults = [];
     const fault = text => faults.push(text);
-    const rows = wordRows(table);
+    const rows = wordRows(ix);
     const cells = rows.map(cellsOf);
-    const st = state(table);
+    const st = state(ix);
     if (st.startsWith('mixed')) fault('not in a clean state: ' + st);
-    const want = options.halves ? expected(table, options.halves) : null;
+    const want = options.halves ? expected(ix, options.halves) : null;
     if (want && st !== want) fault('state ' + st + ', the rule gives ' + want);
-    const tbox = box(table), width = contentWidth(table);
-    const wrapper = table.parentElement;
+    const width = contentWidth(ix);
+    const wrapper = ix.parentElement;
     const wbox = box(wrapper);
     const em = px(getComputedStyle(rows[0]).fontSize);
     const all = cells.flat();
     for (const cell of all) {
       const b = box(cell);
-      if (b.w > width + 1 + tol) fault('a cell is wider than the table');
+      if (b.w > width + 1 + tol) fault('a cell is wider than the box');
       if (b.l < wbox.l - tol || b.r > wbox.r + tol) fault('a cell is outside its wrapper');
+      const t = textBox(textOf(cell));
+      // A text may use the right padding of 0.4em that its cell has where
+      // the rows are below each other. Paired, it has 0.1em of slack for
+      // the rounding of the measurement in another engine.
+      if (t && options.bookFonts && t.r > b.r - 1 + (st === 'paired' ? 0.1 * em : 0) + tol)
+        fault('a text is ' + ((t.r - b.r + 1) / em).toFixed(2) + 'em wider than its cell: ' + cell.textContent.trim());
+      if (t && (t.t < b.t - tol || t.b > b.b + tol)) fault('a text runs out of its cell at the top or bottom: ' + cell.textContent.trim());
     }
-    if (st === 'one') {
+    if (st === 'paired') {
       const columns = Math.max(...cells.map(r => r.length));
       for (let i = 0; i < columns; i++) {
         const col = cells.filter(r => i < r.length).map(r => r[i]);
         const b0 = box(col[0]);
         for (const cell of col.slice(1)) {
           const b = box(cell);
-          if (Math.abs(b.l - b0.l) > tol || Math.abs(b.r - b0.r) > tol || Math.abs(b.t - b0.t) > tol || Math.abs(b.b - b0.b) > tol)
-            fault('column ' + (i + 1) + ': the cells do not have the same box');
+          // Each row is a float of its own, and Firefox rounds the lines of
+          // each row to the pixel on its own. The cells of a column may
+          // then differ by a pixel or two in height, never in width.
+          if (Math.abs(b.l - b0.l) > tol || Math.abs(b.r - b0.r) > tol || Math.abs(b.t - b0.t) > 0.15 * em || Math.abs(b.b - b0.b) > 0.15 * em)
+            { fault('column ' + (i + 1) + ': the cells do not have the same box: ' + ['l', 'r', 't', 'b'].map(k => (b[k] - b0[k]).toFixed(2)).join(' ') + ' ' + JSON.stringify(cell.textContent)); break; }
         }
-        const texts = col.map(cell => textBox(cell.querySelector(':scope > .c'))).filter(Boolean);
+        const texts = col.map(cell => textBox(textOf(cell))).filter(Boolean);
         for (let j = 1; j < texts.length; j++)
           if (texts[j].t < texts[j - 1].b - tol) fault('column ' + (i + 1) + ': texts overlap');
       }
-      if (options.bookFonts) {
-        for (const cell of all) {
-          const t = textBox(cell.querySelector(':scope > .c'));
-          if (!t) continue;
-          const cs = getComputedStyle(cell);
-          const contentRight = box(cell).r - px(cs.borderRightWidth) - px(cs.paddingRight);
-          if (t.r - contentRight > 0.1 * em) fault('a text is ' + ((t.r - contentRight) / em).toFixed(2) + 'em wider than its cell: ' + cell.textContent.trim());
-        }
-      }
     }
     if (st === 'below') {
-      // Every row wraps at the same points.
+      // Every row wraps at the same points, and the rows do not overlap.
       const lefts = cells.map(r => r.map(cell => box(cell).l));
       for (let r = 1; r < lefts.length; r++)
         for (let i = 0; i < Math.min(lefts[r].length, lefts[0].length); i++)
           if (Math.abs(lefts[r][i] - lefts[0][i]) > tol) { fault('row ' + (r + 1) + ' wraps at other points'); break; }
-      for (const cell of all) {
-        const t = textBox(cell.querySelector(':scope > .c'));
-        if (!t) continue;
-        const b = box(cell);
-        if (t.r > b.r + tol || t.l < b.l - tol) fault('a text runs out of its cell: ' + cell.textContent.trim());
+      for (let r = 1; r < cells.length; r++) {
+        const above = Math.max(...cells[r - 1].map(cell => box(cell).b));
+        if (cells[r].some(cell => box(cell).t < above - tol)) fault('row ' + (r + 1) + ' lies over the row above it');
       }
     }
-    // Wrapped lines: the texts of one row have the same top, the columns do
+    // Wrapped lines: the texts of one row have the same top, the cells do
     // not overlap, and both ends have a border like the inner borders.
     for (const row of cells) {
       const lines = [];
@@ -259,22 +270,14 @@ window.__rf = (() => {
         if (line) line.cells.push(cell); else lines.push({t: b.t, cells: [cell]});
       }
       for (const line of lines) {
-        const tops = line.cells.map(cell => box(cell.querySelector(':scope > .c')).t);
-        if (Math.max(...tops) - Math.min(...tops) > tol) fault('the texts of a wrapped line do not have one top');
-        const boxes = line.cells.map(box).sort((a, b) => a.l - b.l);
-        for (let i = 1; i < boxes.length; i++) if (boxes[i - 1].r - boxes[i].l > 1 + tol) fault('the cells of a wrapped line overlap');
-        if (st === 'below' && rows.length > 1) {
-          const heights = line.cells.map(cell => { const t = box(cell.querySelector(':scope > .c')); return t.h; });
-          const tallest = Math.max(...heights);
-          for (const cell of line.cells) {
-            const cs = getComputedStyle(cell);
-            const inner = box(cell).h - px(cs.paddingTop) - px(cs.paddingBottom) - px(cs.borderTopWidth) - px(cs.borderBottomWidth);
-            if (Math.abs(inner - tallest) > 1) { fault('a wrapped line is not as tall as its tallest text'); break; }
-          }
-        }
+        // The first line box of each text. An empty cell has no text.
+        const tops = line.cells.map(cell => textBox(textOf(cell))).filter(Boolean).map(t => t.rects[0].top);
+        // With another font, Chromium can set an itemized text a pixel higher.
+        if (tops.length && Math.max(...tops) - Math.min(...tops) > Math.max(tol, 0.1 * em)) fault('the texts of a wrapped line do not have one top: ' + tops.map(t => t.toFixed(2)).join(' '));
+        const bs = line.cells.map(box).sort((a, b) => a.l - b.l);
+        for (let i = 1; i < bs.length; i++) if (bs[i - 1].r - bs[i].l > 1 + tol) fault('the cells of a wrapped line overlap');
         const inner = getComputedStyle(line.cells[0]);
-        const ends = [[line.cells[0], 'Left'], [line.cells[line.cells.length - 1], 'Right']];
-        for (const [cell, side] of ends) {
+        for (const [cell, side] of [[line.cells[0], 'Left'], [line.cells[line.cells.length - 1], 'Right']]) {
           const cs = getComputedStyle(cell);
           if (cs['border' + side + 'Width'] !== '1px' || cs['border' + side + 'Style'] !== 'dotted' ||
               cs['border' + side + 'Color'] !== inner.borderRightColor)
@@ -282,27 +285,26 @@ window.__rf = (() => {
         }
       }
     }
-    // The content after the table starts below the last cell.
+    // The rows of full width and the content after the box start below the
+    // last cell. The margin below a cell may overlap the next content.
     const bottom = Math.max(...all.map(cell => box(cell).b));
-    for (const row of rowsOf(table).filter(row => row.classList.contains('x')))
-      for (const cell of cellsOf(row)) if (box(cell).t < bottom - tol) fault('an equation row lies over the cells');
+    for (const row of otherRows(ix)) if (box(row).t < bottom - tol) fault('a row of full width lies over the cells');
+    const last = Math.max(bottom, ...otherRows(ix).map(row => box(row).b));
     let next = wrapper.nextElementSibling;
     while (next && (getComputedStyle(next).display === 'none' || box(next).h === 0)) next = next.nextElementSibling;
-    // The border edge of the last cell or equation row; the margin below a
-    // cell may overlap the next content.
-    const last = Math.max(bottom, ...rowsOf(table).filter(row => row.classList.contains('x')).flatMap(row => cellsOf(row).map(cell => box(cell).b)));
-    if (next && box(next).t < last - tol) fault('the content after the table starts above its last cell');
+    if (next && box(next).t < last - tol) fault('the content after the box starts above its last cell');
     if (options.copy) {
       const selection = getSelection();
       selection.removeAllRanges();
       const range = document.createRange();
-      range.selectNode(table);
+      range.selectNode(ix);
       selection.addRange(range);
-      // A forced break in a cell copies as a line break, so the comparison
-      // drops all white space. Chromium copies a MathML x as the italic
-      // letter U+1D465, which NFKC turns back into x.
-      const copied = selection.toString().normalize('NFKC').replace(/\s+/g, '');
+      const raw = selection.toString().normalize('NFKC');
       selection.removeAllRanges();
+      // The rows in order. A forced break in a cell copies as a line break,
+      // so the comparison drops all white space. Chromium copies a MathML x
+      // as the italic letter U+1D465, which NFKC turns back into x.
+      const copied = raw.replace(/\s+/g, '');
       let at = 0;
       outer: for (const row of cells)
         for (const cell of row) {
@@ -312,26 +314,49 @@ window.__rf = (() => {
           if (found < 0) { fault('the copy does not give the rows in order at "' + word + '"'); break outer; }
           at = found + word.length;
         }
+      // White space between two neighbour cells of a row in the copy of
+      // both, so that their words do not run together. The online HTML
+      // only. Chromium drops the space at the end of each cell text, so the
+      // test does not ask it there.
+      if (options.spaces) {
+        const copyOf = (from, to) => {
+          const r = document.createRange();
+          r.setStartBefore(from); r.setEndAfter(to);
+          selection.removeAllRanges(); selection.addRange(r);
+          const text = selection.toString().normalize('NFKC');
+          selection.removeAllRanges();
+          return text;
+        };
+        outer: for (const row of cells) {
+          const filled = row.filter(cell => cell.textContent.trim());
+          for (let i = 1; i < filled.length; i++) {
+            const a = copyOf(filled[i - 1], filled[i - 1]).trim(), b = copyOf(filled[i], filled[i]).trim();
+            const both = copyOf(filled[i - 1], filled[i]);
+            if (!both.includes(a) || !/^\s/.test(both.slice(both.indexOf(a) + a.length)))
+              { fault('the copy joins the words "' + a + '" and "' + b + '"'); break outer; }
+          }
+        }
+      }
     }
     return {state: st, faults};
   }
-  function pointer(table) {
+  // A pointer at the middle of each text of a box hits that text.
+  function pointer(ix) {
     const faults = [];
-    table.scrollIntoView({block: 'center', inline: 'nearest'});
-    for (const span of table.querySelectorAll('tr.w > td > .c')) {
+    for (const span of ix.querySelectorAll(':scope > .r > .k > .c')) {
+      span.scrollIntoView({block: 'center', inline: 'nearest'});
       const t = textBox(span);
       if (!t) continue;
-      const x = (t.l + t.r) / 2, y = Math.min((t.t + t.b) / 2, t.t + 8);
+      const r = t.rects[0];
+      const x = r.left + Math.min(r.width / 2, 6), y = r.top + r.height / 2;
       if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
       const hit = document.elementFromPoint(x, y);
-      if (!hit || !(hit === span || span.contains(hit))) {
-        faults.push('a pointer at "' + span.textContent.trim() + '" hits ' + (hit ? hit.tagName + '.' + hit.className : 'nothing'));
-      }
+      if (!hit || !(hit === span || span.contains(hit)))
+        faults.push('a pointer at "' + span.textContent.trim() + '" hits ' + (hit ? hit.tagName.toLowerCase() + '.' + [...hit.classList].join('.') + ' "' + hit.textContent.trim().slice(0, 20) + '"' : 'nothing'));
     }
     return faults;
   }
-  const tables = () => [...document.querySelectorAll('table.rf')];
-  return {tables, check, pointer, state, expected, box, textBox, wordRows, cellsOf, contentWidth, chOf, rowsOf};
+  return {boxes, check, pointer, state, expected, box, textBox, textOf, wordRows, otherRows, cellsOf, contentWidth, chOf, label};
 })();
 `;
 
@@ -348,15 +373,15 @@ function parseArgs(argv) {
 
 const list = (value, fallback) => (value === undefined ? fallback : String(value)).split(',').filter(Boolean);
 
-async function openPage(browser, file, {width = 1000, height = 800, variant = 'full', screen, extraCss = ''} = {}) {
+async function openPage(browser, file, {width = 1000, height = 800, variant = 'full', screen, extraCss = '', scripts = false} = {}) {
   const context = await browser.newContext({
-    viewport: {width, height}, javaScriptEnabled: false, ...(screen ? {screen} : {}),
+    viewport: {width, height}, javaScriptEnabled: scripts, ...(screen ? {screen} : {}),
   });
   const css = readFileSync(join(dirname(file), 'final.css'), 'utf8');
   const variantCss = VARIANTS[variant](css);
-  // The page's own scripts do not run, so remote fonts and media need no network.
+  // Without the page's own scripts, remote fonts and media need no network.
   const page = await context.newPage();
-  await page.goto(pathToFileURL(file).href);
+  await page.goto(pageUrl(file));
   // Routes do not apply to file URLs, so the variant replaces the stylesheet
   // link in place. final.css is in the folder of the page, so its relative
   // URLs keep their meaning.
@@ -409,7 +434,7 @@ class Report {
     // The count of faults for each page, variant and text size.
     const places = new Map();
     for (const fault of this.faults) {
-      const place = fault.split(': ')[0].replace(/ step \d+$/, '').replace(/ \d+px$/, '');
+      const place = fault.split(': ')[0].replace(/ shift \d+$/, '').replace(/ \d+px$/, '');
       places.set(place, (places.get(place) || 0) + 1);
     }
     for (const [place, count] of [...places].sort((a, b) => b[1] - a[1]).slice(0, 40)) console.log(`WHERE ${count} ${place}`);
@@ -421,7 +446,6 @@ class Report {
   }
 }
 
-// Test 2 (and test 3 with --a11y).
 // An ePub page declares the ePub namespace. The test reads that from the
 // page, not from its path, so that a copy of the ePub folder counts too.
 const isEpubPage = file => readFileSync(file, 'utf8').slice(0, 2000).includes('xmlns:epub=');
@@ -432,6 +456,7 @@ async function layout(browser, engine, files, options, report) {
   const fonts = list(options.fonts, 'book,wide');
   const halves = options.halves || 'width';
   for (const file of files) {
+    const epub = isEpubPage(file);
     for (const font of fonts) {
       for (const size of sizes) {
         // --css adds rules, for example to break the layout on purpose.
@@ -440,37 +465,36 @@ async function layout(browser, engine, files, options, report) {
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
           await fontsLoaded(page);
-          const result = await page.evaluate(({bookFonts, halves, copy, scrollBoxes, epub, widePage}) => {
-            const out = {faults: [], states: {}, tables: 0};
-            for (const table of __rf.tables()) {
-              out.tables++;
+          const result = await page.evaluate(({bookFonts, halves, copy, spaces, scrollBoxes, epub, widePage}) => {
+            const out = {faults: [], states: {}, boxes: 0};
+            for (const ix of __rf.boxes()) {
+              out.boxes++;
               // Chromium and Firefox do not split a scroll box across pages,
-              // so in the ePub no box around the table may scroll or hide.
-              if (scrollBoxes) for (let el = table.parentElement; el; el = el.parentElement) {
+              // so in the ePub no box around an example may scroll or hide.
+              if (scrollBoxes) for (let el = ix.parentElement; el; el = el.parentElement) {
                 const style = getComputedStyle(el);
                 for (const value of [style.overflowX, style.overflowY])
                   if (/^(auto|scroll|hidden)$/.test(value)) {
-                    out.faults.push(((table.closest('[id]') || {}).id || '?') + ': an ancestor is a scroll box: ' + el.tagName.toLowerCase() + '.' + [...el.classList].join('.') + ' ' + value);
+                    out.faults.push(__rf.label(ix) + ': an ancestor is a scroll box: ' + el.tagName.toLowerCase() + '.' + [...el.classList].join('.') + ' ' + value);
                     break;
                   }
               }
-              const {state, faults} = __rf.check(table, {bookFonts, halves, copy});
+              const {state, faults} = __rf.check(ix, {bookFonts, halves, copy, spaces});
               out.states[state] = (out.states[state] || 0) + 1;
-              const label = (table.closest('[id]') || {}).id || '?';
-              for (const f of faults) out.faults.push(label + ': ' + f);
+              for (const f of faults) out.faults.push(__rf.label(ix) + ': ' + f);
             }
-            // The boxes around a wrapper (F3 of the code review). In the
-            // ePub, no character lies outside a box with rfe or rfo, unless
-            // a scroll box inside it brings it into view. Online, no box with
-            // rfo scrolls sideways. On a wide page, each table inside a box
-            // with rfo has its rows in one place. The limits: a box with rfe
-            // of 9.6em or more (the general limit), and a box with rfo of
-            // 10.2em or more (the limit of the layout table). With a wider
-            // font, the title of an example (two no-break spaces, no break
-            // point) can be wider than its box. That is a known limit, so
-            // with that font the check skips the characters of div.example-
-            // title, and it checks only the boxes with rfe: the least width
-            // of the plain content in a layout table grows with the font.
+            // The boxes around a wrapper. In the ePub, no character lies
+            // outside a box with rfe or rfo, unless a scroll box inside it
+            // brings it into view. Online, no box with rfo scrolls sideways.
+            // On a wide page, each example inside a box with rfo has its
+            // rows paired. The limits: a box with rfe of 9.6em or more, and
+            // a box with rfo of 10.2em or more (the limit of the layout
+            // table). With a wider font, the title of an example (two
+            // no-break spaces, no break point) can be wider than its box, so
+            // with that font the check skips the characters of
+            // div.example-title, and it checks only the boxes with rfe: the
+            // least width of the plain content in a layout table grows with
+            // the font.
             const scrollsInto = (el, r, stop) => {
               for (; el && el !== stop; el = el.parentElement) {
                 const style = getComputedStyle(el);
@@ -485,7 +509,7 @@ async function layout(browser, engine, files, options, report) {
               const em = parseFloat(getComputedStyle(box).fontSize);
               const outer = box.classList.contains('rfo');
               if (b.width < (outer ? 10.2 : 9.6) * em - 0.5) continue;
-              const label = ((box.closest('[id]') || {}).id || '?') + ' ' + box.className;
+              const label = __rf.label(box) + ' ' + box.className;
               if (epub) {
                 let cut = 0, sample = '';
                 const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
@@ -508,16 +532,16 @@ async function layout(browser, engine, files, options, report) {
                 out.faults.push(`${label}: a box of ${(b.width / em).toFixed(1)}em scrolls sideways (${box.scrollWidth} > ${box.clientWidth})`);
               }
               if (widePage && outer)
-                for (const table of box.querySelectorAll('table.rf'))
-                  if (__rf.state(table) !== 'one') out.faults.push(`${label}: on a wide page a table inside has the state ${__rf.state(table)}`);
+                for (const ix of box.querySelectorAll('.ix'))
+                  if (!['paired', 'single'].includes(__rf.state(ix))) out.faults.push(`${label}: on a wide page an example inside has the state ${__rf.state(ix)}`);
             }
-            // The space around each box with rfe or rfo (finding A of the
-            // round 3 ruling). Without a scroll box, the box needs its own
-            // formatting context, or the margins of its content collapse with
-            // the margins outside it. The space from the text before the box
-            // to its first text, and from its last text to the text after it,
-            // must be the space of the same page with scroll boxes, within
-            // 1 px. A box that would scroll there is not compared.
+            // The space around each box with rfe or rfo. Without a scroll
+            // box, the box needs its own formatting context, or the margins
+            // of its content collapse with the margins outside it. The space
+            // from the text before the box to its first text, and from its
+            // last text to the text after it, must be the space of the same
+            // page with scroll boxes, within 1 px. A box that would scroll
+            // there is not compared.
             if (scrollBoxes) {
               const textBox = node => {
                 if (!node.data.trim()) return null;
@@ -530,7 +554,7 @@ async function layout(browser, engine, files, options, report) {
               const step = (from, forward, inside) => {
                 walker.currentNode = from;
                 for (let node = forward ? walker.nextNode() : walker.previousNode(); node; node = forward ? walker.nextNode() : walker.previousNode()) {
-                  if (inside !== undefined && inside !== null && !inside.contains(node)) return null;
+                  if (inside && !inside.contains(node)) return null;
                   const b = textBox(node);
                   if (b) return b;
                 }
@@ -540,7 +564,7 @@ async function layout(browser, engine, files, options, report) {
                 let last = box;
                 while (last.lastChild) last = last.lastChild;
                 const first = step(box, true, box);
-                const final = textBox(last) || step(last, false, box);
+                const final = (last.nodeType === 3 && textBox(last)) || step(last, false, box);
                 const before = step(box, false, null);
                 const after = step(last, true, null);
                 return {box, above: before && first ? first.top - before.bottom : null,
@@ -557,7 +581,7 @@ async function layout(browser, engine, files, options, report) {
               void document.body.offsetHeight;
               got.forEach((g, i) => {
                 if (scrolls[i]) return;
-                const label = ((g.box.closest('[id]') || {}).id || '?') + ' ' + g.box.className;
+                const label = __rf.label(g.box) + ' ' + g.box.className;
                 for (const side of ['above', 'below']) {
                   const a = g[side], b = base[i][side];
                   if (a !== null && b !== null && Math.abs(a - b) > 1)
@@ -570,40 +594,52 @@ async function layout(browser, engine, files, options, report) {
             const scroll = document.scrollingElement;
             const wide = scroll.scrollWidth;
             if (wide > scroll.clientWidth + 0.5) {
-              const marked = [...document.querySelectorAll('.rf, .rfw, .rfe')].map(el => [el, el.className]);
-              for (const [el] of marked) el.classList.remove('rf', 'rfw', 'rfe');
+              const style = document.createElement('style');
+              style.textContent = '.ix, .ix * { all: revert !important; } div.rfw, div.rfe, div.rfo { all: revert !important; }';
+              document.head.append(style);
               const plain = scroll.scrollWidth;
-              for (const [el, name] of marked) el.className = name;
+              style.remove();
+              void document.body.offsetHeight;
               if (wide > Math.max(plain, scroll.clientWidth) + 0.5) out.faults.push('the layout makes the page scroll sideways: ' + wide + ' > ' + plain);
             }
             return out;
-          }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no',
-              scrollBoxes: isEpubPage(file) && (options.variant || 'full') === 'full',
-              epub: isEpubPage(file), widePage: width >= 1000 && size === 100});
+          }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no', spaces: options.spaces === 'yes' || (!epub && engine !== 'chromium' && options.spaces !== 'no'),
+              scrollBoxes: epub && (options.variant || 'full') === 'full', epub, widePage: width >= 1000 && size === 100});
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);
-          report.note(`${where}: ${result.tables} tables, states ${JSON.stringify(result.states)}`);
+          report.note(`${where}: ${result.boxes} examples, states ${JSON.stringify(result.states)}`);
           const doPointer = options.pointer === 'all' || (options.pointer !== 'none' && width === widths[0] && size === sizes[0] && font === fonts[0]);
           if (doPointer) {
             const faults = await page.evaluate(() => {
               const out = [];
-              for (const table of __rf.tables()) for (const f of __rf.pointer(table)) out.push(((table.closest('[id]') || {}).id || '?') + ': ' + f);
+              for (const ix of __rf.boxes()) for (const f of __rf.pointer(ix)) out.push(__rf.label(ix) + ': ' + f);
               return out;
             });
             report.add(where + ' pointer', faults);
           }
         }
-        if (options.a11y && engine === 'chromium' && size === sizes[0] && font === fonts[0]) {
-          // Test 3 is about a joined example, so it runs on the online HTML.
-          const locator = page.locator('table.rf', {hasText: '[within]'}).first();
-          if (!isEpubPage(file) && await locator.count() > 0) {
-          const snapshot = await locator.ariaSnapshot();
-          const lojban = snapshot.lastIndexOf('gerku'), gloss = snapshot.indexOf('The');
-          const words = ["lo", "nanmu", "ca'u", "ne'i", "batci", "gerku", "The", "man", "[front]", "[within]", "bites", "dog."];
-          let at = -1, ok = true;
-          for (const word of words) { const found = snapshot.indexOf(word, at + 1); if (found < 0) { ok = false; break; } at = found; }
-          report.add(`${engine} accessibility tree of Example 10.14`, ok && lojban < gloss ? [] : ['the tree does not list the whole Lojban row first:\n' + snapshot]);
+        if (options.a11y && size === sizes[0] && font === fonts[0]) {
+          // The accessibility tree of the first example: a table of rows of
+          // cells. In the online HTML, the example of the fixture with a
+          // joined line lists the whole Lojban row first.
+          const where = `${engine} ${file.split('/').slice(-2).join('/')} accessibility tree`;
+          const faults = [];
+          const first = page.locator('.ix').first();
+          if (await first.count()) {
+            const tree = await first.ariaSnapshot();
+            if (!/^- table/.test(tree) || !/^  - row/m.test(tree) || !/^    - cell/m.test(tree))
+              faults.push('the first example is not a table of rows of cells:\n' + tree);
           }
+          const joined = page.locator('.ix', {hasText: '[within]'}).first();
+          if (!epub && await joined.count()) {
+            const tree = await joined.ariaSnapshot();
+            const lojban = tree.lastIndexOf('gerku'), gloss = tree.indexOf('The');
+            const words = ['lo', 'nanmu', "ca'u", "ne'i", 'batci', 'gerku', 'The', 'man', '[front]', '[within]', 'bites', 'dog,'];
+            let at = -1, ok = true;
+            for (const word of words) { const found = tree.indexOf(word, at + 1); if (found < 0) { ok = false; break; } at = found; }
+            if (!ok || lojban > gloss) faults.push('the tree does not list the whole Lojban row first:\n' + tree);
+          }
+          report.add(where, faults);
         }
         await context.close();
       }
@@ -611,186 +647,142 @@ async function layout(browser, engine, files, options, report) {
   }
 }
 
-// Test 11.
-async function fallback(browser, engine, files, options, report) {
+// The cells that a rule moves: each cell box with the full rules, and with
+// the rules of --css added. A cell that moves more than 0.5 px is a fault.
+async function moves(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,600,1000').map(Number);
   const sizes = list(options.sizes, '100,150,200').map(Number);
-  const variants = list(options.variants, 'nofc,kindle,kindle2,kindle3,full');
-  const snapshot = async (page, props) => page.evaluate(props => {
-    const out = [];
-    // A border of width zero shows nothing, whatever its style and color.
-    const border = el => { const cs = getComputedStyle(el); return ['Left', 'Right', 'Top', 'Bottom'].map(s => cs['border' + s + 'Width'] === '0px' ? '0px' : cs['border' + s + 'Width'] + ' ' + cs['border' + s + 'Style'] + ' ' + cs['border' + s + 'Color']).join('|'); };
-    const r = el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(v => Math.round(v * 100) / 100).join(','); };
-    for (const table of document.querySelectorAll('table.rf')) {
-      out.push('wrapper ' + r(table.parentElement));
-      // The wrapper and its boxes too: in a Kindle-like engine that applies
-      // the @supports block, the Kindle block must set break-inside back.
-      if (props) for (const el of [table.parentElement, table.closest('div.rfe'), table.closest('div.rfo')].filter(Boolean)) {
-        const cs = getComputedStyle(el);
-        out.push('box values ' + props.map(p => p + '=' + cs.getPropertyValue(p)).join(';'));
-      }
-      out.push('table ' + r(table) + ' ' + border(table));
-      for (const cell of table.querySelectorAll('td')) {
-        out.push('cell ' + r(cell) + ' ' + border(cell));
-        const c = cell.querySelector(':scope > .c');
-        if (c) { const t = __rf.textBox(c); out.push('text ' + (t ? [t.l, t.t, t.r, t.b].map(v => Math.round(v * 100) / 100).join(',') : '-')); }
-        if (props) {
-          for (const el of [cell, c, cell.parentElement].filter(Boolean)) {
-            const cs = getComputedStyle(el);
-            out.push('values ' + props.map(p => p + '=' + cs.getPropertyValue(p)).join(';'));
-          }
-        }
-      }
-      if (props) { const cs = getComputedStyle(table); out.push('table values ' + props.map(p => p + '=' + cs.getPropertyValue(p)).join(';')); }
+  assert(options.css, 'moves needs --css=RULES');
+  const measure = page => page.evaluate(() => [...document.querySelectorAll('.ix .k')].map(cell => {
+    const b = cell.getBoundingClientRect();
+    return [b.left, b.top, b.width, b.height];
+  }));
+  for (const file of files) for (const size of sizes) {
+    const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: sizeCss(size)});
+    for (const width of widths) {
+      await page.setViewportSize({width, height: 800});
+      await fontsLoaded(page);
+      const before = await measure(page);
+      await page.evaluate(css => { const style = document.createElement('style'); style.id = 'rf-moves'; style.textContent = css; document.head.append(style); }, options.css);
+      await fontsLoaded(page);
+      const after = await measure(page);
+      await page.evaluate(() => document.getElementById('rf-moves').remove());
+      const moved = before.filter((b, i) => b.some((v, k) => Math.abs(v - after[i][k]) > 0.5)).length;
+      const where = `${engine} ${file.split('/').pop()} ${size}% ${width}px`;
+      report.note(`${where}: ${before.length} cells, ${moved} moved`);
+      report.add(where, moved ? [`${moved} of ${before.length} cells move`] : []);
     }
-    for (const el of document.querySelectorAll('body > *, section > *, div.section > *, div.chapter > *, p, h1, h2, h3')) out.push('block ' + r(el));
-    return out;
-  }, props);
-  for (const file of files) {
-    const css = readFileSync(join(dirname(file), 'final.css'), 'utf8');
-    const props = [...new Set([...splitBlocks(css).filter(isLayout).join('\n').matchAll(/([a-z-]+)\s*:/g)].map(m => m[1]))]
-      .filter(p => !['screen', 'orientation', 'max-device-width', 'display'].includes(p));
-    for (const size of sizes) {
-      for (const width of widths) {
-        const base = await openPage(browser, file, {width, variant: 'none', extraCss: sizeCss(size)});
-        const plain = await snapshot(base.page, null);
-        const plainValues = await snapshot(base.page, props);
-        await base.context.close();
-        for (const variant of variants) {
-          const run = await openPage(browser, file, {width, variant, extraCss: sizeCss(size)});
-          const withValues = variant === 'kindle2' || variant === 'kindle3';
-          const got = await snapshot(run.page, withValues ? props : null);
-          await run.context.close();
-          const where = `${engine} ${file.split('/').pop()} ${variant} ${size}% ${width}px`;
-          if (variant === 'full') {
-            const differs = got.length !== plain.length || got.some((line, i) => line !== plain[i]);
-            report.add(where + ' (control)', differs ? [] : ['the full rules give the same boxes as no rules']);
-            continue;
-          }
-          const faults = diff(got, withValues ? plainValues : plain);
-          report.add(where, faults);
-        }
-      }
-    }
-  }
-  function diff(a, b) {
-    const out = [];
-    if (a.length !== b.length) out.push(`${a.length} items, the plain page has ${b.length}`);
-    for (let i = 0; i < Math.min(a.length, b.length) && out.length < 5; i++) {
-      if (a[i] === b[i]) continue;
-      if (a[i].includes('values ') && b[i].includes('values ')) {
-        const parse = line => Object.fromEntries(line.replace(/^.*values /, '').split(';').map(pair => pair.split('=')));
-        const x = parse(a[i]), y = parse(b[i]);
-        out.push(`item ${i}: ` + Object.keys(x).filter(k => x[k] !== y[k]).map(k => `${k}=${x[k]} (plain ${y[k]})`).join(', '));
-      } else out.push(`item ${i}: ${a[i]} | plain: ${b[i]}`);
-    }
-    const count = a.filter((line, i) => line !== b[i]).length;
-    if (count > 5) out.push(`${count} items differ`);
-    return out;
+    await context.close();
   }
 }
 
-// Test 11, last part: without clamp() the rows are always in one place.
+// Without clamp() the rows are always paired.
 async function noclamp(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,600,1000').map(Number);
-  const sizes = list(options.sizes, '100,150,200,300').map(Number);
+  const sizes = list(options.sizes, '100,150,200').map(Number);
   for (const file of files) for (const size of sizes) {
     const {context, page} = await openPage(browser, file, {width: widths[0], variant: 'noclamp', extraCss: sizeCss(size)});
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
       await fontsLoaded(page);
-      const states = await page.evaluate(() => __rf.tables().map(t => __rf.state(t)));
-      const bad = states.filter(s => s !== 'one' && s !== 'single');
-      report.add(`${engine} ${file.split('/').pop()} noclamp ${size}% ${width}px`, bad.length ? [`${bad.length} tables not in one place: ${[...new Set(bad)].join(' ')}`] : []);
+      const states = await page.evaluate(() => __rf.boxes().map(ix => __rf.state(ix)));
+      const bad = states.filter(s => s !== 'paired' && s !== 'single');
+      report.add(`${engine} ${file.split('/').pop()} noclamp ${size}% ${width}px`, bad.length ? [`${bad.length} examples not paired: ${[...new Set(bad)].join(' ')}`] : []);
     }
     await context.close();
   }
 }
 
-// Test 13.
+// The page break test. Each page of the ePub goes into page columns of
+// COL x PAGE px with a text size of EM px times the size, after a spacer
+// of SHIFT px. For each example after a full new layout:
+//   cut      a cell box that a page edge crosses
+//   cuttext  a text that a page edge crosses
+//   frag     a cell in more than one piece
+//   apart    two cells of one column on different pages (paired state)
+//   off      two cells of one column with different left edges (paired)
+//   overlap  two texts of one column that touch, or that are in the wrong
+//            order (paired)
+//   tallcell a cell more than 5 percent higher than the lowest cell of its
+//            example (paired)
+//   spill    a text that ends right of the column
 async function pagebreak(browser, engine, files, options, report) {
-  const sizes = list(options.sizes, '100,150,200,300').map(Number);
-  const steps = Number(options.steps || 31);
-  const pageWidth = 390, pageHeight = 700, gap = 40;
-  for (const file of files) for (const size of sizes) {
-    // Only the page columns and the text size. The test turns no rule of the
-    // shipped stylesheet off.
-    const columns = `html { font-size: ${size}% !important; } body { margin: 0 !important; padding: 0 !important; width: ${pageWidth}px !important; max-width: none !important; height: ${pageHeight}px !important; columns: ${pageWidth}px auto; column-gap: ${gap}px; column-fill: auto; overflow: visible !important; } div.rf-spacer { break-inside: avoid; }`
-      + (options.css || '');
-    const {context, page} = await openPage(browser, file, {width: 1200, height: pageHeight + 100, extraCss: columns, variant: options.variant || 'full'});
-    let known = 0;
-    for (let step = 0; step < steps; step++) {
-      const result = await page.evaluate(({step, steps, pageWidth, pageHeight, gap, webkit, firefox}) => {
-        let spacer = document.querySelector('div.rf-spacer');
-        if (!spacer) { spacer = document.createElement('div'); spacer.className = 'rf-spacer'; document.body.prepend(spacer); }
-        spacer.style.height = (step * pageHeight / steps) + 'px';
-        // A full new layout before the read. WebKit moves the boxes below a
-        // spacer that changes and does not lay the flex items out again, so
-        // without it the test reads boxes that no reader shows.
-        document.body.style.display = 'none';
-        void document.body.offsetHeight;
-        document.body.style.display = '';
-        void document.body.offsetHeight;
-        const origin = document.body.getBoundingClientRect();
-        const pitch = pageWidth + gap;
-        const faults = [];
-        let cells = 0, known = 0;
-        const colOf = rect => Math.floor((rect.left - origin.left + 0.5) / pitch);
-        for (const table of __rf.tables()) {
-          const rows = __rf.wordRows(table);
-          const one = __rf.state(table) === 'one';
-          // WebKit does not break a flex container between its lines, so it
-          // cuts a table that is taller than the page at the page edge. That
-          // is a known limit (the parts of the table add up to more than one
-          // page). Chromium and Firefox have no such limit.
-          const tall = webkit && [...table.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
-          // Firefox does not split a layout table across pages at all, also
-          // with plain tables. A table with the layout inside a layout table
-          // that is taller than a page then runs past the page. That is a
-          // known limit too.
-          const outer = table.closest('div.rfo > table');
-          const unsplit = firefox && outer && [...outer.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
-          // Below a page of 10.2em, a layout table can be wider than the
-          // page, and the box around it shows what it does not hold. That is
-          // the designed limit of the box, so a cell outside the page counts
-          // as known there. A cell that a page edge cuts is still a fault.
-          const narrow = outer && pageWidth < 10.2 * parseFloat(getComputedStyle(outer.parentElement).fontSize);
-          const columnsOf = [];
-          rows.forEach(row => __rf.cellsOf(row).forEach((cell, i) => {
-            cells++;
-            const rects = [...cell.getClientRects()].filter(r => r.width > 0 && r.height > 0);
-            if (rects.length === 0) return;
-            if (rects.length > 1) {
-              // Say how much of the cell and of its text each page holds.
-              const text = cell.querySelector(':scope > .c');
-              const parts = rs => rs.map(r => Math.round(r.height)).join('+');
-              const textRects = text ? [...text.getClientRects()].filter(r => r.width > 0 && r.height > 0) : [];
-              if (tall || unsplit) known++;
-              else faults.push(`a page edge cuts a cell (${parts(rects)} px, text ${parts(textRects)} px): ${cell.textContent.trim()}`);
-              return;
-            }
-            const r = rects[0];
-            const column = colOf(r);
-            const x = r.left - origin.left - column * pitch;
-            if (x < -1 || x + r.width > pageWidth + 1 + 1 || r.top < origin.top - 1 || r.bottom > origin.top + pageHeight + 1) {
-              if (unsplit || narrow) known++;
-              else faults.push('a cell is outside every page: ' + cell.textContent.trim());
-            }
-            if (one) (columnsOf[i] = columnsOf[i] || new Set()).add(column);
-          }));
-          if (one && columnsOf.some(set => set && set.size > 1)) faults.push('a column of a table in one place is on two pages: ' + ((table.closest('[id]') || {}).id || '?'));
-        }
-        return {faults, cells, known};
-      }, {step, steps, pageWidth, pageHeight, gap, webkit: engine === 'webkit', firefox: engine === 'firefox'});
-      report.add(`${engine} ${file.split('/').pop()} ${size}% step ${step}`, result.faults);
-      known += result.known;
+  const sizes = list(options.sizes, '100,125,150,200').map(Number);
+  const col = Number(options.col || 330), pageHeight = Number(options.page || 712), em = Number(options.em || 18);
+  const shifts = options.steps
+    ? Array.from({length: Number(options.steps)}, (_, i) => Math.round(i * pageHeight / Number(options.steps)))
+    : list(options.shifts, '0,150,300,450').map(Number);
+  const gap = 40;
+  for (const file of files) {
+    const {context, page} = await openPage(browser, file, {width: 393, height: 780, variant: options.variant || 'full'});
+    if (!(await page.evaluate(() => __rf.boxes().length))) { await context.close(); continue; }
+    for (const size of sizes) {
+      let known = 0;
+      for (const shift of shifts) {
+        const result = await page.evaluate(({size, shift, col, pageHeight, em, gap, firefox}) => {
+          const step = col + gap;
+          document.documentElement.style.fontSize = (em * size / 100) + 'px';
+          const B = document.body.style;
+          Object.assign(B, {margin: '0', padding: '0', width: col + 'px', maxWidth: 'none', height: pageHeight + 'px',
+            columns: col + 'px auto', columnGap: gap + 'px', columnFill: 'auto', overflow: 'visible'});
+          let spacer = document.getElementById('rf-spacer');
+          if (!spacer) { spacer = document.createElement('div'); spacer.id = 'rf-spacer'; document.body.insertBefore(spacer, document.body.firstChild); }
+          spacer.style.height = shift + 'px';
+          // A full new layout before the read. WebKit moves the boxes below
+          // a spacer that changes, and does not lay them out again.
+          B.display = 'none'; void document.documentElement.offsetHeight; B.display = ''; void document.body.offsetHeight;
+          const origin = document.body.getBoundingClientRect();
+          const colOf = x => Math.floor((x - origin.left + 0.5) / step);
+          const faults = [];
+          let known = 0, cells = 0;
+          for (const ix of __rf.boxes()) {
+            const flag = (kind, cell) => faults.push(__rf.label(ix) + ': ' + kind + (cell ? ': ' + cell.textContent.trim().slice(0, 30) : ''));
+            // Firefox does not split a layout table across pages at all,
+            // also with plain tables. An example inside a layout table that
+            // is taller than a page then runs past the page.
+            const outer = ix.closest('div.rfo > table');
+            const unsplit = firefox && outer && [...outer.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
+            const rows = __rf.wordRows(ix).map(__rf.cellsOf);
+            const boxes = rows.map(r => r.map(k => k.getBoundingClientRect()));
+            const texts = rows.map(r => r.map(k => __rf.textBox(__rf.textOf(k))));
+            const paired = ix.classList.contains('s') || rows.length < 2 ||
+              boxes.every(r => !r.length || !boxes[0].length || (Math.abs(r[0].top - boxes[0][0].top) < 1.5 && colOf(r[0].left) === colOf(boxes[0][0].left)));
+            const heights = boxes.flat().map(q => q.height);
+            const lowest = Math.min(...heights);
+            rows.forEach((r, ri) => r.forEach((k, i) => {
+              cells++;
+              const q = boxes[ri][i], t = texts[ri][i];
+              const page = colOf(q.left);
+              const top = origin.top, bottom = origin.top + pageHeight;
+              let bad = [];
+              if (k.getClientRects().length > 1) bad.push('frag');
+              if (q.bottom > bottom + 0.5 || q.top < top - 0.5) bad.push('cut');
+              if (t && t.rects.some(x => x.bottom > bottom + 0.5 || x.top < top - 0.5)) bad.push('cuttext');
+              if (t && t.r - origin.left - page * step > col + 1) bad.push('spill');
+              if (paired && rows.length > 1 && q.height > lowest * 1.05) bad.push('tallcell');
+              if (paired && ri > 0 && boxes[0][i]) {
+                const q0 = boxes[0][i];
+                if (colOf(q.left) !== colOf(q0.left)) bad.push('apart');
+                else if (Math.abs(q.left - q0.left) > 1.5 || Math.abs(q.top - q0.top) > 1.5) bad.push('off');
+                const up = texts[ri - 1][i];
+                if (t && up && colOf(t.l) === colOf(up.l) && t.t < up.b - 1) bad.push('overlap');
+              }
+              if (bad.length && unsplit) { known += bad.length; bad = []; }
+              for (const kind of bad) flag(kind, k);
+            }));
+          }
+          return {faults, known, cells};
+        }, {size, shift, col, pageHeight, em, gap, firefox: engine === 'firefox'});
+        report.add(`${engine} ${file.split('/').pop()} ${options.variant || 'full'} ${size}% shift ${shift}`, result.faults);
+        known += result.known;
+      }
+      if (known) report.note(`KNOWN ${known} faults inside a layout table that Firefox does not split: ${file.split('/').pop()} ${size}%`);
     }
-    report.note(`KNOWN ${known} cells at a known limit (WebKit: a table taller than the page; Firefox: an unsplit layout table; all: a layout table in a page under 10.2em): ${file.split('/').pop()} ${size}%`);
     await context.close();
   }
 }
 
-// Test 14.
+// The four tests of the size switch.
 async function switchTests(browser, engine, files, options, report) {
   const sizes = list(options.sizes, '100,125,150,200').map(Number);
   const windows = [
@@ -801,31 +793,32 @@ async function switchTests(browser, engine, files, options, report) {
     [1280, 800, 1280, 800],
   ];
   for (const file of files) {
-    // (a) Sizes of the window and the text, with both halves and with the width half.
+    // (a) Sizes of the window and the text, with both halves (a reader
+    // without @supports) and with the width half.
     for (const [variant, halves] of [['playbooks', 'both'], ['full', 'width']]) {
       for (const [width, height, sw, sh] of windows) for (const size of sizes) {
         const {context, page} = await openPage(browser, file, {width, height, variant, screen: {width: sw, height: sh}, extraCss: sizeCss(size)});
-        const result = await page.evaluate(({halves, sw}) => {
+        const result = await page.evaluate(({halves}) => {
           const faults = [];
           const device = matchMedia('(max-device-width: 500px)').matches;
           const factor = matchMedia('screen and (orientation: portrait) and (max-device-width: 500px)').matches ? 1.5
             : matchMedia('screen and (orientation: portrait)').matches ? 0.9 : 0.3;
           const states = {};
-          for (const table of __rf.tables()) {
-            const st = __rf.state(table);
+          for (const ix of __rf.boxes()) {
+            const st = __rf.state(ix);
             states[st] = (states[st] || 0) + 1;
-            const label = (table.closest('[id]') || {}).id || '?';
+            const label = __rf.label(ix);
             if (st.startsWith('mixed')) { faults.push(label + ': not clean: ' + st); continue; }
-            const want = __rf.expected(table, halves);
+            const want = __rf.expected(ix, halves);
             if (want && want !== st) faults.push(label + ': state ' + st + ', the last block gives ' + want);
-            if (st === 'one' && halves === 'both') {
-              const b = table.getBoundingClientRect();
-              if (b.height > factor * __rf.contentWidth(table) + 1) faults.push(label + ': in one place and taller than K times its width');
-              if (innerHeight >= factor * __rf.contentWidth(table) && b.height > innerHeight + 1) faults.push(label + ': in one place and taller than the window');
+            if (st === 'paired' && halves === 'both') {
+              const b = ix.getBoundingClientRect();
+              if (b.height > factor * __rf.contentWidth(ix) + 1) faults.push(label + ': paired and taller than K times its width');
+              if (innerHeight >= factor * __rf.contentWidth(ix) && b.height > innerHeight + 1) faults.push(label + ': paired and taller than the window');
             }
           }
           return {faults, states, device, factor};
-        }, {halves, sw});
+        }, {halves});
         const where = `${engine} ${file.split('/').pop()} ${variant} ${width}x${height} screen ${sw}x${sh} ${size}%`;
         report.note(`${where}: phone query ${result.device}, factor ${result.factor}, ${JSON.stringify(result.states)}`);
         if ((sw <= 500) !== result.device && width < height) report.note(`${where}: the engine does not emulate the device width`);
@@ -839,35 +832,35 @@ async function switchTests(browser, engine, files, options, report) {
       const result = await page.evaluate(({halves}) => {
         const faults = [];
         let runs = 0;
-        const tables = __rf.tables().filter(t => !t.classList.contains('s'));
-        for (const table of tables.slice(0, 60)) {
-          const wrapper = table.parentElement;
-          const row = __rf.wordRows(table)[1];
+        const boxes = __rf.boxes().filter(ix => !ix.classList.contains('s'));
+        for (const ix of boxes.slice(0, 60)) {
+          const wrapper = ix.parentElement;
+          const row = __rf.wordRows(ix)[1];
           const cs = getComputedStyle(row);
           const em = parseFloat(cs.fontSize), ch = __rf.chOf(row);
           let limit;
           if (halves === 'width') {
-            const m = [...table.classList].find(c => /^m\d+$/.test(c));
+            const m = [...ix.classList].find(c => /^m\d+$/.test(c));
             limit = Number(m.slice(1)) * ch + 0.8 * em + 6;
           } else {
-            const name = [...table.classList].find(c => /^g\d+-\d+$/.test(c));
+            const name = [...ix.classList].find(c => /^g\d+-\d+$/.test(c));
             const [, w, h] = name.match(/^g(\d+)-(\d+)$/);
             limit = Math.max(Number(w) * ch, Number(h) / 100 * em / 0.3);
           }
-          const label = (table.closest('[id]') || {}).id || '?';
+          const label = __rf.label(ix);
           const offsets = [0, 0.001, -0.001, 0.01, -0.01, 0.05, -0.05, 0.1, -0.1, 0.2, -0.2];
           for (const offset of offsets) {
             wrapper.style.width = (limit + 1 + offset) + 'px';
             wrapper.style.minWidth = '0';
-            const st = __rf.state(table);
+            const st = __rf.state(ix);
             runs++;
             if (st.startsWith('mixed')) faults.push(label + ' at the threshold ' + (offset >= 0 ? '+' : '') + offset + 'px: ' + st);
           }
           for (let k = 0; k < 20; k++) {
             wrapper.style.width = (limit + 1 + 0.3 + k * 0.137) + 'px';
-            const st = __rf.state(table);
+            const st = __rf.state(ix);
             runs++;
-            if (st !== 'one') faults.push(label + ' at ' + (0.3 + k * 0.137).toFixed(3) + 'px above the threshold: ' + st);
+            if (st !== 'paired') faults.push(label + ' at ' + (0.3 + k * 0.137).toFixed(3) + 'px above the threshold: ' + st);
           }
           wrapper.style.width = '';
           wrapper.style.minWidth = '';
@@ -877,19 +870,19 @@ async function switchTests(browser, engine, files, options, report) {
       report.add(`${engine} ${file.split('/').pop()} ${variant} threshold (${result.runs} widths)`, result.faults);
       await context.close();
     }
-    // (d) Play Books: only the window height changes.
+    // (d) A reader without @supports: only the window height changes.
     for (const [width, heights] of [[390, [700, 760, 844, 900, 1200]], [844, [300, 390, 500, 600, 800]]]) for (const size of sizes) {
       const {context, page} = await openPage(browser, file, {width, height: heights[0], variant: 'playbooks', screen: {width, height: heights[2]}, extraCss: sizeCss(size)});
       const shots = [];
       for (const height of heights) {
         await page.setViewportSize({width, height});
         await fontsLoaded(page);
-        shots.push(await page.evaluate(() => __rf.tables().map(t => { const b = t.getBoundingClientRect(); return __rf.state(t) + ' ' + b.width.toFixed(2) + 'x' + b.height.toFixed(2); })));
+        shots.push(await page.evaluate(() => __rf.boxes().map(ix => { const b = ix.getBoundingClientRect(); return __rf.state(ix) + ' ' + b.width.toFixed(2) + 'x' + b.height.toFixed(2); })));
       }
       const faults = [];
       for (let i = 1; i < shots.length; i++) {
         const changed = shots[i].filter((s, j) => s !== shots[0][j]).length;
-        if (changed) faults.push(`${changed} tables change their state or size between heights ${heights[0]} and ${heights[i]}`);
+        if (changed) faults.push(`${changed} examples change their state or size between heights ${heights[0]} and ${heights[i]}`);
       }
       report.add(`${engine} ${file.split('/').pop()} height only, width ${width}, ${size}%`, faults);
       await context.close();
@@ -897,7 +890,7 @@ async function switchTests(browser, engine, files, options, report) {
   }
 }
 
-// Test 15.
+// Every cell text 8 percent wider than measured: the columns stay in step.
 async function font(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,600,1000').map(Number);
   for (const file of files) {
@@ -906,21 +899,21 @@ async function font(browser, engine, files, options, report) {
       await page.setViewportSize({width, height: 800});
       await fontsLoaded(page);
       const faults = await page.evaluate(() => {
-        for (const span of document.querySelectorAll('table.rf tr.w > td > .c')) {
+        for (const span of document.querySelectorAll('.ix .k > .c')) {
           span.style.letterSpacing = '';
           const t = __rf.textBox(span);
           const chars = span.textContent.replace(/\s/g, '').length;
           if (t && chars) span.style.letterSpacing = (0.08 * (t.r - t.l) / chars) + 'px';
         }
         const out = [];
-        for (const table of __rf.tables()) {
-          if (__rf.state(table) !== 'one') continue;
-          const cells = __rf.wordRows(table).map(__rf.cellsOf);
+        for (const ix of __rf.boxes()) {
+          if (__rf.state(ix) !== 'paired') continue;
+          const cells = __rf.wordRows(ix).map(__rf.cellsOf);
           const columns = Math.max(...cells.map(r => r.length));
           for (let i = 0; i < columns; i++) {
             const col = cells.filter(r => i < r.length).map(r => __rf.box(r[i]));
             if (col.some(b => Math.abs(b.l - col[0].l) > 0.5 || Math.abs(b.t - col[0].t) > 0.5 || Math.abs(b.b - col[0].b) > 0.5))
-              { out.push(((table.closest('[id]') || {}).id || '?') + ': column ' + (i + 1) + ' is out of step'); break; }
+              { out.push(__rf.label(ix) + ': column ' + (i + 1) + ' is out of step'); break; }
           }
         }
         return out;
@@ -931,7 +924,7 @@ async function font(browser, engine, files, options, report) {
   }
 }
 
-// Test 16.
+// Text columns from 0 to 9.6em: no character leaves its wrapper.
 async function narrow(browser, engine, files, options, report) {
   const sizes = list(options.sizes, '100,200').map(Number);
   const columns = list(options.columns, '0,0.5,1,2,3,4,5,6,8,9.6').map(Number);
@@ -959,10 +952,11 @@ async function narrow(browser, engine, files, options, report) {
           }
           return false;
         };
-        for (const table of __rf.tables()) {
-          const w = table.parentElement.getBoundingClientRect();
-          const walker = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);
+        for (const ix of __rf.boxes()) {
+          const w = ix.parentElement.getBoundingClientRect();
+          const walker = document.createTreeWalker(ix, NodeFilter.SHOW_TEXT);
           for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (node.parentElement.closest('.kr')) continue;
             for (let i = 0; i < node.length; i++) {
               if (/\s/.test(node.data[i])) continue;
               const range = document.createRange();
@@ -971,7 +965,7 @@ async function narrow(browser, engine, files, options, report) {
               if (!r.width) continue;
               total++;
               if ((r.left < w.left - 0.5 || r.right > w.right + 0.5 || r.top < w.top - 0.5 || r.bottom > w.bottom + 0.5) &&
-                  !scrolls(node.parentElement, r, table.parentElement)) cut++;
+                  !scrolls(node.parentElement, r, ix.parentElement)) cut++;
             }
           }
         }
@@ -983,23 +977,54 @@ async function narrow(browser, engine, files, options, report) {
   }
 }
 
-// Test F2 of the code review: an overlay that the page script opens from a
-// word inside a reflowed cell paints above every cell. The page runs its
-// scripts. Each word card link inside a cell opens its card from the
-// keyboard, and each later cell text inside the card must be under it.
+// The phrase search of the browser. In the online HTML, WebKit and Firefox
+// find a phrase of several words of a Lojban row. Chromium finds a single
+// word only, because each cell has a set width. Each engine finds one word.
+async function find(browser, engine, files, options, report) {
+  const phrases = list(options.phrases, '').length ? String(options.phrases).split('|') : [];
+  assert(phrases.length, 'find needs --phrases=PHRASE|PHRASE');
+  for (const file of files) {
+    const {context, page} = await openPage(browser, file, {width: 393, height: 780});
+    const faults = [];
+    for (const phrase of phrases) {
+      const hits = await page.evaluate(phrase => {
+        getSelection().removeAllRanges();
+        let n = 0, inside = 0;
+        while (window.find(phrase, false, false, false) && n < 200) {
+          n++;
+          const node = getSelection().anchorNode;
+          if (node && node.parentElement && node.parentElement.closest('.ix')) inside++;
+        }
+        return inside;
+      }, phrase);
+      const several = phrase.trim().includes(' ');
+      const must = !several || (!isEpubPage(file) && engine !== 'chromium');
+      report.note(`${engine} ${file.split('/').pop()} "${phrase}": ${hits} hits in examples`);
+      if (must && !hits) faults.push(`no hit for "${phrase}" in an example`);
+    }
+    report.add(`${engine} ${file.split('/').pop()} find`, faults);
+    await context.close();
+  }
+}
+
+// An overlay that the page script opens from a word inside a cell paints
+// above every cell. The page runs its scripts. Each word card link inside a
+// cell opens its card from the keyboard, and each other cell text inside
+// the card must be under it.
 async function overlay(browser, engine, files, options, report) {
   const widths = list(options.widths, '390,1000').map(Number);
   let links = 0;
+  const LINKS = '.ix .k > .c a[href*="#"]';
   for (const file of files) for (const width of widths) {
     const context = await browser.newContext({viewport: {width, height: 844}});
     const page = await context.newPage();
     await page.goto(pathToFileURL(file).href, {waitUntil: 'load'});
     await page.evaluate(() => document.fonts.ready);
-    const count = await page.locator('table.rf tr.w > td > .c a[href*="#"]').count();
+    const count = await page.locator(LINKS).count();
     const where = `${engine} ${file.split('/').slice(-2).join('/')} ${width}px`;
     const faults = [];
     for (let i = 0; i < count; i++) {
-      const link = page.locator('table.rf tr.w > td > .c a[href*="#"]').nth(i);
+      const link = page.locator(LINKS).nth(i);
       await link.evaluate(a => { a.scrollIntoView({block: 'start'}); window.scrollBy(0, -150); });
       await page.keyboard.press('Shift');
       await link.evaluate(a => { a.blur(); a.focus({preventScroll: true}); });
@@ -1011,7 +1036,7 @@ async function overlay(browser, engine, files, options, report) {
         const card = document.getElementById('cll-word-card');
         const box = card.getBoundingClientRect();
         const out = [];
-        for (const span of document.querySelectorAll('table.rf tr.w > td > .c')) {
+        for (const span of document.querySelectorAll('.ix .k > .c')) {
           if (span.contains(card)) continue;
           const range = document.createRange();
           range.selectNodeContents(span);
@@ -1022,7 +1047,7 @@ async function overlay(browser, engine, files, options, report) {
             const x = (left + right) / 2, y = (top + bottom) / 2;
             if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
             const hit = document.elementFromPoint(x, y);
-            if (!card.contains(hit)) out.push(`the text "${span.textContent.trim()}" of a later cell is on top of the card`);
+            if (!card.contains(hit)) out.push(`the text "${span.textContent.trim()}" of another cell is on top of the card`);
             break;
           }
         }
@@ -1031,32 +1056,33 @@ async function overlay(browser, engine, files, options, report) {
       for (const f of result.faults) faults.push(`card of "${result.word}": ${f}`);
       await page.keyboard.press('Escape');
       await page.waitForSelector('#cll-word-card', {state: 'detached', timeout: 3000}).catch(() => {});
-      if (await page.locator('.word-card-host').count()) faults.push(`card of "${result.word}": a lifted box keeps its mark after the card closes`);
     }
     report.add(where, faults);
     await context.close();
   }
   // A run without any card would test nothing.
-  report.add(`${engine} overlay`, links ? [] : ['no word card opened from a reflowed cell']);
-  report.note(`${engine}: ${links} word cards opened from reflowed cells`);
+  report.add(`${engine} overlay`, links ? [] : ['no word card opened from a cell of an example']);
+  report.note(`${engine}: ${links} word cards opened from cells of examples`);
 }
 
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
   const [mode, engine, ...paths] = positional;
-  const modes = {layout, fallback, noclamp, pagebreak, switch: switchTests, font, narrow, overlay};
+  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
   const files = paths.map(path => resolve(path));
   // Chromium on Linux hints the fonts and rounds every glyph advance and 1ch
   // to whole pixels (Libertine "0": 7px for 7.44px at 16px). Phones and the
   // other engines do not, so the test turns the hinting off.
+  await startServer();
   const browser = await playwright[engine].launch(engine === 'chromium' ? {args: ['--font-render-hinting=none']} : {});
   const report = new Report(`${mode} ${engine}`);
   try {
     await modes[mode](browser, engine, files, options, report);
   } finally {
     await browser.close();
+    server.close();
   }
   process.exitCode = report.finish();
 }

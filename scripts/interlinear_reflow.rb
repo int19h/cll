@@ -3,11 +3,12 @@
 # Interlinear examples that wrap to the screen width (issue #443).
 #
 # The shared HTML cleanup calls InterlinearReflow.transform! on each page of
-# the online HTML and of the ePub, after HtmlTableSpans. The PDF recipes do
-# not call it. scripts/interlinear_reflow_css.rb then writes the style rules
-# for the classes that the pages use.
+# the online HTML and of the ePub, after HtmlTableSpans, and after the
+# formatting of the page it calls InterlinearReflow.restructure!. The PDF
+# recipes call neither. scripts/interlinear_reflow_css.rb then writes the
+# style rules for the classes that the pages use.
 #
-# The step does these things to each interlinear table with word rows
+# transform! does these things to each interlinear table with word rows
 # (rows of class jbo or gloss):
 #   - In the online HTML, it joins the rows that xml_preprocess.rb marked as
 #     continuation lines. In the ePub, it only removes the marker.
@@ -22,6 +23,19 @@
 #     div.informaltable or div.table around the wrapper, and in the ePub rfe
 #     on each div.example around it.
 # A table with content that the measuring code does not know stays plain.
+#
+# restructure! then replaces each table of the layout with a box of the
+# class ix and the ARIA role table, without white space between its parts:
+#   - Online: div.ix > div.r (role row) > span.k (role cell) > span.c. A
+#     row of full width is div.x > div (role cell).
+#   - ePub: table.ix > tr.r > td.k > span.c, without tbody. A Lojban row
+#     with gloss rows after it starts with a hidden cell td.kr that spans
+#     them, or, in a table with more than one Lojban row, the first word row
+#     starts with one td.kr that spans all word rows. A row of full width is
+#     tr.x > td with a colspan.
+# A word row has the class j (Lojban) or g (gloss), f on each word row but
+# the last, and its room classes. A cell keeps its width class and nN. The
+# box keeps s, mM and the size classes. An empty cell holds span.z.
 require 'nokogiri'
 
 module InterlinearReflow
@@ -41,10 +55,9 @@ module InterlinearReflow
     TEXT_PADDING_EM = 0.2
     # The gap between two wrapped lines of an example.
     LINE_GAP_EM = 0.5
-    # The left and right padding of a word cell with the rows in one place,
-    # and the right padding with the rows below each other.
+    # The left padding of a word cell, and its right padding with the rows
+    # below each other. With the rows in one place, the right padding is 0.
     CELL_PADDING_EM = 0.4
-    BELOW_RIGHT_PADDING_EM = 1.2
     # The minimum width of the wrapper of an example.
     WRAPPER_MIN_WIDTH_EM = 3
     # The width half of the switch: a table that is narrower than
@@ -716,6 +729,184 @@ module InterlinearReflow
       elsif (classes(node) & %w[informaltable table]).any?
         add_class(node, 'rfo')
       end
+    end
+  end
+
+  # The last part of the step: each table with the layout becomes
+  # "structure I", rows of inline cells that lie over each other. The
+  # cleanup calls it after it formats the page, because the formatter would
+  # put white space between the cells, and an inline cell shows it.
+  #   online: div.ix[role=table] > div.r[role=row] > span.k[role=cell]
+  #   epub:   table.ix[role=table] > tr.r[role=row] > td.k[role=cell]
+  # The ePub keeps table elements: some readers keep a table whole at a
+  # page break and cut any other box, and Kindle needs a real table. A
+  # reader without the style rules then shows a plain table.
+  def restructure!(document, edition)
+    raise Error, "unknown edition #{edition}" unless %i[online epub plain].include?(edition)
+    return 0 if edition == :plain
+
+    tables = document.xpath('//*[local-name()="table"]').select do |table|
+      interlinear_table?(table) && classes(table).include?('rf')
+    end
+    tables.each { |table| restructure_table!(table, edition) }
+    tables.length
+  end
+
+  BOX_CLASS = /\A(s|m\d+|[ghk]\d+-\d+)\z/
+  ROOM_CLASS = /\A[de]\d+-\d+\z/
+  CELL_CLASS = /\A[wn]\d+\z/
+
+  def restructure_table!(table, edition)
+    epub = edition == :epub
+    all = rows(table).to_a
+    words = all.select { |row| classes(row).include?('w') }
+    other = all - words
+    raise Error, "#{table_label(table)}: a row of the layout is neither w nor x" unless other.all? { |row| classes(row).include?('x') }
+
+    make = lambda do |name, names, role|
+      node = table.document.create_element(name)
+      node.namespace = table.namespace
+      node['class'] = names.join(' ') unless names.empty?
+      node['role'] = role if role
+      node
+    end
+    box = make.call(epub ? 'table' : 'div', ['ix'] + classes(table).grep(BOX_CLASS), 'table')
+    width = words.map { |row| cells(row).length }.max
+    out_rows = []
+    all.each do |row|
+      if words.include?(row)
+        names = ['r', row_kind(row) == 'jbo' ? 'j' : 'g']
+        names << 'f' unless row.equal?(words.last)
+        out = make.call(epub ? 'tr' : 'div', names + classes(row).grep(ROOM_CLASS), 'row')
+        %w[lang xml:lang].each { |name| out[name] = row[name] if row[name] }
+        cells(row).each do |cell|
+          out.add_child(restructure_cell(cell, make.call(epub ? 'td' : 'span', ['k'] + classes(cell).grep(CELL_CLASS), 'cell')))
+        end
+      else
+        out = make.call(epub ? 'tr' : 'div', ['x'], 'row')
+        inner = make.call(epub ? 'td' : 'div', [], 'cell')
+        inner['colspan'] = width.to_s if epub
+        out.add_child(inner)
+        cells(row).each do |cell|
+          cell.children.each_with_index do |child, index|
+            next if index.zero? && child.text? && child.content.strip.empty?
+
+            inner.add_child(child)
+          end
+        end
+      end
+      out_rows << out
+    end
+    add_spanning_cell!(out_rows, make) if epub
+    out_rows.each { |row| box.add_child(row) }
+    table.replace(box)
+    box
+  end
+
+  # The content of one word cell in its new cell. The text stays in its
+  # span.c. Each run of white space becomes one space, and one space ends
+  # the text, inside the span: without it a search and a screen reader get
+  # the words of a row as one word, because no white space stands between
+  # two cells. An empty cell holds an empty span.z. In an itemized table,
+  # div.c > p becomes span.c > span with the class of the paragraph.
+  def restructure_cell(cell, out)
+    content = cell.element_children.first
+    unless cell.element_children.length == 1 && classes(content) == ['c'] &&
+           cell.children.all? { |child| child.equal?(content) || child.text? && child.content.strip.empty? }
+      raise Error, "#{table_label(cell.ancestors('table').first)}: a word cell of an unknown form"
+    end
+
+    if content.name == 'div'
+      paragraph = content.element_children.first
+      unless content.element_children.length == 1 && paragraph.name == 'p' &&
+             content.children.all? { |child| child.equal?(paragraph) || child.text? && child.content.strip.empty? }
+        raise Error, "#{table_label(cell.ancestors('table').first)}: an itemized cell of an unknown form"
+      end
+      content.name = 'span'
+      paragraph.name = 'span'
+      content.children.each { |child| child.remove unless child.equal?(paragraph) }
+      content = paragraph if paragraph.children.any? { |child| !child.text? || !child.content.strip.empty? }
+      paragraph.remove unless content.equal?(paragraph)
+      wrapper = cell.element_children.first
+    else
+      wrapper = content
+    end
+    collapse_space!(content)
+    if content.children.empty?
+      out.add_child(empty_cell(out))
+      return out
+    end
+    if content.equal?(wrapper)
+      content.add_child(content.document.create_text_node(' '))
+    else
+      content.add_next_sibling(content.document.create_text_node(' '))
+    end
+    out.add_child(wrapper)
+    out
+  end
+
+  def empty_cell(node)
+    span = node.document.create_element('span')
+    span.namespace = node.namespace
+    span['class'] = 'z'
+    span
+  end
+
+  # White space in the text of a cell, outside MathML: each run becomes one
+  # space, and the text has none at its start and end. A no-break space is
+  # no white space here.
+  def collapse_space!(node)
+    texts = []
+    walk = lambda do |parent|
+      parent.children.each do |child|
+        if child.text?
+          texts << child
+        elsif child.element? && child.namespace&.href != MATHML
+          walk.call(child)
+        end
+      end
+    end
+    walk.call(node)
+    texts.each { |text| text.content = text.content.gsub(/[ \t\n\r\f]+/, ' ') }
+    first = texts.first
+    first.content = first.content.sub(/\A /, '') if first && !first.previous_sibling && first.parent.equal?(node)
+    last = texts.last
+    last.content = last.content.sub(/ \z/, '') if last && !last.next_sibling && last.parent.equal?(node)
+    texts.each { |text| text.remove if text.content.empty? }
+  end
+
+  # The ePub cell td.kr: the first cell of a Lojban row, over that row and
+  # the gloss rows after it. Kindle does not cut a table between the rows of
+  # such a cell, and every other reader hides it. A table with more than one
+  # Lojban row gets one cell over all its word rows. The rows of full width
+  # get one column more.
+  def add_spanning_cell!(rows, make)
+    words = rows.select { |row| classes(row).include?('r') }
+    lojban = words.select { |row| classes(row).include?('j') }
+    spans = []
+    if lojban.length > 1
+      spans << [words.first, words.length]
+    else
+      words.each_with_index do |row, index|
+        next unless classes(row).include?('j')
+
+        count = 1
+        count += 1 while index + count < words.length && !classes(words[index + count]).include?('j')
+        spans << [row, count] if count > 1
+      end
+    end
+    spans.each do |row, count|
+      cell = make.call('td', ['kr'], nil)
+      cell['rowspan'] = count.to_s
+      cell['aria-hidden'] = 'true'
+      cell.add_child(row.document.create_text_node("\u00a0"))
+      row.children.first ? row.children.first.add_previous_sibling(cell) : row.add_child(cell)
+    end
+    return if spans.empty?
+
+    (rows - words).each do |row|
+      inner = row.element_children.first
+      inner['colspan'] = (inner['colspan'].to_i + 1).to_s
     end
   end
 

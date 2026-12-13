@@ -156,15 +156,38 @@ def text_with_languages(runs):
     return ' '.join(text), tags
 
 
+def is_row(node):
+    """A table row, or a row of an interlinear box (class r or x)."""
+    names = classes(node)
+    return node.tag.endswith('}tr') or ('r' in names or 'x' in names) and node.get('role') == 'row'
+
+
+def row_roles(row):
+    """The classes of a row. A word row of an interlinear box (classes r and
+    j or g) counts as a row of the class jbo or gloss."""
+    names = classes(row)
+    if 'r' in names and row.get('role') == 'row':
+        return names + ['jbo' if 'j' in names else 'gloss']
+    return names
+
+
+def row_cells(row):
+    """The word cells of a row: td elements, or the cells of a box. The
+    hidden spacer cell (class kr) is no word cell."""
+    for cell in row:
+        names = classes(cell)
+        if 'kr' not in names and (cell.tag.endswith('}td') or 'k' in names):
+            yield cell
+
+
 def row_text(row, attribute):
     """Represent word-cell boundaries as spaces and retain inline language."""
     lang = row.get(attribute, 'en')
 
     def cells():
-        for cell in row:
-            if cell.tag.endswith('}td'):
-                yield from text_runs(cell, lang, attribute)
-                yield ' ', lang
+        for cell in row_cells(row):
+            yield from text_runs(cell, lang, attribute)
+            yield ' ', lang
 
     return text_with_languages(cells())
 
@@ -172,8 +195,10 @@ def row_text(row, attribute):
 def table_rows(node):
     """Read the rows of one table, without descending into nested tables."""
     if 'informaltable' in classes(node):
-        node = next((child for child in node if child.tag.endswith('}table')), None)
-    if node is not None and node.tag.endswith('}table'):
+        node = next((child for child in node if child.tag.endswith('}table') or 'ix' in classes(child)), None)
+    if node is not None and 'ix' in classes(node):
+        yield from (row for row in node if is_row(row))
+    elif node is not None and node.tag.endswith('}table'):
         for child in node:
             if child.tag.endswith('}tr'):
                 yield child
@@ -195,7 +220,7 @@ def parallel_rows(root):
             if 'informaltable' in classes(child):
                 translation_source = previous_source
             for row in table_rows(child):
-                roles = classes(row)
+                roles = row_roles(row)
                 if 'jbo' in roles or ('para' in roles and any('jbophrase' in classes(p) for p in row.iter())):
                     source = row
                 elif 'gloss' in roles and source is not None:
@@ -245,7 +270,7 @@ def quoted_words(text, languages):
 
 def english_row_citations(root, name, failures):
     numbers = {row: number for number, row in enumerate(
-        (node for node in root.iter() if node.tag.endswith('}tr')), 1)}
+        (node for node in root.iter() if is_row(node)), 1)}
     count = 0
     for source, row, kind in parallel_rows(root):
         for attribute in ('lang', XML_LANG):
@@ -440,7 +465,7 @@ def check(path, fixture):
                 quoted, bracketed = prose_citations(node, name, number, failures)
                 prose += quoted
                 bracket_citations += bracketed
-            if node.tag.endswith('}tr') and 'jbo' in node.get('class', '').split():
+            if is_row(node) and 'jbo' in row_roles(node):
                 rows += 1
                 for attr in ('lang', XML_LANG):
                     assert node.get(attr) == 'jbo', f'{path}/{name}: Lojban row lost {attr}'

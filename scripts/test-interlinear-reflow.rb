@@ -91,19 +91,21 @@ class JoinTest < Minitest::Test
   def test_the_stylesheet_takes_a_split_table
     document = page(example(table(FIRST + SECOND)))
     R.transform!(document, :epub)
+    R.restructure!(document, :epub)
     usage = R::Usage.new
     usage.add_document(document, 'sample')
+    assert_equal 2, usage.tables
     css = R.stylesheet(usage, :epub)
     assert_includes css, 'div.rfe.rfe { overflow: clip visible; display: flow-root; }'
     assert_includes css, 'div.rfo.rfo { overflow: visible visible; display: flow-root; }'
     supports = css[css.index('@supports')...css.index('@media amzn-kf8')]
-    assert_includes supports, 'div.rfw.rfw { break-inside: auto; page-break-inside: auto; }'
+    assert_includes supports, 'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }'
+    assert_includes supports, 'div.rfo .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }'
     assert_match(/div\.rfw\.rfw\.rfw \{[^}]*break-inside: avoid; page-break-inside: avoid; \}/, css[css.index('@media amzn-kf8')..])
     refute_includes css[0...css.index('@supports')], 'break-inside: auto'
     online = R.stylesheet(usage, :online)
     refute_includes online, '.rfe'
     refute_includes online, 'div.rfo.rfo {'
-    refute_includes online, 'flow-root'
     refute_includes online, 'div.rfw.rfw { break-inside'
     assert_includes online, 'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
   end
@@ -459,6 +461,7 @@ class StylesheetTest < Minitest::Test
   def built(rows, edition)
     document = page(example(table(rows)))
     R.transform!(document, edition)
+    R.restructure!(document, edition)
     [document, R.stylesheet(usage_of(document), edition)]
   end
 
@@ -466,52 +469,63 @@ class StylesheetTest < Minitest::Test
 
   def test_every_class_has_a_rule
     %i[online epub].each do |edition|
-      document, css = built(LONG, edition)
-      document.xpath('//*[@class]').each do |node|
-        node['class'].split.each do |name|
-          next unless name.match?(/\A(w\d+|n\d+|[de]\d+-\d+|m\d+|[ghk]\d+-\d+)\z/)
-
-          assert_includes css, ".#{name} ", "#{edition}: no rule for .#{name}"
-        end
-      end
+      document, css = built(LONG + [['informalequation', 3]], edition)
+      names = document.xpath('//*[@class]').flat_map { |node| node['class'].split }.uniq
+      names -= %w[example example-contents informaltable]
+      %w[ix r j g f k c x rfw].each { |name| assert_includes names, name, edition } if edition == :online
+      names.each { |name| assert_match(/\.#{Regexp.escape(name)}(?![\w-])/, css, "#{edition}: no rule for .#{name}") }
     end
   end
 
   def test_epub_rules_of_the_spec
     _, css = built(LONG, :epub)
     assert_includes css, 'div.rfw.rfw { overflow-x: auto; overflow-y: hidden; overflow: clip visible; min-width: calc(3em); margin-bottom: calc(-0.5em); }'
-    assert_includes css, 'table.rf tr.e1-4 > td { padding-bottom: calc(5.4em); }'
-    assert_includes css, 'table.rf tr.e0-3 > td { padding-bottom: calc(3.75em); }'
-    assert_includes css, 'table.rf tr.e0-3 > td.n4 { padding-bottom: calc(0em); }'
-    assert_includes css, 'table.rf.rf.m18 tr.o { margin-left: clamp(-100% + 1px, clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0px); }'
+    # Each length of the structure inside max(), and !important on padding.
+    assert_includes css, '.ix .r.e1-4 > .k { padding-bottom: max(calc(0.2em + calc(5.4em)), 0px) !important; }'
+    assert_includes css, '.ix .r.e0-3 > .k { padding-bottom: max(calc(0.2em + calc(3.75em)), 0px) !important; }'
+    assert_includes css, '.ix .r.e0-3 > .k.n4 { padding-bottom: max(calc(0.2em + calc(0em)), 0px) !important; }'
+    assert_includes css, '.ix.ix.m18 .r.f { margin-right: max(clamp(-100%, clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0px), -100%); }'
+    assert_includes css, '.ix .k { display: inline-block; vertical-align: top; box-sizing: border-box; min-width: max(0px, 0px); ' \
+                         'max-width: max(100%, 0px); padding: max(0.2em, 0px) max(0px, 0px) max(0.2em, 0px) max(0.4em, 0px) !important; ' \
+                         'margin: max(0px, 0px) max(0px, 0px) max(0.5em, 0px) max(-1px, -1px);'
+    assert_includes css, '.ix .r.f { margin-right: max(-100%, -100%); }'
     assert_includes css, '@media screen and (orientation: portrait) and (max-device-width: 500px) {'
-    assert_includes css, '@media amzn-kf8 {'
-    assert_match(/table\.rf\.g\d+-\d+ tr\.o \{ margin-left: clamp\(-100% \+ 1px, clamp\(-1px, max\(\d+ch - 100%, [\d.]+em - 30%\) \* 9999, 1px\) \* 9999, 0px\); \}/, css)
-    assert_includes css, 'border-left-color: currentColor;'
+    assert_match(/\.ix\.g\d+-\d+ \.r\.f \{ margin-right: max\(clamp\(-100%, clamp\(-1px, max\(\d+ch - 100%, [\d.]+em - 30%\) \* 9999, 1px\) \* 9999, 0px\), -100%\); \}/, css)
     # At the exact threshold every value gives the rows below each other.
-    assert_includes css, 'table.rf.rf.m18 tr.w > td { padding-right: clamp(0.4em, 1.2em + clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 1.2em); }'
-    # The table rule beats "div.example-contents table" of master.css.
-    assert_includes css, 'table.rf.rf { display: flex;'
-    assert_includes css, 'table.rf tr.w > td > .c sub { line-height: calc(0em); }'
-    assert_includes css, 'table.rf.rf.rf.rf.rf tr.w > td > .c sub { line-height: inherit; }'
-    refute_includes css, 'text-align: inherit'
+    assert_includes css, '.ix.ix.m18 .k { padding-right: max(clamp(0em, 0.4em + clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0.4em), 0px) !important; }'
+    assert_includes css, '.ix .r, .ix .k { pointer-events: none; }'
+    assert_includes css, '.ix .k > .c { pointer-events: auto; }'
+    # The generated content stands in a block that Kindle does not read.
+    assert_includes css, "@media not amzn-kf8 {\n  .ix.ix::after { content: \"\"; display: block; clear: both; }\n}\n"
+    assert_equal 1, css.scan('content:').length
+    assert_includes css, "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
+    assert_includes css, ".ix > tr.x, .ix > tr.x > td { display: block; padding: max(0px, 0px) !important; }\n.ix .kr { display: none; }\n"
+    # The block for Kindle is the last block.
+    assert css.end_with?("  table.ix.ix tr.r > td.kr { display: table-cell; }\n}\n")
+    refute_includes css, 'flex: '
+    refute_includes css, 'table.rf'
   end
 
   def test_online_rules_have_only_the_width_half
     _, css = built(LONG, :online)
-    assert_includes css, 'table.rf.m18 tr.o { margin-left: clamp(-100% + 1px, clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0px); }'
+    assert_includes css, '.ix.m18 .r.f { margin-right: clamp(-100%, clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0px); }'
+    assert_includes css, '.ix.ix::after { content: ""; display: block; clear: both; }'
+    assert_includes css, 'border-left: 1px dotted grey;'
     refute_includes css, 'overflow: clip'
+    refute_includes css, 'pre-wrap'
     refute_includes css, '@supports'
     refute_includes css, 'amzn-kf8'
     refute_includes css, 'orientation'
-    refute_match(/table\.rf\.[ghk]\d/, css)
-    assert_includes css, 'border-left-color: grey;'
+    refute_includes css, 'max('
+    refute_includes css, '!important'
+    refute_match(/\.ix\.[ghk]\d/, css)
   end
 
   def test_an_unknown_class_stops_the_collection
     document = page(example(table(FIRST)))
     R.transform!(document, :epub)
-    tables(document)[0].xpath('.//*[local-name()="td"]').first['class'] += ' w12x'
+    R.restructure!(document, :epub)
+    document.at_xpath('//*[contains(@class, "k w")]')['class'] += ' w12x'
     assert_raises(R::Error) { usage_of(document) }
   end
 
@@ -519,11 +533,12 @@ class StylesheetTest < Minitest::Test
     Dir.mktmpdir do |dir|
       document = page(example(table(FIRST)))
       R.transform!(document, :epub)
+      R.restructure!(document, :epub)
       File.write(File.join(dir, 'a.html'), document.to_xml)
       File.write(File.join(dir, 'final.css'), "p { margin: 0; }\n")
       script = File.join(ROOT, 'scripts/interlinear_reflow_css.rb')
-      _, status = Open3.capture2e('ruby', script, 'epub', dir)
-      assert status.success?
+      output, status = Open3.capture2e('ruby', script, 'epub', dir)
+      assert status.success?, output
       css = File.read(File.join(dir, 'final.css'))
       assert css.start_with?("p { margin: 0; }\n#{R::HEADER}")
       _, status = Open3.capture2e('ruby', script, 'epub', dir)
@@ -541,6 +556,95 @@ class StylesheetTest < Minitest::Test
       refute status.success?
       assert_match(/1 tables left plain/, output)
     end
+  end
+end
+
+class RestructureTest < Minitest::Test
+  def boxes_of(body, edition)
+    document = page(body)
+    R.transform!(document, edition)
+    count = R.restructure!(document, edition)
+    [document, document.xpath('//*[contains(concat(" ", @class, " "), " ix ")]').to_a, count]
+  end
+
+  def test_the_online_box_is_made_of_div_and_span_with_roles
+    document, (box,), count = boxes_of(example(table(FIRST)), :online)
+    assert_equal 1, count
+    assert_equal ['div', 'table'], [box.name, box['role']]
+    assert_equal 'ix', classes_of(box).first
+    rows = box.element_children
+    assert_equal [%w[div row], %w[div row]], rows.map { |row| [row.name, row['role']] }
+    assert_equal %w[r j f], classes_of(rows[0]).first(3)
+    assert_equal %w[r g], classes_of(rows[1]).first(2)
+    assert_equal 'jbo', rows[0]['lang']
+    cell = rows[1].element_children[0]
+    assert_equal ['span', 'cell', 'k'], [cell.name, cell['role'], classes_of(cell).first]
+    assert_equal '<span class="c">The </span>', cell.children.map(&:to_xml).join
+    assert_empty document.xpath('//*[contains(@class, "interlinear-gloss")]')
+    assert_empty document.xpath('//*[local-name()="table"]')
+    refute_match(/>\s+</, box.to_xml(save_with: 0))
+  end
+
+  def test_the_epub_box_is_a_table_without_tbody
+    _, (box,), = boxes_of(example(table(FIRST)), :epub)
+    assert_equal ['table', 'table'], [box.name, box['role']]
+    assert_equal %w[tr tr], box.element_children.map(&:name)
+    assert(box.xpath('.//*[local-name()="td"]').all? { |cell| %w[k kr].include?(classes_of(cell).first) })
+    kr = box.element_children[0].element_children[0]
+    assert_equal ['kr', '2', 'true', nil, "\u00a0"], [kr['class'], kr['rowspan'], kr['aria-hidden'], kr['role'], kr.text]
+  end
+
+  def test_two_lojban_rows_get_one_spanning_cell
+    rows = [['jbo', %w[a b]], ['jbo', %w[c d]], ['gloss', %w[A B]]]
+    _, (box,), = boxes_of(example(table(rows)), :epub)
+    spans = box.element_children.map { |row| row.element_children[0] }.select { |cell| classes_of(cell) == %w[kr] }
+    assert_equal [['3']], [spans.map { |cell| cell['rowspan'] }]
+    assert_same box.element_children[0], spans[0].parent
+  end
+
+  def test_a_single_row_has_no_spanning_cell
+    _, (box,), = boxes_of(example(table([['jbo', %w[a b]]])), :epub)
+    assert_empty box.xpath('.//*[@class="kr"]')
+    assert_includes classes_of(box), 's'
+  end
+
+  def test_a_row_of_full_width_spans_every_column
+    _, (box,), = boxes_of(example(table(FIRST + [['informalequation', 3]])), :epub)
+    row = box.element_children.last
+    assert_equal ['x'], classes_of(row)
+    assert_equal ['4', 'cell'], [row.element_children[0]['colspan'], row.element_children[0]['role']]
+    _, (online,), = boxes_of(example(table(FIRST + [['informalequation', 3]])), :online)
+    assert_equal ['div', nil], [online.element_children.last.element_children[0].name, online.element_children.last.element_children[0]['colspan']]
+  end
+
+  def test_white_space_collapses_and_no_break_spaces_stay
+    rows = [['jbo', ["lo\n   nanmu", 'cu']], ['gloss', ["the\u00a0man ", '[is]']]]
+    _, (box,), = boxes_of(example(table(rows)), :online)
+    texts = box.xpath('.//*[@class="c"]').map(&:text)
+    assert_equal ['lo nanmu ', 'cu ', "the\u00a0man ", '[is] '], texts
+  end
+
+  def test_an_empty_cell_holds_an_empty_span
+    rows = [['jbo', %w[lo nanmu cu]], ['gloss', ['The', '', '[is]']]]
+    _, (box,), = boxes_of(example(table(rows)), :online)
+    cell = box.element_children[1].element_children[1]
+    assert_equal '<span class="z"/>', cell.children.map(&:to_xml).join
+  end
+
+  def test_an_itemized_cell_keeps_its_paragraph_classes
+    rows = [['jbo', ['<p class="sumti">mi</p>', '<p class="selbri">klama</p>']],
+            ['gloss', ['<p class="sumti">I</p>', '<p class="selbri">go</p>']]]
+    _, (box,), = boxes_of(example(table(rows)), :epub)
+    content = box.element_children[1].element_children.last.element_children[0]
+    assert_equal ['span', %w[c]], [content.name, classes_of(content)]
+    assert_equal '<span class="selbri">go</span> ', content.children.map(&:to_xml).join
+  end
+
+  def test_plain_mode_restructures_nothing
+    document = page(example(table(FIRST)))
+    R.transform!(document, :plain)
+    assert_equal 0, R.restructure!(document, :plain)
+    assert_equal 1, tables(document).length
   end
 end
 

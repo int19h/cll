@@ -125,8 +125,11 @@ jobs:
           # table whose cells hold glosses (the shape of the picture captions).
           reflow=chapter-interlinear-reflow-test.html
           for browser in chromium webkit; do
-            node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200
+            node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200
+            # Pages in columns, with and without the @supports block.
+            node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
+            node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks
             node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
           done
       - name: Check language boundaries in built HTML and EPUB

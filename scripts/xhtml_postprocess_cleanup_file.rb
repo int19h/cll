@@ -70,7 +70,21 @@ unless interlinear.empty?
   end
 end
 
+# The last part of the interlinear step comes after the formatter, which
+# would put white space between the inline cells of the new structure.
+# It returns the count of tables that it changed.
+restructure = lambda do
+  return 0 if interlinear.empty?
+
+  InterlinearReflow.restructure!($document, interlinear.to_sym)
+rescue InterlinearReflow::Error => error
+  warn "#{page_name}: #{error.message}"
+  $stderr.flush
+  exit! 1
+end
+
 if mode == 'none'
+  restructure.call
   print HtmlFormat.write($document)
 else
   # The writer would insert a Content-Type meta at save time. Put it in the
@@ -86,7 +100,7 @@ else
     $stderr.flush
     exit! 1
   end
-  print after
+  print restructure.call.zero? ? after : HtmlFormat.write($document)
 end
 $stdout.flush
 exit! 0

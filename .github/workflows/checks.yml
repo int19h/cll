@@ -135,8 +135,11 @@ jobs:
             # The layout table, whole and with each row alone.
             node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
             # The ePub page as Kindle, KOReader, Play Books and Play Books on
-            # iOS read it.
+            # iOS read it, and parsed as HTML.
             node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow"
+            node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow"
+            # The lh forms of the room move no cell in a browser.
+            node tests/browser-interlinear-reflow.cjs moves "$browser" "build/epub/$reflow" --against=nolh
           done
       - name: Check language boundaries in built HTML and EPUB
         run: |

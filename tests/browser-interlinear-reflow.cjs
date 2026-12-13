@@ -32,6 +32,8 @@
 //   noclamp   A browser without clamp(): the rows are always paired.
 //   moves     The cells that the rules of --css=RULES move: none may move,
 //             but a cell of a box of one row (class s) may move under 0.5 px.
+//             With --against=VARIANT instead of --css, the cells of the full
+//             stylesheet against that variant (nolh: without the lh forms).
 //   find      The phrase search of the browser (window.find) finds a word
 //             and a phrase of the Lojban row, online in WebKit and Firefox.
 //             Options: --phrases=PHRASE|PHRASE.
@@ -154,6 +156,9 @@ const VARIANTS = {
   nogenerated: variant(b => (kindOf(b) === 'supports' || kindOf(b) === 'not-kindle' ? '' : b)),
   // A browser without clamp(): the rows are always paired.
   noclamp: variant(b => (kindOf(b) === 'supports' ? '' : dropDeclarations(b, /clamp\(/))),
+  // An engine without the lh unit: the room and the strut keep their em
+  // forms.
+  nolh: variant(b => dropDeclarations(b, /\blh\b/)),
 };
 
 // The code that runs in the page.
@@ -734,7 +739,7 @@ async function layout(browser, engine, files, options, report) {
 async function moves(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,600,1000').map(Number);
   const sizes = list(options.sizes, '100,150,200').map(Number);
-  assert(options.css, 'moves needs --css=RULES');
+  assert(options.css || options.against, 'moves needs --css=RULES or --against=VARIANT');
   const measure = page => page.evaluate(() => [...document.querySelectorAll('.ix .k')].map(cell => {
     const b = cell.getBoundingClientRect();
     return [b.left, b.top, b.width, b.height];
@@ -742,14 +747,23 @@ async function moves(browser, engine, files, options, report) {
   const single = page => page.evaluate(() => [...document.querySelectorAll('.ix .k')].map(cell => cell.closest('.ix').classList.contains('s')));
   for (const file of files) for (const size of sizes) {
     const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: sizeCss(size)});
+    const other = options.against && await openPage(browser, file, {width: widths[0], variant: options.against, extraCss: sizeCss(size)});
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
       await fontsLoaded(page);
       const before = await measure(page);
-      await page.evaluate(css => { const style = document.createElement('style'); style.id = 'rf-moves'; style.textContent = css; document.head.append(style); }, options.css);
-      await fontsLoaded(page);
-      const after = await measure(page);
-      await page.evaluate(() => document.getElementById('rf-moves').remove());
+      let after;
+      if (other) {
+        await other.page.setViewportSize({width, height: 800});
+        await fontsLoaded(other.page);
+        after = await measure(other.page);
+        if (after.length !== before.length) { report.add(`${engine} ${file.split('/').pop()} ${size}% ${width}px`, ['the variant has another count of cells']); continue; }
+      } else {
+        await page.evaluate(css => { const style = document.createElement('style'); style.id = 'rf-moves'; style.textContent = css; document.head.append(style); }, options.css);
+        await fontsLoaded(page);
+        after = await measure(page);
+        await page.evaluate(() => document.getElementById('rf-moves').remove());
+      }
       // A box of one row (class s) has nothing to line up: a move under
       // 0.5 px there is a rounding of the gap. A cell of any other box may
       // not move.
@@ -764,6 +778,7 @@ async function moves(browser, engine, files, options, report) {
       report.add(where, moved ? [`${moved} of ${before.length} cells move`] : []);
     }
     await context.close();
+    if (other) await other.context.close();
   }
 }
 

@@ -13,7 +13,8 @@
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200
 //             --fonts=book,wide --pointer=all|sample|none --variant=NAME
 //             --a11y (the accessibility tree), --spaces=yes|no (the white
-//             space between the words of a copy; online, not in Chromium).
+//             space between the words of a copy; online, not in Chromium),
+//             --media=print (the layout of a print of the page).
 //   pagebreak The page break test: the page in columns of a fixed height
 //             (--col=330 --page=712 px, text size --em=18 px times --sizes),
 //             with a spacer of --shifts px before the content, and a full
@@ -28,10 +29,16 @@
 //   font      Every cell text 8 percent wider than measured.
 //   narrow    Text columns from 0 to 9.6em.
 //   noclamp   A browser without clamp(): the rows are always paired.
-//   moves     The cells that the rules of --css=RULES move: none may move.
+//   moves     The cells that the rules of --css=RULES move: none may move,
+//             but a cell of a box of one row (class s) may move under 0.5 px.
 //   find      The phrase search of the browser (window.find) finds a word
 //             and a phrase of the Lojban row, online in WebKit and Firefox.
 //             Options: --phrases=PHRASE|PHRASE.
+//   captions  Each layout table with an example in a column, whole and with
+//             each such row alone, as a reader lays out a page part: no cell
+//             text runs past the column, and the example column gets the
+//             room that the other cells leave.
+//             Options: --widths=320,390,411,600 --sizes=100,125.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page.
 // ENGINE is chromium, webkit or firefox. The shared Playwright is
@@ -474,6 +481,14 @@ async function layout(browser, engine, files, options, report) {
         // --css adds rules, for example to break the layout on purpose.
         const extra = sizeCss(size) + (font === 'wide' ? WIDE_FONT : '') + (options.css || '');
         const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: extra, variant: options.variant || 'full'});
+        // --media=print: the page as a print lays it out. Online, the
+        // structure rules apply in a print too.
+        if (options.media) await page.emulateMedia({media: options.media});
+        // The block for the engine of KOReader uses a media feature that no
+        // browser knows, so its query is false and the results here hold.
+        if (epub && await page.evaluate(() => matchMedia('(-cr-max-cre-dom-version: 99999999)').matches)) {
+          report.add(`${engine} ${file.split('/').pop()} ${size}%`, ['the query of the KOReader block is true']);
+        }
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
           await fontsLoaded(page);
@@ -669,6 +684,7 @@ async function moves(browser, engine, files, options, report) {
     const b = cell.getBoundingClientRect();
     return [b.left, b.top, b.width, b.height];
   }));
+  const single = page => page.evaluate(() => [...document.querySelectorAll('.ix .k')].map(cell => cell.closest('.ix').classList.contains('s')));
   for (const file of files) for (const size of sizes) {
     const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: sizeCss(size)});
     for (const width of widths) {
@@ -679,9 +695,17 @@ async function moves(browser, engine, files, options, report) {
       await fontsLoaded(page);
       const after = await measure(page);
       await page.evaluate(() => document.getElementById('rf-moves').remove());
-      const moved = before.filter((b, i) => b.some((v, k) => Math.abs(v - after[i][k]) > 0.5)).length;
+      // A box of one row (class s) has nothing to line up: a move under
+      // 0.5 px there is a rounding of the gap. A cell of any other box may
+      // not move.
+      const kinds = await single(page);
+      const shift = before.map((b, i) => Math.max(...b.map((v, k) => Math.abs(v - after[i][k]))));
+      const limit = i => (kinds[i] ? 0.5 : 0.1);
+      const moved = shift.filter((v, i) => v > limit(i)).length;
+      const largest = flag => Math.max(0, ...shift.filter((v, i) => kinds[i] === flag));
       const where = `${engine} ${file.split('/').pop()} ${size}% ${width}px`;
-      report.note(`${where}: ${before.length} cells, ${moved} moved`);
+      report.note(`${where}: ${before.length} cells, ${moved} moved; largest move ${largest(false).toFixed(2)} px, ` +
+                  `in boxes of one row ${largest(true).toFixed(2)} px`);
       report.add(where, moved ? [`${moved} of ${before.length} cells move`] : []);
     }
     await context.close();
@@ -1084,10 +1108,72 @@ async function overlay(browser, engine, files, options, report) {
   report.note(`${engine}: ${links} word cards opened from cells of examples`);
 }
 
+// A layout table (in div.rfo) whose column holds examples. A reader can lay
+// out each page part of the table on its own (Play Books does), so the test
+// keeps the whole table and then each row with an example alone. No cell
+// text runs past the cell of the table, and the cell with the example gets
+// the room that the other cells leave.
+async function captions(browser, engine, files, options, report) {
+  const widths = list(options.widths, '320,390,411,600').map(Number);
+  const sizes = list(options.sizes, '100,125').map(Number);
+  for (const file of files) for (const size of sizes) {
+    const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: sizeCss(size) + (options.css || '')});
+    const cases = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('div.rfo > table').forEach((table, t) => {
+        out.push([t, -1]);
+        [...table.rows].forEach((row, r) => { if (row.querySelector('div.rfw')) out.push([t, r]); });
+      });
+      return out;
+    });
+    if (!cases.length) report.add(`${engine} ${file.split('/').pop()}`, ['no layout table with an example']);
+    for (const width of widths) {
+      await page.setViewportSize({width, height: 800});
+      for (const [t, r] of cases) {
+        const faults = await page.evaluate(([t, r]) => {
+          const table = document.querySelectorAll('div.rfo > table')[t];
+          const rows = [...table.rows];
+          // A page part: the row alone in its table.
+          const removed = r < 0 ? [] : rows.filter((row, i) => i !== r).map(row => [row, row.parentNode, row.nextSibling]);
+          removed.forEach(([row]) => row.remove());
+          void document.body.offsetHeight;
+          const faults = [];
+          for (const row of (r < 0 ? rows : [rows[r]]).filter(row => row.querySelector('div.rfw'))) {
+            const cells = [...row.cells];
+            const label = cells[0].textContent.replace(/\s+/g, ' ').trim().slice(0, 20);
+            const box = table.getBoundingClientRect();
+            for (const cell of cells) {
+              const cb = cell.getBoundingClientRect();
+              for (const text of cell.querySelectorAll('.ix .c, .ix .z')) {
+                if (text.getBoundingClientRect().right > cb.right + 1) { faults.push(`${label}: a cell text runs past its column`); break; }
+              }
+              if (cell.querySelector('div.rfw')) continue;
+              // A cell without an example is never wider than its text on one
+              // line: the example column gets the rest. Its text may wrap, as
+              // the chapter labels of the plain table do.
+              const range = document.createRange(); range.selectNodeContents(cell);
+              cell.style.whiteSpace = 'nowrap';
+              const style = getComputedStyle(cell);
+              const need = range.getBoundingClientRect().width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) +
+                parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+              cell.style.whiteSpace = '';
+              if (cb.width > need + 4) faults.push(`${label}: a cell without an example takes ${cb.width.toFixed(0)}px, and its text needs ${need.toFixed(0)}px`);
+            }
+          }
+          removed.reverse().forEach(([row, parent, next]) => parent.insertBefore(row, next));
+          return faults;
+        }, [t, r]);
+        report.add(`${engine} ${file.split('/').pop()} ${size}% ${width}px table ${t} ${r < 0 ? 'whole' : `row ${r} alone`}`, faults);
+      }
+    }
+    await context.close();
+  }
+}
+
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
   const [mode, engine, ...paths] = positional;
-  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay};
+  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
   const files = paths.map(path => resolve(path));

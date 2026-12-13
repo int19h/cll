@@ -214,7 +214,9 @@ module InterlinearReflow
       "padding: #{pad} 0 #{pad} #{side}; margin: 0 0 #{gap} -1px; border: 0; border-left: #{border}; " \
       "border-right: #{border}; white-space: normal; overflow-wrap: break-word; text-indent: 0; " \
       'break-inside: avoid; page-break-inside: avoid; }',
-      ".ix.s .k { padding-right: #{side}; }",
+      # A box of one row: its cells have no width class. Online, the space
+      # at the end of the cell text counts in the width of the cell too.
+      ".ix.s .k { padding-right: #{edition == :online ? em(Config::ONE_ROW_PADDING_EM) : side}; }",
       # A cell lies over the cells of the other rows. Only the text takes a
       # pointer, so a pointer at a word reaches that word.
       '.ix .r, .ix .k { pointer-events: none; }',
@@ -224,20 +226,28 @@ module InterlinearReflow
       # or bold text on the baseline of another face to a half pixel, and
       # the rows of a column then drift apart by a half pixel each line.
       '.ix .k > .c { vertical-align: top; }',
+      # Online, the space at the end of the cell text stays in a copy:
+      # without it, Chromium copies the words of two cells as one word. The
+      # step writes the text with single spaces, none next to a forced break,
+      # and no line break character. A text in a cell with a width class
+      # wraps before its end space, so the space moves no cell.
+      *(edition == :online ? ['.ix .k > .c { white-space: pre-wrap; }'] : []),
       # Italic and bold on the text, not on the row: the ch unit of the cell
       # widths comes from the regular face of the row.
       '.ix .r.j .k > .c { font-style: italic; }',
       '.ix .r.g .k > .c { font-weight: bold; }',
       ".ix .k > .z { display: inline-block; vertical-align: top; height: #{line}; }",
-      # A subscript, a comment in a smaller font, or a formula would make its
-      # line taller than the line height, and the cell taller than the other
-      # cells of its column. A subscript gets an inline box of no height. A
-      # comment aligns with the top of its line, not with the baseline of
-      # the larger font: WebKit sets a line with only a box of no height too
-      # high. A formula is one box on the line (the math element, or the
-      # inline block .math-nobreak around it), so negative margins hold it in.
+      # A comment of an itemized example was a paragraph, and is a span in
+      # the box. master.css sets a span.comment smaller and upright, so the
+      # comment takes the size and the style of its row again, as in the
+      # old table.
+      '.ix .k > .c .comment { font-size: inherit; font-style: inherit; }',
+      # A subscript or a formula would make its line taller than the line
+      # height, and the cell taller than the other cells of its column. A
+      # subscript gets an inline box of no height. A formula is one box on
+      # the line (the math element, or the inline block .math-nobreak around
+      # it), so negative margins hold it in.
       '.ix .k > .c sub { line-height: 0; }',
-      '.ix .k > .c .comment { vertical-align: top; }',
       ".ix .k > .c math, .ix .k > .c .math-nobreak { margin-top: -#{math}; margin-bottom: -#{math}; }",
       # A group that keeps a formula with its punctuation (.math-keep,
       # white-space: nowrap) may wrap in a cell. The forced breaks keep each
@@ -266,7 +276,13 @@ module InterlinearReflow
       # and its minimum width gives it the whole cell. The outer table takes
       # the width of its box, or the cell would be only as wide as its text.
       'div.rfo > table { width: calc(100%); }',
-      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
+      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }',
+      # A reader can lay out a part of the outer table on its own (Play
+      # Books does at a page break). Then a column with only examples would
+      # get no width, so the cell of an example takes the width that the
+      # other cells leave. In the ePub, max() hides it from Kindle and
+      # KOReader, which show the plain tables.
+      "div.rfo td.rfc { width: #{edition == :online ? '100%' : 'max(100%, 0px)'}; }"
     ]
     return rules if edition == :online
 
@@ -374,8 +390,11 @@ module InterlinearReflow
     online = edition == :online
     structure = structure_rules(edition) + size_rules(usage, edition)
     css = +"#{HEADER}\n"
+    # Online, a print keeps the layout too: without it, the div and span
+    # elements of a box print as plain lines of words. The ePub keeps its
+    # screen block, because its table elements print as a plain table.
     if online
-      css << block(Config::BLOCKS[0][:media], wrapper_rules(edition) + structure)
+      css << block(ONLINE_MEDIA, wrapper_rules(edition) + structure)
       return css
     end
 
@@ -407,7 +426,32 @@ module InterlinearReflow
     css << ".ix .kr { display: none; }\n"
     css << block('not amzn-kf8', generated)
     css << block('amzn-kf8', kindle_rules)
+    css << block(KOREADER_MEDIA, koreader_rules)
     css
+  end
+
+  ONLINE_MEDIA = 'screen, print'
+
+  # The media feature -cr-max-cre-dom-version is known only to the engine
+  # of KOReader (crengine), and its own epub.css uses it. The value is
+  # larger than any version, so the query is true in each version that knows
+  # the feature, and false in every other reader.
+  KOREADER_MEDIA = '(-cr-max-cre-dom-version: 99999999)'
+
+  # KOReader reads the rules without a length (display, float) and drops
+  # each declaration with max(). Each row would then be a float with no
+  # width, and a short gloss row would stand beside its Lojban row. This
+  # block gives it the plain table, with the lengths of the Kindle block.
+  # The hidden cell td.kr stays hidden through the rule at the top level.
+  def koreader_rules
+    [
+      'table.ix.ix { display: table; border-collapse: collapse; margin: 0.3em 0; padding: 0; }',
+      'table.ix.ix > tr.r { display: table-row; float: none; margin: 0; }',
+      'table.ix.ix > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; ' \
+      'text-align: left; }',
+      'table.ix.ix > tr.x { display: table-row; }',
+      'table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }'
+    ]
   end
 
   # Kindle reads only this block of the layout rules: every length of the

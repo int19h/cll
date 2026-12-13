@@ -49,6 +49,16 @@ CELL_CLASS = re.compile(r'\A[wn]\d+\Z')
 # rules of the site for them would apply to the new cells.
 OLD_CLASSES = {'interlinear-gloss', 'interlinear-gloss-itemized', 'jbo', 'gloss', 'rf', 'rfs', 'w', 'o'}
 KR_RULE = 'table.ix.ix tr.r > td.kr'
+# The online structure block also applies in a print. The ePub keeps screen.
+ONLINE_MEDIA = 'screen, print'
+# The block for the engine of KOReader, after the Kindle block. Its media
+# feature is known only to that engine.
+KOREADER_MEDIA = '(-cr-max-cre-dom-version: 99999999)'
+KOREADER_RULES = [('table.ix.ix', 'display', 'table'), ('table.ix.ix', 'border-collapse', 'collapse'),
+                  ('table.ix.ix > tr.r', 'display', 'table-row'), ('table.ix.ix > tr.r', 'float', 'none'),
+                  ('table.ix.ix > tr.r > td.k', 'display', 'table-cell'),
+                  ('table.ix.ix > tr.r > td.k', 'padding', '0.2em 0.4em'),
+                  ('table.ix.ix > tr.x', 'display', 'table-row'), ('table.ix.ix > tr.x > td', 'display', 'table-cell')]
 
 
 def classes(element):
@@ -259,19 +269,23 @@ def check_css(css, edition):
         return ['no layout rules']
     top = [rule for rule in parsed if rule.type in ('qualified-rule', 'at-rule')]
     first = top[0]
-    if first.type != 'at-rule' or first.lower_at_keyword != 'media' or text(first.prelude) != 'screen':
-        faults.append('the first block is not @media screen')
+    first_media = ONLINE_MEDIA if edition == 'online' else 'screen'
+    if first.type != 'at-rule' or first.lower_at_keyword != 'media' or text(first.prelude) != first_media:
+        faults.append(f'the first block is not @media {first_media}')
     for rule, heads in rules:
         selector = text(rule.prelude)
         decls = declarations(rule)
         names = [d.lower_name for d in decls]
         kindle = ('media', 'amzn-kf8') in heads
+        koreader = ('media', KOREADER_MEDIA) in heads
         not_kindle = ('media', 'not amzn-kf8') in heads
         if '[' in selector:
             faults.append(f'attribute selector: {selector}')
         for kind, prelude in heads:
             if kind == 'media':
                 bad = set(re.findall(r'\(\s*([a-z-]+)\s*:', prelude)) - ALLOWED_FEATURES
+                if edition == 'epub' and prelude == KOREADER_MEDIA:
+                    bad = set()
                 if bad:
                     faults.append(f'@media {prelude}: feature {", ".join(sorted(bad))}')
             elif kind != 'supports':
@@ -281,15 +295,21 @@ def check_css(css, edition):
                 faults.append(f'{selector}: viewport unit in {decl.lower_name}')
         generated = 'content' in names
         if edition == 'online':
-            if heads != [('media', 'screen')]:
-                faults.append(f'{selector}: the online rules stand in one block @media screen')
+            if heads != [('media', ONLINE_MEDIA)]:
+                faults.append(f'{selector}: the online rules stand in one block @media {ONLINE_MEDIA}')
             continue
+        # The ePub has no pre-wrap: its cells keep the gaps that the build
+        # measured.
+        if any(d.lower_name == 'white-space' and text(d.value) == 'pre-wrap' for d in decls):
+            faults.append(f'{selector}: white-space: pre-wrap in the ePub')
         # The ePub guards.
         if generated and heads != [('media', 'not amzn-kf8')]:
             faults.append(f'{selector}: content outside @media not amzn-kf8')
         if not_kindle and not generated:
             faults.append(f'{selector}: a rule without generated content in @media not amzn-kf8')
-        if kindle or not is_structure(selector):
+        # KOReader drops each declaration with max(), so its block has plain
+        # lengths, as the Kindle block does.
+        if kindle or koreader or not is_structure(selector):
             continue
         for decl in decls:
             value = text(decl.value)
@@ -300,9 +320,15 @@ def check_css(css, edition):
             if decl.lower_name.startswith('padding') and not decl.important:
                 faults.append(f'{selector}: {decl.lower_name} without !important')
     if edition == 'epub':
-        last = top[-1]
-        if not (last.type == 'at-rule' and last.lower_at_keyword == 'media' and text(last.prelude) == 'amzn-kf8'):
-            faults.append('the Kindle block is not the last block')
+        tail = [(rule.lower_at_keyword if rule.type == 'at-rule' else '', text(rule.prelude)) for rule in top[-2:]]
+        if tail != [('media', 'amzn-kf8'), ('media', KOREADER_MEDIA)]:
+            faults.append('the last two blocks are not the Kindle block and the KOReader block')
+        koreader_rules = [(r, w) for r, w in rules if w == [('media', KOREADER_MEDIA)]]
+        for selector, name, value in KOREADER_RULES:
+            if not has(koreader_rules, selector, name, value):
+                faults.append(f'the KOReader block lacks {selector} {{ {name}: {value} }}')
+        if any(re.search(r'max\(|clamp\(|calc\(', text(d.value)) for r, _ in koreader_rules for d in declarations(r)):
+            faults.append('the KOReader block has a length in a function')
         kindle_rules = [(r, w) for r, w in rules if w == [('media', 'amzn-kf8')]]
         for selector, name, value in [('table.ix', 'border-collapse', 'collapse'), (KR_RULE, 'display', 'table-cell'),
                                       ('table.ix.ix.ix tr.r > td .math-nobreak', 'display', 'inline'),
@@ -327,13 +353,16 @@ def check_css(css, edition):
             if not has(supports_rules, 'div.rfo .ix.ix.ix', name, 'avoid'):
                 faults.append(f'the @supports block lacks div.rfo .ix.ix.ix {{ {name}: avoid }}')
     # The rules that a reader needs, in the first block.
-    first_rules = [(r, w) for r, w in rules if w == [('media', 'screen')]]
+    first_rules = [(r, w) for r, w in rules if w == [('media', first_media)]]
     required = [('.ix.ix', 'display', 'flow-root'), ('.ix .r', 'float', 'left'), ('.ix .k', 'display', 'inline-block'),
                 ('.ix .r, .ix .k', 'pointer-events', 'none'), ('.ix .k > .c', 'pointer-events', 'auto'),
                 ('div.rfo > table', 'width', 'calc(100%)'), ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
-                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)')]
+                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)'),
+                ('div.rfo td.rfc', 'width', '100%' if edition == 'online' else 'max(100%, 0px)')]
+    required += [('.ix .k > .c .comment', 'font-size', 'inherit'), ('.ix .k > .c .comment', 'font-style', 'inherit')]
     if edition == 'online':
-        required += [('.ix.ix::after', 'content', '""')]
+        required += [('.ix.ix::after', 'content', '""'), ('.ix .k > .c', 'white-space', 'pre-wrap'),
+                     ('.ix.s .k', 'padding-right', '0.15em')]
     else:
         required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible'),
                      ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root')]
@@ -365,11 +394,14 @@ def nbsp_only(node):
 
 
 def html_text(node):
-    """The text of an element outside MathML, in order."""
+    """The text of an element outside MathML, in order. A formula reads as
+    M, and a forced break (br) as |."""
     if node.text:
         yield node.text
     for child in node:
-        if child.tag.startswith(XHTML):
+        if child.tag == XHTML + 'br':
+            yield '|'
+        elif child.tag.startswith(XHTML):
             yield from html_text(child)
         else:
             yield 'M'
@@ -466,8 +498,14 @@ def check_box(ix, epub):
                     faults.append('a cell text span.c without text')
                 elif not (last or '').endswith(' ') or (last or '').endswith('  ') or whole[:1] in ' \t\n\r':
                     faults.append(f'a cell text does not end with one space: {whole!r}')
+                # The online cell text has white-space: pre-wrap, so each
+                # space and line break character shows.
                 if re.search(r'[ \t\n\r]{2}|[\t\n\r]', whole):
                     faults.append(f'a cell text has a run of white space: {whole!r}')
+                if '\u00a0' in whole:
+                    faults.append(f'a cell text has a no-break space: {whole!r}')
+                if re.search(r' \||\| |\A\|', whole):
+                    faults.append(f'a cell text has a space next to a forced break: {whole!r}')
     # The cell td.kr: over each Lojban row and the gloss rows after it, or
     # over all word rows of a box with more than one Lojban row.
     if epub:
@@ -543,7 +581,18 @@ def check_markup(build, base=None):
                         faults.append(f'{where}: {label}: an example around a box has the wrong class rfe')
                     if local(node) == 'div' and names & {'informaltable', 'table'} and 'rfo' not in names:
                         faults.append(f'{where}: {label}: an outer table box around a box has no class rfo')
+                    # Each cell of an outer table around the wrapper takes the
+                    # width that the other cells leave.
+                    if local(node) in ('td', 'th') and 'rfc' not in names:
+                        faults.append(f'{where}: {label}: a cell of an outer table around a box has no class rfc')
+                    if names & {'rfo', 'rfc'} and not names & {'rfo', 'rfc'} <= rules:
+                        faults.append(f'{where}: {label}: the class rfo or rfc has no rule')
                     node = parents.get(node)
+            # rfc only on a cell around a wrapper.
+            for cell in root.iter():
+                if 'rfc' in classes(cell) and (local(cell) not in ('td', 'th') or not any(
+                        'rfw' in classes(inner) for inner in cell.iter() if inner is not cell)):
+                    faults.append(f'{where}: a class rfc on an element that is not a cell around an example')
         print(f'{name}: {count} examples with the layout, {plain} left plain, {spanned} cells td.kr')
         if not count:
             faults.append(f'{name}: no example has the layout')
@@ -742,6 +791,20 @@ MUTATIONS = [
     ('first block not @media screen', lambda c: c.replace('@media screen {\n  div.rfw.rfw', '@media all {\n  div.rfw.rfw', 1)),
     ('a rule in @media not amzn-kf8', lambda c: c.replace('@media not amzn-kf8 {\n', '@media not amzn-kf8 {\n  .ix .r { float: left; }\n', 1)),
     ('the Kindle block not last', lambda c: c + '.ix .kr { display: none; }\n'),
+    # The KOReader block.
+    ('no KOReader block', lambda c: c[:c.index('@media (-cr-max-cre-dom-version')]),
+    ('the KOReader block before the Kindle block', lambda c: (lambda i, j: c[:j] + c[i:] + c[j:i])(
+        c.index('@media (-cr-max-cre-dom-version'), c.index('@media amzn-kf8 {'))),
+    ('no KOReader cell rule', lambda c: c.replace(
+        '  table.ix.ix > tr.r > td.k { display: table-cell;', '  table.ix.ix > tr.r > td.k {', 1)),
+    ('a KOReader length in max()', lambda c: c.replace(
+        'tr.x > td { display: table-cell; padding: 0.2em 0.4em;', 'tr.x > td { display: table-cell; padding: max(0.2em, 0px) 0.4em;', 1)),
+    ('the KOReader feature in another block', lambda c: c.replace(
+        '@media screen and (orientation: portrait) {', '@media screen and (-cr-max-cre-dom-version: 99999999) {', 1)),
+    # The copy rule and the comment rule.
+    ('pre-wrap in the ePub', lambda c: c.replace(
+        '  .ix .r, .ix .k {', '  .ix .k > .c { white-space: pre-wrap; }\n  .ix .r, .ix .k {', 1)),
+    ('no comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('no Kindle rule for td.kr', lambda c: c.replace(f'  {KR_RULE} {{ display: table-cell; }}\n', '', 1)),
     ('no hidden td.kr', lambda c: c.replace('.ix .kr { display: none; }\n', '', 1)),
     ('no top-level table rule', lambda c: c.replace(
@@ -757,6 +820,8 @@ MUTATIONS = [
     ('no flow-root on the outer box', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible visible; }', 1)),
     ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible;', 'div.rfo.rfo { overflow: clip visible;', 1)),
     ('no outer table width', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '', 1)),
+    ('no width for a cell around an example', lambda c: c.replace('  div.rfo td.rfc { width: max(100%, 0px); }\n', '', 1)),
+    ('a cell width that Kindle reads', lambda c: c.replace('div.rfo td.rfc { width: max(100%, 0px); }', 'div.rfo td.rfc { width: 100%; }', 1)),
     ('no wrapper width in a cell', lambda c: c.replace('  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n', '', 1)),
     ('no Kindle wrapper reset', lambda c: c.replace('  div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }\n', '', 1)),
     ('no Kindle wrapper break reset', lambda c: c.replace(' break-inside: avoid; page-break-inside: avoid; }\n  div.rfe.rfe.rfe', ' }\n  div.rfe.rfe.rfe', 1)),
@@ -766,23 +831,35 @@ MUTATIONS = [
 ]
 
 
-def self_test(css):
+ONLINE_MUTATIONS = [
+    ('online block not for print', lambda c: c.replace('@media screen, print {\n', '@media screen {\n', 1)),
+    ('no online pre-wrap', lambda c: c.replace('  .ix .k > .c { white-space: pre-wrap; }\n', '', 1)),
+    ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
+    ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
+    ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),
+    ('no online width for a cell around an example', lambda c: c.replace('  div.rfo td.rfc { width: 100%; }\n', '', 1)),
+]
+
+
+def self_test(sheets):
     failures = []
-    if check_css(css, 'epub'):
-        failures.append(f'the correct stylesheet fails: {check_css(css, "epub")[:3]}')
-    for name, mutate in MUTATIONS:
-        broken = mutate(css)
-        if broken == css:
-            failures.append(f'{name}: the mutation did not apply')
-        elif not check_css(broken, 'epub'):
-            failures.append(f'{name}: the check accepts the broken stylesheet')
-        else:
-            print(f'rejects: {name}: {check_css(broken, "epub")[0]}')
+    for edition, mutations in (('epub', MUTATIONS), ('online', ONLINE_MUTATIONS)):
+        css = sheets[edition]
+        if check_css(css, edition):
+            failures.append(f'{edition}: the correct stylesheet fails: {check_css(css, edition)[:3]}')
+        for name, mutate in mutations:
+            broken = mutate(css)
+            if broken == css:
+                failures.append(f'{edition}: {name}: the mutation did not apply')
+            elif not check_css(broken, edition):
+                failures.append(f'{edition}: {name}: the check accepts the broken stylesheet')
+            else:
+                print(f'rejects ({edition}): {name}: {check_css(broken, edition)[0]}')
     return failures
 
 
-def sample_stylesheet():
-    """The ePub rules for a small page, from the real generator."""
+def sample_stylesheet(edition='epub'):
+    """The rules of an edition for a small page, from the real generator."""
     import subprocess
     root = Path(__file__).resolve().parent
     script = r'''
@@ -791,13 +868,14 @@ def sample_stylesheet():
         <div class="informaltable"><table class="interlinear-gloss"><tr class="jbo"><td>mi</td><td>le</td><td>gerku</td></tr>
         <tr class="gloss"><td>I</td><td>one-or-more-specific-things-each-of-which-I-describe-as</td><td>dog.</td></tr>
         <tr class="informalequation"><td colspan="3">x</td></tr></table></div></div></div></body></html>})
-      InterlinearReflow.transform!(doc, :epub)
-      InterlinearReflow.restructure!(doc, :epub)
+      edition = ARGV[0].to_sym
+      InterlinearReflow.transform!(doc, edition)
+      InterlinearReflow.restructure!(doc, edition)
       usage = InterlinearReflow::Usage.new
       usage.add_document(doc, 'sample')
-      print "table td { border-left: 1px dotted grey; }\n" + InterlinearReflow.stylesheet(usage, :epub)
+      print "table td { border-left: 1px dotted grey; }\n" + InterlinearReflow.stylesheet(usage, edition)
     '''
-    return subprocess.run(['ruby', '-I', str(root), '-e', script], cwd=root, check=True,
+    return subprocess.run(['ruby', '-I', str(root), '-e', script, edition], cwd=root, check=True,
                           capture_output=True, text=True).stdout
 
 
@@ -807,7 +885,7 @@ def main(argv):
     elif len(argv) == 3 and argv[0] == 'css':
         faults = check_css(Path(argv[1]).read_text(encoding='utf-8'), argv[2])
     elif argv == ['self-test']:
-        faults = self_test(sample_stylesheet())
+        faults = self_test({edition: sample_stylesheet(edition) for edition in ('epub', 'online')})
     else:
         print(__doc__, file=sys.stderr)
         return 2

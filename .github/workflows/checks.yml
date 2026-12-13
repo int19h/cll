@@ -126,11 +126,14 @@ jobs:
           reflow=chapter-interlinear-reflow-test.html
           for browser in chromium webkit; do
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
+            node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100 --widths=600,1000 --media=print
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200
             # Pages in columns, with and without the @supports block.
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks
             node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
+            # The layout table, whole and with each row alone.
+            node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
           done
       - name: Check language boundaries in built HTML and EPUB
         run: |

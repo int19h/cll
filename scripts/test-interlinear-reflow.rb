@@ -152,6 +152,23 @@ class JoinTest < Minitest::Test
     end
   end
 
+  # A cell of an outer table that holds an example takes the width that the
+  # other cells leave, in both editions. A cell with plain text does not.
+  def test_both_editions_mark_the_cell_of_an_outer_table_around_the_wrapper
+    inner = table(FIRST)
+    outer = %(<div class="informaltable"><table class="vertsep"><tr><td>Chapter 7</td><td>#{inner}</td></tr>) +
+            %(<tr><td>Chapter 8</td><td>text</td></tr></table></div>)
+    %i[epub online].each do |edition|
+      document = page(%(<div class="example" id="ex1"><div class="example-contents">#{outer}</div></div>))
+      R.transform!(document, edition)
+      cells = document.xpath('//*[local-name()="table" and @class="vertsep"]/*[local-name()="tr"]/*[local-name()="td"]')
+      assert_equal [[], ['rfc'], [], []], cells.map { |cell| classes_of(cell) }, edition
+    end
+    usage = R::Usage.new
+    assert_includes R.stylesheet(usage, :epub), 'div.rfo td.rfc { width: max(100%, 0px); }'
+    assert_includes R.stylesheet(usage, :online), 'div.rfo td.rfc { width: 100%; }'
+  end
+
   def test_only_the_epub_marks_the_example
     [[:epub, 1], [:online, 0]].each do |edition, count|
       document = page(example(table(FIRST)))
@@ -500,8 +517,15 @@ class StylesheetTest < Minitest::Test
     assert_equal 1, css.scan('content:').length
     assert_includes css, "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
     assert_includes css, ".ix > tr.x, .ix > tr.x > td { display: block; padding: max(0px, 0px) !important; }\n.ix .kr { display: none; }\n"
-    # The block for Kindle is the last block.
-    assert css.end_with?("  table.ix.ix tr.r > td.kr { display: table-cell; }\n}\n")
+    # The block for Kindle, then the block for KOReader with plain lengths.
+    assert_includes css, "  table.ix.ix tr.r > td.kr { display: table-cell; }\n}\n@media (-cr-max-cre-dom-version: 99999999) {\n"
+    assert css.end_with?("  table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }\n}\n")
+    assert_includes css, '  table.ix.ix > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; text-align: left; }'
+    # The copy rule, the one-row padding and the print media are online only.
+    refute_includes css, 'pre-wrap'
+    refute_includes css, 'print'
+    assert_includes css, '.ix.s .k { padding-right: max(0.4em, 0px) !important; }'
+    assert_includes css, '.ix .k > .c .comment { font-size: inherit; font-style: inherit; }'
     refute_includes css, 'flex: '
     refute_includes css, 'table.rf'
   end
@@ -512,7 +536,11 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '.ix.ix::after { content: ""; display: block; clear: both; }'
     assert_includes css, 'border-left: 1px dotted grey;'
     refute_includes css, 'overflow: clip'
-    refute_includes css, 'pre-wrap'
+    assert css.start_with?("#{R::HEADER}\n@media screen, print {\n")
+    assert_includes css, '.ix .k > .c { white-space: pre-wrap; }'
+    assert_includes css, '.ix.s .k { padding-right: 0.15em; }'
+    assert_includes css, '.ix .k > .c .comment { font-size: inherit; font-style: inherit; }'
+    refute_includes css, 'cre-dom-version'
     refute_includes css, '@supports'
     refute_includes css, 'amzn-kf8'
     refute_includes css, 'orientation'
@@ -617,11 +645,28 @@ class RestructureTest < Minitest::Test
     assert_equal ['div', nil], [online.element_children.last.element_children[0].name, online.element_children.last.element_children[0]['colspan']]
   end
 
-  def test_white_space_collapses_and_no_break_spaces_stay
-    rows = [['jbo', ["lo\n   nanmu", 'cu']], ['gloss', ["the\u00a0man ", '[is]']]]
+  def test_white_space_collapses_and_no_break_spaces_become_spaces
+    rows = [['jbo', ["lo\n   nanmu", 'cu']], ['gloss', ["the\u00a0\u00a0man ", '[is]']]]
     _, (box,), = boxes_of(example(table(rows)), :online)
     texts = box.xpath('.//*[@class="c"]').map(&:text)
-    assert_equal ['lo nanmu ', 'cu ', "the\u00a0man ", '[is] '], texts
+    assert_equal ['lo nanmu ', 'cu ', 'the man ', '[is] '], texts
+  end
+
+  # The online cell text has white-space: pre-wrap, so the text has single
+  # spaces across inline elements, none next to a forced break, and no line
+  # break character.
+  def test_spaces_collapse_across_elements_and_around_a_break
+    long = "to\u00a0someone by some standard of <em> beauty </em> and of\u00a0\u00a0taste"
+    rows = [['jbo', ['<span class="quote">lo </span> <em> nanmu</em>', 'melbi']], ['gloss', ['the man', long]]]
+    _, (box,), = boxes_of(example(table(rows)), :online)
+    refute_nil box
+    cells = box.xpath('.//*[@class="c"]')
+    assert_equal '<span class="quote">lo </span><em>nanmu</em> ', cells[0].children.map(&:to_xml).join
+    gloss = cells[3].children.map(&:to_xml).join
+    assert_includes gloss, "<br/>", gloss
+    refute_match(%r{ <br/>|<br/> }, gloss)
+    cells.each { |c| refute_match(/[\n\r\u00a0]|  /, c.text) }
+    assert_equal 'to someone by some standard of beauty and of taste ', gloss.gsub('<br/>', ' ').gsub(/<[^>]+>/, '')
   end
 
   def test_an_empty_cell_holds_an_empty_span

@@ -20,8 +20,9 @@
 #   - It writes the classes of the layout: rf, s, mM and the size classes on
 #     the table, w, o, dR-A and eR-B on a word row, the width class and nN
 #     on a word cell, x on another row, rfw on the wrapper, rfo on each
-#     div.informaltable or div.table around the wrapper, and in the ePub rfe
-#     on each div.example around it.
+#     div.informaltable or div.table around the wrapper, rfc on each cell
+#     of an outer table around it, and in the ePub rfe on each div.example
+#     around it.
 # A table with content that the measuring code does not know stays plain.
 #
 # restructure! then replaces each table of the layout with a box of the
@@ -58,6 +59,12 @@ module InterlinearReflow
     # The left padding of a word cell, and its right padding with the rows
     # below each other. With the rows in one place, the right padding is 0.
     CELL_PADDING_EM = 0.4
+    # The right padding of a word cell in an online box of one row (class
+    # s). Its cells have no width class, and the cell text has
+    # white-space: pre-wrap online, so the space at the end of the text
+    # (0.25em in the book fonts) counts in the width of the cell. With it,
+    # the gap is the 0.4em of the other cells.
+    ONE_ROW_PADDING_EM = 0.15
     # The minimum width of the wrapper of an example.
     WRAPPER_MIN_WIDTH_EM = 3
     # The width half of the switch: a table that is narrower than
@@ -721,7 +728,13 @@ module InterlinearReflow
     #   table that holds the table in one of its cells. Its rules keep the
     #   least width of the table out of that cell, and in the ePub it shows
     #   what it does not hold.
+    # - rfc, both editions: each cell of an outer table that holds the
+    #   wrapper. The wrapper adds no width to its column, so the rules give
+    #   that cell the width that the other cells leave. Without it, a column
+    #   with only examples gets no width when a reader lays out a part of the
+    #   table on its own, as Play Books does at a page break.
     wrapper.ancestors.each do |node|
+      add_class(node, 'rfc') if element?(node, 'td') || element?(node, 'th')
       next unless element?(node, 'div')
 
       if classes(node).include?('example')
@@ -855,26 +868,48 @@ module InterlinearReflow
   end
 
   # White space in the text of a cell, outside MathML: each run becomes one
-  # space, and the text has none at its start and end. A no-break space is
-  # no white space here.
+  # space, also across the edges of inline elements, and the text has none
+  # at its start, at its end, or next to a forced break (br). A no-break
+  # space is white space here too: the cell has the width of its text and
+  # the build sets each break, so a no-break space has no task left, and a
+  # copied text with plain spaces works in more tools. The online cell text
+  # has white-space: pre-wrap, so each space that stays shows.
   def collapse_space!(node)
-    texts = []
+    pieces = []
     walk = lambda do |parent|
       parent.children.each do |child|
         if child.text?
-          texts << child
-        elsif child.element? && child.namespace&.href != MATHML
+          pieces << child
+        elsif child.element? && child.name == 'br'
+          pieces << :break
+        elsif child.element? && child.namespace&.href != MATHML && !child.children.empty?
           walk.call(child)
+        elsif child.element?
+          pieces << :content
         end
       end
     end
     walk.call(node)
-    texts.each { |text| text.content = text.content.gsub(/[ \t\n\r\f]+/, ' ') }
-    first = texts.first
-    first.content = first.content.sub(/\A /, '') if first && !first.previous_sibling && first.parent.equal?(node)
-    last = texts.last
-    last.content = last.content.sub(/ \z/, '') if last && !last.next_sibling && last.parent.equal?(node)
-    texts.each { |text| text.remove if text.content.empty? }
+    pieces.each { |piece| piece.content = piece.content.gsub(/[ \u00a0\t\n\r\f]+/, ' ') unless piece.is_a?(Symbol) }
+    # Before each text: is there a space or a line start? After it: a break
+    # or the end?
+    space_before = true
+    pieces.each_with_index do |piece, index|
+      if piece == :break
+        space_before = true
+        next
+      elsif piece == :content
+        space_before = false
+        next
+      end
+      piece.content = piece.content.sub(/\A /, '') if space_before
+      # A text of only white space after this one merges into this space or
+      # goes away, so the next break or content decides.
+      rest = pieces[(index + 1)..].reject { |other| other.is_a?(Nokogiri::XML::Node) && other.content.strip.empty? }
+      piece.content = piece.content.sub(/ \z/, '') if rest.empty? || rest.first == :break
+      space_before = piece.content.end_with?(' ') if !piece.content.empty?
+    end
+    pieces.each { |piece| piece.remove if piece.is_a?(Nokogiri::XML::Node) && piece.content.empty? }
   end
 
   # The ePub cell td.kr: the first cell of a Lojban row, over that row and

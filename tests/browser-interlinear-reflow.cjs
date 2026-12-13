@@ -53,7 +53,7 @@
 //             block, and the count of the measured translation tables
 //             equals the count in the markup of the page. Online, the
 //             layout table (div.rfo): no cell text runs past its cell. The
-//             page does not scroll sideways. With --any, an ePub page
+//             layout does not make the page scroll sideways. With --any, an ePub page
 //             without a caption list is no fault (a run over every page).
 //             Options: --widths=320,411,800 --sizes=100,125.
 //   fallback  Spec test 11: an ePub page with five emulations of its
@@ -1248,7 +1248,16 @@ async function captions(browser, engine, files, options, report) {
       const {count, faults, translations} = await page.evaluate(epub => {
         const faults = [];
         const html = document.documentElement;
-        if (html.scrollWidth > html.clientWidth + 1) faults.push(`the page scrolls sideways: ${html.scrollWidth}px in ${html.clientWidth}px`);
+        // The page may scroll sideways for other reasons, such as a wide
+        // list table. The layout must not add to it: no wrapper of an
+        // example and no part of a caption list reaches past the page. (A
+        // wrapper clips the box inside it.)
+        if (html.scrollWidth > html.clientWidth + 1) {
+          const past = [...document.querySelectorAll('div.rfw, div.rfe, div.rfo, div.rfl, div.rfl *')]
+            .find(el => el.getBoundingClientRect().right > html.clientWidth + 1);
+          if (past) faults.push(`the layout makes the page scroll sideways: ${past.tagName.toLowerCase()}.${[...past.classList].join('.')} ends at ` +
+            `${Math.round(past.getBoundingClientRect().right)}px in ${html.clientWidth}px`);
+        }
         const words = node => node.textContent.replace(/\s+/g, ' ').trim().slice(0, 20);
         // No cell text of an example runs past its cell, and no cell past
         // its box or the part around the box.

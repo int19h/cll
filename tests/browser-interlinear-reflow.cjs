@@ -956,6 +956,10 @@ async function narrow(browser, engine, files, options, report) {
         // wrapper of the online HTML, or the row of a formula) can bring
         // into view counts as inside.
         const scrolls = (el, r, stop) => {
+          // The box of a glyph reaches down to the descent of its font, which
+          // holds no ink for most glyphs: a denominator of a formula can reach
+          // past the bottom of its row and show in full.
+          const descent = 0.25 * parseFloat(getComputedStyle(el).fontSize);
           for (; el && el !== stop.parentElement; el = el.parentElement) {
             if (!/auto|scroll/.test(getComputedStyle(el).overflowX) || el.scrollWidth <= el.clientWidth) continue;
             // scrollWidth is a whole number and counts the advance of a
@@ -963,7 +967,7 @@ async function narrow(browser, engine, files, options, report) {
             const b = el.getBoundingClientRect(), slack = Math.max(1.5, 0.1 * parseFloat(getComputedStyle(el).fontSize));
             const left = b.left - el.scrollLeft, top = b.top - el.scrollTop;
             if (r.left >= left - slack && r.right <= left + el.scrollWidth + slack &&
-                r.top >= top - slack && r.bottom <= top + Math.max(el.scrollHeight, b.height) + slack) return true;
+                r.top >= top - slack && r.bottom <= top + Math.max(el.scrollHeight, b.height) + slack + descent) return true;
           }
           return false;
         };

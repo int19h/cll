@@ -13,7 +13,7 @@
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200
 //             --fonts=book,wide --pointer=all|sample|none --variant=NAME
 //             --a11y (the accessibility tree), --spaces=yes|no (the white
-//             space between the words of a copy; online, not in Chromium),
+//             space between the words of a copy; online by default),
 //             --media=print (the layout of a print of the page).
 //   pagebreak The page break test: the page in columns of a fixed height
 //             (--col=330 --page=712 px, text size --em=18 px times --sizes),
@@ -630,7 +630,7 @@ async function layout(browser, engine, files, options, report) {
               if (wide > Math.max(plain, scroll.clientWidth) + 0.5) out.faults.push('the layout makes the page scroll sideways: ' + wide + ' > ' + plain);
             }
             return out;
-          }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no', spaces: options.spaces === 'yes' || (!epub && engine !== 'chromium' && options.spaces !== 'no'),
+          }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no', spaces: options.spaces === 'yes' || (!epub && options.spaces !== 'no'),
               scrollBoxes: epub && (options.variant || 'full') === 'full', epub, widePage: width >= 1000 && size === 100});
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);

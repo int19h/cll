@@ -392,7 +392,7 @@ def check_box(ix, epub):
     """The faults of the markup of one box."""
     faults = []
     want = ('table', 'tr', 'td') if epub else ('div', 'div', 'span')
-    if local(ix) != want[0] or ix.get('role') != 'table':
+    if local(ix) != want[0] or (ix.get('role') or '').split() != ['table']:
         faults.append(f'a box is not {want[0]}[role=table]')
     names = classes(ix)
     if names[:1] != ['ix'] or not all(BOX_CLASS.match(name) for name in names[1:]):
@@ -413,7 +413,7 @@ def check_box(ix, epub):
     spanning = 0
     for index, row in enumerate(rows):
         row_names = classes(row)
-        if local(row) != want[1] or row.get('role') != 'row':
+        if local(row) != want[1] or (row.get('role') or '').split() != ['row']:
             faults.append(f'a row is not {want[1]}[role=row]')
         if set(row_names) & OLD_CLASSES:
             faults.append(f'a row keeps a class of the old table: {row_names}')
@@ -422,7 +422,7 @@ def check_box(ix, epub):
                 faults.append(f'a row of the classes {row_names}')
                 continue
             cell = row[0]
-            if local(cell) != ('td' if epub else 'div') or cell.get('role') != 'cell' or cell.get('class') is not None:
+            if local(cell) != ('td' if epub else 'div') or (cell.get('role') or '').split() != ['cell'] or cell.get('class') is not None:
                 faults.append('the cell of a row of full width has the wrong form')
             if epub and cell.get('colspan') != str(width + (1 if any(len(r) and 'kr' in classes(r[0]) for r in words) else 0)):
                 faults.append(f'the cell of a row of full width spans {cell.get("colspan")} columns')
@@ -446,7 +446,7 @@ def check_box(ix, epub):
                         or not nbsp_only(cell) or local(cell) != 'td':
                     faults.append('a cell td.kr has the wrong form')
                 continue
-            if local(cell) != want[2] or cell.get('role') != 'cell':
+            if local(cell) != want[2] or (cell.get('role') or '').split() != ['cell']:
                 faults.append(f'a cell is not {want[2]}[role=cell]')
             if cell_names[:1] != ['k'] or not all(CELL_CLASS.match(name) for name in cell_names[1:]):
                 faults.append(f'a cell has the classes {cell_names}')

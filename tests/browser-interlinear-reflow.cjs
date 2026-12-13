@@ -380,8 +380,16 @@ async function openPage(browser, file, {width = 1000, height = 800, variant = 'f
   const context = await browser.newContext({
     viewport: {width, height}, javaScriptEnabled: scripts, ...(screen ? {screen} : {}),
   });
-  const css = readFileSync(join(dirname(file), 'final.css'), 'utf8');
+  // The stylesheet is final.css in the folder of the page, or, on a
+  // comparison page, the final.css that the page links to elsewhere.
+  const href = (readFileSync(file, 'utf8').match(/<link\b[^>]*\bhref="((?:[^"]*\/)?final\.css)"/) || [])[1];
+  assert.ok(href, `${file}: one link to final.css`);
+  const cssFile = join(dirname(file), href);
+  const css = readFileSync(cssFile, 'utf8');
   const variantCss = VARIANTS[variant](css);
+  // Inline rules resolve their URLs against the page, so a changed
+  // stylesheet needs the folder of the page.
+  assert.ok(variantCss === css || dirname(cssFile) === dirname(file), `${file}: --variant and --css need final.css in the folder of the page`);
   // Without the page's own scripts, remote fonts and media need no network.
   const page = await context.newPage();
   await page.goto(pageUrl(file));
@@ -390,13 +398,14 @@ async function openPage(browser, file, {width = 1000, height = 800, variant = 'f
   // URLs keep their meaning.
   const replaced = await page.evaluate(variantCss => {
     const links = [...document.querySelectorAll('link[rel~="stylesheet"]')].filter(link => /(^|\/)final\.css$/.test(link.getAttribute('href')));
+    if (variantCss === null) return links.length;
     for (const link of links) {
       const style = document.createElement('style');
       style.textContent = variantCss;
       link.replaceWith(style);
     }
     return links.length;
-  }, variantCss);
+  }, variantCss === css ? null : variantCss);
   assert.equal(replaced, 1, `${file}: one link to final.css`);
   // addStyleTag waits for a load event that never comes without scripts.
   if (extraCss) await page.evaluate(css => { const style = document.createElement('style'); style.textContent = css; document.head.append(style); }, extraCss);

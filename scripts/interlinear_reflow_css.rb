@@ -229,11 +229,15 @@ module InterlinearReflow
       '.ix .r.j .k > .c { font-style: italic; }',
       '.ix .r.g .k > .c { font-weight: bold; }',
       ".ix .k > .z { display: inline-block; vertical-align: top; height: #{line}; }",
-      # A subscript or a formula would make its line taller than the line
-      # height, and the cell taller than the other cells of its column. A
-      # formula is one box on the line (the math element, or the inline
-      # block .math-nobreak around it), so negative margins hold it in.
+      # A subscript, a comment in a smaller font, or a formula would make its
+      # line taller than the line height, and the cell taller than the other
+      # cells of its column. A subscript gets an inline box of no height. A
+      # comment aligns with the top of its line, not with the baseline of
+      # the larger font: WebKit sets a line with only a box of no height too
+      # high. A formula is one box on the line (the math element, or the
+      # inline block .math-nobreak around it), so negative margins hold it in.
       '.ix .k > .c sub { line-height: 0; }',
+      '.ix .k > .c .comment { vertical-align: top; }',
       ".ix .k > .c math, .ix .k > .c .math-nobreak { margin-top: -#{math}; margin-bottom: -#{math}; }",
       # A group that keeps a formula with its punctuation (.math-keep,
       # white-space: nowrap) may wrap in a cell. The forced breaks keep each

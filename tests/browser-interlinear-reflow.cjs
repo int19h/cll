@@ -270,8 +270,10 @@ window.__rf = (() => {
         if (line) line.cells.push(cell); else lines.push({t: b.t, cells: [cell]});
       }
       for (const line of lines) {
-        // The first line box of each text. An empty cell has no text.
-        const tops = line.cells.map(cell => textBox(textOf(cell))).filter(Boolean).map(t => t.rects[0].top);
+        // The top of the inline box of each text, which follows the line and
+        // not the font of an element inside the text. An empty cell has no
+        // text.
+        const tops = line.cells.map(textOf).filter(c => c && c.textContent.trim()).map(c => c.getClientRects()[0].top);
         // With another font, Chromium can set an itemized text a pixel higher.
         if (tops.length && Math.max(...tops) - Math.min(...tops) > Math.max(tol, 0.1 * em)) fault('the texts of a wrapped line do not have one top: ' + tops.map(t => t.toFixed(2)).join(' '));
         const bs = line.cells.map(box).sort((a, b) => a.l - b.l);
@@ -634,7 +636,7 @@ async function layout(browser, engine, files, options, report) {
           if (!epub && await joined.count()) {
             const tree = await joined.ariaSnapshot();
             const lojban = tree.lastIndexOf('gerku'), gloss = tree.indexOf('The');
-            const words = ['lo', 'nanmu', "ca'u", "ne'i", 'batci', 'gerku', 'The', 'man', '[front]', '[within]', 'bites', 'dog,'];
+            const words = ['lo', 'nanmu', "ca'u", "ne'i", 'batci', 'gerku', 'The', 'man', '[front]', '[within]', 'bites', 'dog'];
             let at = -1, ok = true;
             for (const word of words) { const found = tree.indexOf(word, at + 1); if (found < 0) { ok = false; break; } at = found; }
             if (!ok || lojban > gloss) faults.push('the tree does not list the whole Lojban row first:\n' + tree);

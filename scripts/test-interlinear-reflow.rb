@@ -152,9 +152,10 @@ class JoinTest < Minitest::Test
     end
   end
 
-  # A cell of an outer table that holds an example takes the width that the
-  # other cells leave, in both editions. A cell with plain text does not.
-  def test_both_editions_mark_the_cell_of_an_outer_table_around_the_wrapper
+  # In the ePub, the rows and cells of an outer table around an example
+  # stand below each other, so a label stands above its example. The online
+  # outer table keeps its columns. No cell gets a class.
+  def test_the_epub_stacks_the_rows_of_an_outer_table
     inner = table(FIRST)
     outer = %(<div class="informaltable"><table class="vertsep"><tr><td>Chapter 7</td><td>#{inner}</td></tr>) +
             %(<tr><td>Chapter 8</td><td>text</td></tr></table></div>)
@@ -162,14 +163,19 @@ class JoinTest < Minitest::Test
       document = page(%(<div class="example" id="ex1"><div class="example-contents">#{outer}</div></div>))
       R.transform!(document, edition)
       cells = document.xpath('//*[local-name()="table" and @class="vertsep"]/*[local-name()="tr"]/*[local-name()="td"]')
-      assert_equal [[], ['rfc'], [], []], cells.map { |cell| classes_of(cell) }, edition
+      assert_equal [[], [], [], []], cells.map { |cell| classes_of(cell) }, edition
     end
     usage = R::Usage.new
+    stack = 'div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, ' \
+            'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { display: block; }'
+    cells = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; text-align: left; }'
     epub = R.stylesheet(usage, :epub)
-    assert_includes epub, 'div.rfo td.rfc { width: calc(100%); }'
-    # Kindle and KOReader show plain tables: both blocks reset the width.
-    assert_equal 2, epub.scan('div.rfo.rfo.rfo td.rfc { width: auto; }').length
-    assert_includes R.stylesheet(usage, :online), 'div.rfo td.rfc { width: calc(100%); }'
+    first = epub[/^@media screen \{\n.*?^\}\n/m]
+    assert_includes first, "  #{stack}\n"
+    assert_includes first, "  #{cells}\n"
+    online = R.stylesheet(usage, :online)
+    refute_includes online, 'div.rfo > table > tr'
+    refute_includes epub + online, 'rfc'
   end
 
   def test_only_the_epub_marks_the_example
@@ -522,7 +528,7 @@ class StylesheetTest < Minitest::Test
     assert_includes css, ".ix > tr.x, .ix > tr.x > td { display: block; padding: max(0px, 0px) !important; }\n.ix .kr { display: none; }\n"
     # The block for Kindle, then the block for KOReader with plain lengths.
     assert_includes css, "  table.ix.ix tr.r > td.kr { display: table-cell; }\n}\n@media (-cr-max-cre-dom-version: 99999999) {\n"
-    assert css.end_with?("  div.rfo.rfo.rfo td.rfc { width: auto; }\n}\n")
+    assert css.end_with?("  table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }\n}\n")
     assert_includes css, '  table.ix.ix > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; text-align: left; }'
     # The copy rule, the one-row padding and the print media are online only.
     refute_includes css, 'pre-wrap'
@@ -656,8 +662,9 @@ class RestructureTest < Minitest::Test
   end
 
   # The online cell text has white-space: pre-wrap, so the text has single
-  # spaces across inline elements, none next to a forced break, and no line
-  # break character.
+  # spaces across inline elements, none at the start of a line, and no line
+  # break character. A break stands after the space between two words, so
+  # the text keeps the words apart.
   def test_spaces_collapse_across_elements_and_around_a_break
     long = "to\u00a0someone by some standard of <em> beauty </em> and of\u00a0\u00a0taste"
     rows = [['jbo', ['<span class="quote">lo </span> <em> nanmu</em>', 'melbi']], ['gloss', ['the man', long]]]
@@ -667,9 +674,10 @@ class RestructureTest < Minitest::Test
     assert_equal '<span class="quote">lo </span><em>nanmu</em> ', cells[0].children.map(&:to_xml).join
     gloss = cells[3].children.map(&:to_xml).join
     assert_includes gloss, "<br/>", gloss
-    refute_match(%r{ <br/>|<br/> }, gloss)
+    assert_match(%r{ <br/>}, gloss)
+    refute_match(%r{<br/> }, gloss)
     cells.each { |c| refute_match(/[\n\r\u00a0]|  /, c.text) }
-    assert_equal 'to someone by some standard of beauty and of taste ', gloss.gsub('<br/>', ' ').gsub(/<[^>]+>/, '')
+    assert_equal 'to someone by some standard of beauty and of taste ', gloss.gsub(/<[^>]+>/, '')
   end
 
   def test_an_empty_cell_holds_an_empty_span

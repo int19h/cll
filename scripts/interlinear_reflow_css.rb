@@ -228,7 +228,7 @@ module InterlinearReflow
       '.ix .k > .c { vertical-align: top; }',
       # Online, the space at the end of the cell text stays in a copy:
       # without it, Chromium copies the words of two cells as one word. The
-      # step writes the text with single spaces, none next to a forced break,
+      # step writes the text with single spaces, none after a forced break,
       # and no line break character. A text in a cell with a width class
       # wraps before its end space, so the space moves no cell.
       *(edition == :online ? ['.ix .k > .c { white-space: pre-wrap; }'] : []),
@@ -276,16 +276,20 @@ module InterlinearReflow
       # and its minimum width gives it the whole cell. The outer table takes
       # the width of its box, or the cell would be only as wide as its text.
       'div.rfo > table { width: calc(100%); }',
-      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }',
-      # A reader can lay out a part of the outer table on its own (Play
-      # Books does at a page break). Then a column with only examples would
-      # get no width, so the cell of an example takes the width that the
-      # other cells leave. A width in max() is auto for a table cell in
-      # Chromium, WebKit and Firefox, so the Kindle block and the KOReader
-      # block set it back to auto instead.
-      'div.rfo td.rfc { width: calc(100%); }'
+      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
     ]
     return rules if edition == :online
+
+    # In the ePub, the rows of an outer table stand below each other, and so
+    # do its cells: a label such as "Chapter 7" stands on its own line above
+    # its example, and the example gets the whole width of the text. A reader
+    # can lay out one part of the table on its own (Play Books does at a page
+    # break), and then it gives a column of only examples too little width.
+    rules += [
+      'div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, ' \
+      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { display: block; }',
+      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; text-align: left; }'
+    ]
 
     # master.css makes div.example, div.informaltable and div.table scroll
     # boxes (overflow-x: auto), and Chromium and Firefox do not split a
@@ -451,8 +455,7 @@ module InterlinearReflow
       'table.ix.ix > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; ' \
       'text-align: left; }',
       'table.ix.ix > tr.x { display: table-row; }',
-      'table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }',
-      'div.rfo.rfo.rfo td.rfc { width: auto; }'
+      'table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }'
     ]
   end
 
@@ -468,7 +471,6 @@ module InterlinearReflow
       'div.rfo.rfo.rfo { overflow: visible; overflow-x: auto; }',
       'div.rfo.rfo.rfo > table { width: auto; }',
       'div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }',
-      'div.rfo.rfo.rfo td.rfc { width: auto; }',
       'table.ix { border-collapse: collapse; margin: 0.3em 0; }',
       'table.ix tr.r > td { padding: 0.2em 0.4em; border-left: 1px dotted; border-right: 1px dotted; ' \
       'vertical-align: top; text-align: left; }',

@@ -23,7 +23,8 @@
 //             overlap and no text runs past its column. In Firefox, a cell
 //             inside a layout table taller than the page is a known limit:
 //             Firefox does not split such a layout table. So is a cell inside
-//             a layout table on a page under 10.2em. --variant=playbooks
+//             a layout table on a page under 10.2em. The ePub stacks the rows
+//             of a layout table, so neither applies there. --variant=playbooks
 //             drops each @supports block, as Play Books does.
 //   switch    The four tests of the size switch. PAGE is an ePub page.
 //   font      Every cell text 8 percent wider than measured.
@@ -34,10 +35,13 @@
 //   find      The phrase search of the browser (window.find) finds a word
 //             and a phrase of the Lojban row, online in WebKit and Firefox.
 //             Options: --phrases=PHRASE|PHRASE.
-//   captions  Each layout table with an example in a column, whole and with
-//             each such row alone, as a reader lays out a page part: no cell
-//             text runs past the column, and the example column gets the
-//             room that the other cells leave.
+//   captions  Each layout table with an example in a column (div.rfo). In
+//             the ePub, whole and with each such row alone, as a reader lays
+//             out a page part: the rows and cells stand below each other,
+//             each example takes the whole width of the table, no cell text
+//             runs past its cell, and the page does not scroll sideways.
+//             Online, the whole table: no cell text runs past its column,
+//             and the page does not scroll sideways.
 //             Options: --widths=320,390,411,600 --sizes=100,125.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page.
@@ -535,7 +539,9 @@ async function layout(browser, engine, files, options, report) {
               const b = box.getBoundingClientRect();
               const em = parseFloat(getComputedStyle(box).fontSize);
               const outer = box.classList.contains('rfo');
-              if (b.width < (outer ? 10.2 : 9.6) * em - 0.5) continue;
+              // In the ePub, the rows of a layout table stand below each
+              // other, so its limit is that of an example.
+              if (b.width < (outer && !epub ? 10.2 : 9.6) * em - 0.5) continue;
               const label = __rf.label(box) + ' ' + box.className;
               if (epub) {
                 let cut = 0, sample = '';
@@ -776,7 +782,9 @@ async function pagebreak(browser, engine, files, options, report) {
             // Firefox does not split a layout table across pages at all,
             // also with plain tables. An example inside a layout table that
             // is taller than a page then runs past the page.
-            const outer = ix.closest('div.rfo > table');
+            // In the ePub, the rows of a layout table stand below each other
+            // as blocks, and these limits do not apply.
+            const outer = [ix.closest('div.rfo > table')].find(t => t && getComputedStyle(t).display === 'table');
             const unsplit = firefox && outer && [...outer.getClientRects()].reduce((sum, r) => sum + r.height, 0) > pageHeight + 0.5;
             // A layout table needs a page of 10.2em. On a narrower page, its
             // box shows what it does not hold, so its cells can spill.
@@ -1109,28 +1117,30 @@ async function overlay(browser, engine, files, options, report) {
 }
 
 // A layout table (in div.rfo) whose column holds examples. A reader can lay
-// out each page part of the table on its own (Play Books does), so the test
-// keeps the whole table and then each row with an example alone. No cell
-// text runs past the cell of the table, and the cell with the example gets
-// the room that the other cells leave.
+// out each page part of the table on its own (Play Books does), so in the
+// ePub the test keeps the whole table and then each row with an example
+// alone. There the rows and cells stand below each other, and each example
+// takes the whole width of the table. Online, the outer table keeps its
+// columns, and a browser lays out the whole table.
 async function captions(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,411,600').map(Number);
   const sizes = list(options.sizes, '100,125').map(Number);
   for (const file of files) for (const size of sizes) {
+    const epub = isEpubPage(file);
     const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: sizeCss(size) + (options.css || '')});
-    const cases = await page.evaluate(() => {
+    const cases = await page.evaluate(epub => {
       const out = [];
       document.querySelectorAll('div.rfo > table').forEach((table, t) => {
         out.push([t, -1]);
-        [...table.rows].forEach((row, r) => { if (row.querySelector('div.rfw')) out.push([t, r]); });
+        if (epub) [...table.rows].forEach((row, r) => { if (row.querySelector('div.rfw')) out.push([t, r]); });
       });
       return out;
-    });
+    }, epub);
     if (!cases.length) report.add(`${engine} ${file.split('/').pop()}`, ['no layout table with an example']);
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
       for (const [t, r] of cases) {
-        const faults = await page.evaluate(([t, r]) => {
+        const faults = await page.evaluate(([t, r, epub]) => {
           const table = document.querySelectorAll('div.rfo > table')[t];
           const rows = [...table.rows];
           // A page part: the row alone in its table.
@@ -1138,31 +1148,32 @@ async function captions(browser, engine, files, options, report) {
           removed.forEach(([row]) => row.remove());
           void document.body.offsetHeight;
           const faults = [];
+          const page = document.documentElement;
+          if (page.scrollWidth > page.clientWidth + 1) faults.push(`the page scrolls sideways: ${page.scrollWidth}px in ${page.clientWidth}px`);
+          const box = table.getBoundingClientRect();
           for (const row of (r < 0 ? rows : [rows[r]]).filter(row => row.querySelector('div.rfw'))) {
             const cells = [...row.cells];
             const label = cells[0].textContent.replace(/\s+/g, ' ').trim().slice(0, 20);
-            const box = table.getBoundingClientRect();
             for (const cell of cells) {
               const cb = cell.getBoundingClientRect();
               for (const text of cell.querySelectorAll('.ix .c, .ix .z')) {
-                if (text.getBoundingClientRect().right > cb.right + 1) { faults.push(`${label}: a cell text runs past its column`); break; }
+                if (text.getBoundingClientRect().right > cb.right + 1) { faults.push(`${label}: a cell text runs past its cell`); break; }
               }
-              if (cell.querySelector('div.rfw')) continue;
-              // A cell without an example is never wider than its text on one
-              // line: the example column gets the rest. Its text may wrap, as
-              // the chapter labels of the plain table do.
-              const range = document.createRange(); range.selectNodeContents(cell);
-              cell.style.whiteSpace = 'nowrap';
-              const style = getComputedStyle(cell);
-              const need = range.getBoundingClientRect().width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) +
-                parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
-              cell.style.whiteSpace = '';
-              if (cb.width > need + 4) faults.push(`${label}: a cell without an example takes ${cb.width.toFixed(0)}px, and its text needs ${need.toFixed(0)}px`);
+              if (epub) {
+                // Stacked: each cell takes the width of the table, below the
+                // cell before it.
+                if (getComputedStyle(cell).display !== 'block') faults.push(`${label}: a cell is not a block`);
+                if (Math.abs(cb.left - box.left) > 1 || Math.abs(cb.width - box.width) > 1) {
+                  faults.push(`${label}: a cell takes ${cb.width.toFixed(0)}px of the ${box.width.toFixed(0)}px of the table`);
+                }
+                const before = cell.previousElementSibling;
+                if (before && before.getBoundingClientRect().bottom > cb.top + 1) faults.push(`${label}: a cell stands beside the cell before it`);
+              }
             }
           }
           removed.reverse().forEach(([row, parent, next]) => parent.insertBefore(row, next));
           return faults;
-        }, [t, r]);
+        }, [t, r, epub]);
         report.add(`${engine} ${file.split('/').pop()} ${size}% ${width}px table ${t} ${r < 0 ? 'whole' : `row ${r} alone`}`, faults);
       }
     }

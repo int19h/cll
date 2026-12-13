@@ -54,12 +54,16 @@ ONLINE_MEDIA = 'screen, print'
 # The block for the engine of KOReader, after the Kindle block. Its media
 # feature is known only to that engine.
 KOREADER_MEDIA = '(-cr-max-cre-dom-version: 99999999)'
+# In the ePub, the rows and cells of an outer table around an example stand
+# below each other.
+OUTER_STACK = ('div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, '
+               'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td')
+OUTER_CELLS = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td'
 KOREADER_RULES = [('table.ix.ix', 'display', 'table'), ('table.ix.ix', 'border-collapse', 'collapse'),
                   ('table.ix.ix > tr.r', 'display', 'table-row'), ('table.ix.ix > tr.r', 'float', 'none'),
                   ('table.ix.ix > tr.r > td.k', 'display', 'table-cell'),
                   ('table.ix.ix > tr.r > td.k', 'padding', '0.2em 0.4em'),
-                  ('table.ix.ix > tr.x', 'display', 'table-row'), ('table.ix.ix > tr.x > td', 'display', 'table-cell'),
-                  ('div.rfo.rfo.rfo td.rfc', 'width', 'auto')]
+                  ('table.ix.ix > tr.x', 'display', 'table-row'), ('table.ix.ix > tr.x > td', 'display', 'table-cell')]
 
 
 def classes(element):
@@ -337,7 +341,6 @@ def check_css(css, edition):
                                       ('div.rfo.rfo.rfo > table', 'width', 'auto'),
                                       ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'width', 'auto'),
                                       ('div.rfo.rfo.rfo td div.rfw.rfw.rfw', 'min-width', '0'),
-                                      ('div.rfo.rfo.rfo td.rfc', 'width', 'auto'),
                                       ('div.rfw.rfw.rfw', 'break-inside', 'avoid'),
                                       ('div.rfw.rfw.rfw', 'page-break-inside', 'avoid')]:
             if not has(kindle_rules, selector, name, value):
@@ -359,18 +362,22 @@ def check_css(css, edition):
     required = [('.ix.ix', 'display', 'flow-root'), ('.ix .r', 'float', 'left'), ('.ix .k', 'display', 'inline-block'),
                 ('.ix .r, .ix .k', 'pointer-events', 'none'), ('.ix .k > .c', 'pointer-events', 'auto'),
                 ('div.rfo > table', 'width', 'calc(100%)'), ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
-                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)'),
-                ('div.rfo td.rfc', 'width', 'calc(100%)')]
+                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)')]
     required += [('.ix .k > .c .comment', 'font-size', 'inherit'), ('.ix .k > .c .comment', 'font-style', 'inherit')]
     if edition == 'online':
         required += [('.ix.ix::after', 'content', '""'), ('.ix .k > .c', 'white-space', 'pre-wrap'),
                      ('.ix.s .k', 'padding-right', '0.15em')]
     else:
         required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible'),
-                     ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root')]
+                     ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root'),
+                     (OUTER_STACK, 'display', 'block'), (OUTER_CELLS, 'border-left', '0'),
+                     (OUTER_CELLS, 'border-right', '0'), (OUTER_CELLS, 'text-align', 'left')]
     for selector, name, value in required:
         if not has(first_rules, selector, name, value):
             faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
+    # Online, an outer table keeps its rows and columns.
+    if edition == 'online' and any(text(r.prelude) == OUTER_STACK for r, _ in rules):
+        faults.append('the online stylesheet stacks the rows of an outer table')
     if edition == 'epub' and not has([(r, w) for r, w in rules if w == [('media', 'not amzn-kf8')]],
                                      '.ix.ix::after', 'content', '""'):
         faults.append('the block @media not amzn-kf8 lacks the clearing rule of the box')
@@ -506,8 +513,8 @@ def check_box(ix, epub):
                     faults.append(f'a cell text has a run of white space: {whole!r}')
                 if '\u00a0' in whole:
                     faults.append(f'a cell text has a no-break space: {whole!r}')
-                if re.search(r' \||\| |\A\|', whole):
-                    faults.append(f'a cell text has a space next to a forced break: {whole!r}')
+                if re.search(r'\| |\A\|', whole):
+                    faults.append(f'a cell text has a space after a forced break: {whole!r}')
     # The cell td.kr: over each Lojban row and the gloss rows after it, or
     # over all word rows of a box with more than one Lojban row.
     if epub:
@@ -583,18 +590,9 @@ def check_markup(build, base=None):
                         faults.append(f'{where}: {label}: an example around a box has the wrong class rfe')
                     if local(node) == 'div' and names & {'informaltable', 'table'} and 'rfo' not in names:
                         faults.append(f'{where}: {label}: an outer table box around a box has no class rfo')
-                    # Each cell of an outer table around the wrapper takes the
-                    # width that the other cells leave.
-                    if local(node) in ('td', 'th') and 'rfc' not in names:
-                        faults.append(f'{where}: {label}: a cell of an outer table around a box has no class rfc')
-                    if names & {'rfo', 'rfc'} and not names & {'rfo', 'rfc'} <= rules:
-                        faults.append(f'{where}: {label}: the class rfo or rfc has no rule')
+                    if 'rfo' in names and 'rfo' not in rules:
+                        faults.append(f'{where}: {label}: the class rfo has no rule')
                     node = parents.get(node)
-            # rfc only on a cell around a wrapper.
-            for cell in root.iter():
-                if 'rfc' in classes(cell) and (local(cell) not in ('td', 'th') or not any(
-                        'rfw' in classes(inner) for inner in cell.iter() if inner is not cell)):
-                    faults.append(f'{where}: a class rfc on an element that is not a cell around an example')
         print(f'{name}: {count} examples with the layout, {plain} left plain, {spanned} cells td.kr')
         if not count:
             faults.append(f'{name}: no example has the layout')
@@ -822,10 +820,8 @@ MUTATIONS = [
     ('no flow-root on the outer box', lambda c: c.replace('div.rfo.rfo { overflow: visible visible; display: flow-root; }', 'div.rfo.rfo { overflow: visible visible; }', 1)),
     ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible;', 'div.rfo.rfo { overflow: clip visible;', 1)),
     ('no outer table width', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '', 1)),
-    ('no width for a cell around an example', lambda c: c.replace('  div.rfo td.rfc { width: calc(100%); }\n', '', 1)),
-    ('a cell width in max(), which is auto in a table', lambda c: c.replace('div.rfo td.rfc { width: calc(100%); }', 'div.rfo td.rfc { width: max(100%, 0px); }', 1)),
-    ('no Kindle reset of the cell width', lambda c: c.replace('  div.rfo.rfo.rfo td.rfc { width: auto; }\n', '', 1)),
-    ('no KOReader reset of the cell width', lambda c: c[::-1].replace('  div.rfo.rfo.rfo td.rfc { width: auto; }\n'[::-1], '', 1)[::-1]),
+    ('an outer table that keeps its rows', lambda c: c.replace(OUTER_STACK + ' { display: block; }', OUTER_STACK + ' { display: table; }', 1)),
+    ('outer cells with side borders', lambda c: c.replace(OUTER_CELLS + ' { border-left: 0; border-right: 0;', OUTER_CELLS + ' {', 1)),
     ('no wrapper width in a cell', lambda c: c.replace('  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n', '', 1)),
     ('no Kindle wrapper reset', lambda c: c.replace('  div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }\n', '', 1)),
     ('no Kindle wrapper break reset', lambda c: c.replace(' break-inside: avoid; page-break-inside: avoid; }\n  div.rfe.rfe.rfe', ' }\n  div.rfe.rfe.rfe', 1)),
@@ -841,7 +837,7 @@ ONLINE_MUTATIONS = [
     ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),
-    ('no online width for a cell around an example', lambda c: c.replace('  div.rfo td.rfc { width: calc(100%); }\n', '', 1)),
+    ('an online outer table with stacked rows', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '  div.rfo > table { width: calc(100%); }\n  ' + OUTER_STACK + ' { display: block; }\n', 1)),
 ]
 
 

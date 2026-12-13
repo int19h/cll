@@ -20,9 +20,8 @@
 #   - It writes the classes of the layout: rf, s, mM and the size classes on
 #     the table, w, o, dR-A and eR-B on a word row, the width class and nN
 #     on a word cell, x on another row, rfw on the wrapper, rfo on each
-#     div.informaltable or div.table around the wrapper, rfc on each cell
-#     of an outer table around it, and in the ePub rfe on each div.example
-#     around it.
+#     div.informaltable or div.table around the wrapper, and in the ePub
+#     rfe on each div.example around it.
 # A table with content that the measuring code does not know stays plain.
 #
 # restructure! then replaces each table of the layout with a box of the
@@ -728,13 +727,7 @@ module InterlinearReflow
     #   table that holds the table in one of its cells. Its rules keep the
     #   least width of the table out of that cell, and in the ePub it shows
     #   what it does not hold.
-    # - rfc, both editions: each cell of an outer table that holds the
-    #   wrapper. The wrapper adds no width to its column, so the rules give
-    #   that cell the width that the other cells leave. Without it, a column
-    #   with only examples gets no width when a reader lays out a part of the
-    #   table on its own, as Play Books does at a page break.
     wrapper.ancestors.each do |node|
-      add_class(node, 'rfc') if element?(node, 'td') || element?(node, 'th')
       next unless element?(node, 'div')
 
       if classes(node).include?('example')
@@ -869,7 +862,7 @@ module InterlinearReflow
 
   # White space in the text of a cell, outside MathML: each run becomes one
   # space, also across the edges of inline elements, and the text has none
-  # at its start, at its end, or next to a forced break (br). A no-break
+  # at its start, at its end, or after a forced break (br). A no-break
   # space is white space here too: the cell has the width of its text and
   # the build sets each break, so a no-break space has no task left, and a
   # copied text with plain spaces works in more tools. The online cell text
@@ -891,8 +884,7 @@ module InterlinearReflow
     end
     walk.call(node)
     pieces.each { |piece| piece.content = piece.content.gsub(/[ \u00a0\t\n\r\f]+/, ' ') unless piece.is_a?(Symbol) }
-    # Before each text: is there a space or a line start? After it: a break
-    # or the end?
+    # Before each text: is there a space or a line start? After it: the end?
     space_before = true
     pieces.each_with_index do |piece, index|
       if piece == :break
@@ -906,7 +898,10 @@ module InterlinearReflow
       # A text of only white space after this one merges into this space or
       # goes away, so the next break or content decides.
       rest = pieces[(index + 1)..].reject { |other| other.is_a?(Nokogiri::XML::Node) && other.content.strip.empty? }
-      piece.content = piece.content.sub(/ \z/, '') if rest.empty? || rest.first == :break
+      # A space before a break stays: the build puts a break in place of the
+      # space between two words, and the text keeps the words apart. With
+      # pre-wrap, a space at the end of a line hangs and takes no width.
+      piece.content = piece.content.sub(/ \z/, '') if rest.empty?
       space_before = piece.content.end_with?(' ') if !piece.content.empty?
     end
     pieces.each { |piece| piece.remove if piece.is_a?(Nokogiri::XML::Node) && piece.content.empty? }

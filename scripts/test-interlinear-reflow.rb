@@ -548,7 +548,7 @@ class StylesheetTest < Minitest::Test
     assert_equal 1, css.scan('content:').length
     assert_includes css, "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
     # One tbody around the rows: each rule names the rows through it.
-    assert_includes css, "table.ix > tbody { display: block; }\n"
+    assert_includes css, "table.ix > tbody { display: block; display: contents; }\n"
     assert_includes css, ".ix > tbody > tr.x, .ix > tbody > tr.x > td { display: block; padding: max(0px, 0px) !important; text-align-last: auto; }\n" \
                          ".ix .kr { display: none; }\n"
     assert_includes css, '  .ix > tbody > .x { clear: both;'

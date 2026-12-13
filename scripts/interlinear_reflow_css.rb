@@ -461,10 +461,14 @@ module InterlinearReflow
     css << "@supports (display: flex) {\n#{block('screen', supports, '  ')}}\n"
     # The ePub table has a tbody around its rows, so an XHTML parser and an
     # HTML parser build the same tree. The rules select a row as a child of
-    # the tbody. The row of full width and its cell are blocks, and the
-    # hidden cell td.kr is for Kindle only.
+    # the tbody. The tbody adds no box (display: contents): with a block
+    # between the box and its floated rows, WebKit cuts the first line of
+    # cells at the edge of a page column instead of moving the line to the
+    # next column. A reader without display: contents keeps the block. The
+    # row of full width and its cell are blocks, and the hidden cell td.kr
+    # is for Kindle only.
     css << "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
-    css << "table.ix > tbody { display: block; }\n"
+    css << "table.ix > tbody { display: block; display: contents; }\n"
     css << "#{epub_rule('.ix > tbody > tr.x, .ix > tbody > tr.x > td { display: block; padding: 0; text-align-last: auto; }')}\n"
     css << ".ix .kr { display: none; }\n"
     css << block('not amzn-kf8', generated)

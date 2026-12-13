@@ -411,7 +411,8 @@ def check_css(css, edition):
                 faults.append(f'{text(r.prelude)}: a rule of @media {w[0][1]} without a counterpart in the first block')
         top_rules = [(r, w) for r, w in rules if w == []]
         for selector, name, value in [('table.ix', 'display', 'block'), ('table.ix', 'border-collapse', 'separate'),
-                                      ('table.ix > tbody', 'display', 'block'), ('.ix .kr', 'display', 'none'),
+                                      ('table.ix > tbody', 'display', 'block'), ('table.ix > tbody', 'display', 'contents'),
+                                      ('.ix .kr', 'display', 'none'),
                                       ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'display', 'block'),
                                       ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'text-align-last', 'auto')]:
             if not has(top_rules, selector, name, value):
@@ -912,9 +913,14 @@ MUTATIONS = [
     ('no KOReader reset of the stacked borders', lambda c: c.replace(
         '  ' + OUTER_CELLS + ' { border-left: 0; border-right: 0; }\n', '', 1)),
     # The tbody of a box (an HTML parser adds one where the markup has none).
-    ('no top-level tbody rule', lambda c: c.replace('table.ix > tbody { display: block; }\n', '', 1)),
+    ('no top-level tbody rule', lambda c: c.replace('table.ix > tbody { display: block; display: contents; }\n', '', 1)),
+    # A block between the box and its floated rows: WebKit cuts cells at the
+    # edge of a page column.
+    ('a tbody that makes a box', lambda c: c.replace(
+        'table.ix > tbody { display: block; display: contents; }', 'table.ix > tbody { display: block; }', 1)),
     ('a row as a child of the box', lambda c: c.replace(
-        'table.ix > tbody { display: block; }\n', 'table.ix > tbody { display: block; }\ntable.ix > tr.r { display: block; }\n', 1)),
+        'table.ix > tbody { display: block; display: contents; }\n',
+        'table.ix > tbody { display: block; display: contents; }\ntable.ix > tr.r { display: block; }\n', 1)),
     ('a row of full width as a child of the box', lambda c: c.replace(
         '.ix > tbody > tr.x, .ix > tbody > tr.x > td {', '.ix > tr.x, .ix > tr.x > td {', 1)),
     ('a KOReader row as a child of the box', lambda c: c.replace(

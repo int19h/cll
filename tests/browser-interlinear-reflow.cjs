@@ -707,14 +707,17 @@ async function layout(browser, engine, files, options, report) {
         }
         if (options.a11y && size === sizes[0] && font === fonts[0]) {
           // The accessibility tree of the first example: a table of rows of
-          // cells. In the online HTML, the example of the fixture with a
-          // joined line lists the whole Lojban row first.
+          // cells. In the ePub, the rows are in one row group (the tbody).
+          // In the online HTML, the example of the fixture with a joined
+          // line lists the whole Lojban row first.
           const where = `${engine} ${file.split('/').slice(-2).join('/')} accessibility tree`;
           const faults = [];
           const first = page.locator('.ix').first();
           if (await first.count()) {
             const tree = await first.ariaSnapshot();
-            if (!/^- table/.test(tree) || !/^  - row/m.test(tree) || !/^    - cell/m.test(tree))
+            const row = epub ? /^  - rowgroup:?\n    - row/m : /^  - row/m;
+            const cell = epub ? /^      - cell/m : /^    - cell/m;
+            if (!/^- table/.test(tree) || !row.test(tree) || !cell.test(tree))
               faults.push('the first example is not a table of rows of cells:\n' + tree);
           }
           const joined = page.locator('.ix', {hasText: '[within]'}).first();

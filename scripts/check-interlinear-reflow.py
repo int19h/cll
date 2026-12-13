@@ -485,17 +485,29 @@ def check_css(css, edition):
     else:
         required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfe.rfe', 'display', 'flow-root'),
                      ('.ix > tbody > .x', 'clear', 'both'), ('div.rfw.rfw', 'overflow', 'clip visible')]
-    required += [('.ix .k', 'display', 'inline-grid'), ('.ix .k', 'justify-items', 'stretch'),
-                 ('.ix .k > .c', 'min-width', '0' if edition == 'online' else 'max(0px, 0px)')]
+    if edition == 'epub':
+        required += [('.ix .k', 'display', 'inline-grid'), ('.ix .k', 'justify-items', 'stretch'),
+                     ('.ix .k > .c', 'min-width', 'max(0px, 0px)')]
     for selector, name, value in required:
         if not has(first_rules, selector, name, value):
             faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
-    # A cell is an inline grid, after its inline-block fallback.
+    # In the ePub, a cell is an inline grid, after its inline-block
+    # fallback. Online, it is an inline block: a grid item is a block, and
+    # Firefox and WebKit find no phrase across two blocks.
+    want_display = ['inline-block', 'inline-grid'] if edition == 'epub' else ['inline-block']
     for r, _ in first_rules:
         if text(r.prelude) == '.ix .k':
             shown = [text(d.value) for d in declarations(r) if d.lower_name == 'display']
-            if shown != ['inline-block', 'inline-grid']:
-                faults.append(f'.ix .k: display {shown}, not inline-block and then inline-grid')
+            if shown != want_display:
+                faults.append(f'.ix .k: display {shown}, not {" and then ".join(want_display)}')
+    if edition == 'online':
+        for r, _ in rules:
+            names = [d.lower_name for d in declarations(r)]
+            if re.search(r'\.(k|c)\b', text(r.prelude)) and any(n in ('justify-items', 'justify-self') for n in names):
+                faults.append(f'an online rule aligns a cell as a grid: {text(r.prelude)}')
+            if any(d.lower_name == 'display' and re.search(r'grid|flex', text(d.value)) for d in declarations(r)) and \
+                    re.search(r'\.(ix|k|c|r)\b', text(r.prelude)):
+                faults.append(f'an online rule makes part of a box a grid or a flex box: {text(r.prelude)}')
     # The text of a cell keeps its own display in every block of the whole
     # stylesheet: the cell's grid makes it a block, the fallback keeps it
     # inline.
@@ -1100,8 +1112,9 @@ ONLINE_MUTATIONS = [
     ('online block not for print', lambda c: c.replace('@media screen, print {\n', '@media screen {\n', 1)),
     ('no online pre-wrap', lambda c: c.replace('  .ix .k > .c { white-space: pre-wrap; }\n', '', 1)),
     ('lh units online', lambda c: c.replace('height: 1.25em; }', 'height: 1.25em; height: 1lh; }', 1)),
-    ('an online cell without grid', lambda c: c.replace(' display: inline-grid; justify-items: stretch;', '', 1)),
-    ('an online grid item as wide as its longest word', lambda c: c.replace('.ix .k > .c { min-width: 0; }', '', 1)),
+    ('an online grid cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-block; display: inline-grid; justify-items: stretch;', 1)),
+    ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
+    ('an online grid alignment', lambda c: c.replace('.ix .k > .c { vertical-align: top; }', '.ix .k > .c { vertical-align: top; justify-self: start; }', 1)),
     ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),

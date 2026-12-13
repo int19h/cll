@@ -231,14 +231,17 @@ class JoinTest < Minitest::Test
     # At the top level, outside every block.
     assert_includes epub, ".ix .kr { display: none; }\n#{blocks}#{left}@media not amzn-kf8 {\n"
     refute_includes online, 'section > div.informaltable'
-    assert_includes online, '.ix .k { display: inline-block; display: inline-grid; justify-items: stretch; vertical-align: top; '
+    # Online, a cell stays an inline block: a grid item is a block, and
+    # Firefox and WebKit then find no phrase across cells.
+    assert_includes online, '.ix .k { display: inline-block; vertical-align: top; '
+    refute_includes online, 'inline-grid'
+    refute_includes online, 'justify-items'
+    refute_includes online, '.ix .k > .c { min-width'
     # The text of a grid cell may be narrower than its longest word, so the
     # word breaks inside the cell. No rule lowers the min-content width of a
     # table cell of the fallback.
-    assert_includes online, ".ix .k > .c { min-width: 0; }\n"
     assert_includes epub, ".ix .k > .c { min-width: max(0px, 0px); }\n"
     refute_includes epub, 'anywhere'
-    refute_includes online, 'anywhere'
   end
 
   def test_only_the_epub_marks_the_example

@@ -10,9 +10,10 @@
 //   layout    The layout test: every box is in the state that its rule
 //             gives, and its cells, texts, borders and copy order are right.
 //             A pointer at each text hits that text. With the full
-//             stylesheet, each cell of a paired box is an inline grid that
-//             stretches its text (--grid=no skips this check, for the
-//             inline-block fallback).
+//             stylesheet, each cell of a paired box in the ePub is an inline
+//             grid that stretches its text, and each online cell is an
+//             inline block with justify-items normal (--grid=no skips this
+//             check, for the inline-block fallback).
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200
 //             --fonts=book,wide --pointer=all|sample|none --variant=NAME
 //             --a11y (the accessibility tree), --spaces=yes|no (the white
@@ -301,13 +302,16 @@ window.__rf = (() => {
     }
     // Spec test 7a: a cell of a paired box is an inline grid. Apple Books
     // puts an inline-block cell of one line lower than a taller cell.
-    // The text fills the width of its grid cell, so a long word breaks
-    // inside the cell.
-    if (options.grid && st === 'paired') {
-      const other = all.find(cell => getComputedStyle(cell).display !== 'inline-grid');
-      if (other) fault('a cell of a paired box has display ' + getComputedStyle(other).display + ', not inline-grid');
-      const loose = all.find(cell => getComputedStyle(cell).justifyItems !== 'stretch');
-      if (loose) fault('a cell of a paired box has justify-items ' + getComputedStyle(loose).justifyItems + ', not stretch');
+    // In the ePub, the text fills the width of its grid cell, so a long
+    // word breaks inside the cell. Online, every cell is an inline block:
+    // Firefox and WebKit find no phrase across grid items.
+    if (options.grid && (st === 'paired' || !options.epub)) {
+      const [display, justify] = options.epub ? ['inline-grid', 'stretch'] : ['inline-block', 'normal'];
+      const other = all.find(cell => getComputedStyle(cell).display !== display);
+      const which = options.epub ? 'a cell of a paired box' : 'a cell';
+      if (other) fault(which + ' has display ' + getComputedStyle(other).display + ', not ' + display);
+      const loose = all.find(cell => getComputedStyle(cell).justifyItems !== justify);
+      if (loose) fault(which + ' has justify-items ' + getComputedStyle(loose).justifyItems + ', not ' + justify);
     }
     if (st === 'paired') {
       const columns = Math.max(...cells.map(r => r.length));
@@ -595,7 +599,7 @@ async function layout(browser, engine, files, options, report) {
                     break;
                   }
               }
-              const {state, faults} = __rf.check(ix, {bookFonts, halves, copy, spaces, grid});
+              const {state, faults} = __rf.check(ix, {bookFonts, halves, copy, spaces, grid, epub});
               out.states[state] = (out.states[state] || 0) + 1;
               for (const f of faults) out.faults.push(__rf.label(ix) + ': ' + f);
             }

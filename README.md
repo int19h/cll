@@ -103,6 +103,7 @@ Known problems:
   If Google Play Books shares the screen with another app, an example can lose its glosses. Return to the full screen to see them.
   On a phone, this layout is tested in Apple Books and Google Play Books.
   Kindle does not wrap the examples. It shows each example small, with a zoom button.
+  In Kindle, the page of captions to the chapter pictures shows a small table that is cut at the right edge. Tap the table button to see it at full size.
 - Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
 - Google Play Books shows its own font unless you set the font to "Original".
   With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.

@@ -316,6 +316,7 @@ These tests do not run in the `checks` workflow:
 - `python3 scripts/test-context-indexes.py build/cll-context.pdf` checks the printed indexes of a finished ConTeXt PDF. It needs PyMuPDF.
 - `python3 scripts/test-context-references.py build/cll-context.pdf` checks the printed cross-references of a finished ConTeXt PDF. It needs PyMuPDF.
 - `python3 scripts/test-context-link-fonts.py build/cll-context.pdf` checks that linked Lojban words print italic in a finished ConTeXt PDF. It needs PyMuPDF.
+- `python3 scripts/check-interlinear-reflow.py markup build BASE` compares the interlinear examples of a build with a build of `main` in the folder `BASE`, which holds `xhtml_no_chunks`, `xhtml_section_chunks` and `epub`. It finds a changed or lost cell text, two words joined at a forced break, a gloss row with the wrong kind, and changed IDs or link targets. The `checks` workflow runs the same command without `BASE`, so it does not compare. Run this comparison by hand for each change to `scripts/interlinear_reflow.rb`.
 
 ### Offline reading in a browser
 

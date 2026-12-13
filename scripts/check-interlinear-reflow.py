@@ -59,11 +59,34 @@ KOREADER_MEDIA = '(-cr-max-cre-dom-version: 99999999)'
 OUTER_STACK = ('div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, '
                'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td')
 OUTER_CELLS = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td'
+OUTER_TABLES = 'div.rfo > table > tr > td table, div.rfo > table > tbody > tr > td table'
+# The upright block and the phone block of the switch. Each of their rules
+# has a counterpart in the first block: the same selector, apart from the
+# name of the size class.
+SWITCH_MEDIA = ('screen and (orientation: portrait)', 'screen and (orientation: portrait) and (max-device-width: 500px)')
+SIZE_CLASS = re.compile(r'\.[ghk]\d+-\d+\b')
+# A rule that may stand in a @supports block: the page break rules, and the
+# width half of the switch (a box with an m class).
+PAGE_BREAK = {'break-inside', 'page-break-inside', 'break-before', 'break-after', 'page-break-before', 'page-break-after'}
+WIDTH_HALF = re.compile(r'\A\.ix\.ix\.m\d+\b')
 KOREADER_RULES = [('table.ix.ix', 'display', 'table'), ('table.ix.ix', 'border-collapse', 'collapse'),
-                  ('table.ix.ix > tr.r', 'display', 'table-row'), ('table.ix.ix > tr.r', 'float', 'none'),
-                  ('table.ix.ix > tr.r > td.k', 'display', 'table-cell'),
-                  ('table.ix.ix > tr.r > td.k', 'padding', '0.2em 0.4em'),
-                  ('table.ix.ix > tr.x', 'display', 'table-row'), ('table.ix.ix > tr.x > td', 'display', 'table-cell')]
+                  ('table.ix.ix > tbody', 'display', 'table-row-group'),
+                  ('table.ix.ix > tbody > tr.r', 'display', 'table-row'), ('table.ix.ix > tbody > tr.r', 'float', 'none'),
+                  ('table.ix.ix > tbody > tr.r > td.k', 'display', 'table-cell'),
+                  ('table.ix.ix > tbody > tr.r > td.k', 'padding', '0.2em 0.4em'),
+                  ('table.ix.ix > tbody > tr.x', 'display', 'table-row'),
+                  ('table.ix.ix > tbody > tr.x > td', 'display', 'table-cell'),
+                  # KOReader drops the max() side borders of the stacked cells.
+                  ('div.rfo > table > tr > td, div.rfo > table > tbody > tr > td', 'border-left', '0'),
+                  ('div.rfo > table > tr > td, div.rfo > table > tbody > tr > td', 'border-right', '0')]
+# In the ePub, a tbody holds the rows of a box, so an XHTML parser and an
+# HTML parser build the same tree. No rule names a row as a child of the box.
+ROW_OF_BOX = re.compile(r'(\A|[\s>+~])(table)?\.ix(\.[\w-]+)*\s*>\s*(tr|\.r|\.x)\b')
+# The ePub gives the room of the other rows and the strut of an empty cell
+# in lh units, after the same declaration in em. A room rule of a d or e
+# class has at least one line.
+LH = re.compile(r'(?<![\w.-])[\d.]*\d\s*\*?\s*1?lh\b|\b1lh\b')
+ROOM_RULE = re.compile(r'\.r\.[de]\d+-\d+ > \.k\Z')
 
 
 def classes(element):
@@ -92,6 +115,14 @@ def table_rows(table):
     return rows
 
 
+def box_rows(ix):
+    """The rows of a box: its children online, the children of its one
+    tbody in the ePub."""
+    if len(ix) and local(ix[0]) == 'tbody':
+        return list(ix[0])
+    return list(ix)
+
+
 def word_rows(table):
     return [row for row in table_rows(table) if WORD_ROWS & set(classes(row))]
 
@@ -108,7 +139,7 @@ def unit_rows(unit):
     jbo, gloss or other. A cell list holds the word cells (td.kr is not one)."""
     out = []
     if 'ix' in classes(unit):
-        for row in unit:
+        for row in box_rows(unit):
             names = classes(row)
             if 'r' in names:
                 kind = 'jbo' if 'j' in names else 'gloss'
@@ -298,11 +329,28 @@ def check_css(css, edition):
         for decl in decls:
             if VIEWPORT.search(text(decl.value)):
                 faults.append(f'{selector}: viewport unit in {decl.lower_name}')
+        # The lh unit: an engine without it drops the declaration, so an em
+        # form of the same property stands before it.
+        for index, decl in enumerate(decls):
+            if LH.search(text(decl.value)):
+                if edition == 'online':
+                    faults.append(f'{selector}: {decl.lower_name}: lh units online')
+                elif not any(d.lower_name == decl.lower_name and not LH.search(text(d.value)) for d in decls[:index]):
+                    faults.append(f'{selector}: {decl.lower_name}: lh units without an em form before them')
         generated = 'content' in names
         if edition == 'online':
             if heads != [('media', ONLINE_MEDIA)]:
                 faults.append(f'{selector}: the online rules stand in one block @media {ONLINE_MEDIA}')
             continue
+        if any(ROW_OF_BOX.search(part.strip()) for part in selector.split(',')):
+            faults.append(f'{selector}: a row as a child of the box, not of its tbody')
+        # Each room of a d or e class and the strut have an lh form.
+        for name in ('padding-top', 'padding-bottom', 'height'):
+            needs = (name == 'height' and selector == '.ix .k > .z') or \
+                (name != 'height' and ROOM_RULE.search(selector) and name in names)
+            if needs and not kindle and not koreader and \
+                    not any(d.lower_name == name and LH.search(text(d.value)) for d in decls):
+                faults.append(f'{selector}: {name} without an lh form')
         # The ePub has no pre-wrap: its cells keep the gaps that the build
         # measured.
         if any(d.lower_name == 'white-space' and text(d.value) == 'pre-wrap' for d in decls):
@@ -312,6 +360,16 @@ def check_css(css, edition):
             faults.append(f'{selector}: content outside @media not amzn-kf8')
         if not_kindle and not generated:
             faults.append(f'{selector}: a rule without generated content in @media not amzn-kf8')
+        # Play Books drops each @supports block. Only the page break rules
+        # and the width half of the switch may stand there.
+        if any(kind == 'supports' for kind, _ in heads) and is_structure(selector):
+            if not (set(names) <= PAGE_BREAK or all(WIDTH_HALF.match(part.strip()) for part in selector.split(','))):
+                faults.append(f'{selector}: a structure rule in @supports')
+        # Kindle shows a plain table, and a set width on a cell would fix
+        # its columns.
+        if kindle and set(names) & {'width', 'min-width', 'max-width'} and any(
+                re.search(r'(\btd|\.k|\.kr)(:[\w-]+)*\Z', part.strip()) for part in selector.split(',')):
+            faults.append(f'{selector}: the Kindle block sets a width on a cell')
         # KOReader drops each declaration with max(), so its block has plain
         # lengths, as the Kindle block does.
         if kindle or koreader or not is_structure(selector):
@@ -336,6 +394,7 @@ def check_css(css, edition):
             faults.append('the KOReader block has a length in a function')
         kindle_rules = [(r, w) for r, w in rules if w == [('media', 'amzn-kf8')]]
         for selector, name, value in [('table.ix', 'border-collapse', 'collapse'), (KR_RULE, 'display', 'table-cell'),
+                                      ('table.ix.ix > tbody', 'display', 'table-row-group'),
                                       ('table.ix.ix.ix tr.r > td .math-nobreak', 'display', 'inline'),
                                       ('div.rfe.rfe.rfe', 'overflow-x', 'auto'), ('div.rfo.rfo.rfo', 'overflow-x', 'auto'),
                                       ('div.rfo.rfo.rfo > table', 'width', 'auto'),
@@ -345,9 +404,16 @@ def check_css(css, edition):
                                       ('div.rfw.rfw.rfw', 'page-break-inside', 'avoid')]:
             if not has(kindle_rules, selector, name, value):
                 faults.append(f'the Kindle block lacks {selector} {{ {name}: {value} }}')
+        first_selectors = {SIZE_CLASS.sub('.SIZE', text(r.prelude)) for r, w in rules if w == [('media', 'screen')]}
+        for r, w in rules:
+            if len(w) == 1 and w[0][0] == 'media' and w[0][1] in SWITCH_MEDIA and \
+                    SIZE_CLASS.sub('.SIZE', text(r.prelude)) not in first_selectors:
+                faults.append(f'{text(r.prelude)}: a rule of @media {w[0][1]} without a counterpart in the first block')
         top_rules = [(r, w) for r, w in rules if w == []]
         for selector, name, value in [('table.ix', 'display', 'block'), ('table.ix', 'border-collapse', 'separate'),
-                                      ('.ix .kr', 'display', 'none'), ('.ix > tr.x, .ix > tr.x > td', 'display', 'block')]:
+                                      ('table.ix > tbody', 'display', 'block'), ('.ix .kr', 'display', 'none'),
+                                      ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'display', 'block'),
+                                      ('.ix > tbody > tr.x, .ix > tbody > tr.x > td', 'text-align-last', 'auto')]:
             if not has(top_rules, selector, name, value):
                 faults.append(f'the top level lacks {selector} {{ {name}: {value} }}')
         supports_rules = [(r, w) for r, w in rules if w == [('supports', '(display: flex)'), ('media', 'screen')]]
@@ -362,7 +428,8 @@ def check_css(css, edition):
     required = [('.ix.ix', 'display', 'flow-root'), ('.ix .r', 'float', 'left'), ('.ix .k', 'display', 'inline-block'),
                 ('.ix .r, .ix .k', 'pointer-events', 'none'), ('.ix .k > .c', 'pointer-events', 'auto'),
                 ('div.rfo > table', 'width', 'calc(100%)'), ('div.rfo td div.rfw.rfw', 'width', 'calc(0px)'),
-                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)')]
+                ('div.rfo td div.rfw.rfw', 'min-width', 'calc(100%)'),
+                ('.ix .k', 'max-width', 'calc(100% + 1px)' if edition == 'online' else 'max(calc(100% + 1px), 0px)')]
     required += [('.ix .k > .c .comment', 'font-size', 'inherit'), ('.ix .k > .c .comment', 'font-style', 'inherit')]
     if edition == 'online':
         required += [('.ix.ix::after', 'content', '""'), ('.ix .k > .c', 'white-space', 'pre-wrap'),
@@ -370,8 +437,12 @@ def check_css(css, edition):
     else:
         required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfo.rfo', 'overflow', 'visible visible'),
                      ('div.rfe.rfe', 'display', 'flow-root'), ('div.rfo.rfo', 'display', 'flow-root'),
-                     (OUTER_STACK, 'display', 'block'), (OUTER_CELLS, 'border-left', '0'),
-                     (OUTER_CELLS, 'border-right', '0'), (OUTER_CELLS, 'text-align', 'left')]
+                     (OUTER_STACK, 'display', 'block'), (OUTER_CELLS, 'border-left-width', 'max(0px, 0px)'),
+                     (OUTER_CELLS, 'border-right-width', 'max(0px, 0px)'), (OUTER_CELLS, 'text-align', 'left'),
+                     ('.ix > tbody > .x', 'clear', 'both'),
+                     (OUTER_CELLS, 'text-align-last', 'auto'), (OUTER_TABLES, 'margin-left', 'max(0px, 0px)'),
+                     (OUTER_TABLES, 'margin-right', 'max(0px, 0px)'),
+                     ('div.rfw.rfw', 'overflow', 'clip visible')]
     for selector, name, value in required:
         if not has(first_rules, selector, name, value):
             faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
@@ -421,7 +492,7 @@ def html_text(node):
 def layout_nodes(ix):
     """The box, its rows, their cells and the wrapper in each cell."""
     yield ix
-    for row in ix:
+    for row in box_rows(ix):
         yield row
         for cell in row:
             yield cell
@@ -440,9 +511,19 @@ def check_box(ix, epub):
         faults.append(f'a box has the classes {names}')
     if not epub and any(re.match(r'[ghk]\d', name) for name in names):
         faults.append('an online box has a size class')
-    if ix.text or any(row.tail for row in ix):
+    # In the ePub, one tbody holds every row: an HTML parser adds a tbody
+    # where the markup has none, and the rules name the rows through it.
+    if epub:
+        body = ix[0] if len(ix) else None
+        if len(ix) != 1 or local(body) != 'tbody' or body.attrib or (body.tail or '') or (ix.text or ''):
+            faults.append('a box does not have exactly one child, a bare tbody')
+        elif body.text:
+            faults.append('white space or text between the rows of a box')
+    elif any(local(child) == 'tbody' for child in ix):
+        faults.append('an online box has a tbody')
+    rows = box_rows(ix)
+    if ix.text and not epub or any(row.tail for row in rows):
         faults.append('white space or text between the rows of a box')
-    rows = list(ix)
     words = [row for row in rows if 'r' in classes(row)]
     if not words:
         faults.append('a box without word rows')
@@ -572,7 +653,7 @@ def check_markup(build, base=None):
                         if cls not in rules:
                             faults.append(f'{where}: {label}: class {cls} has no rule')
                 faults += [f'{where}: {label}: {fault}' for fault in check_box(ix, epub)]
-                spanned += sum(1 for row in ix if len(row) and classes(row[0]) == ['kr'])
+                spanned += sum(1 for row in box_rows(ix) if len(row) and classes(row[0]) == ['kr'])
                 # The wrapper and the boxes around it: rfw on the wrapper,
                 # rfe on a div.example (the ePub only), rfo on a
                 # div.informaltable or div.table.
@@ -796,7 +877,7 @@ MUTATIONS = [
     ('the KOReader block before the Kindle block', lambda c: (lambda i, j: c[:j] + c[i:] + c[j:i])(
         c.index('@media (-cr-max-cre-dom-version'), c.index('@media amzn-kf8 {'))),
     ('no KOReader cell rule', lambda c: c.replace(
-        '  table.ix.ix > tr.r > td.k { display: table-cell;', '  table.ix.ix > tr.r > td.k {', 1)),
+        '  table.ix.ix > tbody > tr.r > td.k { display: table-cell;', '  table.ix.ix > tbody > tr.r > td.k {', 1)),
     ('a KOReader length in max()', lambda c: c.replace(
         'tr.x > td { display: table-cell; padding: 0.2em 0.4em;', 'tr.x > td { display: table-cell; padding: max(0.2em, 0px) 0.4em;', 1)),
     ('the KOReader feature in another block', lambda c: c.replace(
@@ -821,10 +902,65 @@ MUTATIONS = [
     ('outer box clipped', lambda c: c.replace('div.rfo.rfo { overflow: visible visible;', 'div.rfo.rfo { overflow: clip visible;', 1)),
     ('no outer table width', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '', 1)),
     ('an outer table that keeps its rows', lambda c: c.replace(OUTER_STACK + ' { display: block; }', OUTER_STACK + ' { display: table; }', 1)),
-    ('outer cells with side borders', lambda c: c.replace(OUTER_CELLS + ' { border-left: 0; border-right: 0;', OUTER_CELLS + ' {', 1)),
+    ('outer cells with side borders', lambda c: c.replace(
+        OUTER_CELLS + ' { border-left-width: max(0px, 0px); border-right-width: max(0px, 0px);', OUTER_CELLS + ' {', 1)),
+    # The side borders without max(): Kindle would lose the dotted lines
+    # between the columns of the captions table.
+    ('outer cell borders that Kindle reads', lambda c: c.replace(
+        OUTER_CELLS + ' { border-left-width: max(0px, 0px); border-right-width: max(0px, 0px);',
+        OUTER_CELLS + ' { border-left: 0; border-right: 0;', 1)),
+    ('no KOReader reset of the stacked borders', lambda c: c.replace(
+        '  ' + OUTER_CELLS + ' { border-left: 0; border-right: 0; }\n', '', 1)),
+    # The tbody of a box (an HTML parser adds one where the markup has none).
+    ('no top-level tbody rule', lambda c: c.replace('table.ix > tbody { display: block; }\n', '', 1)),
+    ('a row as a child of the box', lambda c: c.replace(
+        'table.ix > tbody { display: block; }\n', 'table.ix > tbody { display: block; }\ntable.ix > tr.r { display: block; }\n', 1)),
+    ('a row of full width as a child of the box', lambda c: c.replace(
+        '.ix > tbody > tr.x, .ix > tbody > tr.x > td {', '.ix > tr.x, .ix > tr.x > td {', 1)),
+    ('a KOReader row as a child of the box', lambda c: c.replace(
+        '  table.ix.ix > tbody > tr.r { display: table-row;', '  table.ix.ix > tbody > tr.r { display: table-row; }\n  table.ix.ix > tr.r { display: table-row;', 1)),
+    ('no KOReader tbody rule', lambda c: c.replace(
+        '  table.ix.ix > tbody > tr.r {', '  table.ix.ix > tbody > tr.r { display: table-row; }\n  table.ix.ix > tbody > tr.r {', 1).replace(
+        '  table.ix.ix > tbody { display: table-row-group; }\n  table.ix.ix > tbody > tr.r', '  table.ix.ix > tbody > tr.r', 1)),
+    ('no Kindle tbody rule', lambda c: c.replace(
+        '  table.ix { border-collapse: collapse; margin: 0.3em 0; }\n  table.ix.ix > tbody { display: table-row-group; }\n',
+        '  table.ix { border-collapse: collapse; margin: 0.3em 0; }\n', 1)),
+    ('a spread row of full width', lambda c: c.replace(
+        'tr.x > td { display: block; padding: max(0px, 0px) !important; text-align-last: auto; }',
+        'tr.x > td { display: block; padding: max(0px, 0px) !important; }', 1)),
+    # The lh units of the rooms and the strut.
+    ('a room in lh without its em form', lambda c: c.replace(
+        'padding-bottom: max(calc(0.2em + calc(5.4em)), 0px) !important; ', '', 1)),
+    ('a room without its lh form', lambda c: c.replace(
+        ' padding-bottom: max(calc(0.2em + calc(calc(4 * 1lh + 0.4em))), 0px) !important;', '', 1)),
+    ('a switch room without its lh form', lambda c: re.sub(
+        r'( padding-top: max\(calc\(0\.2em \+ clamp\([^;]*1\.65em\)\), 0px\) !important;) padding-top: [^;]*1lh[^;]*;', r'\1', c, count=1)),
+    ('a strut in lh without its em form', lambda c: c.replace('height: max(1.25em, 0px); height: max(1lh, 0px);', 'height: max(1lh, 0px);', 1)),
+    ('a strut without its lh form', lambda c: c.replace('height: max(1.25em, 0px); height: max(1lh, 0px);', 'height: max(1.25em, 0px);', 1)),
     ('no wrapper width in a cell', lambda c: c.replace('  div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }\n', '', 1)),
     ('no Kindle wrapper reset', lambda c: c.replace('  div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }\n', '', 1)),
     ('no Kindle wrapper break reset', lambda c: c.replace(' break-inside: avoid; page-break-inside: avoid; }\n  div.rfe.rfe.rfe', ' }\n  div.rfe.rfe.rfe', 1)),
+    # Spec test 10: the structure in @supports, a Kindle cell width, and a
+    # switch rule without a counterpart.
+    ('a width class in @supports', lambda c: c.replace(
+        '@supports (display: flex) {\n  @media screen {\n',
+        '@supports (display: flex) {\n  @media screen {\n    .ix .k.w25 { width: max(calc(2.5ch + 0.8em + 2px), 0px); }\n', 1)),
+    ('a float rule in @supports', lambda c: c.replace(
+        '@supports (display: flex) {\n  @media screen {\n',
+        '@supports (display: flex) {\n  @media screen {\n    .ix .r { float: left; }\n', 1)),
+    ('a cell width in the Kindle block', lambda c: c.replace(
+        '@media amzn-kf8 {\n', '@media amzn-kf8 {\n  table.ix tr.r > td { width: 5em; }\n', 1)),
+    ('an upright rule without a counterpart', lambda c: c.replace(
+        '@media screen and (orientation: portrait) {\n',
+        '@media screen and (orientation: portrait) {\n  .ix.h26-1510 .r.j { margin-left: max(1em, 0px); }\n', 1)),
+    ('a phone rule without a counterpart', lambda c: c.replace(
+        '@media screen and (orientation: portrait) and (max-device-width: 500px) {\n',
+        '@media screen and (orientation: portrait) and (max-device-width: 500px) {\n  .ix.k26-1510 .r.g { margin-left: max(1em, 0px); }\n', 1)),
+    # The example scroll box, the cell width, and the stacked cells.
+    ('a one-value overflow on the wrapper', lambda c: c.replace('overflow: clip visible; min-width: calc(', 'overflow: visible; min-width: calc(', 1)),
+    ('the old cell width', lambda c: c.replace('max-width: max(calc(100% + 1px), 0px);', 'max-width: max(100%, 0px);', 1)),
+    ('a stacked cell that spreads its last line', lambda c: c.replace(' text-align-last: auto;', '', 1)),
+    ('a centered table in a stacked cell', lambda c: c.replace('  ' + OUTER_TABLES + ' { margin-left: max(0px, 0px); margin-right: max(0px, 0px); }\n', '', 1)),
     # A rule of the site that reaches the structure.
     ('white-space outside', lambda c: c.replace('table td {', 'td { white-space: nowrap; }\ntable td {', 1)),
     ('float outside', lambda c: c.replace('table td {', 'div.example-contents .k { float: right; }\ntable td {', 1)),
@@ -834,15 +970,65 @@ MUTATIONS = [
 ONLINE_MUTATIONS = [
     ('online block not for print', lambda c: c.replace('@media screen, print {\n', '@media screen {\n', 1)),
     ('no online pre-wrap', lambda c: c.replace('  .ix .k > .c { white-space: pre-wrap; }\n', '', 1)),
+    ('lh units online', lambda c: c.replace('height: 1.25em; }', 'height: 1.25em; height: 1lh; }', 1)),
     ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),
+    ('the old online cell width', lambda c: c.replace('max-width: calc(100% + 1px);', 'max-width: 100%;', 1)),
     ('an online outer table with stacked rows', lambda c: c.replace('  div.rfo > table { width: calc(100%); }\n', '  div.rfo > table { width: calc(100%); }\n  ' + OUTER_STACK + ' { display: block; }\n', 1)),
 ]
 
 
-def self_test(sheets):
+def move_rows_up(ix):
+    body = ix[0]
+    ix.remove(body)
+    ix.extend(list(body))
+
+
+def add_second_tbody(ix):
+    ix.append(ElementTree.Element(XHTML + 'tbody'))
+
+
+def classed_tbody(ix):
+    ix[0].set('class', 'r')
+
+
+def row_after_tbody(ix):
+    row = ix[0][-1]
+    ix[0].remove(row)
+    ix.append(row)
+
+
+# The markup mutations of an ePub box: each must fail check_box.
+MARKUP_MUTATIONS = [
+    ('rows without a tbody', move_rows_up),
+    ('a second tbody', add_second_tbody),
+    ('a tbody with a class', classed_tbody),
+    ('a row after the tbody', row_after_tbody),
+]
+
+
+def markup_self_test():
     failures = []
+    for edition in ('epub', 'online'):
+        root = ElementTree.fromstring(sample_stylesheet(edition, 'page'))
+        (ix,) = boxes(root)
+        if check_box(ix, edition == 'epub'):
+            failures.append(f'{edition}: the correct box fails: {check_box(ix, edition == "epub")[:3]}')
+    for name, mutate in MARKUP_MUTATIONS:
+        root = ElementTree.fromstring(sample_stylesheet('epub', 'page'))
+        (ix,) = boxes(root)
+        mutate(ix)
+        found = check_box(ix, True)
+        if not found:
+            failures.append(f'markup: {name}: the check accepts the broken box')
+        else:
+            print(f'rejects (markup): {name}: {found[0]}')
+    return failures
+
+
+def self_test(sheets):
+    failures = markup_self_test()
     for edition, mutations in (('epub', MUTATIONS), ('online', ONLINE_MUTATIONS)):
         css = sheets[edition]
         if check_css(css, edition):
@@ -858,8 +1044,9 @@ def self_test(sheets):
     return failures
 
 
-def sample_stylesheet(edition='epub'):
-    """The rules of an edition for a small page, from the real generator."""
+def sample_stylesheet(edition='epub', part='css'):
+    """The rules of an edition for a small page, from the real generator.
+    With part 'page', the page itself after the step."""
     import subprocess
     root = Path(__file__).resolve().parent
     script = r'''
@@ -873,9 +1060,13 @@ def sample_stylesheet(edition='epub'):
       InterlinearReflow.restructure!(doc, edition)
       usage = InterlinearReflow::Usage.new
       usage.add_document(doc, 'sample')
-      print "table td { border-left: 1px dotted grey; }\n" + InterlinearReflow.stylesheet(usage, edition)
+      if ARGV[1] == 'page'
+        print doc.to_xml
+      else
+        print "table td { border-left: 1px dotted grey; }\n" + InterlinearReflow.stylesheet(usage, edition)
+      end
     '''
-    return subprocess.run(['ruby', '-I', str(root), '-e', script, edition], cwd=root, check=True,
+    return subprocess.run(['ruby', '-I', str(root), '-e', script, edition, part], cwd=root, check=True,
                           capture_output=True, text=True).stdout
 
 

@@ -108,6 +108,11 @@ class JoinTest < Minitest::Test
     refute_includes online, 'div.rfo.rfo {'
     refute_includes online, 'div.rfw.rfw { break-inside'
     assert_includes online, 'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }'
+    # A cell starts 1px before its row, so it may be 1px wider than the row.
+    assert_includes online, 'min-width: 0; max-width: calc(100% + 1px); '
+    # Online, the rows are children of the box, and the rooms stay in em.
+    assert_includes online, '.ix > .x { clear: both;'
+    refute_match(/\blh\b|tbody > \.|\.ix > tbody/, online)
   end
 
   def test_two_jbo_rows_above_one_gloss_row_stay_one_table
@@ -168,11 +173,21 @@ class JoinTest < Minitest::Test
     usage = R::Usage.new
     stack = 'div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, ' \
             'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { display: block; }'
-    cells = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; text-align: left; }'
+    # A stacked cell does not spread its last line, and a table in it stands
+    # at the left. The side borders and the margins stand in max(), which
+    # Kindle drops: Kindle keeps the columns and their dotted lines.
+    cells = 'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left-width: max(0px, 0px); ' \
+            'border-right-width: max(0px, 0px); text-align: left; text-align-last: auto; }'
+    inner = 'div.rfo > table > tr > td table, div.rfo > table > tbody > tr > td table ' \
+            '{ margin-left: max(0px, 0px); margin-right: max(0px, 0px); }'
     epub = R.stylesheet(usage, :epub)
     first = epub[/^@media screen \{\n.*?^\}\n/m]
     assert_includes first, "  #{stack}\n"
     assert_includes first, "  #{cells}\n"
+    assert_includes first, "  #{inner}\n"
+    # KOReader drops max() too, and its block takes the side lines off.
+    assert_includes epub[/^@media \(-cr-max-cre-dom-version: 99999999\) \{\n.*?^\}\n/m],
+                    "  div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; }\n"
     online = R.stylesheet(usage, :online)
     refute_includes online, 'div.rfo > table > tr'
     refute_includes epub + online, 'rfc'
@@ -507,12 +522,19 @@ class StylesheetTest < Minitest::Test
     _, css = built(LONG, :epub)
     assert_includes css, 'div.rfw.rfw { overflow-x: auto; overflow-y: hidden; overflow: clip visible; min-width: calc(3em); margin-bottom: calc(-0.5em); }'
     # Each length of the structure inside max(), and !important on padding.
-    assert_includes css, '.ix .r.e1-4 > .k { padding-bottom: max(calc(0.2em + calc(5.4em)), 0px) !important; }'
-    assert_includes css, '.ix .r.e0-3 > .k { padding-bottom: max(calc(0.2em + calc(3.75em)), 0px) !important; }'
+    # Each room in em, then in lh units (a reader that sets its own line
+    # height keeps the room of its own lines). A room of no line has no lh
+    # form.
+    assert_includes css, '.ix .r.e1-4 > .k { padding-bottom: max(calc(0.2em + calc(5.4em)), 0px) !important; ' \
+                         'padding-bottom: max(calc(0.2em + calc(calc(4 * 1lh + 0.4em))), 0px) !important; }'
+    assert_includes css, '.ix .r.e0-3 > .k { padding-bottom: max(calc(0.2em + calc(3.75em)), 0px) !important; ' \
+                         'padding-bottom: max(calc(0.2em + calc(calc(3 * 1lh + 0em))), 0px) !important; }'
     assert_includes css, '.ix .r.e0-3 > .k.n4 { padding-bottom: max(calc(0.2em + calc(0em)), 0px) !important; }'
+    assert_includes css, '1.65em)), 0px) !important; padding-top: max(calc(0.2em + clamp(0px, clamp(-1px, (100% - 18ch - 0.8em - 6px) * 9999, 1px) * 9999, calc(1 * 1lh + 0.4em))), 0px) !important; }'
+    assert_includes css, '.ix .k > .z { display: inline-block; vertical-align: top; height: max(1.25em, 0px); height: max(1lh, 0px); }'
     assert_includes css, '.ix.ix.m18 .r.f { margin-right: max(clamp(-100%, clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0px), -100%); }'
     assert_includes css, '.ix .k { display: inline-block; vertical-align: top; box-sizing: border-box; min-width: max(0px, 0px); ' \
-                         'max-width: max(100%, 0px); padding: max(0.2em, 0px) max(0px, 0px) max(0.2em, 0px) max(0.4em, 0px) !important; ' \
+                         'max-width: max(calc(100% + 1px), 0px); padding: max(0.2em, 0px) max(0px, 0px) max(0.2em, 0px) max(0.4em, 0px) !important; ' \
                          'margin: max(0px, 0px) max(0px, 0px) max(0.5em, 0px) max(-1px, -1px);'
     assert_includes css, '.ix .r.f { margin-right: max(-100%, -100%); }'
     assert_includes css, '@media screen and (orientation: portrait) and (max-device-width: 500px) {'
@@ -525,11 +547,19 @@ class StylesheetTest < Minitest::Test
     assert_includes css, "@media not amzn-kf8 {\n  .ix.ix::after { content: \"\"; display: block; clear: both; }\n}\n"
     assert_equal 1, css.scan('content:').length
     assert_includes css, "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
-    assert_includes css, ".ix > tr.x, .ix > tr.x > td { display: block; padding: max(0px, 0px) !important; }\n.ix .kr { display: none; }\n"
+    # One tbody around the rows: each rule names the rows through it.
+    assert_includes css, "table.ix > tbody { display: block; }\n"
+    assert_includes css, ".ix > tbody > tr.x, .ix > tbody > tr.x > td { display: block; padding: max(0px, 0px) !important; text-align-last: auto; }\n" \
+                         ".ix .kr { display: none; }\n"
+    assert_includes css, '  .ix > tbody > .x { clear: both;'
+    refute_match(/(\.ix|table\.ix[.\w]*) > (tr|\.r|\.x)\b/, css)
+    assert_includes css, "  table.ix { border-collapse: collapse; margin: 0.3em 0; }\n  table.ix.ix > tbody { display: table-row-group; }\n"
     # The block for Kindle, then the block for KOReader with plain lengths.
     assert_includes css, "  table.ix.ix tr.r > td.kr { display: table-cell; }\n}\n@media (-cr-max-cre-dom-version: 99999999) {\n"
-    assert css.end_with?("  table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }\n}\n")
-    assert_includes css, '  table.ix.ix > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; text-align: left; }'
+    assert_includes css, "  table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }\n"
+    assert_includes css, "@media (-cr-max-cre-dom-version: 99999999) {\n  table.ix.ix { display: table; border-collapse: collapse; margin: 0.3em 0; padding: 0; }\n" \
+                         "  table.ix.ix > tbody { display: table-row-group; }\n"
+    assert_includes css, '  table.ix.ix > tbody > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; text-align: left; }'
     # The copy rule, the one-row padding and the print media are online only.
     refute_includes css, 'pre-wrap'
     refute_includes css, 'print'
@@ -622,21 +652,24 @@ class RestructureTest < Minitest::Test
     refute_match(/>\s+</, box.to_xml(save_with: 0))
   end
 
-  def test_the_epub_box_is_a_table_without_tbody
+  # One tbody holds every row, so an HTML parser, which adds a tbody where
+  # the markup has none, builds the same tree as an XHTML parser.
+  def test_the_epub_box_is_a_table_with_one_tbody
     _, (box,), = boxes_of(example(table(FIRST)), :epub)
     assert_equal ['table', 'table'], [box.name, box['role']]
-    assert_equal %w[tr tr], box.element_children.map(&:name)
+    assert_equal [['tbody', nil, nil]], box.element_children.map { |body| [body.name, body['class'], body['role']] }
+    assert_equal %w[tr tr], R.box_rows(box).map(&:name)
     assert(box.xpath('.//*[local-name()="td"]').all? { |cell| %w[k kr].include?(classes_of(cell).first) })
-    kr = box.element_children[0].element_children[0]
+    kr = R.box_rows(box)[0].element_children[0]
     assert_equal ['kr', '2', 'true', nil, "\u00a0"], [kr['class'], kr['rowspan'], kr['aria-hidden'], kr['role'], kr.text]
   end
 
   def test_two_lojban_rows_get_one_spanning_cell
     rows = [['jbo', %w[a b]], ['jbo', %w[c d]], ['gloss', %w[A B]]]
     _, (box,), = boxes_of(example(table(rows)), :epub)
-    spans = box.element_children.map { |row| row.element_children[0] }.select { |cell| classes_of(cell) == %w[kr] }
+    spans = R.box_rows(box).map { |row| row.element_children[0] }.select { |cell| classes_of(cell) == %w[kr] }
     assert_equal [['3']], [spans.map { |cell| cell['rowspan'] }]
-    assert_same box.element_children[0], spans[0].parent
+    assert_same R.box_rows(box)[0], spans[0].parent
   end
 
   def test_a_single_row_has_no_spanning_cell
@@ -647,7 +680,7 @@ class RestructureTest < Minitest::Test
 
   def test_a_row_of_full_width_spans_every_column
     _, (box,), = boxes_of(example(table(FIRST + [['informalequation', 3]])), :epub)
-    row = box.element_children.last
+    row = R.box_rows(box).last
     assert_equal ['x'], classes_of(row)
     assert_equal ['4', 'cell'], [row.element_children[0]['colspan'], row.element_children[0]['role']]
     _, (online,), = boxes_of(example(table(FIRST + [['informalequation', 3]])), :online)
@@ -698,7 +731,7 @@ class RestructureTest < Minitest::Test
     rows = [['jbo', ['<p class="sumti">mi</p>', '<p class="selbri">klama</p>']],
             ['gloss', ['<p class="sumti">I</p>', '<p class="selbri">go</p>']]]
     _, (box,), = boxes_of(example(table(rows)), :epub)
-    content = box.element_children[1].element_children.last.element_children[0]
+    content = R.box_rows(box)[1].element_children.last.element_children[0]
     assert_equal ['span', %w[c]], [content.name, classes_of(content)]
     assert_equal '<span class="selbri">go</span> ', content.children.map(&:to_xml).join
   end

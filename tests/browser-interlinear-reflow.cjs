@@ -40,9 +40,34 @@
 //             out a page part: the rows and cells stand below each other,
 //             each example takes the whole width of the table, no cell text
 //             runs past its cell, and the page does not scroll sideways.
+//             With the justification of Play Books (text-align and
+//             text-align-last: justify on the page), no line in a stacked
+//             cell is spread, and no table in a stacked cell is centered.
 //             Online, the whole table: no cell text runs past its column,
 //             and the page does not scroll sideways.
 //             Options: --widths=320,411,800 --sizes=100,125.
+//   fallback  Spec test 11: an ePub page with five emulations of its
+//             stylesheet. Kindle: no declaration with max() or clamp(), no
+//             display or float on a table element of the structure, and the
+//             Kindle block applies. Every box is a plain table with each
+//             gloss under its word, and no rule sets a width on a cell.
+//             KOReader: no declaration with max() or clamp(), and the
+//             KOReader block applies. Every box is a plain table with each
+//             gloss under its word. Play Books: no @supports block and no
+//             @media not block. Every box is in the state that the first
+//             block and the two blocks after it give. Play Books on iOS: the
+//             same, after a rule that sets the top and bottom padding of
+//             every td to 3px with !important. No gloss text overlaps the
+//             text of the row above. Control: the full stylesheet, which
+//             must lay out the cells unlike each emulation.
+//             Options: --emulations=kindle,koreader,playbooks,pbios
+//             --widths=390,1000 --sizes=100 --mutate=NAME (a change of the
+//             stylesheet that the emulation of that name must catch).
+//   htmlparse Each ePub page parsed as XHTML and as HTML (an HTML parser
+//             adds a tbody around the rows of a table, as Play Books does).
+//             Every cell and every row of full width has the same box,
+//             relative to its box, in both parses, and so does the box, and no cell text has more lines than its forced
+//             breaks plus one. Options: --widths=390,600 --sizes=100.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page.
 // ENGINE is chromium, webkit or firefox. The shared Playwright is
@@ -60,23 +85,28 @@ const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 // A reader parses an ePub page as XHTML. From a file URL, a browser parses
 // a page named .html as HTML, which adds a tbody to each table. The test
-// serves each ePub page as XHTML from a local server.
+// serves each ePub page as XHTML from a local server. With ?parse=html, it
+// serves the page as HTML, as some readers parse it (Play Books).
 const TYPES = {'.css': 'text/css', '.js': 'text/javascript', '.otf': 'font/otf', '.ttf': 'font/ttf', '.woff': 'font/woff',
   '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif'};
 let server, serverPort;
 async function startServer() {
   server = http.createServer((request, response) => {
-    const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    const url = new URL(request.url, 'http://localhost');
+    const path = decodeURIComponent(url.pathname);
     let body;
     try { body = readFileSync(path); } catch { response.writeHead(404); response.end(); return; }
-    const type = /\.x?html$/.test(path) ? (isEpubPage(path) ? 'application/xhtml+xml' : 'text/html') : TYPES[extname(path)] || 'application/octet-stream';
+    const xhtml = isEpubPage(path) && url.searchParams.get('parse') !== 'html';
+    const type = /\.x?html$/.test(path) ? (xhtml ? 'application/xhtml+xml' : 'text/html') : TYPES[extname(path)] || 'application/octet-stream';
     response.writeHead(200, {'Content-Type': type});
     response.end(body);
   });
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   serverPort = server.address().port;
 }
-const pageUrl = file => (isEpubPage(file) ? `http://127.0.0.1:${serverPort}${file.split('/').map(encodeURIComponent).join('/')}` : pathToFileURL(file).href);
+const pageUrl = (file, parse) => (isEpubPage(file)
+  ? `http://127.0.0.1:${serverPort}${file.split('/').map(encodeURIComponent).join('/')}${parse === 'html' ? '?parse=html' : ''}`
+  : pathToFileURL(file).href);
 
 // The top-level blocks and rules of a stylesheet.
 function splitBlocks(css) {
@@ -132,8 +162,10 @@ window.__rf = (() => {
   const px = value => parseFloat(value) || 0;
   const tol = 0.5;
   const boxes = () => [...document.querySelectorAll('.ix')];
-  const wordRows = ix => [...ix.children].filter(row => row.classList.contains('r'));
-  const otherRows = ix => [...ix.children].filter(row => row.classList.contains('x'));
+  // In the ePub, a tbody holds the rows of a box.
+  const rowsOf = ix => [...(ix.querySelector(':scope > tbody') || ix).children];
+  const wordRows = ix => rowsOf(ix).filter(row => row.classList.contains('r'));
+  const otherRows = ix => rowsOf(ix).filter(row => row.classList.contains('x'));
   const cellsOf = row => [...row.children].filter(cell => cell.classList.contains('k'));
   const textOf = cell => cell.querySelector(':scope > .c');
   const box = el => { const r = el.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}; };
@@ -289,7 +321,13 @@ window.__rf = (() => {
         // With another font, Chromium can set an itemized text a pixel higher.
         if (tops.length && Math.max(...tops) - Math.min(...tops) > Math.max(tol, 0.1 * em)) fault('the texts of a wrapped line do not have one top: ' + tops.map(t => t.toFixed(2)).join(' '));
         const bs = line.cells.map(box).sort((a, b) => a.l - b.l);
-        for (let i = 1; i < bs.length; i++) if (bs[i - 1].r - bs[i].l > 1 + tol) fault('the cells of a wrapped line overlap');
+        // Neighbour cells share one border: each cell starts 1px before the
+        // end of the cell before it (margin-left: -1px).
+        for (let i = 1; i < bs.length; i++) {
+          const overlap = bs[i - 1].r - bs[i].l;
+          if (overlap > 1 + tol) fault('the cells of a wrapped line overlap');
+          else if (overlap < 1 - tol) fault('two cells of a wrapped line do not share one border');
+        }
         const inner = getComputedStyle(line.cells[0]);
         for (const [cell, side] of [[line.cells[0], 'Left'], [line.cells[line.cells.length - 1], 'Right']]) {
           const cs = getComputedStyle(cell);
@@ -357,7 +395,7 @@ window.__rf = (() => {
   // A pointer at the middle of each text of a box hits that text.
   function pointer(ix) {
     const faults = [];
-    for (const span of ix.querySelectorAll(':scope > .r > .k > .c')) {
+    for (const span of wordRows(ix).flatMap(row => cellsOf(row).map(textOf).filter(Boolean))) {
       span.scrollIntoView({block: 'center', inline: 'nearest'});
       const t = textBox(span);
       if (!t) continue;
@@ -387,7 +425,7 @@ function parseArgs(argv) {
 
 const list = (value, fallback) => (value === undefined ? fallback : String(value)).split(',').filter(Boolean);
 
-async function openPage(browser, file, {width = 1000, height = 800, variant = 'full', screen, extraCss = '', scripts = false} = {}) {
+async function openPage(browser, file, {width = 1000, height = 800, variant = 'full', screen, extraCss = '', scripts = false, parse, cssText} = {}) {
   const context = await browser.newContext({
     viewport: {width, height}, javaScriptEnabled: scripts, ...(screen ? {screen} : {}),
   });
@@ -397,13 +435,13 @@ async function openPage(browser, file, {width = 1000, height = 800, variant = 'f
   assert.ok(href, `${file}: one link to final.css`);
   const cssFile = join(dirname(file), href);
   const css = readFileSync(cssFile, 'utf8');
-  const variantCss = VARIANTS[variant](css);
+  const variantCss = cssText ? cssText(css) : VARIANTS[variant](css);
   // Inline rules resolve their URLs against the page, so a changed
   // stylesheet needs the folder of the page.
   assert.ok(variantCss === css || dirname(cssFile) === dirname(file), `${file}: --variant and --css need final.css in the folder of the page`);
   // Without the page's own scripts, remote fonts and media need no network.
   const page = await context.newPage();
-  await page.goto(pageUrl(file));
+  await page.goto(pageUrl(file, parse));
   // Routes do not apply to file URLs, so the variant replaces the stylesheet
   // link in place. final.css is in the folder of the page, so its relative
   // URLs keep their meaning.
@@ -488,10 +526,21 @@ async function layout(browser, engine, files, options, report) {
         // --media=print: the page as a print lays it out. Online, the
         // structure rules apply in a print too.
         if (options.media) await page.emulateMedia({media: options.media});
-        // The block for the engine of KOReader uses a media feature that no
-        // browser knows, so its query is false and the results here hold.
-        if (epub && await page.evaluate(() => matchMedia('(-cr-max-cre-dom-version: 99999999)').matches)) {
-          report.add(`${engine} ${file.split('/').pop()} ${size}%`, ['the query of the KOReader block is true']);
+        // The block after the Kindle block is for the engine of KOReader. It
+        // uses a media feature that no browser knows, so its query is false
+        // and the results here hold. The test reads the query from the
+        // loaded stylesheet.
+        if (epub) {
+          const query = await page.evaluate(() => {
+            for (const sheet of document.styleSheets) {
+              const media = [...sheet.cssRules].filter(rule => rule instanceof CSSMediaRule);
+              const kindle = media.findIndex(rule => /^amzn-kf8$/.test(rule.media.mediaText.trim()));
+              if (kindle >= 0) return media[kindle + 1] ? media[kindle + 1].media.mediaText : '';
+            }
+            return '';
+          });
+          const matches = await page.evaluate(query => matchMedia(query).matches, query);
+          if (!query || matches) report.add(`${engine} ${file.split('/').pop()} ${size}%`, [`the query of the block after the Kindle block (${query || 'none'}) is true`]);
         }
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
@@ -741,7 +790,8 @@ async function noclamp(browser, engine, files, options, report) {
 //   cut      a cell box that a page edge crosses
 //   cuttext  a text that a page edge crosses
 //   frag     a cell in more than one piece
-//   apart    two cells of one column on different pages (paired state)
+//   apart    two cells of one column on different pages (paired state,
+//            from the computed rules of the box before the page columns)
 //   off      two cells of one column with different left edges (paired)
 //   overlap  two texts of one column that touch, or that are in the wrong
 //            order (paired)
@@ -756,7 +806,7 @@ async function pagebreak(browser, engine, files, options, report) {
     : list(options.shifts, '0,150,300,450').map(Number);
   const gap = 40;
   for (const file of files) {
-    const {context, page} = await openPage(browser, file, {width: 393, height: 780, variant: options.variant || 'full'});
+    const {context, page} = await openPage(browser, file, {width: 393, height: 780, variant: options.variant || 'full', extraCss: options.css || ''});
     if (!(await page.evaluate(() => __rf.boxes().length))) { await context.close(); continue; }
     for (const size of sizes) {
       let known = 0;
@@ -765,8 +815,16 @@ async function pagebreak(browser, engine, files, options, report) {
           const step = col + gap;
           document.documentElement.style.fontSize = (em * size / 100) + 'px';
           const B = document.body.style;
-          Object.assign(B, {margin: '0', padding: '0', width: col + 'px', maxWidth: 'none', height: pageHeight + 'px',
-            columns: col + 'px auto', columnGap: gap + 'px', columnFill: 'auto', overflow: 'visible'});
+          // The state of each box, from its computed rules, before the page
+          // columns: the body has the width of a column, but no columns, so
+          // no page break splits a box and its width is that of one column.
+          // A page break that moves a gloss row away from its Lojban row
+          // then cannot turn a paired box into a box that the pair checks
+          // skip.
+          Object.assign(B, {margin: '0', padding: '0', width: col + 'px', maxWidth: 'none', height: 'auto', columns: 'auto', overflow: 'visible'});
+          void document.body.offsetHeight;
+          const before = new Map(__rf.boxes().map(ix => [ix, __rf.state(ix)]));
+          Object.assign(B, {height: pageHeight + 'px', columns: col + 'px auto', columnGap: gap + 'px', columnFill: 'auto'});
           let spacer = document.getElementById('rf-spacer');
           if (!spacer) { spacer = document.createElement('div'); spacer.id = 'rf-spacer'; document.body.insertBefore(spacer, document.body.firstChild); }
           spacer.style.height = shift + 'px';
@@ -792,8 +850,7 @@ async function pagebreak(browser, engine, files, options, report) {
             const rows = __rf.wordRows(ix).map(__rf.cellsOf);
             const boxes = rows.map(r => r.map(k => k.getBoundingClientRect()));
             const texts = rows.map(r => r.map(k => __rf.textBox(__rf.textOf(k))));
-            const paired = ix.classList.contains('s') || rows.length < 2 ||
-              boxes.every(r => !r.length || !boxes[0].length || (Math.abs(r[0].top - boxes[0][0].top) < 1.5 && colOf(r[0].left) === colOf(boxes[0][0].left)));
+            const paired = rows.length > 1 && before.get(ix) === 'paired';
             const heights = boxes.flat().map(q => q.height);
             const lowest = Math.min(...heights);
             rows.forEach((r, ri) => r.forEach((k, i) => {
@@ -1127,7 +1184,9 @@ async function captions(browser, engine, files, options, report) {
   const sizes = list(options.sizes, '100,125').map(Number);
   for (const file of files) for (const size of sizes) {
     const epub = isEpubPage(file);
-    const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: sizeCss(size) + (options.css || '')});
+    // Play Books justifies the text of a book, the last line too.
+    const justify = epub ? 'html, body { text-align: justify; text-align-last: justify; }\n' : '';
+    const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: justify + sizeCss(size) + (options.css || '')});
     const cases = await page.evaluate(epub => {
       const out = [];
       document.querySelectorAll('div.rfo > table').forEach((table, t) => {
@@ -1168,8 +1227,38 @@ async function captions(browser, engine, files, options, report) {
                 }
                 const before = cell.previousElementSibling;
                 if (before && before.getBoundingClientRect().bottom > cb.top + 1) faults.push(`${label}: a cell stands beside the cell before it`);
+                // A stacked cell is as wide as the table, so an alignment
+                // inside it shows. No table in it stands centered.
+                for (const inner of cell.querySelectorAll('table')) {
+                  if (inner.closest('.ix')) continue;
+                  const parent = inner.parentElement, ps = getComputedStyle(parent), pb = parent.getBoundingClientRect();
+                  const gap = inner.getBoundingClientRect().left - pb.left - parseFloat(ps.paddingLeft) - parseFloat(ps.borderLeftWidth);
+                  if (gap > 1) faults.push(`${label}: a table in a stacked cell stands ${gap.toFixed(0)}px right of its block`);
+                }
               }
             }
+          }
+          // No line of a stacked cell is spread: each line has the same
+          // place with the alignment forced to the left.
+          if (epub) {
+            const lines = () => rows.flatMap(row => [...row.cells]).flatMap(cell => {
+              const out = [];
+              const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+              for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                if (!node.data.trim() || node.parentElement.closest('.ix')) continue;
+                const range = document.createRange(); range.selectNodeContents(node);
+                for (const r of range.getClientRects()) out.push([r.left, r.width, node.data.trim().slice(0, 20)]);
+              }
+              return out;
+            });
+            const shown = lines();
+            const left = document.createElement('style');
+            left.textContent = 'div.rfo td, div.rfo td * { text-align: left !important; text-align-last: auto !important; }';
+            document.head.append(left);
+            const plain = lines();
+            left.remove();
+            const spread = shown.findIndex((l, i) => !plain[i] || Math.abs(l[0] - plain[i][0]) > 0.5 || Math.abs(l[1] - plain[i][1]) > 0.5);
+            if (spread >= 0) faults.push(`a line in a stacked cell is spread: ${shown[spread][2]}`);
           }
           removed.reverse().forEach(([row, parent, next]) => parent.insertBefore(row, next));
           return faults;
@@ -1181,10 +1270,178 @@ async function captions(browser, engine, files, options, report) {
   }
 }
 
+// The emulations of spec test 11, on the whole stylesheet text.
+const KOREADER_QUERY = '@media (-cr-max-cre-dom-version: 99999999)';
+const dropFunctions = css => css.replace(/([^{}]+)\{([^{}]*)\}/g, (all, selector, body) =>
+  selector + '{' + body.split(';').filter(decl => !/max\(|clamp\(/.test(decl)).join(';') + '}');
+// A table element of the structure: a selector of the box, a row or a cell,
+// not of the text in a cell.
+const tableElement = selector => selector.split(',').some(part => /\.ix|\.kr/.test(part) &&
+  !/(\.c|\.z|math|\.math-[a-z]+|\.comment|::after|sub|\.rf[weo])(\.[\w-]+|:[\w-]+)*\s*$/.test(part.trim()));
+const EMULATIONS = {
+  kindle: css => {
+    css = css.replace(/@media not amzn-kf8/g, '@media not all').replace(/@media amzn-kf8/g, '@media all');
+    const at = css.lastIndexOf('@media all');
+    const head = css.slice(0, at).replace(/([^{}]+)\{([^{}]*)\}/g, (all, selector, body) => selector + '{' +
+      (tableElement(selector) ? body.split(';').filter(decl => !/^\s*(display|float)\s*:/.test(decl)).join(';') : body) + '}');
+    return dropFunctions(head + css.slice(at));
+  },
+  koreader: css => dropFunctions(css).replace(KOREADER_QUERY, '@media all'),
+  playbooks: VARIANTS.nogenerated,
+  pbios: css => 'td { padding-top: 3px !important; padding-bottom: 3px !important; }\n' + VARIANTS.nogenerated(css),
+};
+// The mutations that each emulation must catch.
+const FALLBACK_MUTATIONS = {
+  // A cell width outside max(), which Kindle applies.
+  kindle: css => css.replace('max-width: max(calc(100% + 1px), 0px);', 'max-width: 4em;'),
+  // No KOReader block.
+  koreader: css => css.replace(KOREADER_QUERY, '@media not all'),
+  // The width classes in @supports, which Play Books drops.
+  playbooks: css => {
+    const widths = css.match(/\n  \.ix \.k\.w\d+ \{[^}]*\}/g) || [];
+    for (const rule of widths) css = css.replace(rule, '');
+    return css + '@supports (display: flex) {\n  @media screen {' + widths.join('') + '\n  }\n}\n';
+  },
+  // The paddings of the structure without !important.
+  pbios: css => { const [site, blocks] = layoutParts(css); return site + blocks.join('').replace(/(padding[a-z-]*:[^;{}]*?) !important/g, '$1'); },
+};
+
+async function fallback(browser, engine, files, options, report) {
+  const emulations = list(options.emulations, 'kindle,koreader,playbooks,pbios');
+  const widths = list(options.widths, '390,1000').map(Number);
+  const sizes = list(options.sizes, '100').map(Number);
+  const mutate = options.mutate ? FALLBACK_MUTATIONS[options.mutate] : css => css;
+  assert.ok(mutate, `--mutate: one of ${Object.keys(FALLBACK_MUTATIONS).join(', ')}`);
+  for (const file of files) for (const size of sizes) for (const width of widths) {
+    // A phone upright: the screen is as large as the window.
+    const screen = {width, height: width < 500 ? 844 : 800};
+    const layoutOf = async emulation => {
+      const {context, page} = await openPage(browser, file, {width, height: screen.height, screen, extraCss: sizeCss(size),
+        cssText: css => (emulation === 'control' ? css : EMULATIONS[emulation](mutate(css)))});
+      const result = await page.evaluate(emulation => {
+        const out = {boxes: 0, faults: [], cells: []};
+        // The rules that set a width on an element.
+        const widthRules = [];
+        const walk = rules => { for (const rule of rules) {
+          if (rule.cssRules && !(rule instanceof CSSStyleRule)) { if (!rule.media || matchMedia(rule.media.mediaText).matches) walk(rule.cssRules); continue; }
+          if (!(rule instanceof CSSStyleRule)) continue;
+          const set = ['width', 'min-width', 'max-width'].filter(name => { const v = rule.style.getPropertyValue(name); return v && !/^(auto|none|0(px)?)$/.test(v.trim()); });
+          if (set.length) widthRules.push([rule.selectorText, set.join(' ')]);
+        } };
+        for (const sheet of document.styleSheets) { try { walk(sheet.cssRules); } catch { /* another origin */ } }
+        for (const ix of __rf.boxes()) {
+          out.boxes++;
+          const rows = __rf.wordRows(ix), cells = rows.map(__rf.cellsOf);
+          // The fingerprint for the control: the places of the cells, and
+          // the computed styles of the box, its rows, its cells and their
+          // generated content.
+          const look = (el, pseudo) => { const cs = getComputedStyle(el, pseudo);
+            return [cs.display, cs.float, cs.paddingTop, cs.paddingRight, cs.width, cs.breakInside, cs.content].join('/'); };
+          out.cells.push(look(ix), look(ix, '::after'), ...rows.map(row => look(row)), ...cells.flat().map(c => {
+            const b = c.getBoundingClientRect(); return [b.left, b.top, b.width].map(Math.round).join(',') + look(c) + look(c, '::after'); }));
+          const f = [];
+          if (emulation === 'kindle' || emulation === 'koreader') {
+            if (getComputedStyle(ix).display !== 'table') f.push('not a table: display ' + getComputedStyle(ix).display);
+            const first = (cells[0] || []).map(c => c.getBoundingClientRect().left);
+            cells.slice(1).forEach((row, r) => row.forEach((cell, i) => {
+              const left = cell.getBoundingClientRect().left;
+              if (first[i] !== undefined && Math.abs(left - first[i]) > 1) f.push(`row ${r + 2}, column ${i + 1}: the cell is ${(left - first[i]).toFixed(0)}px from its column`);
+            }));
+            const tops = rows.map(row => row.getBoundingClientRect().top);
+            for (let i = 1; i < tops.length; i++) if (tops[i] <= tops[i - 1] + 1) f.push(`row ${i + 1} does not stand below row ${i}`);
+            if (emulation === 'kindle') for (const cell of [...ix.querySelectorAll('td')]) {
+              const hit = widthRules.find(([selector]) => { try { return cell.matches(selector); } catch { return false; } });
+              if (hit) { f.push(`a rule sets the ${hit[1]} of a cell: ${hit[0]}`); break; }
+            }
+          } else {
+            const {faults} = __rf.check(ix, {bookFonts: true, halves: 'both'});
+            f.push(...faults);
+            if (emulation === 'pbios') {
+              const span = cell => { const t = __rf.textBox(__rf.textOf(cell)); return t && {t: t.t, b: t.b}; };
+              for (let r = 1; r < cells.length; r++) cells[r].forEach((cell, i) => {
+                const up = cells[r - 1][i], a = up && span(up), b = span(cell);
+                if (a && b && b.t < a.b - 1) f.push(`row ${r + 1}, column ${i + 1}: the text overlaps the row above: ${cell.textContent.trim()}`);
+              });
+            }
+          }
+          for (const fault of f.slice(0, 3)) out.faults.push(__rf.label(ix) + ': ' + fault);
+        }
+        return out;
+      }, emulation);
+      await context.close();
+      return result;
+    };
+    const control = await layoutOf('control');
+    for (const emulation of emulations) {
+      const result = await layoutOf(emulation);
+      const faults = [...result.faults];
+      if (!result.boxes) faults.push('no box');
+      if (!options.mutate && result.cells.join(' ') === control.cells.join(' ')) faults.push(`the ${emulation} emulation lays out the cells as the full stylesheet does`);
+      report.add(`${engine} ${file.split('/').pop()} ${emulation}${options.mutate ? ' mutated ' + options.mutate : ''} ${size}% ${width}px`, faults);
+    }
+  }
+}
+
+// The cells of every box: their place in the box, and their lines. Each
+// ePub page is parsed as XHTML and as HTML. A cell text has one line for
+// each part between its forced breaks: a cell with a width class has room
+// for its widest part, and a cell of a box of one row has no set width.
+async function htmlparse(browser, engine, files, options, report) {
+  const widths = list(options.widths, '390,600').map(Number);
+  const sizes = list(options.sizes, '100').map(Number);
+  for (const file of files) {
+    if (!isEpubPage(file)) { report.add(`${engine} ${file.split('/').pop()}`, ['not an ePub page']); continue; }
+    for (const size of sizes) for (const width of widths) {
+      const geometry = {};
+      for (const parse of ['xhtml', 'html']) {
+        const {context, page} = await openPage(browser, file, {width, height: 844, parse, extraCss: sizeCss(size) + (options.css || '')});
+        geometry[parse] = await page.evaluate(() => [...document.querySelectorAll('.ix')].map(ix => {
+          const o = ix.getBoundingClientRect();
+          // The word cells, the rows of full width, and the box itself.
+          const cells = [...ix.querySelectorAll('.k, .x'), ix].map(k => {
+            const q = k.getBoundingClientRect();
+            const text = k.classList.contains('k') ? k.querySelector(':scope > .c') : null;
+            let lines = 0, breaks = 0;
+            if (text && text.textContent.trim()) {
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              const font = parseFloat(getComputedStyle(text).fontSize);
+              const tops = [...range.getClientRects()].filter(r => r.width > 0).map(r => r.top).sort((a, b) => a - b);
+              for (let i = 0; i < tops.length; i++) if (!i || tops[i] - tops[i - 1] > 0.6 * font) lines++;
+              breaks = text.querySelectorAll('br').length;
+            }
+            return {box: [q.left - o.left, q.top - o.top, q.width, q.height], lines, breaks,
+              text: (k === ix ? 'the box: ' : k.classList.contains('x') ? 'a row of full width: ' : '') + k.textContent.trim().slice(0, 30)};
+          });
+          return {id: (ix.closest('[id]') || {}).id || '?', tbody: !!ix.querySelector(':scope > tbody'), cells};
+        }));
+        await context.close();
+      }
+      const faults = [];
+      const [xhtml, html] = [geometry.xhtml, geometry.html];
+      if (xhtml.length !== html.length) faults.push(`${xhtml.length} boxes as XHTML, ${html.length} as HTML`);
+      xhtml.forEach((box, i) => {
+        const other = html[i];
+        if (!other) return;
+        if (other.cells.length !== box.cells.length) { faults.push(`${box.id}: ${box.cells.length} cells as XHTML, ${other.cells.length} as HTML`); return; }
+        const moved = box.cells.findIndex((cell, j) => cell.box.some((v, n) => Math.abs(v - other.cells[j].box[n]) > 1));
+        if (moved >= 0) {
+          const a = box.cells[moved].box, b = other.cells[moved].box;
+          faults.push(`${box.id}: the HTML parse moves a cell: ${b.map((v, n) => (v - a[n]).toFixed(1)).join(' ')}: ${box.cells[moved].text}`);
+        }
+      });
+      for (const [parse, boxes] of [['XHTML', xhtml], ['HTML', html]]) for (const box of boxes) for (const cell of box.cells) {
+        if (cell.lines > cell.breaks + 1) faults.push(`${box.id}: as ${parse}, a cell text has ${cell.lines} lines for ${cell.breaks} forced breaks: ${cell.text}`);
+      }
+      report.add(`${engine} ${file.split('/').pop()} ${size}% ${width}px`, faults);
+    }
+  }
+}
+
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
   const [mode, engine, ...paths] = positional;
-  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions};
+  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
   const files = paths.map(path => resolve(path));

@@ -53,7 +53,7 @@ module InterlinearReflow
 
     def add_box(box, name)
       used = Set.new
-      box.element_children.each do |row|
+      InterlinearReflow.box_rows(box).each do |row|
         row_classes = InterlinearReflow.classes(row)
         next if row_classes == ['x']
         raise Error, "#{name}: a row of class #{row_classes.join(' ')} in an example" unless row_classes.include?('r')
@@ -111,6 +111,13 @@ module InterlinearReflow
     em(lines * Config::LINE_HEIGHT_EM + rows * 2 * Config::TEXT_PADDING_EM)
   end
 
+  # The same room with the lines in lh units: a reader that sets its own
+  # line height on the cells (Play Books, about 1.6em, which wins over the
+  # rules of the book) then gives the room of its own lines.
+  def room_lh(rows, lines)
+    "calc(#{lines} * 1lh + #{em(rows * 2 * Config::TEXT_PADDING_EM)})"
+  end
+
   # The switch is low where value is negative and high where it is positive.
   # Where value is exactly 0 it gives 0, clamped. With from_high, it gives
   # high there instead, so a value that leans to high at 0 can share the
@@ -128,13 +135,20 @@ module InterlinearReflow
   # room of the other rows.
   def room_padding(value) = "calc(#{em(Config::TEXT_PADDING_EM)} + #{value})"
 
-  def room_rules(box, rooms)
+  # With lh (the ePub), each room comes twice: first in em, then in lh. An
+  # engine without the lh unit drops the second declaration and keeps the
+  # first. In an engine with a line height of 1.25em, both are the same.
+  def room_rules(box, rooms, lh: false)
+    declare = lambda do |name, rows, lines, &value|
+      forms = [room(rows, lines)] + (lh && lines.positive? ? [room_lh(rows, lines)] : [])
+      forms.map { |form| "#{name}: #{value.call(form)};" }.join(' ')
+    end
     rooms.sort.map do |kind, rows, lines, count|
       case kind
-      when :d then "#{box} .r.d#{rows}-#{lines} > .k { padding-top: #{yield(room(rows, lines))}; }"
-      when :e then "#{box} .r.e#{rows}-#{lines} > .k { padding-bottom: #{yield(room(rows, lines))}; }"
+      when :d then "#{box} .r.d#{rows}-#{lines} > .k { #{declare.call('padding-top', rows, lines) { |v| yield v }} }"
+      when :e then "#{box} .r.e#{rows}-#{lines} > .k { #{declare.call('padding-bottom', rows, lines) { |v| yield v }} }"
       when :n
-        "#{box} .r.e#{rows}-#{lines} > .k.n#{count} { padding-bottom: #{yield(room(rows, lines - count + 1))}; }"
+        "#{box} .r.e#{rows}-#{lines} > .k.n#{count} { #{declare.call('padding-bottom', rows, lines - count + 1) { |v| yield v }} }"
       end
     end
   end
@@ -143,30 +157,31 @@ module InterlinearReflow
   # place, and pos is its opposite. Where the rows are below each other,
   # each row but the last loses its negative margin, a cell gets the right
   # padding of a box with one row, and the room rules give no room.
-  def group_rules(box, neg, pos, rooms)
+  def group_rules(box, neg, pos, rooms, lh: false)
     pad = em(Config::CELL_PADDING_EM)
     [
       "#{box} .r.f { margin-right: #{switch('-100%', neg, '0px')}; }",
       "#{box} .k { padding-right: #{switch('0em', neg, pad, from_high: true)}; }"
-    ] + room_rules(box, rooms) { |value| room_padding(switch('0px', pos, value)) }
+    ] + room_rules(box, rooms, lh: lh) { |value| room_padding(switch('0px', pos, value)) }
   end
 
   def width_threshold(width)
     "#{width}ch + #{cell_padding} + #{Config::THRESHOLD_EXTRA_PX}px"
   end
 
-  def width_group(box, width, rooms)
+  def width_group(box, width, rooms, lh: false)
     neg = "(#{width_threshold(width)} - 100%)"
     pos = "(100% - #{width}ch - #{cell_padding} - #{Config::THRESHOLD_EXTRA_PX}px)"
-    group_rules(box, neg, pos, rooms)
+    group_rules(box, neg, pos, rooms, lh: lh)
   end
 
+  # Only the ePub has size groups, so their rooms have the lh form too.
   def size_group(name, rooms)
     family, width, height = parse_size_class(name)
     factor = Config::BLOCKS.find { |block| block[:family] == family }.fetch(:factor)
     neg = "max(#{width}ch - 100%, #{em(height)} - #{factor}%)"
     pos = "min(100% - #{width}ch, #{factor}% - #{em(height)})"
-    group_rules(".ix.#{name}", neg, pos, rooms)
+    group_rules(".ix.#{name}", neg, pos, rooms, lh: true)
   end
 
   def m_number(name) = name[1..].to_i
@@ -192,6 +207,11 @@ module InterlinearReflow
     side = em(Config::CELL_PADDING_EM)
     math = em(Config::MATH_LINE_MARGIN_EM)
     border = edition == :online ? '1px dotted grey' : '1px dotted'
+    # The ePub has a tbody around the rows of a box.
+    child = edition == :online ? '.ix >' : '.ix > tbody >'
+    # The strut of an empty cell: one line. In the ePub, in lh units after
+    # the em form, as the room of the other rows.
+    strut = edition == :online ? "height: #{line};" : "height: #{line}; height: 1lh;"
     rules = [
       # The box keeps an example whole at a page break. An ePub reader that
       # reads the @supports block below lets it break between two wrapped
@@ -210,7 +230,13 @@ module InterlinearReflow
       # The right padding is 0, so a text can be 0.4em wider than the build
       # measured before it wraps. The switch rules set it to 0.4em where the
       # rows are below each other.
-      ".ix .k { display: inline-block; vertical-align: top; box-sizing: border-box; min-width: 0; max-width: 100%; " \
+      # The cell has a margin of -1px, so it starts 1px before its row. A
+      # cell of the greatest width then ends at the right edge of the row.
+      # A reader whose row takes its width from its content (an HTML parse
+      # adds a tbody around the rows) would else break the last letter of a
+      # single word onto a line of its own.
+      ".ix .k { display: inline-block; vertical-align: top; box-sizing: border-box; min-width: 0; " \
+      "max-width: calc(100% + 1px); " \
       "padding: #{pad} 0 #{pad} #{side}; margin: 0 0 #{gap} -1px; border: 0; border-left: #{border}; " \
       "border-right: #{border}; white-space: normal; overflow-wrap: break-word; text-indent: 0; " \
       'break-inside: avoid; page-break-inside: avoid; }',
@@ -236,7 +262,7 @@ module InterlinearReflow
       # widths comes from the regular face of the row.
       '.ix .r.j .k > .c { font-style: italic; }',
       '.ix .r.g .k > .c { font-weight: bold; }',
-      ".ix .k > .z { display: inline-block; vertical-align: top; height: #{line}; }",
+      ".ix .k > .z { display: inline-block; vertical-align: top; #{strut} }",
       # A comment of an itemized example was a paragraph, and is a span in
       # the box. master.css sets a span.comment smaller and upright, so the
       # comment takes the size and the style of its row again, as in the
@@ -255,7 +281,7 @@ module InterlinearReflow
       '.ix .k > .c .math-keep { text-wrap-mode: wrap; }',
       # A row of full width (an equation) below the word rows. A formula
       # does not wrap, so it scrolls in its own row.
-      ".ix > .x { clear: both; margin: -#{gap} 0 #{gap} 0; overflow-x: auto; }"
+      "#{child} .x { clear: both; margin: -#{gap} 0 #{gap} 0; overflow-x: auto; }"
     ]
   end
 
@@ -285,10 +311,20 @@ module InterlinearReflow
     # its example, and the example gets the whole width of the text. A reader
     # can lay out one part of the table on its own (Play Books does at a page
     # break), and then it gives a column of only examples too little width.
+    # A stacked cell is a block of the full width, so each alignment inside
+    # it shows: Play Books spreads the last line of a block
+    # (text-align-last), and master.css centers a table (margin: auto).
+    # Kindle keeps the table with its columns, so the margins and the side
+    # borders stand in max(), which Kindle drops: there a table stays
+    # centered in its cell, and the dotted lines between the columns stay,
+    # as before. KOReader drops max() too, and its block takes the side
+    # lines off its stacked cells.
     rules += [
       'div.rfo > table, div.rfo > table > tbody, div.rfo > table > tr, div.rfo > table > tbody > tr, ' \
       'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { display: block; }',
-      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; text-align: left; }'
+      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left-width: max(0px, 0px); ' \
+      'border-right-width: max(0px, 0px); text-align: left; text-align-last: auto; }',
+      'div.rfo > table > tr > td table, div.rfo > table > tbody > tr > td table { margin-left: max(0px, 0px); margin-right: max(0px, 0px); }'
     ]
 
     # master.css makes div.example, div.informaltable and div.table scroll
@@ -313,7 +349,7 @@ module InterlinearReflow
       size = number(width.to_f / Config::WIDTH_STEPS_PER_CH)
       ".ix .k.w#{width} { width: calc(#{size}ch + #{cell_padding} + 2px); }"
     end
-    rules += room_rules('.ix', usage.rooms) { |value| room_padding("calc(#{value})") }
+    rules += room_rules('.ix', usage.rooms, lh: edition != :online) { |value| room_padding("calc(#{value})") }
     m_groups = sorted_groups(usage, /\Am\d+\z/)
     if edition == :online
       m_groups.each { |name| rules.concat(width_group(".ix.#{name}", m_number(name), usage.groups[name])) }
@@ -416,18 +452,20 @@ module InterlinearReflow
     # and breaks an example between two wrapped lines. The examples in the
     # cells of the picture captions page stay whole.
     m_groups = sorted_groups(usage, /\Am\d+\z/)
-    supports = m_groups.flat_map { |name| width_group(".ix.ix.#{name}", m_number(name), usage.groups[name]) }
+    supports = m_groups.flat_map { |name| width_group(".ix.ix.#{name}", m_number(name), usage.groups[name], lh: true) }
                        .map { |rule| epub_rule(rule) }
     supports += [
       'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }',
       'div.rfo .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }'
     ]
     css << "@supports (display: flex) {\n#{block('screen', supports, '  ')}}\n"
-    # The ePub table has no tbody: the rules select a row as a child of the
-    # table. The row of full width and its cell are blocks, and the hidden
-    # cell td.kr is for Kindle only.
+    # The ePub table has a tbody around its rows, so an XHTML parser and an
+    # HTML parser build the same tree. The rules select a row as a child of
+    # the tbody. The row of full width and its cell are blocks, and the
+    # hidden cell td.kr is for Kindle only.
     css << "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
-    css << "#{epub_rule('.ix > tr.x, .ix > tr.x > td { display: block; padding: 0; }')}\n"
+    css << "table.ix > tbody { display: block; }\n"
+    css << "#{epub_rule('.ix > tbody > tr.x, .ix > tbody > tr.x > td { display: block; padding: 0; text-align-last: auto; }')}\n"
     css << ".ix .kr { display: none; }\n"
     css << block('not amzn-kf8', generated)
     css << block('amzn-kf8', kindle_rules)
@@ -451,11 +489,14 @@ module InterlinearReflow
   def koreader_rules
     [
       'table.ix.ix { display: table; border-collapse: collapse; margin: 0.3em 0; padding: 0; }',
-      'table.ix.ix > tr.r { display: table-row; float: none; margin: 0; }',
-      'table.ix.ix > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; ' \
+      'table.ix.ix > tbody { display: table-row-group; }',
+      'table.ix.ix > tbody > tr.r { display: table-row; float: none; margin: 0; }',
+      'table.ix.ix > tbody > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; ' \
       'text-align: left; }',
-      'table.ix.ix > tr.x { display: table-row; }',
-      'table.ix.ix > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }'
+      'table.ix.ix > tbody > tr.x { display: table-row; }',
+      'table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }',
+      # The stacked cells of the captions page, without the max() widths.
+      'div.rfo > table > tr > td, div.rfo > table > tbody > tr > td { border-left: 0; border-right: 0; }'
     ]
   end
 
@@ -472,6 +513,8 @@ module InterlinearReflow
       'div.rfo.rfo.rfo > table { width: auto; }',
       'div.rfo.rfo.rfo td div.rfw.rfw.rfw { width: auto; min-width: 0; }',
       'table.ix { border-collapse: collapse; margin: 0.3em 0; }',
+      # Kindle applies no display to a table element: a safeguard only.
+      'table.ix.ix > tbody { display: table-row-group; }',
       'table.ix tr.r > td { padding: 0.2em 0.4em; border-left: 1px dotted; border-right: 1px dotted; ' \
       'vertical-align: top; text-align: left; }',
       'table.ix tr.j > td { font-style: italic; }',

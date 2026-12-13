@@ -28,7 +28,9 @@
 # class ix and the ARIA role table, without white space between its parts:
 #   - Online: div.ix > div.r (role row) > span.k (role cell) > span.c. A
 #     row of full width is div.x > div (role cell).
-#   - ePub: table.ix > tr.r > td.k > span.c, without tbody. A Lojban row
+#   - ePub: table.ix > tbody > tr.r > td.k > span.c. The tbody holds every
+#     row, so an XHTML parser and an HTML parser (which adds a tbody where
+#     the markup has none) build the same tree. A Lojban row
 #     with gloss rows after it starts with a hidden cell td.kr that spans
 #     them, or, in a table with more than one Lojban row, the first word row
 #     starts with one td.kr that spans all word rows. A row of full width is
@@ -302,6 +304,13 @@ module InterlinearReflow
 
   def rows(table)
     table.xpath('./*[local-name()="tr"] | ./*[local-name()="tbody"]/*[local-name()="tr"]')
+  end
+
+  # The rows of a box: its children online, the children of its tbody in
+  # the ePub.
+  def box_rows(box)
+    body = box.element_children.find { |child| child.name == 'tbody' }
+    (body || box).element_children
   end
 
   def word_row?(row) = (classes(row) & WORD_ROWS).any?
@@ -743,7 +752,7 @@ module InterlinearReflow
   # cleanup calls it after it formats the page, because the formatter would
   # put white space between the cells, and an inline cell shows it.
   #   online: div.ix[role=table] > div.r[role=row] > span.k[role=cell]
-  #   epub:   table.ix[role=table] > tr.r[role=row] > td.k[role=cell]
+  #   epub:   table.ix[role=table] > tbody > tr.r[role=row] > td.k[role=cell]
   # The ePub keeps table elements: some readers keep a table whole at a
   # page break and cut any other box, and Kindle needs a real table. A
   # reader without the style rules then shows a plain table.
@@ -804,7 +813,8 @@ module InterlinearReflow
       out_rows << out
     end
     add_spanning_cell!(out_rows, make) if epub
-    out_rows.each { |row| box.add_child(row) }
+    parent = epub ? box.add_child(make.call('tbody', [], nil)) : box
+    out_rows.each { |row| parent.add_child(row) }
     table.replace(box)
     box
   end

@@ -197,7 +197,9 @@ def table_rows(node):
     if 'informaltable' in classes(node):
         node = next((child for child in node if child.tag.endswith('}table') or 'ix' in classes(child)), None)
     if node is not None and 'ix' in classes(node):
-        yield from (row for row in node if is_row(row))
+        # In the ePub, a tbody holds the rows of a box.
+        body = next((child for child in node if child.tag.endswith('}tbody')), node)
+        yield from (row for row in body if is_row(row))
     elif node is not None and node.tag.endswith('}table'):
         for child in node:
             if child.tag.endswith('}tr'):

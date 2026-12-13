@@ -99,7 +99,8 @@ class JoinTest < Minitest::Test
     assert_includes css, 'div.rfe.rfe { overflow: clip visible; display: flow-root; }'
     refute_includes css, 'rfo'
     supports = css[css.index('@supports')...css.index('@media amzn-kf8')]
-    assert_includes supports, 'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }'
+    assert_includes supports, 'div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }' \
+                              "\n    div.rfl .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }\n"
     assert_match(/div\.rfw\.rfw\.rfw \{[^}]*break-inside: avoid; page-break-inside: avoid; \}/, css[css.index('@media amzn-kf8')..])
     refute_includes css[0...css.index('@supports')], 'break-inside: auto'
     online = R.stylesheet(usage, :online)
@@ -231,17 +232,17 @@ class JoinTest < Minitest::Test
     # At the top level, outside every block.
     assert_includes epub, ".ix .kr { display: none; }\n#{blocks}#{left}@media not amzn-kf8 {\n"
     refute_includes online, 'section > div.informaltable'
-    # Online, a cell stays an inline block: a grid item is a block, and
-    # Firefox and WebKit then find no phrase across cells.
-    assert_includes online, '.ix .k { display: inline-block; vertical-align: top; '
-    refute_includes online, 'inline-grid'
-    refute_includes online, 'justify-items'
-    refute_includes online, '.ix .k > .c { min-width'
-    # The text of a grid cell may be narrower than its longest word, so the
-    # word breaks inside the cell. No rule lowers the min-content width of a
-    # table cell of the fallback.
-    assert_includes epub, ".ix .k > .c { min-width: max(0px, 0px); }\n"
-    refute_includes epub, 'anywhere'
+    # A cell is an inline block in both editions: a grid item is a block,
+    # and Firefox and WebKit then find no phrase across cells. The text of a
+    # cell stays on the baseline.
+    [online, epub].each do |css|
+      assert_includes css, '.ix .k { display: inline-block; vertical-align: top; '
+      refute_includes css, 'inline-grid'
+      refute_includes css, 'justify-items'
+      refute_includes css, '.ix .k > .c { min-width'
+      refute_includes css, '.ix .k > .c { vertical-align'
+      refute_includes css, 'anywhere'
+    end
   end
 
   def test_only_the_epub_marks_the_example
@@ -584,9 +585,7 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '1.65em)), 0px) !important; padding-top: max(calc(0.2em + clamp(0px, clamp(-1px, (100% - 18ch - 0.8em - 6px) * 9999, 1px) * 9999, calc(1 * 1lh + 0.4em))), 0px) !important; }'
     assert_includes css, '.ix .k > .z { display: inline-block; vertical-align: top; height: max(1.25em, 0px); height: max(1lh, 0px); }'
     assert_includes css, '.ix.ix.m18 .r.f { margin-right: max(clamp(-100%, clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0px), -100%); }'
-    # A grid cell after the inline-block fallback: Apple Books puts the
-    # top of a grid cell at the top of its row.
-    assert_includes css, '.ix .k { display: inline-block; display: inline-grid; justify-items: stretch; vertical-align: top; ' \
+    assert_includes css, '.ix .k { display: inline-block; vertical-align: top; ' \
                          'box-sizing: border-box; min-width: max(0px, 0px); ' \
                          'max-width: max(calc(100% + 1px), 0px); padding: max(0.2em, 0px) max(0px, 0px) max(0.2em, 0px) max(0.4em, 0px) !important; ' \
                          'margin: max(0px, 0px) max(0px, 0px) max(0.5em, 0px) max(-1px, -1px);'

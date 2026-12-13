@@ -247,7 +247,9 @@ def is_structure(selector):
 # (span.c, or any child of a cell that is not span.z), the empty cell
 # (span.z), and the parts inside the text.
 CELL_DECLARATIONS = {
-    'text': {'vertical-align', 'min-width', 'pointer-events', 'font-style', 'font-weight'},
+    # No vertical-align and no min-width on the text: the text stays on the
+    # baseline of its cell, an inline text.
+    'text': {'pointer-events', 'font-style', 'font-weight'},
     'empty': {'display', 'height', 'vertical-align'},
     'inside': {'font-size', 'font-style', 'line-height', 'margin-top', 'margin-bottom', 'text-wrap-mode'},
 }
@@ -500,6 +502,15 @@ def check_css(css, edition):
         for name in ('break-inside', 'page-break-inside'):
             if not has(supports_rules, auto, name, 'auto'):
                 faults.append(f'the @supports block lacks {auto} {{ {name}: auto }}')
+        # The examples of the picture captions page stay whole: the keep
+        # rule comes after the rule that lets the other examples break.
+        keep = 'div.rfl .ix.ix.ix'
+        for name in ('break-inside', 'page-break-inside'):
+            if not has(supports_rules, keep, name, 'avoid'):
+                faults.append(f'the @supports block lacks {keep} {{ {name}: avoid }}')
+        order = [text(r.prelude) for r, _ in supports_rules]
+        if auto in order and keep in order and order.index(keep) < order.index(auto):
+            faults.append(f'the @supports block has {keep} before {auto}')
         # The ePub has no table around a box, so no rule of the outer box.
         for r, _ in rules:
             if re.search(r'\.rfo\b', text(r.prelude)):
@@ -518,32 +529,26 @@ def check_css(css, edition):
     else:
         required += [('div.rfe.rfe', 'overflow', 'clip visible'), ('div.rfe.rfe', 'display', 'flow-root'),
                      ('.ix > tbody > .x', 'clear', 'both'), ('div.rfw.rfw', 'overflow', 'clip visible')]
-    if edition == 'epub':
-        required += [('.ix .k', 'display', 'inline-grid'), ('.ix .k', 'justify-items', 'stretch'),
-                     ('.ix .k > .c', 'min-width', 'max(0px, 0px)')]
     for selector, name, value in required:
         if not has(first_rules, selector, name, value):
             faults.append(f'the first block lacks {selector} {{ {name}: {value} }}')
-    # In the ePub, a cell is an inline grid, after its inline-block
-    # fallback. Online, it is an inline block: a grid item is a block, and
-    # Firefox and WebKit find no phrase across two blocks.
-    want_display = ['inline-block', 'inline-grid'] if edition == 'epub' else ['inline-block']
+    # A cell is an inline block in both editions. A grid item is a block,
+    # and WebKit and Firefox find no phrase across two blocks.
     for r, _ in first_rules:
         if text(r.prelude) == '.ix .k':
             shown = [text(d.value) for d in declarations(r) if d.lower_name == 'display']
-            if shown != want_display:
-                faults.append(f'.ix .k: display {shown}, not {" and then ".join(want_display)}')
-    if edition == 'online':
-        for r, _ in rules:
-            names = [d.lower_name for d in declarations(r)]
-            if re.search(r'\.(k|c)\b', text(r.prelude)) and any(n in ('justify-items', 'justify-self') for n in names):
-                faults.append(f'an online rule aligns a cell as a grid: {text(r.prelude)}')
-            if any(d.lower_name == 'display' and re.search(r'grid|flex', text(d.value)) for d in declarations(r)) and \
-                    re.search(r'\.(ix|k|c|r)\b', text(r.prelude)):
-                faults.append(f'an online rule makes part of a box a grid or a flex box: {text(r.prelude)}')
+            if shown != ['inline-block']:
+                faults.append(f'.ix .k: display {shown}, not inline-block')
+    for r, _ in rules:
+        names = [d.lower_name for d in declarations(r)]
+        if re.search(r'\.(k|c)\b', text(r.prelude)) and any(n in ('justify-items', 'justify-self') for n in names):
+            faults.append(f'a rule aligns a cell as a grid: {text(r.prelude)}')
+        if any(d.lower_name == 'display' and re.search(r'grid|flex', text(d.value)) for d in declarations(r)) and \
+                re.search(r'\.(ix|k|c|r)\b', text(r.prelude)):
+            faults.append(f'a rule makes part of a box a grid or a flex box: {text(r.prelude)}')
     # The text of a cell keeps its own display in every block of the whole
-    # stylesheet: the cell's grid makes it a block, the fallback keeps it
-    # inline.
+    # stylesheet: a display of its own would make it a block, or move it
+    # off the baseline of its cell.
     for r, where in all_rules(rule_list(css)):
         subjects = [part.strip().split()[-1] for part in text(r.prelude).split(',') if part.strip()]
         if any(re.search(r'\.c(?![\w-])', subject) for subject in subjects) and \
@@ -688,8 +693,7 @@ def check_box(ix, epub):
                 faults.append(f'a cell is not {want[2]}[role=cell]')
             if cell_names[:1] != ['k'] or not all(CELL_CLASS.match(name) for name in cell_names[1:]):
                 faults.append(f'a cell has the classes {cell_names}')
-            # A cell is an inline grid: each child and each run of loose
-            # text would be a grid item of its own, below the one before.
+            # A cell holds one element: its text, or the empty mark.
             if (cell.text or '') or len(cell) != 1 or cell[0].tail:
                 faults.append('a cell holds more than its text')
                 continue
@@ -1062,6 +1066,11 @@ def first_padding_without_important(css):
     return re.sub(r'(\.ix \.k \{[^}]*?padding: [^;]*?) !important;', r'\1;', css, count=1)
 
 
+# The pointer rule of the cell text, an anchor for the mutations of the text.
+TEXT_RULE = '.ix .k > .c { pointer-events: auto; }'
+TEXT_RULE_EPUB = TEXT_RULE
+CAPTIONS_KEEP = '    div.rfl .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }\n'
+
 MUTATIONS = [
     # The three ePub guards.
     ('a length outside max()', lambda c: re.sub(r'width: max\((calc\([^;]*?\)), 0px\);', r'width: \1;', c, count=1)),
@@ -1095,6 +1104,11 @@ MUTATIONS = [
     ('no pointer rule', lambda c: c.replace('  .ix .r, .ix .k { pointer-events: none; }\n', '', 1)),
     ('no page break rule', lambda c: c.replace(
         '    div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }\n', '', 1)),
+    ('no keep rule for the captions page', lambda c: c.replace(CAPTIONS_KEEP, '', 1)),
+    ('the captions keep rule before the page break rule', lambda c: c.replace(CAPTIONS_KEEP, '', 1).replace(
+        '    div.rfe.rfe, div.rfe > div.example-contents,', CAPTIONS_KEEP + '    div.rfe.rfe, div.rfe > div.example-contents,', 1)),
+    ('a captions keep rule that lets the examples break', lambda c: c.replace(
+        CAPTIONS_KEEP, CAPTIONS_KEEP.replace('break-inside: avoid; page-break-inside: avoid;', 'break-inside: avoid; page-break-inside: auto;'), 1)),
     ('attribute selector', lambda c: c.replace('  .ix .r, .ix .k {', '  .ix[class] { color: red; }\n  .ix .r, .ix .k {', 1)),
     ('viewport unit', lambda c: re.sub(r'(clamp\()-100%', r'\1-100vh', c, count=1)),
     ('height feature', lambda c: c.replace('@media screen and (orientation: portrait) {', '@media screen and (min-height: 600px) {', 1)),
@@ -1105,17 +1119,18 @@ MUTATIONS = [
         '  div.rfe.rfe { overflow: clip visible;', '  div.rfo.rfo { overflow: visible visible; display: flow-root; }\n  div.rfe.rfe { overflow: clip visible;', 1)),
     ('a Kindle rule of an outer table', lambda c: c.replace(
         '  div.rfe.rfe.rfe {', '  div.rfo.rfo.rfo > table { width: auto; }\n  div.rfe.rfe.rfe {', 1)),
-    # The cell as an inline grid.
-    ('a cell without grid', lambda c: c.replace(' display: inline-grid; justify-items: stretch;', '', 1)),
-    ('a grid cell without its fallback', lambda c: c.replace('display: inline-block; display: inline-grid;', 'display: inline-grid;', 1)),
-    ('a grid cell that does not stretch its text', lambda c: c.replace(' justify-items: stretch;', ' justify-items: start;', 1)),
-    ('a grid item as wide as its longest word', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '', 1)),
-    ('a cell text with a display', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); display: block; }', 1)),
+    # The cell is an inline block, and its text stays on the baseline.
+    ('a grid cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-block; display: inline-grid; justify-items: stretch;', 1)),
+    ('a grid cell without its fallback', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-grid;', 1)),
+    ('a grid alignment of a cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-block; justify-items: stretch;', 1)),
+    ('a cell text at the top of its line', lambda c: c.replace(TEXT_RULE_EPUB, TEXT_RULE_EPUB + '\n  .ix .k > .c { vertical-align: top; }', 1)),
+    ('a cell text with a smallest width', lambda c: c.replace(TEXT_RULE_EPUB, TEXT_RULE_EPUB + '\n  .ix .k > .c { min-width: max(0px, 0px); }', 1)),
+    ('a cell text with a display', lambda c: c.replace(TEXT_RULE_EPUB, '.ix .k > .c { pointer-events: auto; display: block; }', 1)),
     ('a cell text with a display in the Kindle block', lambda c: c.replace('@media amzn-kf8 {\n', '@media amzn-kf8 {\n  .ix .k > .c { display: inline; }\n', 1)),
-    ('a cell text that breaks anywhere', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); overflow-wrap: anywhere; }', 1)),
-    ('a cell text as wide as its content', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); justify-self: start; }', 1)),
-    ('a cell text with a largest width', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); max-width: max(100%, 0px); }', 1)),
-    ('a cell child span as a block', lambda c: c.replace('.ix .k > .c { min-width: max(0px, 0px); }', '.ix .k > .c { min-width: max(0px, 0px); }\n  .ix .k > span { display: block; }', 1)),
+    ('a cell text that breaks anywhere', lambda c: c.replace(TEXT_RULE_EPUB, '.ix .k > .c { pointer-events: auto; overflow-wrap: anywhere; }', 1)),
+    ('a cell text as wide as its content', lambda c: c.replace(TEXT_RULE_EPUB, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),
+    ('a cell text with a largest width', lambda c: c.replace(TEXT_RULE_EPUB, '.ix .k > .c { pointer-events: auto; max-width: max(100%, 0px); }', 1)),
+    ('a cell child span as a block', lambda c: c.replace(TEXT_RULE_EPUB, TEXT_RULE_EPUB + '\n  .ix .k > span { display: block; }', 1)),
     ('a word break in a part of a cell text', lambda c: c.replace('.ix .k > .c sub {', '.ix .k > .c sub { word-break: break-all;', 1)),
     ('a cell text that breaks anywhere in the KOReader block', lambda c: c.replace('@media (-cr-max-cre-dom-version: 99999999) {\n', '@media (-cr-max-cre-dom-version: 99999999) {\n  span.c { overflow-wrap: anywhere; }\n', 1)),
     # The translation tables at the left.
@@ -1198,9 +1213,10 @@ ONLINE_MUTATIONS = [
     ('lh units online', lambda c: c.replace('height: 1.25em; }', 'height: 1.25em; height: 1lh; }', 1)),
     ('an online grid cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-block; display: inline-grid; justify-items: stretch;', 1)),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
-    ('an online grid alignment', lambda c: c.replace('.ix .k > .c { vertical-align: top; }', '.ix .k > .c { vertical-align: top; justify-self: start; }', 1)),
-    ('an online cell text that breaks anywhere', lambda c: c.replace('.ix .k > .c { vertical-align: top; }', '.ix .k > .c { vertical-align: top; overflow-wrap: anywhere; }', 1)),
-    ('an online cell child span as a block', lambda c: c.replace('.ix .k > .c { vertical-align: top; }', '.ix .k > .c { vertical-align: top; }\n  .ix .k > span { display: block; }', 1)),
+    ('an online grid alignment', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),
+    ('an online cell text that breaks anywhere', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; overflow-wrap: anywhere; }', 1)),
+    ('an online cell child span as a block', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k > span { display: block; }', 1)),
+    ('an online cell text at the top of its line', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k > .c { vertical-align: top; }', 1)),
     ('old one-row padding', lambda c: c.replace('.ix.s .k { padding-right: 0.15em; }', '.ix.s .k { padding-right: 0.4em; }', 1)),
     ('no online comment rule', lambda c: c.replace('  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }\n', '', 1)),
     ('online rule outside the block', lambda c: c + '.ix .k { color: red; }\n'),

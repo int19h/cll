@@ -10,10 +10,9 @@
 //   layout    The layout test: every box is in the state that its rule
 //             gives, and its cells, texts, borders and copy order are right.
 //             A pointer at each text hits that text. With the full
-//             stylesheet, each cell of a paired box in the ePub is an inline
-//             grid that stretches its text, and each online cell is an
-//             inline block with justify-items normal (--grid=no skips this
-//             check, for the inline-block fallback).
+//             stylesheet, each cell is an inline block with justify-items
+//             normal, and its text has vertical-align baseline, in both
+//             editions (--cells=no skips this check).
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200
 //             --fonts=book,wide --pointer=all|sample|none --variant=NAME
 //             --a11y (the accessibility tree), --spaces=yes|no (the white
@@ -41,7 +40,8 @@
 //             A variant (here or in --variant) that changes nothing in the
 //             stylesheet stops the run, because such a run cannot fail.
 //   find      The phrase search of the browser (window.find) finds a word
-//             and a phrase of the Lojban row, online in WebKit and Firefox.
+//             and a phrase of the Lojban row inside an example: a phrase in
+//             WebKit in both editions, and online in Firefox.
 //             Options: --phrases=PHRASE|PHRASE.
 //   captions  Spec test 21, the page of picture captions. In the ePub, the
 //             blocks of its list (div.rfl): each label stands above its
@@ -303,18 +303,18 @@ window.__rf = (() => {
         fault('a text is ' + ((t.r - b.r + 1) / em).toFixed(2) + 'em wider than its cell: ' + cell.textContent.trim());
       if (t && (t.t < b.t - tol || t.b > b.b + tol)) fault('a text runs out of its cell at the top or bottom: ' + cell.textContent.trim());
     }
-    // Spec test 7a: a cell of a paired box is an inline grid. Apple Books
-    // puts an inline-block cell of one line lower than a taller cell.
-    // In the ePub, the text fills the width of its grid cell, so a long
-    // word breaks inside the cell. Online, every cell is an inline block:
-    // Firefox and WebKit find no phrase across grid items.
-    if (options.grid && (st === 'paired' || !options.epub)) {
-      const [display, justify] = options.epub ? ['inline-grid', 'stretch'] : ['inline-block', 'normal'];
-      const other = all.find(cell => getComputedStyle(cell).display !== display);
-      const which = options.epub ? 'a cell of a paired box' : 'a cell';
-      if (other) fault(which + ' has display ' + getComputedStyle(other).display + ', not ' + display);
-      const loose = all.find(cell => getComputedStyle(cell).justifyItems !== justify);
-      if (loose) fault(which + ' has justify-items ' + getComputedStyle(loose).justifyItems + ', not ' + justify);
+    // Spec test 7a: in both editions, every cell is an inline block, and
+    // its text stays on the baseline. Firefox and WebKit find no phrase
+    // across grid items, which are blocks. A reader that sizes each line
+    // box to its glyphs (Apple Books) raises a text at the top of its line
+    // that has no tall letters.
+    if (options.cells) {
+      const other = all.find(cell => getComputedStyle(cell).display !== 'inline-block');
+      if (other) fault('a cell has display ' + getComputedStyle(other).display + ', not inline-block');
+      const loose = all.find(cell => getComputedStyle(cell).justifyItems !== 'normal');
+      if (loose) fault('a cell has justify-items ' + getComputedStyle(loose).justifyItems + ', not normal');
+      const raised = all.map(textOf).find(c => c && getComputedStyle(c).verticalAlign !== 'baseline');
+      if (raised) fault('a cell text has vertical-align ' + getComputedStyle(raised).verticalAlign + ', not baseline');
     }
     if (st === 'paired') {
       const columns = Math.max(...cells.map(r => r.length));
@@ -594,7 +594,7 @@ async function layout(browser, engine, files, options, report) {
         for (const width of widths) {
           await page.setViewportSize({width, height: 800});
           await fontsLoaded(page);
-          const result = await page.evaluate(({bookFonts, halves, copy, spaces, scrollBoxes, grid, epub, widePage}) => {
+          const result = await page.evaluate(({bookFonts, halves, copy, spaces, scrollBoxes, cells, epub, widePage}) => {
             const out = {faults: [], states: {}, boxes: 0};
             for (const ix of __rf.boxes()) {
               out.boxes++;
@@ -608,7 +608,7 @@ async function layout(browser, engine, files, options, report) {
                     break;
                   }
               }
-              const {state, faults} = __rf.check(ix, {bookFonts, halves, copy, spaces, grid, epub});
+              const {state, faults} = __rf.check(ix, {bookFonts, halves, copy, spaces, cells, epub});
               out.states[state] = (out.states[state] || 0) + 1;
               for (const f of faults) out.faults.push(__rf.label(ix) + ': ' + f);
             }
@@ -735,7 +735,7 @@ async function layout(browser, engine, files, options, report) {
             }
             return out;
           }, {bookFonts: font === 'book', halves, copy: options.copy !== 'no', spaces: options.spaces === 'yes' || (!epub && options.spaces !== 'no'),
-              scrollBoxes: epub && (options.variant || 'full') === 'full', grid: (options.variant || 'full') === 'full' && options.grid !== 'no',
+              scrollBoxes: epub && (options.variant || 'full') === 'full', cells: (options.variant || 'full') === 'full' && options.cells !== 'no',
               epub, widePage: width >= 1000 && size === 100});
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);
@@ -861,6 +861,8 @@ async function noclamp(browser, engine, files, options, report) {
 //   tallcell a cell more than 5 percent higher than the lowest cell of its
 //            example (paired)
 //   spill    a text that ends right of the column
+//   split    an example of the picture captions page (div.rfl) in more
+//            than one page column, though it is not taller than a page
 async function pagebreak(browser, engine, files, options, report) {
   const sizes = list(options.sizes, '100,125,150,200').map(Number);
   const col = Number(options.col || 330), pageHeight = Number(options.page || 712), em = Number(options.em || 18);
@@ -887,6 +889,7 @@ async function pagebreak(browser, engine, files, options, report) {
           Object.assign(B, {margin: '0', padding: '0', width: col + 'px', maxWidth: 'none', height: 'auto', columns: 'auto', overflow: 'visible'});
           void document.body.offsetHeight;
           const before = new Map(__rf.boxes().map(ix => [ix, __rf.state(ix)]));
+          const boxHeights = new Map(__rf.boxes().map(ix => [ix, ix.getBoundingClientRect().height]));
           Object.assign(B, {height: pageHeight + 'px', columns: col + 'px auto', columnGap: gap + 'px', columnFill: 'auto'});
           let spacer = document.getElementById('rf-spacer');
           if (!spacer) { spacer = document.createElement('div'); spacer.id = 'rf-spacer'; document.body.insertBefore(spacer, document.body.firstChild); }
@@ -914,6 +917,13 @@ async function pagebreak(browser, engine, files, options, report) {
             const boxes = rows.map(r => r.map(k => k.getBoundingClientRect()));
             const texts = rows.map(r => r.map(k => __rf.textBox(__rf.textOf(k))));
             const paired = rows.length > 1 && before.get(ix) === 'paired';
+            // An example of the picture captions page stays whole: its cells
+            // stand in one page column, unless the example is taller than a
+            // page.
+            if (ix.closest('div.rfl') && new Set(boxes.flat().map(q => colOf(q.left))).size > 1) {
+              if (boxHeights.get(ix) > pageHeight + 0.5) known++;
+              else flag('split');
+            }
             const heights = boxes.flat().map(q => q.height);
             const lowest = Math.min(...heights);
             rows.forEach((r, ri) => r.forEach((k, i) => {
@@ -1168,8 +1178,10 @@ async function find(browser, engine, files, options, report) {
         }
         return inside;
       }, phrase);
+      // A phrase of several words crosses cells. WebKit (the engine of
+      // Apple Books) must find it in both editions, Firefox online.
       const several = phrase.trim().includes(' ');
-      const must = !several || (!isEpubPage(file) && engine !== 'chromium');
+      const must = !several || engine === 'webkit' || (!isEpubPage(file) && engine === 'firefox');
       report.note(`${engine} ${file.split('/').pop()} "${phrase}": ${hits} hits in examples`);
       if (must && !hits) faults.push(`no hit for "${phrase}" in an example`);
     }

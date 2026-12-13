@@ -42,7 +42,7 @@
 //   find      The phrase search of the browser (window.find) finds a word
 //             and a phrase of the Lojban row inside an example: a phrase in
 //             WebKit in both editions, and online in Firefox.
-//             Options: --phrases=PHRASE|PHRASE.
+//             Options: --phrases=PHRASE|PHRASE --css=RULES.
 //   captions  Spec test 21, the page of picture captions. In the ePub, the
 //             blocks of its list (div.rfl): each label stands above its
 //             caption, no cell of an example is cut, and no example stands
@@ -1165,7 +1165,7 @@ async function find(browser, engine, files, options, report) {
   const phrases = list(options.phrases, '').length ? String(options.phrases).split('|') : [];
   assert(phrases.length, 'find needs --phrases=PHRASE|PHRASE');
   for (const file of files) {
-    const {context, page} = await openPage(browser, file, {width: 393, height: 780});
+    const {context, page} = await openPage(browser, file, {width: 393, height: 780, extraCss: options.css || ''});
     const faults = [];
     for (const phrase of phrases) {
       const hits = await page.evaluate(phrase => {

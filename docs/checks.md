@@ -64,6 +64,7 @@ scripts/check-edition-branding.sh
 scripts/install-epub-font-tools.sh build/epub-font-tools
 python3 scripts/test-build-epub.py CoverRendering FontToolInstaller
 build/epub-font-tools/bin/python scripts/test-build-epub.py FontSubsets EpubAssets
+build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py self-test
 python3 scripts/test-epubcheck.py
 python3 scripts/test-epub-nav.py
 python3 scripts/test-xml-prince-postprocess.py
@@ -72,6 +73,7 @@ python3 scripts/test-nokogiri-spaces.py
 ruby scripts/test-html-format.rb
 ruby scripts/test-html-table-spans.rb
 ruby scripts/test-html-link-previews.rb
+ruby scripts/test-interlinear-reflow.rb
 ruby scripts/test-lint-gloss-columns.rb
 ruby scripts/lint-gloss-columns.rb chapters/*.xml
 ruby scripts/test-lint-index-types.rb
@@ -120,6 +122,18 @@ node tests/test-prince-index.js
 The book check joins `scripts/header.xml`, every `chapters/*.xml` file, and a closing `</book>` into one file.
 `xmllint` reports undefined entities and duplicate IDs only as warnings, so the workflow searches its output for them and fails on a match.
 
+## word-cards-browser
+
+This job builds small fixture chapters in both HTML editions and the ePub, and runs browser tests on them.
+This section lists its checks of the examples with word-by-word glosses.
+[tests/README.md](../tests/README.md#interlinear-examples) describes the browser test, its modes, and the commands that the job runs.
+
+| Check | What it tests | Command |
+| --- | --- | --- |
+| Interlinear markup | The examples of the fixture build have the form of the layout, and the word columns of the section pages equal those of the ePub | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py markup build` |
+| Interlinear layout rules | The guard of the layout rules, on the stylesheet of each edition | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/xhtml_no_chunks/final.css online` and `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/epub/final.css epub` |
+| Interlinear browser tests | The layout, page breaks, word cards, phrase search, picture captions, reader emulations, HTML parse, and `lh` units of the fixture examples, in Chromium and WebKit | `node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE...` (see [tests/README.md](../tests/README.md#interlinear-examples)) |
+
 ## cmevla-dot-lint
 
 | Check | What it tests | Command |
@@ -154,6 +168,7 @@ The status lint reports a `status-note` without `condition` as a warning, and th
 | --- | --- | --- |
 | Edition branding | The PDF running head and the ePub name this edition from `.env`, and never the first edition | `scripts/check-edition-branding.sh` |
 | ePub packaging | The cover renders its diphthongs and spaces its blocks evenly. The packager keeps referenced fonts and checks glyph coverage against the final content | See the ePub test commands above |
+| Interlinear layout guard self-test | The markup check and the guard of the interlinear layout rules reject each planted defect, in a sample page and in sample stylesheets of both editions from the real generator. The guard rejects, among others, a grid cell and a cell text off the baseline | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py self-test` |
 | EPUBCheck pin and status | The installer rejects a bad archive before extraction. A warning is printed and the build continues. An error stops the build. CI installs the pinned checker first. If `CI` is set and the jar is missing, the live check fails. A missing spine page fails the real checker | `./scripts/install-epubcheck.sh build/tools/epubcheck` and `python3 scripts/test-epubcheck.py` |
 
 ## epub-nav
@@ -174,6 +189,7 @@ The check needs `xsltproc` as well as Ruby and Nokogiri.
 | HTML formatter | The formatter indents only between visible blocks. The guard rejects every other change. The stylesheet test recomputes the exclusion set and the whitespace-freeze set. If `origin/pages` is missing, that test fails and names `git fetch origin pages` | `ruby scripts/test-html-format.rb` |
 | HTML table spans | The cleanup step drops an empty `colgroup` and replaces the placeholder colspan with the real column count of the table | `ruby scripts/test-html-table-spans.rb` |
 | HTML link previews | The cleanup step makes text-only tags from page prose and adds them to the HTML head | `ruby scripts/test-html-link-previews.rb` |
+| Interlinear layout | The step that turns each example with word-by-word glosses into a box of rows and cells, and the generator of its style rules | `ruby scripts/test-interlinear-reflow.rb` |
 | Gloss columns self-test | The lint below, on fixtures | `ruby scripts/test-lint-gloss-columns.rb` |
 | Gloss columns | Each gloss line has a column for every Lojban word, and structural words such as `cu` and terminators have suitable glosses (see [markup-tags.md](markup-tags.md#interlinear-gloss)) | `ruby scripts/lint-gloss-columns.rb chapters/*.xml` |
 | Index types self-test | The lint below, on fixtures | `ruby scripts/test-lint-index-types.rb` |
@@ -316,7 +332,7 @@ These tests do not run in the `checks` workflow:
 - `python3 scripts/test-context-indexes.py build/cll-context.pdf` checks the printed indexes of a finished ConTeXt PDF. It needs PyMuPDF.
 - `python3 scripts/test-context-references.py build/cll-context.pdf` checks the printed cross-references of a finished ConTeXt PDF. It needs PyMuPDF.
 - `python3 scripts/test-context-link-fonts.py build/cll-context.pdf` checks that linked Lojban words print italic in a finished ConTeXt PDF. It needs PyMuPDF.
-- `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py markup build BASE` compares the interlinear examples of a build with a build of `main` in the folder `BASE`, which holds `xhtml_no_chunks`, `xhtml_section_chunks` and `epub`. The script needs tinycss2. `scripts/install-epub-font-tools.sh build/epub-font-tools` installs it in that environment, and the build and CI use the same interpreter. If you set `CLL_EPUB_FONT_PYTHON`, use that interpreter. The comparison finds a changed or lost cell text, two words joined at a forced break, a gloss row with the wrong kind, and a lost, new or duplicated ID. It also finds a link with another destination, text or count. The command fails if `build` has none of the three folders, if `BASE` lacks a folder that `build` has, if a page is in only one of the two builds, or if a page does not parse. The `checks` workflow runs the same command without `BASE`, so it does not compare. Run this comparison by hand for each change to `scripts/interlinear_reflow.rb`.
+- `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py markup build BASE` compares the interlinear examples of a build with a build of `main` in the folder `BASE`, which holds `xhtml_no_chunks`, `xhtml_section_chunks`, and `epub`. The script needs tinycss2. `scripts/install-epub-font-tools.sh build/epub-font-tools` installs it in that environment, and the build and CI use the same interpreter. If you set `CLL_EPUB_FONT_PYTHON`, use that interpreter. The comparison finds a changed or lost cell text, two words joined at a forced break, a gloss row with the wrong kind, and a lost, new, or duplicated ID. It also finds an internal link (a link with a `#`) with another destination, text, or count. The command fails if `build` has none of the three folders, if `BASE` lacks a folder that `build` has, if a page is in only one of the two builds, or if a page does not parse. The `checks` workflow runs the same command without `BASE`. Without `BASE`, the command still compares the word columns of `xhtml_section_chunks` with those of `epub`, but it does not compare the build with a base. Run this comparison by hand for each change to `scripts/interlinear_reflow.rb`.
 
 ### Offline reading in a browser
 

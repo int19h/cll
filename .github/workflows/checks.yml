@@ -133,6 +133,9 @@ jobs:
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks
             node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
+            # A phrase across the cells of an example: WebKit finds it in
+            # both editions.
+            node tests/browser-interlinear-reflow.cjs find "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow" '--phrases=ckule|cmalu nixli ckule'
             # The layout table online, and its blocks in the ePub.
             node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
             # The ePub page as Kindle, KOReader, Play Books and Play Books on

@@ -97,12 +97,13 @@ What the ePub offers and lacks:
 Known problems:
 
 - On a phone, the examples with word-by-word glosses are made for the full screen and a text size of up to 125% ([#443](https://github.com/int19h/cll/issues/443)).
-  An example then wraps onto more lines, and most examples keep each gloss under its word.
-  Some long examples show all of their Lojban words first and all of their glosses below them. At a larger text size, more examples do this.
-  In Apple Books at a large text size, a long example can be cut at the edge of a page.
-  If Google Play Books shares the screen with another app, an example can lose its glosses. Return to the full screen to see them.
+  A split screen is not supported.
+  Long examples wrap onto more lines, and most keep each gloss under its word.
+  Some long examples show all of their Lojban words first and all of their glosses below them.
+  At a larger text size, more examples do this.
   On a phone, this layout is tested in Apple Books and Google Play Books.
-  Kindle does not wrap the examples. It shows each example small, with a zoom button.
+  Kindle does not wrap the examples.
+  It shows a wide example small, and each example has a zoom button.
 - Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
 - Google Play Books shows its own font unless you set the font to "Original".
   With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.

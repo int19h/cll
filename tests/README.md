@@ -147,24 +147,78 @@ and body settings. Pass `chromium` to use the CI browser.
 node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-screenshots
 ```
 
-### Reader probe for interlinear examples
+### Interlinear examples
 
-No desktop browser shows every fault of an ePub reader. The probe tool
-copies a built EPUB and adds the script `tests/interlinear-probe.js` to some
-pages. The copy has its own title and identifier. The default title ends
-with the first eight hex digits of the SHA-256 of the built EPUB, and
-`--title=TEXT` sets another title. The identifier follows the built EPUB and
-the script. Open the copy in a reader that runs scripts. At the top of each
-probe page, a box shows the count of interlinear examples, the count of
-faulty examples and the first five faults. In a fault, a cell starts lower
-than the other cells of its line, or a gloss does not start at the top of
-its word. The script finds the cells of a line by their horizontal order: a
-cell continues the line if it starts at the border of the cell before it. So
-a line of one cell, a new page column and a new page are no faults. The copy
-is a test tool. The release build does not make it.
+Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs` tests the layout of the examples with word-by-word glosses that wrap. Each example is a box of word rows. The rows lie over each other, or, where a column is too narrow, they stand below each other. The test takes a mode, an engine (`chromium`, `webkit` or `firefox`), and one or more built pages. It serves each EPUB page as XHTML, as a reader parses it. The comment at the top of the script lists the options of each mode.
+
+- `layout`: every box is in the state that its rules give. The cells, texts, borders, and copy order are right, and each cell is an inline block with its text on the baseline. A pointer at each text hits that text.
+- `pagebreak`: the page in columns of a fixed height. No page edge cuts a cell, no gloss is on another page than its word, and no example of the picture captions page is split.
+- `switch`: the four tests of the size switch, on an EPUB page.
+- `font`: every cell text 8 percent wider than the build measured.
+- `narrow`: text columns from 0 to 9.6em.
+- `noclamp`: a browser without `clamp()`, where the rows always lie over each other.
+- `moves`: the cells that extra rules move. With `--against=nolh`, the cells of the full stylesheet against the stylesheet without its `lh` units.
+- `find`: the phrase search of the browser finds a word and a phrase of the Lojban row inside an example. WebKit must find a phrase in both editions, and Firefox online.
+- `captions`: the page of picture captions. In the EPUB, each label stands above its caption. Online, the layout table keeps its columns.
+- `fallback`: an EPUB page as Kindle, KOReader, Google Play Books, and Google Play Books on iOS read it.
+- `htmlparse`: each EPUB page parsed as XHTML and as HTML gives the same layout.
+- `overlay`: each word card that opens from a cell paints above every cell, on an online page.
+
+The test exits with status 1 and lists the faults if a check fails. The `word-cards-browser` CI job builds the fixture chapter `tests/fixtures/interlinear-reflow-chapter.xml` and runs these commands in Chromium and WebKit:
 
 ```sh
-python3 tests/make-interlinear-probe.py build/cll.epub build/cll-probe.epub
+./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' tests/fixtures/interlinear-reflow-chapter.xml
+reflow=chapter-interlinear-reflow-test.html
+for browser in chromium webkit; do
+  node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
+  node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100 --widths=600,1000 --media=print
+  node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200
+  node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
+  node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks
+  node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
+  node tests/browser-interlinear-reflow.cjs find "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow" '--phrases=ckule|cmalu nixli ckule'
+  node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
+  node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow"
+  node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow"
+  node tests/browser-interlinear-reflow.cjs moves "$browser" "build/epub/$reflow" --against=nolh
+done
 ```
 
-Name pages after the output file to probe other pages.
+The CI job builds other fixture chapters in the same command. The `switch`, `font`, `narrow`, and `noclamp` modes do not run in CI. Run them, and the other modes, on the pages of a full build when you change the layout.
+
+### Reader probe for interlinear examples
+
+No desktop browser shows every fault of an EPUB reader. The probe tool
+copies a built EPUB and adds the script `tests/interlinear-probe.js` to four
+pages: `section-captions.html` (section 1.7),
+`section-pretty-school-groupings.html` (section 5.16),
+`section-logical-connection.html` (section 5.6), and
+`section-sample-dialogue.html` (section 13.15). The copy has its own title
+and identifier. The default title ends with the first eight hex digits of
+the SHA-256 of the built EPUB. The identifier follows the built EPUB and the
+script. Open the copy in a reader that runs scripts. At the top of each
+probe page, a box shows the count of interlinear examples, the count of
+faulty examples, and the first five faults.
+
+The script finds the cells of a line by their horizontal order: a cell
+continues the line if it starts at the border of the cell before it and
+overlaps it vertically. So a line of one cell, a new page column,
+and a new page are not faults. The script reports a fault in these cases,
+each with a tolerance of 0.02em:
+
+- A cell starts higher or lower than the first cell of its line.
+- Where the rows lie over each other, a cell of a later row does not start
+  at the top of the cell of the first row in its column.
+- Where the rows lie over each other, the text of a row starts above the
+  bottom of the text over it.
+
+The copy is a test tool. The release build does not make it.
+
+```sh
+python3 tests/make-interlinear-probe.py [--title=TEXT] build/cll.epub build/cll-probe.epub [PAGE ...]
+```
+
+`--title=TEXT` sets another title, and it must come before the built EPUB.
+The tool stops if the output file exists. To probe other pages, name them
+after the output file. A `PAGE` is a file name inside the EPUB, such as
+`section-gismu.html`.

@@ -402,6 +402,13 @@ window.__rf = (() => {
       selection.addRange(range);
       const raw = selection.toString().normalize('NFKC');
       selection.removeAllRanges();
+      // The empty lines of a cell (a zero-width space in ::after, after the
+      // text) are generated content, which no copy holds: the copy has no
+      // more zero-width spaces than the cell texts and the rows of full
+      // width.
+      const zwsp = text => (text.match(/\u200b/g) || []).length;
+      const own = [...ix.querySelectorAll('.k > .c, .x')].reduce((sum, node) => sum + zwsp(node.textContent), 0);
+      if (zwsp(raw) > own) fault('the copy holds a generated empty line');
       // The rows in order. A forced break in a cell copies as a line break,
       // so the comparison drops all white space. Chromium copies a MathML x
       // as the italic letter U+1D465, which NFKC turns back into x.

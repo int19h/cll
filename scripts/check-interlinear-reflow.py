@@ -91,7 +91,7 @@ KOREADER_RULES = [('table.ix.ix', 'display', 'table'), ('table.ix.ix', 'border-c
                   ('table.ix.ix > tbody > tr.r', 'display', 'table-row'), ('table.ix.ix > tbody > tr.r', 'float', 'none'),
                   ('table.ix.ix > tbody > tr.r > td.k', 'display', 'table-cell'),
                   ('table.ix.ix > tbody > tr.r > td.k', 'padding', '0.2em 0.4em'),
-                  ('table.ix.ix > tbody > tr.r > td.k::after', 'display', 'none'),
+                  ('table.ix.ix > tbody > tr.r > td.k::after, table.ix.ix > tbody > tr.r > td.k > .z::before', 'display', 'none'),
                   ('table.ix.ix > tbody > tr.x', 'display', 'table-row'),
                   ('table.ix.ix > tbody > tr.x > td', 'display', 'table-cell')]
 # In the ePub, a tbody holds the rows of a box, so an XHTML parser and an
@@ -249,9 +249,12 @@ def is_structure(selector):
 # (span.z), and the parts inside the text.
 CELL_DECLARATIONS = {
     # No vertical-align and no min-width on the text: the text stays on the
-    # baseline of its cell, an inline text.
-    'text': {'pointer-events', 'font-style', 'font-weight'},
-    'empty': {'display', 'height', 'vertical-align'},
+    # baseline of its cell, an inline text. Its line height is 0, so the
+    # strut of the cell alone gives the height of each line.
+    'text': {'pointer-events', 'font-style', 'font-weight', 'line-height'},
+    # The empty mark: a zero-width space gives it a line box (generated
+    # content, ::before).
+    'empty': {'display', 'height', 'vertical-align', 'content'},
     'inside': {'font-size', 'font-style', 'line-height', 'margin-top', 'margin-bottom', 'text-wrap-mode'},
 }
 CELL_TEXT_ONLINE = {'white-space'}
@@ -519,6 +522,7 @@ def check_css(css, edition):
     # The rules that a reader needs, in the first block.
     first_rules = [(r, w) for r, w in rules if w == [('media', first_media)]]
     required = [('.ix.ix', 'display', 'flow-root'), ('.ix .r', 'float', 'left'), ('.ix .k', 'display', 'inline-block'),
+                ('.ix .k > .c', 'line-height', '0'),
                 ('.ix .r, .ix .k', 'pointer-events', 'none'), ('.ix .k > .c', 'pointer-events', 'auto'),
                 ('.ix .k', 'max-width', 'calc(100% + 1px)' if edition == 'online' else 'max(calc(100% + 1px), 0px)')]
     required += [('.ix .k > .c .comment', 'font-size', 'inherit'), ('.ix .k > .c .comment', 'font-style', 'inherit')]
@@ -594,9 +598,21 @@ def check_css(css, edition):
         names = [d.lower_name for d in declarations(r)]
         if 'margin-top' not in names or 'margin-bottom' not in names:
             faults.append(f'{selector}: the empty lines lack a margin that takes back their height')
+        # The line box stands count lines below the text, and the margins
+        # take back its whole height: top (count - 1) lines, bottom -count
+        # lines; switched, top room - 1 line and bottom -room, with a room
+        # of count lines.
+        switched = re.search(r'\.w\d+\.b\d+::after\Z', selector)
         for d in declarations(r):
-            if d.lower_name == 'margin-bottom' and not re.search(rf'(?<![\d.]){count} \* -|0px - clamp\(', text(d.value)):
-                faults.append(f'{selector}: margin-bottom {text(d.value)} does not take back {count} lines')
+            value = text(d.value)
+            if d.lower_name == 'margin-top':
+                good = re.search(rf'(?<![\d.]){count} \* 1', value) if switched else re.search(rf'calc\({count - 1} \* 1', value)
+                if not good:
+                    faults.append(f'{selector}: margin-top {value} does not put the line {count} lines down')
+            if d.lower_name == 'margin-bottom':
+                good = re.search(rf'0px - clamp\(.*(?<![\d.]){count} \* 1', value) if switched else re.search(rf'calc\({count} \* -1', value)
+                if not good:
+                    faults.append(f'{selector}: margin-bottom {value} does not take back {count} lines')
     for count in lines_of:
         if not any(text(r.prelude) == f'.ix .k.b{count}::after' for r, _ in blank_rules):
             faults.append(f'.ix .k.b{count}::after: generated lines without the margins that take back their height')
@@ -606,6 +622,17 @@ def check_css(css, edition):
     if edition == 'epub' and not has([(r, w) for r, w in rules if w == [('media', 'not amzn-kf8')]],
                                      '.ix.ix::after', 'content', '""'):
         faults.append('the block @media not amzn-kf8 lacks the clearing rule of the box')
+    # The empty mark has a line box, so its baseline is the baseline of a
+    # line.
+    if not has([(r, w) for r, w in rules if w == generated_block], '.ix .k > .z::before', 'content', '"\u200b"'):
+        faults.append('the empty mark .z has no generated line (.ix .k > .z::before)')
+    # A text line height that is not 0 lets the text grow its lines.
+    for r, w in all_rules(rule_list(css)):
+        for part in text(r.prelude).split(','):
+            if cell_part(part) == 'text':
+                for d in declarations(r):
+                    if d.lower_name == 'line-height' and text(d.value) != '0':
+                        faults.append(f'{part.strip()}: line-height {text(d.value)} on the text of a cell, not 0')
     if edition == 'online' and any(re.search(r'\.rf[eo]\b', text(r.prelude)) and
                                    any(d.lower_name.startswith('overflow') for d in declarations(r)) for r, _ in rules):
         faults.append('the online stylesheet changes the scroll boxes (div.rfe, div.rfo)')
@@ -1252,6 +1279,21 @@ MUTATIONS = [
     # A rule of the site that reaches the structure.
     ('white-space outside', lambda c: c.replace('table td {', 'td { white-space: nowrap; }\ntable td {', 1)),
     ('float outside', lambda c: c.replace('table td {', 'div.example-contents .k { float: right; }\ntable td {', 1)),
+    # The line height of the text, and the line of the empty mark.
+    ('no line height on the text', lambda c: c.replace('  .ix .k > .c { line-height: 0; }\n', '', 1)),
+    ('the line height of the row on the text', lambda c: c.replace('.ix .k > .c { line-height: 0; }', '.ix .k > .c { line-height: 1.25em; }', 1)),
+    ('a text line height in a later rule', lambda c: c.replace('  .ix .k > .c { pointer-events: auto; }\n', '  .ix .k > .c { pointer-events: auto; }\n  .ix .r.j .k > .c { line-height: normal; }\n', 1)),
+    ('no line in the empty mark', lambda c: c.replace('  .ix .k > .z::before { content: "\\200B"; }\n', '', 1)),
+    ('a line of the empty mark in KOReader', lambda c: c.replace('td.k::after, table.ix.ix > tbody > tr.r > td.k > .z::before { display: none; }', 'td.k::after { display: none; }', 1)),
+    # The empty lines of a cell (bN).
+    ('no generated empty line', lambda c: re.sub(r'  \.ix \.k\.b3::after \{ content: [^}]*\}\n', '', c, count=1)),
+    ('empty lines that keep their height', lambda c: re.sub(r'(\.ix \.k\.b3::after \{ margin-top: [^;]*; margin-top: [^;]*;) margin-bottom: [^;]*; margin-bottom: [^;]*;',
+                                                             r'\1', c, count=1)),
+    ('empty lines that take back too little', lambda c: c.replace('margin-bottom: max(calc(3 * -1.25em), calc(3 * -1.25em));',
+                                                                   'margin-bottom: max(calc(2 * -1.25em), calc(2 * -1.25em));', 1)),
+    ('empty lines in KOReader', lambda c: c.replace('table.ix.ix > tbody > tr.r > td.k::after, table.ix.ix > tbody > tr.r > td.k > .z::before {', 'table.ix.ix > tbody > tr.r > td.k > .z::before {', 1)),
+    ('switched empty lines in a later block', lambda c: re.sub(r'(  \.ix \.k\.w25\.b3::after \{[^}]*\}\n)(.*?)(\n@media screen and \(orientation: portrait\) \{\n)',
+                                                               r'\2\3\1', c, count=1, flags=re.S)),
 ]
 
 
@@ -1260,6 +1302,10 @@ ONLINE_MUTATIONS = [
     ('no online pre-wrap', lambda c: c.replace('  .ix .k > .c { white-space: pre-wrap; }\n', '', 1)),
     ('lh units online', lambda c: c.replace('height: 1.25em; }', 'height: 1.25em; height: 1lh; }', 1)),
     ('an online grid cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-block; display: inline-grid; justify-items: stretch;', 1)),
+    ('no online line height on the text', lambda c: c.replace('  .ix .k > .c { line-height: 0; }\n', '', 1)),
+    ('no online line in the empty mark', lambda c: c.replace('  .ix .k > .z::before { content: "\\200B"; }\n', '', 1)),
+    ('no online generated empty line', lambda c: re.sub(r'  \.ix \.k\.b3::after \{ content: [^}]*\}\n', '', c, count=1)),
+    ('online empty lines that keep their height', lambda c: c.replace(' margin-bottom: calc(3 * -1.25em); }', ' }', 1)),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
     ('an online grid alignment', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),
     ('an online cell text that breaks anywhere', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; overflow-wrap: anywhere; }', 1)),
@@ -1285,6 +1331,20 @@ def cell_with_two_children(ix):
 
 def cell_with_loose_text(ix):
     first_cell(ix)[0].tail = 'x'
+
+
+def wrong_empty_lines(ix):
+    for node in ix.iter():
+        if 'b3' in classes(node):
+            node.set('class', node.get('class').replace('b3', 'b2'))
+            return
+
+
+def no_empty_lines(ix):
+    for node in ix.iter():
+        if 'b3' in classes(node):
+            node.set('class', ' '.join(name for name in classes(node) if name != 'b3'))
+            return
 
 
 def move_rows_up(ix):
@@ -1315,6 +1375,8 @@ MARKUP_MUTATIONS = [
     ('a row after the tbody', row_after_tbody),
     ('a cell with two children', cell_with_two_children),
     ('a cell with loose text', cell_with_loose_text),
+    ('a cell with the wrong count of empty lines', wrong_empty_lines),
+    ('a cell without its empty lines', no_empty_lines),
 ]
 
 

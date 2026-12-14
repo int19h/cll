@@ -271,7 +271,21 @@ module InterlinearReflow
       # widths comes from the regular face of the row.
       '.ix .r.j .k > .c { font-style: italic; }',
       '.ix .r.g .k > .c { font-weight: bold; }',
+      # The italic or bold text has other font metrics than the regular
+      # strut of its cell. With the line height of the row, its inline box
+      # would reach past the strut, and each line of the text would grow a
+      # little: by half a pixel a line in Firefox and WebKit with some
+      # fonts. The rows lie over each other and grow by different amounts,
+      # so a long example drifts apart. With no line height of its own, the
+      # text has an inline box of no height on its baseline, and the strut
+      # alone gives the height of each line.
+      '.ix .k > .c { line-height: 0; }',
       ".ix .k > .z { display: inline-block; vertical-align: top; #{strut} }",
+      # An empty inline block has its baseline at its bottom edge. A reader
+      # that places it on the baseline of its line (Apple Books) would raise
+      # the line. A zero-width space gives the mark a line box, so its
+      # baseline is the baseline of a line.
+      '.ix .k > .z::before { content: "\\200B"; }',
       # A comment of an itemized example was a paragraph, and is a span in
       # the box. master.css sets a span.comment smaller and upright, so the
       # comment takes the size and the style of its row again, as in the
@@ -552,8 +566,9 @@ module InterlinearReflow
       'table.ix.ix > tbody > tr.r { display: table-row; float: none; margin: 0; }',
       'table.ix.ix > tbody > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; ' \
       'text-align: left; }',
-      # The empty lines of a cell (bN) belong to the layout only.
-      'table.ix.ix > tbody > tr.r > td.k::after { display: none; }',
+      # The empty lines of a cell (bN) and the line of the empty mark belong
+      # to the layout only.
+      'table.ix.ix > tbody > tr.r > td.k::after, table.ix.ix > tbody > tr.r > td.k > .z::before { display: none; }',
       'table.ix.ix > tbody > tr.x { display: table-row; }',
       'table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }'
     ]

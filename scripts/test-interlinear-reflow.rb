@@ -602,8 +602,11 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '.ix .k > .c { pointer-events: auto; }'
     # The generated content stands in a block that Kindle does not read.
     assert_includes css, "@media not amzn-kf8 {\n  .ix.ix::after { content: \"\"; display: block; clear: both; }\n" \
+                         "  .ix .k > .z::before { content: \"\\200B\"; }\n" \
                          "  .ix .k.b3::after { content: \"\\200B\"; display: block; }\n}\n"
-    assert_equal 2, css.scan('content:').length
+    assert_equal 3, css.scan('content:').length
+    # The text has no line height of its own: the strut gives each line.
+    assert_includes css, '  .ix .k > .c { line-height: 0; }'
     # The empty lines of a cell: one line box 3 lines below the text, and
     # margins that take back its height. The switch reads the state from
     # the width of the cell content (wN ch + 0.4em when paired).
@@ -611,7 +614,7 @@ class StylesheetTest < Minitest::Test
                          'margin-bottom: max(calc(3 * -1.25em), calc(3 * -1.25em)); margin-bottom: max(calc(3 * -1lh), calc(3 * -1lh)); }'
     assert_includes css, '.ix .k.w25.b3::after { margin-top: max(calc(clamp(0px, clamp(-1px, (100% - 2.5ch - 0.2em) * 9999, 1px) * 9999, ' \
                          '3 * 1.25em) - 1.25em), -1.25em);'
-    assert_includes css, '  table.ix.ix > tbody > tr.r > td.k::after { display: none; }'
+    assert_includes css, '  table.ix.ix > tbody > tr.r > td.k::after, table.ix.ix > tbody > tr.r > td.k > .z::before { display: none; }'
     assert_includes css, "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
     # One tbody around the rows: each rule names the rows through it.
     assert_includes css, "table.ix > tbody { display: block; display: contents; }\n"
@@ -649,6 +652,8 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '.ix .k.w25.b3::after { margin-top: calc(clamp(0px, clamp(-1px, (100% - 2.5ch - 0.2em) * 9999, 1px) * 9999, ' \
                          '3 * 1.25em) - 1.25em); margin-bottom: calc(0px - clamp(0px, clamp(-1px, (100% - 2.5ch - 0.2em) * 9999, 1px) * 9999, 3 * 1.25em)); }'
     assert_includes css, '.ix .k.b3::after { content: "\\200B"; display: block; }'
+    assert_includes css, '.ix .k > .c { line-height: 0; }'
+    assert_includes css, '.ix .k > .z::before { content: "\\200B"; }'
     refute_includes css, 'cre-dom-version'
     refute_includes css, '@supports'
     refute_includes css, 'amzn-kf8'

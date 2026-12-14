@@ -648,12 +648,10 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '.ix .k > .c { white-space: pre-wrap; }'
     assert_includes css, '.ix.s .k { padding-right: 0.15em; }'
     assert_includes css, '.ix .k > .c .comment { font-size: inherit; font-style: inherit; }'
-    assert_includes css, '.ix .k.b3::after { margin-top: calc(2 * 1.25em); margin-bottom: calc(3 * -1.25em); }'
-    assert_includes css, '.ix .k.w25.b3::after { margin-top: calc(clamp(0px, clamp(-1px, (100% - 2.5ch - 0.2em) * 9999, 1px) * 9999, ' \
-                         '3 * 1.25em) - 1.25em); margin-bottom: calc(0px - clamp(0px, clamp(-1px, (100% - 2.5ch - 0.2em) * 9999, 1px) * 9999, 3 * 1.25em)); }'
-    assert_includes css, '.ix .k.b3::after { content: "\\200B"; display: block; }'
+    # The empty lines and the line of the empty mark are for the ePub only.
+    refute_includes css, '::after { margin'
+    refute_includes css, 'content: "\\200B"'
     assert_includes css, '.ix .k > .c { line-height: 0; }'
-    assert_includes css, '.ix .k > .z::before { content: "\\200B"; }'
     refute_includes css, 'cre-dom-version'
     refute_includes css, '@supports'
     refute_includes css, 'amzn-kf8'

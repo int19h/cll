@@ -151,7 +151,7 @@ node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-scr
 
 Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs` tests the layout of the examples with word-by-word glosses that wrap. Each example is a box of word rows. The rows lie over each other, or, where a column is too narrow, they stand below each other. The test takes a mode, an engine (`chromium`, `webkit` or `firefox`), and one or more built pages. It serves each EPUB page as XHTML, as a reader parses it. The comment at the top of the script lists the options of each mode.
 
-- `layout`: every box is in the state that its rules give. The cells, texts, borders, and copy order are right, and each cell is an inline block with its text on the baseline. A pointer at each text hits that text.
+- `layout`: every box is in the state that its rules give. The cells, texts, borders, and copy order are right, the copy holds no generated empty line, and each cell is an inline block with its text on the baseline. A pointer at each text hits that text.
 - `pagebreak`: the page in columns of a fixed height. No page edge cuts a cell, no gloss is on another page than its word, and no example of the picture captions page is split, unless the example is taller than a page.
 - `switch`: the four tests of the size switch, on an EPUB page.
 - `font`: every cell text 8 percent wider than the build measured.

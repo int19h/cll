@@ -284,8 +284,9 @@ module InterlinearReflow
       # An empty inline block has its baseline at its bottom edge. A reader
       # that places it on the baseline of its line (Apple Books) would raise
       # the line. A zero-width space gives the mark a line box, so its
-      # baseline is the baseline of a line.
-      '.ix .k > .z::before { content: "\\200B"; }',
+      # baseline is the baseline of a line. The online edition needs no such
+      # line, as it needs no empty lines (see blank_rules).
+      *(edition == :online ? [] : ['.ix .k > .z::before { content: "\\200B"; }']),
       # A comment of an itemized example was a paragraph, and is a span in
       # the box. master.css sets a span.comment smaller and upright, so the
       # comment takes the size and the style of its row again, as in the
@@ -361,16 +362,20 @@ module InterlinearReflow
   # each other, and 0 where they share one place. The width of its content
   # is then wN ch or wN ch + 0.4em. A cell of a box with one row has no width
   # class, and its padding is always the room of its row.
+  #
+  # The empty lines are for readers of the ePub that place a cell by its last
+  # line (Apple Books). The online edition has none: a browser places the
+  # cell by vertical-align, and Firefox does not find a phrase of several
+  # words across a cell whose generated line holds text.
   def blank_rules(usage, edition)
-    lh = edition != :online
+    return [] if edition == :online
+
     line = em(Config::LINE_HEIGHT_EM)
-    forms = lambda do |&value|
-      [value.call(line)] + (lh ? [value.call('1lh')] : [])
-    end
+    forms = ->(&value) { [value.call(line), value.call('1lh')] }
     declare = ->(name, values) { values.map { |value| "#{name}: #{value};" }.join(' ') }
     # In the ePub, each length stands in max() for Kindle, with a lower
     # bound that the value never goes below.
-    bound = ->(value, floor) { lh ? "max(#{value}, #{floor})" : value }
+    bound = ->(value, floor) { "max(#{value}, #{floor})" }
     rules = usage.blanks.map(&:last).uniq.sort.map do |count|
       top = forms.call { |unit| bound.call("calc(#{count - 1} * #{unit})", '0px') }
       bottom = forms.call { |unit| bound.call("calc(#{count} * -#{unit})", "calc(#{count} * -#{unit})") }

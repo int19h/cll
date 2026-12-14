@@ -19,9 +19,9 @@
 #     limit, and measures each cell in Linux Libertine.
 #   - It writes the classes of the layout: rf, s, mM and the size classes on
 #     the table, w, o, dR-A and eR-B on a word row, the width class, nN and
-#     bN on a word cell, x on another row, rfw on the wrapper, online rfo on
-#     each div.informaltable or div.table around the wrapper, and in the
-#     ePub rfe on each div.example around it.
+#     (in the ePub) bN on a word cell, x on another row, rfw on the wrapper,
+#     online rfo on each div.informaltable or div.table around the wrapper,
+#     and in the ePub rfe on each div.example around it.
 # A table with content that the measuring code does not know stays plain.
 #
 # restructure! then replaces each table of the layout with a box of the
@@ -723,9 +723,10 @@ module InterlinearReflow
         names << "w#{widths[column]}" unless single
         count = [measured[index][column].length, 1].max
         names << "n#{count}" if count > 1
-        # bN: the cell has N text lines fewer than its row. Its generated
-        # empty lines put its last line box on the last line of the row.
-        names << "b#{lines[index] - count}" if lines[index] > count
+        # bN (ePub only): the cell has N text lines fewer than its row. Its
+        # generated empty lines put its last line box on the last line of
+        # the row.
+        names << "b#{lines[index] - count}" if edition == :epub && lines[index] > count
         add_class(cell, *names) unless names.empty?
       end
     end

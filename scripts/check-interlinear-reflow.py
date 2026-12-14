@@ -572,10 +572,17 @@ def check_css(css, edition):
             for d in declarations(r):
                 if d.lower_name not in allowed:
                     faults.append(f'a rule sets {d.lower_name} on {CELL_KINDS[kind]}: {part.strip()}')
-    # The empty lines of a cell (bN): a block after the text with one line
-    # box, whose margins take back its height. Each bN of a margin rule has
-    # the generated line in the block of the generated content.
-    generated_block = [('media', ONLINE_MEDIA)] if edition == 'online' else [('media', 'not amzn-kf8')]
+    # The empty lines of a cell (bN, ePub only): a block after the text with
+    # one line box, whose margins take back its height. Each bN of a margin
+    # rule has the generated line in the block of the generated content.
+    # Online there are none: Firefox does not find a phrase of several words
+    # across a cell whose generated line holds text.
+    generated_block = [('media', 'not amzn-kf8')]
+    if edition == 'online':
+        for r, w in all_rules(rule_list(css)):
+            for part in text(r.prelude).split(','):
+                if re.search(r'\.k(\.[\w-]+)*::after\Z|\.z::before\Z', part.strip()):
+                    faults.append(f'{part.strip()}: an online generated line in a cell')
     lines_of = {}
     for r, w in rules:
         if w != generated_block:
@@ -623,8 +630,8 @@ def check_css(css, edition):
                                      '.ix.ix::after', 'content', '""'):
         faults.append('the block @media not amzn-kf8 lacks the clearing rule of the box')
     # The empty mark has a line box, so its baseline is the baseline of a
-    # line.
-    if not has([(r, w) for r, w in rules if w == generated_block], '.ix .k > .z::before', 'content', '"\u200b"'):
+    # line (ePub only).
+    if edition == 'epub' and not has([(r, w) for r, w in rules if w == generated_block], '.ix .k > .z::before', 'content', '"\u200b"'):
         faults.append('the empty mark .z has no generated line (.ix .k > .z::before)')
     # A text line height that is not 0 lets the text grow its lines.
     for r, w in all_rules(rule_list(css)):
@@ -750,11 +757,13 @@ def check_box(ix, epub):
                 continue
             lines = [int(name[1:]) for name in names if re.fullmatch(r'n\d+', name)] or [1]
             blank = [int(name[1:]) for name in names if re.fullmatch(r'b\d+', name)] or [0]
+            if blank[0] and not epub:
+                faults.append(f'an online cell with the empty lines b{blank[0]}')
             counted.append((lines[0], blank[0]))
         if counted:
             most = max(lines for lines, _ in counted)
             for lines, blank in counted:
-                if lines + blank != most:
+                if epub and lines + blank != most:
                     faults.append(f'a cell of {lines} lines has {blank} empty lines in a row of {most} lines')
         for position, cell in enumerate(row):
             cell_names = classes(cell)
@@ -1303,9 +1312,8 @@ ONLINE_MUTATIONS = [
     ('lh units online', lambda c: c.replace('height: 1.25em; }', 'height: 1.25em; height: 1lh; }', 1)),
     ('an online grid cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-block; display: inline-grid; justify-items: stretch;', 1)),
     ('no online line height on the text', lambda c: c.replace('  .ix .k > .c { line-height: 0; }\n', '', 1)),
-    ('no online line in the empty mark', lambda c: c.replace('  .ix .k > .z::before { content: "\\200B"; }\n', '', 1)),
-    ('no online generated empty line', lambda c: re.sub(r'  \.ix \.k\.b3::after \{ content: [^}]*\}\n', '', c, count=1)),
-    ('online empty lines that keep their height', lambda c: c.replace(' margin-bottom: calc(3 * -1.25em); }', ' }', 1)),
+    ('online empty lines', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k.b3::after { content: "\\200B"; display: block; }', 1)),
+    ('an online line in the empty mark', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k > .z::before { content: "\\200B"; }', 1)),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
     ('an online grid alignment', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),
     ('an online cell text that breaks anywhere', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; overflow-wrap: anywhere; }', 1)),
@@ -1387,6 +1395,15 @@ def markup_self_test():
         (ix,) = boxes(root)
         if check_box(ix, edition == 'epub'):
             failures.append(f'{edition}: the correct box fails: {check_box(ix, edition == "epub")[:3]}')
+    # An online cell with empty lines.
+    root = ElementTree.fromstring(sample_stylesheet('online', 'page'))
+    (ix,) = boxes(root)
+    cell = next(node for node in ix.iter() if 'k' in classes(node))
+    cell.set('class', cell.get('class') + ' b1')
+    if not check_box(ix, False):
+        failures.append('markup: an online cell with empty lines: the check accepts it')
+    else:
+        print(f'rejects (markup): an online cell with empty lines: {check_box(ix, False)[0]}')
     # A box inside a table cell, and caption lists of a wrong form.
     root = ElementTree.fromstring(sample_stylesheet('epub', 'page'))
     (ix,) = boxes(root)

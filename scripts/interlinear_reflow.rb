@@ -18,8 +18,8 @@
 #     holds paragraphs), breaks a cell text that is wider than the line
 #     limit, and measures each cell in Linux Libertine.
 #   - It writes the classes of the layout: rf, s, mM and the size classes on
-#     the table, w, o, dR-A and eR-B on a word row, the width class and nN
-#     on a word cell, x on another row, rfw on the wrapper, online rfo on
+#     the table, w, o, dR-A and eR-B on a word row, the width class, nN and
+#     bN on a word cell, x on another row, rfw on the wrapper, online rfo on
 #     each div.informaltable or div.table around the wrapper, and in the
 #     ePub rfe on each div.example around it.
 # A table with content that the measuring code does not know stays plain.
@@ -36,7 +36,7 @@
 #     starts with one td.kr that spans all word rows. A row of full width is
 #     tr.x > td with a colspan.
 # A word row has the class j (Lojban) or g (gloss), f on each word row but
-# the last, and its room classes. A cell keeps its width class and nN. The
+# the last, and its room classes. A cell keeps its width class, nN and bN. The
 # box keeps s, mM and the size classes. An empty cell holds span.z.
 require 'nokogiri'
 
@@ -721,8 +721,11 @@ module InterlinearReflow
       cells(row).each_with_index do |cell, column|
         names = []
         names << "w#{widths[column]}" unless single
-        count = measured[index][column].length
+        count = [measured[index][column].length, 1].max
         names << "n#{count}" if count > 1
+        # bN: the cell has N text lines fewer than its row. Its generated
+        # empty lines put its last line box on the last line of the row.
+        names << "b#{lines[index] - count}" if lines[index] > count
         add_class(cell, *names) unless names.empty?
       end
     end

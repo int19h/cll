@@ -26,7 +26,7 @@ module InterlinearReflow
 
   # The layout classes that the pages use.
   class Usage
-    attr_reader :widths, :rooms, :groups, :plain, :tables
+    attr_reader :widths, :rooms, :groups, :plain, :tables, :blanks
 
     def initialize
       @widths = Set.new
@@ -36,6 +36,9 @@ module InterlinearReflow
       @groups = Hash.new { |hash, key| hash[key] = Set.new }
       @plain = []
       @tables = 0
+      # The empty lines of the cells: [W, N] for a cell of width class W
+      # with N lines fewer than its row, and [nil, N] in a box of one row.
+      @blanks = Set.new
     end
 
     def add_document(document, name)
@@ -71,9 +74,14 @@ module InterlinearReflow
           next if cell_classes == ['kr'] && cell.name == 'td'
           raise Error, "#{name}: a cell of class #{cell_classes.join(' ')} in an example" unless cell_classes.include?('k')
 
+          width = cell_classes.grep(/\Aw\d+\z/).first&.delete_prefix('w')&.to_i
           (cell_classes - ['k']).each do |cls|
             case cls
             when /\Aw(\d+)\z/ then @widths << $1.to_i
+            when /\Ab(\d+)\z/
+              raise Error, "#{name}: a cell of #{$1} empty lines in a row without room below" unless below
+
+              @blanks << [width, $1.to_i]
             when /\An(\d+)\z/
               raise Error, "#{name}: a cell of #{$1} lines in a row without room below" unless below
 
@@ -323,12 +331,58 @@ module InterlinearReflow
     ]
   end
 
+  # The empty lines of a cell with fewer text lines than its row (class
+  # bN). Apple Books places an inline-block cell by the baseline of its last
+  # line box, whatever its vertical-align, so a cell with fewer lines would
+  # stand lower than the other cells of its row. A block after the text
+  # (::after) holds one line box, N lines below the last text line. Its
+  # margins take back its height, so the cell keeps the height that its
+  # padding gives it, also in a reader without generated content.
+  #
+  # Where the rows stand below each other, the room padding is 0, and the
+  # block moves up onto the last text line, so nothing changes there. A
+  # margin of the block can not see the width of the row, so the switch
+  # reads the state from the width of the cell: the switch rules give a cell
+  # of a width class a right padding of 0.4em where the rows stand below
+  # each other, and 0 where they share one place. The width of its content
+  # is then wN ch or wN ch + 0.4em. A cell of a box with one row has no width
+  # class, and its padding is always the room of its row.
+  def blank_rules(usage, edition)
+    lh = edition != :online
+    line = em(Config::LINE_HEIGHT_EM)
+    forms = lambda do |&value|
+      [value.call(line)] + (lh ? [value.call('1lh')] : [])
+    end
+    declare = ->(name, values) { values.map { |value| "#{name}: #{value};" }.join(' ') }
+    rules = usage.blanks.map(&:last).uniq.sort.map do |count|
+      top = forms.call { |unit| "max(calc(#{count - 1} * #{unit}), 0px)" }
+      bottom = forms.call { |unit| "max(calc(#{count} * -#{unit}), calc(#{count} * -#{unit}))" }
+      ".ix .k.b#{count}::after { #{declare.call('margin-top', top)} #{declare.call('margin-bottom', bottom)} }"
+    end
+    rules += usage.blanks.reject { |width, _| width.nil? }.sort.map do |width, count|
+      size = number(width.to_f / Config::WIDTH_STEPS_PER_CH)
+      value = "(100% - #{size}ch - #{em(Config::CELL_PADDING_EM / 2)})"
+      gain = Config::SWITCH_GAIN
+      room = ->(unit) { "clamp(0px, clamp(-1px, #{value} * #{gain}, 1px) * #{gain}, #{count} * #{unit})" }
+      top = forms.call { |unit| "max(calc(#{room.call(unit)} - #{unit}), -#{unit})" }
+      bottom = forms.call { |unit| "max(calc(0px - #{room.call(unit)}), calc(#{count} * -#{unit}))" }
+      ".ix .k.w#{width}.b#{count}::after { #{declare.call('margin-top', top)} #{declare.call('margin-bottom', bottom)} }"
+    end
+    counts = usage.blanks.map(&:last).uniq.sort
+    return rules if counts.empty?
+
+    # A zero-width space: the line box has no width, so it does not widen a
+    # cell without a width class.
+    rules << "#{counts.map { |count| ".ix .k.b#{count}::after" }.join(', ')} { content: \"\\200B\"; display: block; }"
+  end
+
   # The rules for the widths, the room and the size switch.
   def size_rules(usage, edition)
     rules = usage.widths.sort.map do |width|
       size = number(width.to_f / Config::WIDTH_STEPS_PER_CH)
       ".ix .k.w#{width} { width: calc(#{size}ch + #{cell_padding} + 2px); }"
     end
+    rules += blank_rules(usage, edition)
     rules += room_rules('.ix', usage.rooms, lh: edition != :online) { |value| room_padding("calc(#{value})") }
     m_groups = sorted_groups(usage, /\Am\d+\z/)
     if edition == :online
@@ -495,6 +549,8 @@ module InterlinearReflow
       'table.ix.ix > tbody > tr.r { display: table-row; float: none; margin: 0; }',
       'table.ix.ix > tbody > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; ' \
       'text-align: left; }',
+      # The empty lines of a cell (bN) belong to the layout only.
+      'table.ix.ix > tbody > tr.r > td.k::after { display: none; }',
       'table.ix.ix > tbody > tr.x { display: table-row; }',
       'table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }'
     ]

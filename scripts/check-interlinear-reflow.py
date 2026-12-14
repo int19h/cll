@@ -672,8 +672,8 @@ def check_css(css, edition):
         want = blank_margins(count, width)
         if got != want:
             wrong = [f'{n}: {v}' for n, v in got if (n, v) not in want] or ['a margin is missing']
-            faults.append(f'{selector}: the margins are not those of {count} empty lines'
-                          f'{"" if width is None else f" in a cell of w{width}"}: {wrong[0]}')
+            faults.append(f'{selector}: the margins differ from those that the generator writes for b{count}'
+                          f'{"" if width is None else f" in w{width}"}: {wrong[0]}')
     for count in lines_of:
         if not any(text(r.prelude) == f'.ix .k.b{count}::after' for r, _ in blank_rules):
             faults.append(f'.ix .k.b{count}::after: generated lines without the margins that take back their height')
@@ -1383,7 +1383,7 @@ MUTATIONS = [
     ('a switched room of 2 lines for b3', lambda c: re.sub(r'(\.ix \.k\.w25\.b3::after \{ margin-top: max\(calc\(clamp\([^;]*?), 3 \* 1\.25em\)',
                                                            r'\1, 2 * 1.25em)', c, count=1)),
     ('the generated empty line is not a block', lambda c: c.replace('display: block; min-height: max(1.25em, 0px);', 'display: inline; min-height: max(1.25em, 0px);', 1)),
-    ('every switched margin-top is the room, without one line less', lambda c: c.replace(') - 1.25em), -1.25em)', '), -1.25em)').replace(') - 1lh), -1lh)', '), -1lh)')),
+    ('every switched margin-top is the room, without one line less', lambda c: c.replace(') - 1.25em), -1.25em)', ')), -1.25em)').replace(') - 1lh), -1lh)', ')), -1lh)')),
     ('a switch that tests 100% - 0ch', lambda c: re.sub(r'(\.ix \.k\.w25\.b3::after \{[^}]*\})', lambda m: m.group(1).replace('2.5ch', '0ch'), c, count=1)),
     ('every plain margin-bottom takes back one line more', lambda c: re.sub(
         r'(\.ix \.k\.b(\d+)::after \{ margin-top: [^;]*; margin-top: [^;]*; )margin-bottom: max\(calc\(\d+ \* -1\.25em\), calc\(\d+ \* -1\.25em\)\);',

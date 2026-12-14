@@ -212,6 +212,12 @@ each with a tolerance of 0.02em:
 - Where the rows lie over each other, the text of a row starts above the
   bottom of the text over it.
 
+A reader can lay out a document that runs a script differently from one
+without scripts. Apple Books does: it places the cells of a row whose cells
+have different line counts differently in the probe pages. So the probe's
+faults for such rows are not evidence about the book itself. Compare those
+rows in the built EPUB, which runs no script.
+
 The copy is a test tool. The release build does not make it.
 
 ```sh

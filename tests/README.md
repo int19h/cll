@@ -158,7 +158,7 @@ Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs`
 - `narrow`: text columns from 0 to 9.6em.
 - `noclamp`: a browser without `clamp()`, where the rows always lie over each other.
 - `moves`: the cells that extra rules move. With `--against=nolh`, the cells of the full stylesheet against the stylesheet without its `lh` units.
-- `find`: the phrase search of the browser finds a word and a phrase of the Lojban row inside an example. WebKit must find a phrase in both editions, and Firefox online.
+- `find`: the phrase search of the browser finds a word and a phrase of the Lojban row inside an example. WebKit must find a phrase in both editions, and Firefox online. With `--every`, each engine must find each phrase in both editions. Use it for a phrase inside one cell, such as a phrase across a forced break of a long cell text.
 - `captions`: the page of picture captions. In the EPUB, each label stands above its caption. Online, the layout table keeps its columns.
 - `fallback`: an EPUB page as Kindle, KOReader, Google Play Books, and Google Play Books on iOS read it.
 - `htmlparse`: each EPUB page parsed as XHTML and as HTML gives the same layout.
@@ -185,6 +185,37 @@ done
 ```
 
 The CI job builds other fixture chapters in the same command. The `switch`, `font`, `narrow`, and `noclamp` modes do not run in CI. Run them, and the other modes, on the pages of a full build when you change the layout.
+
+#### Reader models E1 and E2
+
+Every mode takes `--reader=E1` or `--reader=E2`. Each adds rules before `--css` that make a desktop engine place the cells as Apple Books does:
+
+- E1 forces each cell (`.ix .k`) to be an inline block on the baseline. A browser places a cell by its `vertical-align`. Apple Books places an inline-block cell by the baseline of its last line box, whatever `vertical-align` says. In a row whose cells have different line counts, a cell with fewer lines then sits lower than its neighbours, unless the build gives it empty lines (the `bN` classes of the EPUB).
+- E2 is E1, and it also forces the empty mark of an empty cell (`.ix .k > .z`) onto the baseline. An empty inline block has its baseline at its bottom edge, so without its generated line the mark raises its line.
+
+The models cover the placement of a cell only. They do not model the line spacing or the fonts of a reader. The reader probe below can not show this class of faults, because Apple Books lays out a document that runs a script differently.
+
+The `interlinear-reader-model` CI job builds chapters 1 and 5 with the fixture chapter and runs these commands:
+
+```sh
+./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' chapters/01.xml chapters/05.xml tests/fixtures/interlinear-reflow-chapter.xml
+reflow=chapter-interlinear-reflow-test.html
+for browser in chromium webkit; do
+  node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" \
+    build/epub/section-captions.html build/epub/section-ke-grouping.html \
+    --reader=E2 --fonts=book,wide --sizes=100,125 --widths=320,390 --pointer=none
+done
+for browser in chromium webkit firefox; do
+  node tests/browser-interlinear-reflow.cjs find "$browser" \
+    build/xhtml_section_chunks/section-captions.html build/epub/section-captions.html \
+    '--phrases=The-previous-sentence' --every
+  node tests/browser-interlinear-reflow.cjs find "$browser" \
+    build/xhtml_section_chunks/section-me-selbri.html build/epub/section-me-selbri.html \
+    '--phrases=cusku be do' --every
+done
+```
+
+The pages hold rows whose cells have different line counts (the picture captions page, section 1.7, and section 5.5), and phrases across a forced break of a long cell text. The build breaks such a text with an empty `span.fb` and a generated line feed, so the text stays one run for search, copy, and screen readers.
 
 ### Reader probe for interlinear examples
 

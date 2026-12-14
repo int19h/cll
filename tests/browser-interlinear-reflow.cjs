@@ -6,6 +6,9 @@
 // (.k). The rows lie over each other ("paired"), or, where a column is too
 // narrow, the rows stand below each other ("below").
 //
+// Every mode takes --reader=E1 or --reader=E2: rules that force the cells
+// onto the baseline, as Apple Books places them (see READERS below).
+//
 // MODE is one of:
 //   layout    The layout test: every box is in the state that its rule
 //             gives, and its cells, texts, borders and copy order are right.
@@ -44,7 +47,10 @@
 //   find      The phrase search of the browser (window.find) finds a word
 //             and a phrase of the Lojban row inside an example: a phrase in
 //             WebKit in both editions, and online in Firefox.
-//             Options: --phrases=PHRASE|PHRASE --css=RULES.
+//             Options: --phrases=PHRASE|PHRASE --css=RULES. With --every,
+//             each engine must find each phrase in both editions: for a
+//             phrase inside one cell, such as a phrase across a forced
+//             break of a long cell text.
 //   captions  Spec test 21, the page of picture captions. In the ePub, the
 //             blocks of its list (div.rfl): each label stands above its
 //             caption, no cell of an example is cut, and no example stands
@@ -1190,7 +1196,7 @@ async function find(browser, engine, files, options, report) {
       // A phrase of several words crosses cells. WebKit (the engine of
       // Apple Books) must find it in both editions, Firefox online.
       const several = phrase.trim().includes(' ');
-      const must = !several || engine === 'webkit' || (!isEpubPage(file) && engine === 'firefox');
+      const must = options.every || !several || engine === 'webkit' || (!isEpubPage(file) && engine === 'firefox');
       report.note(`${engine} ${file.split('/').pop()} "${phrase}": ${hits} hits in examples`);
       if (must && !hits) faults.push(`no hit for "${phrase}" in an example`);
     }
@@ -1596,8 +1602,23 @@ async function htmlparse(browser, engine, files, options, report) {
   }
 }
 
+// Models of a reader's layout, added before --css. E1: each cell is an
+// inline block on the baseline, whatever vertical-align says, so the
+// reader places it by the baseline of its last line box. E2: E1, and the
+// empty mark of an empty cell on the baseline too. Apple Books places a
+// cell so.
+const READERS = {
+  E1: '.ix .k { vertical-align: baseline !important; display: inline-block !important; }',
+  E2: '.ix .k { vertical-align: baseline !important; display: inline-block !important; } ' +
+      '.ix .k > .z { vertical-align: baseline !important; }',
+};
+
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
+  if (options.reader !== undefined) {
+    assert(READERS[options.reader], `--reader=${options.reader}: not one of ${Object.keys(READERS).join(', ')}`);
+    options.css = READERS[options.reader] + ' ' + (options.css || '');
+  }
   const [mode, engine, ...paths] = positional;
   const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,

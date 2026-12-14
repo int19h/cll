@@ -134,6 +134,15 @@ This section lists its checks of the examples with word-by-word glosses.
 | Interlinear layout rules | The guard of the layout rules, on the stylesheet of each edition | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/xhtml_no_chunks/final.css online` and `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/epub/final.css epub` |
 | Interlinear browser tests | The layout, page breaks, word cards, phrase search, picture captions, reader emulations, HTML parse, and `lh` units of the fixture examples, in Chromium and WebKit | `node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE...` (see [tests/README.md](../tests/README.md#interlinear-examples)) |
 
+## interlinear-reader-model
+
+This job builds chapters 1 and 5 with the interlinear fixture chapter, in both HTML editions and the ePub. [tests/README.md](../tests/README.md#reader-models-e1-and-e2) describes the reader models and the commands.
+
+| Check | What it tests | Command |
+| --- | --- | --- |
+| Interlinear cells as Apple Books places them | The layout test under the reader model E2 (each cell and each empty mark on the baseline), on the fixture, the picture captions page, and section 5.5, in Chromium and WebKit | `node tests/browser-interlinear-reflow.cjs layout ENGINE PAGE... --reader=E2` |
+| Phrase search across a forced break | Each engine finds "The-previous-sentence" and "cusku be do" in both editions, across the forced break of a long cell text, in Chromium, WebKit, and Firefox | `node tests/browser-interlinear-reflow.cjs find ENGINE PAGE... --every` |
+
 ## cmevla-dot-lint
 
 | Check | What it tests | Command |

@@ -230,7 +230,8 @@ class JoinTest < Minitest::Test
     left = 'div.rfd > div.informaltable > table, div.example-contents > div.informaltable > table, ' \
            "section > div.informaltable > table.interlinear-gloss { margin-left: 0; margin-right: 0; }\n"
     # At the top level, outside every block.
-    assert_includes epub, ".ix .kr { display: none; }\n#{blocks}#{left}@media not amzn-kf8 {\n"
+    fb = ".ix .k > .c .fb::before { content: \"\\A\"; content: \"\\A\" / \"\"; white-space: pre; }\n"
+    assert_includes epub, ".ix .kr { display: none; }\n#{blocks}#{left}#{fb}@media not amzn-kf8 {\n"
     refute_includes online, 'section > div.informaltable'
     # A cell is an inline block in both editions: a grid item is a block,
     # and Firefox and WebKit then find no phrase across cells. The text of a
@@ -605,10 +606,14 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '.ix.ix.m18 .k { padding-right: max(clamp(0em, 0.4em + clamp(-1px, (18ch + 0.8em + 6px - 100%) * 9999, 1px) * 9999, 0.4em), 0px) !important; }'
     assert_includes css, '.ix .r, .ix .k { pointer-events: none; }'
     assert_includes css, '.ix .k > .c { pointer-events: auto; }'
-    # The generated content stands in a block that Kindle does not read.
+    # The forced break stands at the top level, once, so that each reader
+    # with generated content breaks the line. The other generated content
+    # stands in a block that Kindle does not read.
+    fb = ".ix .k > .c .fb::before { content: \"\\A\"; content: \"\\A\" / \"\"; white-space: pre; }\n"
+    assert_includes css, "\n#{fb}@media not amzn-kf8 {\n"
+    assert_equal 1, css.scan('.fb::before').length
     assert_includes css, "@media not amzn-kf8 {\n  .ix.ix::after { content: \"\"; display: block; clear: both; }\n" \
                          "  .ix .k > .z::before { content: \"\\200B\"; content: \"\\200B\" / \"\"; }\n" \
-                         "  .ix .k > .c .fb::before { content: \"\\A\"; content: \"\\A\" / \"\"; white-space: pre; }\n" \
                          "  .ix .k.b3::after { content: \"\\200B\"; content: \"\\200B\" / \"\"; display: block; " \
                          "min-height: max(1.25em, 0px); min-height: max(1lh, 0px); }\n}\n"
     assert_equal 7, css.scan('content:').length

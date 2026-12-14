@@ -483,7 +483,12 @@ def check_css(css, edition):
         if any(d.lower_name == 'white-space' and text(d.value) == 'pre-wrap' for d in decls):
             faults.append(f'{selector}: white-space: pre-wrap in the ePub')
         # The ePub guards.
-        if generated and heads != [('media', 'not amzn-kf8')]:
+        if generated and selector == BREAK_RULE:
+            # The forced break stands at the top level, so that every
+            # reader with generated content breaks the line, Kindle too.
+            if heads:
+                faults.append(f'{selector}: the forced break stands inside {heads}, not at the top level')
+        elif generated and heads != [('media', 'not amzn-kf8')]:
             faults.append(f'{selector}: content outside @media not amzn-kf8')
         if not_kindle and not generated:
             faults.append(f'{selector}: a rule without generated content in @media not amzn-kf8')
@@ -688,10 +693,15 @@ def check_css(css, edition):
     if edition == 'epub' and not any(text(r.prelude) == '.ix .k > .z::before' and silent_content(r, '"\u200b"')
                                      for r, w in rules if w == generated_block):
         faults.append('the empty mark .z has no generated line (.ix .k > .z::before)')
-    # The forced break of a long cell text: a line feed in span.fb, in the
-    # block of the generated content.
+    # The forced break of a long cell text: a line feed in span.fb. In the
+    # ePub it stands at the top level, once: each reader that knows
+    # generated content breaks the line, as at a br. Online it stands in the
+    # block of the edition.
+    break_block = [] if edition == 'epub' else [('media', first_media)]
+    if sum(1 for r, _ in rules if text(r.prelude) == BREAK_RULE) > 1:
+        faults.append(f'{BREAK_RULE}: more than one rule of the forced break')
     if not any(text(r.prelude) == BREAK_RULE and silent_content(r, '"\\A "') and has([(r, w)], BREAK_RULE, 'white-space', 'pre')
-               for r, w in rules if w == generated_block):
+               for r, w in rules if w == break_block):
         faults.append(f'no forced break: {BREAK_RULE} {{ content: "\\A"; content: "\\A" / ""; white-space: pre }} is missing')
     # A text line height that is not 0 lets the text grow its lines.
     for r, w in all_rules(rule_list(css)):
@@ -1389,12 +1399,17 @@ MUTATIONS = [
         r'(\.ix \.k\.b(\d+)::after \{ margin-top: [^;]*; margin-top: [^;]*; )margin-bottom: max\(calc\(\d+ \* -1\.25em\), calc\(\d+ \* -1\.25em\)\);',
         lambda m: m.group(1) + f'margin-bottom: max(calc({int(m.group(2)) + 1} * -1.25em), calc({int(m.group(2)) + 1} * -1.25em));', c)),
     # The forced break of a long cell text.
-    ('no forced break', lambda c: c.replace('  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '', 1)),
-    ('a forced break without pre', lambda c: c.replace('.fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', '.fb::before { content: "\\A"; content: "\\A" / ""; }', 1)),
-    ('a forced break without alternative text', lambda c: c.replace('.fb::before { content: "\\A"; content: "\\A" / "";', '.fb::before { content: "\\A";', 1)),
-    ('a forced break as a block', lambda c: c.replace('.fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', '.fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; display: block; }', 1)),
-    ('a forced break for Kindle', lambda c: c.replace('  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '', 1)
-                                                  .replace('.ix .k > .c { line-height: 0; }', '.ix .k > .c { line-height: 0; }\n  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', 1)),
+    ('no forced break', lambda c: c.replace('\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '\n', 1)),
+    ('a forced break without pre', lambda c: c.replace('.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', '.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }'.replace(' white-space: pre;', ''), 1)),
+    ('a forced break without alternative text', lambda c: c.replace('.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', '.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }'.replace(' content: "\\A" / "";', ''), 1)),
+    ('a forced break as a block', lambda c: c.replace('.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', '.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }'.replace(' }', ' display: block; }'), 1)),
+    ('a forced break inside @media not amzn-kf8', lambda c: c.replace('\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '\n', 1)
+                                                         .replace('@media not amzn-kf8 {\n', '@media not amzn-kf8 {\n  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', 1)),
+    ('a forced break inside @media amzn-kf8', lambda c: c.replace('\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '\n', 1)
+                                                     .replace('@media amzn-kf8 {\n', '@media amzn-kf8 {\n  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', 1)),
+    ('a forced break in the first block', lambda c: c.replace('\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '\n', 1)
+                                                 .replace('.ix .k > .c { line-height: 0; }', '.ix .k > .c { line-height: 0; }\n  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', 1)),
+    ('a second forced break', lambda c: c.replace('\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', 1)),
     ('switched empty lines in a later block', lambda c: re.sub(r'(  \.ix \.k\.w25\.b3::after \{[^}]*\}\n)(.*?)(\n@media screen and \(orientation: portrait\) \{\n)',
                                                                r'\2\3\1', c, count=1, flags=re.S)),
 ]

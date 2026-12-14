@@ -290,7 +290,7 @@ module InterlinearReflow
       # A forced break of a long cell text: an empty span.fb with a line
       # feed. The text stays one run, so a search, a copy and a screen
       # reader get each phrase across the break.
-      %(.ix .k > .c .fb::before { #{silent('"\\A"')} white-space: pre; }),
+      %(#{FORCED_BREAK} { #{silent('"\\A"')} white-space: pre; }),
       # A comment of an itemized example was a paragraph, and is a span in
       # the box. master.css sets a span.comment smaller and upright, so the
       # comment takes the size and the style of its row again, as in the
@@ -494,6 +494,8 @@ module InterlinearReflow
   # The rules with generated content. If Kindle can read them, Amazon
   # delivers the book as fixed pages, so in the ePub they stand in a block
   # that Kindle does not read.
+  # The forced break is the one exception (see stylesheet): it stands at
+  # the top level, as the br that it replaces reached every reader.
   def generated?(rule) = rule.match?(/::(after|before)\b[^{]*\{[^}]*\bcontent:/)
 
   # The whole stylesheet of an edition.
@@ -509,8 +511,12 @@ module InterlinearReflow
       return css
     end
 
-    generated = structure.select { |rule| generated?(rule) }
-    structure = (structure - generated).map { |rule| epub_rule(rule) }
+    # The forced break stands at the top level: each reader that knows
+    # generated content breaks the line, as it did at a br. The other
+    # generated content stands in a block that Kindle does not read.
+    forced_break = structure.select { |rule| rule.start_with?(FORCED_BREAK) }
+    generated = structure.select { |rule| generated?(rule) } - forced_break
+    structure = (structure - generated - forced_break).map { |rule| epub_rule(rule) }
     # Every rule that a reader needs stands in "@media screen": some readers
     # drop each @supports block and each "@media not" block.
     css << block(Config::BLOCKS[0][:media], wrapper_rules(edition) + structure)
@@ -559,6 +565,7 @@ module InterlinearReflow
     # table keeps the class interlinear-gloss: a box does not have it.
     css << 'div.rfd > div.informaltable > table, div.example-contents > div.informaltable > table, ' \
            "section > div.informaltable > table.interlinear-gloss { margin-left: 0; margin-right: 0; }\n"
+    forced_break.each { |rule| css << "#{rule}\n" }
     css << block('not amzn-kf8', generated)
     css << block('amzn-kf8', kindle_rules)
     css << block(KOREADER_MEDIA, koreader_rules)
@@ -566,6 +573,9 @@ module InterlinearReflow
   end
 
   ONLINE_MEDIA = 'screen, print'
+
+  # The selector of the forced break of a long cell text.
+  FORCED_BREAK = '.ix .k > .c .fb::before'
 
   # The media feature -cr-max-cre-dom-version is known only to the engine
   # of KOReader (crengine), and its own epub.css uses it. The value is

@@ -47,7 +47,7 @@ SIZES = {'width', 'min-width', 'max-width', 'height', 'min-height', 'max-height'
          'padding-top', 'padding-bottom'}
 BOX_CLASS = re.compile(r'\A(s|m\d+|[ghk]\d+-\d+)\Z')
 ROOM_CLASS = re.compile(r'\A[de]\d+-\d+\Z')
-CELL_CLASS = re.compile(r'\A[wn]\d+\Z')
+CELL_CLASS = re.compile(r'\A[wnb]\d+\Z')
 # The classes of the old table. None of them may reach the new box: the
 # rules of the site for them would apply to the new cells.
 OLD_CLASSES = {'interlinear-gloss', 'interlinear-gloss-itemized', 'jbo', 'gloss', 'rf', 'rfs', 'w', 'o'}
@@ -91,6 +91,7 @@ KOREADER_RULES = [('table.ix.ix', 'display', 'table'), ('table.ix.ix', 'border-c
                   ('table.ix.ix > tbody > tr.r', 'display', 'table-row'), ('table.ix.ix > tbody > tr.r', 'float', 'none'),
                   ('table.ix.ix > tbody > tr.r > td.k', 'display', 'table-cell'),
                   ('table.ix.ix > tbody > tr.r > td.k', 'padding', '0.2em 0.4em'),
+                  ('table.ix.ix > tbody > tr.r > td.k::after', 'display', 'none'),
                   ('table.ix.ix > tbody > tr.x', 'display', 'table-row'),
                   ('table.ix.ix > tbody > tr.x > td', 'display', 'table-cell')]
 # In the ePub, a tbody holds the rows of a box, so an XHTML parser and an
@@ -567,6 +568,38 @@ def check_css(css, edition):
             for d in declarations(r):
                 if d.lower_name not in allowed:
                     faults.append(f'a rule sets {d.lower_name} on {CELL_KINDS[kind]}: {part.strip()}')
+    # The empty lines of a cell (bN): a block after the text with one line
+    # box, whose margins take back its height. Each bN of a margin rule has
+    # the generated line in the block of the generated content.
+    generated_block = [('media', ONLINE_MEDIA)] if edition == 'online' else [('media', 'not amzn-kf8')]
+    lines_of = {}
+    for r, w in rules:
+        if w != generated_block:
+            continue
+        values = {d.lower_name: text(d.value) for d in declarations(r)}
+        if values.get('content') == '"\u200b"' and values.get("display") == "block":
+            for part in text(r.prelude).split(','):
+                found = re.fullmatch(r'\.ix \.k\.b(\d+)::after', part.strip())
+                if found:
+                    lines_of[int(found[1])] = True
+    blank_rules = [(r, w) for r, w in rules if re.search(r'\.b\d+::after\Z', text(r.prelude)) and
+                   'content' not in [d.lower_name for d in declarations(r)]]
+    for r, w in blank_rules:
+        selector = text(r.prelude)
+        count = int(re.search(r'\.b(\d+)::after\Z', selector)[1])
+        if w != [('media', first_media)]:
+            faults.append(f'{selector}: the margins of the empty lines stand outside the first block')
+        if count not in lines_of:
+            faults.append(f'{selector}: no generated line for the class b{count}')
+        names = [d.lower_name for d in declarations(r)]
+        if 'margin-top' not in names or 'margin-bottom' not in names:
+            faults.append(f'{selector}: the empty lines lack a margin that takes back their height')
+        for d in declarations(r):
+            if d.lower_name == 'margin-bottom' and not re.search(rf'(?<![\d.]){count} \* -|0px - clamp\(', text(d.value)):
+                faults.append(f'{selector}: margin-bottom {text(d.value)} does not take back {count} lines')
+    for count in lines_of:
+        if not any(text(r.prelude) == f'.ix .k.b{count}::after' for r, _ in blank_rules):
+            faults.append(f'.ix .k.b{count}::after: generated lines without the margins that take back their height')
     # Online, an outer table keeps its rows and columns.
     if edition == 'online' and any(text(r.prelude) == OUTER_STACK for r, _ in rules):
         faults.append('the online stylesheet stacks the rows of an outer table')
@@ -681,6 +714,21 @@ def check_box(ix, epub):
             faults.append('the class f is not on each word row but the last')
         if (row.text or '') or any(cell.tail for cell in row):
             faults.append('white space or text between the cells of a row')
+        # The text lines of each cell (nN, else 1) and its empty lines (bN)
+        # add up to the lines of the row.
+        counted = []
+        for cell in row:
+            names = classes(cell)
+            if 'k' not in names:
+                continue
+            lines = [int(name[1:]) for name in names if re.fullmatch(r'n\d+', name)] or [1]
+            blank = [int(name[1:]) for name in names if re.fullmatch(r'b\d+', name)] or [0]
+            counted.append((lines[0], blank[0]))
+        if counted:
+            most = max(lines for lines, _ in counted)
+            for lines, blank in counted:
+                if lines + blank != most:
+                    faults.append(f'a cell of {lines} lines has {blank} empty lines in a row of {most} lines')
         for position, cell in enumerate(row):
             cell_names = classes(cell)
             if cell_names == ['kr']:

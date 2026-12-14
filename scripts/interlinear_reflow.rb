@@ -832,7 +832,7 @@ module InterlinearReflow
 
   BOX_CLASS = /\A(s|m\d+|[ghk]\d+-\d+)\z/
   ROOM_CLASS = /\A[de]\d+-\d+\z/
-  CELL_CLASS = /\A[wn]\d+\z/
+  CELL_CLASS = /\A[wnb]\d+\z/
 
   def restructure_table!(table, edition)
     epub = edition == :epub

@@ -30,7 +30,9 @@
 //             of a layout table, so neither applies there. --variant=playbooks
 //             drops each @supports block, as Play Books does.
 //   switch    The four tests of the size switch. PAGE is an ePub page.
-//   font      Every cell text 8 percent wider than measured.
+//             Options: --css=RULES.
+//   font      Every cell text 8 percent wider than measured. Options:
+//             --css=RULES.
 //   narrow    Text columns from 0 to 9.6em.
 //   noclamp   A browser without clamp(): the rows are always paired.
 //   moves     The cells that the rules of --css=RULES move: none may move,
@@ -974,7 +976,7 @@ async function switchTests(browser, engine, files, options, report) {
     // without @supports) and with the width half.
     for (const [variant, halves] of [['playbooks', 'both'], ['full', 'width']]) {
       for (const [width, height, sw, sh] of windows) for (const size of sizes) {
-        const {context, page} = await openPage(browser, file, {width, height, variant, screen: {width: sw, height: sh}, extraCss: sizeCss(size)});
+        const {context, page} = await openPage(browser, file, {width, height, variant, screen: {width: sw, height: sh}, extraCss: sizeCss(size) + (options.css || '')});
         const result = await page.evaluate(({halves}) => {
           const faults = [];
           const device = matchMedia('(max-device-width: 500px)').matches;
@@ -1005,7 +1007,7 @@ async function switchTests(browser, engine, files, options, report) {
     }
     // (b) and (c): widths at, near and above the threshold.
     for (const [variant, halves] of [['playbooks', 'both'], ['full', 'width']]) {
-      const {context, page} = await openPage(browser, file, {width: 1400, height: 1000, variant});
+      const {context, page} = await openPage(browser, file, {width: 1400, height: 1000, variant, extraCss: options.css || ''});
       const result = await page.evaluate(({halves}) => {
         const faults = [];
         let runs = 0;
@@ -1049,7 +1051,7 @@ async function switchTests(browser, engine, files, options, report) {
     }
     // (d) A reader without @supports: only the window height changes.
     for (const [width, heights] of [[390, [700, 760, 844, 900, 1200]], [844, [300, 390, 500, 600, 800]]]) for (const size of sizes) {
-      const {context, page} = await openPage(browser, file, {width, height: heights[0], variant: 'playbooks', screen: {width, height: heights[2]}, extraCss: sizeCss(size)});
+      const {context, page} = await openPage(browser, file, {width, height: heights[0], variant: 'playbooks', screen: {width, height: heights[2]}, extraCss: sizeCss(size) + (options.css || '')});
       const shots = [];
       for (const height of heights) {
         await page.setViewportSize({width, height});
@@ -1071,7 +1073,7 @@ async function switchTests(browser, engine, files, options, report) {
 async function font(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,600,1000').map(Number);
   for (const file of files) {
-    const {context, page} = await openPage(browser, file, {width: widths[0]});
+    const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: options.css || ''});
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
       await fontsLoaded(page);

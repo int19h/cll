@@ -427,6 +427,10 @@ class LayoutTest < Minitest::Test
     assert_includes classes_of(cell), 'n4'
     assert_equal %w[jbo w e1-4], classes_of(jbo)
     assert_equal %w[gloss w o d1-1 e0-3], classes_of(gloss)
+    # The other cells of the gloss row get the empty lines up to the four
+    # lines of the row. The Lojban row has one line, so no empty lines.
+    assert_equal [%w[b3], %w[n4], %w[b3]], R.cells(gloss).map { |c| classes_of(c).grep(/\A[nb]\d/) }
+    assert(R.cells(jbo).none? { |c| classes_of(c).any? { |name| name.match?(/\Ab\d/) } })
   end
 
   def test_a_long_cell_without_a_break_place_stays_on_one_line
@@ -597,8 +601,17 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '.ix .r, .ix .k { pointer-events: none; }'
     assert_includes css, '.ix .k > .c { pointer-events: auto; }'
     # The generated content stands in a block that Kindle does not read.
-    assert_includes css, "@media not amzn-kf8 {\n  .ix.ix::after { content: \"\"; display: block; clear: both; }\n}\n"
-    assert_equal 1, css.scan('content:').length
+    assert_includes css, "@media not amzn-kf8 {\n  .ix.ix::after { content: \"\"; display: block; clear: both; }\n" \
+                         "  .ix .k.b3::after { content: \"\\200B\"; display: block; }\n}\n"
+    assert_equal 2, css.scan('content:').length
+    # The empty lines of a cell: one line box 3 lines below the text, and
+    # margins that take back its height. The switch reads the state from
+    # the width of the cell content (wN ch + 0.4em when paired).
+    assert_includes css, '.ix .k.b3::after { margin-top: max(calc(2 * 1.25em), 0px); margin-top: max(calc(2 * 1lh), 0px); ' \
+                         'margin-bottom: max(calc(3 * -1.25em), calc(3 * -1.25em)); margin-bottom: max(calc(3 * -1lh), calc(3 * -1lh)); }'
+    assert_includes css, '.ix .k.w25.b3::after { margin-top: max(calc(clamp(0px, clamp(-1px, (100% - 2.5ch - 0.2em) * 9999, 1px) * 9999, ' \
+                         '3 * 1.25em) - 1.25em), -1.25em);'
+    assert_includes css, '  table.ix.ix > tbody > tr.r > td.k::after { display: none; }'
     assert_includes css, "table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }\n"
     # One tbody around the rows: each rule names the rows through it.
     assert_includes css, "table.ix > tbody { display: block; display: contents; }\n"
@@ -632,6 +645,10 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '.ix .k > .c { white-space: pre-wrap; }'
     assert_includes css, '.ix.s .k { padding-right: 0.15em; }'
     assert_includes css, '.ix .k > .c .comment { font-size: inherit; font-style: inherit; }'
+    assert_includes css, '.ix .k.b3::after { margin-top: calc(2 * 1.25em); margin-bottom: calc(3 * -1.25em); }'
+    assert_includes css, '.ix .k.w25.b3::after { margin-top: calc(clamp(0px, clamp(-1px, (100% - 2.5ch - 0.2em) * 9999, 1px) * 9999, ' \
+                         '3 * 1.25em) - 1.25em); margin-bottom: calc(0px - clamp(0px, clamp(-1px, (100% - 2.5ch - 0.2em) * 9999, 1px) * 9999, 3 * 1.25em)); }'
+    assert_includes css, '.ix .k.b3::after { content: "\\200B"; display: block; }'
     refute_includes css, 'cre-dom-version'
     refute_includes css, '@supports'
     refute_includes css, 'amzn-kf8'

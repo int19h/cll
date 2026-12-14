@@ -354,9 +354,12 @@ module InterlinearReflow
       [value.call(line)] + (lh ? [value.call('1lh')] : [])
     end
     declare = ->(name, values) { values.map { |value| "#{name}: #{value};" }.join(' ') }
+    # In the ePub, each length stands in max() for Kindle, with a lower
+    # bound that the value never goes below.
+    bound = ->(value, floor) { lh ? "max(#{value}, #{floor})" : value }
     rules = usage.blanks.map(&:last).uniq.sort.map do |count|
-      top = forms.call { |unit| "max(calc(#{count - 1} * #{unit}), 0px)" }
-      bottom = forms.call { |unit| "max(calc(#{count} * -#{unit}), calc(#{count} * -#{unit}))" }
+      top = forms.call { |unit| bound.call("calc(#{count - 1} * #{unit})", '0px') }
+      bottom = forms.call { |unit| bound.call("calc(#{count} * -#{unit})", "calc(#{count} * -#{unit})") }
       ".ix .k.b#{count}::after { #{declare.call('margin-top', top)} #{declare.call('margin-bottom', bottom)} }"
     end
     rules += usage.blanks.reject { |width, _| width.nil? }.sort.map do |width, count|
@@ -364,8 +367,8 @@ module InterlinearReflow
       value = "(100% - #{size}ch - #{em(Config::CELL_PADDING_EM / 2)})"
       gain = Config::SWITCH_GAIN
       room = ->(unit) { "clamp(0px, clamp(-1px, #{value} * #{gain}, 1px) * #{gain}, #{count} * #{unit})" }
-      top = forms.call { |unit| "max(calc(#{room.call(unit)} - #{unit}), -#{unit})" }
-      bottom = forms.call { |unit| "max(calc(0px - #{room.call(unit)}), calc(#{count} * -#{unit}))" }
+      top = forms.call { |unit| bound.call("calc(#{room.call(unit)} - #{unit})", "-#{unit}") }
+      bottom = forms.call { |unit| bound.call("calc(0px - #{room.call(unit)})", "calc(#{count} * -#{unit})") }
       ".ix .k.w#{width}.b#{count}::after { #{declare.call('margin-top', top)} #{declare.call('margin-bottom', bottom)} }"
     end
     counts = usage.blanks.map(&:last).uniq.sort

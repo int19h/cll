@@ -139773,7 +139773,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>number word: number comma; thousands.</definition>
+      <definition>number word: thousands comma. Separates digits into groups of three, padding omitted leading digits of a group with zeros. At the start of the whole-number part, an understood pa precedes it, so ki'o alone means 1,000 and ki'o pa means 1,001.</definition>
       <definitionid>1715</definitionid>
       <glossword word="number comma"/>
     </valsi>
@@ -218638,7 +218638,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>spatial distance: at a medium distance from the reference point. A tagged sumti supplies the reference point.</definition>
+      <definition>spatial distance: at a medium distance from the reference point. A tagged sumti usually names a reference place and occasionally gives a measure of the distance.</definition>
       <definitionid>2314</definitionid>
       <glossword word="there at"/>
     </valsi>
@@ -220736,7 +220736,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>location tense distance: here at ... ; at or a very short/tiny distance from ...</definition>
+      <definition>spatial distance: at a short distance from the reference point, or at a tagged place. A tagged sumti usually names a reference place and occasionally gives a measure of the distance.</definition>
       <definitionid>2345</definitionid>
       <glossword word="here" sense="this location"/>
       <glossword word="here at"/>
@@ -223206,7 +223206,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>location tense distance: far from ... ; yonder at ... ; a long distance from ...</definition>
+      <definition>spatial distance: at a long distance from the reference point. A tagged sumti usually names a reference place and occasionally gives a measure of the distance.</definition>
       <definitionid>2363</definitionid>
       <glossword word="yonder at"/>
     </valsi>
@@ -228802,9 +228802,9 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense distance: medium distance in time.</definition>
+      <definition>temporal distance. In this edition, za means “some time away” from the reference point, leaving the magnitude open. The first edition read it as a medium distance in time. A tagged sumti gives a measure of the time gap or supplies the reference point.</definition>
       <definitionid>2387</definitionid>
-      <glossword word="medium time"/>
+      <glossword word="some time away"/>
     </valsi>
     <valsi word="za'a" type="cmavo">
       <selmaho>UI2</selmaho>
@@ -230543,9 +230543,9 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense interval: a medium length of time.</definition>
+      <definition>temporal interval. In this edition, ze'a means “for some time”, leaving the duration open. The first edition read it as a medium length of time.</definition>
       <definitionid>2396</definitionid>
-      <glossword word="medium time interval"/>
+      <glossword word="for some time"/>
     </valsi>
     <valsi word="ze'aba" type="cmavo-compound">
       <selmaho>ZEhA*</selmaho>
@@ -231831,7 +231831,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense distance: instantaneous-to-short distance in time.</definition>
+      <definition>temporal distance: at a short distance in time from the reference point. A tagged sumti gives a measure of the time gap or supplies the reference point.</definition>
       <definitionid>2409</definitionid>
       <glossword word="short time"/>
     </valsi>
@@ -233270,7 +233270,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense distance: long distance in time.</definition>
+      <definition>temporal distance: at a long distance in time from the reference point. A tagged sumti gives a measure of the time gap or supplies the reference point.</definition>
       <definitionid>2422</definitionid>
       <glossword word="long time"/>
     </valsi>

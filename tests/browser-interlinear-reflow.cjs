@@ -953,7 +953,7 @@ async function pagebreak(browser, engine, files, options, report) {
         report.add(`${engine} ${file.split('/').pop()} ${options.variant || 'full'} ${size}% shift ${shift}`, result.faults);
         known += result.known;
       }
-      if (known) report.note(`KNOWN ${known} faults inside a layout table that Firefox does not split, or on a page under 10.2em: ${file.split('/').pop()} ${size}%`);
+      if (known) report.note(`KNOWN ${known} faults inside a layout table that Firefox does not split, on a page under 10.2em, or in a captions example taller than a page: ${file.split('/').pop()} ${size}%`);
     }
     await context.close();
   }

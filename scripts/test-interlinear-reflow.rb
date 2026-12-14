@@ -420,7 +420,12 @@ class LayoutTest < Minitest::Test
     jbo, gloss = rows_of(node)
     cell = R.cells(gloss)[1]
     assert_equal long, cell.text
-    lines = cell.at_css('span.c').children.slice_when { |a, _| a.name == 'br' }.map { |part| part.reject { |n| n.name == 'br' }.map(&:text).join }
+    fb = ->(n) { n.element? && n['class'] == 'fb' }
+    lines = cell.at_css('span.c').children.slice_when { |a, _| fb.call(a) }.map { |part| part.reject(&fb).map(&:text).join }
+    # Each break is an empty span.fb, not a br: the text stays one run.
+    assert_nil cell.at_css('br')
+    assert_equal 3, cell.css('span.fb').length
+    assert(cell.css('span.fb').all? { |n| n.children.empty? })
     assert_equal ['one-or-more-', 'specific-things-', 'each-of-which-I-', 'describe-as'], lines
     fonts = R::Fonts.new
     lines.each { |line| assert_operator fonts.text_ch(line, :bold), :<=, 20.0 }
@@ -437,7 +442,7 @@ class LayoutTest < Minitest::Test
     word = 'a' * 60
     _, node, = layout([['jbo', %w[mi]], ['gloss', [word]]])
     cell = R.cells(rows_of(node)[1])[0]
-    assert_nil cell.at_css('br')
+    assert_nil cell.at_css('span.fb')
     refute(classes_of(cell).any? { |name| name.start_with?('n') })
   end
 
@@ -446,7 +451,7 @@ class LayoutTest < Minitest::Test
     _, node, = layout([['jbo', %w[mi]], ['gloss', [text]]])
     span = R.cells(rows_of(node)[1])[0].at_css('span.c')
     assert_equal text, span.text
-    parts = span.children.reject { |n| n.name == 'br' }.map(&:text)
+    parts = span.children.reject { |n| n.element? && n['class'] == 'fb' }.map(&:text)
     assert_equal ['aaaaaaaaaaaaa/', 'bbbbbbbbbbbbb ', 'ccccccccccccccc'], parts
   end
 
@@ -491,11 +496,11 @@ class LayoutTest < Minitest::Test
     _, node, plain = layout([['jbo', %w[ma]], ['gloss', [text]]])
     assert_empty plain
     keep = R.cells(rows_of(node)[1])[0].at_css('span.math-keep')
-    assert_equal 1, keep.css('br').length
+    assert_equal 1, keep.css('span.fb').length
     assert_equal 'what-is-in-the-', keep.children.first.text
     spaced = "<span class=\"math-keep\">#{'a' * 12} #{'b' * 12}</span>"
     _, node, = layout([['jbo', %w[ma]], ['gloss', [spaced]]])
-    assert_nil R.cells(rows_of(node)[1])[0].at_css('br')
+    assert_nil R.cells(rows_of(node)[1])[0].at_css('span.fb')
   end
 
   def test_mathml_place_names_are_known
@@ -602,9 +607,11 @@ class StylesheetTest < Minitest::Test
     assert_includes css, '.ix .k > .c { pointer-events: auto; }'
     # The generated content stands in a block that Kindle does not read.
     assert_includes css, "@media not amzn-kf8 {\n  .ix.ix::after { content: \"\"; display: block; clear: both; }\n" \
-                         "  .ix .k > .z::before { content: \"\\200B\"; }\n" \
-                         "  .ix .k.b3::after { content: \"\\200B\"; display: block; }\n}\n"
-    assert_equal 3, css.scan('content:').length
+                         "  .ix .k > .z::before { content: \"\\200B\"; content: \"\\200B\" / \"\"; }\n" \
+                         "  .ix .k > .c .fb::before { content: \"\\A\"; content: \"\\A\" / \"\"; white-space: pre; }\n" \
+                         "  .ix .k.b3::after { content: \"\\200B\"; content: \"\\200B\" / \"\"; display: block; " \
+                         "min-height: max(1.25em, 0px); min-height: max(1lh, 0px); }\n}\n"
+    assert_equal 7, css.scan('content:').length
     # The text has no line height of its own: the strut gives each line.
     assert_includes css, '  .ix .k > .c { line-height: 0; }'
     # The empty lines of a cell: one line box 3 lines below the text, and
@@ -651,6 +658,8 @@ class StylesheetTest < Minitest::Test
     # The empty lines and the line of the empty mark are for the ePub only.
     refute_includes css, '::after { margin'
     refute_includes css, 'content: "\\200B"'
+    # The forced break of a long cell text, with an empty alternative text.
+    assert_includes css, '.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }'
     assert_includes css, '.ix .k > .c { line-height: 0; }'
     refute_includes css, 'cre-dom-version'
     refute_includes css, '@supports'
@@ -779,9 +788,10 @@ class RestructureTest < Minitest::Test
     cells = box.xpath('.//*[@class="c"]')
     assert_equal '<span class="quote">lo </span><em>nanmu</em> ', cells[0].children.map(&:to_xml).join
     gloss = cells[3].children.map(&:to_xml).join
-    assert_includes gloss, "<br/>", gloss
-    assert_match(%r{ <br/>}, gloss)
-    refute_match(%r{<br/> }, gloss)
+    assert_includes gloss, '<span class="fb"/>', gloss
+    refute_includes gloss, '<br'
+    assert_match(%r{ <span class="fb"/>}, gloss)
+    refute_match(%r{<span class="fb"/> }, gloss)
     cells.each { |c| refute_match(/[\n\r\u00a0]|  /, c.text) }
     assert_equal 'to someone by some standard of beauty and of taste ', gloss.gsub(/<[^>]+>/, '')
   end

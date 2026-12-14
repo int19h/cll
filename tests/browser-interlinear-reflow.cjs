@@ -409,8 +409,8 @@ window.__rf = (() => {
       const zwsp = text => (text.match(/\u200b/g) || []).length;
       const own = [...ix.querySelectorAll('.k > .c, .x')].reduce((sum, node) => sum + zwsp(node.textContent), 0);
       if (zwsp(raw) > own) fault('the copy holds a generated empty line');
-      // The rows in order. A forced break in a cell copies as a line break,
-      // so the comparison drops all white space. Chromium copies a MathML x
+      // The rows in order. The comparison drops all white space: a copy may
+      // hold a line break between the cells of a row. Chromium copies a MathML x
       // as the italic letter U+1D465, which NFKC turns back into x.
       const copied = raw.replace(/\s+/g, '');
       let at = 0;
@@ -1566,7 +1566,7 @@ async function htmlparse(browser, engine, files, options, report) {
               const font = parseFloat(getComputedStyle(text).fontSize);
               const tops = [...range.getClientRects()].filter(r => r.width > 0).map(r => r.top).sort((a, b) => a - b);
               for (let i = 0; i < tops.length; i++) if (!i || tops[i] - tops[i - 1] > 0.6 * font) lines++;
-              breaks = text.querySelectorAll('br').length;
+              breaks = text.querySelectorAll('.fb').length;
             }
             return {box: [q.left - o.left, q.top - o.top, q.width, q.height], lines, breaks,
               text: (k === ix ? 'the box: ' : k.classList.contains('x') ? 'a row of full width: ' : '') + k.textContent.trim().slice(0, 30)};

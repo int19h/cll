@@ -639,13 +639,16 @@ module InterlinearReflow
       lines.last.concat(piece)
     end
     # Insert the breaks from the end, so that earlier offsets stay valid.
+    # A break is an empty span.fb, and the stylesheet gives it a generated
+    # line feed. A br would end the text run, so a search, a copy or a
+    # screen reader would lose each phrase across the break.
     breaks.reverse_each do |item|
       text = item.node
       rest = text.content[(item.offset + 1)..]
       text.content = text.content[0..item.offset]
-      br = text.document.create_element('br')
-      text.add_next_sibling(br)
-      br.add_next_sibling(text.document.create_text_node(rest)) unless rest.empty?
+      mark = forced_break(text)
+      text.add_next_sibling(mark)
+      mark.add_next_sibling(text.document.create_text_node(rest)) unless rest.empty?
     end
     lines.map { |line| line_width(line) }
   end
@@ -927,6 +930,18 @@ module InterlinearReflow
     out
   end
 
+  # The forced break of a cell text: an empty span.fb.
+  def forced_break(node)
+    span = node.document.create_element('span')
+    span.namespace = node.parent.namespace
+    span['class'] = 'fb'
+    span
+  end
+
+  def forced_break?(node)
+    node.element? && node.name == 'span' && node['class'] == 'fb'
+  end
+
   def empty_cell(node)
     span = node.document.create_element('span')
     span.namespace = node.namespace
@@ -936,7 +951,7 @@ module InterlinearReflow
 
   # White space in the text of a cell, outside MathML: each run becomes one
   # space, also across the edges of inline elements, and the text has none
-  # at its start, at its end, or after a forced break (br). A no-break
+  # at its start, at its end, or after a forced break (span.fb). A no-break
   # space is white space here too: the cell has the width of its text and
   # the build sets each break, so a no-break space has no task left, and a
   # copied text with plain spaces works in more tools. The online cell text
@@ -947,7 +962,7 @@ module InterlinearReflow
       parent.children.each do |child|
         if child.text?
           pieces << child
-        elsif child.element? && child.name == 'br'
+        elsif forced_break?(child)
           pieces << :break
         elsif child.element? && child.namespace&.href != MATHML && !child.children.empty?
           walk.call(child)

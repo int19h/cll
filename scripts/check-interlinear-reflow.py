@@ -256,9 +256,55 @@ CELL_DECLARATIONS = {
     # content, ::before).
     'empty': {'display', 'height', 'vertical-align', 'content'},
     'inside': {'font-size', 'font-style', 'line-height', 'margin-top', 'margin-bottom', 'text-wrap-mode'},
+    # The forced break of a cell text: a generated line feed in an empty
+    # span.fb.
+    'break': {'content', 'white-space'},
 }
 CELL_TEXT_ONLINE = {'white-space'}
-CELL_KINDS = {'text': 'the text of a cell', 'empty': 'the empty mark of a cell', 'inside': 'a part of a cell text'}
+CELL_KINDS = {'text': 'the text of a cell', 'empty': 'the empty mark of a cell', 'inside': 'a part of a cell text',
+              'break': 'the forced break of a cell text'}
+# The rule of the forced break, in both editions.
+BREAK_RULE = '.ix .k > .c .fb::before'
+LINE_HEIGHT_EM = 1.25
+WIDTH_STEPS_PER_CH = 10
+SWITCH_GAIN = 9999
+HALF_CELL_PADDING = '0.2em'
+
+
+def css_number(value):
+    """A number as the generator writes it: two decimals at most, no
+    trailing zeros."""
+    out = re.sub(r'\.?0+\Z', '', f'{value:.2f}')
+    return '0' if out == '-0' else out
+
+
+def blank_margins(count, width=None):
+    """The margin declarations that the generator writes for the empty
+    lines bN of a cell, in the ePub: the em form, then the lh form, each in
+    max() with its floor. Without a width class, the paired rule: top
+    (count - 1) lines, bottom -count lines. With the width class wW, the
+    switch: top room - 1 line and bottom -room, with a room of count lines
+    where the rows lie over each other and 0 where they stand below each
+    other."""
+    out = []
+    units = [f'{css_number(LINE_HEIGHT_EM)}em', '1lh']
+    if width is None:
+        out += [('margin-top', f'max(calc({count - 1} * {u}), 0px)') for u in units]
+        out += [('margin-bottom', f'max(calc({count} * -{u}), calc({count} * -{u}))') for u in units]
+        return out
+    size = css_number(width / WIDTH_STEPS_PER_CH)
+    value = f'(100% - {size}ch - {HALF_CELL_PADDING})'
+    room = lambda u: f'clamp(0px, clamp(-1px, {value} * {SWITCH_GAIN}, 1px) * {SWITCH_GAIN}, {count} * {u})'
+    out += [('margin-top', f'max(calc({room(u)} - {u}), -{u})') for u in units]
+    out += [('margin-bottom', f'max(calc(0px - {room(u)}), calc({count} * -{u}))') for u in units]
+    return out
+
+
+def silent_content(r, value):
+    """A rule that gives the generated text value with an empty
+    alternative text: content value, then content value / ""."""
+    contents = [text(d.value) for d in declarations(r) if d.lower_name == 'content']
+    return contents == [value, f'{value} / ""']
 
 
 def cell_part(part):
@@ -268,6 +314,8 @@ def cell_part(part):
     if not compounds:
         return None
     cls = lambda compound, name: re.search(r'\.' + name + r'(?![\w-])', compound)
+    if re.search(r'\.fb::before\Z', compounds[-1]):
+        return 'break'
     if any(cls(c, 'c') or cls(c, 'z') for c in compounds[:-1]):
         return 'inside'
     if cls(compounds[-1], 'z'):
@@ -577,18 +625,29 @@ def check_css(css, edition):
     # rule has the generated line in the block of the generated content.
     # Online there are none: Firefox does not find a phrase of several words
     # across a cell whose generated line holds text.
-    generated_block = [('media', 'not amzn-kf8')]
+    generated_block = [('media', 'not amzn-kf8')] if edition == 'epub' else [('media', first_media)]
     if edition == 'online':
         for r, w in all_rules(rule_list(css)):
             for part in text(r.prelude).split(','):
                 if re.search(r'\.k(\.[\w-]+)*::after\Z|\.z::before\Z', part.strip()):
                     faults.append(f'{part.strip()}: an online generated line in a cell')
+    # Every generated text of a cell has an empty alternative text, so a
+    # screen reader says nothing for it.
+    for r, w in all_rules(rule_list(css)):
+        contents = [text(d.value) for d in declarations(r) if d.lower_name == 'content']
+        if contents and contents[0] not in ('""', 'none') and \
+                any(cell_part(part) or re.search(r'\.k[\w.-]*::after\Z', part.strip()) for part in text(r.prelude).split(',')):
+            if not silent_content(r, contents[0]):
+                faults.append(f'{text(r.prelude)}: generated text without an empty alternative text (content: X / "")')
     lines_of = {}
     for r, w in rules:
         if w != generated_block:
             continue
         values = {d.lower_name: text(d.value) for d in declarations(r)}
-        if values.get('content') == '"\u200b"' and values.get("display") == "block":
+        if silent_content(r, '"\u200b"') and values.get("display") == "block":
+            heights = [text(d.value) for d in declarations(r) if d.lower_name == 'min-height']
+            if heights != [f'max({css_number(LINE_HEIGHT_EM)}em, 0px)', 'max(1lh, 0px)']:
+                faults.append(f'{text(r.prelude)}: the generated empty line has no min-height of one line ({heights})')
             for part in text(r.prelude).split(','):
                 found = re.fullmatch(r'\.ix \.k\.b(\d+)::after', part.strip())
                 if found:
@@ -597,29 +656,24 @@ def check_css(css, edition):
                    'content' not in [d.lower_name for d in declarations(r)]]
     for r, w in blank_rules:
         selector = text(r.prelude)
-        count = int(re.search(r'\.b(\d+)::after\Z', selector)[1])
+        found = re.fullmatch(r'\.ix \.k(?:\.w(\d+))?\.b(\d+)::after', selector)
+        if not found:
+            faults.append(f'{selector}: a rule of empty lines with another selector')
+            continue
+        width, count = (int(found[1]) if found[1] else None), int(found[2])
         if w != [('media', first_media)]:
             faults.append(f'{selector}: the margins of the empty lines stand outside the first block')
         if count not in lines_of:
             faults.append(f'{selector}: no generated line for the class b{count}')
-        names = [d.lower_name for d in declarations(r)]
-        if 'margin-top' not in names or 'margin-bottom' not in names:
-            faults.append(f'{selector}: the empty lines lack a margin that takes back their height')
         # The line box stands count lines below the text, and the margins
-        # take back its whole height: top (count - 1) lines, bottom -count
-        # lines; switched, top room - 1 line and bottom -room, with a room
-        # of count lines.
-        switched = re.search(r'\.w\d+\.b\d+::after\Z', selector)
-        for d in declarations(r):
-            value = text(d.value)
-            if d.lower_name == 'margin-top':
-                good = re.search(rf'(?<![\d.]){count} \* 1', value) if switched else re.search(rf'calc\({count - 1} \* 1', value)
-                if not good:
-                    faults.append(f'{selector}: margin-top {value} does not put the line {count} lines down')
-            if d.lower_name == 'margin-bottom':
-                good = re.search(rf'0px - clamp\(.*(?<![\d.]){count} \* 1', value) if switched else re.search(rf'calc\({count} \* -1', value)
-                if not good:
-                    faults.append(f'{selector}: margin-bottom {value} does not take back {count} lines')
+        # take back its whole height. Each declaration must be the exact
+        # text of the generator for its width class and count.
+        got = [(d.lower_name, text(d.value)) for d in declarations(r)]
+        want = blank_margins(count, width)
+        if got != want:
+            wrong = [f'{n}: {v}' for n, v in got if (n, v) not in want] or ['a margin is missing']
+            faults.append(f'{selector}: the margins are not those of {count} empty lines'
+                          f'{"" if width is None else f" in a cell of w{width}"}: {wrong[0]}')
     for count in lines_of:
         if not any(text(r.prelude) == f'.ix .k.b{count}::after' for r, _ in blank_rules):
             faults.append(f'.ix .k.b{count}::after: generated lines without the margins that take back their height')
@@ -631,8 +685,14 @@ def check_css(css, edition):
         faults.append('the block @media not amzn-kf8 lacks the clearing rule of the box')
     # The empty mark has a line box, so its baseline is the baseline of a
     # line (ePub only).
-    if edition == 'epub' and not has([(r, w) for r, w in rules if w == generated_block], '.ix .k > .z::before', 'content', '"\u200b"'):
+    if edition == 'epub' and not any(text(r.prelude) == '.ix .k > .z::before' and silent_content(r, '"\u200b"')
+                                     for r, w in rules if w == generated_block):
         faults.append('the empty mark .z has no generated line (.ix .k > .z::before)')
+    # The forced break of a long cell text: a line feed in span.fb, in the
+    # block of the generated content.
+    if not any(text(r.prelude) == BREAK_RULE and silent_content(r, '"\\A "') and has([(r, w)], BREAK_RULE, 'white-space', 'pre')
+               for r, w in rules if w == generated_block):
+        faults.append(f'no forced break: {BREAK_RULE} {{ content: "\\A"; content: "\\A" / ""; white-space: pre }} is missing')
     # A text line height that is not 0 lets the text grow its lines.
     for r, w in all_rules(rule_list(css)):
         for part in text(r.prelude).split(','):
@@ -663,11 +723,13 @@ def nbsp_only(node):
 
 def html_text(node):
     """The text of an element outside MathML, in order. A formula reads as
-    M, and a forced break (br) as |."""
+    M, a forced break (an empty span.fb) as |, and a br as <br>."""
     if node.text:
         yield node.text
     for child in node:
         if child.tag == XHTML + 'br':
+            yield '<br>'
+        elif forced_break(child):
             yield '|'
         elif child.tag.startswith(XHTML):
             yield from html_text(child)
@@ -675,6 +737,11 @@ def html_text(node):
             yield 'M'
         if child.tail:
             yield child.tail
+
+
+def forced_break(node):
+    """A forced break of a cell text: an empty span.fb."""
+    return node.tag == XHTML + 'span' and classes(node) == ['fb']
 
 
 def layout_nodes(ix):
@@ -802,6 +869,13 @@ def check_box(ix, epub):
                     faults.append(f'a cell text has a no-break space: {whole!r}')
                 if re.search(r'\| |\A\|', whole):
                     faults.append(f'a cell text has a space after a forced break: {whole!r}')
+                # A br ends the text run: a search, a copy and a screen
+                # reader lose each phrase across it. The break is span.fb.
+                if '<br>' in whole:
+                    faults.append(f'a cell text has a br, not a forced break span.fb: {whole!r}')
+                for node in content.iter():
+                    if forced_break(node) and (node.text or len(node)):
+                        faults.append(f'a forced break span.fb is not empty: {whole!r}')
     # The cell td.kr: over each Lojban row and the gloss rows after it, or
     # over all word rows of a box with more than one Lojban row.
     if epub:
@@ -998,7 +1072,7 @@ def canon_content(cell):
         if node.text:
             kids.append(node.text)
         for child in node:
-            if local(child) == 'br' and child.get('class') is None:
+            if local(child) == 'span' and classes(child) == ['fb'] and not child.text and not len(child):
                 pass
             elif local(child) in ('span', 'div') and classes(child) in (['c'], ['z']):
                 kids.extend(children(child))
@@ -1292,7 +1366,8 @@ MUTATIONS = [
     ('no line height on the text', lambda c: c.replace('  .ix .k > .c { line-height: 0; }\n', '', 1)),
     ('the line height of the row on the text', lambda c: c.replace('.ix .k > .c { line-height: 0; }', '.ix .k > .c { line-height: 1.25em; }', 1)),
     ('a text line height in a later rule', lambda c: c.replace('  .ix .k > .c { pointer-events: auto; }\n', '  .ix .k > .c { pointer-events: auto; }\n  .ix .r.j .k > .c { line-height: normal; }\n', 1)),
-    ('no line in the empty mark', lambda c: c.replace('  .ix .k > .z::before { content: "\\200B"; }\n', '', 1)),
+    ('no line in the empty mark', lambda c: c.replace('  .ix .k > .z::before { content: "\\200B"; content: "\\200B" / ""; }\n', '', 1)),
+    ('a line of the empty mark without alternative text', lambda c: c.replace('.ix .k > .z::before { content: "\\200B"; content: "\\200B" / ""; }', '.ix .k > .z::before { content: "\\200B"; }', 1)),
     ('a line of the empty mark in KOReader', lambda c: c.replace('td.k::after, table.ix.ix > tbody > tr.r > td.k > .z::before { display: none; }', 'td.k::after { display: none; }', 1)),
     # The empty lines of a cell (bN).
     ('no generated empty line', lambda c: re.sub(r'  \.ix \.k\.b3::after \{ content: [^}]*\}\n', '', c, count=1)),
@@ -1301,6 +1376,25 @@ MUTATIONS = [
     ('empty lines that take back too little', lambda c: c.replace('margin-bottom: max(calc(3 * -1.25em), calc(3 * -1.25em));',
                                                                    'margin-bottom: max(calc(2 * -1.25em), calc(2 * -1.25em));', 1)),
     ('empty lines in KOReader', lambda c: c.replace('table.ix.ix > tbody > tr.r > td.k::after, table.ix.ix > tbody > tr.r > td.k > .z::before {', 'table.ix.ix > tbody > tr.r > td.k > .z::before {', 1)),
+    ('empty lines without alternative text', lambda c: c.replace('.ix .k.b3::after { content: "\\200B"; content: "\\200B" / "";', '.ix .k.b3::after { content: "\\200B";', 1)),
+    ('empty lines with only the alternative form', lambda c: c.replace('.ix .k.b3::after { content: "\\200B"; content: "\\200B" / "";', '.ix .k.b3::after { content: "\\200B" / "";', 1)),
+    ('empty lines without min-height', lambda c: c.replace(' min-height: max(1.25em, 0px); min-height: max(1lh, 0px); }', ' }', 1)),
+    # The five margin errors of the review: each must fail.
+    ('a switched room of 2 lines for b3', lambda c: re.sub(r'(\.ix \.k\.w25\.b3::after \{ margin-top: max\(calc\(clamp\([^;]*?), 3 \* 1\.25em\)',
+                                                           r'\1, 2 * 1.25em)', c, count=1)),
+    ('the generated empty line is not a block', lambda c: c.replace('display: block; min-height: max(1.25em, 0px);', 'display: inline; min-height: max(1.25em, 0px);', 1)),
+    ('every switched margin-top is the room, without one line less', lambda c: c.replace(') - 1.25em), -1.25em)', '), -1.25em)').replace(') - 1lh), -1lh)', '), -1lh)')),
+    ('a switch that tests 100% - 0ch', lambda c: re.sub(r'(\.ix \.k\.w25\.b3::after \{[^}]*\})', lambda m: m.group(1).replace('2.5ch', '0ch'), c, count=1)),
+    ('every plain margin-bottom takes back one line more', lambda c: re.sub(
+        r'(\.ix \.k\.b(\d+)::after \{ margin-top: [^;]*; margin-top: [^;]*; )margin-bottom: max\(calc\(\d+ \* -1\.25em\), calc\(\d+ \* -1\.25em\)\);',
+        lambda m: m.group(1) + f'margin-bottom: max(calc({int(m.group(2)) + 1} * -1.25em), calc({int(m.group(2)) + 1} * -1.25em));', c)),
+    # The forced break of a long cell text.
+    ('no forced break', lambda c: c.replace('  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '', 1)),
+    ('a forced break without pre', lambda c: c.replace('.fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', '.fb::before { content: "\\A"; content: "\\A" / ""; }', 1)),
+    ('a forced break without alternative text', lambda c: c.replace('.fb::before { content: "\\A"; content: "\\A" / "";', '.fb::before { content: "\\A";', 1)),
+    ('a forced break as a block', lambda c: c.replace('.fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', '.fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; display: block; }', 1)),
+    ('a forced break for Kindle', lambda c: c.replace('  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '', 1)
+                                                  .replace('.ix .k > .c { line-height: 0; }', '.ix .k > .c { line-height: 0; }\n  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', 1)),
     ('switched empty lines in a later block', lambda c: re.sub(r'(  \.ix \.k\.w25\.b3::after \{[^}]*\}\n)(.*?)(\n@media screen and \(orientation: portrait\) \{\n)',
                                                                r'\2\3\1', c, count=1, flags=re.S)),
 ]
@@ -1314,6 +1408,8 @@ ONLINE_MUTATIONS = [
     ('no online line height on the text', lambda c: c.replace('  .ix .k > .c { line-height: 0; }\n', '', 1)),
     ('online empty lines', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k.b3::after { content: "\\200B"; display: block; }', 1)),
     ('an online line in the empty mark', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k > .z::before { content: "\\200B"; }', 1)),
+    ('no online forced break', lambda c: c.replace('  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '', 1)),
+    ('an online forced break without alternative text', lambda c: c.replace('.fb::before { content: "\\A"; content: "\\A" / "";', '.fb::before { content: "\\A";', 1)),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
     ('an online grid alignment', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),
     ('an online cell text that breaks anywhere', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; overflow-wrap: anywhere; }', 1)),
@@ -1339,6 +1435,20 @@ def cell_with_two_children(ix):
 
 def cell_with_loose_text(ix):
     first_cell(ix)[0].tail = 'x'
+
+
+def first_break(ix):
+    return next(node for node in ix.iter() if forced_break(node))
+
+
+def br_break(ix):
+    node = first_break(ix)
+    node.tag = XHTML + 'br'
+    node.attrib.pop('class')
+
+
+def full_break(ix):
+    first_break(ix).text = '-'
 
 
 def wrong_empty_lines(ix):
@@ -1384,6 +1494,8 @@ MARKUP_MUTATIONS = [
     ('a cell with two children', cell_with_two_children),
     ('a cell with loose text', cell_with_loose_text),
     ('a cell with the wrong count of empty lines', wrong_empty_lines),
+    ('a br in place of a forced break', br_break),
+    ('a forced break with text', full_break),
     ('a cell without its empty lines', no_empty_lines),
 ]
 

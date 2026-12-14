@@ -286,7 +286,11 @@ module InterlinearReflow
       # the line. A zero-width space gives the mark a line box, so its
       # baseline is the baseline of a line. The online edition needs no such
       # line, as it needs no empty lines (see blank_rules).
-      *(edition == :online ? [] : ['.ix .k > .z::before { content: "\\200B"; }']),
+      *(edition == :online ? [] : [%(.ix .k > .z::before { #{silent('"\\200B"')} })]),
+      # A forced break of a long cell text: an empty span.fb with a line
+      # feed. The text stays one run, so a search, a copy and a screen
+      # reader get each phrase across the break.
+      %(.ix .k > .c .fb::before { #{silent('"\\A"')} white-space: pre; }),
       # A comment of an itemized example was a paragraph, and is a span in
       # the box. master.css sets a span.comment smaller and upright, so the
       # comment takes the size and the style of its row again, as in the
@@ -395,7 +399,11 @@ module InterlinearReflow
 
     # A zero-width space: the line box has no width, so it does not widen a
     # cell without a width class.
-    rules << "#{counts.map { |count| ".ix .k.b#{count}::after" }.join(', ')} { content: \"\\200B\"; display: block; }"
+    # The block is at least one line high: a reader that drops the zero-width
+    # space would give an empty block, whose margins would collapse through
+    # each other and take back one line too many.
+    rules << "#{counts.map { |count| ".ix .k.b#{count}::after" }.join(', ')} { #{silent('"\\200B"')} display: block; " \
+             "min-height: max(#{line}, 0px); min-height: max(1lh, 0px); }"
   end
 
   # The rules for the widths, the room and the size switch.
@@ -476,6 +484,12 @@ module InterlinearReflow
 
     "#{match[1]} { #{epub_declarations(match[2])}; }"
   end
+
+  # The declarations of a generated text: first the text alone, then the
+  # text with an empty alternative text, so that a screen reader says
+  # nothing for it. A reader that does not know the second form keeps the
+  # first.
+  def silent(text) = "content: #{text}; content: #{text} / \"\";"
 
   # The rules with generated content. If Kindle can read them, Amazon
   # delivers the book as fixed pages, so in the ePub they stand in a block

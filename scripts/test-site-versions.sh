@@ -718,7 +718,8 @@ done
 # #489). Pack the version as build-versions.sh does, unpack it elsewhere,
 # and resolve each local link of <version>/index.html there. A link must
 # name a file, because a browser shows a folder from disk as a listing.
-# The one link out of the archive is the site's list of all versions.
+# The one link out of the archive is the site's list of all versions, by
+# its absolute address.
 archive_links() { # <out-dir> <version>
   local x
   x="$(mktemp -d "$t/archive.XXXXXX")"
@@ -731,7 +732,11 @@ top = File.join(root, version)
 document = Nokogiri::HTML5(File.read(File.join(top, 'index.html')))
 document.css('a[href], link[href], img[src], script[src]').each do |node|
   ref = node['href'] || node['src']
-  next if ref.start_with?('#') || ref.match?(/\A[a-z][a-z0-9+.-]*:/i)
+  next if ref.start_with?('#')
+  if ref.match?(/\A[a-z][a-z0-9+.-]*:/i)
+    puts "external #{ref}"
+    next
+  end
   target = File.expand_path(ref.sub(/[?#].*\z/m, ''), top)
   if target != top && !target.start_with?("#{top}/")
     puts "outside #{ref}"
@@ -748,9 +753,10 @@ eq "archive start page links name files in the archive" \
   "$(printf '%s\n' 'file xhtml_section_chunks/index.html' 'file xhtml_no_chunks/index.html' \
     'file cll.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
     'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html' \
-    'outside ../')" \
+    "external $SITE_URL")" \
   "$links"
-eq "archive start page has no folder or missing links" "" "$(grep -v '^file \|^outside \.\./$' <<< "$links" || true)"
+eq "the site address is absolute" yes "$([[ "$SITE_URL" == https://*/ ]] && echo yes || echo no)"
+eq "archive start page has no folder or missing links" "" "$(grep -vFx "external $SITE_URL" <<< "$links" | grep -v '^file ' || true)"
 # Without an override, the source resolver still controls development builds.
 bs pdf
 eq "source resolver still controls builds without an override" 'prince source-version' "$(cat "$b/out/1.4-rc1/cll.pdf")"

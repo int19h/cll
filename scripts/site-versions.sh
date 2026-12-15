@@ -41,6 +41,11 @@ done
 unset site_entry
 SITE_ALL_FORMATS="$(IFS=,; echo "${SITE_FORMATS[*]}")"
 SITE_DEFAULT_FORMATS="html,epub,pdf"
+# The address of the site's list of all versions. The landing page of a
+# version is also the start page of its release archive, which a reader
+# opens from disk, so it links to the list by this absolute address
+# (issue #489).
+SITE_URL="https://int19h.github.io/cll/"
 
 site_edition_version() { # <version> <ref> <commit>
   local version="$1" ref="$2" commit="$3" value

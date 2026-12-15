@@ -149,7 +149,7 @@ node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-scr
 
 ### Interlinear examples
 
-Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs` tests the layout of the examples with word-by-word glosses that wrap. Each example is a box of word rows. The rows lie over each other, or, where a column is too narrow, they stand below each other. The test takes a mode, an engine (`chromium`, `webkit` or `firefox`), and one or more built pages. It serves each EPUB page as XHTML, as a reader parses it. The comment at the top of the script lists the options of each mode.
+Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs` tests the layout of the examples with word-by-word glosses that wrap. Each example is a box of word rows. The rows lie over each other, or, where a column is too narrow, they stand below each other. The test takes a mode, an engine (`chromium`, `webkit`, or `firefox`), and one or more built pages. It serves each EPUB page as XHTML, as a reader parses it. The comment at the top of the script lists the options of each mode.
 
 - `layout`: every box is in the state that its rules give. The cells, texts, borders, and copy order are right, the copy holds no generated empty line, and each cell is an inline block with its text on the baseline. A pointer at each text hits that text.
 - `pagebreak`: the page in columns of a fixed height. No page edge cuts a cell, no gloss is on another page than its word, and no example of the picture captions page is split, unless the example is taller than a page.
@@ -188,12 +188,12 @@ The CI job builds other fixture chapters in the same command. The `switch`, `fon
 
 #### Reader models E1 and E2
 
-The modes that add `--css` to every page they open also take `--reader=E1` or `--reader=E2`: `layout`, `pagebreak`, `switch`, `font`, `narrow`, `find`, `captions`, `htmlparse`, and `fallback`. Each model adds rules before `--css` that make a desktop engine place the cells as Apple Books does. The `moves` mode adds the model to both sides of its comparison, so the model is not part of the change under test. The `noclamp` and `overlay` modes open their pages without the added rules, so they stop with an error at `--reader`. Each mode also stops with an error at an option that it does not read. A run that opens no page, width, or size fails, and a `layout` or `moves` run that finds no example on its pages fails.
+The modes that add `--css` to every page they open also take `--reader=E1` or `--reader=E2`: `layout`, `pagebreak`, `switch`, `font`, `narrow`, `find`, `captions`, `htmlparse`, and `fallback`. Each model adds rules before `--css` that make a desktop engine place the cells as Apple Books does. The `moves` mode adds the model to both sides of its comparison, so the model is not part of the change under test. The `noclamp` and `overlay` modes open their pages without the added rules, so they stop with an error at `--reader`. Each mode also stops with an error at an option that it does not read. A run that makes no check fails, for example a run with an empty list of pages, widths, sizes, or steps. A `layout` or `moves` run that finds no example on its pages also fails.
 
-- E1 forces each cell (`.ix .k`) to be an inline block on the baseline. A browser places a cell by its `vertical-align`. Apple Books places an inline-block cell by the baseline of its last line box, whatever `vertical-align` says. In a row whose cells have different line counts, a cell with fewer lines then sits lower than its neighbours, unless the build gives it empty lines (the `bN` classes of the EPUB).
+- E1 forces each cell (`.ix .k`) to be an inline block on the baseline. A browser places a cell by its `vertical-align`. Apple Books places an inline-block cell by the baseline of its last line box, whatever `vertical-align` says. In a row whose cells have different line counts, a cell with fewer lines then sits lower than its neighbors, unless the build gives it empty lines (the `bN` classes of the EPUB).
 - E2 is E1, and it also forces the empty mark of an empty cell (`.ix .k > .z`) onto the baseline. An empty inline block has its baseline at its bottom edge, so without its generated line the mark raises its line.
 
-The models cover the placement of a cell only. They do not model the line spacing or the fonts of a reader. The reader probe below can not show this class of faults, because Apple Books lays out a document that runs a script differently.
+The models cover the placement of a cell only. They do not model the line spacing or the fonts of a reader. The reader probe below cannot show this class of faults, because Apple Books lays out a document that runs a script differently.
 
 The `interlinear-reader-model` CI job builds chapters 1 and 5 with the fixture chapter and runs these commands:
 
@@ -218,7 +218,7 @@ for browser in chromium webkit firefox; do
 done
 ```
 
-The fixture, the picture captions page (section 1.7), and section 5.10 hold rows whose cells have different line counts. Section 5.10 also holds forced breaks of long cell texts: without the generated line feed of its breaks, the layout step finds faults there. Section 5.5 holds Example 5.34, whose empty cells test the empty marks. The fallback step lays out the same three pages as Play Books does, without the `@supports` block, at 320 and 390 px and 125%: there the order of the size group blocks decides whether a box keeps its rows paired. The find steps search phrases across a forced break. The build breaks such a text with an empty `span.fb` and a generated line feed, so the text stays one run for search, copy, and screen readers.
+The fixture, the picture captions page (section 1.7), and section 5.10 hold rows whose cells have different line counts. Section 5.10 also holds forced breaks of long cell texts: without the generated line feed of its breaks, the layout step finds faults there. Section 5.5 holds Example 5.34, whose empty cells test the empty marks. The fallback step runs the Google Play Books emulation, with no `@supports` block and no `@media not amzn-kf8` block, on the three book pages at 320 and 390 px and 125%. There the order of the size group blocks decides whether a box keeps its rows paired. The find steps search phrases across a forced break. The build breaks such a text with an empty `span.fb` and a generated line feed, so the text stays one run for search, copy, and screen readers.
 
 ### Reader probe for interlinear examples
 
@@ -248,9 +248,9 @@ each with a tolerance of 0.02em:
 
 A reader can lay out a document that runs a script differently from one
 without scripts. Apple Books does: it places the cells of a row whose cells
-have different line counts differently in the probe pages. So the probe's
-faults for such rows are not evidence about the book itself. Compare those
-rows in the built EPUB, which runs no script.
+have different line counts, or of a row with an empty cell, differently in
+the probe pages. So the probe's faults for such rows are not evidence about
+the book itself. Compare those rows in the built EPUB, which runs no script.
 
 The copy is a test tool. The release build does not make it.
 

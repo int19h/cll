@@ -3,7 +3,8 @@
    with the exact declarations that the generator writes them.
    scripts/check-interlinear-reflow.py compares a built stylesheet with this
    file. Change it together with scripts/interlinear_reflow_css.rb: build,
-   then run "python3 scripts/check-interlinear-reflow.py golden BUILD". */
+   then run this command:
+   "${CLL_EPUB_FONT_PYTHON:-build/epub-font-tools/bin/python}" scripts/check-interlinear-reflow.py golden build */
 @media screen, print {
   div.rfw.rfw { overflow-x: auto; overflow-y: hidden; min-width: calc(3em); margin-bottom: calc(-0.5em); }
   div.rfo > table { width: calc(100%); }

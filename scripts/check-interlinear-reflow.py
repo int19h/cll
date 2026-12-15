@@ -41,7 +41,7 @@ also as members of a selector list. Each other rule of the layout block
 (the fixed rules) has the exact declarations, in order and with their
 priority, of interlinear-reflow-fixed-EDITION.css next to this script, and
 the fixed rules stand in the order of that file. A layout rule that is
-neither fails as a rule that the guard can not classify. The size groups
+neither fails as a rule that the guard cannot classify. The size groups
 stand in the order g, h, k (ordinary screen, upright, upright phone). No
 other rule in the whole stylesheet whose subject names the class fb, or is
 span, * or bare with no other class, may set content, white-space or
@@ -436,12 +436,12 @@ def fixed_file(edition):
     return Path(__file__).resolve().parent / f'interlinear-reflow-fixed-{edition}.css'
 
 
-GOLDEN_COMMAND = 'python3 scripts/check-interlinear-reflow.py golden BUILD'
+GOLDEN_COMMAND = '"${CLL_EPUB_FONT_PYTHON:-build/epub-font-tools/bin/python}" scripts/check-interlinear-reflow.py golden build'
 
 
 def remedy(edition):
     """What to do about a fault of a fixed rule."""
-    return (f'if the generator writes this on purpose, build and run "{GOLDEN_COMMAND}", '
+    return (f'if the generator writes this on purpose, build and run {GOLDEN_COMMAND}, '
             f'then commit the diff of {fixed_file(edition).name}')
 
 
@@ -463,7 +463,8 @@ def golden_text(css, edition):
            '   with the exact declarations that the generator writes them.\n'
            '   scripts/check-interlinear-reflow.py compares a built stylesheet with this\n'
            '   file. Change it together with scripts/interlinear_reflow_css.rb: build,\n'
-           f'   then run "{GOLDEN_COMMAND}". */\n']
+           '   then run this command:\n'
+           f'   {GOLDEN_COMMAND} */\n']
     current = ()
     for (heads, selector, _), decls in fixed_entries(rules, edition):
         if heads != current:
@@ -524,7 +525,7 @@ def fixed_rule_faults(rules, edition):
     faults = []
     for r, w in rules:
         if rule_kind(text(r.prelude), edition) == 'mixed':
-            faults.append(f'{text(r.prelude)}: a layout rule that the guard can not classify (a selector list of numbered and other selectors): '
+            faults.append(f'{text(r.prelude)}: a layout rule that the guard cannot classify (a selector list of numbered and other selectors): '
                           'split it into a numbered rule and a fixed rule')
     name = fixed_file(edition).name
     want = fixed_entries(list(all_rules(rule_list(fixed_file(edition).read_text(encoding='utf-8')))), edition)
@@ -535,7 +536,7 @@ def fixed_rule_faults(rules, edition):
     seen = {key for key, _ in got}
     for key in seen:
         if key not in expected:
-            faults.append(f'{heads(key)}: a layout rule that the guard can not classify: it is not in {name}, '
+            faults.append(f'{heads(key)}: a layout rule that the guard cannot classify: it is not in {name}, '
                           f'and class_declarations does not derive it; {remedy(edition)}')
     for key, decls in got:
         if key in expected and decls != expected[key]:
@@ -1929,7 +1930,7 @@ MUTATIONS = [
     ('a rule of @media not amzn-kf8 with another value', lambda c: c.replace('.ix.ix::after { content: ""; display: block; clear: both; }', '.ix.ix::after { content: ""; display: block; clear: left; }', 1)),
     ('a Kindle rule with another value', lambda c: c.replace('border-right: 1px dotted; vertical-align: top; text-align: left; }', 'border-right: 1px dotted; vertical-align: middle; text-align: left; }', 1)),
     ('a KOReader rule with another value', lambda c: c.replace('padding: 0.2em 0.4em; margin: 0; vertical-align: top;', 'padding: 0.2em 0.4em; margin: 0; vertical-align: baseline;', 1)),
-    ('a layout rule that the guard can not classify', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k.w25 > .c { width: 1px; }', 1)),
+    ('a layout rule that the guard cannot classify', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k.w25 > .c { width: 1px; }', 1)),
     ('a selector list of a numbered and another selector', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k.w25, .ix .k > .c b { line-height: normal; }', 1)),
     ('the blocks of the size groups h and k swapped', swap_portrait_blocks),
     ('.ix .k.w25 and .ix .k.w52 in one rule with the value of w52', lambda c: group_widths(c, True)),
@@ -1958,7 +1959,7 @@ ONLINE_MUTATIONS = [
     ('the online sub rule with line-height normal', lambda c: c.replace('.ix .k > .c sub { line-height: 0; }', '.ix .k > .c sub { line-height: normal; }', 1)),
     ('no online sub rule', lambda c: c.replace('  .ix .k > .c sub { line-height: 0; }\n', '', 1)),
     ('an online math rule with another value', lambda c: c.replace('.ix .k > .c .math-nobreak { margin-top: -0.25em;', '.ix .k > .c .math-nobreak { margin-top: -0.75em;', 1)),
-    ('an online rule that the guard can not classify', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k > .c b { line-height: normal; }', 1)),
+    ('an online rule that the guard cannot classify', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k > .c b { line-height: normal; }', 1)),
     ('online .ix .k.w25 and .ix .k.w52 in one rule with the value of w52', lambda c: group_widths(c, False)),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
     ('an online grid alignment', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),

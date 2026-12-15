@@ -42,6 +42,22 @@ async function keyboardFocus(page, element) {
 
 const focused = element => element.evaluate(node => document.activeElement === node);
 
+// Bring a button into focus with the Tab key, from a hidden button just before
+// it. WebKit and Firefox show :focus-visible on a button that script focuses
+// after a mouse press, but they do show it after Tab.
+async function tabTo(page, button) {
+  await button.evaluate(node => {
+    const start = document.createElement('button');
+    start.className = 'test-tab-start';
+    start.style.cssText = 'position: absolute; width: 1px; height: 1px; opacity: 0';
+    node.before(start);
+    start.focus({preventScroll: true});
+  });
+  await page.keyboard.press('Tab');
+  await page.evaluate(() => document.querySelectorAll('.test-tab-start').forEach(node => node.remove()));
+  assert(await focused(button), 'Tab did not reach the button');
+}
+
 // Find a page of the section form with recorded examples.
 async function examplePage(page, root) {
   for (const name of ['chapter-language-boundaries.html', 'section-language-boundaries.html']) {
@@ -58,7 +74,7 @@ async function examplePage(page, root) {
 
 // The ring that the button shows on keyboard focus, and the colour it must have.
 async function focusRing(page, button, expected) {
-  await keyboardFocus(page, button);
+  await tabTo(page, button);
   return button.evaluate((node, expected) => {
     const style = getComputedStyle(node);
     const probe = document.createElement('span');

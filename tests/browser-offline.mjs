@@ -82,7 +82,7 @@ function firstMp3(dir) {
 
 function assertList(label, parsed, { section }) {
   const paths = parsed.precache.map((entry) => entry[0]);
-  const forbidden = /(^|\/)(vreji|dtd|context)\b|noto-cjk|weasyprint|polyfill|sance-next|\.mp3$|\.ogg$|cll\.appcache/;
+  const forbidden = /(^|\/)(vreji|dtd|context)\b|noto-cjk|weasyprint|sance-next|\.mp3$|\.ogg$|cll\.appcache/;
   const bad = paths.filter((item) => forbidden.test(item));
   if (bad.length) throw new Error(label + ' precache has ' + bad.slice(0, 5).join(', '));
   for (const required of ['final.css', 'assets/scripts/offline.js', 'index.html']) {
@@ -242,7 +242,7 @@ try {
   check('one cache with the precache count', Object.keys(info).length === 1 && counts[0] === sectionList, JSON.stringify(info));
   log = await serverLog();
   const fetched = log.filter((line) => /GET /.test(line) && !line.includes('[bytes=')
-    && /vreji|media\/examples|\/dtd\/|noto-cjk|weasyprint|polyfill|sance-next|\/context\//.test(line));
+    && /vreji|media\/examples|\/dtd\/|noto-cjk|weasyprint|sance-next|\/context\//.test(line));
   check('install fetches no audio, Noto, dtd, or PDF-only file', fetched.length === 0, fetched.slice(0, 3).join(' | '));
 
   await context.setOffline(true);

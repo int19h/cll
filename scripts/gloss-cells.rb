@@ -62,9 +62,10 @@ def table_row_by_words node
       newchildren.last << inline
       merge_with_previous = false
 
-      # Handle the text coming right after an element, for example <place>x1</place>--and--…,
-      # which should be joined if it starts with "=", "-", "/" or "]"
-      if child.next && child.next.text? && (child.next.text[0] == "=" || child.next.text[0] == "-" || child.next.text[0] == "/" || child.next.text[0] == "]")
+      # Handle the text coming right after an element, for example <place>x1</place>--and--…
+      # or trailing punctuation after <quote>John</quote>., without merging a closing
+      # parenthesis that glosses an elided or explicit terminator.
+      if child.next && child.next.text? && %w(= - / ] . , ; : ? !).include?(child.next.text[0])
           merge_with_previous = true
       end
     end

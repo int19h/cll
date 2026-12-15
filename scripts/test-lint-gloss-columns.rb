@@ -42,10 +42,21 @@ class GlossColumnsTest < Minitest::Test
     assert_empty lint_failures('mi cu <quote>two words</quote>', 'I -- <quote>two words</quote>')
   end
 
-  def test_extra_cells_and_comments
-    assert_empty lint_failures('mi klama', 'I go (somewhere)')
+  def test_extra_gloss_cells_and_comments
+    out = lint_failures('mi klama', 'I go (somewhere)').join
+    assert_includes out, 'example 6.2 (target)'
+    assert_includes out, '3 gloss cells for 2 Lojban cells'
+    assert_match(/\(missing\)\s+\| \(somewhere\)/, out)
     assert_empty lint_failures('mi <!-- cu --> klama', 'I go')
     assert_empty lint_failures('mi cu klama', 'I -- go')
+    assert_empty lint_failures('mi cusku zo .djan.', 'I say the-word <quote>John</quote>.')
+    assert_empty lint_failures('vei ny. [ve\'o]', '( <quote>n</quote>)')
+  end
+
+  def test_multiple_gloss_or_jbo_rows
+    doc = Nokogiri::XML('<chapter><example id="multi"><interlinear-gloss><jbo>mi klama</jbo><gloss>I go</gloss><gloss>I go there</gloss></interlinear-gloss></example></chapter>')
+    out = GlossColumns.failures(doc, '05.xml').join
+    assert_includes out, '3 gloss cells for 2 Lojban cells'
   end
 
   def test_gloss_cells_preserve_whitespace_around_nested_inline_elements

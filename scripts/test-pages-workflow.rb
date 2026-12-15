@@ -80,7 +80,10 @@ BUILD_STEP = 'Build or restore each published version'
 # build-versions.sh adds in its own script. Fetching moves no file into
 # the pages checkout.
 ALLOWED_FETCH = "git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'"
-GIT_READ = /\bgit\s+(?:-\S+\s+(?:\S+\s+)?)*(?:show|cat-file|checkout|restore|archive|switch|worktree|read-tree)\b/
+# Commands that bring files from another tree into the checkout. The end
+# test keeps show-ref, show-branch and checkout-index apart from show and
+# checkout. A plain reset of the checkout is allowed.
+GIT_READ = /\bgit\s+(?:-\S+\s+(?:\S+\s+)?)*(?:show|cat-file|checkout|restore|archive|switch|worktree\s+add|read-tree|merge|pull|rebase|cherry-pick)(?![\w-])/
 GIT_FETCH = /\bgit\s+(?:-\S+\s+(?:\S+\s+)?)*fetch\b/
 
 def other_tree_errors(workflow)
@@ -93,7 +96,7 @@ def other_tree_errors(workflow)
       where = "#{job} step '#{step['name'] || step['uses']}'"
       run = step['run'].to_s.lines.map { |line| line.sub(/(^|\s)#.*$/, '') }.join
       found << "#{where} reads another tree with git." if run.match?(GIT_READ)
-      found << "#{where} fetches with git." if run.lines.any? { |line| line.match?(GIT_FETCH) && line.strip != ALLOWED_FETCH }
+      found << "#{where} fetches with git. If the fetch line must change, change ALLOWED_FETCH in scripts/test-pages-workflow.rb too." if run.lines.any? { |line| line.match?(GIT_FETCH) && line.strip != ALLOWED_FETCH }
       found << "#{where} names main." if run.match?(/\bmain\b/)
       found << "#{where} names main in an action input." if (step['with'] || {}).values.any? { |value| value.to_s.match?(/\bmain\b/) }
       found << "#{where} sets or names the width checker." if run.match?(/CLL_WIDTH_CHECKER|browser-page-width\.cjs/)
@@ -113,7 +116,7 @@ end
 errors.concat(other_tree_errors(workflow))
 errors << 'tests/browser-page-width.cjs is missing.' unless File.file?(File.expand_path('../tests/browser-page-width.cjs', __dir__))
 
-# Each of these lines, added to a step, must fail the rule above. The first
+# Each of these lines, added as a new step, must fail the rule above. The first
 # is the line this workflow used before issue #486; the others came from
 # the review of its fix.
 [
@@ -127,14 +130,28 @@ errors << 'tests/browser-page-width.cjs is missing.' unless File.file?(File.expa
   'CLL_WIDTH_CHECKER="$PWD/check.cjs" bash scripts/build-versions.sh pages/versions.tsv x y',
   'git -C . archive origin/edition/1.3.7 tests | tar -x',
   'git fetch origin some-branch && git merge FETCH_HEAD',
+  'git merge --no-edit origin/edition/1.3.7',
 ].each do |line|
   mutated = Marshal.load(Marshal.dump(workflow))
-  step = mutated.fetch('jobs').fetch('build').fetch('steps').find { |candidate| candidate['name'] == 'Install browsers for the phone-width check' }
-  step['run'] = "#{step['run']}#{line}\n"
+  mutated.fetch('jobs').fetch('build').fetch('steps') << { 'name' => 'Probe', 'run' => "#{line}\n" }
   errors << "The branch rule misses this line: #{line}" if other_tree_errors(mutated).empty?
 end
+# These lines read no other tree, so the rule must accept them.
+[
+  'git show-ref --verify --quiet refs/remotes/origin/baseline/uncll-1.2.16',
+  'git worktree prune',
+  'git reset --hard',
+].each do |line|
+  mutated = Marshal.load(Marshal.dump(workflow))
+  mutated.fetch('jobs').fetch('build').fetch('steps') << { 'name' => 'Probe', 'run' => "#{line}\n" }
+  errors << "The branch rule refuses this harmless line: #{line}" unless other_tree_errors(mutated).empty?
+end
 [['a job env that sets the checker', lambda { |w| w.fetch('jobs').fetch('build')['env'] = { 'CLL_WIDTH_CHECKER' => 'x' } }],
- ['a checkout of main', lambda { |w| w.fetch('jobs').fetch('build').fetch('steps').first['with']['ref'] = 'main' }]].each do |what, change|
+ ['a checkout of main', lambda { |w|
+   steps = w.fetch('jobs').fetch('build').fetch('steps')
+   checkout = steps.find { |s| s['uses'].to_s.start_with?('actions/checkout@') } || (steps << { 'uses' => 'actions/checkout@probe' }).last
+   (checkout['with'] ||= {})['ref'] = 'main'
+ }]].each do |what, change|
   mutated = Marshal.load(Marshal.dump(workflow))
   change.call(mutated)
   errors << "The branch rule misses #{what}." if other_tree_errors(mutated).empty?

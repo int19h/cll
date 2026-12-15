@@ -282,8 +282,8 @@ If the workflow changes the pin, use the commit in `.github/workflows/checks.yml
 | Comma syllables | camxes splits each word in `scripts/reviewed-comma-words.json` into syllables at its commas | `ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js` |
 | Probe runner | `tests/run-probes.js` reports parser failures correctly | `node tests/test-run-probes.js` |
 | Audio loading | `assets/scripts/sance-next.js`, which plays pronunciation audio in the HTML book, handles loading failures | `node tests/test-audio-loading.js` |
-| Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
-| Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver | `node tests/test-offline-register.js` |
+| Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. It stores the lazy files that a page reports it used, and replies when it has finished. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
+| Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver. It tells the worker which files of the book folder the page used, including fonts that the browser reused without a request, and sets `data-offline` after the worker replies | `node tests/test-offline-register.js` |
 | Prince index | The Prince scripts that check and format the index | `node tests/test-prince-index-guard.js`, `node tests/test-prince-index-prep.js`, and `node tests/test-prince-index.js` |
 | Magic-word probes | The parser accepts or rejects each probe in `tests/fixtures/magic-word-probes.tsv` as expected | `ILMENTUFA_DIR=../ilmentufa node tests/run-probes.js` |
 
@@ -363,11 +363,12 @@ The script serves the build on the local port. It checks all of the following:
 9. With the network off, the other HTML form and the version landing page do not load.
 10. During the offline steps, the server log has no request, apart from a Firefox update request for `sw.js`.
 11. On a controlled page, the server log has no `GET` for the page or for `final.css`. A `HEAD` request returns 200. A `Range` request returns 206.
-12. A visit to the one-page form creates a second cache. The first cache stays.
+12. A visit to the one-page form creates a second cache, with the precache files and the Chinese and Korean fonts that the page uses. The first cache stays.
 13. After a visit to a page with Chinese text, the Noto font is in the cache and loads offline.
-14. After one page changes and the generator runs, a reload installs a new cache. The next reload shows the new page.
+14. After one page changes and the generator runs, a reload installs a new cache. The new cache also holds the fonts of the open page. The next reload shows the new page.
 15. A `sw.js` whose build hash does not match the page fails to install. The old worker still serves the book offline. After the generator runs, the next visit completes the installation.
 16. No page reports a script error.
+17. In a new browser profile, one visit to the one-page form, and to a section page with Chinese text, stores the fonts that the page uses. The server gets one request for each font. With the network off, a reload loads those fonts from the saved copy.
 
 ### Offline reading of a draft release
 

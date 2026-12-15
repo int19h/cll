@@ -4591,13 +4591,13 @@
       <tr>
         <td>termsets</td>
         <td>
-          <link linkend="section-termsets">ek*</link>
+          <link linkend="section-termsets"><phrase role="cited-form" xml:lang="jbo">pe'e</phrase> + jek</link>
         </td>
         <td>
           <link linkend="section-termsets">gek</link>
         </td>
         <td>
-          <link linkend="section-termsets">joik*</link>
+          <link linkend="section-termsets"><phrase role="cited-form" xml:lang="jbo">pe'e</phrase> + joik</link>
         </td>
         <td>
           <link linkend="section-termsets">joigik</link>
@@ -4606,7 +4606,7 @@
       <tr>
         <td>tanru parts</td>
         <td>
-          <link linkend="section-tanru">jek</link>
+          <link linkend="section-tanru">jek*</link>
         </td>
         <td>
           <link linkend="section-tanru">guhek</link>
@@ -4634,13 +4634,13 @@
       <tr>
         <td>operators</td>
         <td>
-          <link linkend="section-mekso-connections">jek</link>
+          <link linkend="section-mekso-connections">jek*</link>
         </td>
         <td>
           <link linkend="section-mekso-connections">guhek</link>
         </td>
         <td>
-          <link linkend="section-mekso-connections">joik</link>
+          <link linkend="section-mekso-connections">joik*</link>
         </td>
         <td>-</td>
       </tr>

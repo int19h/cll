@@ -33,15 +33,16 @@ ePub, each length of the structure stands inside max(), which Kindle does
 not apply, each padding of the structure has !important, and each rule with
 generated content stands in "@media not amzn-kf8", except the forced
 break, which stands at the top level once. The margins of the empty lines
-(with their priority) and the rules of a column width (wN), a row room (dI-A,
-eJ-B, nN) and a width group (mN) have the exact values that the generator
-writes for their class names. No other rule in the whole
-stylesheet whose subject names the class fb, or is span, * or bare with no
-other class, may set content, white-space or display. A rule of another
-shape (an attribute selector) escapes this check; the reader-model layout
-step on section 5.10 finds a lost break from any rule. self-test breaks a correct stylesheet, a sample box and
-the rules of its classes in each guarded way, and makes sure that the
-checks reject each one.
+(with their priority) and the rules of a column width (wN), a row room
+(dI-A, eJ-B, nN), a width group (mN) and a size group (gW-H, hW-H, kW-H)
+have the exact values that the generator writes for their class names. No
+other rule in the whole stylesheet whose subject names the class fb, or is
+span, * or bare with no other class, may set content, white-space or
+display. A rule of another shape (an attribute selector) escapes this
+check; the reader-model layout step on section 5.10 finds a lost break from
+any rule. self-test breaks a correct stylesheet, a sample box and the rules
+of its classes in each guarded way, and makes sure that the checks reject
+each one.
 """
 
 import re
@@ -321,6 +322,9 @@ def blank_margins(count, width=None):
 TEXT_PADDING_EM = 0.2
 CELL_PADDING_EM = 0.4
 THRESHOLD_EXTRA_PX = 6
+# The factor of each size family: the height half of its switch compares
+# the height of the rows with this percent of the width.
+SIZE_FACTORS = {'g': 30, 'h': 90, 'k': 150}
 
 
 def switch_text(low, value, high, from_high=False):
@@ -354,7 +358,8 @@ def class_declarations(selector, edition):
     follow from its class names alone: the width of a column (.ix .k.wW),
     the room of a row (.ix .r.dI-A > .k, .ix .r.eJ-B > .k and .k.nN), the
     smallest width of a width group (.ix.mN), and the rules of a width
-    group (.r.f, .k and the room rules). A list of (name, value, important),
+    group (mN) or a size group (fW-H, ePub only): .r.f, .k and the room
+    rules. A list of (name, value, important),
     or None for another selector."""
     epub = edition == 'epub'
     padding = css_number(2 * CELL_PADDING_EM) + 'em'
@@ -369,15 +374,25 @@ def class_declarations(selector, edition):
         out = [('min-width', f'calc({width}ch + {padding} + {THRESHOLD_EXTRA_PX}px)', False),
                ('min-width', 'clamp(0px, 0px, 0px)', False)]
     else:
-        found = re.fullmatch(r'(\.ix|\.ix\.ix\.m(\d+)|\.ix\.m(\d+)) (\.r\.f|\.k|\.r\.([de])(\d+)-(\d+) > \.k(?:\.n(\d+))?)', selector)
+        found = re.fullmatch(r'(\.ix|\.ix\.ix\.m(\d+)|\.ix\.m(\d+)|\.ix\.([ghk])(\d+)-(\d+)) '
+                             r'(\.r\.f|\.k|\.r\.([de])(\d+)-(\d+) > \.k(?:\.n(\d+))?)', selector)
         if not found:
             return None
-        group = found[2] or found[3]
-        # The ePub groups stand in @supports as .ix.ix.mN, the online ones as .ix.mN.
-        if (found[2] and not epub) or (found[3] and epub):
+        # The ePub width groups stand in @supports as .ix.ix.mN, the online
+        # ones as .ix.mN. The size groups fW-H are ePub only.
+        if (found[2] and not epub) or ((found[3] or found[4]) and epub != bool(found[4])):
             return None
-        threshold = f'{group}ch + {padding} + {THRESHOLD_EXTRA_PX}px' if group else None
-        neg, pos = (f'({threshold} - 100%)', f'(100% - {group}ch - {padding} - {THRESHOLD_EXTRA_PX}px)') if group else (None, None)
+        group = found[2] or found[3] or found[4]
+        if found[4]:
+            # A size group: the box is wider than W ch, or the height of
+            # its rows (H/100 em) is more than F% of the width.
+            width, height, factor = found[5], css_number(int(found[6]) / 100) + 'em', SIZE_FACTORS[found[4]]
+            neg = f'max({width}ch - 100%, {height} - {factor}%)'
+            pos = f'min(100% - {width}ch, {factor}% - {height})'
+        elif group:
+            threshold = f'{group}ch + {padding} + {THRESHOLD_EXTRA_PX}px'
+            neg, pos = f'({threshold} - 100%)', f'(100% - {group}ch - {padding} - {THRESHOLD_EXTRA_PX}px)'
+        found = [None] + [found[i] for i in (1, 2, 3, 7, 8, 9, 10, 11)]
         if found[4] == '.r.f':
             if not group:
                 return None
@@ -1727,6 +1742,10 @@ MUTATIONS = [
         '  .ix .r.d1-1 > .k { padding-top: max(calc(0.2em + calc(0.4em)), 0px) !important; padding-top: max(calc(0.2em + calc(calc(0 * 1lh + 0.4em))), 0px) !important; }', 1)),
     ('the smallest width of m18 at 17ch', lambda c: c.replace('.ix.m18 { min-width: max(calc(18ch', '.ix.m18 { min-width: max(calc(17ch', 1)),
     ('every threshold of the group m18 at 17ch', lambda c: re.sub(r'^( *\.ix\.ix\.m18 .*)$', lambda m: m[1].replace('18ch', '17ch'), c, flags=re.M)),
+    ('every rule of the size group g32-1005 at 31ch', lambda c: re.sub(r'^( *\.ix\.g32-1005 .*)$', lambda m: m[1].replace('32ch', '31ch'), c, flags=re.M)),
+    ('every rule of the size group h32-1005 at 31ch', lambda c: re.sub(r'^( *\.ix\.h32-1005 .*)$', lambda m: m[1].replace('32ch', '31ch'), c, flags=re.M)),
+    ('the height of the size group k26-1760 at 17.5em in one rule', lambda c: c.replace('.ix.k26-1760 .r.f { margin-right: max(clamp(-100%, clamp(-1px, max(26ch - 100%, 17.6em',
+                                                                                        '.ix.k26-1760 .r.f { margin-right: max(clamp(-100%, clamp(-1px, max(26ch - 100%, 17.5em', 1)),
     ('!important on the plain margins of b3', lambda c: re.sub(r'^(  \.ix \.k\.b3::after \{ )(margin-top[^}]*)\}',
                                                                lambda m: m[1] + re.sub(r'(margin-(?:top|bottom): [^;]*?);', r'\1 !important;', m[2]) + '}', c, count=1, flags=re.M)),
     ('switched empty lines in a later block', lambda c: re.sub(r'(  \.ix \.k\.w25\.b3::after \{[^}]*\}\n)(.*?)(\n@media screen and \(orientation: portrait\) \{\n)',

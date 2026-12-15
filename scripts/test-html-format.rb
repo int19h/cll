@@ -424,13 +424,27 @@ class StylesheetExclusion < Minitest::Test
     end
     if text.nil?
       if fetch
-        _fetched, _err, status = Open3.capture3('git', 'fetch', '--depth=1', 'origin', 'pages', chdir: ROOT)
-        unless status.success?
-          raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
-        end
-        text, _err, status = Open3.capture3('git', 'show', 'FETCH_HEAD:scripts/docbook-diff-style.xsl', chdir: ROOT)
-        unless status.success?
-          raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
+        Dir.mktmpdir('cll-pages-fetch-') do |scratch|
+          _init, _err, st = Open3.capture3('git', 'init', '--bare', '-q', scratch)
+          raise 'cannot initialize temporary Git store' unless st.success?
+          origin_url, _err, url_st = Open3.capture3('git', 'remote', 'get-url', 'origin', chdir: ROOT)
+          unless url_st.success? && !origin_url.strip.empty?
+            raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
+          end
+          url = origin_url.strip
+          url = File.expand_path(url, ROOT) if !url.start_with?('/') && url !~ %r{\A[A-Za-z][A-Za-z0-9+.-]*://} && url !~ /\A[^\/]+:/ && File.exist?(File.expand_path(url, ROOT))
+          _add, _err, add_st = Open3.capture3('git', '-C', scratch, 'remote', 'add', 'origin', url)
+          unless add_st.success?
+            raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
+          end
+          _fetched, _err, status = Open3.capture3('git', '-C', scratch, 'fetch', '--depth=1', 'origin', 'pages')
+          unless status.success?
+            raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
+          end
+          text, _err, status = Open3.capture3('git', '-C', scratch, 'show', 'FETCH_HEAD:scripts/docbook-diff-style.xsl')
+          unless status.success?
+            raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
+          end
         end
       else
         raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'

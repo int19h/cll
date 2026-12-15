@@ -23,6 +23,21 @@ else
   container_name=$(cll_container_name "$dir")
 fi
 
+diff_tools_dir=""
+if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ]; then
+  if [ ! -d "$CLL_DIFF_TOOLS_DIR" ]; then
+    echo "CLL_DIFF_TOOLS_DIR does not exist or is not a directory: $CLL_DIFF_TOOLS_DIR" >&2
+    exit 2
+  fi
+  diff_tools_dir=$(realpath -- "$CLL_DIFF_TOOLS_DIR" && printf .)
+  diff_tools_dir=${diff_tools_dir%$'\n.'}
+  case "$diff_tools_dir" in
+    *[[:space:]]*|*:*)
+      echo "CLL_DIFF_TOOLS_DIR path must not contain whitespace or colons: $diff_tools_dir" >&2
+      exit 2 ;;
+  esac
+fi
+
 # Select one engine; do not fall back when the selected engine is unavailable.
 engine=()
 if [ -n "${CONTAINER_BIN:-}" ]; then
@@ -59,6 +74,17 @@ do
     nextargfile="/tmp/cll-export-$index"
     extra_vols+=(-v "$nextarg:$nextargfile")
     args[$index+1]="$nextargfile"
+  fi
+done
+
+extra_env=()
+if [ -n "$diff_tools_dir" ]; then
+  extra_vols+=(-v "$diff_tools_dir:/tmp/cll-diff-tools:ro")
+  extra_env+=(-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools)
+fi
+for diff_var in CLL_PAGES_REF CLL11_SOURCE CLL11_LABEL UNCLL_SOURCE UNCLL_LABEL CLL_PREVIOUS_SOURCE CLL_PREVIOUS_LABEL CLL_NEW_LABEL; do
+  if [ -n "${!diff_var:-}" ]; then
+    extra_env+=(-e "$diff_var=${!diff_var}")
   fi
 done
 
@@ -187,6 +213,6 @@ run_rc=0
 cll_run_bg "${engine[@]}" run --init --rm --name "$container_name" --label "cll.run=$cll_run_tag" \
   "${user_args[@]}" "${mounts[@]}" "${extra_vols[@]}" -w "$dir" \
   -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache \
-  -e CLL_BUILD_VERSION="$build_version" "${terminal[@]}" "$image_id" \
+  -e CLL_BUILD_VERSION="$build_version" "${extra_env[@]}" "${terminal[@]}" "$image_id" \
   ./scripts/container-command.sh ./cll_build "${args[@]}" || run_rc=$?
 exit "$run_rc"

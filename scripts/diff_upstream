@@ -23,7 +23,7 @@
 
 set -u
 
-dir="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+dir="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)" || exit 1
 cd "$dir" || exit 1
 safe_rm_tree="scripts/safe-rm-tree.sh"
 
@@ -81,11 +81,26 @@ if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
   fi
 fi
 build_version="$("$dir/scripts/build-version.sh")" || die "cannot determine build version"
+env_args=(-e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache -e CLL_BUILD_VERSION="$build_version")
+if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ]; then
+  [ -d "$CLL_DIFF_TOOLS_DIR" ] || die "CLL_DIFF_TOOLS_DIR is not a directory: $CLL_DIFF_TOOLS_DIR"
+  diff_tools_dir="$(realpath -- "$CLL_DIFF_TOOLS_DIR" && printf .)" || die "cannot resolve CLL_DIFF_TOOLS_DIR"
+  diff_tools_dir=${diff_tools_dir%$'\n.'}
+  case "$diff_tools_dir" in
+    *[[:space:]]*|*:*) die "CLL_DIFF_TOOLS_DIR path must not contain whitespace or colons: $diff_tools_dir" ;;
+  esac
+  mounts+=(-v "$diff_tools_dir:/tmp/cll-diff-tools:ro")
+  env_args+=(-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools)
+fi
+for diff_var in CLL_PAGES_REF CLL_NEW_LABEL; do
+  if [ -n "${!diff_var:-}" ]; then
+    env_args+=(-e "$diff_var=${!diff_var}")
+  fi
+done
 
 in_container() { # <command...>
   "$CONTAINER_BIN" run --init --rm "${user_args[@]}" "${mounts[@]}" -w "$dir" \
-    -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache \
-    -e CLL_BUILD_VERSION="$build_version" \
+    "${env_args[@]}" \
     "$image" /bin/bash -c "$*"
 }
 
@@ -103,7 +118,7 @@ else
   mkdir -p build
   git clone -q --depth 1 -b "$upstream_ref" "$upstream_url" "$uptree" || die "clone of $upstream_url failed"
 fi
-upstream_sha=$(git -C "$uptree" rev-parse --short HEAD)
+upstream_sha=$(git -C "$uptree" rev-parse --short HEAD) || die "cannot resolve upstream HEAD"
 echo "Upstream is at $upstream_sha."
 
 # ---- build local single-page HTML (fresh) ----
@@ -118,7 +133,8 @@ in_container "./cll_build -n -T xhtml_nochunks" || die "local build failed"
 
 # ---- DocBook comparison via scripts/diff_official ----
 tempdir=./build/diff_from_upstream
-echo "Preparing a visual DocBook comparison (upstream $upstream_sha -> local $(git rev-parse --short HEAD)) ..."
+local_sha=$(git rev-parse --short HEAD 2>/dev/null) || die "cannot resolve local HEAD"
+echo "Preparing a visual DocBook comparison (upstream $upstream_sha -> local $local_sha) ..."
 in_container "./scripts/diff_official --only '$uptree' diff_from_upstream 'upstream ($upstream_sha)'" \
   || die "DocBook comparison failed"
 [ -s "$tempdir/difference.html" ] && [ -s "$tempdir/difference_prefixed.html" ] \

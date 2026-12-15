@@ -267,6 +267,9 @@ That script reads the DocBook comparison builder from the `pages` branch and wri
 
 Each comparison folder contains `difference.html` and `difference_prefixed.html`.
 Both pages load `final.css` and `assets/` from `../xhtml_no_chunks/`, so their layout, pictures, reading bar, and word cards work when you open them from disk.
+The build prints the `pages` ref, commit hash, and commit date that supplied the builder.
+Set `CLL_PAGES_REF` to choose another Git ref (such as `pages` to test local `pages` commits before pushing), or set `CLL_DIFF_TOOLS_DIR` to load the `docbook-diff*` files from a directory on disk.
+`run_container.sh` forwards both variables into the container and mounts `CLL_DIFF_TOOLS_DIR` read-only.
 If you cloned a fork that copied `main` only, add `-n` to skip the comparisons, or fetch the `pages` branch and release tags from `https://github.com/int19h/cll.git` first.
 
 ### Other PDF engines

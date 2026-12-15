@@ -24,10 +24,23 @@
 #                                   instead of the three standard comparisons
 #   --resolve-previous TSV SITE_SH  Print "<version>\t<ref>" of the previous
 #                                   final release for --new-tree/.env and exit
+#
+# Environment overrides:
+#   CLL_PAGES_REF                   Git ref supplying scripts/docbook-diff* and
+#                                   pages/versions.tsv (default: origin/pages,
+#                                   pages, or upstream/pages)
+#   CLL_DIFF_TOOLS_DIR              Directory supplying docbook-diff* files on
+#                                   disk instead of reading them from Git
+#   CLL11_SOURCE, CLL11_LABEL       Commit/ref and label for diff_from_official
+#   UNCLL_SOURCE, UNCLL_LABEL       Commit/ref and label for diff_from_uncll
+#   CLL_PREVIOUS_SOURCE,            Commit/ref and label for diff_from_previous
+#     CLL_PREVIOUS_LABEL            (must be set together)
+#   CLL_NEW_LABEL                   New-side version label on comparison banners
 
 set -euo pipefail
+shopt -s inherit_errexit 2>/dev/null || true
 
-CLL11_SOURCE="${CLL11_SOURCE:-6c0556c7b17f96b3bf41e8123ba18ef4868e056a}"
+CLL11_DEFAULT_COMMIT="6c0556c7b17f96b3bf41e8123ba18ef4868e056a"
 CLL11_LABEL="${CLL11_LABEL:-CLL 1.1 (the official book)}"
 UNCLL_FALLBACK_COMMIT="13ce309d49a99bbef4a0f37c699230456622a4f2"
 UNCLL_LABEL="${UNCLL_LABEL:-UnCLL 1.2.16}"
@@ -41,16 +54,18 @@ die() {
 }
 
 usage() {
-  sed -n '2,25s/^# \{0,1\}//p' "$0"
+  sed -n '2,38s/^# \{0,1\}//p' "$0"
   exit "${1:-1}"
 }
 
 select_previous_release() { # <env-file> <versions-tsv> <site-versions-sh>
   local env_file="$1" versions_tsv="$2" site_sh="$3"
   (
+    set -euo pipefail
+    shopt -s inherit_errexit 2>/dev/null || true
     # shellcheck disable=SC1090
     . "$site_sh"
-    rows="$(site_rows "$versions_tsv")"
+    rows="$(site_rows "$versions_tsv")" || exit 1
     env_ver="$(sed -n 's/^VERSION=//p' "$env_file" | head -n 1 | tr -d '"')"
     is_dev=no
     clean_ver="$env_ver"
@@ -71,8 +86,7 @@ select_previous_release() { # <env-file> <versions-tsv> <site-versions-sh>
         chosen_ver="$ver"
         chosen_ref="$ref"
       elif [ "$is_dev" = yes ]; then
-        if [ "$ver" = "$clean_ver" ] \
-          || [ "$(printf '%s\n%s\n' "$ver" "$clean_ver" | site_sort_versions | head -n 1)" = "$ver" ]; then
+        if [ "$(printf '%s\n%s\n' "$ver" "$clean_ver" | site_sort_versions | head -n 1)" = "$ver" ]; then
           chosen_ver="$ver"
           chosen_ref="$ref"
         fi
@@ -164,9 +178,9 @@ fi
 [ -f "$newtree/.env" ] && [ -f "$newtree/cll_build" ] \
   || die "run from the repository root, or pass --new-tree DIR (missing $newtree/.env or $newtree/cll_build)"
 
-repo="$(realpath -- "$repo")"
-newtree="$(realpath -- "$newtree")"
-builddir="$(realpath -m -- "$builddir")"
+repo="$(realpath -- "$repo")" || die "cannot resolve --repo"
+newtree="$(realpath -- "$newtree")" || die "cannot resolve --new-tree"
+builddir="$(realpath -m -- "$builddir")" || die "cannot resolve --builddir"
 
 [ -s "$builddir/xhtml_no_chunks/index.html" ] \
   || die "missing $builddir/xhtml_no_chunks/index.html; build xhtml_nochunks first or pass -n to cll_build to skip comparisons"
@@ -200,10 +214,82 @@ cleanup() {
 }
 trap cleanup EXIT
 
-stage_tools() {
-  local dest="$work_root/tools"
+fetch_repo=""
+diff_git_repo="$repo"
+
+# Create a disposable bare Git store under build/site_diff/git-fetch that
+# borrows $repo's existing objects via objects/info/alternates. Fallback
+# shallow fetches go here instead of $repo/.git, so a complete clone never
+# becomes shallow, FETCH_HEAD and refs in $repo stay untouched, and fetches
+# also work when $repo's .git is mounted read-only in a container.
+init_fetch_repo() {
+  if [ -n "$fetch_repo" ] && [ -d "$fetch_repo" ]; then
+    return 0
+  fi
+  local cand="$work_root/git-fetch"
+  "$safe_rm_tree" --root "$work_root" "$cand"
+  mkdir -p "$cand"
+  git init --bare -q "$cand" || die "cannot initialize temporary Git store in $cand"
+
+  local repo_objects="" alt_line
+  if repo_objects="$(git -C "$repo" rev-parse --git-path objects 2>/dev/null)"; then
+    case "$repo_objects" in
+      /*) ;;
+      *) repo_objects="$repo/$repo_objects" ;;
+    esac
+    if [ -d "$repo_objects" ]; then
+      repo_objects="$(realpath -- "$repo_objects")"
+      mkdir -p "$cand/objects/info"
+      printf '%s\n' "$repo_objects" > "$cand/objects/info/alternates"
+      if [ -f "$repo_objects/info/alternates" ]; then
+        while IFS= read -r alt_line || [ -n "$alt_line" ]; do
+          case "$alt_line" in
+            ''|'#'*) continue ;;
+            /*)
+              if [ -d "$alt_line" ]; then
+                printf '%s\n' "$alt_line" >> "$cand/objects/info/alternates"
+              fi
+              ;;
+            *)
+              if [ -d "$repo_objects/$alt_line" ]; then
+                realpath -- "$repo_objects/$alt_line" >> "$cand/objects/info/alternates"
+              fi
+              ;;
+          esac
+        done < "$repo_objects/info/alternates"
+      fi
+    fi
+  fi
+
+  local remote url
+  for remote in origin upstream; do
+    if url="$(git -C "$repo" remote get-url "$remote" 2>/dev/null)" && [ -n "$url" ]; then
+      case "$url" in
+        /*|*://*|*@*:*) ;;
+        *)
+          if [ -e "$repo/$url" ]; then
+            url="$(realpath -- "$repo/$url")"
+          fi
+          ;;
+      esac
+      git -C "$cand" remote add "$remote" "$url" || die "cannot configure remote $remote in temporary Git store"
+    fi
+  done
+
+  fetch_repo="$cand"
+  diff_git_repo="$cand"
+}
+
+pages_display_ref=""
+pages_full_sha=""
+pages_short_sha=""
+pages_date=""
+pages_source_kind=""
+
+stage_tools() { # <dest-dir>
+  local dest="$1"
   "$safe_rm_tree" --root "$work_root" "$dest"
-  mkdir -p "$dest"
+  mkdir -p "$dest" || die "cannot create $dest"
 
   local required=(
     docbook-diff.py
@@ -215,21 +301,30 @@ stage_tools() {
 
   if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ]; then
     local src_tools f
-    src_tools="$(realpath -- "$CLL_DIFF_TOOLS_DIR")"
+    [ -d "$CLL_DIFF_TOOLS_DIR" ] || die "CLL_DIFF_TOOLS_DIR is not a directory: $CLL_DIFF_TOOLS_DIR"
+    src_tools="$(realpath -- "$CLL_DIFF_TOOLS_DIR")" || die "cannot resolve CLL_DIFF_TOOLS_DIR"
     for f in "${required[@]}"; do
       [ -f "$src_tools/$f" ] || die "CLL_DIFF_TOOLS_DIR ($src_tools) is missing $f"
-      cp "$src_tools/$f" "$dest/$f"
+      cp "$src_tools/$f" "$dest/$f" || die "cannot copy $src_tools/$f"
     done
-    [ ! -f "$src_tools/site-versions.sh" ] || cp "$src_tools/site-versions.sh" "$dest/site-versions.sh"
-    [ ! -f "$src_tools/versions.tsv" ] || cp "$src_tools/versions.tsv" "$dest/versions.tsv"
-    printf '%s\n' "$dest"
+    if [ -f "$src_tools/site-versions.sh" ]; then
+      cp "$src_tools/site-versions.sh" "$dest/site-versions.sh" || die "cannot copy site-versions.sh"
+    fi
+    if [ -f "$src_tools/versions.tsv" ]; then
+      cp "$src_tools/versions.tsv" "$dest/versions.tsv" || die "cannot copy versions.tsv"
+    fi
+    pages_source_kind="dir"
+    pages_display_ref="CLL_DIFF_TOOLS_DIR ($src_tools)"
+    echo "==> [$newlabel] comparison builder: $pages_display_ref"
     return 0
   fi
 
-  local pages_ref="" cand remote
+  local pages_git="$repo" pages_ref="" cand remote
   if [ -n "${CLL_PAGES_REF:-}" ]; then
     if git -C "$repo" cat-file -e "${CLL_PAGES_REF}:scripts/docbook-diff.py" 2>/dev/null; then
       pages_ref="$CLL_PAGES_REF"
+      pages_display_ref="$CLL_PAGES_REF"
+      pages_source_kind="explicit"
     else
       die "CLL_PAGES_REF '$CLL_PAGES_REF' does not hold scripts/docbook-diff.py in $repo"
     fi
@@ -237,15 +332,21 @@ stage_tools() {
     for cand in origin/pages pages upstream/pages; do
       if git -C "$repo" cat-file -e "${cand}:scripts/docbook-diff.py" 2>/dev/null; then
         pages_ref="$cand"
+        pages_display_ref="$cand"
+        pages_source_kind="local"
         break
       fi
     done
     if [ -z "$pages_ref" ]; then
+      init_fetch_repo
       for remote in origin upstream; do
-        if git -C "$repo" remote get-url "$remote" >/dev/null 2>&1 \
-          && git -C "$repo" fetch -q --depth=1 "$remote" pages 2>/dev/null \
-          && git -C "$repo" cat-file -e "FETCH_HEAD:scripts/docbook-diff.py" 2>/dev/null; then
+        if git -C "$fetch_repo" remote get-url "$remote" >/dev/null 2>&1 \
+          && git -C "$fetch_repo" fetch -q --depth=1 "$remote" pages 2>/dev/null \
+          && git -C "$fetch_repo" cat-file -e "FETCH_HEAD:scripts/docbook-diff.py" 2>/dev/null; then
+          pages_git="$fetch_repo"
           pages_ref="FETCH_HEAD"
+          pages_display_ref="$remote/pages (fetched)"
+          pages_source_kind="fetched"
           break
         fi
       done
@@ -254,38 +355,94 @@ stage_tools() {
 
   [ -n "$pages_ref" ] || die "the comparison builder on the pages branch is not available in $repo. Fetch it with 'git fetch origin pages' (or in a main-only fork: 'git fetch https://github.com/int19h/cll.git pages:pages'), or pass -n to cll_build to skip comparisons."
 
+  pages_full_sha="$(git -C "$pages_git" rev-parse "${pages_ref}^{commit}")" \
+    || die "cannot resolve commit of $pages_display_ref"
+  pages_short_sha="$(git -C "$pages_git" show -s --format='%h' "$pages_full_sha")" \
+    || die "cannot format short hash of $pages_display_ref"
+  pages_date="$(git -C "$pages_git" show -s --format='%cs' "$pages_full_sha")" \
+    || die "cannot read commit date of $pages_display_ref"
+
+  echo "==> [$newlabel] comparison builder: $pages_display_ref ($pages_short_sha, $pages_date)"
+
+  if [ "$pages_source_kind" = "local" ] && [ "$pages_display_ref" = "origin/pages" ]; then
+    local local_pages_sha=""
+    if local_pages_sha="$(git -C "$repo" rev-parse -q --verify "refs/heads/pages^{commit}" 2>/dev/null)" \
+      && [ "$local_pages_sha" != "$pages_full_sha" ] \
+      && git -C "$repo" merge-base --is-ancestor "$pages_full_sha" "$local_pages_sha" 2>/dev/null; then
+      echo "WARNING: local branch 'pages' (${local_pages_sha:0:8}) is ahead of 'origin/pages' ($pages_short_sha, $pages_date); using 'origin/pages'. Set CLL_PAGES_REF=pages to use local pages commits." >&2
+    fi
+  fi
+
   local f
   for f in "${required[@]}"; do
-    git -C "$repo" show "${pages_ref}:scripts/$f" > "$dest/$f" \
-      || die "cannot read scripts/$f from $pages_ref"
+    git -C "$pages_git" show "${pages_ref}:scripts/$f" > "$dest/$f" \
+      || die "cannot read scripts/$f from $pages_display_ref"
   done
-  if git -C "$repo" cat-file -e "${pages_ref}:scripts/site-versions.sh" 2>/dev/null; then
-    git -C "$repo" show "${pages_ref}:scripts/site-versions.sh" > "$dest/site-versions.sh"
+  if git -C "$pages_git" cat-file -e "${pages_ref}:scripts/site-versions.sh" 2>/dev/null; then
+    git -C "$pages_git" show "${pages_ref}:scripts/site-versions.sh" > "$dest/site-versions.sh" \
+      || die "cannot read scripts/site-versions.sh from $pages_display_ref"
   fi
-  if git -C "$repo" cat-file -e "${pages_ref}:pages/versions.tsv" 2>/dev/null; then
-    git -C "$repo" show "${pages_ref}:pages/versions.tsv" > "$dest/versions.tsv"
+  if git -C "$pages_git" cat-file -e "${pages_ref}:pages/versions.tsv" 2>/dev/null; then
+    git -C "$pages_git" show "${pages_ref}:pages/versions.tsv" > "$dest/versions.tsv" \
+      || die "cannot read pages/versions.tsv from $pages_display_ref"
   fi
-  printf '%s\n' "$dest"
 }
 
-resolve_git_rev() { # <what> <fetch-ref-or-empty> <candidate...>
-  local what="$1" fetch_specs="$2"
-  shift 2
+check_pages_freshness() { # <env-file> <versions-tsv> <site-versions-sh>
+  [ "$pages_source_kind" != "dir" ] || return 0
+  [ -f "$2" ] && [ -f "$3" ] || return 0
+  local env_file="$1" versions_tsv="$2" site_sh="$3"
+  (
+    set -euo pipefail
+    shopt -s inherit_errexit 2>/dev/null || true
+    # shellcheck disable=SC1090
+    . "$site_sh"
+    known="$(site_rows "$versions_tsv" | cut -f1)" || exit 1
+    newest="$(tail -n 1 <<< "$known")"
+    env_ver="$(sed -n 's/^VERSION=//p' "$env_file" | head -n 1 | tr -d '"')"
+    if [[ "$env_ver" == *+dev ]]; then
+      base_ver="${env_ver%+dev}"
+      base_ver="${base_ver#colojban-}"
+      if site_is_version "$base_ver" && ! grep -qxF "$base_ver" <<< "$known"; then
+        echo "WARNING: .env VERSION is '$env_ver', but $pages_display_ref ($pages_short_sha, $pages_date) has no '$base_ver' row in pages/versions.tsv; '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
+        exit 0
+      fi
+    fi
+    if [ -n "$newest" ]; then
+      while IFS= read -r tag; do
+        [ -n "$tag" ] || continue
+        tag_ver="${tag#v}"
+        if site_is_version "$tag_ver" && ! grep -qxF "$tag_ver" <<< "$known"; then
+          if [ "$(printf '%s\n%s\n' "$newest" "$tag_ver" | site_sort_versions | tail -n 1)" = "$tag_ver" ]; then
+            echo "WARNING: local tag '$tag' is newer than pages/versions.tsv ($newest) on $pages_display_ref ($pages_short_sha, $pages_date); '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
+            break
+          fi
+        fi
+      done < <(git -C "$repo" tag --list 'v[0-9]*' 2>/dev/null || true)
+    fi
+  )
+}
+
+resolve_git_rev() { # <out-var> <what> <fetch-ref-or-empty> <candidate...>
+  local out_var="$1" what="$2" fetch_specs="$3"
+  shift 3
   local cand sha remote spec
   for cand in "$@"; do
     [ -n "$cand" ] || continue
-    if sha="$(git -C "$repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; then
-      printf '%s\n' "$sha"
+    if sha="$(git -C "$diff_git_repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)" \
+      || sha="$(git -C "$repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; then
+      printf -v "$out_var" '%s' "$sha"
       return 0
     fi
   done
   if [ -n "$fetch_specs" ]; then
+    init_fetch_repo
     for spec in $fetch_specs; do
       for remote in origin upstream; do
-        if git -C "$repo" remote get-url "$remote" >/dev/null 2>&1 \
-          && git -C "$repo" fetch -q --depth=1 "$remote" "$spec" 2>/dev/null \
-          && sha="$(git -C "$repo" rev-parse -q --verify "FETCH_HEAD^{commit}" 2>/dev/null)"; then
-          printf '%s\n' "$sha"
+        if git -C "$fetch_repo" remote get-url "$remote" >/dev/null 2>&1 \
+          && git -C "$fetch_repo" fetch -q --depth=1 "$remote" "$spec" 2>/dev/null \
+          && sha="$(git -C "$fetch_repo" rev-parse -q --verify "FETCH_HEAD^{commit}" 2>/dev/null)"; then
+          printf -v "$out_var" '%s' "$sha"
           return 0
         fi
       done
@@ -294,7 +451,8 @@ resolve_git_rev() { # <what> <fetch-ref-or-empty> <candidate...>
   die "cannot resolve $what in $repo (tried: $*). Fetch the comparison refs or pass -n to cll_build to skip comparisons."
 }
 
-tools_dir="$(stage_tools)"
+tools_dir="$work_root/tools"
+stage_tools "$tools_dir"
 
 make_diff() { # <old-spec> <out-name> <old-label>
   local oldspec="$1" outname="$2" oldlabel="$3"
@@ -314,7 +472,7 @@ make_diff() { # <old-spec> <out-name> <old-label>
   fi
 
   echo "==> [$newlabel] diffing vs $oldlabel -> $builddir/$outname"
-  python3 "$tools_dir/docbook-diff.py" --repo "$repo" --stats "$d/build/dbdiff-stats.json" \
+  python3 "$tools_dir/docbook-diff.py" --repo "$diff_git_repo" --stats "$d/build/dbdiff-stats.json" \
     "$oldspec" "$newtree" "$d"
 
   local diff_driver=docbook-diff.xsl
@@ -363,9 +521,9 @@ PY
 
 if [ "$only_mode" = yes ]; then
   if [ ! -d "$only_old" ]; then
-    only_old="$(resolve_git_rev "comparison source '$only_old'" "" "$only_old")"
+    resolve_git_rev only_old "comparison source '$only_old'" "" "$only_old"
   else
-    only_old="$(realpath -- "$only_old")"
+    only_old="$(realpath -- "$only_old")" || die "cannot resolve comparison source '$only_old'"
   fi
   make_diff "$only_old" "$only_out" "$only_label"
   exit 0
@@ -376,32 +534,43 @@ if { [ -n "${CLL_PREVIOUS_SOURCE:-}" ] && [ -z "${CLL_PREVIOUS_LABEL:-}" ]; } \
   die "CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL must be set together"
 fi
 
-official_rev="$(resolve_git_rev "CLL 1.1 source ($CLL11_SOURCE)" "refs/tags/v1.1-2016-08-26-html" \
-  "$CLL11_SOURCE" "refs/tags/v1.1-2016-08-26-html")"
-
-if [ -n "${UNCLL_SOURCE:-}" ]; then
-  uncll_rev="$(resolve_git_rev "UnCLL 1.2.16 baseline ($UNCLL_SOURCE)" "" "$UNCLL_SOURCE")"
+official_rev=""
+if [ -n "${CLL11_SOURCE:-}" ]; then
+  resolve_git_rev official_rev "CLL 1.1 source ($CLL11_SOURCE)" "" "$CLL11_SOURCE"
 else
-  uncll_rev="$(resolve_git_rev "UnCLL 1.2.16 baseline" "baseline/uncll-1.2.16" \
+  resolve_git_rev official_rev "CLL 1.1 source ($CLL11_DEFAULT_COMMIT)" "refs/tags/v1.1-2016-08-26-html" \
+    "$CLL11_DEFAULT_COMMIT" "refs/tags/v1.1-2016-08-26-html"
+fi
+
+uncll_rev=""
+if [ -n "${UNCLL_SOURCE:-}" ]; then
+  resolve_git_rev uncll_rev "UnCLL 1.2.16 baseline ($UNCLL_SOURCE)" "" "$UNCLL_SOURCE"
+else
+  resolve_git_rev uncll_rev "UnCLL 1.2.16 baseline" "baseline/uncll-1.2.16" \
     "origin/baseline/uncll-1.2.16" "baseline/uncll-1.2.16" "upstream/baseline/uncll-1.2.16" \
-    "$UNCLL_FALLBACK_COMMIT")"
+    "$UNCLL_FALLBACK_COMMIT"
 fi
 
 prev_rev=""
 prev_label=""
 if [ -n "${CLL_PREVIOUS_SOURCE:-}" ]; then
-  prev_rev="$(resolve_git_rev "previous release ($CLL_PREVIOUS_SOURCE)" "" "$CLL_PREVIOUS_SOURCE")"
+  resolve_git_rev prev_rev "previous release ($CLL_PREVIOUS_SOURCE)" "" "$CLL_PREVIOUS_SOURCE"
   prev_label="$CLL_PREVIOUS_LABEL"
+  echo "==> [$newlabel] previous release override: $prev_label (${prev_rev:0:8})"
 else
   [ -f "$tools_dir/versions.tsv" ] && [ -f "$tools_dir/site-versions.sh" ] \
     || die "missing pages/versions.tsv or scripts/site-versions.sh from pages branch; set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL"
-  prev_choice="$(select_previous_release "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh")"
+  check_pages_freshness "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh" \
+    || die "invalid pages/versions.tsv on $pages_display_ref"
+  prev_choice="$(select_previous_release "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh")" \
+    || die "invalid pages/versions.tsv on $pages_display_ref"
   if [ -n "$prev_choice" ]; then
     prev_ver="${prev_choice%%$'\t'*}"
     prev_ref="${prev_choice#*$'\t'}"
-    prev_rev="$(resolve_git_rev "previous final release v$prev_ver" "refs/tags/v$prev_ver $prev_ref" \
-      "refs/tags/v$prev_ver" "v$prev_ver" "origin/$prev_ref" "$prev_ref" "upstream/$prev_ref")"
+    resolve_git_rev prev_rev "previous final release v$prev_ver" "refs/tags/v$prev_ver $prev_ref" \
+      "refs/tags/v$prev_ver" "v$prev_ver" "origin/$prev_ref" "$prev_ref" "upstream/$prev_ref"
     prev_label="v$prev_ver"
+    echo "==> [$newlabel] previous final release: $prev_label (${prev_rev:0:8})"
   fi
 fi
 

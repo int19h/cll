@@ -307,7 +307,7 @@ class CllBuildStatus(unittest.TestCase):
         write_executable(scripts / "install-epubcheck.sh", "#!/bin/bash\nexit 0\n")
         write_executable(
             scripts / "diff_official",
-            "#!/bin/bash\necho called > \"$DIFF_LOG\"\nexit \"$DIFF_RC\"\n",
+            "#!/bin/bash\n{ echo called; [ $# -eq 0 ] || printf 'arg=%s\\n' \"$@\"; } > \"$DIFF_LOG\"\nexit \"$DIFF_RC\"\n",
         )
         write_executable(
             scripts / "update_jbovlaste_xml.sh",
@@ -406,6 +406,33 @@ class CllBuildStatus(unittest.TestCase):
             forced = self.run_build(root, env, "-d", "-t", "chapters/01.xml")
             self.assertEqual(forced.returncode, 9, forced.stderr)
             self.assertTrue((root / "diff.log").exists())
+            self.assertEqual(
+                (root / "diff.log").read_text().splitlines(),
+                ["called", "arg=--build-opt", "arg=-t", "arg=--chapters", "arg=chapters/01.xml"],
+            )
+
+    def test_html_targets_and_build_opts_forward_to_diff_official(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root, env = self.stage(temporary, make_rc=0, diff_rc=0, update_rc=0)
+            diff_log = root / "diff.log"
+            cases = (
+                (("-T", "xhtml_nochunks"), ["called"]),
+                (("-T", "html_check"), ["called"]),
+                (("-T", "build/xhtml_no_chunks"), ["called"]),
+                (("-t",), ["called", "arg=--build-opt", "arg=-t"]),
+                (("-s",), ["called", "arg=--build-opt", "arg=-s"]),
+                (
+                    ("-s", "-t", "-T", "xhtml_nochunks"),
+                    ["called", "arg=--build-opt", "arg=-s", "arg=--build-opt", "arg=-t"],
+                ),
+            )
+            for args, expected in cases:
+                if diff_log.exists():
+                    diff_log.unlink()
+                result = self.run_build(root, env, *args)
+                self.assertEqual(result.returncode, 0, f"{args}: {result.stderr}")
+                self.assertTrue(diff_log.exists(), f"{args} did not run diff_official")
+                self.assertEqual(diff_log.read_text().splitlines(), expected, f"{args}")
 
     def test_refresh_flag_fetches_before_make(self):
         with tempfile.TemporaryDirectory() as temporary:

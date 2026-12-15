@@ -42,6 +42,8 @@ The build uses these tools:
 Full-book builds of HTML, EPUB, Prince, and WeasyPrint need Python 3.
 The build uses it to make sure that inline math stays with its attached text.
 `scripts/diff_official` also uses Python 3 and `git` to run the DocBook comparison builder from the `pages` branch against the comparison baseline commits.
+Set `CLL_PAGES_REF` to read the builder and `pages/versions.tsv` from another Git ref, or set `CLL_DIFF_TOOLS_DIR` to load the builder files from a directory on disk.
+See `./scripts/diff_official --help` for the baseline and label overrides.
 It does not need Prince.
 
 The optional ConTeXt PDF has a [separate build guide](build-context.md).

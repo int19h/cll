@@ -716,6 +716,41 @@ class SignalTests(unittest.TestCase):
             self.assertNotIn('--iidfile', log, log)
             self.assertEqual(run.markers(), [])
 
+    def test_diff_env_overrides_forwarded_and_validated(self):
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
+            tools_dir = Path(directory) / 'custom-diff-tools'
+            tools_dir.mkdir()
+            resolved_tools = os.path.realpath(str(tools_dir))
+            run = StubRun(
+                directory,
+                STUB_BUILD_SLEEP='0',
+                STUB_RUN_SLEEP='0',
+                CLL_PAGES_REF='pages',
+                CLL_DIFF_TOOLS_DIR=str(tools_dir),
+                CLL_NEW_LABEL='1.3.7+local',
+            )
+            rc = run.finish()
+            self.assertEqual(rc, 0, run.out_path.read_text())
+            lines = '\n'.join(run.calls())
+            self.assertIn('-e CLL_PAGES_REF=pages', lines, lines)
+            self.assertIn('-e CLL_NEW_LABEL=1.3.7+local', lines, lines)
+            self.assertIn(
+                '-v %s:/tmp/cll-diff-tools:ro' % resolved_tools, lines, lines)
+            self.assertIn(
+                '-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools', lines, lines)
+
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
+            bad_run = StubRun(
+                directory,
+                STUB_BUILD_SLEEP='0',
+                STUB_RUN_SLEEP='0',
+                CLL_DIFF_TOOLS_DIR=str(Path(directory) / 'missing-tools-dir'),
+            )
+            rc = bad_run.finish()
+            self.assertEqual(rc, 2)
+            self.assertEqual(bad_run.calls(), [])
+            self.assertEqual(bad_run.markers(), [])
+
     def test_normal_run_leaves_no_run_tag(self):
         # With --rm the engine removes the container itself when the run
         # ends, before the launcher's cleanup runs; the run tag must still

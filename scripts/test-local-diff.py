@@ -248,20 +248,207 @@ def verify_comparison_outputs(tc: unittest.TestCase, builddir: Path, outname: st
 
 
 class LocalDiffUnitTests(unittest.TestCase):
-    def _site_versions_sh(self) -> str:
+    _PAGES_TOOL_FILES = (
+        'docbook-diff.py',
+        'docbook-diff-gloss.rb',
+        'docbook-diff.xsl',
+        'docbook-diff-html5.xsl',
+        'docbook-diff-style.xsl',
+        'site-versions.sh',
+    )
+
+    def _load_pages_tools(self) -> dict:
         for ref in ('origin/pages', 'pages', 'upstream/pages'):
-            res = subprocess.run(
-                ['git', '-C', str(ROOT), 'show', f'{ref}:scripts/site-versions.sh'],
+            probe = subprocess.run(
+                ['git', '-C', str(ROOT), 'cat-file', '-e', f'{ref}:scripts/docbook-diff.py'],
                 capture_output=True, text=True,
             )
-            if res.returncode == 0:
-                return res.stdout
-        subprocess.run(['git', '-C', str(ROOT), 'fetch', '-q', '--depth=1', 'origin', 'pages'],
-                       check=True)
-        return subprocess.run(
-            ['git', '-C', str(ROOT), 'show', 'FETCH_HEAD:scripts/site-versions.sh'],
-            check=True, capture_output=True, text=True,
-        ).stdout
+            if probe.returncode == 0:
+                return {
+                    name: subprocess.run(
+                        ['git', '-C', str(ROOT), 'show', f'{ref}:scripts/{name}'],
+                        check=True, capture_output=True, text=True,
+                    ).stdout
+                    for name in self._PAGES_TOOL_FILES
+                }
+        # Never run `git fetch --depth=1` in ROOT: fetch into a disposable bare store.
+        with tempfile.TemporaryDirectory() as fetch_tmp:
+            subprocess.run(['git', 'init', '--bare', '-q', fetch_tmp], check=True)
+            url = subprocess.run(
+                ['git', '-C', str(ROOT), 'remote', 'get-url', 'origin'],
+                check=True, capture_output=True, text=True,
+            ).stdout.strip()
+            subprocess.run(['git', '-C', fetch_tmp, 'remote', 'add', 'origin', url], check=True)
+            subprocess.run(['git', '-C', fetch_tmp, 'fetch', '-q', '--depth=1', 'origin', 'pages'],
+                           check=True)
+            return {
+                name: subprocess.run(
+                    ['git', '-C', fetch_tmp, 'show', f'FETCH_HEAD:scripts/{name}'],
+                    check=True, capture_output=True, text=True,
+                ).stdout
+                for name in self._PAGES_TOOL_FILES
+            }
+
+    def _site_versions_sh(self) -> str:
+        return self._load_pages_tools()['site-versions.sh']
+
+    @staticmethod
+    def _chapter_xml(token: str) -> str:
+        return (
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<chapter xmlns="http://docbook.org/ns/docbook" xml:id="chapter-synthetic">\n'
+            '  <title>Synthetic test chapter</title>\n'
+            '  <section xml:id="section-synthetic">\n'
+            '    <title>Synthetic section</title>\n'
+            f'    <para>Shared anchor sentence across editions with {token} at the end.</para>\n'
+            '  </section>\n'
+            '</chapter>\n'
+        )
+
+    def _make_synthetic_repo_and_tree(self, work: Path):
+        tools = self._load_pages_tools()
+        repo = work / 'origin-repo'
+        repo.mkdir()
+        git_env = os.environ.copy()
+        git_env.update({
+            'GIT_AUTHOR_NAME': 'Test Bot',
+            'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+            'GIT_COMMITTER_NAME': 'Test Bot',
+            'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            'GIT_AUTHOR_DATE': '2026-12-01T12:00:00Z',
+            'GIT_COMMITTER_DATE': '2026-12-01T12:00:00Z',
+        })
+
+        def git(*args, cwd=repo):
+            return subprocess.run(
+                ['git', *args], cwd=cwd, env=git_env,
+                check=True, capture_output=True, text=True,
+            ).stdout.strip()
+
+        git('init', '-q', '-b', 'main')
+
+        def make_orphan_commit(branch: str, token: str, tag: str = '') -> str:
+            git('checkout', '-q', '--orphan', branch)
+            git('rm', '-r', '-f', '--ignore-unmatch', '.')
+            (repo / 'chapters').mkdir(exist_ok=True)
+            (repo / 'chapters' / '01.xml').write_text(self._chapter_xml(token), encoding='utf-8')
+            git('add', 'chapters/01.xml')
+            git('commit', '-q', '-m', f'Commit {branch} ({token})')
+            if tag:
+                git('tag', tag)
+            return git('rev-parse', 'HEAD')
+
+        official_sha = make_orphan_commit('official-line', 'official_unique_token',
+                                          tag='v1.1-2016-08-26-html')
+        uncll_sha = make_orphan_commit('baseline/uncll-1.2.16', 'uncll_unique_token')
+        v132_sha = make_orphan_commit('edition/1.3.2', 'v132_unique_token', tag='v1.3.2')
+        v137_sha = make_orphan_commit('edition/1.3.7', 'v137_unique_token', tag='v1.3.7')
+
+        # Build a two-commit pages branch so clone tests can verify full history preservation.
+        git('checkout', '-q', '--orphan', 'pages')
+        git('rm', '-r', '-f', '--ignore-unmatch', '.')
+        if (repo / 'chapters').exists():
+            shutil.rmtree(repo / 'chapters')
+        (repo / 'scripts').mkdir(exist_ok=True)
+        (repo / 'pages').mkdir(exist_ok=True)
+        for name, content in tools.items():
+            (repo / 'scripts' / name).write_text(content, encoding='utf-8')
+        (repo / 'pages' / 'versions.tsv').write_text('1.3.2\tedition/1.3.2\n', encoding='utf-8')
+        git('add', 'scripts', 'pages/versions.tsv')
+        git('commit', '-q', '-m', 'Initial pages commit')
+        (repo / 'pages' / 'versions.tsv').write_text(
+            '1.3.7\tedition/1.3.7\thtml,epub,pdf,pdf-weasyprint\n'
+            '1.3.2\tedition/1.3.2\n',
+            encoding='utf-8',
+        )
+        git('add', 'pages/versions.tsv')
+        git('commit', '-q', '-m', 'Add 1.3.7 to versions.tsv')
+        pages_sha = git('rev-parse', 'HEAD')
+        git('update-ref', 'refs/remotes/origin/pages', pages_sha)
+
+        # Put main on its own orphan history so baseline tags/branches are not ancestors of main.
+        make_orphan_commit('main', 'main_current_token')
+
+        new_tree = work / 'new-tree'
+        (new_tree / 'chapters').mkdir(parents=True)
+        (new_tree / 'scripts').mkdir()
+        (new_tree / 'xml').mkdir()
+        (new_tree / '.env').write_text('VERSION="colojban-1.3.7+dev"\n', encoding='utf-8')
+        (new_tree / 'chapters' / '01.xml').write_text(
+            self._chapter_xml('working_tree_new_token'), encoding='utf-8',
+        )
+        (new_tree / 'scripts' / 'Makefile').write_text(
+            'xhtml_nochunks: xsl_file = xml/docbook2html_xhtml_no_chunks.xsl\n',
+            encoding='utf-8',
+        )
+        build_ver = new_tree / 'scripts' / 'build-version.sh'
+        build_ver.write_text(
+            '#!/bin/bash\nsed -n \'s/^VERSION=//p\' "$(dirname "$0")/../.env" | tr -d \'"\'\n',
+            encoding='utf-8',
+        )
+        build_ver.chmod(0o755)
+
+        stub_cll_build = new_tree / 'cll_build'
+        stub_cll_build.write_text(
+            '#!/usr/bin/env python3\n'
+            'import os, pathlib, sys, xml.etree.ElementTree as ET\n'
+            'log_path = os.environ.get("STUB_CLL_BUILD_LOG")\n'
+            'if log_path:\n'
+            '    with open(log_path, "a", encoding="utf-8") as fh:\n'
+            '        fh.write(" ".join(sys.argv[1:]) + "\\n")\n'
+            'chap = pathlib.Path("chapters/01.xml")\n'
+            'root = ET.fromstring(chap.read_text(encoding="utf-8"))\n'
+            'def render(el):\n'
+            '    tag = el.tag.split("}")[-1]\n'
+            '    flag = el.get("revisionflag")\n'
+            '    parts = []\n'
+            '    if el.text:\n'
+            '        parts.append(el.text)\n'
+            '    for child in el:\n'
+            '        parts.append(render(child))\n'
+            '        if child.tail:\n'
+            '            parts.append(child.tail)\n'
+            '    inner = "".join(parts)\n'
+            '    if tag == "phrase" and flag in ("added", "deleted", "changed"):\n'
+            '        return f\'<span class="{flag}">{inner}</span>\'\n'
+            '    if tag == "para":\n'
+            '        cls = f\' class="{flag}"\' if flag in ("added", "deleted", "changed") else ""\n'
+            '        return f"<p{cls}>{inner}</p>"\n'
+            '    return inner\n'
+            'body_html = render(root)\n'
+            'out = pathlib.Path("build/xhtml_no_chunks")\n'
+            'out.mkdir(parents=True, exist_ok=True)\n'
+            '(out / "index.html").write_text(\n'
+            '    "<!DOCTYPE html><html><head><meta charset=\\"utf-8\\"/>"\n'
+            '    "<link rel=\\"stylesheet\\" href=\\"final.css\\"/>"\n'
+            '    "<script src=\\"assets/scripts/word-cards.js\\"></script></head><body>"\n'
+            '    "<div class=\\"toc\\"><div class=\\"toc-title\\">Table of Contents</div>"\n'
+            '    "<dl><dt><span class=\\"chapter\\"><a href=\\"#chapter-synthetic\\">1. Synthetic test chapter</a></span></dt></dl></div>"\n'
+            '    f"<section id=\\"chapter-synthetic\\">{body_html}</section></body></html>",\n'
+            '    encoding="utf-8",\n'
+            ')\n',
+            encoding='utf-8',
+        )
+        stub_cll_build.chmod(0o755)
+
+        builddir = work / 'builddir'
+        (builddir / 'xhtml_no_chunks' / 'assets' / 'scripts').mkdir(parents=True)
+        (builddir / 'xhtml_no_chunks' / 'index.html').write_text('<html><body/></html>', encoding='utf-8')
+        (builddir / 'xhtml_no_chunks' / 'final.css').write_text('body {}', encoding='utf-8')
+        (builddir / 'xhtml_no_chunks' / 'assets' / 'scripts' / 'word-cards.js').write_text(
+            '// stub', encoding='utf-8',
+        )
+        return {
+            'repo': repo,
+            'new_tree': new_tree,
+            'builddir': builddir,
+            'git_env': git_env,
+            'official_sha': official_sha,
+            'uncll_sha': uncll_sha,
+            'v132_sha': v132_sha,
+            'v137_sha': v137_sha,
+            'pages_sha': pages_sha,
+        }
 
     def test_previous_release_selection_skips_prereleases_and_handles_dev(self):
         site_sh_text = self._site_versions_sh()
@@ -324,6 +511,232 @@ class LocalDiffUnitTests(unittest.TestCase):
             )
             self.assertNotEqual(bad_ref.returncode, 0)
             self.assertIn('no-such-pages-branch-405', bad_ref.stderr)
+
+    def test_default_three_comparison_flow_and_oldest_release_mirror(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = self._make_synthetic_repo_and_tree(Path(tmp))
+            build_log = Path(tmp) / 'stub-cll-build.log'
+            env = os.environ.copy()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+            env['STUB_CLL_BUILD_LOG'] = str(build_log)
+
+            res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir']),
+                 '--build-opt', '-t'],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+            self.assertRegex(
+                res.stdout,
+                r'comparison builder: origin/pages \([0-9a-f]{7,12}, 2026-12-01\)',
+            )
+            self.assertIn('previous final release: v1.3.7 (', res.stdout)
+            self.assertFalse((ctx['builddir'] / 'site_diff').exists())
+
+            invocations = build_log.read_text(encoding='utf-8').splitlines()
+            self.assertEqual(
+                invocations,
+                ['-n -t -T xhtml_nochunks'] * 3,
+                f'unexpected inner cll_build invocations: {invocations}',
+            )
+
+            expected_sets = (
+                ('diff_from_official', 'CLL 1.1 (the official book)', 'official_unique_token'),
+                ('diff_from_uncll', 'UnCLL 1.2.16', 'uncll_unique_token'),
+                ('diff_from_previous', 'v1.3.7', 'v137_unique_token'),
+            )
+            all_tokens = {'official_unique_token', 'uncll_unique_token', 'v137_unique_token'}
+            for folder, old_label, deleted_token in expected_sets:
+                outdir = ctx['builddir'] / folder
+                self.assertEqual(
+                    sorted(p.name for p in outdir.iterdir()),
+                    ['difference.html', 'difference_prefixed.html'],
+                )
+                for variant in ('difference.html', 'difference_prefixed.html'):
+                    html = (outdir / variant).read_text(encoding='utf-8')
+                    self.assertIn(f'Changes from {old_label} to 1.3.7+dev.', html)
+                    self.assertIn('href="../xhtml_no_chunks/final.css"', html)
+                    self.assertIn('src="../xhtml_no_chunks/assets/scripts/word-cards.js"', html)
+                    if variant == 'difference_prefixed.html':
+                        self.assertIn(
+                            f'<span class="deleted"><span class="diffmark">[\u2212]</span>{deleted_token}</span>',
+                            html,
+                        )
+                    else:
+                        self.assertIn(f'<span class="deleted">{deleted_token}</span>', html)
+                    self.assertIn('working_tree_new_token', html)
+                    for other_token in all_tokens - {deleted_token}:
+                        self.assertNotIn(other_token, html,
+                                         f'{folder}/{variant} contained wrong baseline {other_token}')
+
+            # Oldest final release (1.3.2): no earlier final release exists, so
+            # diff_from_previous must mirror diff_from_uncll.
+            (ctx['new_tree'] / '.env').write_text('VERSION="colojban-1.3.2"\n', encoding='utf-8')
+            oldest_res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir'])],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(oldest_res.returncode, 0,
+                             oldest_res.stdout + '\n' + oldest_res.stderr)
+            self.assertIn('mirroring diff_from_uncll as diff_from_previous', oldest_res.stdout)
+            for variant in ('difference.html', 'difference_prefixed.html'):
+                prev_html = (ctx['builddir'] / 'diff_from_previous' / variant).read_text(
+                    encoding='utf-8',
+                )
+                uncll_html = (ctx['builddir'] / 'diff_from_uncll' / variant).read_text(
+                    encoding='utf-8',
+                )
+                self.assertEqual(prev_html, uncll_html)
+
+    def test_malformed_versions_tsv_fails_instead_of_mirroring_uncll(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = self._make_synthetic_repo_and_tree(Path(tmp))
+            repo = ctx['repo']
+            subprocess.run(['git', 'checkout', '-q', '-b', 'bad-pages', 'pages'],
+                           cwd=repo, env=ctx['git_env'], check=True)
+            (repo / 'pages' / 'versions.tsv').write_text(
+                '1.3.7\tedition/1.3.7\tunknown-format-405\n', encoding='utf-8',
+            )
+            subprocess.run(['git', 'add', 'pages/versions.tsv'],
+                           cwd=repo, env=ctx['git_env'], check=True)
+            subprocess.run(['git', 'commit', '-q', '-m', 'Corrupt versions.tsv'],
+                           cwd=repo, env=ctx['git_env'], check=True)
+
+            env = os.environ.copy()
+            for var in ('CLL_BUILD_VERSION', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL'):
+                env.pop(var, None)
+            env['CLL_PAGES_REF'] = 'bad-pages'
+
+            res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(repo),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir'])],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn('unknown format', res.stderr)
+            self.assertFalse((ctx['builddir'] / 'diff_from_previous').exists())
+
+    def test_stale_pages_warnings_without_network(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = self._make_synthetic_repo_and_tree(Path(tmp))
+            repo = ctx['repo']
+            env = os.environ.copy()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL'):
+                env.pop(var, None)
+
+            # 1. .env is 1.3.8+dev while origin/pages versions.tsv only knows up to 1.3.7.
+            (ctx['new_tree'] / '.env').write_text('VERSION="colojban-1.3.8+dev"\n', encoding='utf-8')
+            stale_dev = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(repo),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir'])],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(stale_dev.returncode, 0, stale_dev.stderr)
+            self.assertIn("has no '1.3.8' row in pages/versions.tsv", stale_dev.stderr)
+
+            # 2. Local 'pages' branch has a newer commit than 'origin/pages'.
+            (ctx['new_tree'] / '.env').write_text('VERSION="colojban-1.3.7+dev"\n', encoding='utf-8')
+            subprocess.run(['git', 'checkout', '-q', 'pages'],
+                           cwd=repo, env=ctx['git_env'], check=True)
+            (repo / 'pages' / 'note.txt').write_text('ahead\n', encoding='utf-8')
+            subprocess.run(['git', 'add', 'pages/note.txt'],
+                           cwd=repo, env=ctx['git_env'], check=True)
+            subprocess.run(['git', 'commit', '-q', '-m', 'Local pages ahead of origin/pages'],
+                           cwd=repo, env=ctx['git_env'], check=True)
+            ahead_res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(repo),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir'])],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(ahead_res.returncode, 0, ahead_res.stderr)
+            self.assertIn("local branch 'pages'", ahead_res.stderr)
+            self.assertIn("is ahead of 'origin/pages'", ahead_res.stderr)
+
+    def test_main_only_full_clone_fetches_without_becoming_shallow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            clone = work / 'main-only-clone'
+            subprocess.run(
+                ['git', 'clone', '-q', '--single-branch', '--branch', 'main',
+                 '--no-local', '--no-tags', str(ctx['repo']), str(clone)],
+                check=True,
+            )
+            self.assertEqual(
+                subprocess.run(
+                    ['git', '-C', str(clone), 'rev-parse', '--is-shallow-repository'],
+                    check=True, capture_output=True, text=True,
+                ).stdout.strip(),
+                'false',
+            )
+            # Confirm none of pages, v1.1-2016-08-26-html, baseline/uncll-1.2.16, or v1.3.7 exist locally.
+            for missing_ref in ('origin/pages', 'pages', 'v1.1-2016-08-26-html',
+                                'origin/baseline/uncll-1.2.16', 'v1.3.7'):
+                probe = subprocess.run(
+                    ['git', '-C', str(clone), 'rev-parse', '-q', '--verify', missing_ref],
+                    capture_output=True, text=True,
+                )
+                self.assertNotEqual(probe.returncode, 0, f'{missing_ref} unexpectedly present')
+
+            env = os.environ.copy()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(clone),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir'])],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+            self.assertIn('comparison builder: origin/pages (fetched)', res.stdout)
+            self.assertIn('official_unique_token',
+                          (ctx['builddir'] / 'diff_from_official' / 'difference.html').read_text())
+            self.assertIn('uncll_unique_token',
+                          (ctx['builddir'] / 'diff_from_uncll' / 'difference.html').read_text())
+            self.assertIn('v137_unique_token',
+                          (ctx['builddir'] / 'diff_from_previous' / 'difference.html').read_text())
+
+            # The full clone must still be non-shallow, have no .git/shallow file,
+            # and fetch full multi-commit history on subsequent normal fetches.
+            self.assertEqual(
+                subprocess.run(
+                    ['git', '-C', str(clone), 'rev-parse', '--is-shallow-repository'],
+                    check=True, capture_output=True, text=True,
+                ).stdout.strip(),
+                'false',
+            )
+            self.assertFalse((clone / '.git' / 'shallow').exists())
+            subprocess.run(
+                ['git', '-C', str(clone), 'fetch', '-q', 'origin',
+                 'pages:refs/remotes/origin/pages'],
+                check=True,
+            )
+            pages_count = int(subprocess.run(
+                ['git', '-C', str(clone), 'rev-list', '--count', 'refs/remotes/origin/pages'],
+                check=True, capture_output=True, text=True,
+            ).stdout.strip())
+            self.assertEqual(pages_count, 2)
 
 
 class LocalDiffRenderTests(unittest.TestCase):

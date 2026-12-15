@@ -67,10 +67,10 @@ Offline reading:
 
 Known problems:
 
-- With a large default text size on a phone, a word that is wider than the screen breaks between two letters.
-  A section heading can break its first word in this way, because the heading keeps its number and its first word together.
-  The glossary and the index use one column instead of two.
-  Tables and examples with word-by-word glosses keep their words whole and scroll sideways.
+- With a large default text size on a phone, a heading can put its number on a line of its own, and words joined by a slash can wrap after the slash.
+  A word that is wider than the screen breaks between two letters.
+  The glossary uses one column instead of two.
+  Tables keep their words whole and scroll sideways.
 - Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
 - The play buttons have no visible focus ring, and a screen reader does not say what they play.
 - In the single-page form without JavaScript, the contents panel stays open after you follow a link in it. Close it with its close button or the Escape key.

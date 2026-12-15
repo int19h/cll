@@ -22,13 +22,34 @@
   }
 }
 
+/* A zero-width space after a heading label, as in "Chapter 10.", and
+   after a slash between two words. The HTML build adds it, and it gives
+   the line a break point only with a large text size (below). */
+.large-text-break {
+  display: none;
+}
+
+/* The run around such a break point. The span splits the text, and
+   Chromium would then hyphenate the word after it, which it does not do in
+   the plain run. Keep the plain run's hyphenation. */
+.large-text-run {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
 /* A viewport narrower than 20 times the default text size: a phone with a
    larger text size (issue #479). At the default size, this needs a
    viewport narrower than 320 px, so these rules leave the default layout
    alone. A word, or words joined by a no-break space or a slash, can then
    be wider than the text column and widen the page. */
 @media screen and (width < 20em) {
-  /* Break such a run where it overflows. Tables, examples and
+  /* Words joined to a label by a no-break space, or by a slash, can break
+     at the zero-width space after the label or the slash. */
+  .large-text-break {
+    display: inline;
+  }
+
+  /* Break a run that still overflows where it must. Tables, examples and
      preformatted text keep their words whole and scroll instead. */
   body {
     overflow-wrap: break-word;
@@ -39,11 +60,9 @@
     overflow-wrap: normal;
   }
 
-  /* The glossary, the index and the two-column lists split the column in
-     two, and each half would hold only a few large words. Use one column. */
-  section.glossary,
-  div.whole-index,
-  p.twocolumn + div {
+  /* The glossary splits the column in two, and each half would hold only
+     a few large words. Use one column. */
+  section.glossary {
     column-count: auto;
   }
 

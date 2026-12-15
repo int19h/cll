@@ -229,7 +229,7 @@ xhtml_checker = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),
 $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
 	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)")
 
-$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver
+$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver
 	rm -f "$@"
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	mkdir -p $(builddir)/xhtml_$*_chunks
@@ -243,7 +243,7 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 	cp -avr $(builddir)/sance.js $(builddir)/xhtml_$*_chunks/assets/scripts/sance.js
 	cp $(builddir)/words-data.js $(builddir)/xhtml_$*_chunks/assets/scripts/words-data.js
-	CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
+	CLL_LARGE_TEXT_BREAKS=yes CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
 # Comparison pages include annotations and can include deleted text.
 	$(if $(xhtml_checker),python3 $(xhtml_checker) --expect-cards "$(builddir)/xhtml_$*_chunks")
 ifneq ($(offline),no)

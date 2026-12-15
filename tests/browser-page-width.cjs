@@ -12,6 +12,65 @@ const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const DEFAULT_FONT_SIZE = 16;
 const USAGE = 'Usage: node tests/browser-page-width.cjs WIDTH[@SIZE][,WIDTH[@SIZE]...] HTML-DIRECTORY|HTML-FILE [...]';
 
+// With a large text size, a word must not break between two letters when it
+// would fit its line on its own. The page gives such words a break point
+// beside them: after a heading label such as "Chapter 10.", and after a
+// slash (issue #479). The check measures the run that holds the word, up to
+// a space, a hyphen or a slash, so that a run with no such break point, such
+// as a long name in code, can still break where it must. No word of the
+// book title may break. Hyphenation also puts a word on two lines, so the
+// check turns it off while it measures. Tables, examples and other boxes
+// that scroll keep their words whole and are skipped.
+function splitWords() {
+  const off = document.createElement('style');
+  off.textContent = '* { hyphens: manual !important; -webkit-hyphens: manual !important; }';
+  document.head.append(off);
+  const skip = 'table, div.example, div.informaltable, div.table, .simplelist-scroll, .literallayout, pre, .word-card, math';
+  const edge = /[\s\u200B\-\u2010-\u2015/]/u;
+  const split = [];
+  const range = document.createRange();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest(skip) || !parent.getClientRects().length) continue;
+    for (const word of node.data.matchAll(/[\p{L}\p{N}'’]+/gu)) {
+      if (word[0].length < 2) continue;
+      const top = offset => {
+        range.setStart(node, offset);
+        range.setEnd(node, offset + 1);
+        return Math.round(range.getBoundingClientRect().top);
+      };
+      if (top(word.index + word[0].length - 1) === top(word.index)) continue;
+      let start = word.index;
+      let end = word.index + word[0].length;
+      while (start > 0 && !edge.test(node.data[start - 1])) start--;
+      while (end < node.data.length && !edge.test(node.data[end])) end++;
+      range.setStart(node, start);
+      range.setEnd(node, end);
+      const width = [...range.getClientRects()].reduce((sum, rect) => sum + rect.width, 0);
+      let block = parent;
+      while (block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
+      const style = getComputedStyle(block);
+      const column = block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      // The book title scales so that each of its words fits the screen.
+      if (width < column - 1 || parent.closest('.book > .titlepage .title')) split.push(word[0]);
+    }
+  }
+  off.remove();
+  return split.slice(0, 10);
+}
+
+// On a screen narrower than 20em, nothing uses two columns: each half would
+// hold only a few large words, and a table in it would run into the other
+// half (issue #479).
+function columnBoxes() {
+  if (!matchMedia('screen and (width < 20em)').matches) return [];
+  return [...document.body.querySelectorAll('*')]
+    .filter(element => Number(getComputedStyle(element).columnCount) > 1)
+    .slice(0, 10)
+    .map(element => `${element.localName}.${[...element.classList].join('.')}`);
+}
+
 async function main() {
   const [widthArg = '', ...paths] = process.argv.slice(2);
   const engine = process.env.CLL_WIDTH_BROWSER || 'chromium';
@@ -74,8 +133,12 @@ async function main() {
                 font,
               };
             });
+            if (pass.fontSize !== DEFAULT_FONT_SIZE) {
+              dimensions.split = await page.evaluate(splitWords);
+              dimensions.columns = await page.evaluate(columnBoxes);
+            }
             if (!dimensions.css || dimensions.viewport !== pass.width || dimensions.document > pass.width
-                || dimensions.font !== `${pass.fontSize}px`) {
+                || dimensions.font !== `${pass.fontSize}px` || dimensions.split?.length || dimensions.columns?.length) {
               failures.get(pass.label).push(`${file}: ${JSON.stringify(dimensions)}`);
             }
           }
@@ -90,7 +153,7 @@ async function main() {
     for (const pass of skipped) {
       console.log(`${engine}: skipped ${pass.label}, which needs Chromium`);
     }
-    assert(!messages.length, `Pages wider than the requested viewport, or missing the expected viewport, text size or stylesheet:\n${messages.join('\n')}`);
+    assert(!messages.length, `Pages wider than the requested viewport, with a word that breaks between two letters although it fits its line, with two columns on a narrow screen, or missing the expected viewport, text size or stylesheet:\n${messages.join('\n')}`);
   } finally {
     await browser.close();
   }

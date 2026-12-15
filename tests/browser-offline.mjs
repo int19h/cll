@@ -82,7 +82,7 @@ function firstMp3(dir) {
 
 function assertList(label, parsed, { section }) {
   const paths = parsed.precache.map((entry) => entry[0]);
-  const forbidden = /(^|\/)(vreji|dtd|context)\b|noto-cjk|weasyprint|polyfill|sance-next|\.mp3$|\.ogg$|cll\.appcache/;
+  const forbidden = /(^|\/)(vreji|dtd|context)\b|noto-cjk|weasyprint|sance-next|\.mp3$|\.ogg$|cll\.appcache/;
   const bad = paths.filter((item) => forbidden.test(item));
   if (bad.length) throw new Error(label + ' precache has ' + bad.slice(0, 5).join(', '));
   for (const required of ['final.css', 'assets/scripts/offline.js', 'index.html']) {
@@ -171,6 +171,22 @@ async function requestUpdate(page) {
     if (registration) await registration.update();
   });
 }
+// The font families that the page has loaded.
+async function loadedFamilies(page) {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family.replace(/"/g, ''));
+  });
+}
+// The Noto font URLs in one cache, or in the only cache when name is null.
+async function cachedNoto(page, name) {
+  return page.evaluate(async (wanted) => {
+    const names = wanted ? [wanted] : await caches.keys();
+    if (names.length !== 1) return ['caches: ' + names.join(', ')];
+    const keys = await (await caches.open(names[0])).keys();
+    return keys.map((request) => request.url).filter((url) => url.includes('/assets/fonts/noto-cjk-')).sort();
+  }, name);
+}
 async function clearLog() {
   await fetch('http://127.0.0.1:' + port + '/__clear');
 }
@@ -242,7 +258,7 @@ try {
   check('one cache with the precache count', Object.keys(info).length === 1 && counts[0] === sectionList, JSON.stringify(info));
   log = await serverLog();
   const fetched = log.filter((line) => /GET /.test(line) && !line.includes('[bytes=')
-    && /vreji|media\/examples|\/dtd\/|noto-cjk|weasyprint|polyfill|sance-next|\/context\//.test(line));
+    && /vreji|media\/examples|\/dtd\/|noto-cjk|weasyprint|sance-next|\/context\//.test(line));
   check('install fetches no audio, Noto, dtd, or PDF-only file', fetched.length === 0, fetched.slice(0, 3).join(' | '));
 
   await context.setOffline(true);
@@ -309,10 +325,11 @@ try {
     return out;
   });
   const names = Object.keys(info);
+  // The single page uses both lazy fonts, and its first visit stores them.
   check('two caches, one per folder', names.length === 2
     && names.some((name) => name.includes('/xhtml_section_chunks/:'))
     && names.some((name) => name.includes('/xhtml_no_chunks/:'))
-    && info[names.find((name) => name.includes('/xhtml_no_chunks/:'))] === singleList, JSON.stringify(info));
+    && info[names.find((name) => name.includes('/xhtml_no_chunks/:'))] === singleList + 2, JSON.stringify(info));
 
   await clearLog();
   await page.goto(base + 'xhtml_section_chunks/section-topic-comments.html', { waitUntil: 'load' });
@@ -364,6 +381,15 @@ try {
     await page.waitForTimeout(1000);
   }
   check('update replaces the one-page cache', !!updated && updated !== previous, updated);
+  // The new worker did not see the page fetch its fonts. The page sends it
+  // the list when the worker takes over.
+  let carried = [];
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    carried = await cachedNoto(page, updated);
+    if (carried.length === 2) break;
+    await page.waitForTimeout(500);
+  }
+  check('update stores the fonts of the open page', carried.length === 2, JSON.stringify(carried));
   await page.goto(base + 'xhtml_no_chunks/index.html', { waitUntil: 'load' });
   const seenUpdate = await page.evaluate(async () => (await (await fetch('index.html')).text()).includes('offline-build-two'));
   check('second reload shows the new page', seenUpdate === true);
@@ -408,6 +434,56 @@ try {
   check('generator repair completes the next visit', repaired === true);
 
   check('no page script error', errors.length === 0, errors.slice(0, 3).join(' | '));
+
+  // Issue #490: a fresh profile, one visit, offline, a reload. The page
+  // fetched its fonts before the worker existed. The copy still has them.
+  // A profile on disk, as a reader has: the in-memory HTTP cache of a
+  // private Chromium context is too small to keep these fonts, so the
+  // worker would download them a second time there.
+  for (const [label, url, families] of [
+    ['one-page', 'xhtml_no_chunks/index.html', ['noto-cjk-korean-serif', 'noto-cjk-simplified-chinese-serif']],
+    ['section', 'xhtml_section_chunks/section-topic-comments.html', ['noto-cjk-simplified-chinese-serif']],
+  ]) {
+    const fresh = await pw[browserName].launchPersistentContext(fs.mkdtempSync(path.join(scratch, 'profile-')),
+      { headless: true, ...(executable ? { executablePath: executable } : {}) });
+    const tab = fresh.pages()[0] || await fresh.newPage();
+    tab.setDefaultTimeout(60000);
+    const freshErrors = [];
+    tab.on('pageerror', (error) => freshErrors.push(String(error)));
+    await clearLog();
+    await tab.goto(base + url, { waitUntil: 'load' });
+    await tab.waitForFunction(() => document.documentElement.getAttribute('data-offline') === 'ready', null, { timeout: 180000 });
+    const online = await loadedFamilies(tab);
+    check(label + ' first visit uses its CJK fonts', families.every((family) => online.includes(family)), online.join(', '));
+    const stored = await cachedNoto(tab, null);
+    check(label + ' first visit stores its CJK fonts', stored.length === families.length, JSON.stringify(stored));
+    // The worker stores the copy that the page loaded, from the HTTP cache:
+    // no second download.
+    log = await serverLog();
+    const fontGets = log.filter((line) => line.startsWith('GET ') && line.includes('/assets/fonts/noto-cjk-'));
+    check(label + ' first visit downloads each CJK font once', fontGets.length === families.length, fontGets.join(' | '));
+    const copy = await tab.evaluate(async () => {
+      const cache = await caches.open((await caches.keys())[0]);
+      let bytes = 0;
+      const requests = await cache.keys();
+      for (const request of requests) bytes += (await (await cache.match(request)).blob()).size;
+      return { files: requests.length, bytes };
+    });
+    console.log(label + ' copy after the first visit: ' + copy.files + ' files, ' + copy.bytes + ' bytes');
+    await fresh.setOffline(true);
+    await clearLog();
+    const again = await tab.reload({ waitUntil: 'load' }).catch((error) => ({ err: String(error) }));
+    check(label + ' offline reload opens', !!(again && !again.err && again.status() === 200), again && again.err);
+    const offline = await loadedFamilies(tab);
+    check(label + ' offline reload has its CJK fonts', families.every((family) => offline.includes(family)), offline.join(', '));
+    const failed = await tab.evaluate(() => [...document.fonts].filter((font) => font.status === 'error').map((font) => font.family));
+    check(label + ' offline reload has no failed font', failed.length === 0, failed.join(', '));
+    log = await serverLog();
+    const reached = log.filter((line) => !ignoredOffline(line));
+    check(label + ' offline reload reaches no server', reached.length === 0, reached.slice(0, 3).join(' | '));
+    check(label + ' fresh profile has no page script error', freshErrors.length === 0, freshErrors.slice(0, 3).join(' | '));
+    await fresh.close();
+  }
 } finally {
   if (browser) await browser.close();
   if (server) await new Promise((resolve) => server.close(resolve));

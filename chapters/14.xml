@@ -2529,7 +2529,7 @@
 
       <interlinear-gloss>
         <jbo>xu la .faidon. gerku gi'onai mlatu</jbo>
-        <gloss>Is-it-true-that that-named Fido is-a-dog or is-a-cat (but--not--both)?</gloss>
+        <gloss>Is-it-true-that that-named Fido is-a-dog or--(but--not--both) is-a-cat?</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -4168,7 +4168,7 @@
     </example>
     <para role="indent">
       The full tense system makes more interesting tense intervals expressible, such as
-      <quote>from a medium time ago until a long time from now</quote>.
+      <quote>from some time ago until a long time from now</quote>.
     </para>
     <para>The grammar permits no<indexterm type="general"><primary>tenses</primary><secondary>grouping of connectives in</secondary>
       </indexterm><indexterm type="general"><primary>grouping</primary><secondary>of connection in tenses</secondary>
@@ -4591,13 +4591,13 @@
       <tr>
         <td>termsets</td>
         <td>
-          <link linkend="section-termsets">ek*</link>
+          <link linkend="section-termsets"><phrase role="cited-form" xml:lang="jbo">pe'e</phrase> + jek</link>
         </td>
         <td>
           <link linkend="section-termsets">gek</link>
         </td>
         <td>
-          <link linkend="section-termsets">joik*</link>
+          <link linkend="section-termsets"><phrase role="cited-form" xml:lang="jbo">pe'e</phrase> + joik</link>
         </td>
         <td>
           <link linkend="section-termsets">joigik</link>
@@ -4606,7 +4606,7 @@
       <tr>
         <td>tanru parts</td>
         <td>
-          <link linkend="section-tanru">jek</link>
+          <link linkend="section-tanru">jek*</link>
         </td>
         <td>
           <link linkend="section-tanru">guhek</link>
@@ -4634,13 +4634,13 @@
       <tr>
         <td>operators</td>
         <td>
-          <link linkend="section-mekso-connections">jek</link>
+          <link linkend="section-mekso-connections">jek*</link>
         </td>
         <td>
           <link linkend="section-mekso-connections">guhek</link>
         </td>
         <td>
-          <link linkend="section-mekso-connections">joik</link>
+          <link linkend="section-mekso-connections">joik*</link>
         </td>
         <td>-</td>
       </tr>

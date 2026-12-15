@@ -83,24 +83,56 @@ usage() {
 }
 
 read_env_version_raw() { # <out-var> <env-file>
-  local out_var="$1" env_file="$2" line val="" found=no
+  local out_var="$1" env_file="$2" line trimmed raw_val quote inner val="" count=0 first_lineno=0 lineno=0
   [ -f "$env_file" ] && [ -r "$env_file" ] \
     || { echo "scripts/diff_official: cannot read $env_file" >&2; return 1; }
   while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
     line="${line%$'\r'}"
-    case "$line" in
-      VERSION=*)
-        val="${line#VERSION=}"
-        val="${val#\"}"
-        val="${val%\"}"
-        val="${val#\'}"
-        val="${val%\'}"
-        found=yes
-        break
-        ;;
+    trimmed="${line#"${line%%[![:space:]]*}"}"
+    trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
+    case "$trimmed" in
+      ''|'#'*) continue ;;
     esac
+    if [[ "$trimmed" =~ ^(export[[:space:]]+)?VERSION([[:space:]]*=(.*))?$ ]]; then
+      if [ -n "${BASH_REMATCH[1]:-}" ] || [ -z "${BASH_REMATCH[2]:-}" ]; then
+        echo "scripts/diff_official: malformed VERSION line at $env_file:$lineno; expected VERSION=\"colojban-<version>[+dev]\"" >&2
+        return 1
+      fi
+      count=$((count + 1))
+      if [ "$count" -gt 1 ]; then
+        echo "scripts/diff_official: multiple VERSION assignments in $env_file (lines $first_lineno and $lineno); keep a single VERSION assignment or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+        return 1
+      fi
+      first_lineno="$lineno"
+      raw_val="${BASH_REMATCH[3]}"
+      raw_val="${raw_val#"${raw_val%%[![:space:]]*}"}"
+      raw_val="${raw_val%"${raw_val##*[![:space:]]}"}"
+      case "$raw_val" in
+        \"*|"'*")
+          quote="${raw_val:0:1}"
+          if [ "${#raw_val}" -lt 2 ] || [ "${raw_val: -1}" != "$quote" ]; then
+            echo "scripts/diff_official: unmatched quote in VERSION at $env_file:$lineno" >&2
+            return 1
+          fi
+          inner="${raw_val:1:${#raw_val}-2}"
+          if [[ "$inner" == *"$quote"* ]]; then
+            echo "scripts/diff_official: unexpected inner quote in VERSION at $env_file:$lineno" >&2
+            return 1
+          fi
+          val="$inner"
+          ;;
+        *)
+          if [[ "$raw_val" == *\"* || "$raw_val" == *\'* || "$raw_val" == *[[:space:]]* ]]; then
+            echo "scripts/diff_official: malformed unquoted VERSION at $env_file:$lineno" >&2
+            return 1
+          fi
+          val="$raw_val"
+          ;;
+      esac
+    fi
   done < "$env_file"
-  if [ "$found" != yes ] || [ -z "$val" ]; then
+  if [ "$count" -eq 0 ] || [ -z "$val" ]; then
     echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
     return 1
   fi
@@ -293,10 +325,17 @@ case "$only_mode:$only_out" in
     ;;
 esac
 
+if [ "$only_mode" != yes ] && [ -z "${CLL_PREVIOUS_SOURCE:-}" ]; then
+  _validated_env_ver=""
+  read_env_version_raw _validated_env_ver "$newtree/.env" || exit 1
+fi
+
 if [ -z "${CLL_BUILD_VERSION:-}" ]; then
+  _fallback_env_ver=""
+  read_env_version_raw _fallback_env_ver "$newtree/.env" || exit 1
   if ! CLL_BUILD_VERSION="$("$newtree/scripts/build-version.sh" 2>/dev/null)" || [ -z "$CLL_BUILD_VERSION" ]; then
     if ! CLL_BUILD_VERSION="$(cd "$repo" && "$newtree/scripts/build-version.sh" 2>/dev/null)" || [ -z "$CLL_BUILD_VERSION" ]; then
-      read_env_version_raw CLL_BUILD_VERSION "$newtree/.env" || exit 1
+      CLL_BUILD_VERSION="$_fallback_env_ver"
     fi
   fi
   [ -n "$CLL_BUILD_VERSION" ] || die "could not determine CLL_BUILD_VERSION"
@@ -309,7 +348,7 @@ newlabel="${CLL_NEW_LABEL:-${CLL_BUILD_VERSION#colojban-}}"
 # rather than an unmarked file in the checkout.
 chapter_args=()
 if [ "$chapters_given" = yes ]; then
-  [ -d "$newtree/chapters" ] && [ ! -L "$newtree/chapters" ] \
+  [ -d "$newtree/chapters" ] \
     || die "missing chapters/ directory in $newtree"
   new_chapters_dir="$(realpath -- "$newtree/chapters")" || die "cannot resolve $newtree/chapters"
   raw_chapters=()
@@ -340,8 +379,7 @@ if [ "$chapters_given" = yes ]; then
       if [ -d "$cand_parent" ] \
         && resolved_parent="$(realpath -- "$cand_parent" 2>/dev/null)" \
         && [ "$resolved_parent" = "$new_chapters_dir" ] \
-        && [ -f "$newtree/chapters/$cand_base" ] \
-        && [ ! -L "$newtree/chapters/$cand_base" ]; then
+        && [ -f "$newtree/chapters/$cand_base" ]; then
         mapped="chapters/$cand_base"
         break
       fi
@@ -561,30 +599,41 @@ check_pages_freshness() { # <env-file> <versions-tsv> <site-versions-sh>
     . "$site_sh"
     rows="$(validated_site_rows "$versions_tsv")" || exit 1
     known="$(cut -f1 <<< "$rows")" || exit 1
-    newest="$(tail -n 1 <<< "$known")"
+    newest="$(tail -n 1 <<< "$known")" || exit 1
     env_ver=""
     read_env_version_raw env_ver "$env_file" || exit 1
     if [[ "$env_ver" == *+dev ]]; then
       base_ver="${env_ver%+dev}"
       base_ver="${base_ver#colojban-}"
-      if site_is_version "$base_ver" && ! grep -qxF "$base_ver" <<< "$known"; then
-        echo "WARNING: .env VERSION is '$env_ver', but $pages_display_ref ($pages_short_sha, $pages_date) has no '$base_ver' row in pages/versions.tsv; '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
-        exit 0
+      if site_is_version "$base_ver"; then
+        match_rc=0
+        grep -qxF -- "$base_ver" <<< "$known" || match_rc=$?
+        [ "$match_rc" -le 1 ] || { echo "scripts/diff_official: grep failed (status $match_rc)" >&2; exit 1; }
+        if [ "$match_rc" -eq 1 ]; then
+          echo "WARNING: .env VERSION is '$env_ver', but $pages_display_ref ($pages_short_sha, $pages_date) has no '$base_ver' row in pages/versions.tsv; '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
+          exit 0
+        fi
       fi
     fi
     if [ -n "$newest" ]; then
+      tags="$(git -C "$repo" tag --list 'v[0-9]*')" || exit 1
       while IFS= read -r tag; do
         [ -n "$tag" ] || continue
         tag_ver="${tag#v}"
-        if site_is_version "$tag_ver" && ! grep -qxF "$tag_ver" <<< "$known"; then
-          sorted_pair="$(printf '%s\n%s\n' "$newest" "$tag_ver" | site_sort_versions)" || exit 1
-          [[ "$sorted_pair" == *$'\n'* ]] || exit 1
-          if [ "${sorted_pair##*$'\n'}" = "$tag_ver" ]; then
-            echo "WARNING: local tag '$tag' is newer than pages/versions.tsv ($newest) on $pages_display_ref ($pages_short_sha, $pages_date); '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
-            break
+        if site_is_version "$tag_ver"; then
+          match_rc=0
+          grep -qxF -- "$tag_ver" <<< "$known" || match_rc=$?
+          [ "$match_rc" -le 1 ] || { echo "scripts/diff_official: grep failed (status $match_rc)" >&2; exit 1; }
+          if [ "$match_rc" -eq 1 ]; then
+            sorted_pair="$(printf '%s\n%s\n' "$newest" "$tag_ver" | site_sort_versions)" || exit 1
+            [[ "$sorted_pair" == *$'\n'* ]] || exit 1
+            if [ "${sorted_pair##*$'\n'}" = "$tag_ver" ]; then
+              echo "WARNING: local tag '$tag' is newer than pages/versions.tsv ($newest) on $pages_display_ref ($pages_short_sha, $pages_date); '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
+              break
+            fi
           fi
         fi
-      done < <(git -C "$repo" tag --list 'v[0-9]*' 2>/dev/null || true)
+      done <<< "$tags"
     fi
   )
 }
@@ -626,11 +675,17 @@ make_diff() { # <old-spec> <out-name> <old-label>
   "$safe_rm_tree" --root "$work_root" "$d"
   mkdir -p "$d"
 
-  tar -C "$newtree" --exclude=./.git --exclude=./build --exclude=./official \
-      --exclude=./orig --exclude=./epub --exclude=./coverage -cf - . | tar -C "$d" -xf -
+  # Dereference symbolic links when staging (-h) so docbook-diff.py, the XSL
+  # driver copy, the Makefile rewrite, and the inner cll_build never write
+  # through a link into another checkout or broken link target.
+  tar -C "$newtree" -h --exclude=./.git --exclude=./build --exclude=./official \
+      --exclude=./orig --exclude=./epub --exclude=./coverage -cf - . | tar -C "$d" -xf - \
+    || die "failed to stage dereferenced source tree from $newtree (check for broken symbolic links)"
 
-  [ ! -L "$d/xml" ] && [ ! -L "$d/scripts" ] && [ ! -L "$d/chapters" ] \
-    || die "staged source tree must not symlink xml/, scripts/, or chapters/"
+  local leftover_link=""
+  leftover_link="$(find "$d" -type l -print -quit)" || die "failed to inspect staged source tree $d"
+  [ -z "$leftover_link" ] \
+    || die "staged source tree must not contain symbolic links: $leftover_link"
 
   mkdir -p "$d/build"
   if [ -d "$builddir/glossary-mathjax" ] && [ ! -e "$d/build/glossary-mathjax" ]; then
@@ -650,12 +705,15 @@ make_diff() { # <old-spec> <out-name> <old-label>
   python3 "$tools_dir/docbook-diff.py" --repo "$old_repo" --stats "$d/build/dbdiff-stats.json" \
     "$oldspec" "$newtree" "$d"
 
-  local diff_driver=docbook-diff.xsl
-  if grep -q -F 'xhtml5/docbook.xsl' "$d/scripts/Makefile"; then
-    diff_driver=docbook-diff-html5.xsl
-  fi
-  cp "$tools_dir/$diff_driver" "$d/xml/docbook2html_diff.xsl"
-  cp "$tools_dir/docbook-diff-style.xsl" "$d/xml/docbook-diff-style.xsl"
+  local diff_driver=docbook-diff.xsl driver_rc=0
+  grep -q -F 'xhtml5/docbook.xsl' "$d/scripts/Makefile" || driver_rc=$?
+  case "$driver_rc" in
+    0) diff_driver=docbook-diff-html5.xsl ;;
+    1) diff_driver=docbook-diff.xsl ;;
+    *) die "failed to inspect $d/scripts/Makefile for xhtml5 driver (grep exited $driver_rc)" ;;
+  esac
+  cp --remove-destination "$tools_dir/$diff_driver" "$d/xml/docbook2html_diff.xsl"
+  cp --remove-destination "$tools_dir/docbook-diff-style.xsl" "$d/xml/docbook-diff-style.xsl"
   echo "==> [$newlabel] comparison driver for $outname: $diff_driver"
 
   python3 - "$d/scripts/Makefile" <<'PY'

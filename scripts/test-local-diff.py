@@ -1089,6 +1089,8 @@ class LocalDiffUnitTests(unittest.TestCase):
                 'TITLE="The Complete Lojban Language"\n',
                 'VERSION="colojban-1.3.7+devv"\n',
                 'VERSION="colojban-local"\n',
+                'VERSION="colojban-1.3.2"\nVERSION="colojban-1.3.7+dev"\n',
+                'VERSION="colojban-1.3.7+dev\n',
             )):
                 (ctx['new_tree'] / '.env').write_text(env_contents, encoding='utf-8')
                 bdir = work / f'build-badver-{idx}'
@@ -1144,6 +1146,238 @@ class LocalDiffUnitTests(unittest.TestCase):
                 'v137_unique_token',
                 (bdir_ok / 'diff_from_previous' / 'difference.html').read_text(encoding='utf-8'),
             )
+
+    def test_staged_copy_dereferences_links_and_preserves_targets_on_pass_and_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            new_tree = ctx['new_tree']
+
+            # Add a regular second chapter so 01.xml can be an unselected linked chapter.
+            chap01 = new_tree / 'chapters' / '01.xml'
+            (new_tree / 'chapters' / '02.xml').write_text(
+                chap01.read_text(encoding='utf-8')
+                .replace('chapter-synthetic', 'chapter-second')
+                .replace('section-synthetic', 'section-second'),
+                encoding='utf-8',
+            )
+
+            author_dir = work / 'author-checkout'
+            author_dir.mkdir()
+            targets = {}
+            for rel_path, initial in (
+                ('chapters/01.xml', None),
+                ('scripts/Makefile', None),
+                ('xml/docbook2html_diff.xsl', '<xsl:stylesheet/>\n'),
+                ('xml/docbook-diff-style.xsl', '<xsl:stylesheet/>\n'),
+            ):
+                tree_path = new_tree / rel_path
+                ext_path = author_dir / Path(rel_path).name
+                if initial is not None:
+                    ext_path.write_text(initial, encoding='utf-8')
+                else:
+                    tree_path.rename(ext_path)
+                if tree_path.exists() or tree_path.is_symlink():
+                    tree_path.unlink()
+                tree_path.symlink_to(ext_path)
+                targets[rel_path] = (ext_path, ext_path.read_bytes())
+
+            def assert_targets_unchanged(label: str) -> None:
+                for rel_path, (ext_path, before_bytes) in targets.items():
+                    self.assertEqual(
+                        ext_path.read_bytes(),
+                        before_bytes,
+                        f'{label}: link target for {rel_path} ({ext_path}) was modified',
+                    )
+
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            # 1. Passing run with unselected linked chapter 01.xml and linked Makefile/XSLs.
+            bdir_unselected = work / 'build-linked-unselected'
+            shutil.copytree(ctx['builddir'], bdir_unselected)
+            pass_unselected = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(new_tree),
+                 '--builddir', str(bdir_unselected),
+                 '--build-opt', '-t',
+                 '--chapters', 'chapters/02.xml'],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(
+                pass_unselected.returncode, 0,
+                pass_unselected.stdout + '\n' + pass_unselected.stderr,
+            )
+            assert_targets_unchanged('passing run (unselected linked chapter + linked Makefile)')
+
+            # 2. Passing whole-book run with no --chapters filter.
+            bdir_all = work / 'build-linked-all'
+            shutil.copytree(ctx['builddir'], bdir_all)
+            pass_all = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(new_tree),
+                 '--builddir', str(bdir_all)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(pass_all.returncode, 0, pass_all.stdout + '\n' + pass_all.stderr)
+            assert_targets_unchanged('passing run (all chapters + linked Makefile)')
+
+            # 3. Failing run where inner cll_build fails AFTER docbook-diff.py, XSL copy,
+            #    and Makefile rewrite have written into the staged tree.
+            orig_stub = (new_tree / 'cll_build').read_text(encoding='utf-8')
+            try:
+                (new_tree / 'cll_build').write_text(
+                    '#!/bin/bash\necho "simulated render failure" >&2\nexit 7\n',
+                    encoding='utf-8',
+                )
+                (new_tree / 'cll_build').chmod(0o755)
+                bdir_fail = work / 'build-linked-fail'
+                shutil.copytree(ctx['builddir'], bdir_fail)
+                fail_render = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(new_tree),
+                     '--builddir', str(bdir_fail),
+                     '--build-opt', '-t',
+                     '--chapters', 'chapters/02.xml'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(fail_render.returncode, 0)
+                assert_targets_unchanged('failing run (post-annotation render failure)')
+            finally:
+                (new_tree / 'cll_build').write_text(orig_stub, encoding='utf-8')
+                (new_tree / 'cll_build').chmod(0o755)
+
+            # 4. Failing run with a broken symlink in chapters/.
+            dangling_target = author_dir / 'missing-chapter.xml'
+            dangling_link = new_tree / 'chapters' / '99-broken.xml'
+            dangling_link.symlink_to(dangling_target)
+            try:
+                bdir_dangling = work / 'build-linked-dangling'
+                shutil.copytree(ctx['builddir'], bdir_dangling)
+                fail_dangling = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(new_tree),
+                     '--builddir', str(bdir_dangling),
+                     '--build-opt', '-t',
+                     '--chapters', 'chapters/02.xml'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(fail_dangling.returncode, 0)
+                self.assertFalse(dangling_target.exists())
+                assert_targets_unchanged('failing run (broken chapter symlink)')
+            finally:
+                dangling_link.unlink()
+
+    def test_duplicate_or_malformed_version_assignments_fail_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            base_env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                base_env.pop(var, None)
+
+            for idx, (env_text, preset_build_ver) in enumerate((
+                ('VERSION="colojban-1.3.2"\nVERSION="colojban-1.3.7+dev"\n', 'colojban-local'),
+                ('VERSION="colojban-1.3.7"\nVERSION="colojban-1.3.7+dev"\n', None),
+                ('VERSION="colojban-1.3.7+dev"\nVERSION="colojban-1.3.7+dev"\n', 'colojban-local'),
+                ('VERSION="colojban-1.3.7+dev\n', 'colojban-local'),
+                ('VERSION=colojban-1.3.7+dev"\n', 'colojban-local'),
+                ('export VERSION="colojban-1.3.7+dev"\n', 'colojban-local'),
+            )):
+                (ctx['new_tree'] / '.env').write_text(env_text, encoding='utf-8')
+                bdir = work / f'build-dupver-{idx}'
+                shutil.copytree(ctx['builddir'], bdir)
+                run_env = dict(base_env)
+                if preset_build_ver is not None:
+                    run_env['CLL_BUILD_VERSION'] = preset_build_ver
+                res = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir)],
+                    env=run_env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res.returncode, 0, f'case {idx} unexpectedly succeeded: {env_text!r}')
+                self.assertFalse((bdir / 'diff_from_previous').exists())
+
+    def test_grep_errors_in_driver_probe_and_freshness_check_fail_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            real_grep = shutil.which('grep')
+            self.assertIsNotNone(real_grep)
+
+            base_env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                base_env.pop(var, None)
+
+            # 1. grep error (exit 2) in registry membership check must abort without
+            #    printing a false stale-pages warning.
+            shim_fresh = work / 'shim-grep-fresh'
+            shim_fresh.mkdir()
+            (shim_fresh / 'grep').write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "-qxF" ]; then\n'
+                '  echo "grep: simulated read failure" >&2\n'
+                '  exit 2\n'
+                'fi\n'
+                f'exec "{real_grep}" "$@"\n',
+                encoding='utf-8',
+            )
+            (shim_fresh / 'grep').chmod(0o755)
+            bdir1 = work / 'build-grep-fresh'
+            shutil.copytree(ctx['builddir'], bdir1)
+            res1 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir1)],
+                env=dict(base_env, PATH=f"{shim_fresh}{os.pathsep}{base_env['PATH']}"),
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res1.returncode, 0)
+            self.assertNotIn('may be stale', res1.stderr)
+            self.assertFalse((bdir1 / 'diff_from_previous').exists())
+
+            # 2. grep error (exit 2) in Makefile xhtml5 driver probe must abort instead
+            #    of silently falling back to docbook-diff.xsl.
+            shim_driver = work / 'shim-grep-driver'
+            shim_driver.mkdir()
+            (shim_driver / 'grep').write_text(
+                '#!/bin/bash\n'
+                'for arg in "$@"; do\n'
+                '  if [ "$arg" = "xhtml5/docbook.xsl" ]; then\n'
+                '    echo "grep: simulated Makefile read failure" >&2\n'
+                '    exit 2\n'
+                '  fi\n'
+                'done\n'
+                f'exec "{real_grep}" "$@"\n',
+                encoding='utf-8',
+            )
+            (shim_driver / 'grep').chmod(0o755)
+            bdir2 = work / 'build-grep-driver'
+            shutil.copytree(ctx['builddir'], bdir2)
+            res2 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir2)],
+                env=dict(base_env, PATH=f"{shim_driver}{os.pathsep}{base_env['PATH']}"),
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res2.returncode, 0)
+            self.assertFalse((bdir2 / 'diff_from_uncll').exists())
 
 
 class LocalDiffRenderTests(unittest.TestCase):

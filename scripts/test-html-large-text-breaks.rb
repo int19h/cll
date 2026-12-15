@@ -10,7 +10,7 @@ require File.join(ROOT, 'scripts/html_large_text_breaks')
 
 class HtmlLargeTextBreaksTest < Minitest::Test
   PARSE = Nokogiri::XML::ParseOptions::STRICT | Nokogiri::XML::ParseOptions::NONET
-  BREAK = %(<span class="large-text-break">\u200B</span>)
+  BREAK = %(<span class="large-text-break"/>)
   RUN = '<span class="large-text-run">'
 
   def run_breaks(body)

@@ -22,9 +22,9 @@
   }
 }
 
-/* A zero-width space after a heading label, as in "Chapter 10.", and
-   after a slash between two words. The HTML build adds it, and it gives
-   the line a break point only with a large text size (below). */
+/* An empty span after a heading label, as in "Chapter 10.", and after a
+   slash between two words. The HTML build adds it, and it gives the line a
+   break point only with a large text size (below). */
 .large-text-break {
   display: none;
 }
@@ -44,9 +44,16 @@
    be wider than the text column and widen the page. */
 @media screen and (width < 20em) {
   /* Words joined to a label by a no-break space, or by a slash, can break
-     at the zero-width space after the label or the slash. */
+     after the label or the slash. The zero-width space is generated content
+     with empty alternative text, so copied text, find and the accessible
+     name do not contain it. A browser without that syntax drops the
+     declaration and gets no break point. */
   .large-text-break {
     display: inline;
+  }
+
+  .large-text-break::after {
+    content: "\200B" / "";
   }
 
   /* Break a run that still overflows where it must. Tables, examples and

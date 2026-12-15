@@ -6,20 +6,22 @@ require 'nokogiri'
 # as in "Chapter 10.&nbsp;Imaginary". Words joined by a slash, such as
 # "Predication/sentence", have no break point either. When such a run is
 # wider than the text column, the browser can only break it between two
-# letters. This inserts a span with a zero-width space after the no-break
-# space that follows a label, and after a slash between two words. The
-# stylesheet shows the span only inside the large-text query of
-# html-layout.css, so the default layout does not change.
+# letters. This inserts an empty span after the no-break space that follows
+# a label, and after a slash between two words. Only inside the large-text
+# query of html-layout.css does the stylesheet give the span a zero-width
+# space, as generated content with empty alternative text. So the default
+# layout does not change, and copied text, find and the accessible name
+# never contain the zero-width space.
 #
-# A hidden span still splits the text where it stands, and Chromium then
+# The span still splits the text where it stands, and Chromium then
 # hyphenates the word after it, which it does not do in the plain run. So
 # the run that holds the break points, between two points where a line can
-# already break, goes into a second span that turns hyphenation off. Only the HTML editions use these
-# spans: the PDFs and the ePub do not load that stylesheet.
+# already break, goes into a second span that turns hyphenation off. Only
+# the HTML editions use these spans: the PDFs and the ePub do not load that
+# stylesheet.
 module HtmlLargeTextBreaks
   CLASS = 'large-text-break'
   RUN_CLASS = 'large-text-run'
-  ZWSP = "\u200B"
   NBSP = "\u00A0"
   # Text in these elements keeps its words whole: tables and examples
   # scroll, code and addresses are copied, and Lojban text stays as written.
@@ -132,7 +134,6 @@ module HtmlLargeTextBreaks
           mark = Nokogiri::XML::Node.new('span', document)
           mark.namespace = node.parent.namespace
           mark['class'] = CLASS
-          mark.content = ZWSP
           run.add_child(mark)
           added += 1
           piece = offset

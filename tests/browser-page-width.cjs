@@ -26,7 +26,7 @@ function splitWords() {
   off.textContent = '* { hyphens: manual !important; -webkit-hyphens: manual !important; }';
   document.head.append(off);
   const skip = 'table, div.example, div.informaltable, div.table, .simplelist-scroll, .literallayout, pre, .word-card, math';
-  const edge = /[\s\u200B\-\u2010-\u2015/]/u;
+  const edge = /[\s\-\u2010-\u2015/]/u;
   const split = [];
   const range = document.createRange();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -69,6 +69,50 @@ function columnBoxes() {
     .filter(element => Number(getComputedStyle(element).columnCount) > 1)
     .slice(0, 10)
     .map(element => `${element.localName}.${[...element.classList].join('.')}`);
+}
+
+// At the default text size, the large-text spans must not change a line
+// (issue #479). The check reads the lines of each block that holds a run
+// span, takes the spans out of all those blocks at once, reads the lines
+// again, and puts the blocks back. Hyphenation stays on, as the reader has
+// it.
+function plainLines() {
+  const lines = block => {
+    const rows = new Map();
+    const top = block.getBoundingClientRect().top;
+    const range = document.createRange();
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let index = 0; index < node.data.length; index++) {
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        const rect = range.getBoundingClientRect();
+        if (!rect.width && !rect.height) continue;
+        const row = Math.round(rect.top - top);
+        rows.set(row, (rows.get(row) || '') + node.data[index]);
+      }
+    }
+    return [...rows.values()].map(row => row.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  };
+  const found = new Set();
+  for (const run of document.querySelectorAll('.large-text-run')) {
+    if (!run.getClientRects().length) continue;
+    let block = run.parentElement;
+    while (block.parentElement && ['inline', 'contents'].includes(getComputedStyle(block).display)) block = block.parentElement;
+    found.add(block);
+  }
+  const blocks = [...found].filter(block => ![...found].some(other => other !== block && other.contains(block)));
+  const page = blocks.map(lines);
+  const saved = blocks.map(block => block.innerHTML);
+  for (const block of blocks) {
+    for (const node of block.querySelectorAll('.large-text-break')) node.remove();
+    for (const run of block.querySelectorAll('.large-text-run')) run.replaceWith(...run.childNodes);
+    block.normalize();
+  }
+  const plain = blocks.map(lines);
+  blocks.forEach((block, index) => { block.innerHTML = saved[index]; });
+  return blocks.flatMap((block, index) => JSON.stringify(page[index]) === JSON.stringify(plain[index]) ? []
+    : [{plain: plain[index], page: page[index]}]).slice(0, 5);
 }
 
 async function main() {
@@ -136,9 +180,12 @@ async function main() {
             if (pass.fontSize !== DEFAULT_FONT_SIZE) {
               dimensions.split = await page.evaluate(splitWords);
               dimensions.columns = await page.evaluate(columnBoxes);
+            } else {
+              dimensions.lines = await page.evaluate(plainLines);
             }
             if (!dimensions.css || dimensions.viewport !== pass.width || dimensions.document > pass.width
-                || dimensions.font !== `${pass.fontSize}px` || dimensions.split?.length || dimensions.columns?.length) {
+                || dimensions.font !== `${pass.fontSize}px` || dimensions.split?.length || dimensions.columns?.length
+                || dimensions.lines?.length) {
               failures.get(pass.label).push(`${file}: ${JSON.stringify(dimensions)}`);
             }
           }
@@ -153,7 +200,7 @@ async function main() {
     for (const pass of skipped) {
       console.log(`${engine}: skipped ${pass.label}, which needs Chromium`);
     }
-    assert(!messages.length, `Pages wider than the requested viewport, with a word that breaks between two letters although it fits its line, with two columns on a narrow screen, or missing the expected viewport, text size or stylesheet:\n${messages.join('\n')}`);
+    assert(!messages.length, `Pages wider than the requested viewport, with a word that breaks between two letters although it fits its line, with two columns on a narrow screen, with a line that the large-text spans change at the default text size, or missing the expected viewport, text size or stylesheet:\n${messages.join('\n')}`);
   } finally {
     await browser.close();
   }

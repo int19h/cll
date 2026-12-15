@@ -70,17 +70,20 @@
   // when the run started. Each correction aims at that place. A browser can
   // round the scroll position to whole pixels, so a correction measured from
   // the last rounded place would add one rounding error per change. The run
-  // ends when the reader scrolls (the page is no longer where the last
-  // correction left it) or when the anchor is gone.
+  // goes on only while the anchor is still exactly where the last correction
+  // left it. A scroll by the reader, a resize that reflows the text, or any
+  // other move of the anchor starts a new run from the place shown now, and
+  // so does an anchor that is gone.
   let run = null;
   function keepPlace(change) {
-    if (!run || scrollY !== run.scrolled || !run.node.isConnected || !run.node.getClientRects().length) {
+    if (!run || !run.node.isConnected || !run.node.getClientRects().length ||
+        run.node.getBoundingClientRect().top !== run.at) {
       run = document.body && scrollY > 0 ? readingAnchor() : null;
     }
     change();
     if (!run) return;
     scrollBy(0, run.node.getBoundingClientRect().top - run.top);
-    run.scrolled = scrollY;
+    run.at = run.node.getBoundingClientRect().top;
   }
 
   // The single-page edition: follow the section the reader is in. Only

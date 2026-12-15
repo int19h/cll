@@ -228,6 +228,67 @@ async function keepsPlace(page) {
   const kept = await place();
   assert.ok(Math.abs(kept.top - moved.top) < 1, `after a scroll: the paragraph moved from ${moved.top} to ${kept.top}`);
   assert.equal(await bodyWidth(page), 38 * em + 'px');
+  // The element that the page keeps in place: the first small element under
+  // the bar, found as theme.js finds it.
+  const markAnchor = () => page.evaluate(() => {
+    delete document.querySelector('[data-place-probe]')?.dataset.placeProbe;
+    const top = document.getElementById('reading-bar').getBoundingClientRect().bottom + 1;
+    const column = document.body.getBoundingClientRect();
+    for (let y = top; y < innerHeight * 2 / 3; y += 12) {
+      for (const share of [0.5, 0.25, 0.1]) {
+        for (const node of document.elementsFromPoint(column.left + column.width * share, y)) {
+          if (node === document.body || node === document.documentElement) break;
+          if (node.closest('#reading-bar, .reading-popover')) continue;
+          if (node.getBoundingClientRect().height < innerHeight / 2) {
+            node.dataset.placeProbe = '';
+            return true;
+          }
+        }
+      }
+    }
+    throw new Error('no element under the bar');
+  });
+  const change = async (key) => {
+    if (!(await slider.isVisible())) await widthToggle(page).click();
+    await slider.focus();
+    await page.keyboard.press(key);
+    await nextFrames(page);
+    await page.waitForTimeout(100);
+  };
+  // The anchor of a run disappears between two changes: a new run starts
+  // and keeps the place of a new anchor.
+  await markAnchor();
+  await page.evaluate(() => {
+    const node = document.querySelector('[data-place-probe]');
+    node.dataset.hiddenProbe = '';
+    node.style.display = 'none';
+  });
+  await nextFrames(page);
+  await markAnchor();
+  const shown = await place();
+  await change('ArrowRight');
+  const afterHidden = await place();
+  assert.ok(Math.abs(afterHidden.top - shown.top) < 1, `after the anchor went away: the paragraph moved from ${shown.top} to ${afterHidden.top}`);
+  await page.evaluate(() => {
+    const node = document.querySelector('[data-hidden-probe]');
+    node.style.removeProperty('display');
+    delete node.dataset.hiddenProbe;
+  });
+  // A resize that reflows the text moves the place. WebKit keeps scrollY,
+  // but the next change keeps the place shown after the resize, not the one
+  // before it.
+  const size = page.viewportSize();
+  await page.setViewportSize({width: 900, height: 700});
+  await nextFrames(page);
+  await page.waitForTimeout(100);
+  await markAnchor();
+  const resized = await place();
+  await change('ArrowLeft');
+  const afterResize = await place();
+  assert.ok(Math.abs(afterResize.top - resized.top) < 1, `after a resize: the paragraph moved from ${resized.top} to ${afterResize.top}`);
+  await page.setViewportSize(size);
+  await nextFrames(page);
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
   await page.keyboard.press('Escape');
   await page.evaluate(() => delete document.querySelector('[data-place-probe]').dataset.placeProbe);
 }

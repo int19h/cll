@@ -17,6 +17,7 @@ into DIR/NAME/, and verifies the output pages in place so browser checks can
 open DIR/NAME/difference{,_prefixed}.html directly from disk.
 """
 import argparse
+import hashlib
 from html.parser import HTMLParser
 import os
 from pathlib import Path
@@ -247,6 +248,41 @@ def verify_comparison_outputs(tc: unittest.TestCase, builddir: Path, outname: st
                       f'{variant} words-data file missing at {words_file}')
 
 
+_STATIC_LOCAL_GIT_VARS = (
+    'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+    'GIT_CONFIG',
+    'GIT_CONFIG_PARAMETERS',
+    'GIT_CONFIG_COUNT',
+    'GIT_OBJECT_DIRECTORY',
+    'GIT_DIR',
+    'GIT_WORK_TREE',
+    'GIT_IMPLICIT_WORK_TREE',
+    'GIT_GRAFT_FILE',
+    'GIT_INDEX_FILE',
+    'GIT_NO_REPLACE_OBJECTS',
+    'GIT_REPLACE_REF_BASE',
+    'GIT_PREFIX',
+    'GIT_SHALLOW_FILE',
+    'GIT_COMMON_DIR',
+)
+
+
+def _clean_git_env(base_env=None) -> dict:
+    env = dict(os.environ if base_env is None else base_env)
+    for var in _STATIC_LOCAL_GIT_VARS:
+        env.pop(var, None)
+    probe = subprocess.run(
+        ['git', 'rev-parse', '--local-env-vars'],
+        env=env, capture_output=True, text=True,
+    )
+    if probe.returncode == 0:
+        for line in probe.stdout.splitlines():
+            name = line.strip()
+            if name:
+                env.pop(name, None)
+    return env
+
+
 class LocalDiffUnitTests(unittest.TestCase):
     _PAGES_TOOL_FILES = (
         'docbook-diff.py',
@@ -258,33 +294,35 @@ class LocalDiffUnitTests(unittest.TestCase):
     )
 
     def _load_pages_tools(self) -> dict:
+        git_env = _clean_git_env()
         for ref in ('origin/pages', 'pages', 'upstream/pages'):
             probe = subprocess.run(
                 ['git', '-C', str(ROOT), 'cat-file', '-e', f'{ref}:scripts/docbook-diff.py'],
-                capture_output=True, text=True,
+                env=git_env, capture_output=True, text=True,
             )
             if probe.returncode == 0:
                 return {
                     name: subprocess.run(
                         ['git', '-C', str(ROOT), 'show', f'{ref}:scripts/{name}'],
-                        check=True, capture_output=True, text=True,
+                        env=git_env, check=True, capture_output=True, text=True,
                     ).stdout
                     for name in self._PAGES_TOOL_FILES
                 }
         # Never run `git fetch --depth=1` in ROOT: fetch into a disposable bare store.
         with tempfile.TemporaryDirectory() as fetch_tmp:
-            subprocess.run(['git', 'init', '--bare', '-q', fetch_tmp], check=True)
+            subprocess.run(['git', 'init', '--bare', '-q', fetch_tmp], env=git_env, check=True)
             url = subprocess.run(
                 ['git', '-C', str(ROOT), 'remote', 'get-url', 'origin'],
-                check=True, capture_output=True, text=True,
+                env=git_env, check=True, capture_output=True, text=True,
             ).stdout.strip()
-            subprocess.run(['git', '-C', fetch_tmp, 'remote', 'add', 'origin', url], check=True)
+            subprocess.run(['git', '-C', fetch_tmp, 'remote', 'add', 'origin', url],
+                           env=git_env, check=True)
             subprocess.run(['git', '-C', fetch_tmp, 'fetch', '-q', '--depth=1', 'origin', 'pages'],
-                           check=True)
+                           env=git_env, check=True)
             return {
                 name: subprocess.run(
                     ['git', '-C', fetch_tmp, 'show', f'FETCH_HEAD:scripts/{name}'],
-                    check=True, capture_output=True, text=True,
+                    env=git_env, check=True, capture_output=True, text=True,
                 ).stdout
                 for name in self._PAGES_TOOL_FILES
             }
@@ -309,7 +347,7 @@ class LocalDiffUnitTests(unittest.TestCase):
         tools = self._load_pages_tools()
         repo = work / 'origin-repo'
         repo.mkdir()
-        git_env = os.environ.copy()
+        git_env = _clean_git_env()
         git_env.update({
             'GIT_AUTHOR_NAME': 'Test Bot',
             'GIT_AUTHOR_EMAIL': 'test@example.invalid',
@@ -673,16 +711,17 @@ class LocalDiffUnitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             ctx = self._make_synthetic_repo_and_tree(work)
+            git_env = _clean_git_env()
             clone = work / 'main-only-clone'
             subprocess.run(
                 ['git', 'clone', '-q', '--single-branch', '--branch', 'main',
                  '--no-local', '--no-tags', str(ctx['repo']), str(clone)],
-                check=True,
+                env=git_env, check=True,
             )
             self.assertEqual(
                 subprocess.run(
                     ['git', '-C', str(clone), 'rev-parse', '--is-shallow-repository'],
-                    check=True, capture_output=True, text=True,
+                    env=git_env, check=True, capture_output=True, text=True,
                 ).stdout.strip(),
                 'false',
             )
@@ -691,11 +730,11 @@ class LocalDiffUnitTests(unittest.TestCase):
                                 'origin/baseline/uncll-1.2.16', 'v1.3.7'):
                 probe = subprocess.run(
                     ['git', '-C', str(clone), 'rev-parse', '-q', '--verify', missing_ref],
-                    capture_output=True, text=True,
+                    env=git_env, capture_output=True, text=True,
                 )
                 self.assertNotEqual(probe.returncode, 0, f'{missing_ref} unexpectedly present')
 
-            env = os.environ.copy()
+            env = _clean_git_env()
             for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
                         'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
                         'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
@@ -722,7 +761,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertEqual(
                 subprocess.run(
                     ['git', '-C', str(clone), 'rev-parse', '--is-shallow-repository'],
-                    check=True, capture_output=True, text=True,
+                    env=git_env, check=True, capture_output=True, text=True,
                 ).stdout.strip(),
                 'false',
             )
@@ -730,11 +769,11 @@ class LocalDiffUnitTests(unittest.TestCase):
             subprocess.run(
                 ['git', '-C', str(clone), 'fetch', '-q', 'origin',
                  'pages:refs/remotes/origin/pages'],
-                check=True,
+                env=git_env, check=True,
             )
             pages_count = int(subprocess.run(
                 ['git', '-C', str(clone), 'rev-list', '--count', 'refs/remotes/origin/pages'],
-                check=True, capture_output=True, text=True,
+                env=git_env, check=True, capture_output=True, text=True,
             ).stdout.strip())
             self.assertEqual(pages_count, 2)
 
@@ -768,27 +807,27 @@ class LocalDiffUnitTests(unittest.TestCase):
 
             ci_checkout = work / 'ci-shallow-checkout'
             ci_checkout.mkdir()
-            subprocess.run(['git', 'init', '-q', str(ci_checkout)], check=True)
+            subprocess.run(['git', 'init', '-q', str(ci_checkout)], env=git_env, check=True)
             subprocess.run(
                 ['git', '-C', str(ci_checkout), 'remote', 'add', 'origin',
                  f'file://{repo}'],
-                check=True,
+                env=git_env, check=True,
             )
             subprocess.run(
                 ['git', '-C', str(ci_checkout), 'fetch', '-q', '--no-tags', '--prune',
                  '--depth=1', 'origin', f'+{merge_sha}:refs/remotes/pull/1/merge'],
-                check=True,
+                env=git_env, check=True,
             )
             subprocess.run(
                 ['git', '-C', str(ci_checkout), 'checkout', '-q', '-B', 'pull/1/merge',
                  'refs/remotes/pull/1/merge'],
-                check=True,
+                env=git_env, check=True,
             )
             ci_build = ci_checkout / 'build'
             shutil.copytree(ctx['builddir'], ci_build)
             shallow_before = (ci_checkout / '.git' / 'shallow').read_text(encoding='utf-8')
 
-            env = os.environ.copy()
+            env = _clean_git_env()
             for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
                         'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
                         'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
@@ -809,6 +848,303 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertIn('v137_unique_token',
                           (ci_build / 'diff_from_previous' / 'difference.html').read_text())
 
+    @staticmethod
+    def _snapshot_git_repo(repo_dir: Path) -> dict:
+        git_env = _clean_git_env()
+        snap = {}
+        for rel in ('config', 'HEAD', 'shallow', 'packed-refs', 'FETCH_HEAD', 'index'):
+            p = repo_dir / '.git' / rel
+            snap[rel] = hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else None
+        refs_res = subprocess.run(
+            ['git', '-C', str(repo_dir), 'show-ref'],
+            env=git_env, capture_output=True, text=True,
+        )
+        snap['refs'] = refs_res.stdout if refs_res.returncode == 0 else ''
+        snap['is_shallow'] = subprocess.run(
+            ['git', '-C', str(repo_dir), 'rev-parse', '--is-shallow-repository'],
+            env=git_env, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        status_res = subprocess.run(
+            ['git', '-C', str(repo_dir), 'status', '--short'],
+            env=git_env, capture_output=True, text=True,
+        )
+        snap['status_rc'] = status_res.returncode
+        return snap
+
+    def test_inherited_git_env_preserves_caller_repo_on_success_and_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            git_env = _clean_git_env()
+
+            caller_repo = work / 'caller-hook-repo'
+            subprocess.run(
+                ['git', 'clone', '-q', '--single-branch', '--branch', 'main',
+                 '--no-local', '--no-tags', str(ctx['repo']), str(caller_repo)],
+                env=git_env, check=True,
+            )
+            caller_before = self._snapshot_git_repo(caller_repo)
+
+            base_env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                base_env.pop(var, None)
+
+            for idx, make_overrides in enumerate((
+                lambda c: {'GIT_DIR': str(c / '.git')},
+                lambda c: {'GIT_COMMON_DIR': str(c / '.git')},
+                lambda _c: {
+                    'GIT_DIR': str(caller_repo / '.git'),
+                    'GIT_COMMON_DIR': str(caller_repo / '.git'),
+                    'GIT_WORK_TREE': str(caller_repo),
+                    'GIT_INDEX_FILE': str(caller_repo / '.git' / 'index'),
+                },
+            )):
+                clone = work / f'clone-ok-{idx}'
+                subprocess.run(
+                    ['git', 'clone', '-q', '--single-branch', '--branch', 'main',
+                     '--no-local', '--no-tags', str(ctx['repo']), str(clone)],
+                    env=git_env, check=True,
+                )
+                before = self._snapshot_git_repo(clone)
+                run_env = dict(base_env, **make_overrides(clone))
+                res = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(clone),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(ctx['builddir'])],
+                    env=run_env, capture_output=True, text=True,
+                )
+                after = self._snapshot_git_repo(clone)
+                self.assertEqual(res.returncode, 0, f'case {idx}: {res.stdout}\n{res.stderr}')
+                self.assertEqual(after, before, f'case {idx} mutated target clone')
+                self.assertEqual(self._snapshot_git_repo(caller_repo), caller_before,
+                                 f'case {idx} mutated caller repo')
+
+            # Failing runs (after init_fetch_repo creates the bare store and attempts fetch)
+            # must also preserve config, HEAD, refs, and shallow state.
+            for idx, var_name in enumerate(('GIT_DIR', 'GIT_COMMON_DIR')):
+                clone = work / f'clone-fail-{idx}'
+                subprocess.run(
+                    ['git', 'clone', '-q', '--single-branch', '--branch', 'main',
+                     '--no-local', '--no-tags', str(ctx['repo']), str(clone)],
+                    env=git_env, check=True,
+                )
+                subprocess.run(
+                    ['git', '-C', str(clone), 'remote', 'set-url', 'origin',
+                     str(work / 'no-such-origin-repo')],
+                    env=git_env, check=True,
+                )
+                before = self._snapshot_git_repo(clone)
+                fail_env = dict(base_env)
+                fail_env[var_name] = str(clone / '.git')
+                fail_res = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(clone),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(ctx['builddir'])],
+                    env=fail_env, capture_output=True, text=True,
+                )
+                after = self._snapshot_git_repo(clone)
+                self.assertNotEqual(fail_res.returncode, 0, f'{var_name} failure case exited 0')
+                self.assertEqual(after, before, f'{var_name} failure case mutated clone')
+
+    def test_chapter_selectors_map_to_annotated_tree_and_reject_unmappable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            build_log = work / 'stub-cll-build-chapters.log'
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+            env['STUB_CLL_BUILD_LOG'] = str(build_log)
+
+            abs_chap = str((ctx['new_tree'] / 'chapters' / '01.xml').resolve())
+            res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir']),
+                 '--build-opt', '-s',
+                 '--chapters', abs_chap],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+            self.assertEqual(
+                build_log.read_text(encoding='utf-8').splitlines(),
+                ['-n -s -T xhtml_nochunks chapters/01.xml'] * 3,
+            )
+
+            other_xml = work / 'outside.xml'
+            other_xml.write_text(self._chapter_xml('outside_token'), encoding='utf-8')
+            (ctx['new_tree'] / 'tests').mkdir()
+            (ctx['new_tree'] / 'tests' / '01.xml').write_text(
+                self._chapter_xml('test_token'), encoding='utf-8',
+            )
+            for bad_sel in (
+                str(other_xml.resolve()),
+                'tests/01.xml',
+                'chapters/99-missing.xml',
+                '   ',
+            ):
+                bad_res = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(ctx['builddir']),
+                     '--build-opt', '-t',
+                     '--chapters', bad_sel],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(bad_res.returncode, 0, f'accepted bad selector {bad_sel!r}')
+                self.assertTrue(
+                    'chapter selector' in bad_res.stderr or '--chapters requires' in bad_res.stderr,
+                    f'unexpected error for {bad_sel!r}: {bad_res.stderr}',
+                )
+
+    def test_failed_sort_and_empty_or_invalid_version_fail_instead_of_mirroring(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            real_sort = shutil.which('sort')
+            self.assertIsNotNone(real_sort)
+
+            base_env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                base_env.pop(var, None)
+
+            # 1. Broken `sort -V` (fails unconditionally) must stop without a false
+            #    stale-pages warning and without mirroring diff_from_uncll.
+            shim_all = work / 'shim-sort-all'
+            shim_all.mkdir()
+            bad_sort = shim_all / 'sort'
+            bad_sort.write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "-V" ]; then\n'
+                '  echo "sort: unsupported -V" >&2\n'
+                '  exit 2\n'
+                'fi\n'
+                f'exec "{real_sort}" "$@"\n',
+                encoding='utf-8',
+            )
+            bad_sort.chmod(0o755)
+            build_sort1 = work / 'build-sort1'
+            shutil.copytree(ctx['builddir'], build_sort1)
+            sort_env1 = dict(base_env, PATH=f"{shim_all}{os.pathsep}{base_env['PATH']}")
+            sort_res1 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(build_sort1)],
+                env=sort_env1, capture_output=True, text=True,
+            )
+            self.assertNotEqual(sort_res1.returncode, 0)
+            self.assertNotIn('may be stale', sort_res1.stderr)
+            self.assertFalse((build_sort1 / 'diff_from_previous').exists())
+
+            # 2. Pairwise `sort -V` failure inside select_previous_release loop
+            #    (lets the 1.0.0/1.0.0-rc1 self-probe and versions.tsv enumeration pass,
+            #    then fails on pairwise comparisons containing 1.3.7 alongside 1.3.2/1.3.7).
+            shim_pair = work / 'shim-sort-pair'
+            shim_pair.mkdir()
+            pair_sort = shim_pair / 'sort'
+            pair_sort.write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "-V" ]; then\n'
+                '  input="$(cat)"\n'
+                '  if [ "$input" = $\'1.3.7\\n1.3.7\' ]; then\n'
+                '    echo "sort: pairwise comparison failure" >&2\n'
+                '    exit 2\n'
+                '  fi\n'
+                f'  printf "%s\\n" "$input" | "{real_sort}" -V\n'
+                '  exit $?\n'
+                'fi\n'
+                f'exec "{real_sort}" "$@"\n',
+                encoding='utf-8',
+            )
+            pair_sort.chmod(0o755)
+            build_sort2 = work / 'build-sort2'
+            shutil.copytree(ctx['builddir'], build_sort2)
+            sort_env2 = dict(base_env, PATH=f"{shim_pair}{os.pathsep}{base_env['PATH']}")
+            sort_res2 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(build_sort2)],
+                env=sort_env2, capture_output=True, text=True,
+            )
+            self.assertNotEqual(sort_res2.returncode, 0)
+            self.assertFalse((build_sort2 / 'diff_from_previous').exists())
+
+            # 3. Empty, missing, or unorderable VERSION in .env must stop even when
+            #    CLL_BUILD_VERSION is preset in the environment.
+            ver_env = dict(base_env, CLL_BUILD_VERSION='colojban-local')
+            for idx, env_contents in enumerate((
+                'VERSION=""\n',
+                'TITLE="The Complete Lojban Language"\n',
+                'VERSION="colojban-1.3.7+devv"\n',
+                'VERSION="colojban-local"\n',
+            )):
+                (ctx['new_tree'] / '.env').write_text(env_contents, encoding='utf-8')
+                bdir = work / f'build-badver-{idx}'
+                shutil.copytree(ctx['builddir'], bdir)
+                bad_ver_res = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir)],
+                    env=ver_env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(bad_ver_res.returncode, 0,
+                                    f'accepted invalid .env {env_contents!r}')
+                self.assertFalse((bdir / 'diff_from_previous').exists())
+
+            if hasattr(os, 'geteuid') and os.geteuid() != 0:
+                env_file = ctx['new_tree'] / '.env'
+                env_file.write_text('VERSION="colojban-1.3.7+dev"\n', encoding='utf-8')
+                env_file.chmod(0o000)
+                try:
+                    bdir = work / 'build-unreadable-env'
+                    shutil.copytree(ctx['builddir'], bdir)
+                    unread_res = subprocess.run(
+                        ['bash', str(DIFF_OFFICIAL),
+                         '--repo', str(ctx['repo']),
+                         '--new-tree', str(ctx['new_tree']),
+                         '--builddir', str(bdir)],
+                        env=ver_env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(unread_res.returncode, 0)
+                    self.assertFalse((bdir / 'diff_from_previous').exists())
+                finally:
+                    env_file.chmod(0o644)
+
+            # With an explicit previous-side override, a custom non-release VERSION works.
+            (ctx['new_tree'] / '.env').write_text('VERSION="colojban-local"\n', encoding='utf-8')
+            explicit_env = dict(
+                ver_env,
+                CLL_PREVIOUS_SOURCE='v1.3.7',
+                CLL_PREVIOUS_LABEL='v1.3.7',
+            )
+            bdir_ok = work / 'build-explicit-prev'
+            shutil.copytree(ctx['builddir'], bdir_ok)
+            ok_res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_ok)],
+                env=explicit_env, capture_output=True, text=True,
+            )
+            self.assertEqual(ok_res.returncode, 0, ok_res.stdout + '\n' + ok_res.stderr)
+            self.assertIn(
+                'v137_unique_token',
+                (bdir_ok / 'diff_from_previous' / 'difference.html').read_text(encoding='utf-8'),
+            )
+
 
 class LocalDiffRenderTests(unittest.TestCase):
     def test_small_change_comparison_has_site_structure_and_resolves_assets(self):
@@ -825,30 +1161,37 @@ class LocalDiffRenderTests(unittest.TestCase):
             env = os.environ.copy()
             env['CLL_BUILD_VERSION'] = 'colojban-1.3.7+fixture'
             env['offline'] = 'no'
+            rel_chapter = 'chapters/01-word-card-chapter.xml'
+            abs_chapter = str((new_tree / rel_chapter).resolve())
             build_book = subprocess.run(
-                ['bash', './cll_build', '-n', '-t', '-T', 'xhtml_nochunks'],
+                ['bash', './cll_build', '-n', '-t', '-T', 'xhtml_nochunks', rel_chapter],
                 cwd=new_tree, env=env, capture_output=True, text=True,
             )
             self.assertEqual(build_book.returncode, 0,
                              build_book.stdout + '\n' + build_book.stderr)
 
-            run_diff = subprocess.run(
-                ['bash', str(DIFF_OFFICIAL),
-                 '--repo', str(ROOT),
-                 '--new-tree', str(new_tree),
-                 '--builddir', str(builddir),
-                 '--build-opt', '-t',
-                 '--only', str(old_tree), 'diff_from_previous', 'v1.3.7'],
-                cwd=ROOT, env=env, capture_output=True, text=True,
-            )
-            self.assertEqual(run_diff.returncode, 0,
-                             run_diff.stdout + '\n' + run_diff.stderr)
-            self.assertFalse((builddir / 'site_diff').exists(),
-                             'temporary site_diff scratch tree was not cleaned up')
-
-            verify_comparison_outputs(
-                self, builddir, 'diff_from_previous', 'v1.3.7', '1.3.7+fixture',
-            )
+            for outname, chap_args in (
+                ('diff_from_previous', ()),
+                ('diff_rel_chapter', ('--chapters', rel_chapter)),
+                ('diff_abs_chapter', ('--chapters', abs_chapter)),
+            ):
+                run_diff = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ROOT),
+                     '--new-tree', str(new_tree),
+                     '--builddir', str(builddir),
+                     '--build-opt', '-t',
+                     *chap_args,
+                     '--only', str(old_tree), outname, 'v1.3.7'],
+                    cwd=ROOT, env=env, capture_output=True, text=True,
+                )
+                self.assertEqual(run_diff.returncode, 0,
+                                 f'{outname}: {run_diff.stdout}\n{run_diff.stderr}')
+                self.assertFalse((builddir / 'site_diff').exists(),
+                                 'temporary site_diff scratch tree was not cleaned up')
+                verify_comparison_outputs(
+                    self, builddir, outname, 'v1.3.7', '1.3.7+fixture',
+                )
 
 
 def build_ci_fixture(builddir: Path, outname: str) -> None:

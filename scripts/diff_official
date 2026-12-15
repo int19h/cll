@@ -31,6 +31,9 @@
 #                                   pages, or upstream/pages)
 #   CLL_DIFF_TOOLS_DIR              Directory supplying docbook-diff* files on
 #                                   disk instead of reading them from Git
+#                                   (also place site-versions.sh and
+#                                   versions.tsv there, or set
+#                                   CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL)
 #   CLL11_SOURCE, CLL11_LABEL       Commit/ref and label for diff_from_official
 #   UNCLL_SOURCE, UNCLL_LABEL       Commit/ref and label for diff_from_uncll
 #   CLL_PREVIOUS_SOURCE,            Commit/ref and label for diff_from_previous
@@ -39,6 +42,27 @@
 
 set -euo pipefail
 shopt -s inherit_errexit 2>/dev/null || true
+
+# Clear repository-local Git variables (for example when invoked from a Git
+# hook) so neither our temporary bare store nor child processes operate on or
+# mutate a caller's repository.
+clear_local_git_env() {
+  unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG GIT_CONFIG_PARAMETERS \
+        GIT_CONFIG_COUNT GIT_OBJECT_DIRECTORY GIT_DIR GIT_WORK_TREE \
+        GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_INDEX_FILE \
+        GIT_NO_REPLACE_OBJECTS GIT_REPLACE_REF_BASE GIT_PREFIX \
+        GIT_SHALLOW_FILE GIT_COMMON_DIR
+  local git_var
+  while IFS= read -r git_var; do
+    [ -n "$git_var" ] || continue
+    case "$git_var" in
+      [A-Za-z_][A-Za-z0-9_]*) unset "$git_var" ;;
+    esac
+  done < <(git rev-parse --local-env-vars 2>/dev/null || true)
+}
+clear_local_git_env
+
+caller_pwd="$(pwd -P)"
 
 CLL11_DEFAULT_COMMIT="6c0556c7b17f96b3bf41e8123ba18ef4868e056a"
 CLL11_LABEL="${CLL11_LABEL:-CLL 1.1 (the official book)}"
@@ -54,19 +78,84 @@ die() {
 }
 
 usage() {
-  sed -n '2,38s/^# \{0,1\}//p' "$0"
+  sed -n '2,41s/^# \{0,1\}//p' "$0"
   exit "${1:-1}"
 }
 
-select_previous_release() { # <env-file> <versions-tsv> <site-versions-sh>
+read_env_version_raw() { # <out-var> <env-file>
+  local out_var="$1" env_file="$2" line val="" found=no
+  [ -f "$env_file" ] && [ -r "$env_file" ] \
+    || { echo "scripts/diff_official: cannot read $env_file" >&2; return 1; }
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    case "$line" in
+      VERSION=*)
+        val="${line#VERSION=}"
+        val="${val#\"}"
+        val="${val%\"}"
+        val="${val#\'}"
+        val="${val%\'}"
+        found=yes
+        break
+        ;;
+    esac
+  done < "$env_file"
+  if [ "$found" != yes ] || [ -z "$val" ]; then
+    echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+    return 1
+  fi
+  printf -v "$out_var" '%s' "$val"
+}
+
+validated_site_rows() { # <versions-tsv>
+  local versions_tsv="$1"
+  [ -f "$versions_tsv" ] && [ -r "$versions_tsv" ] \
+    || { echo "scripts/diff_official: cannot read $versions_tsv" >&2; return 1; }
+  local sort_probe
+  sort_probe="$(printf '1.0.0\n1.0.0-rc1\n' | site_sort_versions)" \
+    || { echo "scripts/diff_official: version sorting failed (requires sort -V)" >&2; return 1; }
+  if [ "$sort_probe" != $'1.0.0-rc1\n1.0.0' ]; then
+    echo "scripts/diff_official: version sorting returned unexpected order" >&2
+    return 1
+  fi
+
+  local expected_count=0 line
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    case "$line" in ''|'#'*) continue ;; esac
+    expected_count=$((expected_count + 1))
+  done < "$versions_tsv"
+  [ "$expected_count" -gt 0 ] || { echo "versions.tsv: no versions" >&2; return 1; }
+
+  local out_rows actual_count=0
+  out_rows="$(site_rows "$versions_tsv")" || return 1
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    actual_count=$((actual_count + 1))
+  done <<< "$out_rows"
+  if [ "$actual_count" -ne "$expected_count" ]; then
+    echo "scripts/diff_official: expected $expected_count sorted version rows from $versions_tsv, got $actual_count" >&2
+    return 1
+  fi
+  printf '%s\n' "$out_rows"
+}
+
+select_previous_release() { # [--tagged] <env-file> <versions-tsv> <site-versions-sh>
+  local tagged=no
+  if [ "${1:-}" = "--tagged" ]; then
+    tagged=yes
+    shift
+  fi
   local env_file="$1" versions_tsv="$2" site_sh="$3"
   (
     set -euo pipefail
     shopt -s inherit_errexit 2>/dev/null || true
+    [ -f "$site_sh" ] && [ -r "$site_sh" ] \
+      || { echo "scripts/diff_official: cannot read $site_sh" >&2; exit 1; }
     # shellcheck disable=SC1090
     . "$site_sh"
-    rows="$(site_rows "$versions_tsv")" || exit 1
-    env_ver="$(sed -n 's/^VERSION=//p' "$env_file" | head -n 1 | tr -d '"')"
+    env_ver=""
+    read_env_version_raw env_ver "$env_file" || exit 1
     is_dev=no
     clean_ver="$env_ver"
     if [[ "$clean_ver" == *+dev ]]; then
@@ -74,6 +163,12 @@ select_previous_release() { # <env-file> <versions-tsv> <site-versions-sh>
       clean_ver="${clean_ver%+dev}"
     fi
     clean_ver="${clean_ver#colojban-}"
+    if ! site_is_version "$clean_ver"; then
+      echo "scripts/diff_official: cannot order VERSION='$env_ver' from $env_file against pages/versions.tsv; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+      exit 1
+    fi
+
+    rows="$(validated_site_rows "$versions_tsv")" || exit 1
 
     chosen_ver=""
     chosen_ref=""
@@ -82,24 +177,29 @@ select_previous_release() { # <env-file> <versions-tsv> <site-versions-sh>
       if site_is_prerelease "$ver"; then
         continue
       fi
-      if ! site_is_version "$clean_ver"; then
-        chosen_ver="$ver"
-        chosen_ref="$ref"
-      elif [ "$is_dev" = yes ]; then
-        if [ "$(printf '%s\n%s\n' "$ver" "$clean_ver" | site_sort_versions | head -n 1)" = "$ver" ]; then
+      sorted_pair="$(printf '%s\n%s\n' "$ver" "$clean_ver" | site_sort_versions)" || exit 1
+      [[ "$sorted_pair" == *$'\n'* ]] || exit 1
+      first_ver="${sorted_pair%%$'\n'*}"
+      if [ "$is_dev" = yes ]; then
+        if [ "$first_ver" = "$ver" ]; then
           chosen_ver="$ver"
           chosen_ref="$ref"
         fi
       else
-        if [ "$ver" != "$clean_ver" ] \
-          && [ "$(printf '%s\n%s\n' "$ver" "$clean_ver" | site_sort_versions | head -n 1)" = "$ver" ]; then
+        if [ "$ver" != "$clean_ver" ] && [ "$first_ver" = "$ver" ]; then
           chosen_ver="$ver"
           chosen_ref="$ref"
         fi
       fi
     done <<< "$rows"
 
-    if [ -n "$chosen_ver" ]; then
+    if [ "$tagged" = yes ]; then
+      if [ -n "$chosen_ver" ]; then
+        printf 'PREV\t%s\t%s\n' "$chosen_ver" "$chosen_ref"
+      else
+        printf 'NONE\n'
+      fi
+    elif [ -n "$chosen_ver" ]; then
       printf '%s\t%s\n' "$chosen_ver" "$chosen_ref"
     fi
   )
@@ -109,7 +209,8 @@ builddir="./build"
 repo="."
 newtree="."
 build_opts=()
-chapters_str=""
+chapters_inputs=()
+chapters_given=no
 only_mode=no
 only_old=""
 only_out=""
@@ -142,7 +243,8 @@ while [ $# -gt 0 ]; do
       ;;
     --chapters)
       [ $# -ge 2 ] || die "--chapters requires a value"
-      chapters_str="$2"
+      chapters_inputs+=("$2")
+      chapters_given=yes
       shift 2
       ;;
     --only)
@@ -170,13 +272,13 @@ while [ $# -gt 0 ]; do
 done
 
 if [ "$resolve_prev_mode" = yes ]; then
-  [ -f "$newtree/.env" ] || die "missing $newtree/.env"
+  [ -f "$newtree/.env" ] && [ -r "$newtree/.env" ] || die "missing or unreadable $newtree/.env"
   select_previous_release "$newtree/.env" "$resolve_prev_tsv" "$resolve_prev_sh"
   exit 0
 fi
 
-[ -f "$newtree/.env" ] && [ -f "$newtree/cll_build" ] \
-  || die "run from the repository root, or pass --new-tree DIR (missing $newtree/.env or $newtree/cll_build)"
+[ -f "$newtree/.env" ] && [ -r "$newtree/.env" ] && [ -f "$newtree/cll_build" ] \
+  || die "run from the repository root, or pass --new-tree DIR (missing or unreadable $newtree/.env or missing $newtree/cll_build)"
 
 repo="$(realpath -- "$repo")" || die "cannot resolve --repo"
 newtree="$(realpath -- "$newtree")" || die "cannot resolve --new-tree"
@@ -192,9 +294,9 @@ case "$only_mode:$only_out" in
 esac
 
 if [ -z "${CLL_BUILD_VERSION:-}" ]; then
-  if ! CLL_BUILD_VERSION="$("$newtree/scripts/build-version.sh" 2>/dev/null)"; then
-    if ! CLL_BUILD_VERSION="$(cd "$repo" && "$newtree/scripts/build-version.sh" 2>/dev/null)"; then
-      CLL_BUILD_VERSION="$(sed -n 's/^VERSION=//p' "$newtree/.env" | head -n 1 | tr -d '"')"
+  if ! CLL_BUILD_VERSION="$("$newtree/scripts/build-version.sh" 2>/dev/null)" || [ -z "$CLL_BUILD_VERSION" ]; then
+    if ! CLL_BUILD_VERSION="$(cd "$repo" && "$newtree/scripts/build-version.sh" 2>/dev/null)" || [ -z "$CLL_BUILD_VERSION" ]; then
+      read_env_version_raw CLL_BUILD_VERSION "$newtree/.env" || exit 1
     fi
   fi
   [ -n "$CLL_BUILD_VERSION" ] || die "could not determine CLL_BUILD_VERSION"
@@ -202,9 +304,52 @@ if [ -z "${CLL_BUILD_VERSION:-}" ]; then
 fi
 newlabel="${CLL_NEW_LABEL:-${CLL_BUILD_VERSION#colojban-}}"
 
+# Map every --chapters selector to chapters/<name>.xml inside the staged new
+# tree so inner cll_build renders the annotated copy written by docbook-diff.py
+# rather than an unmarked file in the checkout.
 chapter_args=()
-if [ -n "$chapters_str" ]; then
-  read -r -a chapter_args <<< "$chapters_str"
+if [ "$chapters_given" = yes ]; then
+  [ -d "$newtree/chapters" ] && [ ! -L "$newtree/chapters" ] \
+    || die "missing chapters/ directory in $newtree"
+  new_chapters_dir="$(realpath -- "$newtree/chapters")" || die "cannot resolve $newtree/chapters"
+  raw_chapters=()
+  set -f
+  for chap_input in ${chapters_inputs[@]+"${chapters_inputs[@]}"}; do
+    for tok in $chap_input; do
+      [ -n "$tok" ] && raw_chapters+=("$tok")
+    done
+  done
+  set +f
+  [ "${#raw_chapters[@]}" -gt 0 ] \
+    || die "--chapters requires at least one chapter file in $newtree/chapters/*.xml"
+  for sel in "${raw_chapters[@]}"; do
+    mapped=""
+    candidates=()
+    case "$sel" in
+      /*) candidates=("$sel") ;;
+      *)  candidates=("$newtree/$sel" "$caller_pwd/$sel") ;;
+    esac
+    for cand_path in "${candidates[@]}"; do
+      cand_parent="$(dirname -- "$cand_path")"
+      cand_base="$(basename -- "$cand_path")"
+      case "$cand_base" in
+        .xml|.|..) continue ;;
+        *.xml) ;;
+        *) continue ;;
+      esac
+      if [ -d "$cand_parent" ] \
+        && resolved_parent="$(realpath -- "$cand_parent" 2>/dev/null)" \
+        && [ "$resolved_parent" = "$new_chapters_dir" ] \
+        && [ -f "$newtree/chapters/$cand_base" ] \
+        && [ ! -L "$newtree/chapters/$cand_base" ]; then
+        mapped="chapters/$cand_base"
+        break
+      fi
+    done
+    [ -n "$mapped" ] \
+      || die "chapter selector '$sel' does not name an existing XML chapter in $newtree/chapters/ (only chapters/*.xml are annotated for comparisons)"
+    chapter_args+=("$mapped")
+  done
 fi
 
 work_root="$builddir/site_diff"
@@ -411,11 +556,14 @@ check_pages_freshness() { # <env-file> <versions-tsv> <site-versions-sh>
   (
     set -euo pipefail
     shopt -s inherit_errexit 2>/dev/null || true
+    [ -f "$site_sh" ] && [ -r "$site_sh" ] || exit 1
     # shellcheck disable=SC1090
     . "$site_sh"
-    known="$(site_rows "$versions_tsv" | cut -f1)" || exit 1
+    rows="$(validated_site_rows "$versions_tsv")" || exit 1
+    known="$(cut -f1 <<< "$rows")" || exit 1
     newest="$(tail -n 1 <<< "$known")"
-    env_ver="$(sed -n 's/^VERSION=//p' "$env_file" | head -n 1 | tr -d '"')"
+    env_ver=""
+    read_env_version_raw env_ver "$env_file" || exit 1
     if [[ "$env_ver" == *+dev ]]; then
       base_ver="${env_ver%+dev}"
       base_ver="${base_ver#colojban-}"
@@ -429,7 +577,9 @@ check_pages_freshness() { # <env-file> <versions-tsv> <site-versions-sh>
         [ -n "$tag" ] || continue
         tag_ver="${tag#v}"
         if site_is_version "$tag_ver" && ! grep -qxF "$tag_ver" <<< "$known"; then
-          if [ "$(printf '%s\n%s\n' "$newest" "$tag_ver" | site_sort_versions | tail -n 1)" = "$tag_ver" ]; then
+          sorted_pair="$(printf '%s\n%s\n' "$newest" "$tag_ver" | site_sort_versions)" || exit 1
+          [[ "$sorted_pair" == *$'\n'* ]] || exit 1
+          if [ "${sorted_pair##*$'\n'}" = "$tag_ver" ]; then
             echo "WARNING: local tag '$tag' is newer than pages/versions.tsv ($newest) on $pages_display_ref ($pages_short_sha, $pages_date); '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
             break
           fi
@@ -479,8 +629,8 @@ make_diff() { # <old-spec> <out-name> <old-label>
   tar -C "$newtree" --exclude=./.git --exclude=./build --exclude=./official \
       --exclude=./orig --exclude=./epub --exclude=./coverage -cf - . | tar -C "$d" -xf -
 
-  [ ! -L "$d/xml" ] && [ ! -L "$d/scripts" ] \
-    || die "staged source tree must not symlink xml/ or scripts/"
+  [ ! -L "$d/xml" ] && [ ! -L "$d/scripts" ] && [ ! -L "$d/chapters" ] \
+    || die "staged source tree must not symlink xml/, scripts/, or chapters/"
 
   mkdir -p "$d/build"
   if [ -d "$builddir/glossary-mathjax" ] && [ ! -e "$d/build/glossary-mathjax" ]; then
@@ -527,7 +677,7 @@ PY
 
   (
     cd "$d"
-    offline=no ./cll_build -n "${build_opts[@]}" -T xhtml_nochunks "${chapter_args[@]}"
+    offline=no ./cll_build -n ${build_opts[@]+"${build_opts[@]}"} -T xhtml_nochunks ${chapter_args[@]+"${chapter_args[@]}"}
   )
   [ -s "$d/build/xhtml_no_chunks/index.html" ] \
     || die "comparison render produced no $d/build/xhtml_no_chunks/index.html for $outname"
@@ -583,20 +733,36 @@ if [ -n "${CLL_PREVIOUS_SOURCE:-}" ]; then
   prev_label="$CLL_PREVIOUS_LABEL"
   echo "==> [$newlabel] previous release override: $prev_label (${prev_rev:0:8})"
 else
-  [ -f "$tools_dir/versions.tsv" ] && [ -f "$tools_dir/site-versions.sh" ] \
-    || die "missing pages/versions.tsv or scripts/site-versions.sh from pages branch; set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL"
-  check_pages_freshness "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh" \
-    || die "invalid pages/versions.tsv on $pages_display_ref"
-  prev_choice="$(select_previous_release "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh")" \
-    || die "invalid pages/versions.tsv on $pages_display_ref"
-  if [ -n "$prev_choice" ]; then
-    prev_ver="${prev_choice%%$'\t'*}"
-    prev_ref="${prev_choice#*$'\t'}"
-    resolve_git_rev prev_rev "previous final release v$prev_ver" "refs/tags/v$prev_ver $prev_ref" \
-      "refs/tags/v$prev_ver" "v$prev_ver" "origin/$prev_ref" "$prev_ref" "upstream/$prev_ref"
-    prev_label="v$prev_ver"
-    echo "==> [$newlabel] previous final release: $prev_label (${prev_rev:0:8})"
+  if [ ! -f "$tools_dir/versions.tsv" ] || [ ! -f "$tools_dir/site-versions.sh" ]; then
+    if [ "$pages_source_kind" = "dir" ]; then
+      die "CLL_DIFF_TOOLS_DIR is missing versions.tsv or site-versions.sh needed for automatic previous-release selection; place both in CLL_DIFF_TOOLS_DIR or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL"
+    fi
+    die "missing pages/versions.tsv or scripts/site-versions.sh from pages branch; set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL"
   fi
+  check_pages_freshness "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh" \
+    || die "failed to validate pages/versions.tsv on $pages_display_ref"
+  prev_choice="$(select_previous_release --tagged "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh")" \
+    || die "failed to select previous release from pages/versions.tsv on $pages_display_ref"
+  prev_is_oldest=no
+  case "$prev_choice" in
+    $'PREV\t'*)
+      prev_rest="${prev_choice#PREV$'\t'}"
+      prev_ver="${prev_rest%%$'\t'*}"
+      prev_ref="${prev_rest#*$'\t'}"
+      [ -n "$prev_ver" ] && [ -n "$prev_ref" ] \
+        || die "incomplete previous-release entry '$prev_choice'"
+      resolve_git_rev prev_rev "previous final release v$prev_ver" "refs/tags/v$prev_ver $prev_ref" \
+        "refs/tags/v$prev_ver" "v$prev_ver" "origin/$prev_ref" "$prev_ref" "upstream/$prev_ref"
+      prev_label="v$prev_ver"
+      echo "==> [$newlabel] previous final release: $prev_label (${prev_rev:0:8})"
+      ;;
+    NONE)
+      prev_is_oldest=yes
+      ;;
+    *)
+      die "previous-release selection did not complete cleanly"
+      ;;
+  esac
 fi
 
 "$safe_rm_tree" --root "$builddir" \
@@ -607,9 +773,11 @@ make_diff "$official_rev" diff_from_official "$CLL11_LABEL"
 
 if [ -n "$prev_rev" ]; then
   make_diff "$prev_rev" diff_from_previous "$prev_label"
-else
+elif [ "$prev_is_oldest" = yes ]; then
   echo "==> [$newlabel] no earlier final release; mirroring diff_from_uncll as diff_from_previous"
   cp -pr "$builddir/diff_from_uncll" "$builddir/diff_from_previous"
+else
+  die "missing previous release target for diff_from_previous"
 fi
 
 echo "Comparisons done: $builddir/diff_from_official $builddir/diff_from_uncll $builddir/diff_from_previous"

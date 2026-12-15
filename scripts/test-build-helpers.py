@@ -403,13 +403,20 @@ class CllBuildStatus(unittest.TestCase):
                 result = self.run_build(root, env, *args)
                 self.assertEqual(result.returncode, 0, f"{args}: {result.stderr}")
                 self.assertFalse((root / "diff.log").exists(), f"{args} ran diff unexpectedly")
-            forced = self.run_build(root, env, "-d", "-t", "chapters/01.xml")
-            self.assertEqual(forced.returncode, 9, forced.stderr)
-            self.assertTrue((root / "diff.log").exists())
-            self.assertEqual(
-                (root / "diff.log").read_text().splitlines(),
-                ["called", "arg=--build-opt", "arg=-t", "arg=--chapters", "arg=chapters/01.xml"],
-            )
+            for opt in ("-t", "-s"):
+                if (root / "diff.log").exists():
+                    (root / "diff.log").unlink()
+                abs_chap = str((root / "chapters" / "01.xml").resolve())
+                for chap_arg in ("chapters/01.xml", abs_chap):
+                    if (root / "diff.log").exists():
+                        (root / "diff.log").unlink()
+                    forced = self.run_build(root, env, "-d", opt, chap_arg)
+                    self.assertEqual(forced.returncode, 9, forced.stderr)
+                    self.assertTrue((root / "diff.log").exists())
+                    self.assertEqual(
+                        (root / "diff.log").read_text().splitlines(),
+                        ["called", "arg=--build-opt", f"arg={opt}", "arg=--chapters", f"arg={chap_arg}"],
+                    )
 
     def test_html_targets_and_build_opts_forward_to_diff_official(self):
         with tempfile.TemporaryDirectory() as temporary:

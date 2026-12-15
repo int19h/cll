@@ -413,10 +413,41 @@ class StylesheetExclusion < Minitest::Test
     assert_equal preserve_classes.sort, found[3].uniq.sort, css
   end
 
+  GIT_STATIC_LOCAL_VARS = %w[
+    GIT_ALTERNATE_OBJECT_DIRECTORIES
+    GIT_CONFIG
+    GIT_CONFIG_PARAMETERS
+    GIT_CONFIG_COUNT
+    GIT_OBJECT_DIRECTORY
+    GIT_DIR
+    GIT_WORK_TREE
+    GIT_IMPLICIT_WORK_TREE
+    GIT_GRAFT_FILE
+    GIT_INDEX_FILE
+    GIT_NO_REPLACE_OBJECTS
+    GIT_REPLACE_REF_BASE
+    GIT_PREFIX
+    GIT_SHALLOW_FILE
+    GIT_COMMON_DIR
+  ].freeze
+
+  def clean_git_env
+    base = GIT_STATIC_LOCAL_VARS.each_with_object({}) { |k, h| h[k] = nil }
+    listed, _err, st = Open3.capture3(base, 'git', 'rev-parse', '--local-env-vars')
+    if st.success?
+      listed.each_line do |line|
+        var = line.strip
+        base[var] = nil if var.match?(/\A[A-Za-z_][A-Za-z0-9_]*\z/)
+      end
+    end
+    base
+  end
+
   def comparison_sets(refs: %w[origin/pages pages], fetch: true)
+    git_env = clean_git_env
     text = nil
     refs.each do |ref|
-      shown, _err, status = Open3.capture3('git', 'show', "#{ref}:scripts/docbook-diff-style.xsl", chdir: ROOT)
+      shown, _err, status = Open3.capture3(git_env, 'git', 'show', "#{ref}:scripts/docbook-diff-style.xsl", chdir: ROOT)
       if status.success?
         text = shown
         break
@@ -425,23 +456,23 @@ class StylesheetExclusion < Minitest::Test
     if text.nil?
       if fetch
         Dir.mktmpdir('cll-pages-fetch-') do |scratch|
-          _init, _err, st = Open3.capture3('git', 'init', '--bare', '-q', scratch)
+          _init, _err, st = Open3.capture3(git_env, 'git', 'init', '--bare', '-q', scratch)
           raise 'cannot initialize temporary Git store' unless st.success?
-          origin_url, _err, url_st = Open3.capture3('git', 'remote', 'get-url', 'origin', chdir: ROOT)
+          origin_url, _err, url_st = Open3.capture3(git_env, 'git', 'remote', 'get-url', 'origin', chdir: ROOT)
           unless url_st.success? && !origin_url.strip.empty?
             raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
           end
           url = origin_url.strip
           url = File.expand_path(url, ROOT) if !url.start_with?('/') && url !~ %r{\A[A-Za-z][A-Za-z0-9+.-]*://} && url !~ /\A[^\/]+:/ && File.exist?(File.expand_path(url, ROOT))
-          _add, _err, add_st = Open3.capture3('git', '-C', scratch, 'remote', 'add', 'origin', url)
+          _add, _err, add_st = Open3.capture3(git_env, 'git', '-C', scratch, 'remote', 'add', 'origin', url)
           unless add_st.success?
             raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
           end
-          _fetched, _err, status = Open3.capture3('git', '-C', scratch, 'fetch', '--depth=1', 'origin', 'pages')
+          _fetched, _err, status = Open3.capture3(git_env, 'git', '-C', scratch, 'fetch', '--depth=1', 'origin', 'pages')
           unless status.success?
             raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
           end
-          text, _err, status = Open3.capture3('git', '-C', scratch, 'show', 'FETCH_HEAD:scripts/docbook-diff-style.xsl')
+          text, _err, status = Open3.capture3(git_env, 'git', '-C', scratch, 'show', 'FETCH_HEAD:scripts/docbook-diff-style.xsl')
           unless status.success?
             raise 'the comparison stylesheet on origin/pages is not available. Fetch it with: git fetch origin pages'
           end

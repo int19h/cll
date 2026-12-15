@@ -107,6 +107,12 @@ async function checkPage(browser, engine, filePath) {
         await page.mouse.move(1, 1);
         await target.locator.hover();
       } else {
+        await page.mouse.move(1, 1);
+        await page.evaluate(() => {
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+        });
         await page.keyboard.press('Shift');
         await target.locator.focus();
       }

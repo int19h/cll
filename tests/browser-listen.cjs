@@ -1,0 +1,409 @@
+// Browser checks of the listen buttons (issue #483) against a served build.
+//
+// Usage: node tests/browser-listen.cjs ENGINE SECTIONS_ROOT_URL SINGLE_INDEX_URL [OUTPUT]
+//
+// SECTIONS_ROOT_URL is the folder of the section-by-section form. It must
+// hold chapter-word-card-test.html, a page with recorded examples, and
+// go01.html, as in the fixture build of the word-cards-browser CI job.
+// OUTPUT, if given, receives screenshots of the focus rings.
+// PLAYWRIGHT_CORE can point to a local playwright-core installation.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const media = /\/assets\/media\/(examples|vreji)\//;
+const dialog = page => page.getByRole('dialog');
+
+function watchMedia(page) {
+  const requests = [];
+  page.on('request', request => {
+    if (media.test(new URL(request.url()).pathname)) requests.push(new URL(request.url()).pathname);
+  });
+  return requests;
+}
+
+async function frames(page) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+async function keyboardFocus(page, element) {
+  await page.keyboard.press('Shift');
+  await element.evaluate(node => {
+    node.blur();
+    node.focus({preventScroll: true});
+  });
+}
+
+const focused = element => element.evaluate(node => document.activeElement === node);
+
+// Find a page of the section form with recorded examples.
+async function examplePage(page, root) {
+  for (const name of ['section-language-boundaries.html']) {
+    const response = await page.goto(new URL(name, root).href).catch(() => null);
+    if (response?.ok() && await page.locator('div.example[data-audio]').count()) return page.url();
+  }
+  const index = await (await fetch(new URL('index.html', root))).text();
+  for (const [, href] of index.matchAll(/href="((?:chapter|section)-[^"#]+\.html)/g)) {
+    await page.goto(new URL(href, root).href);
+    if (await page.locator('div.example[data-audio]').count()) return page.url();
+  }
+  throw new Error('No page of the section form has a recorded example');
+}
+
+// The ring that the button shows on keyboard focus, and the colour it must have.
+async function focusRing(page, button, expected) {
+  await keyboardFocus(page, button);
+  return button.evaluate((node, expected) => {
+    const style = getComputedStyle(node);
+    const probe = document.createElement('span');
+    probe.style.color = expected;
+    probe.style.forcedColorAdjust = 'none';
+    node.parentNode.append(probe);
+    const want = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      matches: node.matches(':focus-visible'), style: style.outlineStyle, width: style.outlineWidth,
+      color: style.outlineColor, want,
+    };
+  }, expected);
+}
+
+async function checkRing(page, button, label, expected, output, shot) {
+  const ring = await focusRing(page, button, expected);
+  assert(ring.matches, `${label}: the button does not match :focus-visible`);
+  assert.equal(ring.style, 'solid', `${label}: no focus ring`);
+  assert.equal(ring.width, '2px', `${label}: the focus ring is not 2px`);
+  assert.equal(ring.color, ring.want, `${label}: the focus ring is ${ring.color}, not ${expected} (${ring.want})`);
+  if (output) {
+    const box = await button.boundingBox();
+    await page.screenshot({
+      path: path.join(output, `${shot}.png`),
+      clip: {x: Math.max(0, box.x - 120), y: Math.max(0, box.y - 24), width: box.width + 180, height: box.height + 48},
+    });
+  }
+  console.log(`${label}: focus ring ${ring.width} ${ring.style} ${ring.color}`);
+}
+
+// Light, dark and forced colours. The expected colour is the link colour of
+// the page or of the card, or Highlight in forced colours.
+async function checkRings(page, locate, label, linkColor, output, prefix) {
+  for (const scheme of ['light', 'dark']) {
+    await page.emulateMedia({colorScheme: scheme, forcedColors: 'none'});
+    await frames(page);
+    await checkRing(page, await locate(), `${label}, ${scheme}`, linkColor, output, `${prefix}-${scheme}`);
+  }
+  await page.emulateMedia({colorScheme: 'light', forcedColors: 'active'});
+  await frames(page);
+  await checkRing(page, await locate(), `${label}, forced colours`, 'Highlight', output, `${prefix}-forced`);
+  await page.emulateMedia({colorScheme: 'light', forcedColors: 'none'});
+}
+
+async function runningText(page, label) {
+  const stray = await page.evaluate(() => [...document.querySelectorAll('button')].filter(button =>
+    !button.closest('#reading-bar, .reading-popover, .example-tools, .word-card') &&
+    !(button.closest('.glossary') && button.parentElement.matches('.glossterm'))
+  ).map(button => button.outerHTML.slice(0, 120)));
+  assert.deepEqual(stray, [], `${label}: running text has buttons`);
+  assert.equal(await page.locator('button.tutci, .glossterm + button, em.glossterm button').count(), 0,
+    `${label}: an old word button remains`);
+}
+
+async function examples(browser, root, output) {
+  const page = await browser.newPage({serviceWorkers: 'block'});
+  try {
+    const url = await examplePage(page, root);
+    const requests = watchMedia(page);
+    await page.goto(url, {waitUntil: 'load'});
+    await frames(page);
+    assert.deepEqual(requests, [], 'the page load requested a recording');
+    const opus = await page.evaluate(() => Boolean(document.createElement('audio').canPlayType('audio/ogg; codecs="opus"')));
+    const marked = await page.locator('div.example[data-audio]').evaluateAll(nodes => nodes.map(node => ({
+      name: node.dataset.audio,
+      buttons: [...node.querySelectorAll(':scope > .example-title > .example-tools > button')].map(button => ({
+        label: button.getAttribute('aria-label'), title: button.title, lang: button.lang,
+        type: button.type, pressed: button.getAttribute('aria-pressed'),
+      })),
+    })));
+    assert(marked.length > 0);
+    if (!opus) {
+      assert(marked.every(example => example.buttons.length === 0), 'a browser without Ogg Opus shows example buttons');
+      console.log(`${browser.browserType().name()} cannot play Ogg Opus: no example buttons on ${marked.length} marked examples`);
+      return;
+    }
+    for (const example of marked) {
+      const number = example.name.replace(/\.ogg$/, '');
+      assert.deepEqual(example.buttons, [{
+        label: `Listen to Example ${number}`, title: `Listen to Example ${number}`, lang: 'en', type: 'button', pressed: 'false',
+      }], `Example ${number}`);
+    }
+    const unmarked = await page.locator('div.example:not([data-audio]) .example-tools, div.example:not([data-audio]) button').count();
+    assert.equal(unmarked, 0, 'an example without a recording has a button');
+    await runningText(page, url);
+    console.log(`${marked.length} recorded examples have one listen button each, and running text has none`);
+
+    // The accessible name comes from the label.
+    const first = marked[0].name.replace(/\.ogg$/, '');
+    const button = page.getByRole('button', {name: `Listen to Example ${first}`, exact: true});
+    assert.equal(await button.count(), 1);
+
+    // The button follows the label on the title line.
+    const line = await button.evaluate(node => {
+      const title = node.closest('.example-title').getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      return {inside: box.top >= title.top - 0.5 && box.bottom <= title.bottom + 0.5, height: box.height};
+    });
+    assert(line.inside, 'the button is not on the title line');
+
+    // A press requests the recording and sets aria-pressed until the end.
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.disabled,
+      await button.elementHandle(), {timeout: 60000});
+    assert.equal(await button.isDisabled(), false, 'the recording did not play');
+    assert(requests.some(request => request.endsWith('/examples/' + marked[0].name)), 'the press did not request the recording');
+    console.log(`Example ${first}: aria-pressed was true while the recording played and false after its end`);
+
+    // A second press stops it. A press on another button stops the first.
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), 'false');
+    if (marked.length > 1) {
+      const second = page.getByRole('button', {name: `Listen to Example ${marked[1].name.replace(/\.ogg$/, '')}`, exact: true});
+      await button.click();
+      await second.click();
+      assert.equal(await button.getAttribute('aria-pressed'), 'false', 'the first recording did not stop');
+      assert.equal(await second.getAttribute('aria-pressed'), 'true');
+      await second.click();
+    }
+    console.log('A second press stops a recording, and a press on another button stops the first');
+
+    await checkRings(page, () => button, `Example ${first} button`, 'var(--cll-link, #0b486b)', output, 'example');
+
+    await page.emulateMedia({media: 'print'});
+    assert.equal(await button.evaluate(node => getComputedStyle(node.parentNode).display), 'none', 'the button prints');
+    await page.emulateMedia({media: 'screen'});
+  } finally {
+    await page.close();
+  }
+
+  // The copy button of issue #484 comes first in the same frame.
+  const shared = await browser.newPage({serviceWorkers: 'block'});
+  try {
+    await shared.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      for (const title of document.querySelectorAll('div.example[data-audio] > .example-title')) {
+        const tools = document.createElement('span');
+        tools.className = 'example-tools';
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'cll-tool cll-copy';
+        copy.setAttribute('aria-label', 'Copy');
+        tools.append(copy);
+        title.append(tools);
+      }
+    }));
+    const url = await examplePage(shared, root);
+    await shared.goto(url, {waitUntil: 'load'});
+    const opus = await shared.evaluate(() => Boolean(document.createElement('audio').canPlayType('audio/ogg; codecs="opus"')));
+    const order = await shared.locator('div.example[data-audio] > .example-title').evaluateAll(titles => titles.map(title =>
+      [...title.querySelectorAll('.example-tools')].map(tools => [...tools.children].map(child => child.className))));
+    for (const tools of order) {
+      assert.deepEqual(tools, [opus ? ['cll-tool cll-copy', 'cll-tool cll-listen'] : ['cll-tool cll-copy']]);
+    }
+    console.log('The listen button follows the copy button in one frame');
+  } finally {
+    await shared.close();
+  }
+}
+
+async function wordCards(browser, root, output) {
+  const url = new URL('chapter-word-card-test.html', root).href;
+  const page = await browser.newPage({serviceWorkers: 'block', viewport: {width: 1100, height: 800}});
+  try {
+    const requests = watchMedia(page);
+    await page.goto(url, {waitUntil: 'load'});
+    await runningText(page, url);
+    const klama = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+    await keyboardFocus(page, klama);
+    const card = dialog(page);
+    await card.waitFor();
+    assert.equal(await card.getAttribute('aria-label'), 'klama: glossary entry');
+    const head = await card.evaluate(node => {
+      const head = node.firstElementChild;
+      return {
+        className: head.className, word: head.firstElementChild.outerHTML,
+        buttons: [...head.querySelectorAll('button')].map(button => [button.getAttribute('aria-label'), button.title, button.lang]),
+        bold: getComputedStyle(head.firstElementChild).fontWeight,
+        next: head.nextElementSibling?.localName,
+      };
+    });
+    assert.equal(head.className, 'word-card-head');
+    assert.equal(head.word, '<b lang="jbo">klama</b>');
+    assert(Number(head.bold) >= 600, 'the headword is not bold');
+    assert.deepEqual(head.buttons, [['Listen to klama', 'Listen to klama', 'en']]);
+    assert.equal(head.next, 'p', 'the definition does not follow the head line');
+    const listen = card.getByRole('button', {name: 'Listen to klama', exact: true});
+    assert.equal(await listen.count(), 1);
+    await frames(page);
+    assert.deepEqual(requests, [], 'opening a card requested a recording');
+    console.log('The klama card has a head line with the headword and "Listen to klama", and requested no recording');
+
+    // One Tab from the word reaches the button. The card stays open.
+    await page.keyboard.press('Tab');
+    assert(await focused(listen), 'Tab from the word did not reach the card button');
+    await page.waitForTimeout(400);
+    assert.equal(await card.count(), 1, 'the card closed after Tab');
+    await page.keyboard.press('Enter');
+    assert.equal(await listen.getAttribute('aria-pressed'), 'true');
+    assert(requests.some(request => request.endsWith('/vreji/klama.mp3')), 'the press did not request klama.mp3');
+    await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.disabled,
+      await listen.elementHandle(), {timeout: 30000});
+    assert.equal(await listen.isDisabled(), false, 'the word recording did not play');
+    assert.equal(await card.count(), 1, 'the card closed while its recording played');
+    console.log('One Tab reaches the card button, Enter plays the word, and the card stays open');
+    await page.keyboard.press('Escape');
+    await card.waitFor({state: 'detached'});
+    assert(await focused(klama), 'Escape did not return focus to the word');
+
+    await checkRings(page, async () => {
+      await keyboardFocus(page, klama);
+      await card.waitFor();
+      return listen;
+    }, 'Card button', 'var(--word-card-link)', output, 'card');
+    await page.keyboard.press('Escape');
+
+    // A word without a recording gets the head line alone.
+    const cmevla = page.locator('a.glossterm[href$="#valsi-cmevla"]').first();
+    await keyboardFocus(page, cmevla);
+    await card.waitFor();
+    assert.equal(await card.getAttribute('aria-label'), 'cmevla: glossary entry');
+    assert.deepEqual(await card.evaluate(node => [node.firstElementChild.className, node.firstElementChild.textContent,
+      node.querySelectorAll('button').length]), ['word-card-head', 'cmevla', 0]);
+    console.log('The cmevla card has the head line without a button');
+    await page.keyboard.press('Escape');
+
+    // The mouse can reach the button, and a click keeps the card open.
+    await page.mouse.move(2, 2);
+    await klama.hover();
+    await card.waitFor();
+    await listen.hover();
+    await listen.click();
+    assert.equal(await listen.getAttribute('aria-pressed'), 'true');
+    await page.waitForTimeout(400);
+    assert.equal(await card.count(), 1, 'the card closed after a click on its button');
+    await listen.click();
+    console.log('A mouse click on the card button plays the word and keeps the card open');
+  } finally {
+    await page.close();
+  }
+
+  // Touch: a tap on the word opens the card, a tap on the button plays it.
+  const context = await browser.newContext({serviceWorkers: 'block', hasTouch: true, isMobile: browser.browserType().name() !== 'firefox',
+    viewport: {width: 390, height: 844}});
+  try {
+    const page = await context.newPage();
+    await page.goto(url, {waitUntil: 'load'});
+    const klama = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+    await klama.scrollIntoViewIfNeeded();
+    await klama.tap();
+    const card = dialog(page);
+    await card.waitFor();
+    const listen = card.getByRole('button', {name: 'Listen to klama', exact: true});
+    const size = await listen.boundingBox();
+    assert(size.width >= 35 && size.height >= 35, `the touch target is ${size.width} × ${size.height}`);
+    await listen.tap();
+    assert.equal(await listen.getAttribute('aria-pressed'), 'true');
+    await page.waitForTimeout(500);
+    assert.equal(await card.count(), 1, 'the card closed after a tap on its button');
+    assert.equal(new URL(page.url()).hash, '', 'the tap followed the word link');
+    if (output) await page.screenshot({path: path.join(output, 'card-touch.png')});
+    console.log('A tap on the card button plays the word and keeps the card open');
+  } finally {
+    await context.close();
+  }
+}
+
+async function glossary(browser, root) {
+  const page = await browser.newPage({serviceWorkers: 'block'});
+  try {
+    const requests = watchMedia(page);
+    await page.goto(new URL('go01.html#valsi-klama', root).href, {waitUntil: 'load'});
+    assert.deepEqual(requests, [], 'the glossary requested a recording at load');
+    const button = page.locator('#valsi-klama').getByRole('button', {name: 'Listen to klama', exact: true});
+    assert.equal(await button.count(), 1);
+    assert.equal(await button.getAttribute('lang'), 'en');
+    assert.equal(await button.getAttribute('title'), 'Listen to klama');
+    const line = await button.evaluate(node => {
+      const word = node.parentElement.firstChild;
+      const range = document.createRange();
+      range.selectNodeContents(word);
+      const text = range.getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      return {sameLine: box.top < text.bottom && box.bottom > text.top, after: box.left >= text.right - 0.5};
+    });
+    assert(line.sameLine && line.after, 'the glossary button is not after the headword on its line');
+    assert.equal(await page.locator('#valsi-cmevla button').count(), 0, 'a word without a recording has a button');
+    assert.equal(await page.locator('.guibutton').count(), 0, 'a marker remains');
+    await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    assert(requests.some(request => request.endsWith('/vreji/klama.mp3')));
+    await checkRings(page, () => button, 'Glossary button', 'var(--cll-link, #0b486b)', null, 'glossary');
+    console.log('The glossary entry of klama has "Listen to klama" after its headword, and cmevla has no button');
+
+    // A recording that does not load disables its button.
+    await page.route('**/assets/media/vreji/bapli.mp3', route => route.abort('internetdisconnected'));
+    const lost = page.locator('#valsi-bapli').getByRole('button', {name: 'Listen to bapli', exact: true});
+    await lost.click();
+    await page.waitForFunction(node => node.disabled, await lost.elementHandle(), {timeout: 10000});
+    assert.equal(await lost.getAttribute('title'), 'Recording not available');
+    assert.equal(await lost.getAttribute('aria-pressed'), 'false');
+    console.log('A recording that does not load disables its button with the tooltip "Recording not available"');
+  } finally {
+    await page.close();
+  }
+}
+
+async function singlePage(browser, single) {
+  const page = await browser.newPage({serviceWorkers: 'block'});
+  try {
+    const requests = watchMedia(page);
+    await page.goto(single, {waitUntil: 'load'});
+    assert.equal(await page.locator('button.cll-tool, button.tutci').count(), 0, 'the one-page form has listen buttons');
+    assert.equal(await page.locator('[data-audio]').count(), 0, 'the one-page form has recording marks');
+    const klama = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+    await keyboardFocus(page, klama);
+    const card = dialog(page);
+    await card.waitFor();
+    assert.deepEqual(await card.evaluate(node => [node.firstElementChild.className, node.firstElementChild.textContent,
+      node.querySelectorAll('button').length]), ['word-card-head', 'klama', 0]);
+    assert.deepEqual(requests, []);
+    console.log('The one-page form has no listen buttons, and its cards have the head line alone');
+  } finally {
+    await page.close();
+  }
+}
+
+if (require.main === module) {
+  const [engine, sections, single, output] = process.argv.slice(2);
+  (async () => {
+    assert(['chromium', 'firefox', 'webkit'].includes(engine) && sections && single,
+      'Usage: browser-listen.cjs ENGINE SECTIONS_ROOT_URL SINGLE_INDEX_URL [OUTPUT]');
+    const root = sections.endsWith('/') ? sections : sections + '/';
+    if (output) fs.mkdirSync(path.join(output, engine), {recursive: true});
+    const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+    // Headless browsers block sound without a press, but these presses are real.
+    const browser = await playwright[engine].launch();
+    console.log(engine, browser.version());
+    try {
+      await examples(browser, root, output && path.join(output, engine));
+      await wordCards(browser, root, output && path.join(output, engine));
+      await glossary(browser, root);
+      await singlePage(browser, single);
+    } finally {
+      await browser.close();
+    }
+  })().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

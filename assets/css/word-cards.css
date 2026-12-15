@@ -4,6 +4,7 @@
     --word-card-text: #000;
     --word-card-edge: #8c8c8c;
     --word-card-link: #0b486b;
+    --word-card-muted: #555;
     --word-card-tint: rgba(11, 72, 107, 0.16);
     --word-card-shadow-near: rgba(0, 0, 0, 0.10);
     --word-card-shadow-far: rgba(0, 0, 0, 0.12);
@@ -15,6 +16,7 @@
       --word-card-text: light-dark(black, #e4e1da);
       --word-card-edge: light-dark(#8c8c8c, #6a6864);
       --word-card-link: light-dark(#0b486b, #88bddc);
+      --word-card-muted: light-dark(#555, #aaa69e);
       --word-card-tint: light-dark(rgba(11, 72, 107, 0.16), rgba(136, 189, 220, 0.24));
       --word-card-shadow-near: light-dark(rgba(0, 0, 0, 0.10), rgba(0, 0, 0, 0.45));
       --word-card-shadow-far: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.55));
@@ -79,6 +81,38 @@
     outline: 2px solid var(--word-card-link);
     outline-offset: 2px;
   }
+
+  /* The headword and, if the word has a recording, its listen button. */
+  .word-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 1.75rem;
+    margin: -2px 0 0.3em;
+    font-weight: bold;
+  }
+
+  .word-card .cll-tool {
+    color: var(--word-card-muted);
+  }
+
+  .word-card .cll-tool:not(:disabled):hover,
+  .word-card .cll-tool[aria-pressed="true"] {
+    color: var(--word-card-link);
+    background: var(--word-card-tint);
+  }
+
+  .word-card .cll-tool:focus-visible {
+    color: var(--word-card-link);
+    outline: 2px solid var(--word-card-link);
+    outline-offset: -2px;
+  }
+
+  @media (pointer: coarse) {
+    .word-card-head {
+      min-height: 2.25rem;
+    }
+  }
 }
 
 @media screen and (forced-colors: active) {
@@ -122,6 +156,10 @@
 
   .word-card-active:focus-visible {
     outline-color: CanvasText;
+  }
+
+  .word-card .cll-tool:focus-visible {
+    outline-color: Highlight;
   }
 }
 

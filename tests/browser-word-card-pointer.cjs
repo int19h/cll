@@ -28,7 +28,7 @@ async function open(page, x, side, mode = '', input = 'keyboard') {
       host.style.left = '0';
       host.style.width = '10px';
     }
-    if (mode === 'late-audio') {
+    if (mode === 'late-layout') {
       const earlierWord = document.createElement('span');
       earlierWord.id = 'earlier-word';
       earlierWord.textContent = 'Earlier word';
@@ -48,7 +48,7 @@ async function open(page, x, side, mode = '', input = 'keyboard') {
       host.style.width = `${Math.ceil(link.getBoundingClientRect().width)}px`;
       link.append(' i');
     }
-    if (mode === 'late-audio') host.style.width = `${Math.ceil(host.getBoundingClientRect().width)}px`;
+    if (mode === 'late-layout') host.style.width = `${Math.ceil(host.getBoundingClientRect().width)}px`;
   }, {x, side, mode});
   const original = await word.evaluate(link => getComputedStyle(link).backgroundColor);
   if (input === 'touch') {
@@ -157,23 +157,28 @@ async function checkScrollRefresh(page, engine, output) {
   assert.equal(after.offset, before.offset, 'Repositioning must preserve the scroll position');
 }
 
-async function checkLateAudio(page, engine, output) {
-  const opened = await open(page, 'left', 'top', 'late-audio');
+// Content that a late script adds before the word moves it without a
+// scroll or resize event. The card must follow the word or close.
+async function checkLateLayout(page, engine, output) {
+  const opened = await open(page, 'left', 'top', 'late-layout');
   await checkPointer(opened, 'top', '', 'light');
   const {word, card} = opened;
   const before = await word.boundingBox();
-  if (output) await page.screenshot({path: resolve(output, `${engine}-late-audio-before.png`)});
+  if (output) await page.screenshot({path: resolve(output, `${engine}-late-layout-before.png`)});
   await page.evaluate(() => {
-    // Call the real audio-ready handler after opening, without a network request.
-    funcContentGloss(document.getElementById('earlier-word'), new Audio());
+    const late = document.createElement('span');
+    late.id = 'late-content';
+    late.style.display = 'inline-block';
+    late.style.width = '2em';
+    late.style.height = '1em';
+    document.getElementById('earlier-word').append(late);
   });
-  await page.locator('#earlier-word button.tutci').waitFor();
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const after = await word.boundingBox();
-  assert(after.y > before.y + 5, 'The new button must wrap the trigger onto the next line');
-  if (output) await page.screenshot({path: resolve(output, `${engine}-late-audio-after.png`)});
+  assert(after.y > before.y + 5, 'The late content must wrap the trigger onto the next line');
+  if (output) await page.screenshot({path: resolve(output, `${engine}-late-layout-after.png`)});
   const pointerX = await word.evaluate(link => getComputedStyle(link, '::after').left);
-  console.log(engine, 'late audio moved the word', before, after, 'tip x:', pointerX, 'open cards:', await card.count());
+  console.log(engine, 'late layout moved the word', before, after, 'tip x:', pointerX, 'open cards:', await card.count());
   if (await card.count()) await checkPointer(opened, 'top', '', 'light');
   else assert.equal(await word.getAttribute('data-word-card-pointer'), null);
 }
@@ -381,7 +386,7 @@ async function main() {
     await position(412, 'right', 'bottom', 'short-word');
     await position(1280, 'left', 'top', 'short-word');
     await visit(390, 'forced', page => checkTouchPaint(page, engine, output), url, true);
-    await visit(320, 'light', page => checkLateAudio(page, engine, output));
+    await visit(320, 'light', page => checkLateLayout(page, engine, output));
     await comparisons();
     for (const width of [320, 390, 768, 1280]) {
       for (const x of ['left', 'right']) {

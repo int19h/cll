@@ -7,6 +7,8 @@
       --cll-text: light-dark(black, #e4e1da);
       --cll-muted: light-dark(#555, #aaa69e);
       --cll-link: light-dark(#0b486b, #88bddc);
+      /* The tint of an active control, as in the reading bar. */
+      --cll-tint: light-dark(rgba(11, 72, 107, 0.08), rgba(136, 189, 220, 0.14));
       --cll-rule: light-dark(grey, #76746f);
       --cll-strong-rule: #8f8b84;
       --cll-status-generic: #b5a574;
@@ -70,13 +72,6 @@
 
     img {
       filter: var(--cll-image-filter, none);
-    }
-
-    .tutci {
-      background-color: light-dark(#eee, #2c2c2a);
-      border-color: light-dark(#333, var(--cll-strong-rule));
-      color: var(--cll-text);
-      text-shadow: 0 1px 0 light-dark(#666, transparent);
     }
 
     .status-note, .status-mark {

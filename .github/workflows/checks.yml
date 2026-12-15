@@ -153,7 +153,7 @@ jobs:
           python3 scripts/check-mathml-output.py --epub-source build/epub-xhtml --expect-glossary build/cll.epub
           python3 scripts/test-glossary-popups.py
           python3 scripts/check-glossary-popups.py build/cll.epub build/words-data.js
-      - name: Test word cards, the theme switch and screen font sizes in HTML
+      - name: Test word cards, listen buttons, the theme switch and screen font sizes in HTML
         run: |
           cp tests/fixtures/screen-font-size.html build/xhtml_section_chunks/
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
@@ -175,6 +175,10 @@ jobs:
               node tests/browser-contents-focus.cjs "$browser" "$sections/section-reading-navigation.html" \
                 http://127.0.0.1:18906/xhtml_no_chunks/index.html
           done
+          for browser in chromium webkit; do
+            PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+              node tests/browser-listen.cjs "$browser" "$sections/" http://127.0.0.1:18906/xhtml_no_chunks/index.html
+          done
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-screen-font-size.cjs "$fixture" "$sections/chapter-screen-font-size.html" \
               "$sections/go01.html" "$sections/ix02.html" "$sections/index.html" "$sections/screen-font-size.html" \
@@ -190,7 +194,6 @@ jobs:
             node tests/browser-glossary-layout.cjs "$browser" build/epub/go01.html build/xhtml_no_chunks/index.html
             node tests/browser-word-card-scroll.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
             node tests/browser-word-card-pointer.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
-            node tests/browser-word-audio.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
           done
       - name: Check ePub ink diagram backing and Thorium inversion
         run: |
@@ -450,8 +453,8 @@ jobs:
         run: ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js
       - name: Test parser invocation failures
         run: node tests/test-run-probes.js
-      - name: Test audio loading failures
-        run: node tests/test-audio-loading.js
+      - name: Test the listen buttons
+        run: node tests/test-listen-buttons.js
       - name: Test legacy HTML comparisons
         run: node tests/test-legacy-html-diff.js
       - name: Test the offline worker and its registration

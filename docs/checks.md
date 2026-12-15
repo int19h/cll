@@ -89,7 +89,7 @@ ruby scripts/test-docbook-to-context.rb
 python3 scripts/test-context-assets.py
 python3 scripts/test-build-version.py
 node tests/test-run-probes.js
-node tests/test-audio-loading.js
+node tests/test-listen-buttons.js
 node tests/test-legacy-html-diff.js
 node tests/test-offline-worker.js
 node tests/test-offline-register.js
@@ -283,7 +283,7 @@ If the workflow changes the pin, use the commit in `.github/workflows/checks.yml
 | --- | --- | --- |
 | Comma syllables | camxes splits each word in `scripts/reviewed-comma-words.json` into syllables at its commas | `ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js` |
 | Probe runner | `tests/run-probes.js` reports parser failures correctly | `node tests/test-run-probes.js` |
-| Audio loading | `assets/scripts/sance-next.js`, which plays pronunciation audio in the HTML book, handles loading failures | `node tests/test-audio-loading.js` |
+| Listen buttons | `assets/scripts/sance-next.js` adds the listen buttons of the HTML book at load, requests a recording only on a press, plays one recording at a time, and disables a button whose recording does not load | `node tests/test-listen-buttons.js` |
 | Legacy HTML comparison | Both output forms omit preview tags and mark changes in the book text | `node tests/test-legacy-html-diff.js` |
 | Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
 | Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver | `node tests/test-offline-register.js` |
@@ -377,7 +377,7 @@ Use current Chrome, Firefox, and Safari. Include one phone.
 2. Turn the network off. Open five pages that you did not open before, through links and through the table of contents. Each page loads with its fonts and pictures.
 3. Reload one of those pages. It loads.
 4. Open a page of version 1.3.7 with the network off. It fails to load.
-5. Turn the network on. Play one audio example. It plays.
+5. Turn the network on. Press the listen button of one example. The recording plays.
 6. Open a comparison page. The developer tools show no service worker for that page.
 7. Repeat steps 1 to 3 for the one-page form.
 8. The origin holds one cache for each form that you opened. Each cache name contains that version's path.

@@ -32,6 +32,11 @@ unless book_title.empty?
   require "#{mydir}/html_link_previews.rb"
   HtmlLinkPreviews.add!($document, book_title)
 end
+# The online forms that play recordings. The page is in the book folder.
+if ENV['CLL_EXAMPLE_AUDIO'] == 'yes'
+  require "#{mydir}/html_example_audio.rb"
+  HtmlExampleAudio.mark!($document)
+end
 
 mode = ENV.fetch('CLL_HTML_FORMAT', 'pretty')
 unless %w[pretty none].include?(mode)

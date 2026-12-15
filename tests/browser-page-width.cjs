@@ -60,8 +60,10 @@ function splitWords() {
       while (block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
       const style = getComputedStyle(block);
       const column = block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      // The book title scales so that each of its words fits the screen.
-      if (width < column - 1 || parent.closest('.book > .titlepage .title')) split.push(word[0]);
+      // The book title scales so that each of its words fits the screen, and
+      // a status note leaves its badge room for "Established", in a list
+      // item too. Those words never break.
+      if (width < column - 1 || parent.closest('.book > .titlepage .title, .status-label')) split.push(word[0]);
     }
   }
   off.remove();

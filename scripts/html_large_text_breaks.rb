@@ -23,9 +23,11 @@ module HtmlLargeTextBreaks
   NBSP = "\u00A0"
   # Text in these elements keeps its words whole: tables and examples
   # scroll, code and addresses are copied, and Lojban text stays as written.
+  # The title in the reading bar stays on one line and ends in an ellipsis.
   SKIP_TAGS = %w[head script style pre code kbd samp math textarea table].freeze
   SKIP_DIV_CLASSES = %w[example informaltable table].freeze
-  SKIP_CLASSES = %w[simplelist-scroll literallayout word-card uri filename literal email] + [CLASS, RUN_CLASS]
+  SKIP_CLASSES = %w[simplelist-scroll literallayout word-card uri filename literal email
+                    reading-title] + [CLASS, RUN_CLASS]
 
   # The start of a word, or a bracket or quotation mark before one.
   WORD_START = /[\p{L}\p{N}(\[\u2018\u201C'"]/

@@ -58,7 +58,7 @@ class HtmlLargeTextBreaksTest < Minitest::Test
   def test_skipped_boxes
     body = %(<table><tr><td>a/b</td></tr></table><div class="example"><p>Example\u00A01.\u00A0c/d</p></div>) +
            %(<pre>e/f</pre><code>g/h</code><span lang="jbo">i/j</span><span class="filename">k/l</span>) +
-           %(<div class="word-card"><p>m/n</p></div><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>o/p</mi></math>)
+           %(<div class="word-card"><p>m/n</p></div><div class="reading-title">Chapter\u00A01.\u00A0q/r</div><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>o/p</mi></math>)
     count, = run_breaks(body)
     assert_equal 0, count
   end

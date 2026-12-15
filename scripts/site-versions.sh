@@ -147,13 +147,17 @@ site_download_label() { site_format_field "$1" 3; }
 
 # Print links only for the formats present on disk. Both landing pages
 # use this function. The prefix is relative to the page being written.
+# The book links name index.html, not the folder: the landing page of a
+# version is also the start page of its release archive, and a browser
+# that opens the archive from disk shows a folder link as a file listing
+# (issue #489). The web server gives the same page for both forms.
 site_format_links() { # <version-dir> <version> <URL-prefix>
   local f file label
   if [ -s "$1/xhtml_section_chunks/index.html" ]; then
-    printf '<a href="%sxhtml_section_chunks/">Read online (section by section)</a> ' "$3"
+    printf '<a href="%sxhtml_section_chunks/index.html">Read online (section by section)</a> ' "$3"
   fi
   if [ -s "$1/xhtml_no_chunks/index.html" ]; then
-    printf '<a href="%sxhtml_no_chunks/">Read online (single page)</a> ' "$3"
+    printf '<a href="%sxhtml_no_chunks/index.html">Read online (single page)</a> ' "$3"
   fi
   for f in "${SITE_FORMATS[@]}"; do
     [ "$f" != html ] || continue

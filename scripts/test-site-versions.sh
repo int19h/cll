@@ -591,7 +591,7 @@ echo html > "$s/1.3.5/xhtml_no_chunks/index.html"
 echo pdf > "$s/1.3.6-rc1/cll-weasyprint.pdf"
 echo pdf > "$s/1.3.5/cll-weasyprint.pdf"
 bash "$here/gen-site-index.sh" "$s" >/dev/null
-eq "top page links available HTML" 1 "$(grep -c 'href="1.3.5/xhtml_no_chunks/"' "$s/index.html")"
+eq "top page links available HTML" 1 "$(grep -c 'href="1.3.5/xhtml_no_chunks/index.html"' "$s/index.html")"
 eq "top page links available WeasyPrint" 1 "$(grep -c 'href="1.3.5/cll-weasyprint.pdf"' "$s/index.html")"
 eq "top page omits prerelease links" 0 "$(grep -c 'href="1.3.6-rc' "$s/index.html" || true)"
 eq "top page omits unavailable Prince" 0 "$(grep -c 'href="[^"]*/cll.pdf"' "$s/index.html" || true)"
@@ -714,6 +714,43 @@ CLL_BUILD_VERSION=colojban-1.4-rc1 BS_EXPECT_VERSION=colojban-1.4-rc1 bs "$SITE_
 for file in xhtml_section_chunks/index.html xhtml_no_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub cll-typst.pdf cll-context.pdf; do
   eq "plain release version reaches $file" 1 "$(grep -c 'colojban-1.4-rc1$' "$b/out/1.4-rc1/$file")"
 done
+# The start page of the release archive opens the book from disk (issue
+# #489). Pack the version as build-versions.sh does, unpack it elsewhere,
+# and resolve each local link of <version>/index.html there. A link must
+# name a file, because a browser shows a folder from disk as a listing.
+# The one link out of the archive is the site's list of all versions.
+archive_links() { # <out-dir> <version>
+  local x
+  x="$(mktemp -d "$t/archive.XXXXXX")"
+  tar -C "$1" -czf "$x/archive.tar.gz" "$2"
+  mkdir "$x/unpacked"
+  tar -xzf "$x/archive.tar.gz" -C "$x/unpacked"
+  ruby -rnokogiri - "$x/unpacked" "$2" <<'RUBY'
+root, version = ARGV
+top = File.join(root, version)
+document = Nokogiri::HTML5(File.read(File.join(top, 'index.html')))
+document.css('a[href], link[href], img[src], script[src]').each do |node|
+  ref = node['href'] || node['src']
+  next if ref.start_with?('#') || ref.match?(/\A[a-z][a-z0-9+.-]*:/i)
+  target = File.expand_path(ref.sub(/[?#].*\z/m, ''), top)
+  if target != top && !target.start_with?("#{top}/")
+    puts "outside #{ref}"
+  elsif File.file?(target)
+    puts "file #{ref}"
+  else
+    puts "missing #{ref}"
+  end
+end
+RUBY
+}
+links="$(archive_links "$b/out" 1.4-rc1)"
+eq "archive start page links name files in the archive" \
+  "$(printf '%s\n' 'file xhtml_section_chunks/index.html' 'file xhtml_no_chunks/index.html' \
+    'file cll.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
+    'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html' \
+    'outside ../')" \
+  "$links"
+eq "archive start page has no folder or missing links" "" "$(grep -v '^file \|^outside \.\./$' <<< "$links" || true)"
 # Without an override, the source resolver still controls development builds.
 bs pdf
 eq "source resolver still controls builds without an override" 'prince source-version' "$(cat "$b/out/1.4-rc1/cll.pdf")"

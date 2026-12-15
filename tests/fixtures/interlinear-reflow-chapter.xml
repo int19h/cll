@@ -84,9 +84,9 @@
         <gloss>I either-or go</gloss>
       </interlinear-gloss>
     </example>
-    <para>The examples below copy the cell shapes of real pages: a subscript, a formula, a cited form, a cmavo and a comment in an itemized example, an example label, inline math, a quoted word, and emphasis.</para>
+    <para>The examples below copy the cell shapes of real pages. Each title starts with a short word, because the build joins the label and the first word of a title with no-break spaces: a subscript, a formula, a cited form, a cmavo and a comment in an itemized example, an example label, inline math, a quoted word, and emphasis.</para>
     <example role="interlinear-gloss-example" xml:id="reflow-subscript">
-      <title>Subscripts in the glosses (from chapter 19)</title>
+      <title>A subscript in the glosses (from chapter 19)</title>
       <interlinear-gloss>
         <jbo>la .djan. xipa cusku lu mi'enai do li'u la .djan. xire</jbo>
         <gloss>
@@ -98,7 +98,7 @@
       </interlinear-gloss>
     </example>
     <example role="interlinear-gloss-example" xml:id="reflow-place-formula">
-      <title>Place formulas in the glosses (from chapter 9)</title>
+      <title>The place formulas in the glosses (from chapter 9)</title>
       <interlinear-gloss>
         <jbo>fa mi klama fe lo zdani be mi be'o poi</jbo>
         <gloss><place>x1</place>= I go <place>x2</place>= (the house of me) - which</gloss>
@@ -146,7 +146,7 @@
       </interlinear-gloss-itemized>
     </example>
     <example role="interlinear-gloss-example" xml:id="reflow-example-label">
-      <title>Example labels in the Lojban row (from chapter 7)</title>
+      <title>The example labels in the Lojban row (from chapter 7)</title>
       <interlinear-gloss>
         <jbo><phrase role="example-label" xml:lang="en">A:</phrase> mi ba klama lo zarci</jbo>
         <gloss>A: I [future] go-to the store.</gloss>
@@ -159,7 +159,7 @@
       </interlinear-gloss>
     </example>
     <example role="interlinear-gloss-example" xml:id="reflow-inline-math">
-      <title>Inline math in the glosses, and a formula row (from chapter 18)</title>
+      <title>The inline math in the glosses, and a formula row (from chapter 18)</title>
       <interlinear-gloss>
         <jbo>li vei ny. su'i pa ve'o pi'i vei ny. su'i pa [ve'o]</jbo>
         <gloss>

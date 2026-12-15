@@ -4,6 +4,7 @@
     check-interlinear-reflow.py markup BUILD [BASE]
     check-interlinear-reflow.py css FINAL_CSS online|epub
     check-interlinear-reflow.py self-test
+    check-interlinear-reflow.py golden BUILD
 
 The layout: each example is a box (class ix) of word rows (r) of cells (k).
 The online HTML uses div and span elements, and the ePub uses table, tr and
@@ -49,6 +50,13 @@ check; the reader-model layout step on section 5.10 finds a lost break from
 any rule. self-test breaks a correct stylesheet, a sample box and the rules
 of its classes in each guarded way, and makes sure that the checks reject
 each one.
+
+golden writes the fixed rules of BUILD/epub/final.css and of
+BUILD/xhtml_no_chunks/final.css (or xhtml_section_chunks) to
+interlinear-reflow-fixed-epub.css and interlinear-reflow-fixed-online.css
+next to this script, in the order and form that css compares. Run it after
+a change of the fixed rules in scripts/interlinear_reflow_css.rb and a build,
+and commit the diff of the two files with the generator change.
 """
 
 import re
@@ -428,6 +436,63 @@ def fixed_file(edition):
     return Path(__file__).resolve().parent / f'interlinear-reflow-fixed-{edition}.css'
 
 
+GOLDEN_COMMAND = 'python3 scripts/check-interlinear-reflow.py golden BUILD'
+
+
+def remedy(edition):
+    """What to do about a fault of a fixed rule."""
+    return (f'if the generator writes this on purpose, build and run "{GOLDEN_COMMAND}", '
+            f'then commit the diff of {fixed_file(edition).name}')
+
+
+def golden_value(value):
+    """A value as the golden file writes it: invisible characters as
+    escapes, and a line feed escape without the space that ends it."""
+    value = re.sub(r'[\u200b-\u200f\u2060\ufeff]', lambda m: f'\\{ord(m.group()):X}', value)
+    return value.replace('"\\A "', '"\\A"')
+
+
+def golden_text(css, edition):
+    """The golden file of the fixed rules of a built stylesheet."""
+    at = layout_start(css)
+    if at < 0:
+        raise SystemExit('no layout rules')
+    rules = list(all_rules(rule_list(css[at:layout_end(css, at)])))
+    out = [f'/* The fixed rules of the interlinear layout in the {"ePub" if edition == "epub" else "online edition"} (issue #443): each rule of\n'
+           '   the layout block whose selector has no numbered class, in the order and\n'
+           '   with the exact declarations that the generator writes them.\n'
+           '   scripts/check-interlinear-reflow.py compares a built stylesheet with this\n'
+           '   file. Change it together with scripts/interlinear_reflow_css.rb: build,\n'
+           f'   then run "{GOLDEN_COMMAND}". */\n']
+    current = ()
+    for (heads, selector, _), decls in fixed_entries(rules, edition):
+        if heads != current:
+            out += ['  ' * i + '}\n' for i in reversed(range(len(current)))]
+            out += ['  ' * i + f'@{kind} {prelude} {{\n' for i, (kind, prelude) in enumerate(heads)]
+            current = heads
+        body = '; '.join(f'{n}: {golden_value(v)}{" !important" if i else ""}' for n, v, i in decls)
+        out.append('  ' * len(heads) + f'{selector} {{ {body}; }}\n')
+    out += ['  ' * i + '}\n' for i in reversed(range(len(current)))]
+    return ''.join(out)
+
+
+def write_golden(build):
+    """Rewrite the golden files from the stylesheets of a build."""
+    sources = {'epub': [build / 'epub' / 'final.css'],
+               'online': [build / 'xhtml_no_chunks' / 'final.css', build / 'xhtml_section_chunks' / 'final.css']}
+    written = []
+    for edition, paths in sources.items():
+        path = next((p for p in paths if p.exists()), None)
+        if path is None:
+            print(f'FAIL: {build} has no stylesheet of the {edition} edition')
+            return 1
+        fixed_file(edition).write_text(golden_text(path.read_text(encoding='utf-8'), edition), encoding='utf-8')
+        written.append(f'{fixed_file(edition).name} from {path}')
+    for line in written:
+        print(f'wrote {line}')
+    return 0
+
+
 def rule_kind(selector, edition):
     """'numbered' for a rule whose selectors all have numbered classes that
     the guard derives (class_declarations, and the empty lines bN), 'fixed'
@@ -459,7 +524,8 @@ def fixed_rule_faults(rules, edition):
     faults = []
     for r, w in rules:
         if rule_kind(text(r.prelude), edition) == 'mixed':
-            faults.append(f'{text(r.prelude)}: a layout rule that the guard can not classify (a selector list of numbered and other selectors)')
+            faults.append(f'{text(r.prelude)}: a layout rule that the guard can not classify (a selector list of numbered and other selectors): '
+                          'split it into a numbered rule and a fixed rule')
     name = fixed_file(edition).name
     want = fixed_entries(list(all_rules(rule_list(fixed_file(edition).read_text(encoding='utf-8')))), edition)
     got = fixed_entries(rules, edition)
@@ -469,19 +535,20 @@ def fixed_rule_faults(rules, edition):
     seen = {key for key, _ in got}
     for key in seen:
         if key not in expected:
-            faults.append(f'{heads(key)}: a layout rule that the guard can not classify')
+            faults.append(f'{heads(key)}: a layout rule that the guard can not classify: it is not in {name}, '
+                          f'and class_declarations does not derive it; {remedy(edition)}')
     for key, decls in got:
         if key in expected and decls != expected[key]:
             wrong = [f'{n}: {v}{" !important" if i else ""}' for n, v, i in decls if (n, v, i) not in expected[key]]
             lost = [f'{n}: {v}{" !important" if i else ""}' for n, v, i in expected[key] if (n, v, i) not in decls]
             what = f'has {wrong[0]}' if wrong else f'lacks {lost[0]}' if lost else 'has its declarations in another order'
-            faults.append(f'{heads(key)}: the fixed rule {what} (see {name})')
+            faults.append(f'{heads(key)}: the fixed rule {what}; {remedy(edition)}')
     for key in expected:
         if key not in seen:
-            faults.append(f'{heads(key)}: a fixed rule is missing (see {name})')
+            faults.append(f'{heads(key)}: a fixed rule of {name} is missing; {remedy(edition)}')
     order = [key for key, _ in got if key in expected]
     if order != [key for key, _ in want if key in seen]:
-        faults.append(f'the fixed rules stand in another order than in {name}')
+        faults.append(f'the fixed rules stand in another order than in {name}; {remedy(edition)}')
     return faults
 
 
@@ -2222,6 +2289,8 @@ def main(argv):
         faults = check_markup(Path(argv[1]), Path(argv[2]) if len(argv) > 2 else None)
     elif len(argv) == 3 and argv[0] == 'css':
         faults = check_css(Path(argv[1]).read_text(encoding='utf-8'), argv[2])
+    elif len(argv) == 2 and argv[0] == 'golden':
+        return write_golden(Path(argv[1]))
     elif argv == ['self-test']:
         faults = self_test({edition: sample_stylesheet(edition) for edition in ('epub', 'online')})
     else:

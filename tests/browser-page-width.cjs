@@ -96,7 +96,10 @@ function plainLines() {
   };
   const found = new Set();
   for (const run of document.querySelectorAll('.large-text-run')) {
-    if (!run.getClientRects().length) continue;
+    // The build never puts a space in a run (a no-break space is not one). The legacy comparison test
+    // pages put a line break before each tag, so their runs hold spaces,
+    // and their lines are not the book's.
+    if (!run.getClientRects().length || /[ \t\n\r\f]/.test(run.textContent)) continue;
     let block = run.parentElement;
     while (block.parentElement && ['inline', 'contents'].includes(getComputedStyle(block).display)) block = block.parentElement;
     found.add(block);

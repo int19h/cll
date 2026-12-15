@@ -288,7 +288,7 @@
       <cmavo-entry>
         <cmavo>ki'o</cmavo>
         <selmaho>PA</selmaho>
-        <description>comma between digits</description>
+        <description>thousands comma (by itself, 1,000)</description>
       </cmavo-entry>
 
     </cmavo-list>
@@ -479,12 +479,12 @@
         <dbmath>1,023,004</dbmath>
       </interlinear-gloss>
     </example>
+    <para role="status-note" condition="status:de-facto">
+      <indexterm type="lojban-word"><primary>ki'o</primary><secondary>at the start of a number</secondary></indexterm>
+      In written Lojban, a <valsi>ki'o</valsi> at the beginning of the whole-number part is read with an understood <valsi>pa</valsi> (one) before it, making <valsi>ki'o</valsi> alone 1,000. Every group after it spans three digit places, padded with zeros on the left where digits are omitted, so <jbophrase>ki'o pa</jbophrase> is 1,001.
+    </para>
     <para role="indent">
-      In the same way,
-      <valsi>ki'o</valsi>
-      can be used after
-      <valsi>pi</valsi>
-      to divide fractions into groups of three:
+      To the right of <valsi>pi</valsi> (the decimal point), <valsi>ki'o</valsi> can also group the digits of a fractional part by threes:
     </para>
 
     <example xml:id="example-random-id-qHwu" role="interlinear-gloss-example">
@@ -5247,7 +5247,7 @@
           <cmavo-entry>
             <cmavo>ki'o</cmavo>
             <rafsi></rafsi>
-            <description>thousands comma</description>
+            <description>thousands comma (by itself, 1,000)</description>
           </cmavo-entry>
           <cmavo-entry>
             <cmavo>ra'e</cmavo>

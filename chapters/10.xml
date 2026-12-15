@@ -362,16 +362,12 @@
       </interlinear-gloss>
     </example>
 
-    <para role="status-note" condition="status:proposed;body:bpfk">
+    <para role="status-note" condition="status:de-facto;also:historical,proposed">
       <indexterm type="general"><primary>VA</primary><secondary>proposed regularization of</secondary>
       </indexterm>
-      <indexterm type="general"><primary>ZI</primary><secondary>proposed regularization of</secondary>
+      <indexterm type="general"><primary>ZI</primary><secondary>open magnitude of middle cmavo</secondary>
       </indexterm>
-      Some newer material reads the middle terms as
-      <quote>unspecified magnitude</quote>
-      and not as
-      <quote>medium</quote>. That is only a proposed reading. This book teaches the established meanings (see
-      <xref linkend="appendix-changes" />).
+      In the first edition, the middle cmavo of all four distance and interval series carried the meaning <quote>medium</quote>: <valsi>va</valsi> for spatial distance, <valsi>za</valsi> for distance in time, <valsi>ve'a</valsi> for spatial extent, and <valsi>ze'a</valsi> for duration. The language-definition committee (the BPFK), in its Distance draft, proposed instead that each of the four leave the magnitude open; no checkpoint text (an agreed committee definition) or approving vote is on record for those definitions. For the two temporal words, though, general usage matches the draft, reading <valsi>za</valsi> as <quote>some time away</quote> and <valsi>ze'a</valsi> as <quote>for some time</quote>. This edition teaches those readings as established usage, and since an open span of time admits a medium one too, text written to the first edition's rule remains correct. For <valsi>va</valsi> and <valsi>ve'a</valsi>, few examples distinguish an open size from a medium one, and this edition retains <quote>medium</quote>. <xref linkend="section-tcita" /> sets out the usage evidence and illustrates how measures are expressed.
     </para>
   </section>
   <section xml:id="section-compound-spatial-tenses">
@@ -511,7 +507,7 @@
       <cmavo-entry>
         <cmavo>za</cmavo>
         <selmaho>ZI</selmaho>
-        <description>medium time distance</description>
+        <description>some distance in time</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>zu</cmavo>
@@ -534,7 +530,7 @@
       </indexterm>
       <indexterm type="general"><primary>temporal tenses</primary><secondary>compared with spatial tenses</secondary>
       </indexterm>
-      Now that the reader understands spatial tenses, there are only two main facts left to learn about temporal tenses: they work exactly like the spatial tenses, with selma'o PU and ZI standing in for FAhA and VA; and when both spatial and temporal tense cmavo are given in a single tense construct, the temporal tense is usually expressed first. (The grammar also accepts space before time, as in <jbophrase>mi va pu klama</jbophrase>, where the single tense is <jbophrase>va pu</jbophrase>. <xref linkend="ebnf-tenses" /> says how the words of a tense are divided wherever more than one division is possible.)
+      Once you have the hang of spatial tenses, temporal tenses follow the same imaginary-journey model: selma'o PU supplies the direction in time and ZI the distance, much as FAhA and VA do in space (for the difference between the middle cmavo <valsi>za</valsi> and <valsi>va</valsi>, see the note at the end of <xref linkend="section-spatial-tenses" />). When both temporal and spatial tense cmavo appear in a single tense construct, the temporal ones usually come first. (The grammar also accepts space before time, as in <jbophrase>mi va pu klama</jbophrase>, where the single tense is <jbophrase>va pu</jbophrase>. <xref linkend="ebnf-tenses" /> says how the words of a tense are divided wherever more than one division is possible.)
     </para>
 
 
@@ -729,7 +725,7 @@
       <cmavo-entry>
         <cmavo>ze'a</cmavo>
         <selmaho>ZEhA</selmaho>
-        <description>medium time interval</description>
+        <description>some duration</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>ze'u</cmavo>
@@ -760,8 +756,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      means that her walking was done in a small area. Like the distances, the interval sizes are classified only roughly as
-      <quote>small, medium, large</quote>, and are relative to the context: a small part of a room might be a large part of a table in that room.
+      means that her walking goes on within a small area. What counts as small is relative to the scale in view: a small part of a room may be a large part of a table in that room.
     </para>
     <para>Here is an example using a time interval:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-ap7g">
@@ -769,8 +764,8 @@
 
       <interlinear-gloss>
         <jbo>lo verba ze'a cadzu lo bisli</jbo>
-        <gloss>The child [medium-time-interval] walks-on the ice.</gloss>
-        <natlang>For a medium time, the child walks/walked/will walk on the ice.</natlang>
+        <gloss>The child [duration] walks-on the ice.</gloss>
+        <natlang>The child walks/walked/will walk on the ice for a while.</natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -788,8 +783,7 @@
 
       <interlinear-gloss>
         <jbo>lo verba pu ze'a cadzu lo bisli</jbo>
-        <gloss>The child [past] [medium-time-interval] walks-on the ice.</gloss>
-        <natlang>For a medium time, the child walked on the ice.</natlang>
+        <gloss>The child [past] [duration] walks-on the ice.</gloss>
         <natlang>The child walked on the ice for a while.</natlang>
       </interlinear-gloss>
     </example>
@@ -859,8 +853,8 @@
 
       <interlinear-gloss>
         <jbo>mi pu ze'aba citka lo mi sanmi</jbo>
-        <gloss>I [past] [medium-time-interval-future] eat the of-me meal.</gloss>
-        <natlang>For a medium time afterward, I ate my meal.</natlang>
+        <gloss>I [past] [duration-future] eat the of-me meal.</gloss>
+        <natlang>Starting at that past moment, I ate my meal for a while.</natlang>
         <natlang>I ate my meal for a while.</natlang>
       </interlinear-gloss>
     </example>
@@ -878,8 +872,8 @@
 
       <interlinear-gloss>
         <jbo>mi pu ze'aca citka lo mi sanmi</jbo>
-        <gloss>I [past] [medium-time-interval-present] eat the of-me meal.</gloss>
-        <natlang>For a medium time before and afterward, I ate my meal.</natlang>
+        <gloss>I [past] [duration-present] eat the of-me meal.</gloss>
+        <natlang>I ate my meal for a while, with that past moment at the center of the interval.</natlang>
         <natlang>I ate my meal for a while.</natlang>
       </interlinear-gloss>
     </example>
@@ -2228,7 +2222,38 @@
       </indexterm>
       <indexterm type="general"><primary>spatial tenses</primary><secondary>as sumtcita</secondary>
       </indexterm>
-      (Other translations are possible, depending on the ever-present context.) Spatial direction and distance sumtcita are exactly analogous:
+      (Other translations are possible, depending on the ever-present context.) In the same way, a spatial direction sumtcita can take a place as its starting point. With a distance cmavo, though, the tagged sumti can do either of two jobs: it can supply the starting point of the imaginary journey, or it can state how far that journey goes. Compare two trips to the market:
+    </para>
+    <example xml:id="example-time-gap-measure" role="interlinear-gloss-example">
+      <title><anchor xml:id="c10e12d16" /></title>
+      <interlinear-gloss>
+        <jbo>mi klama lo zarci pu za lo nanca be li ci</jbo>
+        <gloss>I go-to the market [past] [time-gap] a duration-in-years of the-number three.</gloss>
+        <natlang>I went to the market three years ago.</natlang>
+      </interlinear-gloss>
+    </example>
+    <para role="indent">
+      With a measure in the tagged sumti, the imaginary journey begins at the speaker's here-and-now unless some other reference point is already in force (a tense can establish such a point for subsequent journeys; see <xref linkend="section-sticky-tenses" />). In this sentence <valsi>pu</valsi> heads into the past from the present moment, and <jbophrase>lo nanca be li ci</jbophrase> specifies how far into the past: three years.
+    </para>
+    <example xml:id="example-time-gap-reference" role="interlinear-gloss-example">
+      <title><anchor xml:id="c10e12d17" /></title>
+      <interlinear-gloss>
+        <jbo>mi klama lo zarci ba zi lo nu do cliva</jbo>
+        <gloss>I go-to the market [future] [short-time-gap] the event-of you leave.</gloss>
+        <natlang>I go to the market shortly after you leave.</natlang>
+      </interlinear-gloss>
+    </example>
+    <para role="indent">
+      In this second sentence, <jbophrase>lo nu do cliva</jbophrase> is an event, your departure, and that event is the reference point: the imaginary journey begins when you leave and moves forward (<valsi>ba</valsi>) by a short time (<valsi>zi</valsi>) to my trip to the market.
+    </para>
+    <para>
+      After a ZI cmavo, the meaning of the sumti itself usually settles which interpretation is intended. A description of an event, beginning with <jbophrase>lo nu</jbophrase>, ordinarily supplies the reference point, whereas a sumti that counts units of time, such as years or hours, supplies a measure. Some descriptions admit both readings: <jbophrase>lo djedi</jbophrase>, for instance, may mean either the length of a day or one specific day, and then context alone decides.
+    </para>
+    <para role="status-note" condition="status:de-facto;also:historical,proposed">
+      Both readings of a tagged sumti after ZI are established in usage. In written Lojban the measure reading appears more often, though no official body ever adopted it; in the BPFK's Distance draft, a proposal restricts the sumti tagged by ZI to the measure role alone. The reference-event reading, which the first edition taught, remains common as well (see <xref linkend="section-changes-tenses" />).
+    </para>
+    <para>
+      When a spatial distance cmavo of VA tags a sumti, on the other hand, that sumti ordinarily names a location from which the imaginary journey begins:
     </para>
     <example xml:id="example-random-id-qe2C" role="interlinear-gloss-example">
       <title>
@@ -2270,6 +2295,29 @@
         <natlang>The rat eats the cheese far away from the nearby park.</natlang>
       </interlinear-gloss>
     </example>
+    <para role="indent">
+      Used with a place, <valsi>vi</valsi> frequently amounts to <quote>at</quote>, so <xref linkend="example-random-id-qe2C" /> can also mean that the rat eats the cheese at the park itself.
+    </para>
+    <para>
+      A sumti tagged by VA may instead give a measure of the distance, though writers seldom use VA this way:
+    </para>
+    <example xml:id="example-spatial-gap-measure" role="interlinear-gloss-example">
+      <title><anchor xml:id="c10e12d18" /></title>
+      <interlinear-gloss>
+        <jbo>lo ratcu cu citka lo cirla vu lo mitre be li sonono</jbo>
+        <gloss>The rat - eats the cheese [long-distance] a length-in-meters of the-number 900.</gloss>
+        <natlang>The rat eats the cheese nine hundred meters away.</natlang>
+      </interlinear-gloss>
+    </example>
+    <para role="indent">
+      The journey begins here at the speaker's own location, and the tagged sumti states the distance from that spot; contrast <xref linkend="example-random-id-qe3g" />, where the same cmavo <valsi>vu</valsi> tags the park as the starting point.
+    </para>
+    <para>
+      In space, the sumti itself gives fewer clues than it does in time: locations and lengths alike are ordinary things, with no special word to mark one role or the other. Naming a landmark points toward a reference place, while a measurement in meters, or even a phrase like <quote>a short distance</quote>, points toward a measure. Wherever both interpretations make sense, context has to settle the question.
+    </para>
+    <para role="status-note" condition="status:de-facto;also:historical,proposed">
+      With VA, the measure reading is established usage too, though uncommon: it is attested only occasionally in written Lojban, and the reference-place reading taught in the first edition remains the usual one. In the BPFK's Distance draft, a proposal would instead have the sumti tagged by a VA cmavo state the distance in every case.
+    </para>
     <para role="indent">
       <indexterm type="general"><primary>sumtcita based on event contours</primary><secondary>relation of main bridi to sumti process in</secondary>
       </indexterm>
@@ -2407,9 +2455,25 @@
       <indexterm type="general"><primary>sumtcita based on interval size</primary></indexterm>
       <indexterm type="general"><primary>interval size</primary><secondary>meaning as sumtcita</secondary>
       </indexterm>
-      The remaining tense cmavo, which have to do with interval size, dimension, and continuousness (or lack thereof) are interpreted to let the sumti specify the particular interval over which the main bridi operates:
+      The remaining tense cmavo, which have to do with interval size, dimension, and continuousness (or lack thereof), are interpreted so that the sumti specifies the interval over which the main bridi operates. For ZEhA, that interval is the span of time during which the event occurs; for VEhA, it is the spatial region over which the event extends. With either selma'o, the tagged sumti may single out a particular period or region, or state its size:
     </para>
-
+    <example xml:id="example-duration-measure" role="interlinear-gloss-example">
+      <title><anchor xml:id="c10e12d19" /></title>
+      <interlinear-gloss>
+        <jbo>mi cadzu ze'a lo cacra be li ci</jbo>
+        <gloss>I walk [duration] a duration-in-hours of the-number three.</gloss>
+        <natlang>I walk for three hours.</natlang>
+      </interlinear-gloss>
+    </example>
+    <para role="indent">
+      Here the three-hour span is the duration of the walking itself; contrast the three years of <xref linkend="example-time-gap-measure" />, which gave how long before the present the trip occurred.
+    </para>
+    <para role="status-note" condition="status:de-facto">
+      In written Lojban, <valsi>za</valsi> and <valsi>ze'a</valsi> appear with measures for brief and long spans of time alike: the cmavo itself leaves the length of time open, and a tagged sumti can fix it precisely, as the three-year and three-hour measures do above. Where these cmavo stand without a tagged sumti, examples rarely tell us whether the speaker meant a specifically medium time (see <xref linkend="section-changes-tenses" />). For the spatial counterparts <valsi>va</valsi> and <valsi>ve'a</valsi>, too few written examples with measures exist to show that they leave the size open in the same way (see <xref linkend="section-changes-unchanged" />).
+    </para>
+    <para>
+      A tagged sumti can likewise name the period within which repetitions are counted:
+    </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-bLaQ">
       <title><anchor xml:id="c10e12d11" /><indexterm type="general"><primary>twice today</primary></indexterm></title>
@@ -2710,8 +2774,7 @@
       </indexterm>
       <indexterm type="general"><primary>sticky tenses</primary><secondary>canceling</secondary>
       </indexterm>
-      <valsi>ki</valsi>
-      may also be used as a tense by itself. This cancels all stickiness and returns the bridi and all following bridi to the speaker's location in both space and time.
+      Used on its own as a tense, with no tagged sumti, <valsi>ki</valsi> cancels all stickiness and returns both the current bridi and any following ones to the speaker's here-and-now. (On a proposed use of <valsi>ki</valsi> with a tagged sumti to establish a reference point, see <xref linkend="example-explicit-distance-origin" />.)
     </para>
     <para>
       <indexterm type="general"><primary>tense</primary><secondary>handling multiple episodes</secondary>
@@ -2802,7 +2865,7 @@
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… ba za ki nenri klama lo kevna</jbo>
-        <gloss>… [future] [medium] [sticky] within came to-the cave.</gloss>
+        <gloss>… [future] [time-gap] [sticky] within came to-the cave.</gloss>
         <natlang>A while later, a wolf came into the cave.</natlang>
       </interlinear-gloss>
     </example>
@@ -2885,7 +2948,7 @@
       <xref linkend="example-random-id-qEa4" />
       -
       <xref linkend="example-random-id-qEao" />
-      - (medium interval) -
+      - (some time later) -
       <xref linkend="example-random-id-qebJ" />
       -
       <xref linkend="example-random-id-qebT" />
@@ -4060,9 +4123,9 @@
 
       <interlinear-gloss>
         <jbo>mi puza bi'o bazu vasxu</jbo>
-        <gloss>I [past-medium] from…to [future-long] breathe.</gloss>
+        <gloss>I [past-time-gap] from…to [future-long] breathe.</gloss>
 
-        <natlang>I breathe from a medium time ago till a long time to come.</natlang>
+        <natlang>I breathe from some time ago till a long time to come.</natlang>
 
       </interlinear-gloss>
     </example>
@@ -4603,8 +4666,8 @@
   </section>
   <section xml:id="section-explicit-magnitudes">
     <title><anchor xml:id="c10s25" />Explicit magnitudes</title>
-    <para>      It is a limitation of the VA and ZI system of specifying magnitudes that they can only prescribe vague magnitudes: small, medium, or large. In order to express both an origin point and an exact distance, the Lojban construction called a      <quote>termset</quote>      is employed. (Termsets are explained further in      <xref linkend="section-termsets" />      and
-      <xref linkend="section-quantifier-grouping" />.) It is grammatical for a termset to be placed after a tense or modal tag rather than a sumti, which allows both the origin of the imaginary journey and its distance to be specified. Here is an example:
+    <para>
+      By itself, a cmavo of VA or ZI never specifies an exact distance, though a tagged sumti can supply an exact measurement (see <xref linkend="section-tcita" />). One way to specify both an origin point and an exact distance together is to bundle their terms into a Lojban <quote>termset</quote> (explained further in <xref linkend="section-termsets" /> and <xref linkend="section-quantifier-grouping" />). Placed after a tense or modal tag in place of a single sumti, a termset lets that one tag govern both the starting point of the imaginary journey and its distance. Here is an example:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-7Lys">
       <title><anchor xml:id="c10e25d1" /></title>
@@ -4651,6 +4714,31 @@
         <natlang>Frank stands five meters to the left.</natlang>
       </interlinear-gloss>
     </example>
+    <para>
+      Under the measure reading of distance cmavo, you can instead divide the job between two separate tags, one setting the origin and the other giving the distance:
+    </para>
+    <example role="interlinear-gloss-example" xml:id="example-explicit-distance-origin">
+      <title><anchor xml:id="c10e25d3" /></title>
+      <interlinear-gloss>
+        <jbo>ca lo pamoi vanci mi sipna bu'u lo canre</jbo>
+        <gloss>[present] the first evening I sleep [at] the sand</gloss>
+      </interlinear-gloss>
+      <interlinear-gloss>
+        <jbo>… ki lo se xabju tumla</jbo>
+        <gloss>… [reference-point] the - inhabited land</gloss>
+      </interlinear-gloss>
+      <interlinear-gloss>
+        <jbo>… vu lo minli be li ki'o</jbo>
+        <gloss>… [long-distance] a distance-in-miles of the-number 1,000.</gloss>
+        <natlang>On the first evening, I slept on the sand, a thousand miles from any inhabited land.</natlang>
+      </interlinear-gloss>
+    </example>
+    <para role="indent">
+      Here the <valsi>ca</valsi> phrase fixes when I slept, and <valsi>bu'u</valsi> places the sleeping on the sand. Next, <valsi>ki</valsi> establishes inhabited land as the spatial reference point, so that the sumti tagged by <valsi>vu</valsi> states the distance separating that land from the sleeper. (The local unit <valsi>minli</valsi> is rendered here as the mile, and <valsi>ki'o</valsi> standing alone as a number means one thousand; see <xref linkend="section-signs-punctuation" />.) Without the <valsi>ki</valsi> phrase, the thousand miles would be reckoned from whatever spatial reference point was already in force, or, if none had been set, from the speaker's own location as in <xref linkend="example-spatial-gap-measure" />.
+    </para>
+    <para role="status-note" condition="status:proposed;also:historical;body:bpfk">
+      Using <valsi>ki</valsi> to set its own tagged sumti as a reference point comes from the BPFK Tense draft, and no checkpoint text or approving vote is recorded for it. The first edition described <valsi>ki</valsi> after a tense to make that tense sticky, and <valsi>ki</valsi> alone to cancel stickiness (see <xref linkend="section-sticky-tenses" />), without giving a separate definition for <valsi>ki</valsi> itself, with no tense before it, tagging a sumti as a reference point. Just like a sticky tense, a reference point established this way remains in force until the end of the text or until it is reset. The example above pairs this <valsi>ki</valsi> proposal with the occasional use of VA to tag a measure.
+    </para>
   </section>
   <section xml:id="section-exercise">
     <title><anchor xml:id="c10s26" />Finally (an exercise for the much-tried reader)</title>
@@ -4691,7 +4779,7 @@
             </cmavo-entry>
             <cmavo-entry>
               <cmavo>za</cmavo>
-              <description>medium</description>
+              <description>some distance in time (medium in the first edition)</description>
             </cmavo-entry>
             <cmavo-entry>
               <cmavo>zu</cmavo>
@@ -4711,7 +4799,7 @@
             </cmavo-entry>
             <cmavo-entry>
               <cmavo>ze'a</cmavo>
-              <description>medium</description>
+              <description>some duration (medium in the first edition)</description>
             </cmavo-entry>
             <cmavo-entry>
               <cmavo>ze'u</cmavo>
@@ -4815,7 +4903,7 @@
             </cmavo-entry>
             <cmavo-entry>
               <cmavo>va</cmavo>
-              <description>medium</description>
+              <description>medium (some distance in the BPFK draft)</description>
             </cmavo-entry>
             <cmavo-entry>
               <cmavo>vu</cmavo>
@@ -4835,7 +4923,7 @@
             </cmavo-entry>
             <cmavo-entry>
               <cmavo>ve'a</cmavo>
-              <description>medium</description>
+              <description>medium (some spatial extent in the BPFK draft)</description>
             </cmavo-entry>
             <cmavo-entry>
               <cmavo>ve'u</cmavo>
@@ -4921,6 +5009,10 @@
             <cmavo-entry>
               <cmavo>ki <phrase xml:lang="en">alone</phrase></cmavo>
               <description>reset</description>
+            </cmavo-entry>
+            <cmavo-entry>
+              <cmavo>ki <phrase xml:lang="en">+ sumti</phrase></cmavo>
+              <description>set the tagged sumti as the reference point (BPFK proposal)</description>
             </cmavo-entry>
           </cmavo-list>
         </listitem>

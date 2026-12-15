@@ -738,6 +738,77 @@ class LocalDiffUnitTests(unittest.TestCase):
             ).stdout.strip())
             self.assertEqual(pages_count, 2)
 
+    def test_shallow_merge_checkout_fetches_pages_and_baselines(self):
+        # Reproduce GitHub Actions pull_request checkout: git init + --depth=1 fetch
+        # of a two-parent merge commit with builddir inside the checkout.
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            repo = ctx['repo']
+            git_env = ctx['git_env']
+            subprocess.run(['git', 'checkout', '-q', '-b', 'pr-branch', 'main'],
+                           cwd=repo, env=git_env, check=True)
+            (repo / 'chapters' / '01.xml').write_text(
+                self._chapter_xml('pr_branch_token'), encoding='utf-8',
+            )
+            subprocess.run(['git', 'add', 'chapters/01.xml'], cwd=repo, env=git_env, check=True)
+            subprocess.run(['git', 'commit', '-q', '-m', 'PR head'],
+                           cwd=repo, env=git_env, check=True)
+            subprocess.run(['git', 'checkout', '-q', 'main'], cwd=repo, env=git_env, check=True)
+            (repo / 'note.txt').write_text('base advance\n', encoding='utf-8')
+            subprocess.run(['git', 'add', 'note.txt'], cwd=repo, env=git_env, check=True)
+            subprocess.run(['git', 'commit', '-q', '-m', 'Main advance'],
+                           cwd=repo, env=git_env, check=True)
+            subprocess.run(['git', 'merge', '-q', '--no-ff', 'pr-branch', '-m', 'PR merge'],
+                           cwd=repo, env=git_env, check=True)
+            merge_sha = subprocess.run(
+                ['git', 'rev-parse', 'HEAD'],
+                cwd=repo, env=git_env, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+
+            ci_checkout = work / 'ci-shallow-checkout'
+            ci_checkout.mkdir()
+            subprocess.run(['git', 'init', '-q', str(ci_checkout)], check=True)
+            subprocess.run(
+                ['git', '-C', str(ci_checkout), 'remote', 'add', 'origin',
+                 f'file://{repo}'],
+                check=True,
+            )
+            subprocess.run(
+                ['git', '-C', str(ci_checkout), 'fetch', '-q', '--no-tags', '--prune',
+                 '--depth=1', 'origin', f'+{merge_sha}:refs/remotes/pull/1/merge'],
+                check=True,
+            )
+            subprocess.run(
+                ['git', '-C', str(ci_checkout), 'checkout', '-q', '-B', 'pull/1/merge',
+                 'refs/remotes/pull/1/merge'],
+                check=True,
+            )
+            ci_build = ci_checkout / 'build'
+            shutil.copytree(ctx['builddir'], ci_build)
+            shallow_before = (ci_checkout / '.git' / 'shallow').read_text(encoding='utf-8')
+
+            env = os.environ.copy()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ci_checkout),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ci_build)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+            self.assertEqual(
+                (ci_checkout / '.git' / 'shallow').read_text(encoding='utf-8'),
+                shallow_before,
+            )
+            self.assertIn('v137_unique_token',
+                          (ci_build / 'diff_from_previous' / 'difference.html').read_text())
+
 
 class LocalDiffRenderTests(unittest.TestCase):
     def test_small_change_comparison_has_site_structure_and_resolves_assets(self):

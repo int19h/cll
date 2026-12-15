@@ -215,13 +215,15 @@ cleanup() {
 trap cleanup EXIT
 
 fetch_repo=""
-diff_git_repo="$repo"
 
 # Create a disposable bare Git store under build/site_diff/git-fetch that
-# borrows $repo's existing objects via objects/info/alternates. Fallback
-# shallow fetches go here instead of $repo/.git, so a complete clone never
-# becomes shallow, FETCH_HEAD and refs in $repo stay untouched, and fetches
-# also work when $repo's .git is mounted read-only in a container.
+# borrows $repo's existing objects via objects/info/alternates (unless $repo
+# is a partial/promisor clone). When $repo is shallow, copy its shallow graft
+# list into the temporary store so Git does not walk missing parents of
+# borrowed shallow commits. Fallback shallow fetches go here instead of
+# $repo/.git, so a complete clone never becomes shallow, FETCH_HEAD and refs
+# in $repo stay untouched, and fetches also work when $repo's .git is mounted
+# read-only in a container.
 init_fetch_repo() {
   if [ -n "$fetch_repo" ] && [ -d "$fetch_repo" ]; then
     return 0
@@ -231,8 +233,15 @@ init_fetch_repo() {
   mkdir -p "$cand"
   git init --bare -q "$cand" || die "cannot initialize temporary Git store in $cand"
 
-  local repo_objects="" alt_line
-  if repo_objects="$(git -C "$repo" rev-parse --git-path objects 2>/dev/null)"; then
+  local has_promisor=no
+  if git -C "$repo" config --get extensions.partialclone >/dev/null 2>&1 \
+    || git -C "$repo" config --get-regexp '^remote\..*\.promisor$' >/dev/null 2>&1; then
+    has_promisor=yes
+  fi
+
+  local repo_objects="" repo_shallow="" alt_line alt_obj
+  if [ "$has_promisor" = no ] \
+    && repo_objects="$(git -C "$repo" rev-parse --git-path objects 2>/dev/null)"; then
     case "$repo_objects" in
       /*) ;;
       *) repo_objects="$repo/$repo_objects" ;;
@@ -241,21 +250,29 @@ init_fetch_repo() {
       repo_objects="$(realpath -- "$repo_objects")"
       mkdir -p "$cand/objects/info"
       printf '%s\n' "$repo_objects" > "$cand/objects/info/alternates"
+      if repo_shallow="$(git -C "$repo" rev-parse --git-path shallow 2>/dev/null)"; then
+        case "$repo_shallow" in
+          /*) ;;
+          *) repo_shallow="$repo/$repo_shallow" ;;
+        esac
+        if [ -f "$repo_shallow" ]; then
+          cp "$repo_shallow" "$cand/shallow" || die "cannot copy shallow grafts to temporary Git store"
+        fi
+      fi
       if [ -f "$repo_objects/info/alternates" ]; then
         while IFS= read -r alt_line || [ -n "$alt_line" ]; do
           case "$alt_line" in
             ''|'#'*) continue ;;
-            /*)
-              if [ -d "$alt_line" ]; then
-                printf '%s\n' "$alt_line" >> "$cand/objects/info/alternates"
-              fi
-              ;;
-            *)
-              if [ -d "$repo_objects/$alt_line" ]; then
-                realpath -- "$repo_objects/$alt_line" >> "$cand/objects/info/alternates"
-              fi
-              ;;
+            /*) alt_obj="$alt_line" ;;
+            *) alt_obj="$repo_objects/$alt_line" ;;
           esac
+          if [ -d "$alt_obj" ]; then
+            alt_obj="$(realpath -- "$alt_obj")"
+            printf '%s\n' "$alt_obj" >> "$cand/objects/info/alternates"
+            if [ -f "$(dirname -- "$alt_obj")/shallow" ]; then
+              cat "$(dirname -- "$alt_obj")/shallow" >> "$cand/shallow"
+            fi
+          fi
         done < "$repo_objects/info/alternates"
       fi
     fi
@@ -277,7 +294,6 @@ init_fetch_repo() {
   done
 
   fetch_repo="$cand"
-  diff_git_repo="$cand"
 }
 
 pages_display_ref=""
@@ -429,8 +445,8 @@ resolve_git_rev() { # <out-var> <what> <fetch-ref-or-empty> <candidate...>
   local cand sha remote spec
   for cand in "$@"; do
     [ -n "$cand" ] || continue
-    if sha="$(git -C "$diff_git_repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)" \
-      || sha="$(git -C "$repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; then
+    if sha="$(git -C "$repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)" \
+      || { [ -n "$fetch_repo" ] && sha="$(git -C "$fetch_repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; }; then
       printf -v "$out_var" '%s' "$sha"
       return 0
     fi
@@ -471,8 +487,17 @@ make_diff() { # <old-spec> <out-name> <old-label>
     ln -s "$builddir/glossary-mathjax" "$d/build/glossary-mathjax"
   fi
 
+  local old_repo="$repo"
+  if [ ! -d "$oldspec" ]; then
+    if git -C "$repo" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
+      old_repo="$repo"
+    elif [ -n "$fetch_repo" ] && git -C "$fetch_repo" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
+      old_repo="$fetch_repo"
+    fi
+  fi
+
   echo "==> [$newlabel] diffing vs $oldlabel -> $builddir/$outname"
-  python3 "$tools_dir/docbook-diff.py" --repo "$diff_git_repo" --stats "$d/build/dbdiff-stats.json" \
+  python3 "$tools_dir/docbook-diff.py" --repo "$old_repo" --stats "$d/build/dbdiff-stats.json" \
     "$oldspec" "$newtree" "$d"
 
   local diff_driver=docbook-diff.xsl

@@ -381,6 +381,13 @@ class LocalDiffUnitTests(unittest.TestCase):
         uncll_sha = make_orphan_commit('baseline/uncll-1.2.16', 'uncll_unique_token')
         v132_sha = make_orphan_commit('edition/1.3.2', 'v132_unique_token', tag='v1.3.2')
         v137_sha = make_orphan_commit('edition/1.3.7', 'v137_unique_token', tag='v1.3.7')
+        # Advance edition/1.3.7 past tag v1.3.7 so tests verify tag-over-branch preference.
+        (repo / 'chapters' / '01.xml').write_text(
+            self._chapter_xml('edition_137_untagged_branch_token'), encoding='utf-8',
+        )
+        git('add', 'chapters/01.xml')
+        git('commit', '-q', '-m', 'Post-tag commit on edition/1.3.7')
+        git('update-ref', 'refs/remotes/origin/edition/1.3.7', git('rev-parse', 'HEAD'))
 
         # Build a two-commit pages branch so clone tests can verify full history preservation.
         git('checkout', '-q', '--orphan', 'pages')
@@ -432,8 +439,19 @@ class LocalDiffUnitTests(unittest.TestCase):
             'import os, pathlib, sys, xml.etree.ElementTree as ET\n'
             'log_path = os.environ.get("STUB_CLL_BUILD_LOG")\n'
             'if log_path:\n'
+            '    offline_val = os.environ.get("offline", "<unset>")\n'
             '    with open(log_path, "a", encoding="utf-8") as fh:\n'
-            '        fh.write(" ".join(sys.argv[1:]) + "\\n")\n'
+            '        fh.write(f"offline={offline_val} " + " ".join(sys.argv[1:]) + "\\n")\n'
+            'stage_audit = os.environ.get("STUB_STAGE_AUDIT_LOG")\n'
+            'if stage_audit:\n'
+            '    cwd = pathlib.Path.cwd()\n'
+            '    top = sorted(p.name for p in cwd.iterdir())\n'
+            '    links = sorted(\n'
+            '        str(p.relative_to(cwd)) for p in cwd.rglob("*")\n'
+            '        if p.is_symlink() and "build" not in p.relative_to(cwd).parts\n'
+            '    )\n'
+            '    with open(stage_audit, "a", encoding="utf-8") as fh:\n'
+            '        fh.write(f"top={top} links={links}\\n")\n'
             'chap = pathlib.Path("chapters/01.xml")\n'
             'root = ET.fromstring(chap.read_text(encoding="utf-8"))\n'
             'def render(el):\n'
@@ -580,7 +598,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             invocations = build_log.read_text(encoding='utf-8').splitlines()
             self.assertEqual(
                 invocations,
-                ['-n -t -T xhtml_nochunks'] * 3,
+                ['offline=no -n -t -T xhtml_nochunks'] * 3,
                 f'unexpected inner cll_build invocations: {invocations}',
             )
 
@@ -589,7 +607,12 @@ class LocalDiffUnitTests(unittest.TestCase):
                 ('diff_from_uncll', 'UnCLL 1.2.16', 'uncll_unique_token'),
                 ('diff_from_previous', 'v1.3.7', 'v137_unique_token'),
             )
-            all_tokens = {'official_unique_token', 'uncll_unique_token', 'v137_unique_token'}
+            all_tokens = {
+                'official_unique_token',
+                'uncll_unique_token',
+                'v137_unique_token',
+                'edition_137_untagged_branch_token',
+            }
             for folder, old_label, deleted_token in expected_sets:
                 outdir = ctx['builddir'] / folder
                 self.assertEqual(
@@ -975,7 +998,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
             self.assertEqual(
                 build_log.read_text(encoding='utf-8').splitlines(),
-                ['-n -s -T xhtml_nochunks chapters/01.xml'] * 3,
+                ['offline=no -n -s -T xhtml_nochunks chapters/01.xml'] * 3,
             )
 
             other_xml = work / 'outside.xml'
@@ -1270,10 +1293,189 @@ class LocalDiffUnitTests(unittest.TestCase):
                     env=env, capture_output=True, text=True,
                 )
                 self.assertNotEqual(fail_dangling.returncode, 0)
+                self.assertIn(
+                    "scripts/diff_official: cannot stage broken symbolic link 'chapters/99-broken.xml'",
+                    fail_dangling.stderr,
+                )
+                self.assertIn(str(dangling_target), fail_dangling.stderr)
                 self.assertFalse(dangling_target.exists())
                 assert_targets_unchanged('failing run (broken chapter symlink)')
             finally:
                 dangling_link.unlink()
+
+    def test_unrelated_dangling_ancestor_and_large_links_skipped_with_notice(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            new_tree = ctx['new_tree']
+            audit_log = work / 'stage-audit.log'
+
+            # External "large" folder outside the comparison input set.
+            large_dir = work / 'external-large-research'
+            large_dir.mkdir()
+            (large_dir / 'big-payload.bin').write_bytes(b'X' * (512 * 1024))
+
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+            env['STUB_STAGE_AUDIT_LOG'] = str(audit_log)
+
+            cases = (
+                ('research', work / 'unmounted-private-research'),
+                ('ancestor-loop', work),
+                ('large-external', large_dir),
+            )
+            for idx, (link_name, target_path) in enumerate(cases):
+                link_path = new_tree / link_name
+                link_path.symlink_to(target_path)
+                try:
+                    if audit_log.exists():
+                        audit_log.unlink()
+                    bdir = work / f'build-skip-link-{idx}'
+                    shutil.copytree(ctx['builddir'], bdir)
+                    res = subprocess.run(
+                        ['bash', str(DIFF_OFFICIAL),
+                         '--repo', str(ctx['repo']),
+                         '--new-tree', str(new_tree),
+                         '--builddir', str(bdir)],
+                        env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(
+                        res.returncode, 0,
+                        f'{link_name}: {res.stdout}\n{res.stderr}',
+                    )
+                    notice_lines = [
+                        ln for ln in res.stdout.splitlines()
+                        if 'skipping symbolic link' in ln
+                    ]
+                    self.assertEqual(
+                        len(notice_lines), 1,
+                        f'{link_name}: expected one-line skip notice, got {notice_lines!r}',
+                    )
+                    self.assertIn(link_name, notice_lines[0])
+                    if link_name == 'research':
+                        self.assertFalse(target_path.exists())
+
+                    audit_lines = audit_log.read_text(encoding='utf-8').splitlines()
+                    self.assertEqual(len(audit_lines), 3)
+                    for ln in audit_lines:
+                        self.assertNotIn(link_name, ln, f'{link_name} was copied into staged tree: {ln}')
+                        self.assertIn('links=[]', ln, f'staged tree kept unexpected link: {ln}')
+                finally:
+                    link_path.unlink()
+
+            # Also verify a nested ancestor link inside an input folder (e.g. chapters/up -> ..)
+            # skips cleanly without infinite recursion.
+            nested_anc = new_tree / 'chapters' / 'ancestor-dir'
+            nested_anc.symlink_to(new_tree)
+            try:
+                if audit_log.exists():
+                    audit_log.unlink()
+                bdir = work / 'build-skip-nested-anc'
+                shutil.copytree(ctx['builddir'], bdir)
+                res_nested = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(new_tree),
+                     '--builddir', str(bdir)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertEqual(res_nested.returncode, 0,
+                                 res_nested.stdout + '\n' + res_nested.stderr)
+                self.assertIn('chapters/ancestor-dir', res_nested.stdout)
+                for ln in audit_log.read_text(encoding='utf-8').splitlines():
+                    self.assertIn('links=[]', ln)
+            finally:
+                nested_anc.unlink()
+
+    def test_diff_upstream_empty_git_dir_stops_without_touching_caller_repo(self):
+        diff_upstream = ROOT / 'scripts' / 'diff_upstream'
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+
+            upstream_src = work / 'upstream-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UPSTREAM').write_text('upstream\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UPSTREAM'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'up'],
+                           env=git_env, check=True)
+
+            caller = work / 'caller-checkout'
+            (caller / 'scripts').mkdir(parents=True)
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(caller)],
+                           env=git_env, check=True)
+            subprocess.run(
+                ['git', '-C', str(caller), 'remote', 'add', 'origin',
+                 'https://example.invalid/caller.git'],
+                env=git_env, check=True,
+            )
+            shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
+            shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
+                         caller / 'scripts' / 'safe-rm-tree.sh')
+            shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
+                         caller / 'scripts' / 'build-version.sh')
+            shutil.copy2(ROOT / '.env', caller / '.env')
+            subprocess.run(['git', '-C', str(caller), 'add', '.env', 'scripts'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(caller), 'commit', '-q', '-m', 'c1'],
+                           env=git_env, check=True)
+            (caller / 'tracked.txt').write_text('c2\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(caller), 'add', 'tracked.txt'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(caller), 'commit', '-q', '-m', 'c2'],
+                           env=git_env, check=True)
+            (caller / 'staged.txt').write_text('keep me\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(caller), 'add', 'staged.txt'],
+                           env=git_env, check=True)
+
+            # Corrupt/empty build/upstream-tree/.git directory inside the caller worktree.
+            (caller / 'build' / 'upstream-tree' / '.git').mkdir(parents=True)
+
+            stub_engine = work / 'stub-podman'
+            stub_engine.write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "--version" ]; then echo "podman version 99-stub"; fi\n'
+                'exit 0\n',
+                encoding='utf-8',
+            )
+            stub_engine.chmod(0o755)
+
+            before = self._snapshot_git_repo(caller)
+            origin_before = subprocess.run(
+                ['git', '-C', str(caller), 'remote', 'get-url', 'origin'],
+                env=git_env, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+
+            run_env = _clean_git_env()
+            run_env['CONTAINER_BIN'] = str(stub_engine)
+            res = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=run_env, capture_output=True, text=True,
+            )
+            after = self._snapshot_git_repo(caller)
+            origin_after = subprocess.run(
+                ['git', '-C', str(caller), 'remote', 'get-url', 'origin'],
+                env=git_env, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn('build/upstream-tree/.git is not a valid Git checkout', res.stderr)
+            self.assertEqual(after, before, 'diff_upstream mutated caller repository')
+            self.assertEqual(origin_after, origin_before)
+            self.assertTrue((caller / 'staged.txt').is_file())
 
     def test_duplicate_or_malformed_version_assignments_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:

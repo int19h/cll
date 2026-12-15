@@ -408,13 +408,24 @@ fetch_repo=""
 # in $repo stay untouched, and fetches also work when $repo's .git is mounted
 # read-only in a container.
 init_fetch_repo() {
+  local cand="$work_root/git-fetch" cand_real="" cand_git=""
   if [ -n "$fetch_repo" ] && [ -d "$fetch_repo" ]; then
-    return 0
+    cand_real="$(realpath -- "$fetch_repo" 2>/dev/null)" || cand_real=""
+    cand_git="$(git -C "$fetch_repo" rev-parse --git-dir 2>/dev/null)" || cand_git=""
+    if [ -n "$cand_real" ] && [ -n "$cand_git" ] \
+      && [ "$(cd "$fetch_repo" && realpath -- "$cand_git" 2>/dev/null)" = "$cand_real" ] \
+      && [ "$(git -C "$fetch_repo" rev-parse --is-bare-repository 2>/dev/null)" = "true" ]; then
+      return 0
+    fi
   fi
-  local cand="$work_root/git-fetch"
   "$safe_rm_tree" --root "$work_root" "$cand"
   mkdir -p "$cand"
   git init --bare -q "$cand" || die "cannot initialize temporary Git store in $cand"
+  cand_real="$(realpath -- "$cand")" || die "cannot resolve $cand"
+  cand_git="$(git -C "$cand" rev-parse --git-dir 2>/dev/null)" \
+    && [ "$(cd "$cand" && realpath -- "$cand_git" 2>/dev/null)" = "$cand_real" ] \
+    && [ "$(git -C "$cand" rev-parse --is-bare-repository 2>/dev/null)" = "true" ] \
+    || die "temporary Git store in $cand is not an isolated bare repository"
 
   local has_promisor=no
   if git -C "$repo" config --get extensions.partialclone >/dev/null 2>&1 \
@@ -669,18 +680,169 @@ resolve_git_rev() { # <out-var> <what> <fetch-ref-or-empty> <candidate...>
 tools_dir="$work_root/tools"
 stage_tools "$tools_dir"
 
+printed_skip_notice=no
+
+stage_source_tree() { # <src-tree> <dest-tree>
+  local src_tree="$1" dest_tree="$2" emit_notice=yes
+  if [ "$printed_skip_notice" = yes ]; then
+    emit_notice=no
+  fi
+  python3 - "$src_tree" "$dest_tree" "$newlabel" "$emit_notice" <<'PY'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+src_root = Path(sys.argv[1])
+dst_root = Path(sys.argv[2])
+newlabel = sys.argv[3]
+emit_notice = sys.argv[4] == 'yes'
+
+STAGE_ROOTS = (
+    '.env',
+    'cll_build',
+    'Gemfile',
+    'Gemfile.lock',
+    'package.json',
+    'package-lock.json',
+    'assets',
+    'chapters',
+    'dictionary',
+    'dtd',
+    'scripts',
+    'xml',
+)
+QUIET_SKIP_TOP = {'.git', 'build', 'official', 'orig', 'epub', 'coverage'}
+REQUIRED_SINGLE_FILES = {'.env', 'cll_build', 'scripts/Makefile', 'dictionary/all_words.xml'}
+
+tracked_files = None
+tracked_dirs = None
+if (src_root / '.git').exists():
+    top_res = subprocess.run(
+        ['git', '-C', str(src_root), 'rev-parse', '--show-toplevel'],
+        capture_output=True,
+        text=True,
+    )
+    if top_res.returncode == 0 and Path(top_res.stdout.strip()).resolve() == src_root.resolve():
+        ls_res = subprocess.run(
+            ['git', '-C', str(src_root), 'ls-files', '-z'],
+            capture_output=True,
+        )
+        if ls_res.returncode == 0:
+            tracked_files = set()
+            tracked_dirs = set()
+            for raw in ls_res.stdout.split(b'\0'):
+                if not raw:
+                    continue
+                rel = raw.decode('utf-8', errors='surrogateescape')
+                tracked_files.add(rel)
+                parts = rel.split('/')
+                for idx in range(1, len(parts)):
+                    tracked_dirs.add('/'.join(parts[:idx]))
+
+
+def is_required_input(rel: str) -> bool:
+    if rel in STAGE_ROOTS or rel in REQUIRED_SINGLE_FILES:
+        return True
+    parts = rel.split('/')
+    if len(parts) == 2 and parts[0] == 'chapters' and parts[1].endswith('.xml'):
+        return True
+    if parts[0] in ('xml', 'dtd'):
+        return True
+    if tracked_files is not None:
+        return rel in tracked_files or rel in tracked_dirs
+    return True
+
+
+def is_ancestor_or_same(candidate: Path, active_dirs: set) -> bool:
+    return any(candidate == d or candidate in d.parents for d in active_dirs)
+
+
+skipped = []
+
+
+def copy_entry(src: Path, dst: Path, rel: str, active_dirs: set) -> None:
+    if src.is_symlink():
+        raw_target = os.readlink(src)
+        required = is_required_input(rel)
+        try:
+            os.stat(src)
+        except OSError as exc:
+            if required:
+                sys.exit(
+                    f"scripts/diff_official: cannot stage broken symbolic link "
+                    f"'{rel}' -> '{raw_target}' in {src_root}: {exc.strerror}"
+                )
+            skipped.append(f'{rel} -> {raw_target}')
+            return
+
+        target_real = src.resolve()
+        if os.path.isdir(src):
+            if is_ancestor_or_same(target_real, active_dirs):
+                if rel in STAGE_ROOTS or (
+                    rel.startswith('chapters/') and rel.count('/') == 1 and rel.endswith('.xml')
+                ):
+                    sys.exit(
+                        f"scripts/diff_official: cannot stage cyclic symbolic link "
+                        f"'{rel}' -> '{raw_target}' in {src_root}"
+                    )
+                skipped.append(f'{rel} -> {raw_target}')
+                return
+            if not required:
+                skipped.append(f'{rel} -> {raw_target}')
+                return
+            dst.mkdir(parents=True, exist_ok=True)
+            next_active = active_dirs | {target_real}
+            for child in sorted(target_real.iterdir(), key=lambda p: p.name):
+                copy_entry(child, dst / child.name, f'{rel}/{child.name}', next_active)
+            return
+
+        if not required:
+            skipped.append(f'{rel} -> {raw_target}')
+            return
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst, follow_symlinks=True)
+        return
+
+    if src.is_dir():
+        real_dir = src.resolve()
+        dst.mkdir(parents=True, exist_ok=True)
+        next_active = active_dirs | {real_dir}
+        for child in sorted(src.iterdir(), key=lambda p: p.name):
+            copy_entry(child, dst / child.name, f'{rel}/{child.name}', next_active)
+    elif src.is_file():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst, follow_symlinks=True)
+
+
+src_real = src_root.resolve()
+for top_entry in sorted(src_root.iterdir(), key=lambda p: p.name):
+    name = top_entry.name
+    if name not in STAGE_ROOTS:
+        if top_entry.is_symlink() and name not in QUIET_SKIP_TOP:
+            skipped.append(f'{name} -> {os.readlink(top_entry)}')
+        continue
+    copy_entry(top_entry, dst_root / name, name, {src_real})
+
+if skipped and emit_notice:
+    joined = ', '.join(skipped)
+    print(f'==> [{newlabel}] skipping symbolic link(s) outside comparison inputs: {joined}')
+PY
+  printed_skip_notice=yes
+}
+
 make_diff() { # <old-spec> <out-name> <old-label>
   local oldspec="$1" outname="$2" oldlabel="$3"
   local d="$work_root/$outname"
   "$safe_rm_tree" --root "$work_root" "$d"
   mkdir -p "$d"
 
-  # Dereference symbolic links when staging (-h) so docbook-diff.py, the XSL
-  # driver copy, the Makefile rewrite, and the inner cll_build never write
-  # through a link into another checkout or broken link target.
-  tar -C "$newtree" -h --exclude=./.git --exclude=./build --exclude=./official \
-      --exclude=./orig --exclude=./epub --exclude=./coverage -cf - . | tar -C "$d" -xf - \
-    || die "failed to stage dereferenced source tree from $newtree (check for broken symbolic links)"
+  # Stage only the paths that docbook-diff.py and cll_build read, dereferencing
+  # links inside that input set and skipping unrelated links so neither broken
+  # external links, ancestor links, nor large external folders break or bloat
+  # local comparisons, and no write can follow a link into another checkout.
+  stage_source_tree "$newtree" "$d"
 
   local leftover_link=""
   leftover_link="$(find "$d" -type l -print -quit)" || die "failed to inspect staged source tree $d"

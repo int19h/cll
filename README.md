@@ -67,10 +67,10 @@ Offline reading:
 
 Known problems:
 
-- With a large default text size, some pages are wider than a phone screen, and the page moves sideways.
-  The title page does this at 125% and above (tested up to 200%).
-  An index page and an example with word-by-word glosses in the chapter on dialects do it at 175% and 200%.
-  A smaller text size avoids it.
+- With a large default text size on a phone, a word that is wider than the screen breaks between two letters.
+  A section heading can break its first word in this way, because the heading keeps its number and its first word together.
+  The glossary and the index use one column instead of two.
+  Tables and examples with word-by-word glosses keep their words whole and scroll sideways.
 - Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
 - The play buttons have no visible focus ring, and a screen reader does not say what they play.
 - In the single-page form without JavaScript, the contents panel stays open after you follow a link in it. Close it with its close button or the Escape key.

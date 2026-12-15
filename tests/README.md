@@ -50,11 +50,11 @@ node "$PLAYWRIGHT_CORE/cli.js" install chromium firefox webkit
 ./cll_build -n -T xhtml_nochunks
 ```
 
-Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. The selected-format CI workflow checks both complete editions at 320 and 390 px in Chromium and WebKit before uploading HTML. PR CI checks the table and diagram fixture and both legacy comparison variants at 320, 390, and 513 px in both engines.
+Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. A width written as `WIDTH@SIZE`, such as `390@32`, checks the pages at that width with a default text size of SIZE px, as on a phone with a larger text size. Only Chromium runs these passes: Playwright cannot set the default text size of WebKit, so WebKit skips them. The selected-format CI workflow checks both complete editions at 320 and 390 px in Chromium and WebKit, and at 390 px with 32 px text (200%) in Chromium, before uploading HTML. PR CI checks the table and diagram fixture and both legacy comparison variants at 320, 390, and 513 px in both engines, and at 390 px with 32 px text in Chromium.
 
 ```sh
 for engine in chromium webkit; do
-  CLL_WIDTH_BROWSER="$engine" node tests/browser-page-width.cjs 320,360,412,512,513,568,640,768 \
+  CLL_WIDTH_BROWSER="$engine" node tests/browser-page-width.cjs 320,360,412,512,513,568,640,768,390@32 \
     build/xhtml_no_chunks build/xhtml_section_chunks || exit
 done
 ```

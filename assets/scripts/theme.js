@@ -111,6 +111,10 @@
       const copy = source.cloneNode(true);
       for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
       for (const link of copy.querySelectorAll('a')) link.replaceWith(...link.childNodes);
+      // The bar's title stays on one line: drop the large-text break points.
+      for (const node of copy.querySelectorAll('.large-text-break')) node.remove();
+      for (const run of copy.querySelectorAll('.large-text-run')) run.replaceWith(...run.childNodes);
+      copy.normalize();
       return [...copy.childNodes];
     }
 

@@ -540,6 +540,63 @@ published_width_write_order() {
 }
 published_width_write_order
 
+# The real check-site-width.sh, with a recording checker in place of the
+# browser tool. The tests above replace the wrapper, so this one checks
+# which files, widths and engines it passes on, and its exit status.
+real_width_wrapper() {
+  local s="$t/real-width" rec="$t/real-width/checker.cjs" log="$t/real-width/calls" out status
+  mkdir -p "$s"
+  cat > "$rec" <<'EOF'
+const fs = require('fs');
+const [widths, ...paths] = process.argv.slice(2);
+const browser = process.env.CLL_WIDTH_BROWSER;
+fs.appendFileSync(process.env.RECORD, [browser, widths, ...paths].join(' ') + '\n');
+process.exit(browser === process.env.FAIL_ENGINE ? 1 : 0);
+EOF
+  expected_paths() { # [--comparisons] <version>...
+    local books=true v c
+    if [ "$1" = --comparisons ]; then books=false; shift; fi
+    for v in "$@"; do
+      if "$books"; then printf ' %s' "$s/$v/xhtml_section_chunks" "$s/$v/xhtml_no_chunks"; fi
+      for c in diff_from_official diff_from_uncll diff_from_previous; do
+        printf ' %s' "$s/$v/$c/difference.html" "$s/$v/$c/difference_prefixed.html"
+      done
+    done
+  }
+  wrapper() { : > "$log"; RECORD="$log" bash "$here/check-site-width.sh" "$@" 2>/dev/null; }
+
+  status=0; wrapper "$rec" "$s" 1.4 1.5 || status=$?
+  out="$(expected_paths 1.4 1.5)"
+  eq "real width wrapper checks both books and six comparison pages per version" \
+    "chromium 320,390$out"$'\n'"webkit 320,390$out" "$(cat "$log")"
+  eq "real width wrapper passes when both engines pass" 0 "$status"
+
+  status=0; wrapper --comparisons "$rec" "$s" 1.4 1.5 || status=$?
+  out="$(expected_paths --comparisons 1.4 1.5)"
+  eq "real width wrapper with --comparisons checks only the comparison pages" \
+    "chromium 320,390$out"$'\n'"webkit 320,390$out" "$(cat "$log")"
+  eq "real width wrapper with --comparisons names no book directory" 0 \
+    "$(grep -c 'xhtml_' "$log" || true)"
+  eq "real width wrapper with --comparisons passes when both engines pass" 0 "$status"
+
+  local mode engine
+  for mode in full --comparisons; do
+    for engine in chromium webkit; do
+      if [ "$mode" = full ]; then
+        status=0; FAIL_ENGINE=$engine wrapper "$rec" "$s" 1.4 || status=$?
+      else
+        status=0; FAIL_ENGINE=$engine wrapper --comparisons "$rec" "$s" 1.4 || status=$?
+      fi
+      eq "real width wrapper ($mode) fails when only $engine fails" 1 "$status"
+      eq "real width wrapper ($mode) still runs both engines when $engine fails" \
+        "chromium webkit" "$(cut -d' ' -f1 "$log" | paste -sd' ')"
+    done
+  done
+
+  fails_with "real width wrapper needs a version" bash "$here/check-site-width.sh" "$rec" "$s"
+}
+real_width_wrapper
+
 # A published version's comparison tree is the release tag's commit.
 main_w=$w
 # An annotated tag is followed. A missing tag fails. A draft keeps the branch.

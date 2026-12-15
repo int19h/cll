@@ -21,6 +21,11 @@ TAIL = '</body></html>\n'
 LIST = ('<table class="simplelist" border="0" summary="Simple list"><tr>'
         '<td>one</td><td>two</td></tr></table>')
 BOX = '<div class="simplelist-scroll">%s</div>' % LIST
+# The containers whose content keeps the release's own rules: they scroll
+# already, or their column widths depend on unbroken words. Written out
+# here so that a change to docbook-diff.py's list fails this test.
+PROTECTED = ('table, div.example, div.informaltable, div.table, .simplelist-scroll, '
+             '.literallayout > p, pre, .word-card')
 
 
 def page(body):
@@ -78,7 +83,7 @@ class ContainWideContentTests(unittest.TestCase):
         for selector in ('.simplelist-scroll', '.literallayout > p', 'pre'):
             self.assertIn(selector, screen.split('{', 1)[0])
         self.assertIn('overflow-x: auto;', screen)
-        boxes = dd.WIDE_BOXES
+        boxes = PROTECTED
         self.assertIn('.foreignphrase:not(:is(%s) *) {\n    white-space: inherit;' % boxes, screen)
         self.assertIn('span:is(.added, .deleted):not(:is(%s) *) {\n    overflow-wrap: anywhere;'
                       % boxes, screen)

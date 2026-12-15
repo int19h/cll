@@ -70,10 +70,11 @@ end
 # (issue #486). A later change on main must not reach it, for example
 # through the width checker. So no step of pages.yml may read another tree
 # with git, name main in a script or an action input, or set the width
-# checker. The one place that names the checker is the build step's env,
-# and it must name the pages copy. Shell comments do not count. This keeps
-# a reasonable edit from undoing the rule by accident; it is not meant to
-# resist a deliberate bypass.
+# checker, and a checkout at the workspace root must take pages. The one
+# place that names the checker is the build step's env, and it must name
+# the pages copy. Shell comments do not count. This keeps a reasonable
+# edit from undoing the rule by accident; it is not meant to resist a
+# deliberate bypass.
 CHECKER = '${{ github.workspace }}/tests/browser-page-width.cjs'
 BUILD_STEP = 'Build or restore each published version'
 # The workflow needs every branch for the per-version worktrees, which
@@ -85,6 +86,17 @@ ALLOWED_FETCH = "git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*
 # checkout. A plain reset of the checkout is allowed.
 GIT_READ = /\bgit\s+(?:-\S+\s+(?:\S+\s+)?)*(?:show|cat-file|checkout|restore|archive|switch|worktree\s+add|read-tree|merge|pull|rebase|cherry-pick)(?![\w-])/
 GIT_FETCH = /\bgit\s+(?:-\S+\s+(?:\S+\s+)?)*fetch\b/
+# A checkout at the workspace root supplies the scripts that the build step
+# runs. It may take the commit of the event, which is a push to pages or a
+# run started on pages, or name pages itself. Any other ref or repository
+# would put another tree under the same file names.
+ROOT_PATHS = [nil, '', '.', './', '${{ github.workspace }}'].freeze
+PAGES_REFS = [nil, 'pages', 'refs/heads/pages'].freeze
+SAME_REPOSITORY = [nil, '${{ github.repository }}'].freeze
+
+def root_checkout?(step)
+  step['uses'].to_s.start_with?('actions/checkout@') && ROOT_PATHS.include?((step['with'] || {})['path'])
+end
 
 def other_tree_errors(workflow)
   found = []
@@ -100,12 +112,18 @@ def other_tree_errors(workflow)
       found << "#{where} names main." if run.match?(/\bmain\b/)
       found << "#{where} names main in an action input." if (step['with'] || {}).values.any? { |value| value.to_s.match?(/\bmain\b/) }
       found << "#{where} sets or names the width checker." if run.match?(/CLL_WIDTH_CHECKER|browser-page-width\.cjs/)
+      if root_checkout?(step)
+        inputs = step['with'] || {}
+        found << "#{where} checks out ref #{inputs['ref'].inspect} at the workspace root; only the event's commit or pages may go there." unless PAGES_REFS.include?(inputs['ref'])
+        found << "#{where} checks out repository #{inputs['repository'].inspect} at the workspace root." unless SAME_REPOSITORY.include?(inputs['repository'])
+      end
       env = step['env'] || {}
       if env.key?('CLL_WIDTH_CHECKER') && !(step['name'] == BUILD_STEP && env['CLL_WIDTH_CHECKER'] == CHECKER)
         found << "#{where} sets CLL_WIDTH_CHECKER."
       end
     end
   end
+  found << 'The build job must check out pages at the workspace root.' unless workflow.fetch('jobs').fetch('build').fetch('steps').any? { |step| root_checkout?(step) }
   build = workflow.fetch('jobs').fetch('build').fetch('steps').find { |step| step['name'] == BUILD_STEP }
   unless build && build.fetch('env', {})['CLL_WIDTH_CHECKER'] == CHECKER
     found << 'The width checker must be the pages copy, tests/browser-page-width.cjs.'
@@ -113,48 +131,71 @@ def other_tree_errors(workflow)
   found
 end
 
-errors.concat(other_tree_errors(workflow))
+branch_errors = other_tree_errors(workflow)
+errors.concat(branch_errors)
 errors << 'tests/browser-page-width.cjs is missing.' unless File.file?(File.expand_path('../tests/browser-page-width.cjs', __dir__))
 
-# Each of these lines, added as a new step, must fail the rule above. The first
-# is the line this workflow used before issue #486; the others came from
-# the review of its fix.
-[
-  'git show origin/main:tests/browser-page-width.cjs > "$RUNNER_TEMP/cll-width/check.cjs"',
-  'git checkout origin/main -- tests/browser-page-width.cjs',
-  'git restore --source=origin/main tests/browser-page-width.cjs',
-  'git show "origin/main:tests/browser-page-width.cjs" > tests/browser-page-width.cjs',
-  'git show refs/remotes/origin/main:tests/browser-page-width.cjs > tests/browser-page-width.cjs',
-  'git  show origin/main:tests/browser-page-width.cjs > tests/browser-page-width.cjs',
-  'git cat-file -p origin/main:tests/browser-page-width.cjs > tests/browser-page-width.cjs',
-  'CLL_WIDTH_CHECKER="$PWD/check.cjs" bash scripts/build-versions.sh pages/versions.tsv x y',
-  'git -C . archive origin/edition/1.3.7 tests | tar -x',
-  'git fetch origin some-branch && git merge FETCH_HEAD',
-  'git merge --no-edit origin/edition/1.3.7',
-].each do |line|
-  mutated = Marshal.load(Marshal.dump(workflow))
-  mutated.fetch('jobs').fetch('build').fetch('steps') << { 'name' => 'Probe', 'run' => "#{line}\n" }
-  errors << "The branch rule misses this line: #{line}" if other_tree_errors(mutated).empty?
+# Sets one input of the build job's checkout step.
+def checkout_input(key, value)
+  lambda do |w|
+    steps = w.fetch('jobs').fetch('build').fetch('steps')
+    checkout = steps.find { |s| s['uses'].to_s.start_with?('actions/checkout@') } || (steps.unshift({ 'uses' => 'actions/checkout@probe' })).first
+    (checkout['with'] ||= {})[key] = value
+  end
 end
-# These lines read no other tree, so the rule must accept them.
-[
-  'git show-ref --verify --quiet refs/remotes/origin/baseline/uncll-1.2.16',
-  'git worktree prune',
-  'git reset --hard',
-].each do |line|
-  mutated = Marshal.load(Marshal.dump(workflow))
-  mutated.fetch('jobs').fetch('build').fetch('steps') << { 'name' => 'Probe', 'run' => "#{line}\n" }
-  errors << "The branch rule refuses this harmless line: #{line}" unless other_tree_errors(mutated).empty?
-end
-[['a job env that sets the checker', lambda { |w| w.fetch('jobs').fetch('build')['env'] = { 'CLL_WIDTH_CHECKER' => 'x' } }],
- ['a checkout of main', lambda { |w|
-   steps = w.fetch('jobs').fetch('build').fetch('steps')
-   checkout = steps.find { |s| s['uses'].to_s.start_with?('actions/checkout@') } || (steps << { 'uses' => 'actions/checkout@probe' }).last
-   (checkout['with'] ||= {})['ref'] = 'main'
- }]].each do |what, change|
-  mutated = Marshal.load(Marshal.dump(workflow))
-  change.call(mutated)
-  errors << "The branch rule misses #{what}." if other_tree_errors(mutated).empty?
+# The rule tests itself on a clean pages.yml. If the file already fails
+# the rule, the cases add nothing.
+if branch_errors.empty?
+  # Each of these lines, added as a new step, must fail the rule above. The first
+  # is the line this workflow used before issue #486; the others came from
+  # the review of its fix.
+  [
+    'git show origin/main:tests/browser-page-width.cjs > "$RUNNER_TEMP/cll-width/check.cjs"',
+    'git checkout origin/main -- tests/browser-page-width.cjs',
+    'git restore --source=origin/main tests/browser-page-width.cjs',
+    'git show "origin/main:tests/browser-page-width.cjs" > tests/browser-page-width.cjs',
+    'git show refs/remotes/origin/main:tests/browser-page-width.cjs > tests/browser-page-width.cjs',
+    'git  show origin/main:tests/browser-page-width.cjs > tests/browser-page-width.cjs',
+    'git cat-file -p origin/main:tests/browser-page-width.cjs > tests/browser-page-width.cjs',
+    'CLL_WIDTH_CHECKER="$PWD/check.cjs" bash scripts/build-versions.sh pages/versions.tsv x y',
+    'git -C . archive origin/edition/1.3.7 tests | tar -x',
+    'git fetch origin some-branch && git merge FETCH_HEAD',
+    'git merge --no-edit origin/edition/1.3.7',
+  ].each do |line|
+    mutated = Marshal.load(Marshal.dump(workflow))
+    mutated.fetch('jobs').fetch('build').fetch('steps') << { 'name' => 'Probe', 'run' => "#{line}\n" }
+    errors << "The branch rule misses this line: #{line}" if other_tree_errors(mutated).empty?
+  end
+  # These lines read no other tree, so the rule must accept them.
+  [
+    'git show-ref --verify --quiet refs/remotes/origin/baseline/uncll-1.2.16',
+    'git worktree prune',
+    'git reset --hard',
+  ].each do |line|
+    mutated = Marshal.load(Marshal.dump(workflow))
+    mutated.fetch('jobs').fetch('build').fetch('steps') << { 'name' => 'Probe', 'run' => "#{line}\n" }
+    errors << "The branch rule refuses this harmless line: #{line}" unless other_tree_errors(mutated).empty?
+  end
+  # Each of these settings must fail the rule (true) or pass it (false).
+  [['a job env that sets the checker', lambda { |w| w.fetch('jobs').fetch('build')['env'] = { 'CLL_WIDTH_CHECKER' => 'x' } }, true],
+   ['a checkout of main', checkout_input('ref', 'main'), true],
+   ['a checkout of the default branch', checkout_input('ref', '${{ github.event.repository.default_branch }}'), true],
+   ['a checkout of an edition branch', checkout_input('ref', 'edition/1.3.7'), true],
+   ['a checkout of another repository', checkout_input('repository', 'someone/cll'), true],
+   ['a checkout of pages by name', checkout_input('ref', 'pages'), false],
+   ['a checkout of this repository by name', checkout_input('repository', '${{ github.repository }}'), false],
+   ['a checkout of an edition branch into a subfolder', lambda { |w|
+     w.fetch('jobs').fetch('build').fetch('steps') << { 'uses' => 'actions/checkout@probe', 'with' => { 'path' => 'other', 'ref' => 'edition/1.3.7' } }
+   }, false]].each do |what, change, refused|
+    mutated = Marshal.load(Marshal.dump(workflow))
+    change.call(mutated)
+    added = other_tree_errors(mutated)
+    if refused
+      errors << "The branch rule misses #{what}." if added.empty?
+    else
+      errors << "The branch rule refuses #{what}: #{added.join(' ')}" unless added.empty?
+    end
+  end
 end
 abort errors.join("\n") unless errors.empty?
 puts 'Pages workflow: direct actions are pinned, each job has its required permissions, runners match the cache toolchain, Prince is hash-checked, and the deploy runs only pages code, with the pages copy of the width checker.'

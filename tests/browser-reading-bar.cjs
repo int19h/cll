@@ -212,10 +212,13 @@ async function keepsPlace(page) {
     const start = scrollY;
     requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === start)));
   }));
+  // Near the end of the page no paragraph may be left below, so take the
+  // nearest one above.
   await page.evaluate(bar => {
     delete document.querySelector('[data-place-probe]').dataset.placeProbe;
-    const node = [...document.querySelectorAll('main p')]
-      .find(node => node.getClientRects().length && node.getBoundingClientRect().top > bar + 40);
+    const shown = [...document.querySelectorAll('main p')].filter(node => node.getClientRects().length);
+    const node = shown.find(node => node.getBoundingClientRect().top > bar + 40) ??
+      shown.findLast(node => node.getBoundingClientRect().top < bar - 40);
     node.dataset.placeProbe = '';
     scrollBy(0, node.getBoundingClientRect().top - bar - 4);
   }, bar);
@@ -274,19 +277,26 @@ async function keepsPlace(page) {
     node.style.removeProperty('display');
     delete node.dataset.hiddenProbe;
   });
-  // A resize that reflows the text moves the place. WebKit keeps scrollY,
-  // but the next change keeps the place shown after the resize, not the one
-  // before it.
+  // A resize that narrows the column reflows the text and moves the place.
+  // WebKit keeps scrollY, but the next change keeps the place shown after
+  // the resize, not the one before it.
+  await change('End');
+  const column = () => page.evaluate(() => document.body.getBoundingClientRect().width);
+  const wide = await column();
   const size = page.viewportSize();
-  await page.setViewportSize({width: 900, height: 700});
+  await page.setViewportSize({width: 700, height: 900});
   await nextFrames(page);
   await page.waitForTimeout(100);
+  assert.ok(await column() < wide - 40, `the resize must narrow the column from ${wide} px`);
   await markAnchor();
   const resized = await place();
   await change('ArrowLeft');
   const afterResize = await place();
   assert.ok(Math.abs(afterResize.top - resized.top) < 1, `after a resize: the paragraph moved from ${resized.top} to ${afterResize.top}`);
   await page.setViewportSize(size);
+  await nextFrames(page);
+  if (!(await slider.isVisible())) await widthToggle(page).click();
+  await page.getByRole('button', {name: 'Reset text width'}).click();
   await nextFrames(page);
   assert.equal(await bodyWidth(page), 38 * em + 'px');
   await page.keyboard.press('Escape');

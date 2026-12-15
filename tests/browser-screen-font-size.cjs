@@ -84,8 +84,10 @@ function compareSizes(readings) {
     }
   }
   for (const width of widths) {
+    // At the phone width, a 20px default is a large text size, and the title
+    // page heading shrinks to fit the column.
     compare(readings.get(`16/${width}`), readings.get(`20/${width}`), 20 / 16,
-      `at ${width}px with a 16px → 20px reader default`);
+      `at ${width}px with a 16px → 20px reader default`, width === phoneWidth);
   }
   for (const readerSize of readerSizes) {
     for (const width of widths.slice(1)) {

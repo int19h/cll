@@ -61,6 +61,52 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+// A page that loaded before this worker existed lists the files that it
+// used. Store the lazy ones among them, so that the first visit keeps the
+// fonts that the page needs. The browser usually has them in its HTTP
+// cache. The page waits for the reply before it reports that the copy is
+// ready.
+// The lazy files that a message is storing now. A page can send its list
+// twice: once when the worker is ready, and once when the worker takes the
+// page over. The second message waits for the first download.
+const storing = new Map();
+function storeLazy(path) {
+  if (!storing.has(path)) {
+    storing.set(path, (async () => {
+      try {
+        const cache = await caches.open(CACHE);
+        if (await cache.match(SCOPE + path, { ignoreVary: true })) { return; }
+        const response = await fetch(SCOPE + path);
+        if (response.status === 200 && !response.redirected && response.type === 'basic') {
+          await cache.put(SCOPE + path, response);
+        }
+      } catch (error) {
+        // The network failed. A later visit stores the file on use.
+      } finally {
+        storing.delete(path);
+      }
+    })());
+  }
+  return storing.get(path);
+}
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  const port = event.ports && event.ports[0];
+  if (!data || data.type !== 'store-used' || !Array.isArray(data.paths)) { return; }
+  event.waitUntil((async () => {
+    try {
+      // caches.has does not create a cache a newer worker has deleted.
+      if (!(await caches.has(CACHE))) { return; }
+      const paths = new Set(data.paths.filter((path) => typeof path === 'string' && LAZY.has(path)));
+      await Promise.all([...paths].map(storeLazy));
+    } catch (error) {
+      // The cache is unavailable. The page still gets its reply.
+    } finally {
+      if (port) { port.postMessage('stored'); }
+    }
+  })());
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('range')) { return; }

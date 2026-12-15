@@ -71,12 +71,15 @@ function columnBoxes() {
     .map(element => `${element.localName}.${[...element.classList].join('.')}`);
 }
 
-// At the default text size, the large-text spans must not change a line
-// (issue #479). The check reads the lines of each block that holds a run
+// At the default text size on a screen of 20em or wider, the large-text
+// spans must not change a line (issue #479). The check reads the lines of each block that holds a run
 // span, takes the spans out of all those blocks at once, reads the lines
 // again, and puts the blocks back. Hyphenation stays on, as the reader has
 // it.
 function plainLines() {
+  // Below 20em the large-text rules apply, and the break points are meant
+  // to change lines there.
+  if (matchMedia('screen and (width < 20em)').matches) return [];
   const lines = block => {
     const rows = new Map();
     const top = block.getBoundingClientRect().top;

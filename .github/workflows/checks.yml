@@ -317,6 +317,7 @@ jobs:
           ruby scripts/test-html-format.rb
           ruby scripts/test-html-table-spans.rb
           ruby scripts/test-html-link-previews.rb
+          ruby scripts/test-html-example-audio.rb
       - name: Gloss column lint self-test
         run: ruby scripts/test-lint-gloss-columns.rb
       - name: Interlinear gloss columns

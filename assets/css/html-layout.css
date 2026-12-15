@@ -60,11 +60,19 @@
     stroke-linejoin: round;
   }
 
-  /* The tint of the reading bar. */
-  .cll-tool:not([aria-disabled="true"]):hover,
+  /* The tint of the reading bar. Gate :hover behind (hover: hover) so a
+     touch browser's sticky :hover does not keep the pressed look after a
+     recording ends or stops. */
   .cll-tool[aria-pressed="true"] {
     color: var(--cll-link, #0b486b);
     background: var(--reading-tint, rgba(11, 72, 107, 0.08));
+  }
+
+  @media (hover: hover) {
+    .cll-tool:not([aria-disabled="true"]):hover {
+      color: var(--cll-link, #0b486b);
+      background: var(--reading-tint, rgba(11, 72, 107, 0.08));
+    }
   }
 
   .cll-tool:focus-visible {

@@ -96,10 +96,16 @@
     color: var(--word-card-muted);
   }
 
-  .word-card .cll-tool:not([aria-disabled="true"]):hover,
   .word-card .cll-tool[aria-pressed="true"] {
     color: var(--word-card-link);
     background: var(--word-card-tint);
+  }
+
+  @media (hover: hover) {
+    .word-card .cll-tool:not([aria-disabled="true"]):hover {
+      color: var(--word-card-link);
+      background: var(--word-card-tint);
+    }
   }
 
   .word-card .cll-tool:focus-visible {

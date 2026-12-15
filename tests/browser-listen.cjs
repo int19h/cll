@@ -42,6 +42,99 @@ async function keyboardFocus(page, element) {
 
 const focused = element => element.evaluate(node => document.activeElement === node);
 
+const buttonLook = button => button.evaluate(node => {
+  const style = getComputedStyle(node);
+  return {
+    color: style.color,
+    background: style.backgroundColor,
+    hover: node.matches(':hover'),
+    pressed: node.getAttribute('aria-pressed'),
+  };
+});
+
+// Record HTMLMediaElement.prototype.play() calls so the real-playback checks
+// fail if the browser refuses to play (for example with NotAllowedError).
+async function watchPlayback(page) {
+  await page.addInitScript(() => {
+    const plays = [];
+    window.__cllPlays = plays;
+    const nativePlay = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      const record = {src: this.currentSrc || this.src, playing: false, ended: false, error: null};
+      plays.push(record);
+      this.addEventListener('playing', () => { record.playing = true; }, {once: true});
+      this.addEventListener('ended', () => { record.ended = true; }, {once: true});
+      const promise = nativePlay.call(this);
+      if (promise && typeof promise.then === 'function') {
+        promise.then(null, error => { record.error = error?.name || String(error); });
+      }
+      return promise;
+    };
+  });
+}
+
+async function playedToEnd(page, index, label) {
+  const record = await page.evaluate(i => window.__cllPlays[i], index);
+  assert(record, `${label}: play() was not called`);
+  assert.equal(record.error, null, `${label}: play() rejected with ${record.error}`);
+  assert(record.playing, `${label}: the audio never fired playing`);
+  assert(record.ended, `${label}: the audio never fired ended`);
+}
+
+// On a mouse device, hover still gives the button its link colour and tint.
+async function checkHover(page, button, label) {
+  assert.equal(await page.evaluate(() => matchMedia('(hover: hover)').matches), true,
+    `${label}: desktop context does not match (hover: hover)`);
+  const rest = await buttonLook(button);
+  assert.equal(rest.hover, false, `${label}: button started hovered`);
+  assert.equal(rest.pressed, 'false', `${label}: button did not start at rest`);
+  await button.hover();
+  await frames(page);
+  const hovered = await buttonLook(button);
+  assert.equal(hovered.hover, true, `${label}: hover did not match :hover`);
+  assert.equal(hovered.pressed, 'false', `${label}: hover pressed the button`);
+  assert.notEqual(hovered.color, rest.color, `${label}: mouse hover did not change colour`);
+  assert.notEqual(hovered.background, rest.background, `${label}: mouse hover did not show tint`);
+}
+
+// On a touch screen, sticky :hover must not leave a button in its playing
+// colour or tint after the recording ends or after a tap that stops it.
+async function touchRestAfterPlay(page, button, label, untouched) {
+  assert.equal(await page.evaluate(() => matchMedia('(hover: hover)').matches), false,
+    `${label}: touch context unexpectedly matches (hover: hover)`);
+  await button.scrollIntoViewIfNeeded();
+  const rest = untouched || await buttonLook(button);
+  assert.equal(rest.hover, false, `${label}: rest look was read while hovered`);
+  assert.equal(rest.pressed, 'false', `${label}: button did not start at rest`);
+
+  const firstPlay = await page.evaluate(() => window.__cllPlays.length);
+  await button.tap();
+  assert.equal(await button.getAttribute('aria-pressed'), 'true', `${label}: tap did not press the button`);
+  const playing = await buttonLook(button);
+  assert.notEqual(playing.color, rest.color, `${label}: playing colour matches rest colour`);
+  assert.notEqual(playing.background, rest.background, `${label}: playing tint matches rest background`);
+  await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.getAttribute('aria-disabled') === 'true',
+    await button.elementHandle(), {timeout: 60000});
+  assert.equal(await button.getAttribute('aria-disabled'), null, `${label}: the recording did not play`);
+  await playedToEnd(page, firstPlay, `${label} (touch end)`);
+  await frames(page);
+  const afterEnd = await buttonLook(button);
+  assert.equal(afterEnd.color, rest.color, `${label}: after end, colour is ${afterEnd.color}, not rest ${rest.color}`);
+  assert.equal(afterEnd.background, rest.background, `${label}: after end, background is ${afterEnd.background}, not rest ${rest.background}`);
+
+  const stopPlay = await page.evaluate(() => window.__cllPlays.length);
+  await button.tap();
+  assert.equal(await button.getAttribute('aria-pressed'), 'true', `${label}: second tap did not press the button`);
+  await button.tap();
+  assert.equal(await button.getAttribute('aria-pressed'), 'false', `${label}: stop tap did not clear aria-pressed`);
+  const stopRecord = await page.evaluate(i => window.__cllPlays[i], stopPlay);
+  assert.equal(stopRecord.ended, false, `${label}: recording ended before the stop tap`);
+  await frames(page);
+  const afterStop = await buttonLook(button);
+  assert.equal(afterStop.color, rest.color, `${label}: after stop tap, colour is ${afterStop.color}, not rest ${rest.color}`);
+  assert.equal(afterStop.background, rest.background, `${label}: after stop tap, background is ${afterStop.background}, not rest ${rest.background}`);
+}
+
 // In forced colours, a button whose recording failed is drawn in GrayText.
 async function failedInk(page, button, label) {
   await page.emulateMedia({forcedColors: 'active'});
@@ -165,9 +258,12 @@ async function runningText(page, label) {
 }
 
 async function examples(browser, root, output) {
+  let url;
+  let first;
   const page = await browser.newPage({serviceWorkers: 'block'});
   try {
-    const url = await examplePage(page, root);
+    await watchPlayback(page);
+    url = await examplePage(page, root);
     const requests = watchMedia(page);
     await page.goto(url, {waitUntil: 'load'});
     await frames(page);
@@ -198,7 +294,7 @@ async function examples(browser, root, output) {
     console.log(`${marked.length} recorded examples have one listen button each, and running text has none`);
 
     // The accessible name comes from the label.
-    const first = marked[0].name.replace(/\.ogg$/, '');
+    first = marked[0].name.replace(/\.ogg$/, '');
     const button = page.getByRole('button', {name: `Listen to Example ${first}`, exact: true});
     assert.equal(await button.count(), 1);
 
@@ -210,12 +306,18 @@ async function examples(browser, root, output) {
     });
     assert(line.inside, 'the button is not on the title line');
 
+    // Mouse hover still gives the button its link colour and tint.
+    await page.mouse.move(2, 2);
+    await checkHover(page, button, `Example ${first} button`);
+
     // A press requests the recording and sets aria-pressed until the end.
+    const playIndex = await page.evaluate(() => window.__cllPlays.length);
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'true');
     await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.getAttribute('aria-disabled') === 'true',
       await button.elementHandle(), {timeout: 60000});
     assert.equal(await button.getAttribute('aria-disabled'), null, 'the recording did not play');
+    await playedToEnd(page, playIndex, `Example ${first}`);
     await requested(page, requests, '/examples/' + marked[0].name, 'the press did not request the recording');
     console.log(`Example ${first}: aria-pressed was true while the recording played and false after its end`);
 
@@ -244,6 +346,20 @@ async function examples(browser, root, output) {
     console.log('The print style hides the buttons');
   } finally {
     await page.close();
+  }
+
+  // Touch: after the recording ends and after a stop tap, the button returns to its rest colour.
+  const touchContext = await browser.newContext({serviceWorkers: 'block', hasTouch: true,
+    isMobile: browser.browserType().name() !== 'firefox', viewport: {width: 390, height: 844}});
+  try {
+    const touchPage = await touchContext.newPage();
+    await watchPlayback(touchPage);
+    await touchPage.goto(url, {waitUntil: 'load'});
+    const touchButton = touchPage.getByRole('button', {name: `Listen to Example ${first}`, exact: true});
+    await touchRestAfterPlay(touchPage, touchButton, `Example ${first} button`);
+    console.log(`Example ${first} (touch): returns to rest colour after the recording ends and after a stop tap`);
+  } finally {
+    await touchContext.close();
   }
 
   // The copy button of issue #484 comes first in the same frame.
@@ -352,6 +468,7 @@ async function wordCards(browser, root, output) {
   const url = new URL('chapter-word-card-test.html', root).href;
   const page = await browser.newPage({serviceWorkers: 'block', viewport: {width: 1100, height: 800}});
   try {
+    await watchPlayback(page);
     const requests = watchMedia(page);
     await page.goto(url, {waitUntil: 'load'});
     await runningText(page, url);
@@ -385,12 +502,14 @@ async function wordCards(browser, root, output) {
     assert(await focused(listen), 'Tab from the word did not reach the card button');
     await page.waitForTimeout(400);
     assert.equal(await card.count(), 1, 'the card closed after Tab');
+    const playIndex = await page.evaluate(() => window.__cllPlays.length);
     await page.keyboard.press('Enter');
     assert.equal(await listen.getAttribute('aria-pressed'), 'true');
     await requested(page, requests, '/vreji/klama.mp3', 'the press did not request klama.mp3');
     await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.getAttribute('aria-disabled') === 'true',
       await listen.elementHandle(), {timeout: 30000});
     assert.equal(await listen.getAttribute('aria-disabled'), null, 'the word recording did not play');
+    await playedToEnd(page, playIndex, 'Word card klama');
     assert.equal(await card.count(), 1, 'the card closed while its recording played');
     console.log('One Tab reaches the card button, Enter plays the word, and the card stays open');
     await page.keyboard.press('Escape');
@@ -420,7 +539,7 @@ async function wordCards(browser, root, output) {
     await page.mouse.move(2, 2);
     await klama.hover();
     await card.waitFor();
-    await listen.hover();
+    await checkHover(page, listen, 'Word card button');
     await listen.click();
     assert.equal(await listen.getAttribute('aria-pressed'), 'true');
     await page.waitForTimeout(400);
@@ -466,6 +585,7 @@ async function wordCards(browser, root, output) {
     viewport: {width: 390, height: 844}});
   try {
     const page = await context.newPage();
+    await watchPlayback(page);
     const requests = watchMedia(page);
     await page.goto(url, {waitUntil: 'load'});
     const klama = page.locator('a.glossterm[href$="#valsi-klama"]').first();
@@ -474,6 +594,7 @@ async function wordCards(browser, root, output) {
     const card = dialog(page);
     await card.waitFor();
     const listen = card.getByRole('button', {name: 'Listen to klama', exact: true});
+    const rest = await buttonLook(listen);
     const size = await listen.boundingBox();
     assert(size.width >= 35 && size.height >= 35, `the touch target is ${size.width} × ${size.height}`);
 
@@ -499,13 +620,11 @@ async function wordCards(browser, root, output) {
     console.log(`A tap on the definition below the card button plays nothing (${moved.length ?
       `the browser moved the click onto the button, and the card canceled it: ${moved}` : 'the browser kept the click on the definition'})`);
 
-    await listen.tap();
-    assert.equal(await listen.getAttribute('aria-pressed'), 'true');
-    await page.waitForTimeout(500);
+    await touchRestAfterPlay(page, listen, 'Word card button', rest);
     assert.equal(await card.count(), 1, 'the card closed after a tap on its button');
     assert.equal(new URL(page.url()).hash, '', 'the tap followed the word link');
     if (output) await page.screenshot({path: path.join(output, 'card-touch.png')});
-    console.log('A tap on the card button plays the word and keeps the card open');
+    console.log('A tap on the card button plays the word, keeps the card open, and returns to rest colour after end and stop');
   } finally {
     await context.close();
   }
@@ -532,6 +651,8 @@ async function glossary(browser, root) {
     assert(line.sameLine && line.after, 'the glossary button is not after the headword on its line');
     assert.equal(await page.locator('#valsi-cmevla button').count(), 0, 'a word without a recording has a button');
     assert.equal(await page.locator('.guibutton').count(), 0, 'a marker remains');
+    await page.mouse.move(2, 2);
+    await checkHover(page, button, 'Glossary button');
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'true');
     await requested(page, requests, '/vreji/klama.mp3', 'the glossary press did not request klama.mp3');
@@ -550,6 +671,20 @@ async function glossary(browser, root) {
     console.log('A recording that does not load disables its button with the tooltip "Recording not available", and the button keeps focus');
   } finally {
     await page.close();
+  }
+
+  // Touch: after the recording ends and after a stop tap, the glossary button returns to its rest colour.
+  const touchContext = await browser.newContext({serviceWorkers: 'block', hasTouch: true,
+    isMobile: browser.browserType().name() !== 'firefox', viewport: {width: 390, height: 844}});
+  try {
+    const touchPage = await touchContext.newPage();
+    await watchPlayback(touchPage);
+    await touchPage.goto(new URL('go01.html#valsi-klama', root).href, {waitUntil: 'load'});
+    const touchButton = touchPage.locator('#valsi-klama').getByRole('button', {name: 'Listen to klama', exact: true});
+    await touchRestAfterPlay(touchPage, touchButton, 'Glossary button');
+    console.log('Glossary button (touch): returns to rest colour after the recording ends and after a stop tap');
+  } finally {
+    await touchContext.close();
   }
 }
 

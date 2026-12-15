@@ -3466,8 +3466,11 @@ def reading_bar(page, title):
 # box, and prose can break. contain_wide_content also adds the book's
 # simplelist-scroll box where the release's HTML has none. The rules come
 # after final.css, so they win over a release rule of the same weight.
-# Inside tables, examples and the other scroll boxes nothing changes: those
-# already scroll, and their column widths stay those of the release.
+# A pre and a literallayout line scroll in their own box everywhere, also
+# inside a table or an example, as in the book. The prose rules for Lojban
+# phrases and change marks stop at tables, examples and the other scroll
+# boxes (WIDE_BOXES): those already scroll, and their column widths stay
+# those of the release.
 WIDE_BOXES = ('table, div.example, div.informaltable, div.table, .simplelist-scroll, '
               '.literallayout > p, pre, .word-card')
 LAYOUT_STYLE = '''<style id="diff-layout-style">

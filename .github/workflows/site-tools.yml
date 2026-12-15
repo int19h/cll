@@ -81,3 +81,9 @@ jobs:
             PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
               node tests/browser-diff-width.cjs "$browser" "$RUNNER_TEMP"/diff-width/*/difference*.html
           done
+      - name: The Pages deploy's width checker passes the same comparison pages
+        run: |
+          for browser in chromium webkit; do
+            PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" CLL_WIDTH_BROWSER="$browser" \
+              node tests/browser-page-width.cjs 320,390 "$RUNNER_TEMP"/diff-width/*/difference*.html
+          done

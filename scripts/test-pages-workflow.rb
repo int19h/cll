@@ -66,5 +66,15 @@ else
   install_at = prince_run.index('apt-get install')
   errors << 'Prince hash must be checked before install.' if check_at.nil? || install_at.nil? || check_at > install_at
 end
+# The deploy runs only code from the pages branch, also on old releases.
+# The width checker is the pages copy, not a file read from main, so a later
+# change on main cannot stop the deploy (issue #486).
+errors << 'pages.yml must not read files from another branch.' if text.match?(/git show origin\//)
+build_step = workflow.fetch('jobs').fetch('build').fetch('steps').find { |step| step['name'] == 'Build or restore each published version' }
+checker = build_step && build_step.fetch('env', {})['CLL_WIDTH_CHECKER']
+unless checker == '${{ github.workspace }}/tests/browser-page-width.cjs'
+  errors << 'The width checker must be the pages copy, tests/browser-page-width.cjs.'
+end
+errors << 'tests/browser-page-width.cjs is missing.' unless File.file?(File.expand_path('../tests/browser-page-width.cjs', __dir__))
 abort errors.join("\n") unless errors.empty?
-puts 'Pages workflow: direct actions are pinned, each job has its required permissions, runners match the cache toolchain, and Prince is hash-checked.'
+puts 'Pages workflow: direct actions are pinned, each job has its required permissions, runners match the cache toolchain, Prince is hash-checked, and the width checker is the pages copy.'

@@ -126,7 +126,6 @@ jobs:
         run: |
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-width" playwright-core@1.64.1
           node "$RUNNER_TEMP/cll-width/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
-          git show origin/main:tests/browser-page-width.cjs > "$RUNNER_TEMP/cll-width/check.cjs"
 
       - name: Build or restore each published version
         env:
@@ -135,7 +134,9 @@ jobs:
           BASELINE_COMMIT: ${{ steps.baseline.outputs.sha }}
           CONTAINER_BIN: docker
           SITE_RELEASES_JSON: ${{ runner.temp }}/cll-site-releases.json
-          CLL_WIDTH_CHECKER: ${{ runner.temp }}/cll-width/check.cjs
+          # The checker is the pages branch's own copy, so a change on main
+          # cannot stop the deploy of old releases (issue #486).
+          CLL_WIDTH_CHECKER: ${{ github.workspace }}/tests/browser-page-width.cjs
           PLAYWRIGHT_CORE: ${{ runner.temp }}/cll-width/node_modules/playwright-core
         # A published version serves the book files of its release and
         # rebuilds only its diffs; other versions build from source. Each

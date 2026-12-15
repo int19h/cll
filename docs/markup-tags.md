@@ -145,15 +145,16 @@ These rules control the columns:
 - Join the words of one gloss column with hyphens: `are-a-mother-of`.
 - `--` joins two words into one column and prints a space between them.
 - A lone `-` makes an empty column. `[-]` makes a column that shows `-`.
-- Text attached to `<place>` stays in the same column, as in `[<place>x1</place>=]`.
+- Text directly before `<place>` stays in the same column, as in `[<place>x1</place>=]`.
 - A word directly before `<subscript>` stays in the same column as the subscript.
 - A word that ends in `-` directly before `<quote>` stays in the same column as the quote.
+- Directly after any inline element, text starting with `=`, `-`, `/`, or `]` (as in `[<place>x1</place>=]` or `<quote>gallop</quote>-er.`) or a token made only of `.`, `,`, `;`, `:`, `?`, or `!` (as in `<quote>John</quote>.`) stays in that element's column; a space or `)` starts a new column.
 - The build hides a lone `…`.
 
 `natlang` and `para` lines go into a second table under the columns.
 Put `split="false"` on `interlinear-gloss` to keep them in one table.
 
-`scripts/lint-gloss-columns.rb` checks that each `gloss` line has a column for every Lojban word.
+`scripts/lint-gloss-columns.rb` checks that each `gloss` line has the same number of columns as every `jbo` line in the stack directly above it, rejecting both missing and extra gloss columns.
 It also checks the glosses of `cu`, `.i`, and terminators such as `ku` and `vau`.
 The gloss of `cu` must be empty or punctuation.
 The gloss of `.i` can also be `And`.

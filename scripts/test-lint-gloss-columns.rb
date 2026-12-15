@@ -49,14 +49,37 @@ class GlossColumnsTest < Minitest::Test
     assert_match(/\(missing\)\s+\| \(somewhere\)/, out)
     assert_empty lint_failures('mi <!-- cu --> klama', 'I go')
     assert_empty lint_failures('mi cu klama', 'I -- go')
-    assert_empty lint_failures('mi cusku zo .djan.', 'I say the-word <quote>John</quote>.')
+    %w[. , ; : ? ! ?!].each do |mark|
+      assert_empty lint_failures('mi cusku zo .djan.', "I say the-word <quote>John</quote>#{mark}")
+      assert_empty lint_failures(
+        'mi cusku zo .djan. si zo .djordj.',
+        "I say the-word <quote>John</quote>#{mark} er, the-word <quote>George</quote>#{mark}"
+      )
+    end
     assert_empty lint_failures('vei ny. [ve\'o]', '( <quote>n</quote>)')
+    zoi_jbo = Nokogiri::XML('<root><jbo>mi cusku zoi .ku\'ot. <phrase xml:lang="en">I\'m--John</phrase>.ku\'ot.</jbo></root>')
+    assert_equal ['mi', 'cusku', 'zoi', ".ku'ot.", "I'm\u00a0John", ".ku'ot."], GlossColumns.cells(zoi_jbo.at('jbo'))
+    assert_empty lint_failures(
+      'mi cusku zoi .ku\'ot. <phrase xml:lang="en">I\'m--John</phrase>.ku\'ot.',
+      'I express non-Lojban-quote: [delimiter] <quote>I\'m--John</quote> [delimiter]'
+    )
   end
 
   def test_multiple_gloss_or_jbo_rows
-    doc = Nokogiri::XML('<chapter><example id="multi"><interlinear-gloss><jbo>mi klama</jbo><gloss>I go</gloss><gloss>I go there</gloss></interlinear-gloss></example></chapter>')
-    out = GlossColumns.failures(doc, '05.xml').join
-    assert_includes out, '3 gloss cells for 2 Lojban cells'
+    stacked_gloss_second = Nokogiri::XML('<chapter><example id="multi"><interlinear-gloss><jbo>mi klama</jbo><gloss>I go</gloss><gloss>I go there</gloss></interlinear-gloss></example></chapter>')
+    assert_includes GlossColumns.failures(stacked_gloss_second, '05.xml').join, '3 gloss cells for 2 Lojban cells'
+
+    stacked_gloss_first = Nokogiri::XML('<chapter><example id="multi"><interlinear-gloss><jbo>mi klama</jbo><gloss>I go there</gloss><gloss>I go</gloss></interlinear-gloss></example></chapter>')
+    assert_includes GlossColumns.failures(stacked_gloss_first, '05.xml').join, '3 gloss cells for 2 Lojban cells'
+
+    stacked_jbo_first = Nokogiri::XML('<chapter><example id="multi"><interlinear-gloss><jbo>mi cu klama</jbo><jbo>mi klama</jbo><gloss>I go</gloss></interlinear-gloss></example></chapter>')
+    assert_includes GlossColumns.failures(stacked_jbo_first, '05.xml').join, '2 gloss cells for 3 Lojban cells'
+
+    stacked_jbo_second = Nokogiri::XML('<chapter><example id="multi"><interlinear-gloss><jbo>mi klama</jbo><jbo>mi cu klama</jbo><gloss>I go</gloss></interlinear-gloss></example></chapter>')
+    assert_includes GlossColumns.failures(stacked_jbo_second, '05.xml').join, '2 gloss cells for 3 Lojban cells'
+
+    stacked_jbo_valid = Nokogiri::XML('<chapter><example id="multi"><interlinear-gloss><jbo>mi klama</jbo><jbo>do cadzu</jbo><gloss>I/you go/walk</gloss></interlinear-gloss></example></chapter>')
+    assert_empty GlossColumns.failures(stacked_jbo_valid, '05.xml')
   end
 
   def test_gloss_cells_preserve_whitespace_around_nested_inline_elements

@@ -63,9 +63,11 @@ def table_row_by_words node
       merge_with_previous = false
 
       # Handle the text coming right after an element, for example <place>x1</place>--and--…
-      # or trailing punctuation after <quote>John</quote>., without merging a closing
-      # parenthesis that glosses an elided or explicit terminator.
-      if child.next && child.next.text? && %w(= - / ] . , ; : ? !).include?(child.next.text[0])
+      # or a trailing punctuation token after <quote>John</quote>., without merging a closing
+      # parenthesis that glosses a terminator or a Lojban word starting with a period
+      # (such as a zoi closing delimiter after <phrase>…</phrase>.ku'ot.).
+      if child.next && child.next.text? &&
+         (%w(= - / ]).include?(child.next.text[0]) || child.next.text.match?(/\A[.,;:?!]+(?:\s|\z)/))
           merge_with_previous = true
       end
     end

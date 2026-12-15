@@ -393,5 +393,75 @@ async function respond(worker, request) {
   assert.equal(putFail.calls.some((item) => item.url === SCOPE + 'p8.html'), false);
   assert.equal(putFail.bucket(CACHE).size, 0);
 
+  // 16. A page that loaded before the worker lists the files that it used.
+  // The worker stores the lazy ones that it lacks, ignores the rest, and
+  // replies once it has finished.
+  const used = boot(new Map([[lazyUrl, () => response({ marker: 'font' })]]));
+  used.bucket(CACHE).set(indexUrl, response({ marker: 'index' }));
+  const replies = [];
+  const port = { postMessage(message) { replies.push(message); } };
+  await fire(used, 'message', {
+    data: { type: 'store-used', paths: ['index.html', LAZY[0], LAZY[0], 'assets/scripts/other.js', 7, '../x'] },
+    ports: [port],
+  });
+  assert.equal(used.bucket(CACHE).get(lazyUrl).marker, 'font');
+  assert.deepEqual(used.calls.map((item) => item.url), [lazyUrl]);
+  assert.deepEqual(replies, ['stored']);
+
+  // Two lists at once (ready, then the takeover) share one download.
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const twice = boot(new Map([[lazyUrl, () => held.then(() => response({ marker: 'font' }))]]));
+  twice.bucket(CACHE).set(indexUrl, response({ marker: 'index' }));
+  const both = [];
+  for (let n = 0; n < 2; n += 1) {
+    const event = { data: { type: 'store-used', paths: [LAZY[0]] }, ports: [{ postMessage() {} }] };
+    event.waitUntil = (promise) => { both.push(promise); };
+    for (const fn of twice.listeners.message) fn(event);
+  }
+  await new Promise((resolve) => setImmediate(resolve));
+  release();
+  await Promise.all(both);
+  assert.equal(twice.calls.length, 1);
+  assert.equal(twice.bucket(CACHE).get(lazyUrl).marker, 'font');
+
+  // A file that the cache holds is not fetched again.
+  await fire(used, 'message', { data: { type: 'store-used', paths: [LAZY[0]] }, ports: [port] });
+  assert.equal(used.calls.length, 1);
+  assert.deepEqual(replies, ['stored', 'stored']);
+
+  // A failed or redirected answer is not stored, and the page still gets its reply.
+  for (const made of [() => response({ status: 404 }), () => response({ redirected: true }),
+    () => { throw new TypeError('offline'); }]) {
+    const failed = boot(new Map([[lazyUrl, made]]));
+    failed.bucket(CACHE).set(indexUrl, response({ marker: 'index' }));
+    const answers = [];
+    await fire(failed, 'message', {
+      data: { type: 'store-used', paths: [LAZY[0]] },
+      ports: [{ postMessage(message) { answers.push(message); } }],
+    });
+    assert.equal(failed.bucket(CACHE).has(lazyUrl), false);
+    assert.deepEqual(answers, ['stored']);
+  }
+
+  // Without this build's cache (deleted by a newer worker), nothing is
+  // created or fetched.
+  const gone = boot();
+  const goneReplies = [];
+  await fire(gone, 'message', {
+    data: { type: 'store-used', paths: [LAZY[0]] },
+    ports: [{ postMessage(message) { goneReplies.push(message); } }],
+  });
+  assert.equal(gone.stores.has(CACHE), false);
+  assert.equal(gone.calls.length, 0);
+  assert.deepEqual(goneReplies, ['stored']);
+
+  // Other messages are ignored.
+  const other = boot();
+  other.bucket(CACHE).set(indexUrl, response({ marker: 'index' }));
+  for (const fn of other.listeners.message) fn({ data: { type: 'other' }, ports: [], waitUntil() { throw new Error('waited'); } });
+  for (const fn of other.listeners.message) fn({ data: null, ports: [], waitUntil() { throw new Error('waited'); } });
+  assert.equal(other.calls.length, 0);
+
   console.log('Offline worker tests passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

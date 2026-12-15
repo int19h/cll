@@ -1477,6 +1477,220 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertEqual(origin_after, origin_before)
             self.assertTrue((caller / 'staged.txt').is_file())
 
+    def test_diff_upstream_symlink_to_caller_root_stops_without_touching_caller_repo(self):
+        diff_upstream = ROOT / 'scripts' / 'diff_upstream'
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+
+            upstream_src = work / 'upstream-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UPSTREAM').write_text('upstream\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UPSTREAM'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'up'],
+                           env=git_env, check=True)
+
+            caller = work / 'caller-checkout'
+            (caller / 'scripts').mkdir(parents=True)
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(caller)],
+                           env=git_env, check=True)
+            subprocess.run(
+                ['git', '-C', str(caller), 'remote', 'add', 'origin',
+                 'https://example.invalid/caller.git'],
+                env=git_env, check=True,
+            )
+            shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
+            shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
+                         caller / 'scripts' / 'safe-rm-tree.sh')
+            shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
+                         caller / 'scripts' / 'build-version.sh')
+            shutil.copy2(ROOT / '.env', caller / '.env')
+            subprocess.run(['git', '-C', str(caller), 'add', '.env', 'scripts'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(caller), 'commit', '-q', '-m', 'c1'],
+                           env=git_env, check=True)
+            (caller / 'tracked.txt').write_text('c2\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(caller), 'add', 'tracked.txt'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(caller), 'commit', '-q', '-m', 'c2'],
+                           env=git_env, check=True)
+            (caller / 'staged.txt').write_text('keep me\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(caller), 'add', 'staged.txt'],
+                           env=git_env, check=True)
+
+            stub_engine = work / 'stub-podman'
+            stub_engine.write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "--version" ]; then echo "podman version 99-stub"; fi\n'
+                'exit 0\n',
+                encoding='utf-8',
+            )
+            stub_engine.chmod(0o755)
+
+            before = self._snapshot_git_repo(caller)
+            origin_before = subprocess.run(
+                ['git', '-C', str(caller), 'remote', 'get-url', 'origin'],
+                env=git_env, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+            run_env = _clean_git_env()
+            run_env['CONTAINER_BIN'] = str(stub_engine)
+
+            # 1. build/upstream-tree itself is a symbolic link to the caller root.
+            (caller / 'build').mkdir(parents=True)
+            uptree_link = caller / 'build' / 'upstream-tree'
+            uptree_link.symlink_to(caller)
+            res_link = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=run_env, capture_output=True, text=True,
+            )
+            after_link = self._snapshot_git_repo(caller)
+            origin_after_link = subprocess.run(
+                ['git', '-C', str(caller), 'remote', 'get-url', 'origin'],
+                env=git_env, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+            self.assertNotEqual(res_link.returncode, 0)
+            self.assertIn('build/upstream-tree must not be a symbolic link', res_link.stderr)
+            self.assertEqual(after_link, before, 'diff_upstream mutated caller repository via symlinked upstream-tree')
+            self.assertEqual(origin_after_link, origin_before)
+            self.assertTrue((caller / 'staged.txt').is_file())
+            self.assertEqual((caller / 'staged.txt').read_text(encoding='utf-8'), 'keep me\n')
+            uptree_link.unlink()
+
+            # 2. build/upstream-tree is a real folder whose .git links to caller/.git.
+            uptree_link.mkdir()
+            (uptree_link / '.git').symlink_to(caller / '.git')
+            res_gitlink = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=run_env, capture_output=True, text=True,
+            )
+            after_gitlink = self._snapshot_git_repo(caller)
+            origin_after_gitlink = subprocess.run(
+                ['git', '-C', str(caller), 'remote', 'get-url', 'origin'],
+                env=git_env, check=True, capture_output=True, text=True,
+            ).stdout.strip()
+            self.assertNotEqual(res_gitlink.returncode, 0)
+            self.assertIn('build/upstream-tree/.git is not a valid Git checkout', res_gitlink.stderr)
+            self.assertEqual(after_gitlink, before, 'diff_upstream mutated caller repository via symlinked .git')
+            self.assertEqual(origin_after_gitlink, origin_before)
+            self.assertTrue((caller / 'staged.txt').is_file())
+
+    def test_diff_official_refuses_symlinks_at_managed_git_and_staging_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            git_env = _clean_git_env()
+
+            # Make a main-only clone whose origin is ctx['repo'] so fallback fetch runs.
+            main_only = work / 'main-only-clone'
+            subprocess.run(
+                ['git', 'clone', '-q', '--no-local', '--single-branch', '-b', 'main',
+                 str(ctx['repo']), str(main_only)],
+                env=git_env, check=True,
+            )
+
+            target_bare = work / 'external-bare.git'
+            subprocess.run(['git', 'init', '--bare', '-q', str(target_bare)],
+                           env=git_env, check=True)
+            bare_before = self._snapshot_git_repo(target_bare)
+
+            ext_dir = work / 'external-folder'
+            ext_dir.mkdir()
+            (ext_dir / 'sentinel.txt').write_text('do-not-touch\n', encoding='utf-8')
+
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            # 1. Symlink at build/site_diff (staging root).
+            bdir1 = work / 'build-link-sitediff'
+            shutil.copytree(ctx['builddir'], bdir1)
+            (bdir1 / 'site_diff').symlink_to(ext_dir)
+            res1 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(main_only),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir1)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res1.returncode, 0)
+            self.assertIn('staging root must not be a symbolic link', res1.stderr)
+            self.assertEqual([p.name for p in ext_dir.iterdir()], ['sentinel.txt'])
+
+            # 2. Symlink at build/site_diff/git-fetch (temporary fetch store).
+            bdir2 = work / 'build-link-gitfetch'
+            shutil.copytree(ctx['builddir'], bdir2)
+            (bdir2 / 'site_diff').mkdir(parents=True)
+            (bdir2 / 'site_diff' / 'git-fetch').symlink_to(target_bare)
+            res2 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(main_only),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir2)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res2.returncode, 0)
+            self.assertIn('temporary Git store must not be a symbolic link', res2.stderr)
+            self.assertEqual(self._snapshot_git_repo(target_bare), bare_before)
+
+            # 3. Symlink at build/site_diff/diff_from_official (staged source tree).
+            bdir3 = work / 'build-link-staged'
+            shutil.copytree(ctx['builddir'], bdir3)
+            (bdir3 / 'site_diff').mkdir(parents=True)
+            (bdir3 / 'site_diff' / 'diff_from_official').symlink_to(ext_dir)
+            res3 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir3)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res3.returncode, 0)
+            self.assertIn('staged source tree must not be a symbolic link', res3.stderr)
+            self.assertEqual([p.name for p in ext_dir.iterdir()], ['sentinel.txt'])
+
+            # 4. Build directory itself linked to a Git repository root is refused.
+            main_only_before = self._snapshot_git_repo(main_only)
+            bdir_repo_link = work / 'build-link-to-repo'
+            bdir_repo_link.symlink_to(main_only)
+            res4 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_repo_link)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res4.returncode, 0)
+            self.assertIn('resolves to a Git repository', res4.stderr)
+            self.assertEqual(self._snapshot_git_repo(main_only), main_only_before)
+
+            # 5. Legitimate symlinked build directory (e.g. build -> external scratch dir) still works.
+            real_bdir = work / 'external-real-builddir'
+            shutil.copytree(ctx['builddir'], real_bdir)
+            linked_bdir = work / 'linked-builddir'
+            linked_bdir.symlink_to(real_bdir)
+            res5 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(main_only),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(linked_bdir)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res5.returncode, 0, res5.stdout + '\n' + res5.stderr)
+            self.assertTrue((real_bdir / 'diff_from_official' / 'difference.html').is_file())
+
     def test_duplicate_or_malformed_version_assignments_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)

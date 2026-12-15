@@ -80,6 +80,8 @@ fi
 
 mkdir -p "$dir/build"
 build_dir="$(realpath "$dir/build")" || die "cannot resolve build directory"
+[ ! -e "$build_dir/.git" ] && [ ! -L "$build_dir/.git" ] \
+  || die "$dir/build resolves to a Git repository ($build_dir); refusing to use it as build output"
 mounts=(-v "$dir:$dir" -v "$build_dir:$build_dir")
 if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
   && [ -n "$git_common_dir" ]; then
@@ -121,12 +123,15 @@ in_container() { # <command...>
 
 # ---- get / update the upstream tree ----
 uptree=build/upstream-tree
-if [ -d "$uptree/.git" ] || [ -f "$uptree/.git" ]
+[ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; remove $uptree and rerun"
+uptree_expected="$build_dir/upstream-tree"
+if [ -e "$uptree/.git" ] || [ -L "$uptree/.git" ]
 then
-  uptree_real="$(realpath -- "$uptree" 2>/dev/null)" \
+  [ -d "$uptree/.git" ] && [ ! -L "$uptree/.git" ] \
     && uptree_top="$(git -C "$uptree" rev-parse --show-toplevel 2>/dev/null)" \
-    && uptree_top="$(realpath -- "$uptree_top" 2>/dev/null)" \
-    && [ "$uptree_top" = "$uptree_real" ] \
+    && [ "$uptree_top" = "$uptree_expected" ] \
+    && uptree_git="$(git -C "$uptree" rev-parse --git-dir 2>/dev/null)" \
+    && { [ "$uptree_git" = ".git" ] || [ "$uptree_git" = "$uptree_expected/.git" ]; } \
     || die "$uptree/.git is not a valid Git checkout; remove $uptree and rerun"
   echo "Updating upstream checkout ($upstream_url $upstream_ref) ..."
   git -C "$uptree" remote set-url origin "$upstream_url" || die "could not set upstream remote"
@@ -136,8 +141,11 @@ then
 else
   echo "Cloning upstream ($upstream_url $upstream_ref) ..."
   mkdir -p build
+  [ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; remove $uptree and rerun"
   git clone -q --depth 1 -b "$upstream_ref" "$upstream_url" "$uptree" || die "clone of $upstream_url failed"
 fi
+[ -d "$uptree" ] && [ ! -L "$uptree" ] \
+  || die "$uptree must be a real directory, not a symbolic link"
 upstream_sha=$(git -C "$uptree" rev-parse --short HEAD) || die "cannot resolve upstream HEAD"
 echo "Upstream is at $upstream_sha."
 

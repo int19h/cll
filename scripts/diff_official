@@ -315,6 +315,8 @@ fi
 repo="$(realpath -- "$repo")" || die "cannot resolve --repo"
 newtree="$(realpath -- "$newtree")" || die "cannot resolve --new-tree"
 builddir="$(realpath -m -- "$builddir")" || die "cannot resolve --builddir"
+[ ! -e "$builddir/.git" ] && [ ! -L "$builddir/.git" ] \
+  || die "build directory resolves to a Git repository ($builddir); refusing to use it as build output"
 
 [ -s "$builddir/xhtml_no_chunks/index.html" ] \
   || die "missing $builddir/xhtml_no_chunks/index.html; build xhtml_nochunks first or pass -n to cll_build to skip comparisons"
@@ -390,8 +392,15 @@ if [ "$chapters_given" = yes ]; then
   done
 fi
 
+mkdir -p "$builddir"
+builddir_real="$(realpath -- "$builddir")" || die "cannot resolve build directory: $builddir"
+[ ! -e "$builddir_real/.git" ] && [ ! -L "$builddir_real/.git" ] \
+  || die "build directory resolves to a Git repository ($builddir_real); refusing to use it as build output"
 work_root="$builddir/site_diff"
+[ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
 mkdir -p "$work_root"
+[ -d "$work_root" ] && [ ! -L "$work_root" ] || die "staging root must be a real directory: $work_root"
+work_root_real="$builddir_real/site_diff"
 cleanup() {
   "$safe_rm_tree" --root "$builddir" "$work_root" >/dev/null 2>&1 || true
 }
@@ -408,22 +417,28 @@ fetch_repo=""
 # in $repo stay untouched, and fetches also work when $repo's .git is mounted
 # read-only in a container.
 init_fetch_repo() {
-  local cand="$work_root/git-fetch" cand_real="" cand_git=""
-  if [ -n "$fetch_repo" ] && [ -d "$fetch_repo" ]; then
-    cand_real="$(realpath -- "$fetch_repo" 2>/dev/null)" || cand_real=""
-    cand_git="$(git -C "$fetch_repo" rev-parse --git-dir 2>/dev/null)" || cand_git=""
-    if [ -n "$cand_real" ] && [ -n "$cand_git" ] \
-      && [ "$(cd "$fetch_repo" && realpath -- "$cand_git" 2>/dev/null)" = "$cand_real" ] \
-      && [ "$(git -C "$fetch_repo" rev-parse --is-bare-repository 2>/dev/null)" = "true" ]; then
-      return 0
+  local cand="$work_root/git-fetch" cand_expected="$work_root_real/git-fetch" cand_git=""
+  [ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
+  [ ! -L "$cand" ] || die "temporary Git store must not be a symbolic link: $cand"
+  if [ -n "$fetch_repo" ]; then
+    [ ! -L "$fetch_repo" ] || die "temporary Git store must not be a symbolic link: $fetch_repo"
+    if [ "$fetch_repo" = "$cand" ] && [ -d "$fetch_repo" ]; then
+      cand_git="$(git -C "$fetch_repo" rev-parse --git-dir 2>/dev/null)" || cand_git=""
+      if { [ "$cand_git" = "." ] || [ "$cand_git" = "$cand_expected" ]; } \
+        && [ "$(cd "$fetch_repo" && pwd -P)" = "$cand_expected" ] \
+        && [ "$(git -C "$fetch_repo" rev-parse --is-bare-repository 2>/dev/null)" = "true" ]; then
+        return 0
+      fi
     fi
   fi
   "$safe_rm_tree" --root "$work_root" "$cand"
+  [ ! -e "$cand" ] && [ ! -L "$cand" ] || die "cannot clear temporary Git store path: $cand"
   mkdir -p "$cand"
+  [ -d "$cand" ] && [ ! -L "$cand" ] || die "temporary Git store must not be a symbolic link: $cand"
   git init --bare -q "$cand" || die "cannot initialize temporary Git store in $cand"
-  cand_real="$(realpath -- "$cand")" || die "cannot resolve $cand"
   cand_git="$(git -C "$cand" rev-parse --git-dir 2>/dev/null)" \
-    && [ "$(cd "$cand" && realpath -- "$cand_git" 2>/dev/null)" = "$cand_real" ] \
+    && { [ "$cand_git" = "." ] || [ "$cand_git" = "$cand_expected" ]; } \
+    && [ "$(cd "$cand" && pwd -P)" = "$cand_expected" ] \
     && [ "$(git -C "$cand" rev-parse --is-bare-repository 2>/dev/null)" = "true" ] \
     || die "temporary Git store in $cand is not an isolated bare repository"
 
@@ -498,8 +513,11 @@ pages_source_kind=""
 
 stage_tools() { # <dest-dir>
   local dest="$1"
+  [ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
+  [ ! -L "$dest" ] || die "tools staging directory must not be a symbolic link: $dest"
   "$safe_rm_tree" --root "$work_root" "$dest"
   mkdir -p "$dest" || die "cannot create $dest"
+  [ -d "$dest" ] && [ ! -L "$dest" ] || die "tools staging directory must not be a symbolic link: $dest"
 
   local required=(
     docbook-diff.py
@@ -656,7 +674,7 @@ resolve_git_rev() { # <out-var> <what> <fetch-ref-or-empty> <candidate...>
   for cand in "$@"; do
     [ -n "$cand" ] || continue
     if sha="$(git -C "$repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)" \
-      || { [ -n "$fetch_repo" ] && sha="$(git -C "$fetch_repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; }; then
+      || { [ -n "$fetch_repo" ] && [ ! -L "$fetch_repo" ] && sha="$(git -C "$fetch_repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; }; then
       printf -v "$out_var" '%s' "$sha"
       return 0
     fi
@@ -699,6 +717,9 @@ dst_root = Path(sys.argv[2])
 newlabel = sys.argv[3]
 emit_notice = sys.argv[4] == 'yes'
 
+if dst_root.is_symlink():
+    sys.exit(f'scripts/diff_official: staged source tree must not be a symbolic link: {dst_root}')
+
 STAGE_ROOTS = (
     '.env',
     'cll_build',
@@ -718,13 +739,19 @@ REQUIRED_SINGLE_FILES = {'.env', 'cll_build', 'scripts/Makefile', 'dictionary/al
 
 tracked_files = None
 tracked_dirs = None
-if (src_root / '.git').exists():
+if (
+    not src_root.is_symlink()
+    and not (src_root / '.git').is_symlink()
+    and (src_root / '.git').exists()
+):
+    src_abs = Path(os.path.abspath(src_root))
+    src_expected = (src_abs.parent.resolve() / src_abs.name) if src_abs.name else src_abs.resolve()
     top_res = subprocess.run(
         ['git', '-C', str(src_root), 'rev-parse', '--show-toplevel'],
         capture_output=True,
         text=True,
     )
-    if top_res.returncode == 0 and Path(top_res.stdout.strip()).resolve() == src_root.resolve():
+    if top_res.returncode == 0 and top_res.stdout.strip() == str(src_expected):
         ls_res = subprocess.run(
             ['git', '-C', str(src_root), 'ls-files', '-z'],
             capture_output=True,
@@ -835,8 +862,13 @@ PY
 make_diff() { # <old-spec> <out-name> <old-label>
   local oldspec="$1" outname="$2" oldlabel="$3"
   local d="$work_root/$outname"
+  [ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
+  [ ! -L "$d" ] || die "staged source tree must not be a symbolic link: $d"
   "$safe_rm_tree" --root "$work_root" "$d"
+  [ ! -e "$d" ] && [ ! -L "$d" ] || die "cannot clear staged source tree path: $d"
   mkdir -p "$d"
+  [ -d "$d" ] && [ ! -L "$d" ] && [ ! -e "$d/.git" ] && [ ! -L "$d/.git" ] \
+    || die "staged source tree must be a real non-repository directory: $d"
 
   # Stage only the paths that docbook-diff.py and cll_build read, dereferencing
   # links inside that input set and skipping unrelated links so neither broken
@@ -858,8 +890,11 @@ make_diff() { # <old-spec> <out-name> <old-label>
   if [ ! -d "$oldspec" ]; then
     if git -C "$repo" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
       old_repo="$repo"
-    elif [ -n "$fetch_repo" ] && git -C "$fetch_repo" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
-      old_repo="$fetch_repo"
+    elif [ -n "$fetch_repo" ]; then
+      [ ! -L "$fetch_repo" ] || die "temporary Git store must not be a symbolic link: $fetch_repo"
+      if git -C "$fetch_repo" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
+        old_repo="$fetch_repo"
+      fi
     fi
   fi
 
@@ -895,6 +930,8 @@ if count != 1:
 makefile.write_text(updated, encoding='utf-8')
 PY
 
+  [ -d "$d" ] && [ ! -L "$d" ] && [ ! -e "$d/.git" ] && [ ! -L "$d/.git" ] \
+    || die "staged source tree must be a real non-repository directory: $d"
   (
     cd "$d"
     offline=no ./cll_build -n ${build_opts[@]+"${build_opts[@]}"} -T xhtml_nochunks ${chapter_args[@]+"${chapter_args[@]}"}

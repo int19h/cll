@@ -339,18 +339,6 @@ eq "assembly changes only the version page head" yes \
 bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
   'Read or download version 1.3.5.'
-# A published version's comparison pages pass the width check too. A
-# failure stops the run before any release or cache write.
-: > "$w/log/events"; : > "$w/log/gh"
-if FAIL_WIDTH=1.3.5 run_bv; then
-  echo "FAIL a wide published comparison page must stop the run"; fails=$((fails + 1))
-else
-  echo "ok   a wide published comparison page stops the run"
-fi
-eq "failed published comparison check runs no other check" "width-comparisons 1.3.5" "$(cat "$w/log/events")"
-eq "failed published comparison check writes no release or cache asset" "" "$(cat "$w/log/gh")"
-eq "failed published comparison check names the version" 1 \
-  "$(grep -c '::error::\[1.3.5\] phone-width check failed' "$w/log/run")"
 # Edition labels do not depend on publication tags. Reject bad metadata
 # even when a cache entry exists, before any release or cache write.
 eq "edition rows pass their exact versions to every build" \
@@ -505,6 +493,52 @@ width_write_order() {
   done
 }
 width_write_order
+
+# A published version's comparison pages pass the width check too. The
+# check precedes the cache writes on a fresh build of its comparisons, and
+# a failure stops both a fresh build and a cache hit before any write.
+published_width_write_order() {
+  local original="$w" w="$t/published-width-order"
+  mkdir -p "$w/scripts" "$w/bin" "$w/rel" "$w/log" "$t/published-arch/1.5/xhtml_no_chunks" "$t/published-arch/1.5/xhtml_section_chunks"
+  cp "$original/scripts/"* "$w/scripts/"
+  cp "$original/bin/"* "$w/bin/"
+  rel v1.5 false false
+  echo released > "$t/published-arch/1.5/xhtml_no_chunks/index.html"
+  echo released > "$t/published-arch/1.5/xhtml_section_chunks/index.html"
+  tar -C "$t/published-arch" -czf "$w/rel/v1.5/cll-1.5-html.tar.gz" 1.5
+  printf '1.5\tedition/1.5\thtml\n' > "$w/versions.tsv"
+
+  : > "$w/log/events"; : > "$w/log/build-site"
+  run_bv true
+  eq "published fresh build rebuilds only the comparisons" "1.5 formats=html prev= label= diffs_only=1" \
+    "$(cat "$w/log/build-site")"
+  eq "passing published comparison check precedes the cache writes" \
+    $'width-comparisons 1.5\ncreate site-build-cache\nview site-build-cache\nupload site-build-cache' \
+    "$(cat "$w/log/events")"
+
+  local source force
+  for source in build cache; do
+    force=false; [ "$source" = build ] && force=true
+    : > "$w/log/events"; : > "$w/log/gh"; : > "$w/log/build-site"
+    if FAIL_WIDTH=1.5 run_bv "$force"; then
+      echo "FAIL a wide published comparison page stops the $source path"; fails=$((fails + 1))
+    else
+      echo "ok   a wide published comparison page stops the $source path"
+    fi
+    eq "failed published $source check runs before any write" "width-comparisons 1.5" "$(cat "$w/log/events")"
+    eq "failed published $source check writes no release or cache asset" "" "$(cat "$w/log/gh")"
+    eq "failed published $source check names the version" 1 \
+      "$(grep -c '::error::\[1.5\] phone-width check failed' "$w/log/run")"
+    if [ "$source" = build ]; then
+      eq "failed published build check followed a fresh build" "1.5 formats=html prev= label= diffs_only=1" \
+        "$(cat "$w/log/build-site")"
+    else
+      eq "failed published cache check needed no rebuild" "" "$(cat "$w/log/build-site")"
+    fi
+  done
+  eq "the published release keeps its assets" "cll-1.5-html.tar.gz" "$(ls "$w/rel/v1.5" | paste -sd' ')"
+}
+published_width_write_order
 
 # A published version's comparison tree is the release tag's commit.
 main_w=$w

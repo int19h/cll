@@ -10,7 +10,8 @@
 // or --reader=E2: rules that force the cells onto the baseline, as Apple
 // Books places them (see READERS below). moves adds them to both sides of
 // its comparison. noclamp and overlay do not take them. A mode stops with
-// an error at an option that it does not read (see MODE_OPTIONS below).
+// an error at an option that it does not read (see MODE_OPTIONS below). A
+// run that makes no check fails.
 //
 // MODE is one of:
 //   layout    The layout test: every box is in the state that its rule
@@ -570,6 +571,12 @@ class Report {
     for (const fault of shown) console.log('FAIL ' + fault);
     if (this.faults.length > shown.length) console.log(`... and ${this.faults.length - shown.length} more`);
     console.log(`${this.name}: ${this.runs} runs, ${this.faults.length} faults`);
+    // A run that made no check tests nothing, for example after --widths=
+    // or --steps=0, so it fails.
+    if (!this.runs) {
+      console.log(`FAIL ${this.name}: the run made no check (is a list of widths, sizes, steps or pages empty?)`);
+      return 1;
+    }
     return this.faults.length ? 1 : 0;
   }
 }

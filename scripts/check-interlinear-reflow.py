@@ -32,9 +32,14 @@ css checks the guard of the layout rules in a built stylesheet. In the
 ePub, each length of the structure stands inside max(), which Kindle does
 not apply, each padding of the structure has !important, and each rule with
 generated content stands in "@media not amzn-kf8", except the forced
-break, which stands at the top level once. No other rule in the whole
-stylesheet may set content, white-space or display on span.fb or its
-pseudo-elements. self-test breaks a correct stylesheet, a sample box and
+break, which stands at the top level once. The margins of the empty lines
+(with their priority) and the rules of a column width (wN), a row room (dI-A,
+eJ-B, nN) and a width group (mN) have the exact values that the generator
+writes for their class names. No other rule in the whole
+stylesheet whose subject names the class fb, or is span, * or bare with no
+other class, may set content, white-space or display. A rule of another
+shape (an attribute selector) escapes this check; the reader-model layout
+step on section 5.10 finds a lost break from any rule. self-test breaks a correct stylesheet, a sample box and
 the rules of its classes in each guarded way, and makes sure that the
 checks reject each one.
 """
@@ -309,6 +314,90 @@ def blank_margins(count, width=None):
     out += [('margin-top', f'max(calc({room(u)} - {u}), -{u})') for u in units]
     out += [('margin-bottom', f'max(calc(0px - {room(u)}), calc({count} * -{u}))') for u in units]
     return out
+
+
+# The generator's constants of the cells: the padding of a text, of a cell
+# side, and the pixels that a width group adds to its threshold.
+TEXT_PADDING_EM = 0.2
+CELL_PADDING_EM = 0.4
+THRESHOLD_EXTRA_PX = 6
+
+
+def switch_text(low, value, high, from_high=False):
+    """The switch of the generator: low where value is negative, high where
+    it is positive."""
+    step = f'clamp(-1px, {value} * {SWITCH_GAIN}, 1px) * {SWITCH_GAIN}'
+    if from_high:
+        step = f'{high} + {step}'
+    return f'clamp({low}, {step}, {high})'
+
+
+def kindle_blind(name, value, important):
+    """A declaration as the ePub writes it: each length in max(), and
+    !important on each padding."""
+    if name in SIZES:
+        parts = []
+        for part in top_level_parts(value):
+            if part.startswith('-'):
+                part = f'max({part}, {part})'
+            elif part.startswith('clamp(-100%,'):
+                part = f'max({part}, -100%)'
+            elif not part.startswith('max('):
+                part = f'max({part}, 0px)'
+            parts.append(part)
+        value = ' '.join(parts)
+    return (name, value, important or name.startswith('padding'))
+
+
+def class_declarations(selector, edition):
+    """The declarations that the generator writes for a rule whose values
+    follow from its class names alone: the width of a column (.ix .k.wW),
+    the room of a row (.ix .r.dI-A > .k, .ix .r.eJ-B > .k and .k.nN), the
+    smallest width of a width group (.ix.mN), and the rules of a width
+    group (.r.f, .k and the room rules). A list of (name, value, important),
+    or None for another selector."""
+    epub = edition == 'epub'
+    padding = css_number(2 * CELL_PADDING_EM) + 'em'
+    room_text = lambda rows, lines: css_number(lines * LINE_HEIGHT_EM + rows * 2 * TEXT_PADDING_EM) + 'em'
+    room_lh = lambda rows, lines: f'calc({lines} * 1lh + {css_number(rows * 2 * TEXT_PADDING_EM)}em)'
+    text_padding = css_number(TEXT_PADDING_EM) + 'em'
+    found = re.fullmatch(r'\.ix \.k\.w(\d+)', selector)
+    if found:
+        out = [('width', f'calc({css_number(int(found[1]) / WIDTH_STEPS_PER_CH)}ch + {padding} + 2px)', False)]
+    elif re.fullmatch(r'\.ix\.m(\d+)', selector):
+        width = int(selector[5:])
+        out = [('min-width', f'calc({width}ch + {padding} + {THRESHOLD_EXTRA_PX}px)', False),
+               ('min-width', 'clamp(0px, 0px, 0px)', False)]
+    else:
+        found = re.fullmatch(r'(\.ix|\.ix\.ix\.m(\d+)|\.ix\.m(\d+)) (\.r\.f|\.k|\.r\.([de])(\d+)-(\d+) > \.k(?:\.n(\d+))?)', selector)
+        if not found:
+            return None
+        group = found[2] or found[3]
+        # The ePub groups stand in @supports as .ix.ix.mN, the online ones as .ix.mN.
+        if (found[2] and not epub) or (found[3] and epub):
+            return None
+        threshold = f'{group}ch + {padding} + {THRESHOLD_EXTRA_PX}px' if group else None
+        neg, pos = (f'({threshold} - 100%)', f'(100% - {group}ch - {padding} - {THRESHOLD_EXTRA_PX}px)') if group else (None, None)
+        if found[4] == '.r.f':
+            if not group:
+                return None
+            out = [('margin-right', switch_text('-100%', neg, '0px'), False)]
+        elif found[4] == '.k':
+            if not group:
+                return None
+            out = [('padding-right', switch_text('0em', neg, css_number(CELL_PADDING_EM) + 'em', from_high=True), False)]
+        else:
+            rows, lines = int(found[6]), int(found[7])
+            name = 'padding-top' if found[5] == 'd' else 'padding-bottom'
+            if found[8]:
+                if found[5] != 'e':
+                    return None
+                lines = lines - int(found[8]) + 1
+            forms = [room_text(rows, lines)] + ([room_lh(rows, lines)] if epub and lines > 0 else [])
+            value = (lambda form: f'calc({text_padding} + {switch_text("0px", pos, form)})') if group else \
+                (lambda form: f'calc({text_padding} + calc({form}))')
+            out = [(name, value(form), False) for form in forms]
+    return [kindle_blind(*d) for d in out] if epub else out
 
 
 def silent_content(r, value):
@@ -692,12 +781,24 @@ def check_css(css, edition):
         # The line box stands count lines below the text, and the margins
         # take back its whole height. Each declaration must be the exact
         # text of the generator for its width class and count.
-        got = [(d.lower_name, text(d.value)) for d in declarations(r)]
+        # The priority counts too: an !important margin of the plain rule
+        # would win over the margin of the width class.
+        got = [(d.lower_name, text(d.value) + (' !important' if d.important else '')) for d in declarations(r)]
         want = blank_margins(count, width)
         if got != want:
             wrong = [f'{n}: {v}' for n, v in got if (n, v) not in want] or ['a margin is missing']
             faults.append(f'{selector}: the margins differ from those that the generator writes for b{count}'
                           f'{"" if width is None else f" in w{width}"}: {wrong[0]}')
+    # The width, room and width group rules: each value follows from the
+    # class names of the selector, as the generator writes it.
+    for r, w in rules:
+        want = class_declarations(text(r.prelude), edition)
+        if want is None:
+            continue
+        got = [(d.lower_name, text(d.value), bool(d.important)) for d in declarations(r)]
+        if got != want:
+            wrong = [f'{n}: {v}{" !important" if i else ""}' for n, v, i in got if (n, v, i) not in want] or ['a declaration is missing']
+            faults.append(f'{text(r.prelude)}: the values differ from those that the generator writes for its classes: {wrong[0]}')
     for count in lines_of:
         if not any(text(r.prelude) == f'.ix .k.b{count}::after' for r, _ in blank_rules):
             faults.append(f'.ix .k.b{count}::after: generated lines without the margins that take back their height')
@@ -722,12 +823,13 @@ def check_css(css, edition):
     if not any(text(r.prelude) == BREAK_RULE and silent_content(r, '"\\A "') and has([(r, w)], BREAK_RULE, 'white-space', 'pre')
                for r, w in rules if w == break_block):
         faults.append(f'no forced break: {BREAK_RULE} {{ content: "\\A"; content: "\\A" / ""; white-space: pre }} is missing')
-    # No other rule, in any block of the whole stylesheet (the Kindle and
-    # KOReader blocks too), may cancel or change the forced break: no rule
-    # whose subject can select span.fb or a pseudo-element of it sets
-    # content, white-space or display. A subject can select span.fb if it
-    # has no class but fb, no ID and no attribute, and its element is span,
-    # * or not named.
+    # In any block of the whole stylesheet (the Kindle and KOReader blocks
+    # too), no other rule of these selector shapes may cancel or change the
+    # forced break: no rule whose subject has no class but fb, no ID and no
+    # attribute, and whose element is span, * or not named, sets content,
+    # white-space or display. A rule of another shape (an attribute
+    # selector on class) escapes this check. The reader-model layout step
+    # on section 5.10 finds a lost break from any rule.
     for r, w in all_rules(rule_list(css)):
         if text(r.prelude) == BREAK_RULE:
             continue
@@ -1617,6 +1719,16 @@ MUTATIONS = [
      lambda c: c.replace('@media (-cr-max-cre-dom-version: 99999999) {\n', '@media (-cr-max-cre-dom-version: 99999999) {\n  table.ix.ix span::before { content: none; }\n', 1)),
     ('a later rule in @media not amzn-kf8 that cancels the forced break',
      lambda c: c.replace('@media not amzn-kf8 {\n', '@media not amzn-kf8 {\n  .ix .k > .c *::before { content: ""; }\n', 1)),
+    # The values that follow from the class names, and the priority of the
+    # margins.
+    ('a column width that is not its class', lambda c: c.replace('.ix .k.w25 { width: max(calc(2.5ch', '.ix .k.w25 { width: max(calc(2.4ch', 1)),
+    ('a room of 0 lines for d1-1', lambda c: c.replace(
+        '  .ix .r.d1-1 > .k { padding-top: max(calc(0.2em + calc(1.65em)), 0px) !important; padding-top: max(calc(0.2em + calc(calc(1 * 1lh + 0.4em))), 0px) !important; }',
+        '  .ix .r.d1-1 > .k { padding-top: max(calc(0.2em + calc(0.4em)), 0px) !important; padding-top: max(calc(0.2em + calc(calc(0 * 1lh + 0.4em))), 0px) !important; }', 1)),
+    ('the smallest width of m18 at 17ch', lambda c: c.replace('.ix.m18 { min-width: max(calc(18ch', '.ix.m18 { min-width: max(calc(17ch', 1)),
+    ('every threshold of the group m18 at 17ch', lambda c: re.sub(r'^( *\.ix\.ix\.m18 .*)$', lambda m: m[1].replace('18ch', '17ch'), c, flags=re.M)),
+    ('!important on the plain margins of b3', lambda c: re.sub(r'^(  \.ix \.k\.b3::after \{ )(margin-top[^}]*)\}',
+                                                               lambda m: m[1] + re.sub(r'(margin-(?:top|bottom): [^;]*?);', r'\1 !important;', m[2]) + '}', c, count=1, flags=re.M)),
     ('switched empty lines in a later block', lambda c: re.sub(r'(  \.ix \.k\.w25\.b3::after \{[^}]*\}\n)(.*?)(\n@media screen and \(orientation: portrait\) \{\n)',
                                                                r'\2\3\1', c, count=1, flags=re.S)),
 ]
@@ -1635,6 +1747,10 @@ ONLINE_MUTATIONS = [
     ('a later online rule that cancels the white space of the forced break',
      lambda c: c.replace('  %s\n' % BREAK_TEXT, '  %s\n  .ix .r.g .k > .c .fb::before { white-space: normal; }\n' % BREAK_TEXT, 1)),
     ('an online print rule that hides the forced break', lambda c: c + '\n@media print {\n  .ix .fb { display: none; }\n}\n'),
+    ('an online column width that is not its class', lambda c: c.replace('.ix .k.w25 { width: calc(2.5ch', '.ix .k.w25 { width: calc(2.4ch', 1)),
+    ('an online room of 0 lines for d1-1', lambda c: c.replace('.ix .r.d1-1 > .k { padding-top: calc(0.2em + calc(1.65em)); }', '.ix .r.d1-1 > .k { padding-top: calc(0.2em + calc(0.4em)); }', 1)),
+    ('the online smallest width of m18 at 17ch', lambda c: c.replace('.ix.m18 { min-width: calc(18ch', '.ix.m18 { min-width: calc(17ch', 1)),
+    ('every online threshold of the group m18 at 17ch', lambda c: re.sub(r'^( *\.ix\.m18 \..*)$', lambda m: m[1].replace('18ch', '17ch'), c, flags=re.M)),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
     ('an online grid alignment', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),
     ('an online cell text that breaks anywhere', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; overflow-wrap: anywhere; }', 1)),

@@ -66,10 +66,21 @@
     return null;
   }
 
+  // A run of width changes keeps one anchor and the place where it stood
+  // when the run started. Each correction aims at that place. A browser can
+  // round the scroll position to whole pixels, so a correction measured from
+  // the last rounded place would add one rounding error per change. The run
+  // ends when the reader scrolls (the page is no longer where the last
+  // correction left it) or when the anchor is gone.
+  let run = null;
   function keepPlace(change) {
-    const anchor = document.body && scrollY > 0 ? readingAnchor() : null;
+    if (!run || scrollY !== run.scrolled || !run.node.isConnected || !run.node.getClientRects().length) {
+      run = document.body && scrollY > 0 ? readingAnchor() : null;
+    }
     change();
-    if (anchor) scrollBy(0, anchor.node.getBoundingClientRect().top - anchor.top);
+    if (!run) return;
+    scrollBy(0, run.node.getBoundingClientRect().top - run.top);
+    run.scrolled = scrollY;
   }
 
   // The single-page edition: follow the section the reader is in. Only

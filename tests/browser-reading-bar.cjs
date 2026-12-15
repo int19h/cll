@@ -190,6 +190,44 @@ async function keepsPlace(page) {
   await page.getByRole('button', {name: 'Reset text width'}).click();
   await same('Reset');
   assert.equal(await bodyWidth(page), 38 * em + 'px');
+  // Each change of a run aims at the place where the run started, so the
+  // rounding of the scroll position does not add up: after twenty more
+  // changes the paragraph is less than a pixel from its first place.
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press(i < 10 ? 'ArrowRight' : 'ArrowLeft');
+    await nextFrames(page);
+    await page.waitForTimeout(100);
+    const {top} = await place();
+    assert.ok(Math.abs(top - before.top) < 1, `change ${i + 1} of twenty: the paragraph moved from ${before.top} to ${top}`);
+  }
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+  // A scroll by the reader starts a new run: the next change keeps the new
+  // place and does not pull the page back to the old one.
+  await page.keyboard.press('ArrowRight');
+  await nextFrames(page);
+  await page.waitForTimeout(100);
+  await page.mouse.move(5, 600);
+  await page.mouse.wheel(0, 400);
+  await page.waitForFunction(() => new Promise(done => {
+    const start = scrollY;
+    requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === start)));
+  }));
+  await page.evaluate(bar => {
+    delete document.querySelector('[data-place-probe]').dataset.placeProbe;
+    const node = [...document.querySelectorAll('main p')]
+      .find(node => node.getClientRects().length && node.getBoundingClientRect().top > bar + 40);
+    node.dataset.placeProbe = '';
+    scrollBy(0, node.getBoundingClientRect().top - bar - 4);
+  }, bar);
+  await nextFrames(page);
+  await page.waitForTimeout(100);
+  const moved = await place();
+  await page.keyboard.press('ArrowLeft');
+  await nextFrames(page);
+  await page.waitForTimeout(100);
+  const kept = await place();
+  assert.ok(Math.abs(kept.top - moved.top) < 1, `after a scroll: the paragraph moved from ${moved.top} to ${kept.top}`);
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
   await page.keyboard.press('Escape');
   await page.evaluate(() => delete document.querySelector('[data-place-probe]').dataset.placeProbe);
 }

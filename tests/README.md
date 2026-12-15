@@ -149,14 +149,14 @@ node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-scr
 
 ### Interlinear examples
 
-Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs` tests the layout of the examples with word-by-word glosses that wrap. Each example is a box of word rows. The rows lie over each other, or, where a column is too narrow, they stand below each other. The test takes a mode, an engine (`chromium`, `webkit`, or `firefox`), and one or more built pages. It serves each EPUB page as XHTML, as a reader parses it. The comment at the top of the script lists the options of each mode.
+Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs` tests the layout of the examples with word-by-word glosses that wrap. Each example is one or more boxes of word rows. The rows are paired: they share one place, with each gloss under its word. Where the text column is too narrow for the box, the rows stand below each other. The test takes a mode, an engine (`chromium`, `webkit`, or `firefox`), and one or more built pages. It serves each EPUB page as XHTML, as a reader parses it. The comment at the top of the script lists the options of each mode, and `MODE_OPTIONS` in the script lists the options that each mode reads.
 
 - `layout`: every box is in the state that its rules give. The cells, texts, borders, and copy order are right, the copy holds no generated empty line, and each cell is an inline block with its text on the baseline. A pointer at each text hits that text.
 - `pagebreak`: the page in columns of a fixed height. No page edge cuts a cell, no gloss is on another page than its word, and no example of the picture captions page is split, unless the example is taller than a page.
 - `switch`: the four tests of the size switch, on an EPUB page.
 - `font`: every cell text 8 percent wider than the build measured.
 - `narrow`: text columns from 0 to 9.6em.
-- `noclamp`: a browser without `clamp()`, where the rows always lie over each other.
+- `noclamp`: a browser without `clamp()`, where the rows are always paired.
 - `moves`: the cells that extra rules move. With `--against=nolh`, the cells of the full stylesheet against the stylesheet without its `lh` units.
 - `find`: the phrase search of the browser finds a word and a phrase of the Lojban row inside an example. WebKit must find a phrase in both editions, and Firefox online. With `--every`, each engine must find each phrase in both editions. Use it for a phrase inside one cell, such as a phrase across a forced break of a long cell text.
 - `captions`: the page of picture captions. In the EPUB, each label stands above its caption. Online, the layout table keeps its columns.
@@ -188,7 +188,7 @@ The CI job builds other fixture chapters in the same command. The `switch`, `fon
 
 #### Reader models E1 and E2
 
-The modes that add `--css` to every page they open also take `--reader=E1` or `--reader=E2`: `layout`, `pagebreak`, `switch`, `font`, `narrow`, `find`, `captions`, `htmlparse`, and `fallback`. Each model adds rules before `--css` that make a desktop engine place the cells as Apple Books does. The `moves` mode adds the model to both sides of its comparison, so the model is not part of the change under test. The `noclamp` and `overlay` modes open their pages without the added rules, so they stop with an error at `--reader`. Each mode also stops with an error at an option that it does not read. A run that makes no check fails, for example a run with an empty list of pages, widths, sizes, or steps. A `layout` or `moves` run that finds no example on its pages also fails.
+The modes that add `--css` to every page they open also take `--reader=E1` or `--reader=E2`: `layout`, `pagebreak`, `switch`, `font`, `narrow`, `find`, `captions`, `htmlparse`, and `fallback`. Each model adds rules before `--css` that make a desktop engine place the cells as Apple Books does. The `moves` mode adds the model to both sides of its comparison, so the model is not part of the change under test. The `noclamp` and `overlay` modes open their pages without the added rules, so they stop with an error at `--reader`. Each mode also stops with an error at an option that it does not read. A run that makes no check fails, for example a run with an empty list of pages, widths, sizes, or shifts, or `--steps=0`. A `layout` or `moves` run that finds no example on its pages also fails.
 
 - E1 forces each cell (`.ix .k`) to be an inline block on the baseline. A browser places a cell by its `vertical-align`. Apple Books places an inline-block cell by the baseline of its last line box, whatever `vertical-align` says. In a row whose cells have different line counts, a cell with fewer lines then sits lower than its neighbors, unless the build gives it empty lines (the `bN` classes of the EPUB).
 - E2 is E1, and it also forces the empty mark of an empty cell (`.ix .k > .z`) onto the baseline. An empty inline block has its baseline at its bottom edge, so without its generated line the mark raises its line.
@@ -218,7 +218,7 @@ for browser in chromium webkit firefox; do
 done
 ```
 
-The fixture, the picture captions page (section 1.7), and section 5.10 hold rows whose cells have different line counts. Section 5.10 also holds forced breaks of long cell texts: without the generated line feed of its breaks, the layout step finds faults there. Section 5.5 holds Example 5.34, whose empty cells test the empty marks. The fallback step runs the Google Play Books emulation, with no `@supports` block and no `@media not amzn-kf8` block, on the three book pages at 320 and 390 px and 125%. There the order of the size group blocks decides whether a box keeps its rows paired. The find steps search phrases across a forced break. The build breaks such a text with an empty `span.fb` and a generated line feed, so the text stays one run for search, copy, and screen readers.
+The fixture, the picture captions page (section 1.7), and section 5.10 hold rows whose cells have different line counts. Section 5.10 also holds forced breaks of long cell texts: without the generated line feed of its breaks, the layout step finds faults there. Section 5.5 holds Example 5.34, whose empty cells test the empty marks. The fallback step runs the Google Play Books emulation, with no `@supports` block and no `@media not amzn-kf8` block, on the three book pages at 320 and 390 px and 125%. A size group (the classes `gW-H`, `hW-H`, and `kW-H`) sets the state of a box from the text column and the text size. The generator writes the size groups in three blocks: for an ordinary screen, an upright screen, and an upright phone. Under this emulation, the order of these blocks decides whether a box keeps its rows paired. The find steps search phrases across a forced break. The build breaks such a text with an empty `span.fb` and a generated line feed, so the text stays one run for search, copy, and screen readers.
 
 ### Reader probe for interlinear examples
 
@@ -231,8 +231,8 @@ pages: `section-captions.html` (section 1.7),
 and identifier. The default title ends with the first eight hex digits of
 the SHA-256 of the built EPUB. The identifier follows the built EPUB and the
 script. Open the copy in a reader that runs scripts. At the top of each
-probe page, a box shows the count of interlinear examples, the count of
-faulty examples, and the first five faults.
+probe page, a panel shows the count of boxes (tables) of interlinear
+examples, the count of faulty boxes, and the first five faults.
 
 The script finds the cells of a line by their horizontal order: a cell
 continues the line if it starts at the border of the cell before it and
@@ -241,10 +241,10 @@ and a new page are not faults. The script reports a fault in these cases,
 each with a tolerance of 0.02em:
 
 - A cell starts higher or lower than the first cell of its line.
-- Where the rows lie over each other, a cell of a later row does not start
-  at the top of the cell of the first row in its column.
-- Where the rows lie over each other, the text of a row starts above the
-  bottom of the text over it.
+- Where the rows are paired, a cell of a later row does not start at the
+  top of the cell of the first row in its column.
+- Where the rows are paired, the text of a row starts above the bottom of
+  the text over it.
 
 A reader can lay out a document that runs a script differently from one
 without scripts. Apple Books does: it places the cells of a row whose cells

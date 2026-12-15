@@ -2,9 +2,10 @@
 //
 //   node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value...]
 //
-// The layout: each example is a box (.ix) of word rows (.r) of inline cells
-// (.k). The rows lie over each other ("paired"), or, where a column is too
-// narrow, the rows stand below each other ("below").
+// The layout: each example is one or more boxes (.ix) of word rows (.r) of
+// inline cells (.k). The rows are paired ("paired"): they share one place,
+// with each gloss under its word. Where the text column is too narrow for
+// the box, the rows stand below each other ("below").
 //
 // Each mode that adds --css to every page it opens also takes --reader=E1
 // or --reader=E2: rules that force the cells onto the baseline, as Apple
@@ -24,7 +25,11 @@
 //             --fonts=book,wide --pointer=all|sample|none --variant=NAME
 //             --a11y (the accessibility tree), --spaces=yes|no (the white
 //             space between the words of a copy; online by default),
-//             --media=print (the layout of a print of the page).
+//             --media=print (the layout of a print of the page),
+//             --halves=width|both (the state that the check expects: from
+//             the width group mN alone, the default, or from the size
+//             group, which holds both halves of the switch), --copy=no
+//             (skips the check of the copy).
 //   pagebreak The page break test: the page in columns of a fixed height
 //             (--col=330 --page=712 px, text size --em=18 px times --sizes),
 //             with a spacer of --shifts px before the content, and a full
@@ -35,19 +40,25 @@
 //             Firefox does not split such a layout table. So is a cell inside
 //             a layout table on a page under 10.2em. The ePub stacks the rows
 //             of a layout table, so neither applies there. --variant=playbooks
-//             drops each @supports block, as Play Books does.
+//             drops each @supports block, as Play Books does. Options:
+//             --sizes=100,125,150,200 --shifts=0,150,300,450, or --steps=N
+//             (N spacers spread evenly over a page, in place of --shifts).
 //   switch    The four tests of the size switch. PAGE is an ePub page.
-//             Options: --css=RULES.
+//             Options: --sizes=100,125,150,200 --css=RULES.
 //   font      Every cell text 8 percent wider than measured. Options:
-//             --css=RULES.
-//   narrow    Text columns from 0 to 9.6em.
+//             --widths=320,390,600,1000 --css=RULES.
+//   narrow    Text columns from 0 to 9.6em. Options: --sizes=100,200
+//             --columns=0,0.5,1,2,3,4,5,6,8,9.6 (the widths of the text
+//             column in em) --css=RULES.
 //   noclamp   A browser without clamp(): the rows are always paired.
+//             Options: --widths=320,390,600,1000 --sizes=100,150,200.
 //   moves     The cells that the rules of --css=RULES move: none may move,
 //             but a cell of a box of one row (class s) may move under 0.5 px.
 //             With --against=VARIANT instead of --css, the cells of the full
 //             stylesheet against that variant (nolh: without the lh forms).
 //             A variant (here or in --variant) that changes nothing in the
 //             stylesheet stops the run, because such a run cannot fail.
+//             Options: --widths=320,390,600,1000 --sizes=100,150,200.
 //   find      The phrase search of the browser (window.find) finds a word
 //             and a phrase of the Lojban row inside an example: a phrase in
 //             WebKit in both editions, and online in Firefox.
@@ -101,7 +112,8 @@
 //             relative to its box, in both parses, and so does the box, and no cell text has more lines than its forced
 //             breaks plus one. Options: --widths=390,600 --sizes=100.
 //   overlay   With the page scripts: each word card that opens from a cell
-//             paints above every cell. PAGE is an online page.
+//             paints above every cell. PAGE is an online page. Options:
+//             --widths=390,1000.
 // ENGINE is chromium, webkit or firefox. The shared Playwright is
 // PLAYWRIGHT_CORE (default playwright-core).
 //

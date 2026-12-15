@@ -1,10 +1,9 @@
-/* The fixed rules of the interlinear layout in the online edition (issue #443): each rule of
-   the layout block whose selector has no numbered class, in the order and
-   with the exact declarations that the generator writes them.
+/* The fixed rules of the interlinear layout in the online edition (issue #443): each
+   layout rule whose selector has no numbered class, in the order in which
+   the generator writes them, and with the exact declarations that it writes.
    scripts/check-interlinear-reflow.py compares a built stylesheet with this
-   file. Change it together with scripts/interlinear_reflow_css.rb: build,
-   then run this command:
-   "${CLL_EPUB_FONT_PYTHON:-build/epub-font-tools/bin/python}" scripts/check-interlinear-reflow.py golden build */
+   file. To change the file, follow "A change of the fixed layout rules" in
+   docs/checks.md. */
 @media screen, print {
   div.rfw.rfw { overflow-x: auto; overflow-y: hidden; min-width: calc(3em); margin-bottom: calc(-0.5em); }
   div.rfo > table { width: calc(100%); }

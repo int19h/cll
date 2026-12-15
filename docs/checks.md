@@ -211,7 +211,7 @@ The check needs `xsltproc` as well as Ruby and Nokogiri.
 | HTML formatter | The formatter indents only between visible blocks. The guard rejects every other change. The stylesheet test recomputes the exclusion set and the whitespace-freeze set. If `origin/pages` is missing, that test fails and names `git fetch origin pages` | `ruby scripts/test-html-format.rb` |
 | HTML table spans | The cleanup step drops an empty `colgroup` and replaces the placeholder colspan with the real column count of the table | `ruby scripts/test-html-table-spans.rb` |
 | HTML link previews | The cleanup step makes text-only tags from page prose and adds them to the HTML head | `ruby scripts/test-html-link-previews.rb` |
-| Interlinear layout | The step that turns each example with word-by-word glosses into a box of rows and cells, and the generator of its style rules | `ruby scripts/test-interlinear-reflow.rb` |
+| Interlinear layout | The step that turns each example with word-by-word glosses into one or more boxes of rows and cells, and the generator of its style rules | `ruby scripts/test-interlinear-reflow.rb` |
 | Gloss columns self-test | The lint below, on fixtures | `ruby scripts/test-lint-gloss-columns.rb` |
 | Gloss columns | Each gloss line has the same number of columns as every `jbo` line in the stack directly above it (no missing or extra gloss columns), and structural words such as `cu` and terminators have suitable glosses (see [markup-tags.md](markup-tags.md#interlinear-gloss)) | `ruby scripts/lint-gloss-columns.rb chapters/*.xml` |
 | Index types self-test | The lint below, on fixtures | `ruby scripts/test-lint-index-types.rb` |

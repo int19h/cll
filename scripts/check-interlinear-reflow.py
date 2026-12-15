@@ -6,7 +6,8 @@
     check-interlinear-reflow.py self-test
     check-interlinear-reflow.py golden BUILD
 
-The layout: each example is a box (class ix) of word rows (r) of cells (k).
+The layout: each example is one or more boxes (class ix) of word rows (r)
+of cells (k).
 The online HTML uses div and span elements, and the ePub uses table, tr and
 td elements. Each box, row and cell has the ARIA role table, row or cell.
 
@@ -33,30 +34,36 @@ css checks the guard of the layout rules in a built stylesheet. In the
 ePub, each length of the structure stands inside max(), which Kindle does
 not apply, each padding of the structure has !important, and each rule with
 generated content stands in "@media not amzn-kf8", except the forced
-break, which stands at the top level once. The margins of the empty lines
-(with their priority) and the rules of a column width (wN), a row room
-(dI-A, eJ-B, nN), a width group (mN) and a size group (gW-H, hW-H, kW-H)
-have the exact values that the generator writes for their class names,
-also as members of a selector list. Each other rule of the layout block
-(the fixed rules) has the exact declarations, in order and with their
-priority, of interlinear-reflow-fixed-EDITION.css next to this script, and
-the fixed rules stand in the order of that file. A layout rule that is
-neither fails as a rule that the guard cannot classify. The size groups
-stand in the order g, h, k (ordinary screen, upright, upright phone). No
-other rule in the whole stylesheet whose subject names the class fb, or is
-span, * or bare with no other class, may set content, white-space or
-display. A rule of another shape (an attribute selector) escapes this
-check; the reader-model layout step on section 5.10 finds a lost break from
-any rule. self-test breaks a correct stylesheet, a sample box and the rules
+break, which stands at the top level once. The rules of a column width
+(wN), a row room (dI-A, eJ-B, nN), a width group (mN) and a size group
+(gW-H, hW-H, kW-H) have the exact values that the generator writes for
+their class names, also as members of a selector list. A rule of empty
+lines (a selector that ends in .bN::after, with no content) must have a
+single selector, and the exact margins and priority of its classes. Each
+other layout rule in each block (a fixed rule) has the exact
+declarations, in order and with their priority, of
+interlinear-reflow-fixed-EDITION.css next to this script, and the fixed
+rules stand in the order of that file. A layout rule that is neither fails
+as a rule that the guard cannot classify. A selector list that mixes
+numbered and other selectors also fails. The size groups stand in the
+order g, h, k (ordinary screen, upright, upright phone). In any block, no
+rule other than the rule of the forced break (.ix .k > .c .fb::before) may
+set content, white-space or display if its subject has the element span,
+* or none, no ID or attribute, and no class other than fb. Outside the
+layout rules, the guard does not see a rule of another shape, such as
+div.fb, span.fb.other or an attribute selector on class. The reader-model
+layout step on section 5.10 finds a lost forced break from any rule.
+self-test breaks a correct stylesheet, a sample box and the rules
 of its classes in each guarded way, and makes sure that the checks reject
 each one.
 
 golden writes the fixed rules of BUILD/epub/final.css and of
 BUILD/xhtml_no_chunks/final.css (or xhtml_section_chunks) to
 interlinear-reflow-fixed-epub.css and interlinear-reflow-fixed-online.css
-next to this script, in the order and form that css compares. Run it after
-a change of the fixed rules in scripts/interlinear_reflow_css.rb and a build,
-and commit the diff of the two files with the generator change.
+next to this script, in the order and form that css compares. It writes
+each layout rule whose values the guard does not derive, and it does not
+check the rules. Use it only as "A change of the fixed layout rules" in
+docs/checks.md says.
 """
 
 import re
@@ -429,7 +436,7 @@ def class_declarations(selector, edition):
     return [kindle_blind(*d) for d in out] if epub else out
 
 
-# The fixed rules of the layout block: the rules without a numbered class,
+# The fixed rules: the layout rules without a numbered class,
 # with their declarations in order, as the generator writes them. One file
 # for each edition, next to this script.
 def fixed_file(edition):
@@ -441,8 +448,9 @@ GOLDEN_COMMAND = '"${CLL_EPUB_FONT_PYTHON:-build/epub-font-tools/bin/python}" sc
 
 def remedy(edition):
     """What to do about a fault of a fixed rule."""
-    return (f'if the generator writes this on purpose, build and run {GOLDEN_COMMAND}, '
-            f'then commit the diff of {fixed_file(edition).name}')
+    return (f'if the generator writes this on purpose, follow "A change of the fixed layout rules" '
+            f'in docs/checks.md: fix the other faults of this check first, then run {GOLDEN_COMMAND}, '
+            f'read the diff of {fixed_file(edition).name}, and commit it with the generator change')
 
 
 def golden_value(value):
@@ -458,13 +466,12 @@ def golden_text(css, edition):
     if at < 0:
         raise SystemExit('no layout rules')
     rules = list(all_rules(rule_list(css[at:layout_end(css, at)])))
-    out = [f'/* The fixed rules of the interlinear layout in the {"ePub" if edition == "epub" else "online edition"} (issue #443): each rule of\n'
-           '   the layout block whose selector has no numbered class, in the order and\n'
-           '   with the exact declarations that the generator writes them.\n'
+    out = [f'/* The fixed rules of the interlinear layout in the {"ePub" if edition == "epub" else "online edition"} (issue #443): each\n'
+           '   layout rule whose selector has no numbered class, in the order in which\n'
+           '   the generator writes them, and with the exact declarations that it writes.\n'
            '   scripts/check-interlinear-reflow.py compares a built stylesheet with this\n'
-           '   file. Change it together with scripts/interlinear_reflow_css.rb: build,\n'
-           '   then run this command:\n'
-           f'   {GOLDEN_COMMAND} */\n']
+           '   file. To change the file, follow "A change of the fixed layout rules" in\n'
+           '   docs/checks.md. */\n']
     current = ()
     for (heads, selector, _), decls in fixed_entries(rules, edition):
         if heads != current:
@@ -518,7 +525,7 @@ def fixed_entries(rules, edition):
 
 
 def fixed_rule_faults(rules, edition):
-    """Each rule of the layout block is a numbered rule or a fixed rule of
+    """Each layout rule is a numbered rule or a fixed rule of
     the edition's list. Each fixed rule has the exact declarations of the
     list, in order and with their priority, and the fixed rules stand in
     the order of the list."""
@@ -537,7 +544,8 @@ def fixed_rule_faults(rules, edition):
     for key in seen:
         if key not in expected:
             faults.append(f'{heads(key)}: a layout rule that the guard cannot classify: it is not in {name}, '
-                          f'and class_declarations does not derive it; {remedy(edition)}')
+                          f'and class_declarations does not derive it; if its selector has a numbered class, '
+                          f'derive its values in class_declarations; otherwise, {remedy(edition)}')
     for key, decls in got:
         if key in expected and decls != expected[key]:
             wrong = [f'{n}: {v}{" !important" if i else ""}' for n, v, i in decls if (n, v, i) not in expected[key]]
@@ -699,14 +707,15 @@ def check_css(css, edition):
         koreader = ('media', KOREADER_MEDIA) in heads
         not_kindle = ('media', 'not amzn-kf8') in heads
         if '[' in selector:
-            faults.append(f'attribute selector: {selector}')
+            faults.append(f'an attribute selector in the layout rules: {selector}')
         for kind, prelude in heads:
             if kind == 'media':
                 bad = set(re.findall(r'\(\s*([a-z-]+)\s*:', prelude)) - ALLOWED_FEATURES
                 if edition == 'epub' and prelude == KOREADER_MEDIA:
                     bad = set()
                 if bad:
-                    faults.append(f'@media {prelude}: feature {", ".join(sorted(bad))}')
+                    faults.append(f'@media {prelude}: a media feature other than orientation and max-device-width: '
+                                  f'{", ".join(sorted(bad))}')
             elif kind != 'supports':
                 faults.append(f'layout rules inside @{kind} {prelude}')
         for decl in decls:
@@ -728,7 +737,7 @@ def check_css(css, edition):
         generated = 'content' in names
         if edition == 'online':
             if heads != [('media', ONLINE_MEDIA)]:
-                faults.append(f'{selector}: the online rules stand in one block @media {ONLINE_MEDIA}')
+                faults.append(f'{selector}: an online rule outside the block @media {ONLINE_MEDIA}')
             continue
         if any(ROW_OF_BOX.search(part.strip()) for part in selector.split(',')):
             faults.append(f'{selector}: a row as a child of the box, not of its tbody')
@@ -1026,7 +1035,7 @@ def check_css(css, edition):
         for decl in declarations(rule):
             if decl.lower_name in ('display', 'position', 'float', 'white-space'):
                 heads = ''.join(f' @{kind} {prelude}' for kind, prelude in where)
-                faults.append(f'a site rule{heads}: {selector}: {decl.lower_name}')
+                faults.append(f'a rule outside the layout rules{heads} sets {decl.lower_name} on an example: {selector}')
     return faults
 
 
@@ -1120,7 +1129,7 @@ def check_box(ix, epub):
             faults.append(f'a row keeps a class of the old table: {row_names}')
         if 'r' not in row_names:
             if row_names != ['x'] or len(row) != 1:
-                faults.append(f'a row of the classes {row_names}')
+                faults.append(f'a row that is neither a word row (r) nor a row of full width (x) with one cell: {row_names}')
                 continue
             cell = row[0]
             if local(cell) != ('td' if epub else 'div') or (cell.get('role') or '').split() != ['cell'] or cell.get('class') is not None:
@@ -1490,7 +1499,7 @@ def check_markup(build, base=None):
         # The rules of the classes that the examples use, against the rule
         # families of the stylesheet.
         faults += [f'{name}/final.css: {fault}' for fault in family_faults(needs, rule_index(css))]
-        print(f'{name}: {count} examples with the layout, {plain} left plain, {spanned} cells td.kr, '
+        print(f'{name}: {count} boxes with the layout, {plain} left plain, {spanned} cells td.kr, '
               f'{len(needs)} rules of the classes that they use')
         if not count:
             faults.append(f'{name}: no example has the layout')

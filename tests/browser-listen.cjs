@@ -42,6 +42,23 @@ async function keyboardFocus(page, element) {
 
 const focused = element => element.evaluate(node => document.activeElement === node);
 
+// In forced colours, a button whose recording failed is drawn in GrayText.
+async function failedInk(page, button, label) {
+  await page.emulateMedia({forcedColors: 'active'});
+  await frames(page);
+  const ink = await button.evaluate(node => {
+    const probe = document.createElement('span');
+    probe.style.color = 'GrayText';
+    probe.style.forcedColorAdjust = 'none';
+    document.body.append(probe);
+    const want = getComputedStyle(probe).color;
+    probe.remove();
+    return {color: getComputedStyle(node).color, want};
+  });
+  await page.emulateMedia({forcedColors: 'none'});
+  assert.equal(ink.color, ink.want, `${label}: a failed button in forced colours is ${ink.color}, not GrayText (${ink.want})`);
+}
+
 // A button whose recording failed: aria-disabled, the tooltip, not pressed,
 // and still focused, since the disabled property would move focus away.
 async function unavailable(page, button) {
@@ -429,6 +446,7 @@ async function wordCards(browser, root, output) {
     assert(await focused(listen), 'Tab from the word did not reach the card button');
     await offline.keyboard.press('Enter');
     await unavailable(offline, listen);
+    await failedInk(offline, listen, 'Card button');
     await offline.waitForTimeout(400);
     assert.equal(await card.count(), 1, 'the card closed after the failed load');
     assert(await focused(listen), 'the card button lost focus after the failed load');
@@ -448,6 +466,7 @@ async function wordCards(browser, root, output) {
     viewport: {width: 390, height: 844}});
   try {
     const page = await context.newPage();
+    const requests = watchMedia(page);
     await page.goto(url, {waitUntil: 'load'});
     const klama = page.locator('a.glossterm[href$="#valsi-klama"]').first();
     await klama.scrollIntoViewIfNeeded();
@@ -457,6 +476,29 @@ async function wordCards(browser, root, output) {
     const listen = card.getByRole('button', {name: 'Listen to klama', exact: true});
     const size = await listen.boundingBox();
     assert(size.width >= 35 && size.height >= 35, `the touch target is ${size.width} × ${size.height}`);
+
+    // A tap on the definition just below the button. A mobile browser can
+    // move the click onto the button. The card cancels that click, and the
+    // button must respect the cancel: no recording and no pressed state.
+    const below = {x: size.x + size.width / 2, y: size.y + size.height + 9};
+    const hit = await page.evaluate(({x, y}) => {
+      const node = document.elementFromPoint(x, y);
+      return {name: node?.localName, card: Boolean(node?.closest('#cll-word-card')), paragraph: Boolean(node?.closest('#cll-word-card p'))};
+    }, below);
+    assert(hit.paragraph, `the point below the button hits ${hit.name}, not the definition`);
+    await listen.evaluate(node => {
+      window.listenClicks = [];
+      node.addEventListener('click', event => window.listenClicks.push(event.defaultPrevented), true);
+    });
+    await page.touchscreen.tap(below.x, below.y);
+    await page.waitForTimeout(500);
+    const moved = await page.evaluate(() => window.listenClicks);
+    assert.deepEqual(requests, [], 'a tap on the definition requested a recording');
+    assert.equal(await listen.getAttribute('aria-pressed'), 'false', 'a tap on the definition pressed the button');
+    assert.equal(await card.count(), 1, 'a tap on the definition closed the card');
+    console.log(`A tap on the definition below the card button plays nothing (${moved.length ?
+      `the browser moved the click onto the button, and the card canceled it: ${moved}` : 'the browser kept the click on the definition'})`);
+
     await listen.tap();
     assert.equal(await listen.getAttribute('aria-pressed'), 'true');
     await page.waitForTimeout(500);
@@ -504,6 +546,7 @@ async function glossary(browser, root) {
     await tabTo(page, lost);
     await page.keyboard.press('Enter');
     await unavailable(page, lost);
+    await failedInk(page, lost, 'Glossary button');
     console.log('A recording that does not load disables its button with the tooltip "Recording not available", and the button keeps focus');
   } finally {
     await page.close();

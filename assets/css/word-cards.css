@@ -161,6 +161,12 @@
   .word-card .cll-tool:focus-visible {
     outline-color: Highlight;
   }
+
+  /* A recording that failed to load. This rule must outrank the card's
+     own button colours above, as html-layout.css does for the others. */
+  .word-card .cll-tool[aria-disabled="true"] {
+    color: GrayText;
+  }
 }
 
 @media print {

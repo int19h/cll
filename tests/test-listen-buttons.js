@@ -175,6 +175,24 @@ const listenButtons = node => node.descendants().filter(child => child.localName
   assert.equal(page.audios.length, audiosBefore + 1, 'the press after a pause did not play');
   page.audios.at(-1).dispatchEvent(new Event('ended'));
 
+  // A click that another handler canceled does nothing. word-cards.js
+  // cancels a click that the browser moved onto the button from a tap on
+  // the card text. It neither starts nor stops a recording.
+  const canceledClick = () => {
+    const event = new Event('click', {cancelable: true});
+    event.preventDefault();
+    return event;
+  };
+  const before = page.audios.length;
+  exampleButton.dispatchEvent(canceledClick());
+  assert.equal(page.audios.length, before, 'a canceled click started a recording');
+  assert.equal(pressed(exampleButton), 'false', 'a canceled click pressed the button');
+  exampleButton.click();
+  exampleButton.dispatchEvent(canceledClick());
+  assert.equal(pressed(exampleButton), 'true', 'a canceled click stopped the recording');
+  assert(!page.audios.at(-1).paused, 'a canceled click paused the recording');
+  page.audios.at(-1).dispatchEvent(new Event('ended'));
+
   // A press on another button stops the first recording.
   exampleButton.click();
   const exampleAudio = page.audios.at(-1);

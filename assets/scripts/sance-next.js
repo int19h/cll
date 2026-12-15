@@ -137,8 +137,12 @@
 			current.buttons.push(button);
 			setPressed(button, true);
 		}
-		button.addEventListener('click', function () {
-			if (!isDisabled(button)) play(src, button);
+		button.addEventListener('click', function (event) {
+			// word-cards.js cancels a click that the browser moved onto the
+			// button from a tap elsewhere in the card. Respect that, and any
+			// other handler that canceled the click first.
+			if (event.defaultPrevented || isDisabled(button)) return;
+			play(src, button);
 		});
 		return button;
 	}

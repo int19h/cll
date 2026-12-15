@@ -180,9 +180,12 @@ async function examples(browser, root, output) {
 
     await checkRings(page, () => button, `Example ${first} button`, 'var(--cll-link, #0b486b)', output, 'example');
 
+    // A hidden button leaves the accessibility tree, so find it by its class.
+    const tools = page.locator('div.example[data-audio] > .example-title > .example-tools').first();
     await page.emulateMedia({media: 'print'});
-    assert.equal(await button.evaluate(node => getComputedStyle(node.parentNode).display), 'none', 'the button prints');
+    assert.equal(await tools.evaluate(node => getComputedStyle(node).display), 'none', 'the button prints');
     await page.emulateMedia({media: 'screen'});
+    console.log('The print style hides the buttons');
   } finally {
     await page.close();
   }

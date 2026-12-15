@@ -29,39 +29,48 @@
 //             --halves=width|both (the state that the check expects: from
 //             the width group mN alone, the default, or from the size
 //             group, which holds both halves of the switch), --copy=no
-//             (skips the check of the copy).
+//             (skips the check of the copy), --css=RULES.
 //   pagebreak The page break test: the page in columns of a fixed height
 //             (--col=330 --page=712 px, text size --em=18 px times --sizes),
 //             with a spacer of --shifts px before the content, and a full
 //             new layout before each read. No cell is cut by a page edge or
-//             split, no gloss is on another page than its word, no texts
-//             overlap and no text runs past its column. In Firefox, a cell
+//             split, and no text runs past its column. In paired rows, each
+//             gloss stays on the same page as its word, and no text overlaps
+//             the text of the row above it. A box of the picture captions
+//             page stays in one page column, unless it is taller than a
+//             page. In Firefox, a cell
 //             inside a layout table taller than the page is a known limit:
 //             Firefox does not split such a layout table. So is a cell inside
 //             a layout table on a page under 10.2em. The ePub stacks the rows
 //             of a layout table, so neither applies there. --variant=playbooks
 //             drops each @supports block, as Play Books does. Options:
 //             --sizes=100,125,150,200 --shifts=0,150,300,450, or --steps=N
-//             (N spacers spread evenly over a page, in place of --shifts).
+//             (N spacers spread evenly over a page, in place of --shifts),
+//             --css=RULES.
 //   switch    The four tests of the size switch. PAGE is an ePub page.
 //             Options: --sizes=100,125,150,200 --css=RULES.
-//   font      Every cell text 8 percent wider than measured. Options:
+//   font      Adds letter spacing based on 8 percent of the width of each
+//             cell text in the browser, and checks that the cells of each
+//             column of a paired box stay aligned. Options:
 //             --widths=320,390,600,1000 --css=RULES.
 //   narrow    Text columns from 0 to 9.6em. Options: --sizes=100,200
 //             --columns=0,0.5,1,2,3,4,5,6,8,9.6 (the widths of the text
 //             column in em) --css=RULES.
 //   noclamp   A browser without clamp(): the rows are always paired.
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200.
-//   moves     The cells that the rules of --css=RULES move: none may move,
-//             but a cell of a box of one row (class s) may move under 0.5 px.
+//   moves     The cells that the rules of --css=RULES move: a cell may move
+//             up to 0.1 px, and a cell of a box of one row (class s) up to
+//             0.5 px.
 //             With --against=VARIANT instead of --css, the cells of the full
 //             stylesheet against that variant (nolh: without the lh forms).
 //             A variant (here or in --variant) that changes nothing in the
 //             stylesheet stops the run, because such a run cannot fail.
 //             Options: --widths=320,390,600,1000 --sizes=100,150,200.
-//   find      The phrase search of the browser (window.find) finds a word
-//             and a phrase of the Lojban row inside an example: a phrase in
-//             WebKit in both editions, and online in Firefox.
+//   find      The phrase search of the browser (window.find) inside the
+//             examples. Each engine must find each phrase without a space.
+//             The test takes a phrase with a space as a phrase across
+//             cells: WebKit must find it in both editions, and Firefox
+//             online.
 //             Options: --phrases=PHRASE|PHRASE --css=RULES. With --every,
 //             each engine must find each phrase in both editions: for a
 //             phrase inside one cell, such as a phrase across a forced
@@ -79,7 +88,7 @@
 //             layout table (div.rfo): no cell text runs past its cell. The
 //             layout does not make the page scroll sideways. With --any, an ePub page
 //             without a caption list is no fault (a run over every page).
-//             Options: --widths=320,411,800 --sizes=100,125.
+//             Options: --widths=320,411,800 --sizes=100,125 --css=RULES.
 //   fallback  Spec test 11: an ePub page with five emulations of its
 //             stylesheet. Kindle: no declaration with max() or clamp(), no
 //             display or float on a table element of the structure, and the
@@ -110,7 +119,8 @@
 //             adds a tbody around the rows of a table, as Play Books does).
 //             Every cell and every row of full width has the same box,
 //             relative to its box, in both parses, and so does the box, and no cell text has more lines than its forced
-//             breaks plus one. Options: --widths=390,600 --sizes=100.
+//             breaks plus one. Options: --widths=390,600 --sizes=100
+//             --css=RULES.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page. Options:
 //             --widths=390,1000.
@@ -445,9 +455,9 @@ window.__rf = (() => {
           at = found + word.length;
         }
       // White space between two neighbour cells of a row in the copy of
-      // both, so that their words do not run together. The online HTML
-      // only. Chromium drops the space at the end of each cell text, so the
-      // test does not ask it there.
+      // both, so that their words do not run together. By default the test
+      // asks this on online pages, in every engine, and not on ePub pages.
+      // --spaces=yes or --spaces=no sets it for every page.
       if (options.spaces) {
         const copyOf = (from, to) => {
           const r = document.createRange();
@@ -470,7 +480,9 @@ window.__rf = (() => {
     }
     return {state: st, faults};
   }
-  // A pointer at the middle of each text of a box hits that text.
+  // A pointer at the first line box of each text of a box hits that text.
+  // The pointer is at half the height of the line box, and 6 px from its
+  // left edge, or at its middle if the line box is narrower than 12 px.
   function pointer(ix) {
     const faults = [];
     for (const span of wordRows(ix).flatMap(row => cellsOf(row).map(textOf).filter(Boolean))) {
@@ -829,7 +841,8 @@ async function layout(browser, engine, files, options, report) {
 }
 
 // The cells that a rule moves: each cell box with the full rules, and with
-// the rules of --css added. A cell that moves more than 0.5 px is a fault.
+// the rules of --css added. A cell that moves more than 0.1 px is a fault,
+// or more than 0.5 px in a box of one row.
 async function moves(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,600,1000').map(Number);
   const sizes = list(options.sizes, '100,150,200').map(Number);
@@ -861,9 +874,9 @@ async function moves(browser, engine, files, options, report) {
         after = await measure(page);
         await page.evaluate(() => document.getElementById('rf-moves').remove());
       }
-      // A box of one row (class s) has nothing to line up: a move under
+      // A box of one row (class s) has nothing to line up: a move of up to
       // 0.5 px there is a rounding of the gap. A cell of any other box may
-      // not move.
+      // move up to 0.1 px.
       const kinds = await single(page);
       const shift = before.map((b, i) => Math.max(...b.map((v, k) => Math.abs(v - after[i][k]))));
       const limit = i => (kinds[i] ? 0.5 : 0.1);
@@ -900,20 +913,22 @@ async function noclamp(browser, engine, files, options, report) {
 
 // The page break test. Each page of the ePub goes into page columns of
 // COL x PAGE px with a text size of EM px times the size, after a spacer
-// of SHIFT px. For each example after a full new layout:
+// of SHIFT px. For each box after a full new layout:
 //   cut      a cell box that a page edge crosses
 //   cuttext  a text that a page edge crosses
 //   frag     a cell in more than one piece
 //   apart    two cells of one column on different pages (paired state,
 //            from the computed rules of the box before the page columns)
-//   off      two cells of one column with different left edges (paired)
-//   overlap  two texts of one column that touch, or that are in the wrong
-//            order (paired)
+//   off      two cells of one column whose left edges or tops differ by
+//            more than 1.5 px (paired)
+//   overlap  a text that starts more than 1 px above the bottom of the
+//            text of the row above it, in the same page column: the texts
+//            overlap, or they are in the wrong order (paired)
 //   tallcell a cell more than 5 percent higher than the lowest cell of its
-//            example (paired)
+//            box (paired)
 //   spill    a text that ends right of the column
-//   split    an example of the picture captions page (div.rfl) in more
-//            than one page column, though it is not taller than a page
+//   split    a box of the picture captions page (div.rfl) in more than
+//            one page column, though it is not taller than a page
 async function pagebreak(browser, engine, files, options, report) {
   const sizes = list(options.sizes, '100,125,150,200').map(Number);
   const col = Number(options.col || 330), pageHeight = Number(options.page || 712), em = Number(options.em || 18);
@@ -1118,7 +1133,10 @@ async function switchTests(browser, engine, files, options, report) {
   }
 }
 
-// Every cell text 8 percent wider than measured: the columns stay in step.
+// Letter spacing based on 8 percent of the width of each cell text in the
+// browser, spread over its characters other than white space. The cells of
+// each column of a paired box keep their left edge, top and bottom within
+// 0.5 px.
 async function font(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,600,1000').map(Number);
   for (const file of files) {
@@ -1146,7 +1164,7 @@ async function font(browser, engine, files, options, report) {
         }
         return out;
       });
-      report.add(`${engine} ${file.split('/').pop()} 8% wider texts ${width}px`, faults);
+      report.add(`${engine} ${file.split('/').pop()} extra letter spacing ${width}px`, faults);
     }
     await context.close();
   }
@@ -1210,8 +1228,9 @@ async function narrow(browser, engine, files, options, report) {
 }
 
 // The phrase search of the browser. In the online HTML, WebKit and Firefox
-// find a phrase of several words of a Lojban row. Chromium finds a single
-// word only, because each cell has a set width. Each engine finds one word.
+// find a phrase whose words stand in several cells of a Lojban row.
+// Chromium does not, because each cell has a set width, but it finds a
+// phrase inside one cell. Each engine finds one word.
 async function find(browser, engine, files, options, report) {
   const phrases = list(options.phrases, '').length ? String(options.phrases).split('|') : [];
   assert(phrases.length, 'find needs --phrases=PHRASE|PHRASE');
@@ -1229,8 +1248,10 @@ async function find(browser, engine, files, options, report) {
         }
         return inside;
       }, phrase);
-      // A phrase of several words crosses cells. WebKit (the engine of
-      // Apple Books) must find it in both editions, Firefox online.
+      // The test takes a phrase with a space as a phrase across cells.
+      // WebKit (the engine of Apple Books) must find it in both editions,
+      // Firefox online. With --every, each engine must find each phrase,
+      // for example a phrase inside one cell.
       const several = phrase.trim().includes(' ');
       const must = options.every || !several || engine === 'webkit' || (!isEpubPage(file) && engine === 'firefox');
       report.note(`${engine} ${file.split('/').pop()} "${phrase}": ${hits} hits in examples`);

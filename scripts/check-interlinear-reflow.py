@@ -13,8 +13,9 @@ td elements. Each box, row and cell has the ARIA role table, row or cell.
 
 markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks and BUILD/epub
 (the folders that exist). It fails if none of them exists, if BASE lacks one
-of them, or if a page does not parse. It fails if an example has a style attribute, if
-a table with word rows has no layout (left plain), if a box does not have
+of them, or if a page does not parse. It fails if an XHTML element inside a
+box has a style attribute (MathML elements keep theirs), if a table with
+word rows has no layout (left plain), if a box does not have
 the exact markup of its edition, or if a class of a box has no rule in the
 stylesheet of its folder. The count classes must agree with the content:
 the line count nN of a cell with its forced breaks (one line more than
@@ -31,9 +32,12 @@ columns of each output, and the IDs and links of every page with their
 counts (a link as its destination and its text).
 
 css checks the guard of the layout rules in a built stylesheet. In the
-ePub, each length of the structure stands inside max(), which Kindle does
-not apply, each padding of the structure has !important, and each rule with
-generated content stands in "@media not amzn-kf8", except the forced
+ePub, outside the Kindle and KOReader blocks, which use plain lengths, each
+width, height, margin and padding (with their min-, max- and side forms) of
+a structure rule (a selector that names .ix or .kr) stands inside max(),
+which Kindle does not apply, unless it is auto, none, inherit, initial or
+unset. Each padding of such a rule also has !important. Each rule with
+generated content stands directly in "@media not amzn-kf8", except the forced
 break, which stands at the top level once. The rules of a column width
 (wN), a row room (dI-A, eJ-B, nN), a width group (mN) and a size group
 (gW-H, hW-H, kW-H) have the exact values that the generator writes for
@@ -50,9 +54,13 @@ order g, h, k (ordinary screen, upright, upright phone). In any block, no
 rule other than the rule of the forced break (.ix .k > .c .fb::before) may
 set content, white-space or display if its subject has the element span,
 * or none, no ID or attribute, and no class other than fb. Outside the
-layout rules, the guard does not see a rule of another shape, such as
-div.fb, span.fb.other or an attribute selector on class. The reader-model
-layout step on section 5.10 finds a lost forced break from any rule.
+layout rules, a rule fails if it sets display, position, float or
+white-space, and its selector names an example: it holds "interlinear",
+.ix, a class rf..., tr.jbo or tr.gloss, or its subject is a class of the
+structure or a bare table element. Apart from that check, the guard does
+not see a rule of another shape outside the layout rules, such as div.fb,
+span.fb.other or an attribute selector on class. The reader-model layout
+step on section 5.10 finds a lost forced break from any rule.
 self-test breaks a correct stylesheet, a sample box and the rules
 of its classes in each guarded way, and makes sure that the checks reject
 each one.
@@ -449,7 +457,7 @@ GOLDEN_COMMAND = '"${CLL_EPUB_FONT_PYTHON:-build/epub-font-tools/bin/python}" sc
 def remedy(edition):
     """What to do about a fault of a fixed rule."""
     return (f'if the generator writes this on purpose, follow "A change of the fixed layout rules" '
-            f'in docs/checks.md: fix the other faults of this check first, then run {GOLDEN_COMMAND}, '
+            f'in docs/checks.md: first fix each fault of this check that is not a fault of a fixed rule, then run {GOLDEN_COMMAND}, '
             f'read the diff of {fixed_file(edition).name}, and commit it with the generator change')
 
 
@@ -737,7 +745,7 @@ def check_css(css, edition):
         generated = 'content' in names
         if edition == 'online':
             if heads != [('media', ONLINE_MEDIA)]:
-                faults.append(f'{selector}: an online rule outside the block @media {ONLINE_MEDIA}')
+                faults.append(f'{selector}: an online rule that does not stand directly in the block @media {ONLINE_MEDIA}')
             continue
         if any(ROW_OF_BOX.search(part.strip()) for part in selector.split(',')):
             faults.append(f'{selector}: a row as a child of the box, not of its tbody')
@@ -759,7 +767,7 @@ def check_css(css, edition):
             if heads:
                 faults.append(f'{selector}: the forced break stands inside {heads}, not at the top level')
         elif generated and heads != [('media', 'not amzn-kf8')]:
-            faults.append(f'{selector}: content outside @media not amzn-kf8')
+            faults.append(f'{selector}: content that does not stand directly in @media not amzn-kf8')
         if not_kindle and not generated:
             faults.append(f'{selector}: a rule without generated content in @media not amzn-kf8')
         # Play Books drops each @supports block. Only the page break rules
@@ -937,7 +945,7 @@ def check_css(css, edition):
             continue
         width, count = (int(found[1]) if found[1] else None), int(found[2])
         if w != [('media', first_media)]:
-            faults.append(f'{selector}: the margins of the empty lines stand outside the first block')
+            faults.append(f'{selector}: the margins of the empty lines do not stand directly in the first block')
         if count not in lines_of:
             faults.append(f'{selector}: no generated line for the class b{count}')
         # The line box stands count lines below the text, and the margins
@@ -974,7 +982,7 @@ def check_css(css, edition):
                         if (found := re.match(r'\.ix\.([ghk])\d+-\d+ ', part.strip()))}
             for family in sorted(families):
                 if w != blocks[family]:
-                    faults.append(f'{text(r.prelude)}: a rule of a size group {family} outside its block')
+                    faults.append(f'{text(r.prelude)}: a rule of a size group {family} that does not stand directly in its block')
                 if family < last:
                     faults.append(f'{text(r.prelude)}: a rule of the size group {family} after a rule of the size group {last}')
                 last = max(last, family)
@@ -1035,7 +1043,8 @@ def check_css(css, edition):
         for decl in declarations(rule):
             if decl.lower_name in ('display', 'position', 'float', 'white-space'):
                 heads = ''.join(f' @{kind} {prelude}' for kind, prelude in where)
-                faults.append(f'a rule outside the layout rules{heads} sets {decl.lower_name} on an example: {selector}')
+                faults.append(f'a rule outside the layout rules{f" (in{heads})" if heads else ""} sets {decl.lower_name} '
+                              f'on an example: {selector}')
     return faults
 
 

@@ -152,13 +152,13 @@ node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-scr
 Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs` tests the layout of the examples with word-by-word glosses that wrap. Each example is one or more boxes of word rows. The rows are paired: they share one place, with each gloss under its word. Where the text column is too narrow for the box, the rows stand below each other. The test takes a mode, an engine (`chromium`, `webkit`, or `firefox`), and one or more built pages. It serves each EPUB page as XHTML, as a reader parses it. The comment at the top of the script lists the options of each mode, and `MODE_OPTIONS` in the script lists the options that each mode reads.
 
 - `layout`: every box is in the state that its rules give. The cells, texts, borders, and copy order are right, the copy holds no generated empty line, and each cell is an inline block with its text on the baseline. A pointer at each text hits that text.
-- `pagebreak`: the page in columns of a fixed height. No page edge cuts a cell, no gloss is on another page than its word, and no example of the picture captions page is split, unless the example is taller than a page.
+- `pagebreak`: the page in columns of a fixed height. No page edge cuts a cell, and in paired rows, each gloss stays on the same page as its word. No box of the picture captions page is split, unless the box is taller than a page.
 - `switch`: the four tests of the size switch, on an EPUB page.
-- `font`: every cell text 8 percent wider than the build measured.
+- `font`: adds letter spacing based on 8% of each cell text's width in the browser, and checks that paired columns stay aligned.
 - `narrow`: text columns from 0 to 9.6em.
 - `noclamp`: a browser without `clamp()`, where the rows are always paired.
 - `moves`: the cells that extra rules move. With `--against=nolh`, the cells of the full stylesheet against the stylesheet without its `lh` units.
-- `find`: the phrase search of the browser finds a word and a phrase of the Lojban row inside an example. WebKit must find a phrase in both editions, and Firefox online. With `--every`, each engine must find each phrase in both editions. Use it for a phrase inside one cell, such as a phrase across a forced break of a long cell text.
+- `find`: the phrase search of the browser inside the examples. Each engine must find each phrase without a space. The test takes a phrase with a space as a phrase across cells: WebKit must find it in both editions, and Firefox online. With `--every`, each engine must find each phrase in both editions. Use it for a phrase inside one cell, such as a phrase across a forced break of a long cell text.
 - `captions`: the page of picture captions. In the EPUB, each label stands above its caption. Online, the layout table keeps its columns.
 - `fallback`: an EPUB page as Kindle, KOReader, Google Play Books, and Google Play Books on iOS read it.
 - `htmlparse`: each EPUB page parsed as XHTML and as HTML gives the same layout.

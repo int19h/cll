@@ -28,7 +28,7 @@ The LLG did not stop existing after its 2022 meeting. Its annual members' meetin
 
 When the book uses these records, follow these rules:
 
-- Cite the 2026 minutes where the book reports the meeting. Link the page URL and name the place in the text. Anonymous readers cannot open old-revision (`oldid`) URLs on mw.lojban.org, so do not link one.
+- Cite the 2026 minutes at the first place where a chapter reports what happened at the meeting. Link the page URL and name the place in the text. Anonymous readers cannot open old-revision (`oldid`) URLs on mw.lojban.org, so do not link one.
 - Quote the minutes' wording as the minutes' wording, not as a speaker's own words.
 - Tie each officer's title to a date or an event.
 - Present the baseline as a historical record, and do not describe the language as frozen or final.

@@ -594,6 +594,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             )
             self.assertIn('previous final release: v1.3.7 (', res.stdout)
             self.assertFalse((ctx['builddir'] / 'site_diff').exists())
+            self.assertEqual(list(ctx['builddir'].glob('.site_diff.*')), [])
 
             invocations = build_log.read_text(encoding='utf-8').splitlines()
             self.assertEqual(
@@ -1614,52 +1615,83 @@ class LocalDiffUnitTests(unittest.TestCase):
                         'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
                 env.pop(var, None)
 
-            # 1. Symlink at build/site_diff (staging root).
-            bdir1 = work / 'build-link-sitediff'
-            shutil.copytree(ctx['builddir'], bdir1)
-            (bdir1 / 'site_diff').symlink_to(ext_dir)
-            res1 = subprocess.run(
+            # 1. Symlinks at output paths are refused without touching link targets.
+            bdir_out1 = work / 'build-link-out-official'
+            shutil.copytree(ctx['builddir'], bdir_out1)
+            (bdir_out1 / 'diff_from_official').symlink_to(ext_dir)
+            res_out1 = subprocess.run(
                 ['bash', str(DIFF_OFFICIAL),
                  '--repo', str(main_only),
                  '--new-tree', str(ctx['new_tree']),
-                 '--builddir', str(bdir1)],
+                 '--builddir', str(bdir_out1)],
                 env=env, capture_output=True, text=True,
             )
-            self.assertNotEqual(res1.returncode, 0)
-            self.assertIn('staging root must not be a symbolic link', res1.stderr)
+            self.assertNotEqual(res_out1.returncode, 0)
+            self.assertIn('diff_from_official', res_out1.stderr)
+            self.assertIn('symbolic link', res_out1.stderr)
+            self.assertTrue((bdir_out1 / 'diff_from_official').is_symlink())
             self.assertEqual([p.name for p in ext_dir.iterdir()], ['sentinel.txt'])
 
-            # 2. Symlink at build/site_diff/git-fetch (temporary fetch store).
-            bdir2 = work / 'build-link-gitfetch'
-            shutil.copytree(ctx['builddir'], bdir2)
-            (bdir2 / 'site_diff').mkdir(parents=True)
-            (bdir2 / 'site_diff' / 'git-fetch').symlink_to(target_bare)
-            res2 = subprocess.run(
+            bdir_out2 = work / 'build-link-out-prev'
+            shutil.copytree(ctx['builddir'], bdir_out2)
+            (bdir_out2 / 'diff_from_previous').symlink_to(target_bare)
+            res_out2 = subprocess.run(
                 ['bash', str(DIFF_OFFICIAL),
                  '--repo', str(main_only),
                  '--new-tree', str(ctx['new_tree']),
-                 '--builddir', str(bdir2)],
+                 '--builddir', str(bdir_out2)],
                 env=env, capture_output=True, text=True,
             )
-            self.assertNotEqual(res2.returncode, 0)
-            self.assertIn('temporary Git store must not be a symbolic link', res2.stderr)
+            self.assertNotEqual(res_out2.returncode, 0)
+            self.assertIn('diff_from_previous', res_out2.stderr)
+            self.assertTrue((bdir_out2 / 'diff_from_previous').is_symlink())
             self.assertEqual(self._snapshot_git_repo(target_bare), bare_before)
 
-            # 3. Symlink at build/site_diff/diff_from_official (staged source tree).
-            bdir3 = work / 'build-link-staged'
-            shutil.copytree(ctx['builddir'], bdir3)
-            (bdir3 / 'site_diff').mkdir(parents=True)
-            (bdir3 / 'site_diff' / 'diff_from_official').symlink_to(ext_dir)
-            res3 = subprocess.run(
+            # 2. If mktemp returns a symlinked staging root, diff_official refuses it.
+            shim_mktemp_dir = work / 'shim-mktemp'
+            shim_mktemp_dir.mkdir()
+            bdir_mktemp = work / 'build-link-mktemp'
+            shutil.copytree(ctx['builddir'], bdir_mktemp)
+            fake_stage = bdir_mktemp.resolve() / '.site_diff.fake000000'
+            fake_stage.symlink_to(ext_dir)
+            mktemp_shim = shim_mktemp_dir / 'mktemp'
+            mktemp_shim.write_text(
+                f'#!/bin/bash\nprintf "%s\\n" "{fake_stage}"\n',
+                encoding='utf-8',
+            )
+            mktemp_shim.chmod(0o755)
+            shim_env = dict(env, PATH=f"{shim_mktemp_dir}{os.pathsep}{env['PATH']}")
+            res_mktemp = subprocess.run(
                 ['bash', str(DIFF_OFFICIAL),
                  '--repo', str(ctx['repo']),
                  '--new-tree', str(ctx['new_tree']),
-                 '--builddir', str(bdir3)],
+                 '--builddir', str(bdir_mktemp)],
+                env=shim_env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_mktemp.returncode, 0)
+            self.assertIn('staging root must be a real directory', res_mktemp.stderr)
+            self.assertEqual([p.name for p in ext_dir.iterdir()], ['sentinel.txt'])
+
+            # 3. Pre-existing symlinks under build/site_diff are ignored and preserved
+            #    because staging uses a private mktemp directory.
+            bdir_pre = work / 'build-preexisting-sitediff-links'
+            shutil.copytree(ctx['builddir'], bdir_pre)
+            (bdir_pre / 'site_diff').mkdir(parents=True)
+            (bdir_pre / 'site_diff' / 'git-fetch').symlink_to(target_bare)
+            (bdir_pre / 'site_diff' / 'diff_from_official').symlink_to(ext_dir)
+            res_pre = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(main_only),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_pre)],
                 env=env, capture_output=True, text=True,
             )
-            self.assertNotEqual(res3.returncode, 0)
-            self.assertIn('staged source tree must not be a symbolic link', res3.stderr)
+            self.assertEqual(res_pre.returncode, 0, res_pre.stdout + '\n' + res_pre.stderr)
+            self.assertTrue((bdir_pre / 'site_diff' / 'git-fetch').is_symlink())
+            self.assertTrue((bdir_pre / 'site_diff' / 'diff_from_official').is_symlink())
+            self.assertEqual(self._snapshot_git_repo(target_bare), bare_before)
             self.assertEqual([p.name for p in ext_dir.iterdir()], ['sentinel.txt'])
+            self.assertEqual(list(bdir_pre.glob('.site_diff.*')), [])
 
             # 4. Build directory itself linked to a Git repository root is refused.
             main_only_before = self._snapshot_git_repo(main_only)
@@ -1690,6 +1722,506 @@ class LocalDiffUnitTests(unittest.TestCase):
             )
             self.assertEqual(res5.returncode, 0, res5.stdout + '\n' + res5.stderr)
             self.assertTrue((real_bdir / 'diff_from_official' / 'difference.html').is_file())
+            self.assertEqual(list(real_bdir.glob('.site_diff.*')), [])
+
+    def _make_worktree_with_edit_and_staged_file(
+        self, repo: Path, wt_path: Path, branch_name: str, token: str
+    ) -> dict:
+        git_env = _clean_git_env()
+        git_env.update({
+            'GIT_AUTHOR_NAME': 'Test Bot',
+            'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+            'GIT_COMMITTER_NAME': 'Test Bot',
+            'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+        })
+        wt_path.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ['git', '-C', str(repo), 'worktree', 'add', '-q',
+             '-b', branch_name, str(wt_path), 'main'],
+            env=git_env, check=True,
+        )
+        # Ensure chapters/01.xml exists and carries an uncommitted edit.
+        chap = wt_path / 'chapters' / '01.xml'
+        orig = chap.read_text(encoding='utf-8')
+        edited = orig.replace('</chapter>', f'  <para>{token}</para>\n</chapter>', 1)
+        chap.write_text(edited, encoding='utf-8')
+        # Also stage a brand-new file that is not in any commit.
+        staged = wt_path / 'staged-work.txt'
+        staged_text = f'staged-{token}\n'
+        staged.write_text(staged_text, encoding='utf-8')
+        subprocess.run(
+            ['git', '-C', str(wt_path), 'add', 'staged-work.txt'],
+            env=git_env, check=True,
+        )
+        return {
+            'path': wt_path,
+            'chap_bytes': chap.read_bytes(),
+            'staged_bytes': staged.read_bytes(),
+            'git_file_bytes': (wt_path / '.git').read_bytes(),
+            'wt_real': os.path.realpath(str(wt_path)),
+        }
+
+    def _assert_worktree_intact(self, repo: Path, info: dict, msg: str = '') -> None:
+        wt_path = info['path']
+        self.assertTrue(wt_path.is_dir(), f'{msg}: worktree directory missing: {wt_path}')
+        self.assertTrue((wt_path / '.git').is_file(), f'{msg}: worktree .git file missing: {wt_path}')
+        self.assertEqual((wt_path / '.git').read_bytes(), info['git_file_bytes'], msg)
+        self.assertEqual((wt_path / 'chapters' / '01.xml').read_bytes(), info['chap_bytes'], msg)
+        self.assertEqual((wt_path / 'staged-work.txt').read_bytes(), info['staged_bytes'], msg)
+        porcelain = subprocess.run(
+            ['git', '-C', str(repo), 'worktree', 'list', '--porcelain'],
+            env=_clean_git_env(), check=True, capture_output=True, text=True,
+        ).stdout
+        self.assertIn(f"worktree {info['wt_real']}\n", porcelain, msg)
+        self.assertNotIn('prunable', porcelain, f'{msg}: worktree became prunable:\n{porcelain}')
+
+    def _make_standalone_repo_with_staged_file(self, repo_dir: Path, token: str) -> dict:
+        git_env = _clean_git_env()
+        git_env.update({
+            'GIT_AUTHOR_NAME': 'Test Bot',
+            'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+            'GIT_COMMITTER_NAME': 'Test Bot',
+            'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+        })
+        repo_dir.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['git', 'init', '-q', '-b', 'main', str(repo_dir)],
+                       env=git_env, check=True)
+        (repo_dir / 'committed.txt').write_text(f'committed-{token}\n', encoding='utf-8')
+        subprocess.run(['git', '-C', str(repo_dir), 'add', 'committed.txt'],
+                       env=git_env, check=True)
+        subprocess.run(['git', '-C', str(repo_dir), 'commit', '-q', '-m', 'init'],
+                       env=git_env, check=True)
+        staged = repo_dir / 'staged-only.txt'
+        staged.write_text(f'staged-{token}\n', encoding='utf-8')
+        subprocess.run(['git', '-C', str(repo_dir), 'add', 'staged-only.txt'],
+                       env=git_env, check=True)
+        return {
+            'path': repo_dir,
+            'staged_bytes': staged.read_bytes(),
+            'snapshot': self._snapshot_git_repo(repo_dir),
+        }
+
+    def _assert_standalone_repo_intact(self, info: dict, msg: str = '') -> None:
+        repo_dir = info['path']
+        self.assertTrue((repo_dir / '.git').is_dir(), f'{msg}: .git missing at {repo_dir}')
+        self.assertTrue((repo_dir / 'staged-only.txt').is_file(), f'{msg}: staged file lost at {repo_dir}')
+        self.assertEqual((repo_dir / 'staged-only.txt').read_bytes(), info['staged_bytes'], msg)
+        self.assertEqual(self._snapshot_git_repo(repo_dir), info['snapshot'], msg)
+
+    def test_output_collisions_refuse_and_preserve_edited_worktrees_and_staged_repos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated inner render failure" >&2\nexit 7\n'
+
+            for mode_idx, (mode_label, stub_body) in enumerate((
+                ('passing-render', orig_stub),
+                ('failing-render', failing_stub),
+            )):
+                (ctx['new_tree'] / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+                # External scratch build directory accessed through a symlinked build/ path.
+                ext_scratch = work / f'ext-build-{mode_idx}'
+                shutil.copytree(ctx['builddir'], ext_scratch)
+                bdir = work / f'build-link-{mode_idx}'
+                bdir.symlink_to(ext_scratch)
+
+                # 1. Old side at build/draft, output draft (edited linked worktree).
+                wt_draft = self._make_worktree_with_edit_and_staged_file(
+                    ctx['repo'], bdir / 'draft', f'wt-draft-{mode_idx}', f'draft_edit_{mode_idx}',
+                )
+                shutil.copy2(ctx['new_tree'] / 'cll_build', (bdir / 'draft' / 'cll_build'))
+                (bdir / 'draft' / '.env').write_text('VERSION="colojban-1.3.7+dev"\n', encoding='utf-8')
+                shutil.copytree(ctx['new_tree'] / 'scripts', bdir / 'draft' / 'scripts', dirs_exist_ok=True)
+                shutil.copytree(ctx['new_tree'] / 'xml', bdir / 'draft' / 'xml', dirs_exist_ok=True)
+                wt_draft['chap_bytes'] = (bdir / 'draft' / 'chapters' / '01.xml').read_bytes()
+
+                res_old_eq = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir),
+                     '--only', str(bdir / 'draft'), 'draft', 'draft'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_old_eq.returncode, 0, mode_label)
+                self.assertIn('draft', res_old_eq.stderr, mode_label)
+                self._assert_worktree_intact(ctx['repo'], wt_draft, f'{mode_label} old==out')
+
+                # 2. New side at build/draft, output draft.
+                res_new_eq = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(bdir / 'draft'),
+                     '--builddir', str(bdir),
+                     '--only', 'v1.3.7', 'draft', 'v1.3.7'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_new_eq.returncode, 0, mode_label)
+                self.assertIn('draft', res_new_eq.stderr, mode_label)
+                self._assert_worktree_intact(ctx['repo'], wt_draft, f'{mode_label} new==out')
+
+                # 3. Old side at build/parent_slot/worktree, output parent_slot.
+                wt_nested = self._make_worktree_with_edit_and_staged_file(
+                    ctx['repo'], bdir / 'parent_slot' / 'worktree',
+                    f'wt-nested-{mode_idx}', f'nested_edit_{mode_idx}',
+                )
+                res_contains = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir),
+                     '--only', str(bdir / 'parent_slot' / 'worktree'), 'parent_slot', 'draft'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_contains.returncode, 0, mode_label)
+                self.assertIn('parent_slot', res_contains.stderr, mode_label)
+                self._assert_worktree_intact(ctx['repo'], wt_nested, f'{mode_label} out contains old')
+
+                # 3b. Standalone repositories with staged files at build/draft_repo and
+                #     build/parent_repo/subrepo, plus output colliding with site_diff/* repos.
+                repo_draft = self._make_standalone_repo_with_staged_file(
+                    bdir / 'draft_repo', f'draft_repo_{mode_idx}',
+                )
+                shutil.copytree(ctx['new_tree'] / 'chapters', bdir / 'draft_repo' / 'chapters', dirs_exist_ok=True)
+                shutil.copytree(ctx['new_tree'] / 'xml', bdir / 'draft_repo' / 'xml', dirs_exist_ok=True)
+                repo_draft['snapshot'] = self._snapshot_git_repo(bdir / 'draft_repo')
+                res_repo_draft = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir),
+                     '--only', str(bdir / 'draft_repo'), 'draft_repo', 'draft'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_repo_draft.returncode, 0, mode_label)
+                self.assertIn('draft_repo', res_repo_draft.stderr, mode_label)
+                self._assert_standalone_repo_intact(repo_draft, f'{mode_label} repo old==out')
+
+                repo_nested = self._make_standalone_repo_with_staged_file(
+                    bdir / 'parent_repo' / 'subrepo', f'nested_repo_{mode_idx}',
+                )
+                res_repo_nested = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir),
+                     '--only', 'v1.3.7', 'parent_repo', 'v1.3.7'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_repo_nested.returncode, 0, mode_label)
+                self.assertIn('parent_repo', res_repo_nested.stderr, mode_label)
+                self._assert_standalone_repo_intact(repo_nested, f'{mode_label} repo nested under output')
+
+                for sub_idx, rel_sub in enumerate(('site_diff', 'site_diff/tools', 'site_diff/diff_from_previous')):
+                    bdir_sd = work / f'bdir-sd-out-{mode_idx}-{sub_idx}'
+                    shutil.copytree(ctx['builddir'], bdir_sd)
+                    sd_repo = self._make_standalone_repo_with_staged_file(
+                        bdir_sd / rel_sub, f'sd_out_{mode_idx}_{sub_idx}',
+                    )
+                    res_sd_out = subprocess.run(
+                        ['bash', str(DIFF_OFFICIAL),
+                         '--repo', str(ctx['repo']),
+                         '--new-tree', str(ctx['new_tree']),
+                         '--builddir', str(bdir_sd),
+                         '--only', 'v1.3.7', 'site_diff', 'v1.3.7'],
+                        env=env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(res_sd_out.returncode, 0, mode_label)
+                    self.assertIn('site_diff', res_sd_out.stderr, mode_label)
+                    self._assert_standalone_repo_intact(sd_repo, f'{mode_label} --only site_diff ({rel_sub})')
+
+                # 4. Output lies inside a plain non-Git old comparison directory.
+                plain_old = work / f'plain-old-{mode_idx}'
+                shutil.copytree(ctx['new_tree'], plain_old)
+                shutil.copytree(ctx['builddir'], plain_old / 'subbuild')
+                res_inside = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(plain_old / 'subbuild'),
+                     '--only', str(plain_old), 'inside_out', 'plain'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_inside.returncode, 0, mode_label)
+                self.assertIn('inside_out', res_inside.stderr, mode_label)
+
+                # 5. Final diff_from_previous holding a standalone repo with a staged file,
+                #    and separately an edited linked worktree.
+                bdir_prev_repo = work / f'bdir-prev-repo-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_prev_repo)
+                repo_prev = self._make_standalone_repo_with_staged_file(
+                    bdir_prev_repo / 'diff_from_previous', f'prev_repo_{mode_idx}',
+                )
+                res_prev_repo = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_prev_repo)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_prev_repo.returncode, 0, mode_label)
+                self.assertIn('diff_from_previous', res_prev_repo.stderr, mode_label)
+                self._assert_standalone_repo_intact(repo_prev, f'{mode_label} repo at diff_from_previous')
+                self.assertEqual(list(bdir_prev_repo.glob('.site_diff.*')), [])
+
+                bdir_prev_wt = work / f'bdir-prev-wt-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_prev_wt)
+                wt_prev = self._make_worktree_with_edit_and_staged_file(
+                    ctx['repo'], bdir_prev_wt / 'diff_from_previous',
+                    f'wt-prev-{mode_idx}', f'prev_wt_{mode_idx}',
+                )
+                res_prev_wt = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_prev_wt)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_prev_wt.returncode, 0, mode_label)
+                self.assertIn('diff_from_previous', res_prev_wt.stderr, mode_label)
+                self._assert_worktree_intact(ctx['repo'], wt_prev, f'{mode_label} worktree at diff_from_previous')
+                self.assertEqual(list(bdir_prev_wt.glob('.site_diff.*')), [])
+
+                # 6. Oldest-release mirror path (1.3.2 -> cp -pr to diff_from_previous) also refuses.
+                orig_env_text = (ctx['new_tree'] / '.env').read_text(encoding='utf-8')
+                try:
+                    (ctx['new_tree'] / '.env').write_text('VERSION="colojban-1.3.2"\n', encoding='utf-8')
+                    bdir_mirror_repo = work / f'bdir-mirror-repo-{mode_idx}'
+                    shutil.copytree(ctx['builddir'], bdir_mirror_repo)
+                    repo_mirror = self._make_standalone_repo_with_staged_file(
+                        bdir_mirror_repo / 'diff_from_previous', f'mirror_repo_{mode_idx}',
+                    )
+                    res_mirror = subprocess.run(
+                        ['bash', str(DIFF_OFFICIAL),
+                         '--repo', str(ctx['repo']),
+                         '--new-tree', str(ctx['new_tree']),
+                         '--builddir', str(bdir_mirror_repo)],
+                        env=env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(res_mirror.returncode, 0, mode_label)
+                    self.assertIn('diff_from_previous', res_mirror.stderr, mode_label)
+                    self._assert_standalone_repo_intact(repo_mirror, f'{mode_label} oldest-release mirror')
+                finally:
+                    (ctx['new_tree'] / '.env').write_text(orig_env_text, encoding='utf-8')
+
+            (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+            (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+    def test_private_staging_preserves_site_diff_worktrees_and_repos_on_pass_and_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated inner render failure" >&2\nexit 7\n'
+
+            # 1. Edited linked worktree at build/site_diff on passing, failing, and colliding runs.
+            ext_bdir = work / 'ext-sitediff-wt'
+            shutil.copytree(ctx['builddir'], ext_bdir)
+            bdir_wt = work / 'link-sitediff-wt'
+            bdir_wt.symlink_to(ext_bdir)
+            wt_sitediff = self._make_worktree_with_edit_and_staged_file(
+                ctx['repo'], bdir_wt / 'site_diff', 'wt-sitediff', 'sitediff_unique_edit_token',
+            )
+
+            # Passing --only build/site_diff diff_draft draft
+            res_wt_pass = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_wt),
+                 '--only', str(bdir_wt / 'site_diff'), 'diff_draft', 'draft'],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_wt_pass.returncode, 0, res_wt_pass.stdout + '\n' + res_wt_pass.stderr)
+            self.assertIn(
+                'sitediff_unique_edit_token',
+                (bdir_wt / 'diff_draft' / 'difference.html').read_text(encoding='utf-8'),
+            )
+            self._assert_worktree_intact(ctx['repo'], wt_sitediff, 'passing --only build/site_diff')
+            self.assertEqual(list(ext_bdir.glob('.site_diff.*')), [])
+
+            # Colliding --only build/site_diff site_diff draft must refuse and preserve worktree.
+            res_wt_collide = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_wt),
+                 '--only', str(bdir_wt / 'site_diff'), 'site_diff', 'draft'],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_wt_collide.returncode, 0)
+            self.assertIn('site_diff', res_wt_collide.stderr)
+            self._assert_worktree_intact(ctx['repo'], wt_sitediff, 'colliding --only site_diff')
+            self.assertEqual(list(ext_bdir.glob('.site_diff.*')), [])
+
+            # Failing inner render must also preserve build/site_diff worktree.
+            try:
+                (ctx['new_tree'] / 'cll_build').write_text(failing_stub, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+                res_wt_fail = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_wt),
+                     '--only', str(bdir_wt / 'site_diff'), 'diff_draft_fail', 'draft'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_wt_fail.returncode, 0)
+                self._assert_worktree_intact(ctx['repo'], wt_sitediff, 'failing --only build/site_diff')
+                self.assertEqual(list(ext_bdir.glob('.site_diff.*')), [])
+            finally:
+                (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+            # 2. Standalone repositories with staged files AND edited linked worktrees at
+            #    site_diff, site_diff/tools, and site_diff/diff_from_previous on pass and fail.
+            for slot_idx, rel_slot in enumerate((
+                'site_diff',
+                'site_diff/tools',
+                'site_diff/diff_from_previous',
+            )):
+                for kind in ('repo', 'worktree'):
+                    for mode_label, stub_body, expect_zero in (
+                        ('pass', orig_stub, True),
+                        ('fail', failing_stub, False),
+                    ):
+                        (ctx['new_tree'] / 'cll_build').write_text(stub_body, encoding='utf-8')
+                        (ctx['new_tree'] / 'cll_build').chmod(0o755)
+                        bdir_case = work / f'bdir-slot-{slot_idx}-{kind}-{mode_label}'
+                        shutil.copytree(ctx['builddir'], bdir_case)
+                        slot_path = bdir_case / rel_slot
+                        if kind == 'repo':
+                            info = self._make_standalone_repo_with_staged_file(
+                                slot_path, f'{slot_idx}_{mode_label}',
+                            )
+                        else:
+                            info = self._make_worktree_with_edit_and_staged_file(
+                                ctx['repo'], slot_path,
+                                f'wt-slot-{slot_idx}-{mode_label}',
+                                f'wt_tok_{slot_idx}_{mode_label}',
+                            )
+                        res_slot = subprocess.run(
+                            ['bash', str(DIFF_OFFICIAL),
+                             '--repo', str(ctx['repo']),
+                             '--new-tree', str(ctx['new_tree']),
+                             '--builddir', str(bdir_case)],
+                            env=env, capture_output=True, text=True,
+                        )
+                        tag = f'{rel_slot} ({kind}, {mode_label})'
+                        if expect_zero:
+                            self.assertEqual(
+                                res_slot.returncode, 0,
+                                f'{tag}: {res_slot.stdout}\n{res_slot.stderr}',
+                            )
+                        else:
+                            self.assertNotEqual(res_slot.returncode, 0, tag)
+                        if kind == 'repo':
+                            self._assert_standalone_repo_intact(info, tag)
+                        else:
+                            self._assert_worktree_intact(ctx['repo'], info, tag)
+                        self.assertEqual(list(bdir_case.glob('.site_diff.*')), [], tag)
+
+            (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+            (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+    def test_diff_upstream_refuses_git_repo_or_worktree_at_cleared_build_slots(self):
+        diff_upstream = ROOT / 'scripts' / 'diff_upstream'
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+
+            upstream_src = work / 'upstream-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UPSTREAM').write_text('upstream\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UPSTREAM'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'up'],
+                           env=git_env, check=True)
+
+            caller = work / 'caller-checkout'
+            (caller / 'scripts').mkdir(parents=True)
+            (caller / 'chapters').mkdir(parents=True)
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(caller)],
+                           env=git_env, check=True)
+            shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
+            shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
+                         caller / 'scripts' / 'safe-rm-tree.sh')
+            shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
+                         caller / 'scripts' / 'build-version.sh')
+            shutil.copy2(ROOT / '.env', caller / '.env')
+            (caller / 'chapters' / '01.xml').write_text('<chapter><para>seed</para></chapter>\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(caller), 'add', '.env', 'scripts', 'chapters'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(caller), 'commit', '-q', '-m', 'c1'],
+                           env=git_env, check=True)
+
+            ext_build_1 = work / 'external-upstream-build-1'
+            ext_build_1.mkdir()
+            (caller / 'build').symlink_to(ext_build_1)
+
+            stub_engine = work / 'stub-podman'
+            stub_engine.write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "--version" ]; then echo "podman version 99-stub"; fi\n'
+                'exit 0\n',
+                encoding='utf-8',
+            )
+            stub_engine.chmod(0o755)
+            run_env = _clean_git_env()
+            run_env['CONTAINER_BIN'] = str(stub_engine)
+
+            # 1. Standalone repo with staged file at build/xhtml_no_chunks.
+            repo_slot = self._make_standalone_repo_with_staged_file(
+                ext_build_1 / 'xhtml_no_chunks', 'upstream_xhtml_slot',
+            )
+            res1 = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=run_env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res1.returncode, 0)
+            self.assertIn('xhtml_no_chunks', res1.stderr)
+            self._assert_standalone_repo_intact(repo_slot, 'repo at build/xhtml_no_chunks')
+
+            # 2. Edited linked worktree at build/diff_from_upstream.
+            ext_build_2 = work / 'external-upstream-build-2'
+            ext_build_2.mkdir()
+            (caller / 'build').unlink()
+            (caller / 'build').symlink_to(ext_build_2)
+            wt_slot = self._make_worktree_with_edit_and_staged_file(
+                caller, ext_build_2 / 'diff_from_upstream', 'wt-up-slot', 'up_wt_edit',
+            )
+            res2 = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=run_env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res2.returncode, 0)
+            self.assertIn('diff_from_upstream', res2.stderr)
+            self._assert_worktree_intact(caller, wt_slot, 'worktree at build/diff_from_upstream')
 
     def test_duplicate_or_malformed_version_assignments_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1839,6 +2371,8 @@ class LocalDiffRenderTests(unittest.TestCase):
                                  f'{outname}: {run_diff.stdout}\n{run_diff.stderr}')
                 self.assertFalse((builddir / 'site_diff').exists(),
                                  'temporary site_diff scratch tree was not cleaned up')
+                self.assertEqual(list(builddir.glob('.site_diff.*')), [],
+                                 'temporary .site_diff.* scratch tree was not cleaned up')
                 verify_comparison_outputs(
                     self, builddir, outname, 'v1.3.7', '1.3.7+fixture',
                 )

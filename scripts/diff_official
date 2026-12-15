@@ -317,15 +317,150 @@ newtree="$(realpath -- "$newtree")" || die "cannot resolve --new-tree"
 builddir="$(realpath -m -- "$builddir")" || die "cannot resolve --builddir"
 [ ! -e "$builddir/.git" ] && [ ! -L "$builddir/.git" ] \
   || die "build directory resolves to a Git repository ($builddir); refusing to use it as build output"
+_bdir_anc="$builddir"
+while [ "$_bdir_anc" != "/" ]; do
+  _bdir_anc="$(dirname -- "$_bdir_anc")"
+  if [ -e "$_bdir_anc/.git" ] || [ -L "$_bdir_anc/.git" ]; then
+    case "$builddir" in
+      "$_bdir_anc"/build|"$_bdir_anc"/build/*|"$_bdir_anc"/coverage/build|"$_bdir_anc"/coverage/build/*) ;;
+      *) die "build directory '$builddir' lies inside Git checkout '$_bdir_anc' outside its build/ folder" ;;
+    esac
+    break
+  fi
+done
+unset _bdir_anc
 
 [ -s "$builddir/xhtml_no_chunks/index.html" ] \
   || die "missing $builddir/xhtml_no_chunks/index.html; build xhtml_nochunks first or pass -n to cll_build to skip comparisons"
 
 case "$only_mode:$only_out" in
-  yes:*/*|yes:|yes:.|yes:..|yes:xhtml_no_chunks|yes:site_diff)
+  yes:*/*|yes:|yes:.|yes:..|yes:xhtml_no_chunks|yes:.site_diff.*)
     die "invalid output folder name '$only_out'"
     ;;
 esac
+
+only_old_dir=""
+if [ "$only_mode" = yes ] && [ -d "$only_old" ]; then
+  only_old_dir="$(realpath -- "$only_old")" || die "cannot resolve comparison source '$only_old'"
+  only_old="$only_old_dir"
+fi
+
+tools_input_dir=""
+if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ] && [ -d "$CLL_DIFF_TOOLS_DIR" ]; then
+  tools_input_dir="$(realpath -- "$CLL_DIFF_TOOLS_DIR" 2>/dev/null || true)"
+fi
+
+repo_top_dir=""
+if _rtop="$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null)" && [ -n "$_rtop" ]; then
+  repo_top_dir="$(realpath -- "$_rtop" 2>/dev/null || true)"
+fi
+unset _rtop
+
+repo_git_dir=""
+if _rgit="$(git -C "$repo" rev-parse --git-dir 2>/dev/null)" && [ -n "$_rgit" ]; then
+  case "$_rgit" in
+    /*) ;;
+    *) _rgit="$repo/$_rgit" ;;
+  esac
+  repo_git_dir="$(realpath -- "$_rgit" 2>/dev/null || true)"
+fi
+unset _rgit
+
+repo_common_dir=""
+if _rcom="$(git -C "$repo" rev-parse --git-common-dir 2>/dev/null)" && [ -n "$_rcom" ]; then
+  case "$_rcom" in
+    /*) ;;
+    *) _rcom="$repo/$_rcom" ;;
+  esac
+  repo_common_dir="$(realpath -- "$_rcom" 2>/dev/null || true)"
+fi
+unset _rcom
+
+assert_safe_output_dir() { # <out-name>
+  local out_name="$1"
+  local out_path="$builddir/$out_name"
+  [ ! -L "$out_path" ] \
+    || die "refusing to clear output path '$out_path': path is a symbolic link"
+
+  local out_real="$out_path"
+  if [ -e "$out_path" ]; then
+    out_real="$(realpath -- "$out_path")" \
+      || die "cannot resolve output path '$out_path'"
+    [ "$out_real" = "$out_path" ] \
+      || die "refusing to clear output path '$out_path': resolved path '$out_real' differs"
+  fi
+
+  local in_pair in_label in_dir
+  for in_pair in \
+    "old comparison input:$only_old_dir" \
+    "CLL_DIFF_TOOLS_DIR:$tools_input_dir" \
+    "Git directory:$repo_git_dir" \
+    "Git common directory:$repo_common_dir"
+  do
+    in_label="${in_pair%%:*}"
+    in_dir="${in_pair#*:}"
+    [ -n "$in_dir" ] || continue
+    if [ "$out_real" = "$in_dir" ]; then
+      die "refusing to clear output path '$out_real': it is the $in_label ('$in_dir')"
+    fi
+    case "$in_dir" in
+      "$out_real"/*)
+        die "refusing to clear output path '$out_real': it contains the $in_label ('$in_dir')"
+        ;;
+    esac
+    case "$out_real" in
+      "$in_dir"/*)
+        die "refusing to clear output path '$out_real': it lies inside the $in_label ('$in_dir')"
+        ;;
+    esac
+  done
+
+  for in_pair in \
+    "new comparison tree:$newtree" \
+    "repository:$repo" \
+    "checkout:$repo_top_dir"
+  do
+    in_label="${in_pair%%:*}"
+    in_dir="${in_pair#*:}"
+    [ -n "$in_dir" ] || continue
+    if [ "$out_real" = "$in_dir" ]; then
+      die "refusing to clear output path '$out_real': it is the $in_label ('$in_dir')"
+    fi
+    case "$in_dir" in
+      "$out_real"/*)
+        die "refusing to clear output path '$out_real': it contains the $in_label ('$in_dir')"
+        ;;
+    esac
+    case "$out_real" in
+      "$in_dir"/build/*|"$in_dir"/coverage/build/*) ;;
+      "$in_dir"/*)
+        die "refusing to clear output path '$out_real': it lies inside the $in_label ('$in_dir')"
+        ;;
+    esac
+  done
+
+  if [ -e "$out_real" ]; then
+    local git_entry=""
+    git_entry="$(find -P "$out_real" -name .git -print -quit)" \
+      || die "cannot inspect output path '$out_real' before removal"
+    if [ -n "$git_entry" ]; then
+      die "refusing to clear output path '$out_real': it is or contains a Git repository or worktree ('$git_entry')"
+    fi
+    if [ -d "$out_real" ] \
+      && [ -f "$out_real/HEAD" ] && [ -d "$out_real/objects" ] && [ -d "$out_real/refs" ] \
+      && [ "$(git -C "$out_real" rev-parse --git-dir 2>/dev/null || true)" = "." ]; then
+      die "refusing to clear output path '$out_real': it is a bare Git repository"
+    fi
+  fi
+}
+
+if [ "$only_mode" = yes ]; then
+  assert_safe_output_dir "$only_out"
+else
+  assert_safe_output_dir diff_from_uncll
+  assert_safe_output_dir diff_from_official
+  assert_safe_output_dir diff_from_previous
+fi
 
 if [ "$only_mode" != yes ] && [ -z "${CLL_PREVIOUS_SOURCE:-}" ]; then
   _validated_env_ver=""
@@ -396,19 +531,27 @@ mkdir -p "$builddir"
 builddir_real="$(realpath -- "$builddir")" || die "cannot resolve build directory: $builddir"
 [ ! -e "$builddir_real/.git" ] && [ ! -L "$builddir_real/.git" ] \
   || die "build directory resolves to a Git repository ($builddir_real); refusing to use it as build output"
-work_root="$builddir/site_diff"
-[ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
-mkdir -p "$work_root"
-[ -d "$work_root" ] && [ ! -L "$work_root" ] || die "staging root must be a real directory: $work_root"
-work_root_real="$builddir_real/site_diff"
+work_root=""
+work_root_created=no
 cleanup() {
-  "$safe_rm_tree" --root "$builddir" "$work_root" >/dev/null 2>&1 || true
+  if [ "$work_root_created" = yes ] && [ -n "${work_root:-}" ]; then
+    "$safe_rm_tree" --root "$builddir_real" "$work_root" >/dev/null 2>&1 || true
+  fi
 }
 trap cleanup EXIT
+work_root="$(mktemp -d "$builddir_real/.site_diff.XXXXXXXXXX")" \
+  || die "cannot create private staging directory in $builddir_real"
+[ -d "$work_root" ] && [ ! -L "$work_root" ] \
+  || die "staging root must be a real directory: $work_root"
+work_root_base="$(basename -- "$work_root")"
+work_root_real="$builddir_real/$work_root_base"
+[ "$work_root" = "$work_root_real" ] \
+  || die "staging root path mismatch: $work_root"
+work_root_created=yes
 
 fetch_repo=""
 
-# Create a disposable bare Git store under build/site_diff/git-fetch that
+# Create a disposable bare Git store under $work_root/git-fetch that
 # borrows $repo's existing objects via objects/info/alternates (unless $repo
 # is a partial/promisor clone). When $repo is shallow, copy its shallow graft
 # list into the temporary store so Git does not walk missing parents of
@@ -939,6 +1082,7 @@ PY
   [ -s "$d/build/xhtml_no_chunks/index.html" ] \
     || die "comparison render produced no $d/build/xhtml_no_chunks/index.html for $outname"
 
+  assert_safe_output_dir "$outname"
   "$safe_rm_tree" --root "$builddir" "$builddir/$outname"
   python3 "$tools_dir/docbook-diff.py" finish "$d/build/xhtml_no_chunks/index.html" "$builddir/$outname" \
     --old-label "$oldlabel" --new-label "$newlabel" --assets ../xhtml_no_chunks/ \
@@ -1022,6 +1166,9 @@ else
   esac
 fi
 
+assert_safe_output_dir diff_from_uncll
+assert_safe_output_dir diff_from_official
+assert_safe_output_dir diff_from_previous
 "$safe_rm_tree" --root "$builddir" \
   "$builddir/diff_from_uncll" "$builddir/diff_from_official" "$builddir/diff_from_previous"
 
@@ -1032,6 +1179,7 @@ if [ -n "$prev_rev" ]; then
   make_diff "$prev_rev" diff_from_previous "$prev_label"
 elif [ "$prev_is_oldest" = yes ]; then
   echo "==> [$newlabel] no earlier final release; mirroring diff_from_uncll as diff_from_previous"
+  assert_safe_output_dir diff_from_previous
   cp -pr "$builddir/diff_from_uncll" "$builddir/diff_from_previous"
 else
   die "missing previous release target for diff_from_previous"

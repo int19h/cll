@@ -82,6 +82,43 @@ mkdir -p "$dir/build"
 build_dir="$(realpath "$dir/build")" || die "cannot resolve build directory"
 [ ! -e "$build_dir/.git" ] && [ ! -L "$build_dir/.git" ] \
   || die "$dir/build resolves to a Git repository ($build_dir); refusing to use it as build output"
+_bdir_anc="$build_dir"
+while [ "$_bdir_anc" != "/" ]; do
+  _bdir_anc="$(dirname -- "$_bdir_anc")"
+  if [ -e "$_bdir_anc/.git" ] || [ -L "$_bdir_anc/.git" ]; then
+    case "$build_dir" in
+      "$_bdir_anc"/build|"$_bdir_anc"/build/*|"$_bdir_anc"/coverage/build|"$_bdir_anc"/coverage/build/*) ;;
+      *) die "build directory '$build_dir' lies inside Git checkout '$_bdir_anc' outside its build/ folder" ;;
+    esac
+    break
+  fi
+done
+unset _bdir_anc
+
+assert_safe_build_slot() { # <name-under-build>
+  local slot_name="$1"
+  local slot_path="$build_dir/$slot_name"
+  [ ! -L "$slot_path" ] \
+    || die "refusing to clear '$slot_path': path is a symbolic link"
+  if [ -e "$slot_path" ]; then
+    local git_entry=""
+    git_entry="$(find -P "$slot_path" -name .git -print -quit)" \
+      || die "cannot inspect '$slot_path' before removal"
+    if [ -n "$git_entry" ]; then
+      die "refusing to clear '$slot_path': it is or contains a Git repository or worktree ('$git_entry')"
+    fi
+    if [ -d "$slot_path" ] \
+      && [ -f "$slot_path/HEAD" ] && [ -d "$slot_path/objects" ] && [ -d "$slot_path/refs" ] \
+      && [ "$(git -C "$slot_path" rev-parse --git-dir 2>/dev/null || true)" = "." ]; then
+      die "refusing to clear '$slot_path': it is a bare Git repository"
+    fi
+  fi
+}
+
+for _slot in xhtml_no_chunks xhtml_no_chunks.done cll.xml cll_processed_xhtml.xml diff_from_upstream; do
+  assert_safe_build_slot "$_slot"
+done
+unset _slot
 mounts=(-v "$dir:$dir" -v "$build_dir:$build_dir")
 if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
   && [ -n "$git_common_dir" ]; then
@@ -151,6 +188,10 @@ echo "Upstream is at $upstream_sha."
 
 # ---- build local single-page HTML (fresh) ----
 echo "Building this tree's xhtml-no-chunks in the container ..."
+for _slot in xhtml_no_chunks xhtml_no_chunks.done cll.xml cll_processed_xhtml.xml diff_from_upstream; do
+  assert_safe_build_slot "$_slot"
+done
+unset _slot
 "$safe_rm_tree" --root "$dir/build" "$dir/build/xhtml_no_chunks" "$dir/build/xhtml_no_chunks.done" \
        "$dir/build/cll.xml" "$dir/build/cll_processed_xhtml.xml"
 in_container "./cll_build -n -T xhtml_nochunks" || die "local build failed"

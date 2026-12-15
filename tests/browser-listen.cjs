@@ -291,7 +291,9 @@ async function wordCards(browser, root, output) {
     console.log('The cmevla card has the head line without a button');
     await page.keyboard.press('Escape');
 
-    // The mouse can reach the button, and a click keeps the card open.
+    // The mouse can reach the button, and a click keeps the card open. A word
+    // that has keyboard focus keeps hover cards closed, so clear the focus.
+    await page.evaluate(() => document.activeElement.blur());
     await page.mouse.move(2, 2);
     await klama.hover();
     await card.waitFor();

@@ -11,8 +11,9 @@
 module HtmlExampleAudio
   FOLDER = 'assets/media/examples'
   XHTML = 'http://www.w3.org/1999/xhtml'
-  # The label of a numbered example: "Example 12.56." with any spaces.
-  LABEL = /\AExample[[:space:]]+([0-9A-Z]+\.[0-9]+)\.?\z/
+  # The label of a numbered example, "Example 12.56.", with any spaces. The
+  # book's examples have no title text; a DocBook title would follow the label.
+  LABEL = /\AExample[[:space:]]+([0-9A-Z]+\.[0-9]+)\.(?:[[:space:]]|\z)/
 
   module_function
 

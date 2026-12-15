@@ -38,7 +38,7 @@ const focused = element => element.evaluate(node => document.activeElement === n
 
 // Find a page of the section form with recorded examples.
 async function examplePage(page, root) {
-  for (const name of ['section-language-boundaries.html']) {
+  for (const name of ['chapter-language-boundaries.html', 'section-language-boundaries.html']) {
     const response = await page.goto(new URL(name, root).href).catch(() => null);
     if (response?.ok() && await page.locator('div.example[data-audio]').count()) return page.url();
   }

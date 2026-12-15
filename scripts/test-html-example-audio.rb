@@ -33,15 +33,17 @@ class HtmlExampleAudioTest < Minitest::Test
     body = example("Example 4.1. ", id: 'one') +
            example("Example 4.2. ", classes: 'example interlinear-gloss-example', id: 'two') +
            example('Example 2.1.', id: 'none') +
-           example('Example A.1.', id: 'appendix')
-    count, marked = marks(body, %w[4.1.ogg 4.2.ogg A.1.ogg 9.9.ogg])
-    assert_equal 3, count
-    assert_equal [%w[one 4.1.ogg], %w[two 4.2.ogg], %w[appendix A.1.ogg]], marked
+           example('Example A.1.', id: 'appendix') +
+           example('Example 4.3. Word cells', id: 'titled')
+    count, marked = marks(body, %w[4.1.ogg 4.2.ogg 4.3.ogg A.1.ogg 9.9.ogg])
+    assert_equal 4, count
+    assert_equal [%w[one 4.1.ogg], %w[two 4.2.ogg], %w[appendix A.1.ogg], %w[titled 4.3.ogg]], marked
   end
 
   def test_ignores_other_titles_and_blocks
     body = example('Table 4.1.', id: 'table') +
            example('Example 4.1 and more', id: 'prose') +
+           example('Example 4.1.2.', id: 'deeper') +
            %(<div class="informalexample" id="informal"><div class="example-title">Example 4.1.</div></div>) +
            %(<div class="examples" id="plural"><div class="example-title">Example 4.1.</div></div>)
     count, marked = marks(body, %w[4.1.ogg])

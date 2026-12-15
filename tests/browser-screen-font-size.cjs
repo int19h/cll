@@ -43,7 +43,9 @@ function readSizes({scope, rules, requiredSelectors}) {
     for (const pseudo of ['::before', '::after']) {
       const style = getComputedStyle(node, pseudo);
       const content = style.content;
-      if (content === 'none' || content === 'normal' || /^(?:""|'')(?:\s*\/.*)?$/.test(content)) continue;
+      // Generated content with no glyph, such as the zero-width break point
+      // of a large text size (issue #479), has no text size to compare.
+      if (content === 'none' || content === 'normal' || /^(?:"[\s\u200B]*"|'[\s\u200B]*')(?:\s*\/.*)?$/.test(content)) continue;
       if (style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) > 0) {
         add(node, index, pseudo, style, true);
       }
@@ -84,8 +86,10 @@ function compareSizes(readings) {
     }
   }
   for (const width of widths) {
+    // At the phone width, a 20px default is a large text size, and the title
+    // page heading shrinks to fit the column.
     compare(readings.get(`16/${width}`), readings.get(`20/${width}`), 20 / 16,
-      `at ${width}px with a 16px → 20px reader default`);
+      `at ${width}px with a 16px → 20px reader default`, width === phoneWidth);
   }
   for (const readerSize of readerSizes) {
     for (const width of widths.slice(1)) {

@@ -65,7 +65,7 @@ module HtmlFormat
   # and from the comparison-page style.
   EXCLUSION_TAGS = %w[br h3 hr].freeze
   EXCLUSION_CLASSES = %w[
-    display-none example-break guibutton math-nobreak
+    display-none example-break guibutton large-text-break math-nobreak
     reading-bar reading-chapter-toggle reading-contents-layout reading-end-links reading-entry reading-icon
     reading-menu-link reading-middle reading-more-menu reading-more-toggle reading-nav
     reading-option reading-popover reading-popover-head reading-quiet reading-right

@@ -25,4 +25,31 @@
       Excellent Good        Fair         Poor     Awful
     </literallayout>
   </section>
+  <section xml:id="section-page-width-large-text">
+    <!-- Large text (issue #479). At 390 px with 32 px text, each item needs
+         one rule of html-layout.css. The heading needs the break after its
+         label "3.3.", and the index term and the first paragraph need the
+         breaks after their slashes (.large-text-break). The formula with text
+         attached needs .math-keep to wrap. The name in code has no break
+         point, so it needs overflow-wrap. The glossary of this build needs
+         one column. At 325 px with 32 px text, the badge "Established usage"
+         of the two status notes needs the narrower note margin, and the note
+         in the list item also needs to move back over the list's indent. -->
+    <title>Quantification abstractions</title>
+    <indexterm type="general"><primary>Predication/sentence/abstraction</primary></indexterm>
+    <para>The terms predication/sentence/abstraction share one slash list.</para>
+    <para>The place <place>x4</place>/destination-of-the-whole-route comes last.</para>
+    <para>The HTML build sets <literal>CLL_LARGE_TEXT_BREAKS</literal> for these break points.</para>
+    <para role="status-note" condition="status:de-facto">
+      A status note outside a list.
+    </para>
+    <orderedlist>
+      <listitem>
+        <para>A list item with a note.</para>
+        <para role="status-note" condition="status:de-facto">
+          A status note inside a list item.
+        </para>
+      </listitem>
+    </orderedlist>
+  </section>
 </chapter>

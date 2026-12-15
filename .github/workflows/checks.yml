@@ -121,7 +121,7 @@ jobs:
           comparison=build/width-comparison
           python3 scripts/test-local-diff.py --fixture-builddir build --outname width-comparison
           for browser in chromium webkit; do
-            CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,390,513 \
+            CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,390,513,325@32,390@32 \
               build/xhtml_no_chunks build/xhtml_section_chunks \
               "$comparison"/difference{,_prefixed}.html
             node tests/browser-local-comparison.cjs "$browser" \
@@ -308,6 +308,7 @@ jobs:
           ruby scripts/test-html-format.rb
           ruby scripts/test-html-table-spans.rb
           ruby scripts/test-html-link-previews.rb
+          ruby scripts/test-html-large-text-breaks.rb
       - name: Gloss column lint self-test
         run: ruby scripts/test-lint-gloss-columns.rb
       - name: Interlinear gloss columns

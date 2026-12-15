@@ -190,6 +190,120 @@ async function keepsPlace(page) {
   await page.getByRole('button', {name: 'Reset text width'}).click();
   await same('Reset');
   assert.equal(await bodyWidth(page), 38 * em + 'px');
+  // Each change of a run aims at the place where the run started, so the
+  // rounding of the scroll position does not add up: after twenty more
+  // changes the paragraph is less than a pixel from its first place.
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press(i < 10 ? 'ArrowRight' : 'ArrowLeft');
+    await nextFrames(page);
+    await page.waitForTimeout(100);
+    const {top} = await place();
+    assert.ok(Math.abs(top - before.top) < 1, `change ${i + 1} of twenty: the paragraph moved from ${before.top} to ${top}`);
+  }
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+  // A scroll by the reader starts a new run: the next change keeps the new
+  // place and does not pull the page back to the old one.
+  await page.keyboard.press('ArrowRight');
+  await nextFrames(page);
+  await page.waitForTimeout(100);
+  const start = await page.evaluate(() => scrollY);
+  await page.mouse.move(5, 600);
+  await page.mouse.wheel(0, 400);
+  await page.waitForFunction(() => new Promise(done => {
+    const start = scrollY;
+    requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === start)));
+  }));
+  // The new place must be away from the old one, or a run that never ends
+  // would pass. Near the end of the page no paragraph may be left below, so
+  // take the nearest one above.
+  await page.evaluate(([bar, start]) => {
+    delete document.querySelector('[data-place-probe]').dataset.placeProbe;
+    const shown = [...document.querySelectorAll('main p')].filter(node => node.getClientRects().length);
+    const away = node => Math.abs(scrollY + node.getBoundingClientRect().top - bar - 4 - start) > 40;
+    const node = shown.find(node => node.getBoundingClientRect().top > bar + 40 && away(node)) ??
+      shown.findLast(node => node.getBoundingClientRect().top < bar - 40 && away(node));
+    node.dataset.placeProbe = '';
+    scrollBy(0, node.getBoundingClientRect().top - bar - 4);
+  }, [bar, start]);
+  await nextFrames(page);
+  await page.waitForTimeout(100);
+  const moved = await place();
+  const scrolled = await page.evaluate(() => scrollY);
+  assert.ok(Math.abs(scrolled - start) > 40, `the reader's scroll must move the page from ${start}, not to ${scrolled}`);
+  await page.keyboard.press('ArrowLeft');
+  await nextFrames(page);
+  await page.waitForTimeout(100);
+  const kept = await place();
+  assert.ok(Math.abs(kept.top - moved.top) < 1, `after a scroll: the paragraph moved from ${moved.top} to ${kept.top}`);
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
+  // The element that the page keeps in place: the first small element under
+  // the bar, found as theme.js finds it.
+  const markAnchor = () => page.evaluate(() => {
+    delete document.querySelector('[data-place-probe]')?.dataset.placeProbe;
+    const top = document.getElementById('reading-bar').getBoundingClientRect().bottom + 1;
+    const column = document.body.getBoundingClientRect();
+    for (let y = top; y < innerHeight * 2 / 3; y += 12) {
+      for (const share of [0.5, 0.25, 0.1]) {
+        for (const node of document.elementsFromPoint(column.left + column.width * share, y)) {
+          if (node === document.body || node === document.documentElement) break;
+          if (node.closest('#reading-bar, .reading-popover')) continue;
+          if (node.getBoundingClientRect().height < innerHeight / 2) {
+            node.dataset.placeProbe = '';
+            return true;
+          }
+        }
+      }
+    }
+    throw new Error('no element under the bar');
+  });
+  const change = async (key) => {
+    if (!(await slider.isVisible())) await widthToggle(page).click();
+    await slider.focus();
+    await page.keyboard.press(key);
+    await nextFrames(page);
+    await page.waitForTimeout(100);
+  };
+  // The anchor of a run disappears between two changes: a new run starts
+  // and keeps the place of a new anchor.
+  await markAnchor();
+  await page.evaluate(() => {
+    const node = document.querySelector('[data-place-probe]');
+    node.dataset.hiddenProbe = '';
+    node.style.display = 'none';
+  });
+  await nextFrames(page);
+  await markAnchor();
+  const shown = await place();
+  await change('ArrowRight');
+  const afterHidden = await place();
+  assert.ok(Math.abs(afterHidden.top - shown.top) < 1, `after the anchor went away: the paragraph moved from ${shown.top} to ${afterHidden.top}`);
+  await page.evaluate(() => {
+    const node = document.querySelector('[data-hidden-probe]');
+    node.style.removeProperty('display');
+    delete node.dataset.hiddenProbe;
+  });
+  // A resize that narrows the column reflows the text and moves the place.
+  // WebKit keeps scrollY, but the next change keeps the place shown after
+  // the resize, not the one before it.
+  await change('End');
+  const column = () => page.evaluate(() => document.body.getBoundingClientRect().width);
+  const wide = await column();
+  const size = page.viewportSize();
+  await page.setViewportSize({width: 700, height: 900});
+  await nextFrames(page);
+  await page.waitForTimeout(100);
+  assert.ok(await column() < wide - 40, `the resize must narrow the column from ${wide} px`);
+  await markAnchor();
+  const resized = await place();
+  await change('ArrowLeft');
+  const afterResize = await place();
+  assert.ok(Math.abs(afterResize.top - resized.top) < 1, `after a resize: the paragraph moved from ${resized.top} to ${afterResize.top}`);
+  await page.setViewportSize(size);
+  await nextFrames(page);
+  if (!(await slider.isVisible())) await widthToggle(page).click();
+  await page.getByRole('button', {name: 'Reset text width'}).click();
+  await nextFrames(page);
+  assert.equal(await bodyWidth(page), 38 * em + 'px');
   await page.keyboard.press('Escape');
   await page.evaluate(() => delete document.querySelector('[data-place-probe]').dataset.placeProbe);
 }

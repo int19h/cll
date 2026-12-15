@@ -327,7 +327,8 @@ def prose_citations(node, name, number, failures):
 
 
 TITLE_NUMBER = re.compile(r"^(?:(?:Chapter|Appendix|Part) )?(?:[0-9]+|[A-Z])(?:\.[0-9]+)*\. ")
-TITLE_CONTROLS = {'reading-quiet', 'reading-direction'}
+# The zero-width break after a heading label (issue #479) is presentation.
+TITLE_CONTROLS = {'reading-quiet', 'reading-direction', 'large-text-break'}
 TITLE_ALIASES = {'Title page', 'Title page and full contents', 'Start of chapter'}
 
 

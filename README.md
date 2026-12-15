@@ -67,10 +67,11 @@ Offline reading:
 
 Known problems:
 
-- With a large default text size, some pages are wider than a phone screen, and the page moves sideways.
-  The title page does this at 125% and above (tested up to 200%).
-  An index page and some pages of the chapter on dialects do it at 175% and 200%.
-  A smaller text size avoids it.
+- With a large default text size on a phone, the HTML book uses a narrow layout. This happens when the screen is narrower than 20 times the default text size, for example a 390 px screen with text of 20 px or more.
+  In the narrow layout, a heading can put its number on a line of its own, and words joined by a slash can wrap after the slash.
+  A word that is wider than its line breaks between two letters.
+  The glossary uses one column instead of two. On a wider screen it keeps two columns.
+  Tables keep their words whole and scroll sideways.
 - Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
 - The play buttons have no visible focus ring, and a screen reader does not say what they play.
 - In the single-page form without JavaScript, the contents panel stays open after you follow a link in it. Close it with its close button or the Escape key.

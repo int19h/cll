@@ -33,6 +33,12 @@ unless book_title.empty?
   HtmlLinkPreviews.add!($document, book_title)
 end
 
+# Only the HTML editions show these break points (issue #479).
+if ENV['CLL_LARGE_TEXT_BREAKS'] == 'yes'
+  require "#{mydir}/html_large_text_breaks.rb"
+  HtmlLargeTextBreaks.add!($document)
+end
+
 mode = ENV.fetch('CLL_HTML_FORMAT', 'pretty')
 unless %w[pretty none].include?(mode)
   warn "CLL_HTML_FORMAT must be pretty or none, not #{mode}"

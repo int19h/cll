@@ -8,7 +8,12 @@ const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 // The browser's default text size. WIDTH@SIZE checks a page at WIDTH px with
 // a default text size of SIZE px, as on a phone with a larger text size
 // (issue #479). Chromium sets that size through the DevTools protocol.
-// Playwright cannot set it in WebKit, so WebKit skips those passes.
+// Playwright cannot set it in WebKit, so WebKit skips those passes. The
+// large-text rules of the stylesheet apply only on a screen narrower than
+// 20em, that is, when WIDTH < 20 * SIZE. At 340@17, 360@18 or 390@19 the
+// page keeps its default layout, with the glossary in two columns, and the
+// split-word check can report words that also break on main there. Its
+// promise holds only for passes inside the large-text rules.
 const DEFAULT_FONT_SIZE = 16;
 const USAGE = 'Usage: node tests/browser-page-width.cjs WIDTH[@SIZE][,WIDTH[@SIZE]...] HTML-DIRECTORY|HTML-FILE [...]';
 
@@ -16,8 +21,11 @@ const USAGE = 'Usage: node tests/browser-page-width.cjs WIDTH[@SIZE][,WIDTH[@SIZ
 // would fit its line on its own. The page gives such words a break point
 // beside them: after a heading label such as "Chapter 10.", and after a
 // slash (issue #479). The check measures the run that holds the word, up to
-// a space, a hyphen or a slash, so that a run with no such break point, such
-// as a long name in code, can still break where it must. No word of the
+// a space or a hyphen within its text node, so that a run with no such break
+// point, such as a long name in code, can still break where it must. A
+// no-break space joins its run, and so does a slash: the browser does not
+// break after a slash that a letter follows, so a break point after a slash
+// is the build's span, which ends the text node. No word of the
 // book title may break. Hyphenation also puts a word on two lines, so the
 // check turns it off while it measures. Tables, examples and other boxes
 // that scroll keep their words whole and are skipped.
@@ -26,7 +34,7 @@ function splitWords() {
   off.textContent = '* { hyphens: manual !important; -webkit-hyphens: manual !important; }';
   document.head.append(off);
   const skip = 'table, div.example, div.informaltable, div.table, .simplelist-scroll, .literallayout, pre, .word-card, math';
-  const edge = /[\s\-\u2010-\u2015/]/u;
+  const edge = /[ \t\n\r\f\-\u2010-\u2015]/u;
   const split = [];
   const range = document.createRange();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -49,10 +49,28 @@ class HtmlLargeTextBreaksTest < Minitest::Test
     assert_equal %(<p>point of #{RUN}view/#{BREAK}in-</span>frame-of-reference here</p>), out
   end
 
-  def test_slashes_left_alone
-    count, out = run_breaks(%(<p>1/2, and / or, a//b, see https://example.org/a/b, end/</p>))
-    assert_equal 0, count
-    assert_equal %(<p>1/2, and / or, a//b, see https://example.org/a/b, end/</p>), out
+  # Each input has its own document, so that one guard cannot hide
+  # another: an address in the same text node would turn off every break
+  # in that node.
+  LEFT_ALONE = {
+    'a number' => '1/2',
+    'a slash after a space' => 'and /or',
+    'a slash after a slash' => 'a//b',
+    'a slash that starts the text' => '/usr',
+    'a slash that ends the text' => 'end/',
+    'a slash before a space' => 'either/ or',
+    'a slash before a dash' => "this/\u2014that",
+    'an address' => 'see https://example.org/a/b',
+    'a no-break space after a number' => "Chapter\u00A010",
+    'a no-break space after a label, before a dash' => "No.\u00A0\u2014 one"
+  }.freeze
+
+  def test_slashes_and_spaces_left_alone
+    LEFT_ALONE.each do |name, text|
+      count, out = run_breaks(%(<p>#{text}</p>))
+      assert_equal 0, count, name
+      assert_equal %(<p>#{text}</p>), out, name
+    end
   end
 
   def test_skipped_boxes

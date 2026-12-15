@@ -380,7 +380,10 @@ async function glossary(browser, root) {
     // A recording that does not load disables its button.
     await page.route('**/assets/media/vreji/bapli.mp3', route => route.abort('internetdisconnected'));
     const lost = page.locator('#valsi-bapli').getByRole('button', {name: 'Listen to bapli', exact: true});
-    await lost.click();
+    // WebKit reports an empty box for the first entry of a glossary column,
+    // which Playwright treats as hidden, so press the button from the keyboard.
+    await tabTo(page, lost);
+    await page.keyboard.press('Enter');
     await page.waitForFunction(node => node.disabled, await lost.elementHandle(), {timeout: 10000});
     assert.equal(await lost.getAttribute('title'), 'Recording not available');
     assert.equal(await lost.getAttribute('aria-pressed'), 'false');
@@ -398,6 +401,9 @@ async function singlePage(browser, single) {
     assert.equal(await page.locator('button.cll-tool, button.tutci').count(), 0, 'the one-page form has listen buttons');
     assert.equal(await page.locator('[data-audio]').count(), 0, 'the one-page form has recording marks');
     const klama = page.locator('a.glossterm[href$="#valsi-klama"]').first();
+    // Scroll first: a scroll after the focus would close the pending card.
+    await klama.scrollIntoViewIfNeeded();
+    await frames(page);
     await keyboardFocus(page, klama);
     const card = dialog(page);
     await card.waitFor();

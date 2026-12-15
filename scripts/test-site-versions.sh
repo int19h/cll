@@ -146,10 +146,14 @@ EOF
 cat > "$w/scripts/check-site-width.sh" <<'EOF'
 #!/bin/bash
 set -euo pipefail
-echo "width $3" >> "$LOG/events"
+kind=width
+if [ "$1" = --comparisons ]; then kind=width-comparisons; shift; fi
+echo "$kind $3" >> "$LOG/events"
 book="$2/$3"
-test -s "$book/xhtml_section_chunks/index.html"
-test -s "$book/xhtml_no_chunks/index.html"
+if [ "$kind" = width ]; then
+  test -s "$book/xhtml_section_chunks/index.html"
+  test -s "$book/xhtml_no_chunks/index.html"
+fi
 for comparison in diff_from_official diff_from_uncll diff_from_previous; do
   for page in "$book/$comparison/"difference{,_prefixed}.html; do
     test -s "$page"
@@ -260,8 +264,10 @@ run_bv() {
   ( cd "$w" && PATH="$w/bin:$PATH" REL="$w/rel" LOG="$w/log" GITHUB_REPOSITORY=o/r BASELINE_COMMIT=b \
       CLL_WIDTH_CHECKER=stub.cjs FORCE_REBUILD="${1:-false}" bash scripts/build-versions.sh versions.tsv origin/baseline "$w/out" ) > "$w/log/run" 2>&1
 }
-printf '1.3.5\tedition/1.3.5\thtml\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/no-width.tsv"
-eq "published HTML and source-built PDF-only skip browser setup" false "$(prepare_width no-width.tsv)"
+printf '1.3.6-rc1\tedition/1.3.6-rc1\tpdf-weasyprint\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/no-width.tsv"
+eq "published and source-built PDF-only versions skip browser setup" false "$(prepare_width no-width.tsv)"
+printf '1.3.5\tedition/1.3.5\thtml\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/published-width.tsv"
+eq "published HTML needs browser setup for its comparison pages" true "$(prepare_width published-width.tsv)"
 eq "source-built HTML needs browser setup" true "$(prepare_width versions.tsv)"
 if SITE_RELEASES_JSON="$w/releases.json" run_bv; then
   echo "ok   build-versions.sh runs with the prepared snapshot"
@@ -271,8 +277,10 @@ else
   fails=$((fails + 1))
 fi
 checked_versions=$'width 1.3.6-rc2\nwidth 1.3.6\nwidth 1.3.7'
-eq "checks source-built HTML versions and skips published versions" \
+eq "checks source-built HTML versions in full" \
   "$checked_versions" "$(grep '^width ' "$w/log/events" || true)"
+eq "checks only the comparison pages of published HTML versions" \
+  "width-comparisons 1.3.5" "$(grep '^width-comparisons ' "$w/log/events" || true)"
 eq "order, formats and previous final release" \
 "1.3.5 formats=html,epub,pdf prev= label= diffs_only=1|1.3.6-rc1 formats=pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=1|1.3.6-rc2 formats=html,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.6 formats=html,epub,pdf,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.7 formats=html prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" \
   "$(paste -sd'|' "$w/log/build-site")"
@@ -312,6 +320,8 @@ run_bv
 eq "second run restores everything from the cache" "" "$(cat "$w/log/build-site")"
 eq "checks the same source-built HTML on cache hits" \
   "$checked_versions" "$(grep '^width ' "$w/log/events" || true)"
+eq "checks the published comparison pages on cache hits" \
+  "width-comparisons 1.3.5" "$(grep '^width-comparisons ' "$w/log/events" || true)"
 assembled="$t/assembled"
 mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"
@@ -329,6 +339,18 @@ eq "assembly changes only the version page head" yes \
 bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
   'Read or download version 1.3.5.'
+# A published version's comparison pages pass the width check too. A
+# failure stops the run before any release or cache write.
+: > "$w/log/events"; : > "$w/log/gh"
+if FAIL_WIDTH=1.3.5 run_bv; then
+  echo "FAIL a wide published comparison page must stop the run"; fails=$((fails + 1))
+else
+  echo "ok   a wide published comparison page stops the run"
+fi
+eq "failed published comparison check runs no other check" "width-comparisons 1.3.5" "$(cat "$w/log/events")"
+eq "failed published comparison check writes no release or cache asset" "" "$(cat "$w/log/gh")"
+eq "failed published comparison check names the version" 1 \
+  "$(grep -c '::error::\[1.3.5\] phone-width check failed' "$w/log/run")"
 # Edition labels do not depend on publication tags. Reject bad metadata
 # even when a cache entry exists, before any release or cache write.
 eq "edition rows pass their exact versions to every build" \

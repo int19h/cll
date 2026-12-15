@@ -3454,6 +3454,105 @@ def reading_bar(page, title):
     return head + contents + '</body>' + tail
 
 
+# Wide content on a comparison page (issue #486). A comparison page loads
+# the final.css of its own release, and releases before the fix for issue
+# #468 let some content run past the text column: a long line in a pre
+# (the PEG grammar listing reached 9,232 px), a literallayout line, a
+# standalone simplelist table, a Lojban phrase kept on one line by
+# .foreignphrase { white-space: nowrap }, and a long unbroken run of
+# change marks, such as "[+]" before a long word in a heading. The page
+# therefore carries the book's own rules for such content (see
+# assets/css/html-layout.css on main): wide blocks scroll inside their own
+# box, and prose can break. contain_wide_content also adds the book's
+# simplelist-scroll box where the release's HTML has none. The rules come
+# after final.css, so they win over a release rule of the same weight.
+# Inside tables, examples and the other scroll boxes nothing changes: those
+# already scroll, and their column widths stay those of the release.
+WIDE_BOXES = ('table, div.example, div.informaltable, div.table, .simplelist-scroll, '
+              '.literallayout > p, pre, .word-card')
+LAYOUT_STYLE = '''<style id="diff-layout-style">
+@media screen {
+  .simplelist-scroll,
+  .literallayout > p,
+  pre {
+    overflow-x: auto;
+  }
+  /* Keep the table's usual spacing outside the scroll box. */
+  .simplelist-scroll { margin-bottom: 0.4em; }
+  .simplelist-scroll > table { margin-bottom: 0; }
+  /* Prose can break inside a Lojban phrase and inside a run of change
+     marks. Older releases set nowrap on every .foreignphrase; the book
+     no longer does. */
+  .foreignphrase:not(:is(%(boxes)s) *) {
+    white-space: inherit;
+  }
+  span:is(.added, .deleted):not(:is(%(boxes)s) *) {
+    overflow-wrap: anywhere;
+  }
+}
+@media print {
+  .simplelist-scroll { display: contents; }
+}
+</style>''' % {'boxes': WIDE_BOXES}
+
+
+class _SimplelistWalk(_Offsets):
+    """Spans of the standalone simplelist tables of a page.
+
+    A simplelist table inside another table, an example, a formal or
+    informal table, or a simplelist-scroll box already scrolls with that
+    box, as in the book's own HTML build (issue #468).
+    """
+
+    BOXES = frozenset(('example', 'informaltable', 'table', 'simplelist-scroll'))
+
+    def __init__(self, page):
+        super().__init__(page)
+        self.spans = []
+        self._stack = []  # (tag, inside a box, start of a table to wrap)
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in ('div', 'table'):
+            return
+        classes = set((dict(attrs).get('class') or '').split())
+        boxed = bool(self._stack) and self._stack[-1][1]
+        start = None
+        if tag == 'table' and 'simplelist' in classes and not boxed:
+            start = self.open_start()
+        self._stack.append((tag, boxed or tag == 'table' or
+                            (tag == 'div' and bool(classes & self.BOXES)), start))
+
+    def handle_startendtag(self, tag, attrs):
+        # An empty <div/> opens and closes nothing.
+        pass
+
+    def handle_endtag(self, tag):
+        if tag not in ('div', 'table'):
+            return
+        while self._stack:
+            open_tag, _, start = self._stack.pop()
+            if open_tag == tag:
+                if start is not None:
+                    self.spans.append((start, self.close_end()))
+                return
+
+
+def contain_wide_content(page):
+    """Give the page the book's rules for wide content (issue #486): put
+    each standalone simplelist table in a simplelist-scroll box, and add
+    LAYOUT_STYLE at the end of the head. A table that is already in a box
+    is left as it is, so a page of a release with these boxes is unchanged
+    apart from the style."""
+    walk = _SimplelistWalk(page)
+    walk.feed(page)
+    walk.close()
+    page = _apply_edits(page, [(s, e, '<div class="simplelist-scroll">%s</div>' % page[s:e])
+                               for s, e in walk.spans])
+    if '</head>' not in page:
+        sys.exit('docbook-diff finish: no </head> in the page')
+    return page.replace('</head>', LAYOUT_STYLE + '</head>', 1)
+
+
 def finish(argv):
     """docbook-diff.py finish BUILT_INDEX OUT_DIR --old-label X --new-label Y
     [--assets PREFIX] [--stats FILE]
@@ -3505,6 +3604,7 @@ def finish(argv):
         sys.exit('docbook-diff finish: no <body> in %s' % a.index)
     page = mark_rows(mark_toc(page, sections), added_rows)
     page = reading_bar(page, 'Changes from %s to %s' % (a.old_label, a.new_label))
+    page = contain_wide_content(page)
     out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'difference.html').write_text(page, encoding='utf-8')

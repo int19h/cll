@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Fail on missing gloss cells and misplaced glosses for structural words.
+# Fail on mismatched gloss cell counts and misplaced glosses for structural words.
 require_relative 'chapter-lint'
 require_relative 'gloss-cells'
 
@@ -45,33 +45,35 @@ module GlossColumns
     failures = []
     doc.xpath('//interlinear-gloss').each do |ig|
       rows = ig.element_children.select { |n| %w[jbo gloss].include?(n.name) }
-      rows.each_cons(2) do |jbo, gloss|
-        next unless jbo.name == 'jbo' && gloss.name == 'gloss'
-        a, b = cells(jbo), cells(gloss)
-        reasons = []
-        marked = gloss['role'].to_s.split.include?(LABELED_ROLE)
-        if marked
-          comment = gloss.previous_sibling
-          comment = comment.previous_sibling while comment&.text? && comment.text.strip.empty?
-          unless comment&.comment? && comment.text.match?(/gloss-lint:\s+\S/)
-            reasons << 'a labeled-terminator marker needs a preceding gloss-lint reason comment'
+      rows.chunk(&:name).each_cons(2) do |(first_type, jbos), (second_type, glosses)|
+        next unless first_type == 'jbo' && second_type == 'gloss'
+        jbos.product(glosses).each do |jbo, gloss|
+          a, b = cells(jbo), cells(gloss)
+          reasons = []
+          marked = gloss['role'].to_s.split.include?(LABELED_ROLE)
+          if marked
+            comment = gloss.previous_sibling
+            comment = comment.previous_sibling while comment&.text? && comment.text.strip.empty?
+            unless comment&.comment? && comment.text.match?(/gloss-lint:\s+\S/)
+              reasons << 'a labeled-terminator marker needs a preceding gloss-lint reason comment'
+            end
+            unless a.zip(b).any? { |word, value| value && labeled?(word, value) }
+              reasons << 'a labeled-terminator marker has no explicit teaching label'
+            end
           end
-          unless a.zip(b).any? { |word, value| value && labeled?(word, value) }
-            reasons << 'a labeled-terminator marker has no explicit teaching label'
+          reasons << "#{b.size} gloss cells for #{a.size} Lojban cells" if b.size != a.size
+          a.zip(b).each_with_index do |(word, value), index|
+            next if value.nil? || allowed?(word, value)
+            next if marked && labeled?(word, value)
+            reasons << "cell #{index + 1}: #{word.inspect} cannot gloss as #{value.inspect}"
           end
+          next if reasons.empty?
+          width = [*(a.map(&:length)), 3].max
+          pairs = [a.size, b.size].max.times.map do |i|
+            "  #{(a[i] || '(missing)').ljust(width)} | #{b[i] || '(missing)'}"
+          end
+          failures << "#{ChapterLint.location(path, ig)}: #{reasons.join('; ')}\n#{pairs.join("\n")}"
         end
-        reasons << "#{b.size} gloss cells for #{a.size} Lojban cells" if b.size < a.size
-        a.zip(b).each_with_index do |(word, value), index|
-          next if value.nil? || allowed?(word, value)
-          next if marked && labeled?(word, value)
-          reasons << "cell #{index + 1}: #{word.inspect} cannot gloss as #{value.inspect}"
-        end
-        next if reasons.empty?
-        width = [*(a.map(&:length)), 3].max
-        pairs = [a.size, b.size].max.times.map do |i|
-          "  #{(a[i] || '(missing)').ljust(width)} | #{b[i] || '(missing)'}"
-        end
-        failures << "#{ChapterLint.location(path, ig)}: #{reasons.join('; ')}\n#{pairs.join("\n")}"
       end
     end
     failures

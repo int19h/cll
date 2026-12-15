@@ -175,7 +175,7 @@ The check needs `xsltproc` as well as Ruby and Nokogiri.
 | HTML table spans | The cleanup step drops an empty `colgroup` and replaces the placeholder colspan with the real column count of the table | `ruby scripts/test-html-table-spans.rb` |
 | HTML link previews | The cleanup step makes text-only tags from page prose and adds them to the HTML head | `ruby scripts/test-html-link-previews.rb` |
 | Gloss columns self-test | The lint below, on fixtures | `ruby scripts/test-lint-gloss-columns.rb` |
-| Gloss columns | Each gloss line has a column for every Lojban word, and structural words such as `cu` and terminators have suitable glosses (see [markup-tags.md](markup-tags.md#interlinear-gloss)) | `ruby scripts/lint-gloss-columns.rb chapters/*.xml` |
+| Gloss columns | Each gloss line has the same number of columns as every `jbo` line in the stack directly above it (no missing or extra gloss columns), and structural words such as `cu` and terminators have suitable glosses (see [markup-tags.md](markup-tags.md#interlinear-gloss)) | `ruby scripts/lint-gloss-columns.rb chapters/*.xml` |
 | Index types self-test | The lint below, on fixtures | `ruby scripts/test-lint-index-types.rb` |
 | Index types | Every hand-written `indexterm` has the type `general` or `lojban-word`, the only two indexes that the build makes | `ruby scripts/lint-index-types.rb chapters/*.xml` |
 | Branding values | `.env` values with `&`, `'`, `=` and quotes reach the title page unchanged and as well-formed XML | `ruby scripts/test-merge-branding.rb` |

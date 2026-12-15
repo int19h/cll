@@ -45,11 +45,18 @@ const focused = element => element.evaluate(node => document.activeElement === n
 // A button whose recording failed: aria-disabled, the tooltip, not pressed,
 // and still focused, since the disabled property would move focus away.
 async function unavailable(page, button) {
-  await page.waitForFunction(node => node.getAttribute('aria-disabled') === 'true', await button.elementHandle(), {timeout: 10000});
-  assert.equal(await button.getAttribute('title'), 'Recording not available');
-  assert.equal(await button.getAttribute('aria-pressed'), 'false');
-  assert.equal(await button.isDisabled(), false, 'the button has the disabled property');
-  assert(await focused(button), 'the button lost focus');
+  const node = await button.elementHandle();
+  await page.waitForFunction(node => node.getAttribute('aria-disabled') === 'true', node, {timeout: 10000});
+  // Read the same node: a card that closed would take the button with it.
+  const state = await node.evaluate(node => ({
+    focused: document.activeElement === node, connected: node.isConnected, disabled: node.disabled,
+    title: node.title, pressed: node.getAttribute('aria-pressed'), active: document.activeElement.localName,
+  }));
+  assert(state.connected, 'the button left the page, so its card closed');
+  assert(state.focused, `the button lost focus to ${state.active}`);
+  assert.equal(state.disabled, false, 'the button has the disabled property');
+  assert.equal(state.title, 'Recording not available');
+  assert.equal(state.pressed, 'false');
 }
 
 // Bring a button into focus with the Tab key, from a hidden button just before
@@ -265,7 +272,10 @@ async function titleLines(browser, root) {
   })();
   const measure = async ({coarse, script, opus}) => {
     const context = await browser.newContext({serviceWorkers: 'block',
-      ...(coarse ? {viewport: {width: 390, height: 844}, hasTouch: true, isMobile: browser.browserType().name() !== 'firefox'}
+      // The book's titles are a bare label, such as "Example 12.56.". The
+      // fixture's titles are longer and would wrap beside the button at
+      // phone width, so the touch case uses a wider viewport.
+      ...(coarse ? {viewport: {width: 600, height: 844}, hasTouch: true, isMobile: browser.browserType().name() !== 'firefox'}
         : {viewport: {width: 1100, height: 800}})});
     try {
       if (!script) await context.route('**/assets/scripts/sance.js', route => route.fulfill({contentType: 'text/javascript', body: ''}));
@@ -280,6 +290,7 @@ async function titleLines(browser, root) {
       const page = await context.newPage();
       await page.goto(url, {waitUntil: 'load'});
       await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), coarse, 'the pointer type');
       return await page.evaluate(() => {
         const titles = [...document.querySelectorAll('div.example[data-audio] > .example-title')];
         const plain = document.createElement('div');
@@ -289,7 +300,7 @@ async function titleLines(browser, root) {
         const line = plain.getBoundingClientRect().height;
         plain.remove();
         return {
-          heights: [...new Set(titles.map(title => Math.round(title.getBoundingClientRect().height * 100) / 100))],
+          heights: titles.map(title => Math.round(title.getBoundingClientRect().height * 100) / 100),
           buttons: titles.reduce((count, title) => count + title.querySelectorAll('button').length, 0),
           line: Math.round(line * 100) / 100,
         };
@@ -304,14 +315,19 @@ async function titleLines(browser, root) {
     const loaded = await measure({coarse, script: true, opus: true});
     const blocked = await measure({coarse, script: false, opus: true});
     const without = await measure({coarse, script: true, opus: false});
+    // Each title has the same height before and after its button comes.
+    // Long titles can wrap on a phone, so compare title by title.
     assert(loaded.buttons > 0, `${label}: no example buttons`);
-    assert.equal(loaded.heights.length, 1, `${label}: the recorded titles differ in height ${loaded.heights}`);
-    assert.deepEqual(blocked.heights, loaded.heights, `${label}: the button changes the title height`);
     assert.equal(blocked.buttons, 0);
+    assert.deepEqual(blocked.heights, loaded.heights, `${label}: the button changes the title height`);
+    // The first title is one short line. Without Ogg Opus it has the
+    // height of a plain title line, and no title is taller than before.
     assert.equal(without.buttons, 0, `${label}: a browser without Ogg Opus got example buttons`);
-    assert.deepEqual(without.heights, [without.line], `${label}: a title without a button keeps room for one`);
+    assert.equal(without.heights[0], without.line, `${label}: a title without a button keeps room for one`);
     assert(loaded.heights[0] > without.line, `${label}: the title does not keep room for the button`);
-    console.log(`${name} ${label}: a recorded title is ${loaded.heights[0]}px with or before its button, and ${without.line}px without Ogg Opus`);
+    assert(without.heights.every((height, index) => height <= loaded.heights[index]), `${label}: a title grew without Ogg Opus`);
+    console.log(`${name} ${label}: ${loaded.heights.length} recorded titles keep their height when the button comes ` +
+      `(first ${loaded.heights[0]}px); without Ogg Opus the first is ${without.heights[0]}px, a plain line`);
   }
 }
 

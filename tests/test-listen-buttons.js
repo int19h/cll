@@ -65,6 +65,8 @@ class Element extends EventTarget {
   click() { this.dispatchEvent(new Event('click')); }
 }
 
+const unavailable = button => button.getAttribute('aria-disabled') === 'true';
+
 function setup({opus = true, readyState = 'loading'} = {}) {
   const audios = [];
   const control = {start: () => Promise.resolve()};
@@ -161,6 +163,18 @@ const listenButtons = node => node.descendants().filter(child => child.localName
   page.audios[1].dispatchEvent(new Event('ended'));
   assert.equal(pressed(exampleButton), 'false');
 
+  // A pause from elsewhere, such as the system media controls, resets the
+  // button, and the next press starts the recording again.
+  exampleButton.click();
+  assert.equal(pressed(exampleButton), 'true');
+  page.audios.at(-1).paused = true;
+  page.audios.at(-1).dispatchEvent(new Event('pause'));
+  assert.equal(pressed(exampleButton), 'false', 'a pause left the button pressed');
+  const audiosBefore = page.audios.length;
+  exampleButton.click();
+  assert.equal(page.audios.length, audiosBefore + 1, 'the press after a pause did not play');
+  page.audios.at(-1).dispatchEvent(new Event('ended'));
+
   // A press on another button stops the first recording.
   exampleButton.click();
   const exampleAudio = page.audios.at(-1);
@@ -193,7 +207,7 @@ const listenButtons = node => node.descendants().filter(child => child.localName
     button.click();
     assert.equal(pressed(button), 'true');
     await settle();
-    assert.equal(button.disabled, disables, `${name} must ${disables ? '' : 'not '}disable the button`);
+    assert.equal(unavailable(button), disables, `${name} must ${disables ? '' : 'not '}disable the button`);
     assert.equal(pressed(button), 'false', `${name} left the button pressed`);
   }
 
@@ -203,12 +217,17 @@ const listenButtons = node => node.descendants().filter(child => child.localName
   const [brokenButton] = listenButtons(broken.term);
   brokenButton.click();
   broken.audios[0].dispatchEvent(new Event('error'));
-  assert.equal(brokenButton.disabled, true);
+  assert.equal(unavailable(brokenButton), true);
+  // The button keeps its focus: it is not disabled for the browser.
+  assert.equal(brokenButton.disabled, false, 'the disabled property moves focus away');
   assert.equal(brokenButton.title, 'Recording not available');
   assert.equal(pressed(brokenButton), 'false');
   const lateButton = broken.window.CLL_LISTEN.word('kaha.mp3', "ka'a");
-  assert.equal(lateButton.disabled, true);
+  assert.equal(unavailable(lateButton), true);
+  assert.equal(lateButton.disabled, false);
   lateButton.click();
+  brokenButton.click();
+  assert.equal(brokenButton.title, 'Recording not available');
   assert.equal(broken.audios.length, 1, 'a disabled button requested the recording');
 
   // A browser without Ogg Opus gets no example buttons, but glossary buttons.

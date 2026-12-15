@@ -42,6 +42,16 @@ async function keyboardFocus(page, element) {
 
 const focused = element => element.evaluate(node => document.activeElement === node);
 
+// A button whose recording failed: aria-disabled, the tooltip, not pressed,
+// and still focused, since the disabled property would move focus away.
+async function unavailable(page, button) {
+  await page.waitForFunction(node => node.getAttribute('aria-disabled') === 'true', await button.elementHandle(), {timeout: 10000});
+  assert.equal(await button.getAttribute('title'), 'Recording not available');
+  assert.equal(await button.getAttribute('aria-pressed'), 'false');
+  assert.equal(await button.isDisabled(), false, 'the button has the disabled property');
+  assert(await focused(button), 'the button lost focus');
+}
+
 // Bring a button into focus with the Tab key, from a hidden button just before
 // it. WebKit and Firefox show :focus-visible on a button that script focuses
 // after a mouse press, but they do show it after Tab.
@@ -179,9 +189,9 @@ async function examples(browser, root, output) {
     // A press requests the recording and sets aria-pressed until the end.
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'true');
-    await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.disabled,
+    await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.getAttribute('aria-disabled') === 'true',
       await button.elementHandle(), {timeout: 60000});
-    assert.equal(await button.isDisabled(), false, 'the recording did not play');
+    assert.equal(await button.getAttribute('aria-disabled'), null, 'the recording did not play');
     await requested(page, requests, '/examples/' + marked[0].name, 'the press did not request the recording');
     console.log(`Example ${first}: aria-pressed was true while the recording played and false after its end`);
 
@@ -241,6 +251,70 @@ async function examples(browser, root, output) {
   }
 }
 
+// The title line of a recorded example keeps the button height before the
+// button comes, so the text below does not move. A browser without Ogg Opus
+// gets no button and no reserved height.
+async function titleLines(browser, root) {
+  const url = await (async () => {
+    const page = await browser.newPage({serviceWorkers: 'block'});
+    try {
+      return await examplePage(page, root);
+    } finally {
+      await page.close();
+    }
+  })();
+  const measure = async ({coarse, script, opus}) => {
+    const context = await browser.newContext({serviceWorkers: 'block',
+      ...(coarse ? {viewport: {width: 390, height: 844}, hasTouch: true, isMobile: browser.browserType().name() !== 'firefox'}
+        : {viewport: {width: 1100, height: 800}})});
+    try {
+      if (!script) await context.route('**/assets/scripts/sance.js', route => route.fulfill({contentType: 'text/javascript', body: ''}));
+      if (!opus) {
+        await context.addInitScript(() => {
+          const canPlayType = HTMLMediaElement.prototype.canPlayType;
+          HTMLMediaElement.prototype.canPlayType = function (type) {
+            return /opus/i.test(type) ? '' : canPlayType.call(this, type);
+          };
+        });
+      }
+      const page = await context.newPage();
+      await page.goto(url, {waitUntil: 'load'});
+      await page.evaluate(() => document.fonts.ready);
+      return await page.evaluate(() => {
+        const titles = [...document.querySelectorAll('div.example[data-audio] > .example-title')];
+        const plain = document.createElement('div');
+        plain.className = 'example-title';
+        plain.textContent = 'Example 1.1.';
+        titles[0].parentNode.parentNode.insertBefore(plain, titles[0].parentNode);
+        const line = plain.getBoundingClientRect().height;
+        plain.remove();
+        return {
+          heights: [...new Set(titles.map(title => Math.round(title.getBoundingClientRect().height * 100) / 100))],
+          buttons: titles.reduce((count, title) => count + title.querySelectorAll('button').length, 0),
+          line: Math.round(line * 100) / 100,
+        };
+      });
+    } finally {
+      await context.close();
+    }
+  };
+  const name = browser.browserType().name();
+  for (const coarse of [false, true]) {
+    const label = coarse ? 'phone' : 'desktop';
+    const loaded = await measure({coarse, script: true, opus: true});
+    const blocked = await measure({coarse, script: false, opus: true});
+    const without = await measure({coarse, script: true, opus: false});
+    assert(loaded.buttons > 0, `${label}: no example buttons`);
+    assert.equal(loaded.heights.length, 1, `${label}: the recorded titles differ in height ${loaded.heights}`);
+    assert.deepEqual(blocked.heights, loaded.heights, `${label}: the button changes the title height`);
+    assert.equal(blocked.buttons, 0);
+    assert.equal(without.buttons, 0, `${label}: a browser without Ogg Opus got example buttons`);
+    assert.deepEqual(without.heights, [without.line], `${label}: a title without a button keeps room for one`);
+    assert(loaded.heights[0] > without.line, `${label}: the title does not keep room for the button`);
+    console.log(`${name} ${label}: a recorded title is ${loaded.heights[0]}px with or before its button, and ${without.line}px without Ogg Opus`);
+  }
+}
+
 async function wordCards(browser, root, output) {
   const url = new URL('chapter-word-card-test.html', root).href;
   const page = await browser.newPage({serviceWorkers: 'block', viewport: {width: 1100, height: 800}});
@@ -281,9 +355,9 @@ async function wordCards(browser, root, output) {
     await page.keyboard.press('Enter');
     assert.equal(await listen.getAttribute('aria-pressed'), 'true');
     await requested(page, requests, '/vreji/klama.mp3', 'the press did not request klama.mp3');
-    await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.disabled,
+    await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.getAttribute('aria-disabled') === 'true',
       await listen.elementHandle(), {timeout: 30000});
-    assert.equal(await listen.isDisabled(), false, 'the word recording did not play');
+    assert.equal(await listen.getAttribute('aria-disabled'), null, 'the word recording did not play');
     assert.equal(await card.count(), 1, 'the card closed while its recording played');
     console.log('One Tab reaches the card button, Enter plays the word, and the card stays open');
     await page.keyboard.press('Escape');
@@ -322,6 +396,35 @@ async function wordCards(browser, root, output) {
     console.log('A mouse click on the card button plays the word and keeps the card open');
   } finally {
     await page.close();
+  }
+
+  // A failed load in a card keeps the focus on the button and the card open.
+  const offline = await browser.newPage({serviceWorkers: 'block', viewport: {width: 1100, height: 800}});
+  try {
+    const requests = watchMedia(offline);
+    await offline.route('**/assets/media/vreji/klama.mp3', route => route.abort('internetdisconnected'));
+    await offline.goto(url, {waitUntil: 'load'});
+    const klama = offline.locator('a.glossterm[href$="#valsi-klama"]').first();
+    await keyboardFocus(offline, klama);
+    const card = dialog(offline);
+    await card.waitFor();
+    const listen = card.getByRole('button', {name: 'Listen to klama', exact: true});
+    await offline.keyboard.press('Tab');
+    assert(await focused(listen), 'Tab from the word did not reach the card button');
+    await offline.keyboard.press('Enter');
+    await unavailable(offline, listen);
+    await offline.waitForTimeout(400);
+    assert.equal(await card.count(), 1, 'the card closed after the failed load');
+    assert(await focused(listen), 'the card button lost focus after the failed load');
+    const tries = requests.length;
+    await offline.keyboard.press('Enter');
+    await offline.waitForTimeout(400);
+    assert.equal(requests.length, tries, 'a press on an unavailable button requested the recording');
+    assert(await focused(listen), 'a press on an unavailable button moved focus');
+    assert.equal(await card.count(), 1, 'a press on an unavailable button closed the card');
+    console.log('A failed load in a card leaves the card open and the focus on its button, and a press does nothing');
+  } finally {
+    await offline.close();
   }
 
   // Touch: a tap on the word opens the card, a tap on the button plays it.
@@ -384,10 +487,8 @@ async function glossary(browser, root) {
     // which Playwright treats as hidden, so press the button from the keyboard.
     await tabTo(page, lost);
     await page.keyboard.press('Enter');
-    await page.waitForFunction(node => node.disabled, await lost.elementHandle(), {timeout: 10000});
-    assert.equal(await lost.getAttribute('title'), 'Recording not available');
-    assert.equal(await lost.getAttribute('aria-pressed'), 'false');
-    console.log('A recording that does not load disables its button with the tooltip "Recording not available"');
+    await unavailable(page, lost);
+    console.log('A recording that does not load disables its button with the tooltip "Recording not available", and the button keeps focus');
   } finally {
     await page.close();
   }
@@ -429,6 +530,7 @@ if (require.main === module) {
     console.log(engine, browser.version());
     try {
       await examples(browser, root, output && path.join(output, engine));
+      await titleLines(browser, root);
       await wordCards(browser, root, output && path.join(output, engine));
       await glossary(browser, root);
       await singlePage(browser, single);

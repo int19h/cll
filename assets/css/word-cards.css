@@ -96,7 +96,7 @@
     color: var(--word-card-muted);
   }
 
-  .word-card .cll-tool:not(:disabled):hover,
+  .word-card .cll-tool:not([aria-disabled="true"]):hover,
   .word-card .cll-tool[aria-pressed="true"] {
     color: var(--word-card-link);
     background: var(--word-card-tint);

@@ -60,10 +60,11 @@
     stroke-linejoin: round;
   }
 
-  .cll-tool:not(:disabled):hover,
+  /* The tint of the reading bar. */
+  .cll-tool:not([aria-disabled="true"]):hover,
   .cll-tool[aria-pressed="true"] {
     color: var(--cll-link, #0b486b);
-    background: var(--cll-tint, rgba(11, 72, 107, 0.08));
+    background: var(--reading-tint, rgba(11, 72, 107, 0.08));
   }
 
   .cll-tool:focus-visible {
@@ -72,7 +73,8 @@
     color: var(--cll-link, #0b486b);
   }
 
-  .cll-tool:disabled {
+  /* A recording that failed to load. The button keeps its focus. */
+  .cll-tool[aria-disabled="true"] {
     cursor: default;
     opacity: 0.5;
   }
@@ -91,16 +93,16 @@
   }
 
   /* Keep the title line at the button height, so that the text below
-     does not move when the script adds the button. */
-  @media (scripting: enabled) {
-    div.example[data-audio] > div.example-title {
-      min-height: 1.75rem;
-    }
+     does not move when the script adds the button. theme.js sets
+     cll-opus in the head when the browser plays Ogg Opus. Only then does
+     sance.js add example buttons. */
+  .cll-opus div.example[data-audio] > div.example-title {
+    min-height: 1.75rem;
+  }
 
-    @media (pointer: coarse) {
-      div.example[data-audio] > div.example-title {
-        min-height: 2.25rem;
-      }
+  @media (pointer: coarse) {
+    .cll-opus div.example[data-audio] > div.example-title {
+      min-height: 2.25rem;
     }
   }
 }
@@ -110,7 +112,7 @@
     color: ButtonText;
   }
 
-  .cll-tool:disabled {
+  .cll-tool[aria-disabled="true"] {
     color: GrayText;
   }
 

@@ -22,7 +22,7 @@
 
 	// The recording that plays now: {src, audio, buttons}. Only one plays.
 	var current = null;
-	// Each source that failed to load. Its buttons stay disabled.
+	// Each source that failed to load. Its buttons stay disabled (aria-disabled).
 	var failed = {};
 	// Every button for each source, so that a failure reaches all of them.
 	var buttons = {};
@@ -44,10 +44,16 @@
 		button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
 	}
 
+	// A failed button stays focusable: the disabled property would move
+	// keyboard focus to the body and close an open word card.
 	function disable(button) {
 		setPressed(button, false);
-		button.disabled = true;
+		button.setAttribute('aria-disabled', 'true');
 		button.title = UNAVAILABLE;
+	}
+
+	function isDisabled(button) {
+		return button.getAttribute('aria-disabled') === 'true';
 	}
 
 	function stop(playing) {
@@ -132,7 +138,7 @@
 			setPressed(button, true);
 		}
 		button.addEventListener('click', function () {
-			if (!button.disabled) play(src, button);
+			if (!isDisabled(button)) play(src, button);
 		});
 		return button;
 	}

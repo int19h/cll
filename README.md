@@ -35,7 +35,7 @@ A release keeps the files that it had when it was published, so an older release
 
 Each release has two forms on the site: section by section (one page for each section) and single page (the whole book on one page).
 The HTML book is tested in Chromium (the engine of Chrome and Edge) and WebKit (the engine of Safari), at desktop widths and at phone widths of 320 and 390 pixels.
-The word cards, the contents panel, the text size, and the saved offline copy are also tested in Firefox.
+The word cards, the contents panel, the text size, the saved offline copy, and the browser's phrase search in the examples with word-by-word glosses are also tested in Firefox.
 Safari itself and real phones are not tested.
 
 What the HTML book offers and lacks:
@@ -86,6 +86,7 @@ It is tested by hand in Apple Books and Kindle on macOS, an iPhone 15 Pro, and a
 Kindle is also tested on a Kindle Oasis, and Google Play Books is tested on Android.
 Kindle converts the ePub before it shows it, so the book can look different there.
 Browser tests check the layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
+For the examples with word-by-word glosses, they also imitate some behavior of Apple Books, Google Play Books, Kindle, and KOReader.
 No other reader is tested.
 
 What the ePub offers and lacks:
@@ -97,7 +98,14 @@ What the ePub offers and lacks:
 
 Known problems:
 
-- On a phone, the examples with word-by-word glosses do not fit the screen well ([#443](https://github.com/int19h/cll/issues/443)). Google Play Books squeezes their columns and breaks words inside themselves. Apple Books shrinks each example to fit, so long examples become too small to read. Kindle shows each example small, with a zoom button.
+- On a phone, the examples with word-by-word glosses are made for the full screen and a text size of up to 125% of the reader's default (Google Play Books shows this percentage) ([#443](https://github.com/int19h/cll/issues/443)).
+  A split screen is not supported.
+  Long examples wrap onto more lines, and most keep each gloss under its word.
+  Some long examples show all of their Lojban words first and all of their glosses below them.
+  At a larger text size, more examples do this.
+  On a phone, this layout is tested in Apple Books and Google Play Books.
+  Kindle does not wrap the examples.
+  It shows a wide example small, and each example has a zoom button.
 - Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
 - Google Play Books shows its own font unless you set the font to "Original".
   With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.

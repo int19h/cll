@@ -31,6 +31,20 @@
         <natlang><phrase role="hangul" xml:lang="ko">자모</phrase> <comment>(from Korean)</comment></natlang>
       </interlinear-gloss>
     </example>
+    <example role="interlinear-gloss-example" xml:id="example-screen-font-size-itemized">
+      <title></title>
+      <interlinear-gloss-itemized>
+        <jbo>
+          <selbri>melbi</selbri>
+          <comment />
+        </jbo>
+        <gloss>
+          <selbri>is-beautiful</selbri>
+          <comment>to someone by some standard</comment>
+        </gloss>
+        <natlang>Beautiful!</natlang>
+      </interlinear-gloss-itemized>
+    </example>
     <table>
       <caption>Example table</caption>
       <tr><th>Term</th><th>Meaning</th></tr>

@@ -79,8 +79,10 @@ function funcExample(Node, sance, text) {
 
 document.addEventListener("DOMContentLoaded", async function () {
 	const loads = [];
+	// A word in the cell of an interlinear example keeps the width that the
+	// build measured, so it gets no button.
 	var words = document.querySelectorAll("em.glossterm");
-	words = Array.from(words)
+	words = Array.from(words).filter(word => !word.closest('.ix'))
 	for (var i = 0; i < words.length; i++) {
 		var Node = words[i]
 		var text = Node.innerText;
@@ -97,7 +99,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 		loads.push(processNode(document.location.href.replace(/\/[^\/]+$/, '/') + "assets/media/examples/" + text + ".ogg", Node, text, funcExample));
 	}
 
-	var terms = Array.from(document.querySelectorAll(".guibutton"));
+	var terms = Array.from(document.querySelectorAll(".guibutton")).filter(marker => !marker.closest('.ix'));
 	for (const marker of terms) {
 		const slug = encodeValsiForWeb(marker.innerText);
 		const button = document.createElement('button');

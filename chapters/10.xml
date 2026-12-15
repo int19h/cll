@@ -2239,7 +2239,7 @@
       <title><anchor xml:id="c10e12d17" /></title>
       <interlinear-gloss>
         <jbo>mi klama lo zarci ba zi lo nu do cliva</jbo>
-        <gloss>I go-to the market [after] [short-time-gap] the event-of you leave.</gloss>
+        <gloss>I go-to the market [future] [short-time-gap] the event-of you leave.</gloss>
         <natlang>I go to the market shortly after you leave.</natlang>
       </interlinear-gloss>
     </example>
@@ -2247,10 +2247,10 @@
       In this second sentence, <jbophrase>lo nu do cliva</jbophrase> is an event, your departure, and that event is the reference point: the imaginary journey begins when you leave and moves forward (<valsi>ba</valsi>) by a short time (<valsi>zi</valsi>) to my trip to the market.
     </para>
     <para>
-      After a ZI cmavo, the meaning of the sumti itself usually settles which interpretation is intended. A description of an event, beginning with <jbophrase>lo nu</jbophrase>, ordinarily supplies the reference point, whereas a sumti expressing a span of time, such as a count of years or hours, supplies a measure. Some descriptions admit both readings: <jbophrase>lo djedi</jbophrase>, for instance, may mean either the length of a day or one specific day, and then context alone decides.
+      After a ZI cmavo, the meaning of the sumti itself usually settles which interpretation is intended. A description of an event, beginning with <jbophrase>lo nu</jbophrase>, ordinarily supplies the reference point, whereas a sumti that counts units of time, such as years or hours, supplies a measure. Some descriptions admit both readings: <jbophrase>lo djedi</jbophrase>, for instance, may mean either the length of a day or one specific day, and then context alone decides.
     </para>
-    <para role="status-note" condition="status:de-facto;also:historical">
-      Both readings of a sumti governed by ZI are established in usage. In written Lojban the measure reading appears more often, though no official body ever adopted it; in the BPFK's Distance draft, a proposal restricts the sumti tagged by ZI to the measure role alone. The reference-event reading, which the first edition taught, remains common as well (see <xref linkend="section-changes-tenses" />).
+    <para role="status-note" condition="status:de-facto;also:historical,proposed">
+      Both readings of a tagged sumti after ZI are established in usage. In written Lojban the measure reading appears more often, though no official body ever adopted it; in the BPFK's Distance draft, a proposal restricts the sumti tagged by ZI to the measure role alone. The reference-event reading, which the first edition taught, remains common as well (see <xref linkend="section-changes-tenses" />).
     </para>
     <para>
       When a spatial distance cmavo of VA tags a sumti, on the other hand, that sumti ordinarily names a location from which the imaginary journey begins:
@@ -2299,7 +2299,7 @@
       Used with a place, <valsi>vi</valsi> frequently amounts to <quote>at</quote>, so <xref linkend="example-random-id-qe2C" /> can also mean that the rat eats the cheese at the park itself.
     </para>
     <para>
-      A sumti governed by VA may instead give a measure of the distance, though writers seldom use VA this way:
+      A sumti tagged by VA may instead give a measure of the distance, though writers seldom use VA this way:
     </para>
     <example xml:id="example-spatial-gap-measure" role="interlinear-gloss-example">
       <title><anchor xml:id="c10e12d18" /></title>
@@ -2315,8 +2315,8 @@
     <para>
       In space, the sumti itself gives fewer clues than it does in time: locations and lengths alike are ordinary things, with no special word to mark one role or the other. Naming a landmark points toward a reference place, while a measurement in meters, or even a phrase like <quote>a short distance</quote>, points toward a measure. Wherever both interpretations make sense, context has to settle the question.
     </para>
-    <para role="status-note" condition="status:proposed;also:de-facto;body:bpfk">
-      Under the BPFK's draft proposal, the sumti of a VA cmavo would always state the distance. Written Lojban contains occasional examples of VA with a measure, while the reference-place reading taught in the first edition remains the usual one.
+    <para role="status-note" condition="status:de-facto;also:historical,proposed">
+      With VA, the measure reading is established usage too, though uncommon: it is attested only occasionally in written Lojban, and the reference-place reading taught in the first edition remains the usual one. In the BPFK's Distance draft, a proposal would instead have the sumti tagged by a VA cmavo state the distance in every case.
     </para>
     <para role="indent">
       <indexterm type="general"><primary>sumtcita based on event contours</primary><secondary>relation of main bridi to sumti process in</secondary>
@@ -4721,7 +4721,7 @@
       <title><anchor xml:id="c10e25d3" /></title>
       <interlinear-gloss>
         <jbo>ca lo pamoi vanci mi sipna bu'u lo canre</jbo>
-        <gloss>[during] the first evening I sleep [at] the sand</gloss>
+        <gloss>[present] the first evening I sleep [at] the sand</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… ki lo se xabju tumla</jbo>
@@ -4736,7 +4736,7 @@
     <para role="indent">
       Here the <valsi>ca</valsi> phrase fixes when I slept, and <valsi>bu'u</valsi> places the sleeping on the sand. Next, <valsi>ki</valsi> establishes inhabited land as the spatial reference point, so that the sumti tagged by <valsi>vu</valsi> states the distance separating that land from the sleeper. (The local unit <valsi>minli</valsi> is rendered here as the mile, and <valsi>ki'o</valsi> standing alone as a number means one thousand; see <xref linkend="section-signs-punctuation" />.) Without the <valsi>ki</valsi> phrase, the thousand miles would be reckoned from whatever spatial reference point was already in force, or, if none had been set, from the speaker's own location as in <xref linkend="example-spatial-gap-measure" />.
     </para>
-    <para role="status-note" condition="status:proposed;body:bpfk">
+    <para role="status-note" condition="status:proposed;also:historical;body:bpfk">
       Using <valsi>ki</valsi> to set its own tagged sumti as a reference point comes from the BPFK Tense draft, and no checkpoint text or approving vote is recorded for it. The first edition described <valsi>ki</valsi> after a tense to make that tense sticky, and <valsi>ki</valsi> alone to cancel stickiness (see <xref linkend="section-sticky-tenses" />), without giving a separate definition for <valsi>ki</valsi> itself, with no tense before it, tagging a sumti as a reference point. Just like a sticky tense, a reference point established this way remains in force until the end of the text or until it is reset. The example above pairs this <valsi>ki</valsi> proposal with the occasional use of VA to tag a measure.
     </para>
   </section>
@@ -5011,7 +5011,7 @@
               <description>reset</description>
             </cmavo-entry>
             <cmavo-entry>
-              <cmavo>ki</cmavo>
+              <cmavo>ki <phrase xml:lang="en">+ sumti</phrase></cmavo>
               <description>set the tagged sumti as the reference point (BPFK proposal)</description>
             </cmavo-entry>
           </cmavo-list>

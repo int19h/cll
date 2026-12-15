@@ -481,7 +481,7 @@
     </example>
     <para role="status-note" condition="status:de-facto">
       <indexterm type="lojban-word"><primary>ki'o</primary><secondary>at the start of a number</secondary></indexterm>
-      In established usage, a <valsi>ki'o</valsi> at the beginning of the whole-number part is read with an understood <valsi>pa</valsi> (one) before it, making <valsi>ki'o</valsi> alone 1,000. Every group after it spans three digit places, padded with zeros on the left where digits are omitted, so <jbophrase>ki'o pa</jbophrase> is 1,001.
+      In written Lojban, a <valsi>ki'o</valsi> at the beginning of the whole-number part is read with an understood <valsi>pa</valsi> (one) before it, making <valsi>ki'o</valsi> alone 1,000. Every group after it spans three digit places, padded with zeros on the left where digits are omitted, so <jbophrase>ki'o pa</jbophrase> is 1,001.
     </para>
     <para role="indent">
       To the right of <valsi>pi</valsi> (the decimal point), <valsi>ki'o</valsi> can also group the digits of a fractional part by threes:

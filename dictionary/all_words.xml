@@ -176207,9 +176207,9 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense: a medium time before; (tense/modal).</definition>
+      <definition>temporal distance. In this edition, puza means “some time before” the reference point, leaving the magnitude open. The first edition read it as a medium time before. A tagged sumti gives a measure of the time gap or supplies the reference point.</definition>
       <definitionid>2009</definitionid>
-      <glossword word="a medium time before"/>
+      <glossword word="some time before"/>
     </valsi>
     <valsi word="puze'a" type="cmavo-compound">
       <selmaho>PU*</selmaho>
@@ -176217,7 +176217,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense: for a medium length interval some time in the past; (tense/modal).</definition>
+      <definition>temporal interval. In this edition, puze'a means “for some time” in the past, leaving the duration open. The first edition read it as a medium-length interval in the past.</definition>
       <definitionid>2010</definitionid>
       <glossword word="for a period in past"/>
     </valsi>
@@ -230553,7 +230553,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense: a medium time interval offset towards the future; (tense/modal).</definition>
+      <definition>temporal interval. In this edition, ze'aba means “for some time” extending toward the future from the reference point, leaving the duration open. The first edition read it as a medium time interval offset toward the future.</definition>
       <definitionid>2397</definitionid>
       <glossword word="for a while after"/>
     </valsi>
@@ -230563,7 +230563,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense: a medium time interval spanning the present; (tense/modal).</definition>
+      <definition>temporal interval. In this edition, ze'aca means “for some time” centered on the reference point, leaving the duration open. The first edition read it as a medium time interval centered on the reference point.</definition>
       <definitionid>2398</definitionid>
       <glossword word="for a while during"/>
     </valsi>
@@ -230594,7 +230594,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>time tense: a medium time interval offset towards the past; (tense/modal).</definition>
+      <definition>temporal interval. In this edition, ze'apu means “for some time” extending toward the past from the reference point, leaving the duration open. The first edition read it as a medium time interval offset toward the past.</definition>
       <definitionid>2399</definitionid>
       <glossword word="for a while before"/>
     </valsi>

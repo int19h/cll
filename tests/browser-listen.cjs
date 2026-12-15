@@ -22,6 +22,12 @@ function watchMedia(page) {
   return requests;
 }
 
+// The browser requests a recording a little after the press, so wait for it.
+async function requested(page, requests, suffix, message) {
+  for (let i = 0; i < 100 && !requests.some(request => request.endsWith(suffix)); i++) await page.waitForTimeout(100);
+  assert(requests.some(request => request.endsWith(suffix)), message);
+}
+
 async function frames(page) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
@@ -160,7 +166,7 @@ async function examples(browser, root, output) {
     await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.disabled,
       await button.elementHandle(), {timeout: 60000});
     assert.equal(await button.isDisabled(), false, 'the recording did not play');
-    assert(requests.some(request => request.endsWith('/examples/' + marked[0].name)), 'the press did not request the recording');
+    await requested(page, requests, '/examples/' + marked[0].name, 'the press did not request the recording');
     console.log(`Example ${first}: aria-pressed was true while the recording played and false after its end`);
 
     // A second press stops it. A press on another button stops the first.
@@ -258,7 +264,7 @@ async function wordCards(browser, root, output) {
     assert.equal(await card.count(), 1, 'the card closed after Tab');
     await page.keyboard.press('Enter');
     assert.equal(await listen.getAttribute('aria-pressed'), 'true');
-    assert(requests.some(request => request.endsWith('/vreji/klama.mp3')), 'the press did not request klama.mp3');
+    await requested(page, requests, '/vreji/klama.mp3', 'the press did not request klama.mp3');
     await page.waitForFunction(node => node.getAttribute('aria-pressed') === 'false' || node.disabled,
       await listen.elementHandle(), {timeout: 30000});
     assert.equal(await listen.isDisabled(), false, 'the word recording did not play');
@@ -349,7 +355,7 @@ async function glossary(browser, root) {
     assert.equal(await page.locator('.guibutton').count(), 0, 'a marker remains');
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'true');
-    assert(requests.some(request => request.endsWith('/vreji/klama.mp3')));
+    await requested(page, requests, '/vreji/klama.mp3', 'the glossary press did not request klama.mp3');
     await checkRings(page, () => button, 'Glossary button', 'var(--cll-link, #0b486b)', null, 'glossary');
     console.log('The glossary entry of klama has "Listen to klama" after its headword, and cmevla has no button');
 

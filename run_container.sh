@@ -105,6 +105,25 @@ esac
 cll_take_lock "$build_dir/.container.lock" \
   "Another build already uses this checkout's build directory ($build_dir)."
 mounts=(-v "$dir:$dir" -v "$build_dir:$build_dir")
+# A Git worktree points at a shared .git folder outside the checkout. Mount it
+# read-only so the DocBook comparison builder inside the container can read
+# the pages branch and comparison baseline commits without changing .git.
+if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
+  && [ -n "$git_common_dir" ]; then
+  case "$git_common_dir" in
+    /*) ;;
+    *) git_common_dir="$dir/$git_common_dir" ;;
+  esac
+  if git_common_dir=$(realpath "$git_common_dir" 2>/dev/null) && [ -d "$git_common_dir" ]; then
+    case "$git_common_dir" in
+      "$dir"|"$dir"/*) ;;
+      *[[:space:]]*|*:*)
+        echo "Warning: Git common directory path cannot be mounted ($git_common_dir); local comparisons inside the container may need -n." >&2 ;;
+      *)
+        mounts+=(-v "$git_common_dir:$git_common_dir:ro") ;;
+    esac
+  fi
+fi
 build_version=$("$dir/scripts/build-version.sh") || exit 1
 
 # FOR TESTING; forces complete container rebuild

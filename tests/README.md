@@ -50,7 +50,7 @@ node "$PLAYWRIGHT_CORE/cli.js" install chromium firefox webkit
 ./cll_build -n -T xhtml_nochunks
 ```
 
-Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. The selected-format CI workflow checks both complete editions at 320 and 390 px in Chromium and WebKit before uploading HTML. PR CI checks the table and diagram fixture and both legacy comparison variants at 320, 390, and 513 px in both engines.
+Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. The selected-format CI workflow checks both complete editions at 320 and 390 px in Chromium and WebKit before uploading HTML. PR CI builds a local DocBook comparison of the fixtures with `scripts/test-local-diff.py`, checks both comparison variants at 320, 390, and 513 px in both engines, and opens both variants from disk with `tests/browser-local-comparison.cjs` to make sure that stylesheets, pictures, the reading bar, and word cards load from `../xhtml_no_chunks/`.
 
 ```sh
 for engine in chromium webkit; do

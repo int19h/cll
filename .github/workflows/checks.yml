@@ -115,22 +115,16 @@ jobs:
         run: |
           python3 scripts/test-language-boundaries.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub
           python3 scripts/test-index-languages.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub
-      - name: Check fixture width in both editions and comparison variants
+      - name: Check fixture width and local comparison pages from disk
         run: |
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
           comparison=build/width-comparison
-          mkdir -p "$comparison"/diff_{old,new}_xhtml_no_chunks
-          ln -s ../xhtml_no_chunks/{assets,final.css} "$comparison/"
-          sed -r -e 's/</\n</g' -e '/^\s*$/d' \
-            build/xhtml_no_chunks/index.html \
-            > "$comparison/diff_new_xhtml_no_chunks/index.html"
-          sed '/^<\/body>/i<p>A paragraph removed from the previous edition.</p>' \
-            "$comparison/diff_new_xhtml_no_chunks/index.html" \
-            > "$comparison/diff_old_xhtml_no_chunks/index.html"
-          node scripts/diff.js "$comparison"
+          python3 scripts/test-local-diff.py --fixture-builddir build --outname width-comparison
           for browser in chromium webkit; do
             CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,390,513 \
               build/xhtml_no_chunks build/xhtml_section_chunks \
+              "$comparison"/difference{,_prefixed}.html
+            node tests/browser-local-comparison.cjs "$browser" \
               "$comparison"/difference{,_prefixed}.html
           done
       - name: Tap reading-bar controls at enlarged default text sizes
@@ -425,6 +419,8 @@ jobs:
           bash -n run_context_container.sh
           bash -n scripts/build_context.sh
           bash -n scripts/container-names.sh
+          bash -n scripts/diff_official
+          bash -n scripts/diff_upstream
       - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
         with:
           ruby-version: '3.3'
@@ -452,8 +448,6 @@ jobs:
         run: node tests/test-run-probes.js
       - name: Test audio loading failures
         run: node tests/test-audio-loading.js
-      - name: Test legacy HTML comparisons
-        run: node tests/test-legacy-html-diff.js
       - name: Test the offline worker and its registration
         run: |
           node tests/test-offline-worker.js

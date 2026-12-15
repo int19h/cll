@@ -282,8 +282,6 @@ class RoleMatchingTests(unittest.TestCase):
             rel = path.relative_to(SOURCE).as_posix()
             if path.name.startswith('test-') or path.name.startswith('test_'):
                 continue
-            if 'htmldiff' in path.parts:
-                continue
             if path.suffix == '.rb':
                 for lineno, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
                     if line.lstrip().startswith('#'):

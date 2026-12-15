@@ -9,10 +9,11 @@ The Dockerfile is the ground truth for the container toolset.
 
 `cll_build` exits with a nonzero status after `make` reports a failure.
 A missing tool in a recipe is one such failure. Examples are `regenerator` and `prince`.
-`cll_build` prints `BUILD FAILED`. It then skips the comparison with `official/`.
+`cll_build` prints `BUILD FAILED`. It then skips the visual comparisons.
 `cll_build` also exits with a nonzero status after `scripts/diff_official` fails.
 It prints a warning that names the comparison status.
-Use `-n` to skip the comparison.
+Use `-n` to skip the comparisons.
+Targets that do not build `xhtml_nochunks`, and single-chapter builds without `-d`, skip the comparisons automatically.
 The XHTML post-processing scripts stop after a tool fails.
 They keep the original page. They do not write an empty file in its place.
 
@@ -40,6 +41,8 @@ The build uses these tools:
 
 Full-book builds of HTML, EPUB, Prince, and WeasyPrint need Python 3.
 The build uses it to make sure that inline math stays with its attached text.
+`scripts/diff_official` also uses Python 3 and `git` to run the DocBook comparison builder from the `pages` branch against the comparison baseline commits.
+It does not need Prince.
 
 The optional ConTeXt PDF has a [separate build guide](build-context.md).
 It runs beside the Prince pipeline and writes `build/cll-context.pdf`.

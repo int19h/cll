@@ -136,12 +136,12 @@ Known problems:
 | `typst/` | The Typst page layout, `book.typ` |
 | `epub/` | ePub templates. EPUBCheck is installed by `scripts/install-epubcheck.sh` |
 | `dictionary/` | `all_words.xml`, the jbovlaste dictionary export that the glossary uses. If this file is missing or empty, the build downloads a new export. `cll_build -j` fetches a fresh export into that file. |
-| `official/` | Published builds of CLL 1.1 and of the upstream 1.2 versions, which the local comparison step uses. `official/gadri/` keeps the ratified text of the article reform. |
+| `official/` | Historical published builds of CLL 1.1 and of the upstream 1.2 versions. `official/gadri/` keeps the ratified text of the article reform. |
 | `orig/` | Files from the first edition, and the SVG source of the chapter 2 diagram |
 | `coverage/` | Small test books for the coverage mode of `cll_build` (`-c`). They predate the current asset layout, and no check runs them. |
 | `docs/` | Contributor guides |
 
-The `pages` branch holds the workflow that publishes the book site.
+The `pages` branch holds the DocBook comparison builder and the workflow that publishes the book site.
 
 ## Build on your computer
 
@@ -208,7 +208,8 @@ The launchers reject paths with whitespace before building an image because `scr
 | `-s` | Like `-t`, but with the full glossary |
 | `-T TARGET` | Build one target instead of `all` |
 | `-a DIRECTORY` | Copy the results to `DIRECTORY` as well. The launcher creates the directory if needed and resolves it to an absolute path before mounting it. Relative paths start from the current directory. |
-| `-n` | Skip the comparison with `official/` |
+| `-n` | Skip the visual comparisons |
+| `-d` | Build the visual comparisons, even when chapter files are listed |
 | `-j` | Fetch a fresh Jbovlaste export into `dictionary/all_words.xml`. Review that file before committing it. |
 | `-h` | Print the usage, including the list of targets. `./cll_build -h` prints it without a container. |
 
@@ -219,7 +220,7 @@ To build one or more chapters, give their files after `-t` or `-s`:
 ./run_container.sh -t -n chapters/05.xml chapters/06.xml
 ```
 
-The `-n` option skips the comparison with the copies in `official/`, which would compare these chapters with the whole book.
+Single-chapter builds skip the visual comparisons unless you pass `-d`. `-n` also skips them on full builds.
 
 `-t` without chapter files builds the whole book faster than a full build:
 
@@ -257,10 +258,16 @@ To build all default formats and copy them to `output`, run:
 ./run_container.sh -a output
 ```
 
-After a successful build, `cll_build` compares the single-page HTML with the copies in `official/`.
-It writes the visual comparisons to `build/diff_from_official/` and `build/diff_from_previous/`.
-This step needs `build/xhtml_no_chunks/`.
-To build another target alone, add `-n`.
+After a full build that includes single-page HTML (`all`, `xhtml_nochunks`, or `html_check`), `cll_build` runs `scripts/diff_official`.
+That script reads the DocBook comparison builder from the `pages` branch and writes three visual comparisons:
+
+- `build/diff_from_official/` compares with official CLL 1.1 (tag `v1.1-2016-08-26-html`, commit `6c0556c7`).
+- `build/diff_from_uncll/` compares with the unCLL 1.2.16 baseline (`baseline/uncll-1.2.16`).
+- `build/diff_from_previous/` compares with this edition's previous final release from `pages/versions.tsv`.
+
+Each comparison folder contains `difference.html` and `difference_prefixed.html`.
+Both pages load `final.css` and `assets/` from `../xhtml_no_chunks/`, so their layout, pictures, reading bar, and word cards work when you open them from disk.
+If you cloned a fork that copied `main` only, add `-n` to skip the comparisons, or fetch the `pages` branch and release tags from `https://github.com/int19h/cll.git` first.
 
 ### Other PDF engines
 

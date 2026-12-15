@@ -396,6 +396,17 @@ class CllBuildStatus(unittest.TestCase):
             self.assertIn("BUILD FAILED", result.stderr)
             self.assertFalse((root / "diff.log").exists())
 
+    def test_partial_chapter_and_non_html_targets_skip_diff_unless_forced(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root, env = self.stage(temporary, make_rc=0, diff_rc=9, update_rc=0)
+            for args in (("-t", "chapters/01.xml"), ("-T", "pdf"), ("-T", "epub")):
+                result = self.run_build(root, env, *args)
+                self.assertEqual(result.returncode, 0, f"{args}: {result.stderr}")
+                self.assertFalse((root / "diff.log").exists(), f"{args} ran diff unexpectedly")
+            forced = self.run_build(root, env, "-d", "-t", "chapters/01.xml")
+            self.assertEqual(forced.returncode, 9, forced.stderr)
+            self.assertTrue((root / "diff.log").exists())
+
     def test_refresh_flag_fetches_before_make(self):
         with tempfile.TemporaryDirectory() as temporary:
             root, env = self.stage(temporary, make_rc=0, diff_rc=0, update_rc=0)

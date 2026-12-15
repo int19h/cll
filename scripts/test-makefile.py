@@ -121,6 +121,12 @@ html_check:
         self.assertIn('-x xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl', book)
         self.assertIn('CLL_LINK_PREVIEWS=yes scripts/xhtml_postprocess_cleanup.sh', book)
         self.assertIn('CLL_LINK_PREVIEWS=no scripts/xhtml_postprocess_cleanup.sh', comparison)
+        # The one-page form and the comparison pages load no audio script.
+        for output in (book, comparison):
+            self.assertIn('CLL_EXAMPLE_AUDIO=no \\\n', output)
+        sections = self.make('-n', 'offline=no', 'xhtml_sections')
+        self.assertIn('CLL_EXAMPLE_AUDIO=yes \\\n', sections)
+        self.assertIn('CLL_LINK_PREVIEWS=yes scripts/xhtml_postprocess_cleanup.sh', sections)
         for output in (book, comparison):
             self.assertNotIn('xhtml_postprocess_offline.rb', output)
 

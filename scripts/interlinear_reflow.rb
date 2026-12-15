@@ -939,7 +939,7 @@ module InterlinearReflow
   end
 
   def forced_break?(node)
-    node.element? && node.name == 'span' && node['class'] == 'fb'
+    node.element? && node.name == 'span' && classes(node).include?('fb')
   end
 
   def empty_cell(node)

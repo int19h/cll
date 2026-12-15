@@ -188,7 +188,7 @@ The CI job builds other fixture chapters in the same command. The `switch`, `fon
 
 #### Reader models E1 and E2
 
-Every mode takes `--reader=E1` or `--reader=E2`. Each adds rules before `--css` that make a desktop engine place the cells as Apple Books does:
+The modes that add `--css` to every page they open also take `--reader=E1` or `--reader=E2`: `layout`, `pagebreak`, `switch`, `font`, `narrow`, `find`, `captions`, `htmlparse`, and `fallback`. Each model adds rules before `--css` that make a desktop engine place the cells as Apple Books does. The `moves` mode adds the model to both sides of its comparison, so the model is not part of the change under test. The `noclamp` and `overlay` modes open their pages without the added rules, so they stop with an error at `--reader`. Each mode also stops with an error at an option that it does not read.
 
 - E1 forces each cell (`.ix .k`) to be an inline block on the baseline. A browser places a cell by its `vertical-align`. Apple Books places an inline-block cell by the baseline of its last line box, whatever `vertical-align` says. In a row whose cells have different line counts, a cell with fewer lines then sits lower than its neighbours, unless the build gives it empty lines (the `bN` classes of the EPUB).
 - E2 is E1, and it also forces the empty mark of an empty cell (`.ix .k > .z`) onto the baseline. An empty inline block has its baseline at its bottom edge, so without its generated line the mark raises its line.
@@ -202,7 +202,7 @@ The `interlinear-reader-model` CI job builds chapters 1 and 5 with the fixture c
 reflow=chapter-interlinear-reflow-test.html
 for browser in chromium webkit; do
   node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" \
-    build/epub/section-captions.html build/epub/section-ke-grouping.html \
+    build/epub/section-captions.html build/epub/section-ke-grouping.html build/epub/section-me-selbri.html \
     --reader=E2 --fonts=book,wide --sizes=100,125 --widths=320,390 --pointer=none
 done
 for browser in chromium webkit firefox; do
@@ -215,7 +215,7 @@ for browser in chromium webkit firefox; do
 done
 ```
 
-The pages hold rows whose cells have different line counts (the picture captions page, section 1.7, and section 5.5), and phrases across a forced break of a long cell text. The build breaks such a text with an empty `span.fb` and a generated line feed, so the text stays one run for search, copy, and screen readers.
+The fixture, the picture captions page (section 1.7), and section 5.10 hold rows whose cells have different line counts. Section 5.10 also holds forced breaks of long cell texts: without the generated line feed of its breaks, the layout step finds faults there. Section 5.5 holds Example 5.34, whose empty cells test the empty marks. The find steps search phrases across a forced break. The build breaks such a text with an empty `span.fb` and a generated line feed, so the text stays one run for search, copy, and screen readers.
 
 ### Reader probe for interlinear examples
 

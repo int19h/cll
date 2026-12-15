@@ -272,10 +272,12 @@ jobs:
           for browser in chromium webkit; do
             # The reader model E2 (tests/README.md): each cell and each empty
             # mark on the baseline. The fixture, the picture captions page
-            # (section 1.7) and section 5.5 have rows whose cells have
-            # different line counts.
+            # (section 1.7) and section 5.10 have rows whose cells have
+            # different line counts. Section 5.10 has forced breaks whose
+            # loss moves its cells. Section 5.5 has the empty cells of
+            # Example 5.34, whose empty marks must stay on the baseline.
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" \
-              build/epub/section-captions.html build/epub/section-ke-grouping.html \
+              build/epub/section-captions.html build/epub/section-ke-grouping.html build/epub/section-me-selbri.html \
               --reader=E2 --fonts=book,wide --sizes=100,125 --widths=320,390 --pointer=none
           done
           for browser in chromium webkit firefox; do

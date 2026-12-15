@@ -14,8 +14,16 @@ markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks and BUILD/epub
 of them, or if a page does not parse. It fails if an example has a style attribute, if
 a table with word rows has no layout (left plain), if a box does not have
 the exact markup of its edition, or if a class of a box has no rule in the
-stylesheet of its folder. With BASE, a build of the base revision, it also
-compares the ePub examples with the base tables (the same rows and cells,
+stylesheet of its folder. The count classes must agree with the content:
+the line count nN of a cell with its forced breaks (one line more than
+breaks), the room classes of a row with the line counts of the rows, the
+width wN with the other cells of its column, and the width group mN with
+the widest column. The stylesheet must hold exactly one rule of each rule
+family member that a box needs (the width of a column, the margins of the
+empty lines for each count and each pair of width and count, the room of a
+row in each group of its box), and no member that no box needs. With
+BASE, a build of the base revision, it also compares the ePub examples with
+the base tables (the same rows and cells,
 apart from the classes, the cell wrapper and the forced breaks), the word
 columns of each output, and the IDs and links of every page with their
 counts (a link as its destination and its text).
@@ -23,9 +31,12 @@ counts (a link as its destination and its text).
 css checks the guard of the layout rules in a built stylesheet. In the
 ePub, each length of the structure stands inside max(), which Kindle does
 not apply, each padding of the structure has !important, and each rule with
-generated content stands in "@media not amzn-kf8". self-test breaks a
-correct stylesheet in each guarded way and makes sure that the css check
-rejects each one.
+generated content stands in "@media not amzn-kf8", except the forced
+break, which stands at the top level once. No other rule in the whole
+stylesheet may set content, white-space or display on span.fb or its
+pseudo-elements. self-test breaks a correct stylesheet, a sample box and
+the rules of its classes in each guarded way, and makes sure that the
+checks reject each one.
 """
 
 import re
@@ -323,6 +334,14 @@ def cell_part(part):
     if cls(compounds[-1], 'c') or (len(compounds) > 1 and cls(compounds[-2], 'k') and not cls(compounds[-1], 'k')):
         return 'text'
     return None
+
+
+def reaches_forced_break(part):
+    """Whether the subject of a selector part can select span.fb or one of
+    its pseudo-elements."""
+    subject = re.split(r'\s*[>+~]\s*|\s+', part.strip())[-1]
+    found = re.fullmatch(r'(?:span|\*)?((?:\.[\w-]+|:[\w-]+(?:\([^)]*\))?)*)(?:::?[\w-]+)?', subject)
+    return bool(found) and set(re.findall(r'\.([\w-]+)', re.sub(r'\([^)]*\)', '', found[1]))) <= {'fb'}
 
 
 def touches_interlinear(selector):
@@ -703,6 +722,20 @@ def check_css(css, edition):
     if not any(text(r.prelude) == BREAK_RULE and silent_content(r, '"\\A "') and has([(r, w)], BREAK_RULE, 'white-space', 'pre')
                for r, w in rules if w == break_block):
         faults.append(f'no forced break: {BREAK_RULE} {{ content: "\\A"; content: "\\A" / ""; white-space: pre }} is missing')
+    # No other rule, in any block of the whole stylesheet (the Kindle and
+    # KOReader blocks too), may cancel or change the forced break: no rule
+    # whose subject can select span.fb or a pseudo-element of it sets
+    # content, white-space or display. A subject can select span.fb if it
+    # has no class but fb, no ID and no attribute, and its element is span,
+    # * or not named.
+    for r, w in all_rules(rule_list(css)):
+        if text(r.prelude) == BREAK_RULE:
+            continue
+        names = {d.lower_name for d in declarations(r)} & {'content', 'white-space', 'display'}
+        for part in text(r.prelude).split(','):
+            if names and reaches_forced_break(part):
+                heads = ''.join(f'@{kind} {prelude} ' for kind, prelude in w)
+                faults.append(f'{heads}{part.strip()}: a rule that may change the forced break sets {", ".join(sorted(names))}')
     # A text line height that is not 0 lets the text grow its lines.
     for r, w in all_rules(rule_list(css)):
         for part in text(r.prelude).split(','):
@@ -750,8 +783,16 @@ def html_text(node):
 
 
 def forced_break(node):
-    """A forced break of a cell text: an empty span.fb."""
-    return node.tag == XHTML + 'span' and classes(node) == ['fb']
+    """A forced break of a cell text: an element with the class token fb, as
+    the stylesheet and the build select it. Its one correct form is an empty
+    span.fb (check_box)."""
+    return 'fb' in classes(node)
+
+
+def empty_break(node):
+    """The correct form of a forced break: an empty span with the class fb
+    alone."""
+    return node.tag == XHTML + 'span' and classes(node) == ['fb'] and not node.text and not len(node)
 
 
 def layout_nodes(ix):
@@ -796,6 +837,7 @@ def check_box(ix, epub):
     if ('s' in names) != (len(words) == 1):
         faults.append('the class s does not match the count of word rows')
     kinds = []
+    row_lines = {}
     width = max(len([cell for cell in row if 'k' in classes(cell)]) for row in words)
     spanning = 0
     for index, row in enumerate(rows):
@@ -826,17 +868,31 @@ def check_box(ix, epub):
         if (row.text or '') or any(cell.tail for cell in row):
             faults.append('white space or text between the cells of a row')
         # The text lines of each cell (nN, else 1) and its empty lines (bN)
-        # add up to the lines of the row.
+        # add up to the lines of the row. The check counts the lines from
+        # the forced breaks of the text: a count class must not be trusted.
         counted = []
         for cell in row:
             names = classes(cell)
             if 'k' not in names:
                 continue
+            # At most one class of each count family: wN, nN and bN.
+            for family in 'wnb':
+                found = [name for name in names if re.fullmatch(family + r'\d+', name)]
+                if len(found) > 1:
+                    faults.append(f'a cell has more than one class {family}N: {names}')
             lines = [int(name[1:]) for name in names if re.fullmatch(r'n\d+', name)] or [1]
             blank = [int(name[1:]) for name in names if re.fullmatch(r'b\d+', name)] or [0]
+            if any(re.fullmatch(r'n[01]|b0', name) for name in names):
+                faults.append(f'a cell has a count class of no lines: {names}')
+            # A text has one line more than its forced breaks, anywhere
+            # inside it (also inside another span).
+            breaks = sum(1 for node in cell.iter() if forced_break(node))
+            if lines[0] != breaks + 1:
+                faults.append(f'a cell of {lines[0]} lines (its class) has {breaks} forced breaks')
             if blank[0] and not epub:
                 faults.append(f'an online cell with the empty lines b{blank[0]}')
             counted.append((lines[0], blank[0]))
+        row_lines[row] = max((lines for lines, _ in counted), default=1)
         if counted:
             most = max(lines for lines, _ in counted)
             for lines, blank in counted:
@@ -884,8 +940,8 @@ def check_box(ix, epub):
                 if '<br>' in whole:
                     faults.append(f'a cell text has a br, not a forced break span.fb: {whole!r}')
                 for node in content.iter():
-                    if forced_break(node) and (node.text or len(node)):
-                        faults.append(f'a forced break span.fb is not empty: {whole!r}')
+                    if forced_break(node) and not empty_break(node):
+                        faults.append(f'a forced break is not an empty span.fb: {whole!r}')
     # The cell td.kr: over each Lojban row and the gloss rows after it, or
     # over all word rows of a box with more than one Lojban row.
     if epub:
@@ -907,9 +963,139 @@ def check_box(ix, epub):
             faults.append(f'the cells td.kr span {[count for _, count in got]}, expected {[count for _, count in expect]}')
     if any(a == 'g' and b == 'j' for a, b in zip(kinds, kinds[1:])):
         faults.append('a box holds more than one printed line')
+    faults += derived_classes(ix, words, row_lines, epub)
     for node in ix.iter():
         if set(classes(node)) & {'interlinear-gloss', 'interlinear-gloss-itemized'}:
             faults.append('an element of a box keeps the class of an interlinear table')
+    return faults
+
+
+def derived_classes(ix, words, row_lines, epub):
+    """The faults of the classes that the build derives from the cells: the
+    room of each word row (dI-A: I rows and A lines above it; eJ-B: J rows
+    below it, and B lines below its first line), the width of each column
+    (wN, the same in each row), and the width group of the box (mN, the
+    widest column in ch, rounded up). The lines of a row come from the
+    forced breaks of its cells (check_box)."""
+    faults = []
+    lines = [row_lines.get(row, 1) for row in words]
+    for index, row in enumerate(words):
+        want = set()
+        if index:
+            want.add(f'd{index}-{sum(lines[:index])}')
+        below = (len(words) - 1 - index, sum(lines[index + 1:]) + lines[index] - 1)
+        if below != (0, 0):
+            want.add(f'e{below[0]}-{below[1]}')
+        have = {name for name in classes(row) if ROOM_CLASS.match(name)}
+        if have != want:
+            faults.append(f'word row {index + 1} has the room classes {sorted(have)}, its lines give {sorted(want)}')
+    single = 's' in classes(ix)
+    columns = {}
+    for row in words:
+        for column, cell in enumerate(cell for cell in row if 'k' in classes(cell)):
+            found = [int(name[1:]) for name in classes(cell) if re.fullmatch(r'w\d+', name)]
+            if single and found:
+                faults.append('a cell of a box of one row has a width class')
+            elif not single and len(found) != 1:
+                faults.append(f'a cell of a box of several rows has the width classes {found}')
+            columns.setdefault(column, set()).update(found)
+    for column, found in sorted(columns.items()):
+        if len(found) > 1:
+            faults.append(f'column {column + 1} has the width classes {sorted(found)}, not one')
+    groups = [int(name[1:]) for name in classes(ix) if re.fullmatch(r'm\d+', name)]
+    widest = max((width for found in columns.values() for width in found), default=None)
+    want = [] if single or widest is None else [-(-widest // WIDTH_STEPS_PER_CH)]
+    if groups != want:
+        faults.append(f'the box has the width group {groups}, its widest column gives {want}')
+    # An ePub box of several rows has one size class of each family of the
+    # switch (g, h, k). Their numbers come from the generator's model of the
+    # other rows, which this check does not repeat.
+    families = sorted(name[0] for name in classes(ix) if re.fullmatch(r'[ghk]\d+-\d+', name))
+    if epub and families != ([] if single else ['g', 'h', 'k']):
+        faults.append(f'the box has the size class families {families}')
+    return faults
+
+
+# The rule families that the generator writes for the classes that the
+# examples use: the width of a column, the margins of the empty lines (plain,
+# and for each pair of width and count), the room of a row, and the rules of
+# a switch group.
+GROUP = r'\.(?:m\d+|[ghk]\d+-\d+)'
+RULE_FAMILIES = re.compile(r'\A(?:\.ix \.k\.w\d+|\.ix \.k(?:\.w\d+)?\.b\d+::after'
+                           r'|\.ix(?:\.ix)?(?:' + GROUP + r')? \.r\.[de]\d+-\d+ > \.k(?:\.n\d+)?'
+                           r'|\.ix(?:\.ix)?' + GROUP + r' (?:\.r\.f|\.k)|\.ix\.m\d+)\Z')
+
+
+def box_needs(ix, epub):
+    """The rules that a box needs, from its classes: a list of (block, selector)
+    pairs, where block is the list of at-rules around the rule."""
+    first = (('media', 'screen'),) if epub else (('media', ONLINE_MEDIA),)
+    switch = {'g': first, 'h': (('media', SWITCH_MEDIA[0]),), 'k': (('media', SWITCH_MEDIA[1]),)}
+    needs, rooms = [], []
+    for row in box_rows(ix):
+        if 'r' not in classes(row):
+            continue
+        below = None
+        for name in classes(row):
+            if ROOM_CLASS.match(name):
+                rooms.append(f'.r.{name} > .k')
+                below = name if name.startswith('e') else below
+        for cell in row:
+            names = classes(cell)
+            if 'k' not in names:
+                continue
+            width = next((name for name in names if re.fullmatch(r'w\d+', name)), None)
+            for name in names:
+                if re.fullmatch(r'w\d+', name):
+                    needs.append((first, f'.ix .k.{name}'))
+                elif re.fullmatch(r'n\d+', name) and below:
+                    rooms.append(f'.r.{below} > .k.{name}')
+                elif re.fullmatch(r'b\d+', name):
+                    # The margins: the plain form, and the form of the
+                    # width, which moves the generated line back over the
+                    # last text line when the rows stand below each other.
+                    needs.append((first, f'.ix .k.{name}::after'))
+                    if width:
+                        needs.append((first, f'.ix .k.{width}.{name}::after'))
+                    if epub:
+                        needs.append(((('media', 'not amzn-kf8'),), f'.ix .k.{name}::after'))
+    needs += [(first, f'.ix {room}') for room in rooms]
+    for name in classes(ix):
+        if re.fullmatch(r'm\d+', name):
+            needs.append((first, f'.ix.{name}'))
+            box, block = (f'.ix.ix.{name}', (('supports', '(display: flex)'), ('media', 'screen'))) if epub else (f'.ix.{name}', first)
+        elif re.fullmatch(r'[ghk]\d+-\d+', name):
+            box, block = f'.ix.{name}', switch[name[0]]
+        else:
+            continue
+        needs += [(block, f'{box} {part}') for part in ['.r.f', '.k'] + rooms]
+    return needs
+
+
+def rule_index(css):
+    """The count of rules for each (block, selector part) of a stylesheet."""
+    index = Counter()
+    for rule, where in all_rules(rule_list(css)):
+        for part in text(rule.prelude).split(','):
+            index[(tuple(where), part.strip())] += 1
+    return index
+
+
+def family_faults(needs, index):
+    """The faults of the rule families against the rules that the examples
+    need: each needed rule exists once, and no rule of a family is left
+    that no example needs. needs maps each needed rule to the first example
+    that needs it."""
+    faults = []
+    for (block, part), where in needs.items():
+        count = index[(block, part)]
+        heads = ''.join(f'@{kind} {prelude} ' for kind, prelude in block)
+        if count != 1:
+            faults.append(f'{heads}{part}: {count} rules, not one; {where} needs it')
+    for (block, part), count in index.items():
+        if RULE_FAMILIES.match(part) and (block, part) not in needs:
+            heads = ''.join(f'@{kind} {prelude} ' for kind, prelude in block)
+            faults.append(f'{heads}{part}: a rule that no example needs')
     return faults
 
 
@@ -976,6 +1162,7 @@ def check_markup(build, base=None):
         epub = name == 'epub'
         css = (folder / 'final.css').read_text(encoding='utf-8')
         rules = selector_classes(css)
+        needs = {}
         count = plain = spanned = 0
         for path, root in pages(folder):
             where = f'{name}/{path.relative_to(folder)}'
@@ -997,6 +1184,8 @@ def check_markup(build, base=None):
                         if cls not in rules:
                             faults.append(f'{where}: {label}: class {cls} has no rule')
                 faults += [f'{where}: {label}: {fault}' for fault in check_box(ix, epub)]
+                for need in box_needs(ix, epub):
+                    needs.setdefault(need, f'{where}: {label}')
                 spanned += sum(1 for row in box_rows(ix) if len(row) and classes(row[0]) == ['kr'])
                 # The wrapper and the boxes around it: rfw on the wrapper,
                 # rfe on a div.example (the ePub only), rfo on a
@@ -1026,7 +1215,11 @@ def check_markup(build, base=None):
                     faults.append(f'{where}: {label}: a box inside a table cell in the ePub')
             if epub:
                 faults += [f'{where}: {fault}' for fault in check_caption_blocks(root, path.name, build, rules)]
-        print(f'{name}: {count} examples with the layout, {plain} left plain, {spanned} cells td.kr')
+        # The rules of the classes that the examples use, against the rule
+        # families of the stylesheet.
+        faults += [f'{name}/final.css: {fault}' for fault in family_faults(needs, rule_index(css))]
+        print(f'{name}: {count} examples with the layout, {plain} left plain, {spanned} cells td.kr, '
+              f'{len(needs)} rules of the classes that they use')
         if not count:
             faults.append(f'{name}: no example has the layout')
     # The ePub does not join, so its pages keep the pairs of the source. The
@@ -1082,7 +1275,7 @@ def canon_content(cell):
         if node.text:
             kids.append(node.text)
         for child in node:
-            if local(child) == 'span' and classes(child) == ['fb'] and not child.text and not len(child):
+            if empty_break(child):
                 pass
             elif local(child) in ('span', 'div') and classes(child) in (['c'], ['z']):
                 kids.extend(children(child))
@@ -1238,6 +1431,9 @@ def first_padding_without_important(css):
 TEXT_RULE = '.ix .k > .c { pointer-events: auto; }'
 TEXT_RULE_EPUB = TEXT_RULE
 CAPTIONS_KEEP = '    div.rfl .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }\n'
+
+# The rule of the forced break, as the generator writes it.
+BREAK_TEXT = BREAK_RULE + ' { content: "\\A"; content: "\\A" / ""; white-space: pre; }'
 
 MUTATIONS = [
     # The three ePub guards.
@@ -1410,6 +1606,17 @@ MUTATIONS = [
     ('a forced break in the first block', lambda c: c.replace('\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '\n', 1)
                                                  .replace('.ix .k > .c { line-height: 0; }', '.ix .k > .c { line-height: 0; }\n  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }', 1)),
     ('a second forced break', lambda c: c.replace('\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n.ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', 1)),
+    # A later rule that cancels or changes the forced break, in each block.
+    ('a later top-level rule that cancels the white space of the forced break',
+     lambda c: c.replace('\n%s\n' % BREAK_TEXT, '\n%s\n.ix .r.g .k > .c .fb::before { white-space: normal; }\n' % BREAK_TEXT, 1)),
+    ('a later first-block rule that cancels the white space of the forced break',
+     lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k .fb::before { white-space: normal; }', 1)),
+    ('display none on the forced break in the Kindle block',
+     lambda c: c.replace('@media amzn-kf8 {\n', '@media amzn-kf8 {\n  table.ix .fb { display: none; }\n', 1)),
+    ('content none on the forced break in the KOReader block',
+     lambda c: c.replace('@media (-cr-max-cre-dom-version: 99999999) {\n', '@media (-cr-max-cre-dom-version: 99999999) {\n  table.ix.ix span::before { content: none; }\n', 1)),
+    ('a later rule in @media not amzn-kf8 that cancels the forced break',
+     lambda c: c.replace('@media not amzn-kf8 {\n', '@media not amzn-kf8 {\n  .ix .k > .c *::before { content: ""; }\n', 1)),
     ('switched empty lines in a later block', lambda c: re.sub(r'(  \.ix \.k\.w25\.b3::after \{[^}]*\}\n)(.*?)(\n@media screen and \(orientation: portrait\) \{\n)',
                                                                r'\2\3\1', c, count=1, flags=re.S)),
 ]
@@ -1425,6 +1632,9 @@ ONLINE_MUTATIONS = [
     ('an online line in the empty mark', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k > .z::before { content: "\\200B"; }', 1)),
     ('no online forced break', lambda c: c.replace('  .ix .k > .c .fb::before { content: "\\A"; content: "\\A" / ""; white-space: pre; }\n', '', 1)),
     ('an online forced break without alternative text', lambda c: c.replace('.fb::before { content: "\\A"; content: "\\A" / "";', '.fb::before { content: "\\A";', 1)),
+    ('a later online rule that cancels the white space of the forced break',
+     lambda c: c.replace('  %s\n' % BREAK_TEXT, '  %s\n  .ix .r.g .k > .c .fb::before { white-space: normal; }\n' % BREAK_TEXT, 1)),
+    ('an online print rule that hides the forced break', lambda c: c + '\n@media print {\n  .ix .fb { display: none; }\n}\n'),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
     ('an online grid alignment', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),
     ('an online cell text that breaks anywhere', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; overflow-wrap: anywhere; }', 1)),
@@ -1464,6 +1674,64 @@ def br_break(ix):
 
 def full_break(ix):
     first_break(ix).text = '-'
+
+
+def breaks_of(ix):
+    return [node for node in ix.iter() if forced_break(node)]
+
+
+def parent_of(ix, node):
+    return next(parent for parent in ix.iter() if node in list(parent))
+
+
+def lost_breaks(ix):
+    """Each forced break deleted, its text kept."""
+    for node in breaks_of(ix):
+        parent = parent_of(ix, node)
+        at = list(parent).index(node)
+        if at:
+            parent[at - 1].tail = (parent[at - 1].tail or '') + (node.tail or '')
+        else:
+            parent.text = (parent.text or '') + (node.tail or '')
+        parent.remove(node)
+
+
+def doubled_breaks(ix):
+    for node in breaks_of(ix):
+        parent = parent_of(ix, node)
+        parent.insert(list(parent).index(node), ElementTree.Element(XHTML + 'span', {'class': 'fb'}))
+
+
+def word_breaks(ix):
+    """Each forced break with another class first and a word inside."""
+    for node in breaks_of(ix):
+        node.set('class', 'extra fb')
+        node.text = 'word'
+
+
+def two_line_classes(ix):
+    for node in ix.iter():
+        if 'n4' in classes(node):
+            node.set('class', node.get('class') + ' n5')
+            return
+
+
+def wrong_room(ix):
+    for node in ix.iter():
+        if 'e1-4' in classes(node):
+            node.set('class', node.get('class').replace('e1-4', 'e1-3'))
+            return
+
+
+def wrong_column_width(ix):
+    for node in ix.iter():
+        if 'w25' in classes(node):
+            node.set('class', node.get('class').replace('w25', 'w26'))
+            return
+
+
+def wrong_width_group(ix):
+    ix.set('class', ix.get('class').replace('m18', 'm17'))
 
 
 def wrong_empty_lines(ix):
@@ -1512,6 +1780,21 @@ MARKUP_MUTATIONS = [
     ('a br in place of a forced break', br_break),
     ('a forced break with text', full_break),
     ('a cell without its empty lines', no_empty_lines),
+    # The count classes against the forced breaks and the rows.
+    ('the forced breaks deleted', lost_breaks),
+    ('the forced breaks doubled', doubled_breaks),
+    ('each forced break as span.extra.fb with a word', word_breaks),
+    ('a cell with two line classes', two_line_classes),
+    ('a row with the wrong room class', wrong_room),
+    ('a column with two width classes', wrong_column_width),
+    ('a box with the wrong width group', wrong_width_group),
+]
+ONLINE_MARKUP_MUTATIONS = [
+    ('the forced breaks deleted', lost_breaks),
+    ('the forced breaks doubled', doubled_breaks),
+    ('each forced break as span.extra.fb with a word', word_breaks),
+    ('a row with the wrong room class', wrong_room),
+    ('a box with the wrong width group', wrong_width_group),
 ]
 
 
@@ -1571,11 +1854,70 @@ def markup_self_test():
             failures.append(f'markup: {name}: the check accepts the broken box')
         else:
             print(f'rejects (markup): {name}: {found[0]}')
+    for name, mutate in ONLINE_MARKUP_MUTATIONS:
+        root = ElementTree.fromstring(sample_stylesheet('online', 'page'))
+        (ix,) = boxes(root)
+        mutate(ix)
+        found = check_box(ix, False)
+        if not found:
+            failures.append(f'markup (online): {name}: the check accepts the broken box')
+        else:
+            print(f'rejects (markup, online): {name}: {found[0]}')
+    return failures
+
+
+# The rule family mutations: each removes, doubles or adds a rule of the
+# classes of the sample box, and must fail family_faults.
+def drop_rules(pattern):
+    return lambda c: re.sub(r'^ *' + pattern + r' \{[^}]*\}\n', '', c, flags=re.M)
+
+
+FAMILY_MUTATIONS = {
+    'epub': [
+        ('no margin rule for the pair w25 b3', drop_rules(r'\.ix \.k\.w25\.b3::after')),
+        ('no margin rule for any pair of width and count', drop_rules(r'\.ix \.k\.w\d+\.b\d+::after')),
+        ('no plain margin rule b3', drop_rules(r'\.ix \.k\.b3::after(?= \{ margin)')),
+        ('no width rule w25', drop_rules(r'\.ix \.k\.w25')),
+        ('no room rule d1-1 in the size group h', drop_rules(r'\.ix\.h32-1005 \.r\.d1-1 > \.k')),
+        ('no room rule of a line count in the group m18', drop_rules(r'\.ix\.ix\.m18 \.r\.e0-3 > \.k\.n4')),
+        ('no group rule .r.f in the size group k', drop_rules(r'\.ix\.k26-1760 \.r\.f')),
+        ('a margin rule of a pair that no cell uses',
+         lambda c: c.replace('  .ix .k.w25 {', '  .ix .k.w99.b1::after { margin-top: 0; }\n  .ix .k.w25 {', 1)),
+        ('a second margin rule for the pair w25 b3',
+         lambda c: re.sub(r'^( *\.ix \.k\.w25\.b3::after \{[^}]*\}\n)', r'\1\1', c, count=1, flags=re.M)),
+    ],
+    'online': [
+        ('no online width rule w175', drop_rules(r'\.ix \.k\.w175')),
+        ('no online room rule e1-4 in the group m18', drop_rules(r'\.ix\.m18 \.r\.e1-4 > \.k')),
+        ('no online minimum width of the group m18', drop_rules(r'\.ix\.m18')),
+        ('an online room rule that no row uses', lambda c: c.replace('  .ix .k.w25 {', '  .ix .r.d2-2 > .k { padding-top: 0; }\n  .ix .k.w25 {', 1)),
+    ],
+}
+
+
+def family_self_test(sheets):
+    failures = []
+    for edition, mutations in FAMILY_MUTATIONS.items():
+        epub = edition == 'epub'
+        (ix,) = boxes(ElementTree.fromstring(sample_stylesheet(edition, 'page')))
+        needs = {need: 'the sample' for need in box_needs(ix, epub)}
+        css = sheets[edition]
+        if family_faults(needs, rule_index(css)):
+            failures.append(f'{edition}: the rules of the sample fail: {family_faults(needs, rule_index(css))[:3]}')
+        for name, mutate in mutations:
+            broken = mutate(css)
+            found = family_faults(needs, rule_index(broken))
+            if broken == css:
+                failures.append(f'{edition}: {name}: the mutation did not apply')
+            elif not found:
+                failures.append(f'{edition}: {name}: the check accepts the broken rules')
+            else:
+                print(f'rejects (rules, {edition}): {name}: {found[0]}')
     return failures
 
 
 def self_test(sheets):
-    failures = markup_self_test()
+    failures = markup_self_test() + family_self_test(sheets)
     for edition, mutations in (('epub', MUTATIONS), ('online', ONLINE_MUTATIONS)):
         css = sheets[edition]
         if check_css(css, edition):

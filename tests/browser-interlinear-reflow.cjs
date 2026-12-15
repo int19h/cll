@@ -6,8 +6,11 @@
 // (.k). The rows lie over each other ("paired"), or, where a column is too
 // narrow, the rows stand below each other ("below").
 //
-// Every mode takes --reader=E1 or --reader=E2: rules that force the cells
-// onto the baseline, as Apple Books places them (see READERS below).
+// Each mode that adds --css to every page it opens also takes --reader=E1
+// or --reader=E2: rules that force the cells onto the baseline, as Apple
+// Books places them (see READERS below). moves adds them to both sides of
+// its comparison. noclamp and overlay do not take them. A mode stops with
+// an error at an option that it does not read (see MODE_OPTIONS below).
 //
 // MODE is one of:
 //   layout    The layout test: every box is in the state that its rule
@@ -809,8 +812,11 @@ async function moves(browser, engine, files, options, report) {
   }));
   const single = page => page.evaluate(() => [...document.querySelectorAll('.ix .k')].map(cell => cell.closest('.ix').classList.contains('s')));
   for (const file of files) for (const size of sizes) {
-    const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: sizeCss(size)});
-    const other = options.against && await openPage(browser, file, {width: widths[0], variant: options.against, extraCss: sizeCss(size)});
+    // The reader model (--reader) stands on both sides of the comparison:
+    // it is not part of the change under test.
+    const base = sizeCss(size) + (options.model || '');
+    const {context, page} = await openPage(browser, file, {width: widths[0], extraCss: base});
+    const other = options.against && await openPage(browser, file, {width: widths[0], variant: options.against, extraCss: base});
     for (const width of widths) {
       await page.setViewportSize({width, height: 800});
       await fontsLoaded(page);
@@ -1613,16 +1619,41 @@ const READERS = {
       '.ix .k > .z { vertical-align: baseline !important; }',
 };
 
+// The options that each mode reads. A mode stops at any other option, so
+// that no option is ignored silently. --reader goes where the mode adds
+// --css to every page that it opens, and in moves to both sides.
+const MODE_OPTIONS = {
+  layout: ['widths', 'sizes', 'fonts', 'halves', 'css', 'variant', 'media', 'copy', 'spaces', 'cells', 'pointer', 'a11y', 'reader'],
+  moves: ['widths', 'sizes', 'css', 'against', 'reader'],
+  noclamp: ['widths', 'sizes'],
+  pagebreak: ['sizes', 'col', 'page', 'em', 'steps', 'shifts', 'variant', 'css', 'reader'],
+  switch: ['sizes', 'css', 'reader'],
+  font: ['widths', 'css', 'reader'],
+  narrow: ['sizes', 'columns', 'css', 'reader'],
+  find: ['phrases', 'css', 'every', 'reader'],
+  overlay: ['widths'],
+  captions: ['widths', 'sizes', 'css', 'any', 'reader'],
+  htmlparse: ['widths', 'sizes', 'css', 'reader'],
+  fallback: ['emulations', 'widths', 'sizes', 'mutate', 'lines-base', 'lines', 'css', 'reader'],
+};
+
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
-  if (options.reader !== undefined) {
-    assert(READERS[options.reader], `--reader=${options.reader}: not one of ${Object.keys(READERS).join(', ')}`);
-    options.css = READERS[options.reader] + ' ' + (options.css || '');
-  }
   const [mode, engine, ...paths] = positional;
   const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
+  const allowed = MODE_OPTIONS[mode];
+  assert(options.reader === undefined || allowed.includes('reader'),
+    `--reader=${options.reader}: the mode ${mode} opens its pages without the added rules, so it cannot apply a reader model`);
+  const unknown = Object.keys(options).filter(name => !allowed.includes(name));
+  assert(!unknown.length, `the mode ${mode} does not read ${unknown.map(name => '--' + name).join(', ')}; ` +
+    `it reads ${allowed.map(name => '--' + name).join(', ')}`);
+  if (options.reader !== undefined) {
+    assert(READERS[options.reader], `--reader=${options.reader}: not one of ${Object.keys(READERS).join(', ')}`);
+    if (mode === 'moves') options.model = READERS[options.reader];
+    else options.css = READERS[options.reader] + ' ' + (options.css || '');
+  }
   const files = paths.map(path => resolve(path));
   // Chromium on Linux hints the fonts and rounds every glyph advance and 1ch
   // to whole pixels (Libertine "0": 7px for 7.44px at 16px). Phones and the

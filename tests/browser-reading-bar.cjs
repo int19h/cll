@@ -206,25 +206,30 @@ async function keepsPlace(page) {
   await page.keyboard.press('ArrowRight');
   await nextFrames(page);
   await page.waitForTimeout(100);
+  const start = await page.evaluate(() => scrollY);
   await page.mouse.move(5, 600);
   await page.mouse.wheel(0, 400);
   await page.waitForFunction(() => new Promise(done => {
     const start = scrollY;
     requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY === start)));
   }));
-  // Near the end of the page no paragraph may be left below, so take the
-  // nearest one above.
-  await page.evaluate(bar => {
+  // The new place must be away from the old one, or a run that never ends
+  // would pass. Near the end of the page no paragraph may be left below, so
+  // take the nearest one above.
+  await page.evaluate(([bar, start]) => {
     delete document.querySelector('[data-place-probe]').dataset.placeProbe;
     const shown = [...document.querySelectorAll('main p')].filter(node => node.getClientRects().length);
-    const node = shown.find(node => node.getBoundingClientRect().top > bar + 40) ??
-      shown.findLast(node => node.getBoundingClientRect().top < bar - 40);
+    const away = node => Math.abs(scrollY + node.getBoundingClientRect().top - bar - 4 - start) > 40;
+    const node = shown.find(node => node.getBoundingClientRect().top > bar + 40 && away(node)) ??
+      shown.findLast(node => node.getBoundingClientRect().top < bar - 40 && away(node));
     node.dataset.placeProbe = '';
     scrollBy(0, node.getBoundingClientRect().top - bar - 4);
-  }, bar);
+  }, [bar, start]);
   await nextFrames(page);
   await page.waitForTimeout(100);
   const moved = await place();
+  const scrolled = await page.evaluate(() => scrollY);
+  assert.ok(Math.abs(scrolled - start) > 40, `the reader's scroll must move the page from ${start}, not to ${scrolled}`);
   await page.keyboard.press('ArrowLeft');
   await nextFrames(page);
   await page.waitForTimeout(100);

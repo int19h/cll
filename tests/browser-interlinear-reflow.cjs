@@ -547,7 +547,9 @@ const sizeCss = size => `html { font-size: ${size}% !important; }`;
 const WIDE_FONT = 'body, body *:not(math):not(math *) { font-family: "DejaVu Serif" !important; }';
 
 class Report {
-  constructor(name) { this.name = name; this.faults = []; this.runs = 0; this.notes = []; }
+  // examples counts the examples that a mode checks; null for a mode that
+  // does not count them.
+  constructor(name, countsExamples) { this.name = name; this.faults = []; this.runs = 0; this.notes = []; this.examples = countsExamples ? 0 : null; }
   add(where, faults) { this.runs++; for (const f of faults) this.faults.push(`${where}: ${f}`); }
   note(text) { this.notes.push(text); }
   finish() {
@@ -575,6 +577,12 @@ class Report {
     // or --steps=0, so it fails.
     if (!this.runs) {
       console.log(`FAIL ${this.name}: the run made no check (is a list of widths, sizes, steps or pages empty?)`);
+      return 1;
+    }
+    // A layout or moves run that found no example on its pages checks
+    // nothing either.
+    if (this.examples === 0) {
+      console.log(`FAIL ${this.name}: the run checked no example (do the pages hold examples?)`);
       return 1;
     }
     return this.faults.length ? 1 : 0;
@@ -765,6 +773,7 @@ async function layout(browser, engine, files, options, report) {
           const where = `${engine} ${file.split('/').slice(-2).join('/')} ${font} ${size}% ${width}px`;
           report.add(where, result.faults);
           report.note(`${where}: ${result.boxes} examples, states ${JSON.stringify(result.states)}`);
+          report.examples += result.boxes;
           const doPointer = options.pointer === 'all' || (options.pointer !== 'none' && width === widths[0] && size === sizes[0] && font === fonts[0]);
           if (doPointer) {
             const faults = await page.evaluate(() => {
@@ -852,6 +861,8 @@ async function moves(browser, engine, files, options, report) {
       report.note(`${where}: ${before.length} cells, ${moved} moved; largest move ${largest(false).toFixed(2)} px, ` +
                   `in boxes of one row ${largest(true).toFixed(2)} px`);
       report.add(where, moved ? [`${moved} of ${before.length} cells move`] : []);
+      // The cells of the examples: none means no example.
+      report.examples += before.length;
     }
     await context.close();
     if (other) await other.context.close();
@@ -1669,7 +1680,7 @@ async function main() {
   // does not close, so that a failed run exits at once.
   await startServer();
   let browser = null;
-  const report = new Report(`${mode} ${engine}`);
+  const report = new Report(`${mode} ${engine}`, mode === 'layout' || mode === 'moves');
   try {
     browser = await playwright[engine].launch(engine === 'chromium' ? {args: ['--font-render-hinting=none']} : {});
     await modes[mode](browser, engine, files, options, report);

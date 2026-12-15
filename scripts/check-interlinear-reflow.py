@@ -35,7 +35,13 @@ generated content stands in "@media not amzn-kf8", except the forced
 break, which stands at the top level once. The margins of the empty lines
 (with their priority) and the rules of a column width (wN), a row room
 (dI-A, eJ-B, nN), a width group (mN) and a size group (gW-H, hW-H, kW-H)
-have the exact values that the generator writes for their class names. No
+have the exact values that the generator writes for their class names,
+also as members of a selector list. Each other rule of the layout block
+(the fixed rules) has the exact declarations, in order and with their
+priority, of interlinear-reflow-fixed-EDITION.css next to this script, and
+the fixed rules stand in the order of that file. A layout rule that is
+neither fails as a rule that the guard can not classify. The size groups
+stand in the order g, h, k (ordinary screen, upright, upright phone). No
 other rule in the whole stylesheet whose subject names the class fb, or is
 span, * or bare with no other class, may set content, white-space or
 display. A rule of another shape (an attribute selector) escapes this
@@ -413,6 +419,70 @@ def class_declarations(selector, edition):
                 (lambda form: f'calc({text_padding} + calc({form}))')
             out = [(name, value(form), False) for form in forms]
     return [kindle_blind(*d) for d in out] if epub else out
+
+
+# The fixed rules of the layout block: the rules without a numbered class,
+# with their declarations in order, as the generator writes them. One file
+# for each edition, next to this script.
+def fixed_file(edition):
+    return Path(__file__).resolve().parent / f'interlinear-reflow-fixed-{edition}.css'
+
+
+def rule_kind(selector, edition):
+    """'numbered' for a rule whose selectors all have numbered classes that
+    the guard derives (class_declarations, and the empty lines bN), 'fixed'
+    for a rule without such a selector, 'mixed' otherwise."""
+    kinds = {class_declarations(part, edition) is not None or
+             bool(re.fullmatch(r'\.ix \.k(?:\.w\d+)?\.b\d+::after', part))
+             for part in (p.strip() for p in selector.split(','))}
+    return 'mixed' if len(kinds) > 1 else 'numbered' if kinds == {True} else 'fixed'
+
+
+def fixed_entries(rules, edition):
+    """The fixed rules: a key (block, selector, the count of earlier rules
+    with that block and selector) and the declarations of each."""
+    out, seen = [], Counter()
+    for r, w in rules:
+        if rule_kind(text(r.prelude), edition) != 'fixed':
+            continue
+        key = (tuple(w), text(r.prelude))
+        out.append(((*key, seen[key]), [(d.lower_name, text(d.value), bool(d.important)) for d in declarations(r)]))
+        seen[key] += 1
+    return out
+
+
+def fixed_rule_faults(rules, edition):
+    """Each rule of the layout block is a numbered rule or a fixed rule of
+    the edition's list. Each fixed rule has the exact declarations of the
+    list, in order and with their priority, and the fixed rules stand in
+    the order of the list."""
+    faults = []
+    for r, w in rules:
+        if rule_kind(text(r.prelude), edition) == 'mixed':
+            faults.append(f'{text(r.prelude)}: a layout rule that the guard can not classify (a selector list of numbered and other selectors)')
+    name = fixed_file(edition).name
+    want = fixed_entries(list(all_rules(rule_list(fixed_file(edition).read_text(encoding='utf-8')))), edition)
+    got = fixed_entries(rules, edition)
+    expected = dict(want)
+    heads = lambda key: ''.join(f'@{kind} {prelude} ' for kind, prelude in key[0]) + key[1] + \
+        (f' (rule {key[2] + 1} of this selector)' if key[2] else '')
+    seen = {key for key, _ in got}
+    for key in seen:
+        if key not in expected:
+            faults.append(f'{heads(key)}: a layout rule that the guard can not classify')
+    for key, decls in got:
+        if key in expected and decls != expected[key]:
+            wrong = [f'{n}: {v}{" !important" if i else ""}' for n, v, i in decls if (n, v, i) not in expected[key]]
+            lost = [f'{n}: {v}{" !important" if i else ""}' for n, v, i in expected[key] if (n, v, i) not in decls]
+            what = f'has {wrong[0]}' if wrong else f'lacks {lost[0]}' if lost else 'has its declarations in another order'
+            faults.append(f'{heads(key)}: the fixed rule {what} (see {name})')
+    for key in expected:
+        if key not in seen:
+            faults.append(f'{heads(key)}: a fixed rule is missing (see {name})')
+    order = [key for key, _ in got if key in expected]
+    if order != [key for key, _ in want if key in seen]:
+        faults.append(f'the fixed rules stand in another order than in {name}')
+    return faults
 
 
 def silent_content(r, value):
@@ -804,16 +874,33 @@ def check_css(css, edition):
             wrong = [f'{n}: {v}' for n, v in got if (n, v) not in want] or ['a margin is missing']
             faults.append(f'{selector}: the margins differ from those that the generator writes for b{count}'
                           f'{"" if width is None else f" in w{width}"}: {wrong[0]}')
-    # The width, room and width group rules: each value follows from the
-    # class names of the selector, as the generator writes it.
+    # The width, room and group rules: each value follows from the class
+    # names of the selector, as the generator writes it. In a selector list,
+    # each member must have the values of its own classes.
     for r, w in rules:
-        want = class_declarations(text(r.prelude), edition)
-        if want is None:
-            continue
         got = [(d.lower_name, text(d.value), bool(d.important)) for d in declarations(r)]
-        if got != want:
-            wrong = [f'{n}: {v}{" !important" if i else ""}' for n, v, i in got if (n, v, i) not in want] or ['a declaration is missing']
-            faults.append(f'{text(r.prelude)}: the values differ from those that the generator writes for its classes: {wrong[0]}')
+        for part in text(r.prelude).split(','):
+            want = class_declarations(part.strip(), edition)
+            if want is not None and got != want:
+                wrong = [f'{n}: {v}{" !important" if i else ""}' for n, v, i in got if (n, v, i) not in want] or ['a declaration is missing']
+                faults.append(f'{part.strip()}: the values differ from those that the generator writes for its classes: {wrong[0]}')
+    faults += fixed_rule_faults(rules, edition)
+    # The size groups stand in the order of the generator: the ordinary
+    # screen (g), then upright (h), then an upright phone (k). An upright
+    # phone matches the blocks of h and k, with selectors of the same
+    # weight, so the later block wins. This holds for a split block too.
+    if edition == 'epub':
+        blocks = {'g': [('media', 'screen')], 'h': [('media', SWITCH_MEDIA[0])], 'k': [('media', SWITCH_MEDIA[1])]}
+        last = 'g'
+        for r, w in rules:
+            families = {found[1] for part in text(r.prelude).split(',')
+                        if (found := re.match(r'\.ix\.([ghk])\d+-\d+ ', part.strip()))}
+            for family in sorted(families):
+                if w != blocks[family]:
+                    faults.append(f'{text(r.prelude)}: a rule of a size group {family} outside its block')
+                if family < last:
+                    faults.append(f'{text(r.prelude)}: a rule of the size group {family} after a rule of the size group {last}')
+                last = max(last, family)
     for count in lines_of:
         if not any(text(r.prelude) == f'.ix .k.b{count}::after' for r, _ in blank_rules):
             faults.append(f'.ix .k.b{count}::after: generated lines without the margins that take back their height')
@@ -1549,6 +1636,23 @@ TEXT_RULE = '.ix .k > .c { pointer-events: auto; }'
 TEXT_RULE_EPUB = TEXT_RULE
 CAPTIONS_KEEP = '    div.rfl .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }\n'
 
+
+def swap_portrait_blocks(css):
+    """The block of the size family h and the block of k, in the other order."""
+    h = re.search(r'^@media screen and \(orientation: portrait\) \{\n.*?^\}\n', css, flags=re.M | re.S)
+    k = re.search(r'^@media screen and \(orientation: portrait\) and \(max-device-width: 500px\) \{\n.*?^\}\n', css, flags=re.M | re.S)
+    if not h or not k or h.end() > k.start():
+        return css
+    return css[:h.start()] + k.group() + css[h.end():k.start()] + h.group() + css[k.end():]
+
+
+def group_widths(css, epub):
+    """.ix .k.w25 and .ix .k.w52 in one rule, with the value of w52."""
+    value = 'max(calc(5.2ch + 0.8em + 2px), 0px)' if epub else 'calc(5.2ch + 0.8em + 2px)'
+    css = re.sub(r'^ *\.ix \.k\.w25 \{[^}]*\}\n', '', css, count=1, flags=re.M)
+    return re.sub(r'^( *)\.ix \.k\.w52 \{[^}]*\}', rf'\1.ix .k.w25, .ix .k.w52 {{ width: {value}; }}', css, count=1, flags=re.M)
+
+
 # The rule of the forced break, as the generator writes it.
 BREAK_TEXT = BREAK_RULE + ' { content: "\\A"; content: "\\A" / ""; white-space: pre; }'
 
@@ -1748,6 +1852,20 @@ MUTATIONS = [
                                                                                         '.ix.k26-1760 .r.f { margin-right: max(clamp(-100%, clamp(-1px, max(26ch - 100%, 17.5em', 1)),
     ('!important on the plain margins of b3', lambda c: re.sub(r'^(  \.ix \.k\.b3::after \{ )(margin-top[^}]*)\}',
                                                                lambda m: m[1] + re.sub(r'(margin-(?:top|bottom): [^;]*?);', r'\1 !important;', m[2]) + '}', c, count=1, flags=re.M)),
+    # The fixed rules: each value of each block, a rule that the guard can
+    # not classify, and the order of the size groups.
+    ('the sub rule with line-height normal', lambda c: c.replace('.ix .k > .c sub { line-height: 0; }', '.ix .k > .c sub { line-height: normal; }', 1)),
+    ('no sub rule', lambda c: c.replace('  .ix .k > .c sub { line-height: 0; }\n', '', 1)),
+    ('a first-block rule with another value', lambda c: c.replace('.ix.s .k { padding-right: max(0.4em, 0px) !important; }', '.ix.s .k { padding-right: max(0.4em, 0px) !important; margin-top: max(0.3em, 0px); }', 1)),
+    ('a top-level rule with another value', lambda c: c.replace('table.ix { display: block; border-collapse: separate; border-spacing: 0;', 'table.ix { display: block; border-collapse: separate; border-spacing: 1px;', 1)),
+    ('an @supports rule with another value', lambda c: c.replace('div.rfl .ix.ix.ix { break-inside: avoid;', 'div.rfl .ix.ix.ix { break-inside: auto;', 1)),
+    ('a rule of @media not amzn-kf8 with another value', lambda c: c.replace('.ix.ix::after { content: ""; display: block; clear: both; }', '.ix.ix::after { content: ""; display: block; clear: left; }', 1)),
+    ('a Kindle rule with another value', lambda c: c.replace('border-right: 1px dotted; vertical-align: top; text-align: left; }', 'border-right: 1px dotted; vertical-align: middle; text-align: left; }', 1)),
+    ('a KOReader rule with another value', lambda c: c.replace('padding: 0.2em 0.4em; margin: 0; vertical-align: top;', 'padding: 0.2em 0.4em; margin: 0; vertical-align: baseline;', 1)),
+    ('a layout rule that the guard can not classify', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k.w25 > .c { width: 1px; }', 1)),
+    ('a selector list of a numbered and another selector', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k.w25, .ix .k > .c b { line-height: normal; }', 1)),
+    ('the blocks of the size groups h and k swapped', swap_portrait_blocks),
+    ('.ix .k.w25 and .ix .k.w52 in one rule with the value of w52', lambda c: group_widths(c, True)),
     ('switched empty lines in a later block', lambda c: re.sub(r'(  \.ix \.k\.w25\.b3::after \{[^}]*\}\n)(.*?)(\n@media screen and \(orientation: portrait\) \{\n)',
                                                                r'\2\3\1', c, count=1, flags=re.S)),
 ]
@@ -1770,6 +1888,11 @@ ONLINE_MUTATIONS = [
     ('an online room of 0 lines for d1-1', lambda c: c.replace('.ix .r.d1-1 > .k { padding-top: calc(0.2em + calc(1.65em)); }', '.ix .r.d1-1 > .k { padding-top: calc(0.2em + calc(0.4em)); }', 1)),
     ('the online smallest width of m18 at 17ch', lambda c: c.replace('.ix.m18 { min-width: calc(18ch', '.ix.m18 { min-width: calc(17ch', 1)),
     ('every online threshold of the group m18 at 17ch', lambda c: re.sub(r'^( *\.ix\.m18 \..*)$', lambda m: m[1].replace('18ch', '17ch'), c, flags=re.M)),
+    ('the online sub rule with line-height normal', lambda c: c.replace('.ix .k > .c sub { line-height: 0; }', '.ix .k > .c sub { line-height: normal; }', 1)),
+    ('no online sub rule', lambda c: c.replace('  .ix .k > .c sub { line-height: 0; }\n', '', 1)),
+    ('an online math rule with another value', lambda c: c.replace('.ix .k > .c .math-nobreak { margin-top: -0.25em;', '.ix .k > .c .math-nobreak { margin-top: -0.75em;', 1)),
+    ('an online rule that the guard can not classify', lambda c: c.replace(TEXT_RULE, TEXT_RULE + '\n  .ix .k > .c b { line-height: normal; }', 1)),
+    ('online .ix .k.w25 and .ix .k.w52 in one rule with the value of w52', lambda c: group_widths(c, False)),
     ('an online flex cell', lambda c: c.replace('.ix .k { display: inline-block;', '.ix .k { display: inline-flex;', 1)),
     ('an online grid alignment', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; justify-self: start; }', 1)),
     ('an online cell text that breaks anywhere', lambda c: c.replace(TEXT_RULE, '.ix .k > .c { pointer-events: auto; overflow-wrap: anywhere; }', 1)),

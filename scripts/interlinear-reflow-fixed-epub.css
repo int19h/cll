@@ -1,0 +1,67 @@
+/* The fixed rules of the interlinear layout in the ePub (issue #443): each rule of
+   the layout block whose selector has no numbered class, in the order and
+   with the exact declarations that the generator writes them.
+   scripts/check-interlinear-reflow.py compares a built stylesheet with this
+   file. Change it together with scripts/interlinear_reflow_css.rb. */
+@media screen {
+  div.rfw.rfw { overflow-x: auto; overflow-y: hidden; overflow: clip visible; min-width: calc(3em); margin-bottom: calc(-0.5em); }
+  div.rfe.rfe { overflow: clip visible; display: flow-root; }
+  div.rfe > div.example-title { break-after: avoid; page-break-after: avoid; }
+  .ix.ix { display: flow-root; text-align: left; padding-left: max(1px, 0px) !important; margin: max(0px, 0px); break-inside: avoid; page-break-inside: avoid; }
+  .ix .r { display: block; float: left; width: max(100%, 0px); box-sizing: border-box; font-style: normal; font-weight: normal; line-height: 1.25em; widows: 1; orphans: 1; }
+  .ix .r.f { margin-right: max(-100%, -100%); }
+  .ix .k { display: inline-block; vertical-align: top; box-sizing: border-box; min-width: max(0px, 0px); max-width: max(calc(100% + 1px), 0px); padding: max(0.2em, 0px) max(0px, 0px) max(0.2em, 0px) max(0.4em, 0px) !important; margin: max(0px, 0px) max(0px, 0px) max(0.5em, 0px) max(-1px, -1px); border: 0; border-left: 1px dotted; border-right: 1px dotted; white-space: normal; overflow-wrap: break-word; text-indent: 0; break-inside: avoid; page-break-inside: avoid; }
+  .ix.s .k { padding-right: max(0.4em, 0px) !important; }
+  .ix .r, .ix .k { pointer-events: none; }
+  .ix .k > .c { pointer-events: auto; }
+  .ix .r.j .k > .c { font-style: italic; }
+  .ix .r.g .k > .c { font-weight: bold; }
+  .ix .k > .c { line-height: 0; }
+  .ix .k > .z { display: inline-block; vertical-align: top; height: max(1.25em, 0px); height: max(1lh, 0px); }
+  .ix .k > .c .comment { font-size: inherit; font-style: inherit; }
+  .ix .k > .c sub { line-height: 0; }
+  .ix .k > .c math, .ix .k > .c .math-nobreak { margin-top: max(-0.25em, -0.25em); margin-bottom: max(-0.25em, -0.25em); }
+  .ix .k > .c .math-keep { text-wrap-mode: wrap; }
+  .ix > tbody > .x { clear: both; margin: max(-0.5em, -0.5em) max(0px, 0px) max(0.5em, 0px) max(0px, 0px); overflow-x: auto; }
+}
+@supports (display: flex) {
+  @media screen {
+    div.rfe.rfe, div.rfe > div.example-contents, div.rfw.rfw, .ix.ix.ix { break-inside: auto; page-break-inside: auto; }
+    div.rfl .ix.ix.ix { break-inside: avoid; page-break-inside: avoid; }
+  }
+}
+table.ix { display: block; border-collapse: separate; border-spacing: 0; width: auto; }
+table.ix > tbody { display: block; display: contents; }
+.ix > tbody > tr.x, .ix > tbody > tr.x > td { display: block; padding: max(0px, 0px) !important; text-align-last: auto; }
+.ix .kr { display: none; }
+div.rfl > div.rfr { margin: 0; padding: 0.4em 0; }
+div.rfl > div.rfr + div.rfr { border-top: 1px dotted grey; }
+div.rfl > div.rfr > div.rfh { margin: 0 0 0.3em 0; text-indent: 0; text-align: left; text-align-last: left; break-after: avoid; page-break-after: avoid; }
+div.rfl > div.rfr > div.rfd { margin: 0; text-indent: 0; text-align: left; text-align-last: auto; }
+div.rfd > div.informaltable > table, div.example-contents > div.informaltable > table, section > div.informaltable > table.interlinear-gloss { margin-left: 0; margin-right: 0; }
+.ix .k > .c .fb::before { content: "\A"; content: "\A" / ""; white-space: pre; }
+@media not amzn-kf8 {
+  .ix.ix::after { content: ""; display: block; clear: both; }
+  .ix .k > .z::before { content: "\200B"; content: "\200B" / ""; }
+}
+@media amzn-kf8 {
+  div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; break-inside: avoid; page-break-inside: avoid; }
+  div.rfe.rfe.rfe { overflow: visible; overflow-x: auto; }
+  table.ix { border-collapse: collapse; margin: 0.3em 0; }
+  table.ix.ix > tbody { display: table-row-group; }
+  table.ix tr.r > td { padding: 0.2em 0.4em; border-left: 1px dotted; border-right: 1px dotted; vertical-align: top; text-align: left; }
+  table.ix tr.j > td { font-style: italic; }
+  table.ix tr.g > td { font-weight: bold; }
+  table.ix tr.x > td { padding: 0.2em 0.4em; text-align: left; }
+  table.ix.ix.ix tr.r > td .math-nobreak { display: inline; }
+  table.ix.ix tr.r > td.kr { display: table-cell; }
+}
+@media (-cr-max-cre-dom-version: 99999999) {
+  table.ix.ix { display: table; border-collapse: collapse; margin: 0.3em 0; padding: 0; }
+  table.ix.ix > tbody { display: table-row-group; }
+  table.ix.ix > tbody > tr.r { display: table-row; float: none; margin: 0; }
+  table.ix.ix > tbody > tr.r > td.k { display: table-cell; padding: 0.2em 0.4em; margin: 0; vertical-align: top; text-align: left; }
+  table.ix.ix > tbody > tr.r > td.k::after, table.ix.ix > tbody > tr.r > td.k > .z::before { display: none; }
+  table.ix.ix > tbody > tr.x { display: table-row; }
+  table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }
+}

@@ -123,7 +123,10 @@ jobs:
           # of each shape: continuation lines, a split, a long gloss, an
           # equation row, an itemized example, two Lojban rows, and a layout
           # table whose cells hold glosses (the shape of the picture captions,
-          # which the ePub turns into blocks).
+          # which the ePub turns into blocks). It also copies the cell shapes
+          # of real pages: sub, a formula (math, math-keep, math-nobreak), a
+          # cited form, cmavo and a comment, an example label, inline math, a
+          # quoted word, and emphasis.
           reflow=chapter-interlinear-reflow-test.html
           for browser in chromium webkit; do
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
@@ -279,6 +282,12 @@ jobs:
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" \
               build/epub/section-captions.html build/epub/section-ke-grouping.html build/epub/section-me-selbri.html \
               --reader=E2 --fonts=book,wide --sizes=100,125 --widths=320,390 --pointer=none
+            # Play Books drops each @supports block, so the size groups decide
+            # the state of a box. On an upright phone the blocks of the size
+            # groups h and k both apply, and the later one wins.
+            node tests/browser-interlinear-reflow.cjs fallback "$browser" \
+              build/epub/section-captions.html build/epub/section-ke-grouping.html build/epub/section-me-selbri.html \
+              --emulations=playbooks --widths=320,390 --sizes=125
           done
           for browser in chromium webkit firefox; do
             # A phrase across a forced break of a long cell text: each engine

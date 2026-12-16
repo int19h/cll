@@ -185,6 +185,13 @@ upstream_url_real=""
 if [ -d "$upstream_url" ]; then
   upstream_url_real="$(realpath -- "$upstream_url" 2>/dev/null || true)"
 fi
+if [ -d "$uptree" ] && [ ! -L "$uptree" ] && [ ! -e "$build_dir/.cll-owned/upstream-tree" ] \
+  && [ -r "$uptree" ] && [ -x "$uptree" ] \
+  && [ -z "$(find -P "$uptree" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null || echo nonempty)" ]; then
+  _empty_up_err="$("$owned_dir_helper" clear-if-exists --root "$dir/build" \
+    --label "upstream checkout" --owner scripts/diff_upstream "$uptree" 2>&1)" \
+    || die "$_empty_up_err"
+fi
 if [ -e "$uptree" ]
 then
   [ -d "$uptree" ] && [ ! -L "$uptree" ] \

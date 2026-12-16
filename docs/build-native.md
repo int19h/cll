@@ -42,7 +42,7 @@ The build uses these tools:
 Full-book builds of HTML, EPUB, Prince, and WeasyPrint need Python 3.
 The build uses it to make sure that inline math stays with its attached text.
 `scripts/diff_official` also uses Python 3 and `git` to run the DocBook comparison builder from the `pages` branch against the comparison baseline commits.
-Each comparison output folder holds `difference.html` and `difference_prefixed.html`, with ownership recorded outside the folder in `build/.cll-owned/<name>` (unmarked or user-replaced folders other than legacy `.html`/`.pdf`-only comparison outputs are refused rather than overwritten).
+Each comparison output folder holds `difference.html` and `difference_prefixed.html`, with ownership recorded outside the folder in `build/.cll-owned/<name>` (non-empty unrecorded or user-replaced folders other than legacy `.html`/`.pdf`-only comparison outputs are refused rather than overwritten, while empty real output folders are adopted).
 Set `CLL_PAGES_REF` to read the builder and `pages/versions.tsv` from another Git ref, or set `CLL_DIFF_TOOLS_DIR` to load the `docbook-diff*` files from a directory on disk.
 Automatic previous-release selection with `CLL_DIFF_TOOLS_DIR` also needs `site-versions.sh` and `versions.tsv` in that directory; otherwise set `CLL_PREVIOUS_SOURCE` and `CLL_PREVIOUS_LABEL` (for example `CLL_PREVIOUS_SOURCE=v1.3.7 CLL_PREVIOUS_LABEL=v1.3.7`).
 See `./scripts/diff_official --help` for the baseline and label overrides.

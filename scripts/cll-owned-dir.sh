@@ -14,11 +14,14 @@
 # renamed, or recreated by the user is never covered by a stale sibling record.
 #
 # Upgrade paths when no external record exists at <root>/.cll-owned/<name>:
-#   1. With --allow-legacy-diff-output: a non-empty legacy comparison output
+#   1. An empty real directory (not a symbolic link and not a mount point /
+#      separate device from <root>) holds no user data, so it is adopted and
+#      its external record is written.
+#   2. With --allow-legacy-diff-output: a non-empty legacy comparison output
 #      folder containing only non-hidden, non-symlink regular files ending in
 #      .html or .pdf (plus an optional harmless .cll-generated regular file
 #      from round 9 builds).
-#   2. A folder carrying a valid in-folder .cll-generated regular file from a
+#   3. A folder carrying a valid in-folder .cll-generated regular file from a
 #      round 9 build naming an allowed --owner.
 #
 # scripts/check-no-git-tree.sh also runs (unless --skip-git-tree-check is set
@@ -222,9 +225,47 @@ check_legacy_diff_output() { # <dir> <out-reason-var>
   return 0
 }
 
-verify_dir_clearable() { # <root> <label> <allow_legacy> <skip_git_check> <dir> <owner...>
-  local root_arg="$1" label="$2" allow_legacy="$3" skip_git="$4" dir="$5"
-  shift 5
+try_adopt_empty_unrecorded_dir() { # <root_real> <rec_file> <expected_real> <label> <dir> <adopt_owner>
+  local root_real="$1" rec_file="$2" expected_real="$3" label="$4" dir="$5" adopt_owner="$6"
+  [ -n "$adopt_owner" ] || return 1
+  [ ! -L "$dir" ] && [ -d "$dir" ] && [ -r "$dir" ] && [ -x "$dir" ] || return 1
+  local actual_real=""
+  actual_real="$(realpath -- "$dir" 2>/dev/null)" || return 1
+  [ "$actual_real" = "$expected_real" ] || return 1
+
+  local first_entry=""
+  if ! first_entry="$(find -P "$dir" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)"; then
+    return 1
+  fi
+  [ -z "$first_entry" ] || return 1
+
+  local dir_dev="" root_dev=""
+  dir_dev="$(stat -c '%d' -- "$dir" 2>/dev/null)" || return 1
+  root_dev="$(stat -c '%d' -- "$root_real" 2>/dev/null)" || return 1
+  if [ "$dir_dev" != "$root_dev" ]; then
+    fail "refusing to clear unmarked $label '$dir' (directory is on a different filesystem or mount point than '$root_real'); unmount, move or delete '$dir' by hand and rerun"
+  fi
+  if command -v mountpoint >/dev/null 2>&1 && mountpoint -q -- "$dir"; then
+    fail "refusing to clear unmarked $label '$dir' (directory is a mount point); unmount, move or delete '$dir' by hand and rerun"
+  fi
+
+  local reg_dir="" actual_dev_ino=""
+  reg_dir="$(dirname -- "$rec_file")"
+  mkdir -p "$reg_dir" || fail "cannot create ownership registry '$reg_dir'"
+  [ -d "$reg_dir" ] && [ ! -L "$reg_dir" ] \
+    || fail "ownership registry '$reg_dir' must be a real directory"
+  [ ! -L "$rec_file" ] && [ ! -e "$rec_file" ] \
+    || fail "ownership record '$rec_file' already exists"
+  actual_dev_ino="$(stat -c '%d:%i' -- "$dir")" || fail "cannot stat '$dir'"
+  printf 'generated-by=%s\nrealpath=%s\ndev_ino=%s\n' \
+    "$adopt_owner" "$expected_real" "$actual_dev_ino" > "$rec_file" \
+    || fail "cannot write ownership record '$rec_file'"
+  return 0
+}
+
+verify_dir_clearable() { # <root> <label> <allow_legacy> <skip_git_check> <adopt_owner> <dir> <owner...>
+  local root_arg="$1" label="$2" allow_legacy="$3" skip_git="$4" adopt_owner="$5" dir="$6"
+  shift 6
   [ -n "$dir" ] || fail "refusing to clear empty $label"
   [ ! -L "$dir" ] \
     || fail "refusing to clear $label '$dir': path is a symbolic link; move or delete '$dir' by hand and rerun"
@@ -255,9 +296,15 @@ verify_dir_clearable() { # <root> <label> <allow_legacy> <skip_git_check> <dir> 
 
   # A stale or mismatched external record means the folder at $dir was replaced,
   # linked, or renamed after the record was written; never fall through to
-  # legacy upgrade on a stale record.
+  # empty-folder adoption or legacy upgrade on a stale record.
   if [ "$rec_status" = "stale" ]; then
     fail "refusing to clear $label '$dir' ($rec_reason); move or delete '$dir' by hand and rerun"
+  fi
+
+  # An empty real folder with no record holds no user data: adopt it (unless it
+  # is a mount point) and write its external ownership record.
+  if try_adopt_empty_unrecorded_dir "$root_real" "$rec_file" "$expected_real" "$label" "$dir" "$adopt_owner"; then
+    return 0
   fi
 
   # Upgrade from a round 9 build whose in-folder .cll-generated marker matches.
@@ -405,7 +452,7 @@ case "$subcmd" in
       esac
     done
     [ $# -eq 1 ] && [ -n "$root" ] && [ "${#owners[@]}" -ge 1 ] || usage
-    verify_dir_clearable "$root" "$label" "$allow_legacy" "$skip_git" "$1" "${owners[@]}"
+    verify_dir_clearable "$root" "$label" "$allow_legacy" "$skip_git" "${owners[0]}" "$1" "${owners[@]}"
     ;;
 
   create)
@@ -468,7 +515,7 @@ case "$subcmd" in
       esac
     done
     [ $# -eq 1 ] && [ -n "$root" ] && [ "${#owners[@]}" -ge 1 ] || usage
-    verify_dir_clearable "$root" "$label" "$allow_legacy" "$skip_git" "$1" "${owners[@]}"
+    verify_dir_clearable "$root" "$label" "$allow_legacy" "$skip_git" "${owners[0]}" "$1" "${owners[@]}"
     if [ -e "$1" ]; then
       remove_dir_and_record_unchecked "$root" "$1"
     fi
@@ -494,7 +541,7 @@ case "$subcmd" in
     done
     [ $# -eq 1 ] && [ -n "$root" ] && [ -n "$write_owner" ] && [ "${#owners[@]}" -ge 1 ] || usage
     dir="$1"
-    verify_dir_clearable "$root" "$label" "$allow_legacy" no "$dir" "${owners[@]}"
+    verify_dir_clearable "$root" "$label" "$allow_legacy" no "$write_owner" "$dir" "${owners[@]}"
     if [ -e "$dir" ]; then
       remove_dir_and_record_unchecked "$root" "$dir"
     fi

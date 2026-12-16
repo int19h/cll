@@ -3043,7 +3043,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
             failing_stub = '#!/bin/bash\necho "simulated failure" >&2\nexit 7\n'
 
-            # 1. Unmarked output folders with unexpected files, subdirectories, or empty
+            # 1. Non-empty unmarked output folders with unexpected files or subdirectories
             #    are refused on both passing and failing render paths.
             for mode_idx, stub_body in enumerate((orig_stub, failing_stub)):
                 (ctx['new_tree'] / 'cll_build').write_text(stub_body, encoding='utf-8')
@@ -3806,6 +3806,77 @@ class LocalDiffUnitTests(unittest.TestCase):
             )
             self.assertEqual(res_off2.returncode, 0, res_off2.stdout + '\n' + res_off2.stderr)
 
+            # 4. G1: Explicitly nested build folder (--builddir build/preview under a
+            #    symlinked build -> external scratch) and coverage subfolder
+            #    (--builddir coverage/build/preview) must have their records and recorded
+            #    folders retired before the parent recursive file sweep runs.
+            ext_nested_scratch = work / 'nested-ext-scratch'
+            ext_nested_scratch.mkdir()
+            if (ctx['new_tree'] / 'build').exists() or (ctx['new_tree'] / 'build').is_symlink():
+                shutil.rmtree(ctx['new_tree'] / 'build')
+            (ctx['new_tree'] / 'build').symlink_to(ext_nested_scratch)
+
+            for rel_bdir in ('build/preview', 'coverage/build/preview'):
+                bdir_abs = ctx['new_tree'] / rel_bdir
+                (bdir_abs / 'xhtml_no_chunks').mkdir(parents=True, exist_ok=True)
+                (bdir_abs / 'xhtml_no_chunks' / 'index.html').write_text(
+                    '<html><body/></html>\n', encoding='utf-8',
+                )
+                res_n1 = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_abs)],
+                    cwd=ctx['new_tree'], env=off_env, capture_output=True, text=True,
+                )
+                self.assertEqual(
+                    res_n1.returncode, 0,
+                    f'{rel_bdir} first: {res_n1.stdout}\n{res_n1.stderr}',
+                )
+                for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                    self.assertTrue((bdir_abs / '.cll-owned' / slot).is_file(), rel_bdir)
+                    self.assertTrue((bdir_abs / slot / 'difference.html').is_file(), rel_bdir)
+
+                res_n_clean = subprocess.run(
+                    ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                     f"PWD={ctx['new_tree']}", f'builddir={rel_bdir}',
+                     'chapters=chapters/01.xml', 'clean'],
+                    cwd=ctx['new_tree'], env=off_env, capture_output=True, text=True,
+                )
+                self.assertEqual(
+                    res_n_clean.returncode, 0,
+                    f'{rel_bdir} clean: {res_n_clean.stdout}\n{res_n_clean.stderr}',
+                )
+                no_nested_reg = not (bdir_abs / '.cll-owned').exists()
+                no_nested_slots = all(
+                    not (bdir_abs / s).exists()
+                    for s in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous')
+                )
+
+                (bdir_abs / 'xhtml_no_chunks').mkdir(parents=True, exist_ok=True)
+                (bdir_abs / 'xhtml_no_chunks' / 'index.html').write_text(
+                    '<html><body/></html>\n', encoding='utf-8',
+                )
+                res_n2 = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_abs)],
+                    cwd=ctx['new_tree'], env=off_env, capture_output=True, text=True,
+                )
+                self.assertEqual(
+                    res_n2.returncode, 0,
+                    f'{rel_bdir} after clean: {res_n2.stdout}\n{res_n2.stderr}',
+                )
+                self.assertTrue(no_nested_reg, f'{rel_bdir}: .cll-owned survived clean')
+                self.assertTrue(
+                    no_nested_slots,
+                    f'{rel_bdir}: recorded diff_from_* folders were left behind as empty skeletons',
+                )
+                for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                    self.assertTrue((bdir_abs / '.cll-owned' / slot).is_file(), rel_bdir)
+                    self.assertTrue((bdir_abs / slot / 'difference.html').is_file(), rel_bdir)
+
     def test_remove_subcommand_renamed_to_remove_unchecked_and_unused_in_comparisons(self):
         helper = ROOT / 'scripts' / 'cll-owned-dir.sh'
         with tempfile.TemporaryDirectory() as tmp:
@@ -3951,6 +4022,223 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertEqual(res_inc_2.returncode, 0, res_inc_2.stdout + '\n' + res_inc_2.stderr)
             self.assertEqual(xmlto_log.read_text(encoding='utf-8'), '')
             self.assertEqual(find_marker_entries(inc_out_2 / 'html'), [])
+
+    def test_empty_unrecorded_folder_adopted_link_and_mount_refused_and_legacy_clean_order(self):
+        helper = ROOT / 'scripts' / 'cll-owned-dir.sh'
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh'):
+                shutil.copy2(ROOT / 'scripts' / hname, ctx['new_tree'] / 'scripts' / hname)
+            (ctx['new_tree'] / 'dtd').symlink_to(ROOT / 'dtd')
+            for sub in ('css', 'fonts', 'media'):
+                (ctx['new_tree'] / 'assets' / sub).mkdir(parents=True, exist_ok=True)
+
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+            env['PWD'] = str(ctx['new_tree'])
+
+            # 1. Empty unrecorded real directory is adopted by check (writing its external
+            #    record) and cleared/replaced cleanly by diff_official.
+            bdir_adopt = work / 'adopt-empty-bdir'
+            shutil.copytree(ctx['builddir'], bdir_adopt)
+            empty_slot = bdir_adopt / 'diff_from_official'
+            empty_slot.mkdir()
+            res_chk = subprocess.run(
+                ['bash', str(helper), 'check', '--root', str(bdir_adopt),
+                 '--allow-legacy-diff-output', '--owner', 'scripts/diff_official',
+                 str(empty_slot)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(res_chk.returncode, 0, res_chk.stdout + '\n' + res_chk.stderr)
+            rec_adopt = bdir_adopt / '.cll-owned' / 'diff_from_official'
+            self.assertTrue(rec_adopt.is_file(), 'check did not write ownership record on adoption')
+            rec_lines = rec_adopt.read_text(encoding='utf-8').splitlines()
+            self.assertIn('generated-by=scripts/diff_official', rec_lines)
+            self.assertIn(f'realpath={empty_slot.resolve()}', rec_lines)
+            st_empty = empty_slot.stat()
+            self.assertIn(f'dev_ino={st_empty.st_dev}:{st_empty.st_ino}', rec_lines)
+
+            bdir_adopt_all = work / 'adopt-empty-all'
+            shutil.copytree(ctx['builddir'], bdir_adopt_all)
+            for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                (bdir_adopt_all / slot).mkdir()
+            res_adopt_run = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_adopt_all)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(
+                res_adopt_run.returncode, 0,
+                res_adopt_run.stdout + '\n' + res_adopt_run.stderr,
+            )
+            for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                self.assertTrue((bdir_adopt_all / '.cll-owned' / slot).is_file())
+                self.assertTrue((bdir_adopt_all / slot / 'difference.html').is_file())
+
+            # 2. Empty folder that is a symbolic link is refused (no record written, target intact).
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated failure" >&2\nexit 7\n'
+            for mode_idx, stub_body in enumerate((orig_stub, failing_stub)):
+                (ctx['new_tree'] / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+                bdir_link = work / f'empty-link-bdir-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_link)
+                outside_empty = work / f'outside-empty-target-{mode_idx}'
+                outside_empty.mkdir()
+                (bdir_link / 'diff_from_official').symlink_to(outside_empty)
+
+                res_lnk_chk = subprocess.run(
+                    ['bash', str(helper), 'check', '--root', str(bdir_link),
+                     '--allow-legacy-diff-output', '--owner', 'scripts/diff_official',
+                     str(bdir_link / 'diff_from_official')],
+                    capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_lnk_chk.returncode, 0)
+                self.assertIn('symbolic link', res_lnk_chk.stderr)
+                self.assertFalse((bdir_link / '.cll-owned' / 'diff_from_official').exists())
+
+                res_lnk_run = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_link)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_lnk_run.returncode, 0)
+                self.assertIn('symbolic link', res_lnk_run.stderr)
+                self.assertIn('move or delete', res_lnk_run.stderr)
+                self.assertTrue(outside_empty.is_dir())
+                self.assertTrue((bdir_link / 'diff_from_official').is_symlink())
+                self.assertFalse((bdir_link / '.cll-owned' / 'diff_from_official').exists())
+
+            (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+            (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+            # 3. Empty mount point is refused, stale record over empty folder is refused,
+            #    and non-empty unrecorded folder (even a single dotfile) is refused.
+            bdir_mnt = work / 'empty-mount-bdir'
+            shutil.copytree(ctx['builddir'], bdir_mnt)
+            mnt_slot = bdir_mnt / 'diff_from_official'
+            mnt_slot.mkdir()
+            mnt_shim = work / 'shim-mountpoint'
+            mnt_shim.mkdir()
+            (mnt_shim / 'mountpoint').write_text(
+                '#!/bin/bash\n'
+                f'if [ "${{*: -1}}" = "{mnt_slot}" ] || [ "${{*: -1}}" = "{mnt_slot.resolve()}" ]; then\n'
+                '  exit 0\n'
+                'fi\n'
+                'exit 1\n',
+                encoding='utf-8',
+            )
+            (mnt_shim / 'mountpoint').chmod(0o755)
+            mnt_env = dict(env, PATH=f"{mnt_shim}{os.pathsep}{env['PATH']}")
+            res_mnt = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_mnt)],
+                env=mnt_env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_mnt.returncode, 0)
+            self.assertIn('mount point', res_mnt.stderr)
+            self.assertFalse((bdir_mnt / '.cll-owned' / 'diff_from_official').exists())
+
+            # Stale record + empty replacement directory must still be refused.
+            bdir_stale_empty = work / 'stale-empty-bdir'
+            shutil.copytree(ctx['builddir'], bdir_stale_empty)
+            orig_owned = self._create_owned_slot(
+                bdir_stale_empty, 'diff_from_official', 'scripts/diff_official',
+            )
+            os.rename(orig_owned, work / 'moved-stale-empty')
+            (bdir_stale_empty / 'diff_from_official').mkdir()
+            res_stale_empty = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_stale_empty)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_stale_empty.returncode, 0)
+            self.assertIn('stale ownership record', res_stale_empty.stderr)
+
+            # Non-empty unrecorded folder with a hidden dotfile must still be refused.
+            bdir_hidden = work / 'hidden-unrecorded-bdir'
+            shutil.copytree(ctx['builddir'], bdir_hidden)
+            (bdir_hidden / 'diff_from_official').mkdir()
+            (bdir_hidden / 'diff_from_official' / '.keep').write_text('keep\n', encoding='utf-8')
+            res_hidden = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_hidden)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_hidden.returncode, 0)
+            self.assertEqual(
+                (bdir_hidden / 'diff_from_official' / '.keep').read_text(encoding='utf-8'),
+                'keep\n',
+            )
+
+            # 4. G2: legacy-then-clean order (old-writer folders cleaned by `make clean`
+            #    before first upgrade, leaving empty unrecorded folders, then diff_official).
+            bdir_g2 = work / 'g2-legacy-clean-bdir'
+            shutil.copytree(ctx['builddir'], bdir_g2)
+            if (ctx['new_tree'] / 'build').exists() or (ctx['new_tree'] / 'build').is_symlink():
+                if (ctx['new_tree'] / 'build').is_symlink():
+                    (ctx['new_tree'] / 'build').unlink()
+                else:
+                    shutil.rmtree(ctx['new_tree'] / 'build')
+            (ctx['new_tree'] / 'build').symlink_to(bdir_g2)
+            for slot in ('diff_from_official', 'diff_from_previous'):
+                sdir = bdir_g2 / slot
+                sdir.mkdir()
+                (sdir / 'difference.html').write_text('<html>old</html>\n', encoding='utf-8')
+                (sdir / 'difference_prefixed.html').write_text('<html>oldp</html>\n', encoding='utf-8')
+                (sdir / 'cll_difference.pdf').write_text('%PDF-old\n', encoding='utf-8')
+                (sdir / 'cll_difference_prefixed.pdf').write_text('%PDF-oldp\n', encoding='utf-8')
+
+            res_g2_clean = subprocess.run(
+                ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                 f"PWD={ctx['new_tree']}", 'builddir=build',
+                 'chapters=chapters/01.xml', 'clean'],
+                cwd=ctx['new_tree'], env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(
+                res_g2_clean.returncode, 0,
+                res_g2_clean.stdout + '\n' + res_g2_clean.stderr,
+            )
+            # Clean emptied the unrecorded legacy folders, leaving empty directories.
+            self.assertTrue((bdir_g2 / 'diff_from_official').is_dir())
+            self.assertEqual(list((bdir_g2 / 'diff_from_official').iterdir()), [])
+            self.assertFalse((bdir_g2 / '.cll-owned').exists())
+
+            (bdir_g2 / 'xhtml_no_chunks').mkdir(parents=True, exist_ok=True)
+            (bdir_g2 / 'xhtml_no_chunks' / 'index.html').write_text(
+                '<html><body/></html>\n', encoding='utf-8',
+            )
+            res_g2_diff = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['new_tree'] / 'build')],
+                cwd=ctx['new_tree'], env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(
+                res_g2_diff.returncode, 0,
+                res_g2_diff.stdout + '\n' + res_g2_diff.stderr,
+            )
+            for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                self.assertTrue((bdir_g2 / '.cll-owned' / slot).is_file())
+                self.assertEqual(
+                    sorted(p.name for p in (bdir_g2 / slot).iterdir()),
+                    ['difference.html', 'difference_prefixed.html'],
+                )
 
 
 class LocalDiffRenderTests(unittest.TestCase):

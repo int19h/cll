@@ -43,9 +43,11 @@
 # Ownership:
 #   Each output folder's ownership is recorded outside the folder in
 #   <builddir>/.cll-owned/<name> (binding canonical path and device:inode).
-#   An existing unmarked folder is refused unless it is a legacy comparison
-#   folder holding only .html and .pdf regular files (plus an optional
-#   harmless round-9 .cll-generated file).
+#   An existing unrecorded folder is adopted if it is an empty real directory
+#   (not a link or mount point), or cleared if it is a legacy comparison folder
+#   holding only .html and .pdf regular files (plus an optional harmless
+#   round-9 .cll-generated file); any other unrecorded or user-replaced folder
+#   is refused.
 
 set -euo pipefail
 shopt -s inherit_errexit 2>/dev/null || true
@@ -88,7 +90,7 @@ die() {
 }
 
 usage() {
-  sed -n '2,47s/^# \{0,1\}//p' "$0"
+  sed -n '2,50s/^# \{0,1\}//p' "$0"
   exit "${1:-1}"
 }
 

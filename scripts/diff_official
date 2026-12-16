@@ -71,6 +71,7 @@ UNCLL_LABEL="${UNCLL_LABEL:-UnCLL 1.2.16}"
 
 script_dir="$(dirname "$(readlink -f "$0")")"
 safe_rm_tree="$script_dir/safe-rm-tree.sh"
+check_no_git_tree="$script_dir/check-no-git-tree.sh"
 
 die() {
   echo "scripts/diff_official: $*" >&2
@@ -439,19 +440,9 @@ assert_safe_output_dir() { # <out-name>
     esac
   done
 
-  if [ -e "$out_real" ]; then
-    local git_entry=""
-    git_entry="$(find -P "$out_real" -name .git -print -quit)" \
-      || die "cannot inspect output path '$out_real' before removal"
-    if [ -n "$git_entry" ]; then
-      die "refusing to clear output path '$out_real': it is or contains a Git repository or worktree ('$git_entry')"
-    fi
-    if [ -d "$out_real" ] \
-      && [ -f "$out_real/HEAD" ] && [ -d "$out_real/objects" ] && [ -d "$out_real/refs" ] \
-      && [ "$(git -C "$out_real" rev-parse --git-dir 2>/dev/null || true)" = "." ]; then
-      die "refusing to clear output path '$out_real': it is a bare Git repository"
-    fi
-  fi
+  local check_err=""
+  check_err="$("$check_no_git_tree" --label "output path" "$out_real" 2>&1)" \
+    || die "$check_err"
 }
 
 if [ "$only_mode" = yes ]; then

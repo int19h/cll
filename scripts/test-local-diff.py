@@ -637,6 +637,30 @@ class LocalDiffUnitTests(unittest.TestCase):
                         self.assertNotIn(other_token, html,
                                          f'{folder}/{variant} contained wrong baseline {other_token}')
 
+            # Second run against the same build directory must clear previous outputs
+            # cleanly (including stale files) and produce fresh comparison pages.
+            for folder, _old_label, _deleted_token in expected_sets:
+                (ctx['builddir'] / folder / 'stale-from-run1.html').write_text(
+                    'stale\n', encoding='utf-8',
+                )
+            second_res = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir']),
+                 '--build-opt', '-t'],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(
+                second_res.returncode, 0,
+                second_res.stdout + '\n' + second_res.stderr,
+            )
+            for folder, _old_label, _deleted_token in expected_sets:
+                self.assertEqual(
+                    sorted(p.name for p in (ctx['builddir'] / folder).iterdir()),
+                    ['difference.html', 'difference_prefixed.html'],
+                )
+
             # Oldest final release (1.3.2): no earlier final release exists, so
             # diff_from_previous must mirror diff_from_uncll.
             (ctx['new_tree'] / '.env').write_text('VERSION="colojban-1.3.2"\n', encoding='utf-8')
@@ -1425,6 +1449,8 @@ class LocalDiffUnitTests(unittest.TestCase):
             shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
             shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
                          caller / 'scripts' / 'safe-rm-tree.sh')
+            shutil.copy2(ROOT / 'scripts' / 'check-no-git-tree.sh',
+                         caller / 'scripts' / 'check-no-git-tree.sh')
             shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
                          caller / 'scripts' / 'build-version.sh')
             shutil.copy2(ROOT / '.env', caller / '.env')
@@ -1512,6 +1538,8 @@ class LocalDiffUnitTests(unittest.TestCase):
             shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
             shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
                          caller / 'scripts' / 'safe-rm-tree.sh')
+            shutil.copy2(ROOT / 'scripts' / 'check-no-git-tree.sh',
+                         caller / 'scripts' / 'check-no-git-tree.sh')
             shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
                          caller / 'scripts' / 'build-version.sh')
             shutil.copy2(ROOT / '.env', caller / '.env')
@@ -1808,6 +1836,26 @@ class LocalDiffUnitTests(unittest.TestCase):
         self.assertEqual((repo_dir / 'staged-only.txt').read_bytes(), info['staged_bytes'], msg)
         self.assertEqual(self._snapshot_git_repo(repo_dir), info['snapshot'], msg)
 
+    def _make_bare_repo_with_sentinel(self, bare_dir: Path, token: str) -> dict:
+        bare_dir.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['git', 'init', '--bare', '-q', str(bare_dir)],
+                       env=_clean_git_env(), check=True)
+        sentinel = bare_dir / 'sentinel.txt'
+        sentinel.write_text(f'bare-{token}\n', encoding='utf-8')
+        return {
+            'path': bare_dir,
+            'sentinel_bytes': sentinel.read_bytes(),
+            'snapshot': self._snapshot_git_repo(bare_dir),
+        }
+
+    def _assert_bare_repo_intact(self, info: dict, msg: str = '') -> None:
+        bare_dir = info['path']
+        self.assertTrue(bare_dir.is_dir(), f'{msg}: bare repository missing at {bare_dir}')
+        self.assertTrue((bare_dir / 'HEAD').is_file(), f'{msg}: HEAD missing at {bare_dir}')
+        self.assertTrue((bare_dir / 'sentinel.txt').is_file(), f'{msg}: sentinel lost at {bare_dir}')
+        self.assertEqual((bare_dir / 'sentinel.txt').read_bytes(), info['sentinel_bytes'], msg)
+        self.assertEqual(self._snapshot_git_repo(bare_dir), info['snapshot'], msg)
+
     def test_output_collisions_refuse_and_preserve_edited_worktrees_and_staged_repos(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
@@ -2013,6 +2061,46 @@ class LocalDiffUnitTests(unittest.TestCase):
                 finally:
                     (ctx['new_tree'] / '.env').write_text(orig_env_text, encoding='utf-8')
 
+                # 7. Nested bare Git repositories inside output folders (e.g.
+                #    diff_from_uncll/nested-store and diff_from_previous/deep/nested.git).
+                bdir_nested_bare1 = work / f'bdir-nested-bare1-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_nested_bare1)
+                bare_uncll = self._make_bare_repo_with_sentinel(
+                    bdir_nested_bare1 / 'diff_from_uncll' / 'nested-store',
+                    f'uncll_nested_bare_{mode_idx}',
+                )
+                res_bare1 = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_nested_bare1)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_bare1.returncode, 0, mode_label)
+                self.assertIn('diff_from_uncll', res_bare1.stderr, mode_label)
+                self.assertIn('nested-store', res_bare1.stderr, mode_label)
+                self._assert_bare_repo_intact(bare_uncll, f'{mode_label} nested bare in diff_from_uncll')
+                self.assertEqual(list(bdir_nested_bare1.glob('.site_diff.*')), [])
+
+                bdir_nested_bare2 = work / f'bdir-nested-bare2-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_nested_bare2)
+                bare_prev = self._make_bare_repo_with_sentinel(
+                    bdir_nested_bare2 / 'diff_from_previous' / 'deep' / 'nested.git',
+                    f'prev_nested_bare_{mode_idx}',
+                )
+                res_bare2 = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_nested_bare2)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_bare2.returncode, 0, mode_label)
+                self.assertIn('diff_from_previous', res_bare2.stderr, mode_label)
+                self.assertIn('nested.git', res_bare2.stderr, mode_label)
+                self._assert_bare_repo_intact(bare_prev, f'{mode_label} nested bare in diff_from_previous')
+                self.assertEqual(list(bdir_nested_bare2.glob('.site_diff.*')), [])
+
             (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
             (ctx['new_tree'] / 'cll_build').chmod(0o755)
 
@@ -2169,6 +2257,8 @@ class LocalDiffUnitTests(unittest.TestCase):
             shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
             shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
                          caller / 'scripts' / 'safe-rm-tree.sh')
+            shutil.copy2(ROOT / 'scripts' / 'check-no-git-tree.sh',
+                         caller / 'scripts' / 'check-no-git-tree.sh')
             shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
                          caller / 'scripts' / 'build-version.sh')
             shutil.copy2(ROOT / '.env', caller / '.env')
@@ -2222,6 +2312,31 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertNotEqual(res2.returncode, 0)
             self.assertIn('diff_from_upstream', res2.stderr)
             self._assert_worktree_intact(caller, wt_slot, 'worktree at build/diff_from_upstream')
+
+            # 3. Nested bare Git repositories at build/xhtml_no_chunks/nested-store
+            #    and build/diff_from_upstream/deep/nested-store.
+            for idx, (slot_name, nested_rel) in enumerate((
+                ('xhtml_no_chunks', 'nested-store'),
+                ('diff_from_upstream', 'deep/nested-store'),
+            ), start=3):
+                ext_b = work / f'external-upstream-build-{idx}'
+                ext_b.mkdir()
+                (caller / 'build').unlink()
+                (caller / 'build').symlink_to(ext_b)
+                bare_info = self._make_bare_repo_with_sentinel(
+                    ext_b / slot_name / nested_rel, f'up_nested_bare_{idx}',
+                )
+                res_bare = subprocess.run(
+                    ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                     '-u', str(upstream_src), '-r', 'main'],
+                    cwd=caller, env=run_env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_bare.returncode, 0)
+                self.assertIn(slot_name, res_bare.stderr)
+                self.assertIn('nested-store', res_bare.stderr)
+                self._assert_bare_repo_intact(
+                    bare_info, f'nested bare at build/{slot_name}/{nested_rel}',
+                )
 
     def test_duplicate_or_malformed_version_assignments_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:

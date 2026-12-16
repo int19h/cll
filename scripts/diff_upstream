@@ -41,6 +41,7 @@ unset _cll_git_var
 dir="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)" || exit 1
 cd "$dir" || exit 1
 safe_rm_tree="scripts/safe-rm-tree.sh"
+check_no_git_tree="scripts/check-no-git-tree.sh"
 
 upstream_url="https://github.com/lojban/cll.git"
 upstream_ref="docbook-prince"
@@ -96,23 +97,9 @@ done
 unset _bdir_anc
 
 assert_safe_build_slot() { # <name-under-build>
-  local slot_name="$1"
-  local slot_path="$build_dir/$slot_name"
-  [ ! -L "$slot_path" ] \
-    || die "refusing to clear '$slot_path': path is a symbolic link"
-  if [ -e "$slot_path" ]; then
-    local git_entry=""
-    git_entry="$(find -P "$slot_path" -name .git -print -quit)" \
-      || die "cannot inspect '$slot_path' before removal"
-    if [ -n "$git_entry" ]; then
-      die "refusing to clear '$slot_path': it is or contains a Git repository or worktree ('$git_entry')"
-    fi
-    if [ -d "$slot_path" ] \
-      && [ -f "$slot_path/HEAD" ] && [ -d "$slot_path/objects" ] && [ -d "$slot_path/refs" ] \
-      && [ "$(git -C "$slot_path" rev-parse --git-dir 2>/dev/null || true)" = "." ]; then
-      die "refusing to clear '$slot_path': it is a bare Git repository"
-    fi
-  fi
+  local slot_name="$1" check_err=""
+  check_err="$("$check_no_git_tree" --label "build path" "$build_dir/$slot_name" 2>&1)" \
+    || die "$check_err"
 }
 
 for _slot in xhtml_no_chunks xhtml_no_chunks.done cll.xml cll_processed_xhtml.xml diff_from_upstream; do

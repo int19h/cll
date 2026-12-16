@@ -3241,59 +3241,48 @@ class LocalDiffUnitTests(unittest.TestCase):
             checkout = work / 'html-checkout'
             (checkout / 'scripts').mkdir(parents=True)
             (checkout / 'chapters').mkdir(parents=True)
-            (checkout / 'dtd').mkdir(parents=True)
-            (checkout / 'xml' / 'docbook-xsl-1.78.1' / 'xhtml5').mkdir(parents=True)
-            (checkout / 'assets' / 'css').mkdir(parents=True)
-            (checkout / 'assets' / 'scripts').mkdir(parents=True)
-            (checkout / 'assets' / 'fonts').mkdir(parents=True)
-            (checkout / 'assets' / 'media').mkdir(parents=True)
             subprocess.run(['git', 'init', '-q', '-b', 'main', str(checkout)],
                            env=git_env, check=True)
 
             shutil.copy2(ROOT / '.env', checkout / '.env')
-            for script_name in (
+            (checkout / 'xml').symlink_to(ROOT / 'xml')
+            (checkout / 'dtd').symlink_to(ROOT / 'dtd')
+
+            # Mirror every file path under assets/ as a tiny regular file so every
+            # current or future Makefile prerequisite under assets/ exists without
+            # copying tens of megabytes of fonts/audio or linking back into ROOT.
+            for root_dir, dirnames, filenames in os.walk(ROOT / 'assets'):
+                rel_dir = Path(root_dir).relative_to(ROOT)
+                dest_dir = checkout / rel_dir
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                for dname in dirnames:
+                    (dest_dir / dname).mkdir(exist_ok=True)
+                for fname in filenames:
+                    (dest_dir / fname).write_text('/* fixture */\n', encoding='utf-8')
+
+            # Mirror every script in scripts/ (copying the tested helpers and
+            # linking the rest) so new Makefile prerequisites on main never break.
+            copied_scripts = {
                 'Makefile',
                 'safe-rm-tree.sh',
                 'check-no-git-tree.sh',
                 'cll-owned-dir.sh',
                 'build-version.sh',
                 'build-selected-formats.sh',
-            ):
-                src = ROOT / 'scripts' / script_name
-                if src.exists():
-                    shutil.copy2(src, checkout / 'scripts' / script_name)
+            }
+            stubbed_scripts = {
+                'xhtml_postprocess_cleanup.sh',
+                'check-mathml-output.py',
+            }
+            for item in (ROOT / 'scripts').iterdir():
+                if item.name == '__pycache__' or item.name in stubbed_scripts:
+                    continue
+                dest = checkout / 'scripts' / item.name
+                if item.name in copied_scripts:
+                    shutil.copy2(item, dest)
+                else:
+                    dest.symlink_to(item)
 
-            # Touch remaining Makefile HTML recipe prerequisites in the scratch checkout.
-            for prereq in (
-                'chapters/01.xml',
-                'xml/docbook2html_config_section_chunks.xsl',
-                'xml/docbook2html_config_no_chunks.xsl',
-                'xml/docbook2html_config_common.xsl',
-                'xml/docbook2html_config_headings.xsl',
-                'xml/docbook2html_config_xhtml.xsl',
-                'xml/docbook2html_reading_bar.xsl',
-                'xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl',
-                'xml/docbook-xsl-1.78.1/xhtml5/chunk.xsl',
-                'xml/iso-pub.ent',
-                'assets/css/master.css',
-                'assets/css/reading.css',
-                'assets/css/html-math-font.css',
-                'assets/css/html-layout.css',
-                'assets/scripts/offline.js',
-                'scripts/xhtml_postprocess_offline.rb',
-                'scripts/sw.template.js',
-                'scripts/xhtml_postprocess_cleanup_file.rb',
-                'scripts/html_large_text_breaks.rb',
-                'scripts/html_table_spans.rb',
-                'scripts/html_format.rb',
-                'scripts/html_whitespace_guard.rb',
-                'scripts/html_stylesheet_scan.rb',
-                'scripts/html_link_previews.rb',
-                'scripts/util.rb',
-            ):
-                p = checkout / prereq
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text('/* fixture */\n', encoding='utf-8')
             (checkout / 'chapters' / '01.xml').write_text(
                 '<chapter><para>seed</para></chapter>\n', encoding='utf-8',
             )
@@ -3306,6 +3295,9 @@ class LocalDiffUnitTests(unittest.TestCase):
 
             stub_bin = work / 'stub-bin'
             stub_bin.mkdir()
+            ruby_stub = stub_bin / 'ruby'
+            ruby_stub.write_text('#!/bin/bash\nexit 0\n', encoding='utf-8')
+            ruby_stub.chmod(0o755)
             xmlto_stub = stub_bin / 'xmlto'
             xmlto_stub.write_text(
                 '#!/usr/bin/env python3\n'
@@ -3363,7 +3355,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             cll_build_stub.chmod(0o755)
 
             subprocess.run(
-                ['git', '-C', str(checkout), 'add', '.env', 'cll_build', 'chapters', 'scripts'],
+                ['git', '-C', str(checkout), 'add', '.env', 'cll_build', 'chapters'],
                 env=git_env, check=True,
             )
             subprocess.run(['git', '-C', str(checkout), 'commit', '-q', '-m', 'seed'],

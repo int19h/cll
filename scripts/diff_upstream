@@ -12,10 +12,12 @@
 #   -r  upstream ref       (default docbook-prince, upstream's default branch)
 #   -P  also render the diff to PDF with Prince (inside the container)
 #
-# Outputs land in build/diff_from_upstream/: difference.html,
-# difference_prefixed.html, .cll-generated (and cll_difference*.pdf with -P).
-# The upstream checkout is kept in build/upstream-tree/ with a .cll-generated
-# ownership marker and reused across runs only when that marker is present,
+# Outputs land in build/diff_from_upstream/: difference.html and
+# difference_prefixed.html (and cll_difference*.pdf with -P), with ownership
+# recorded outside the folder in build/.cll-owned/diff_from_upstream.
+# The upstream checkout is kept in build/upstream-tree/ with its ownership
+# recorded outside the folder in build/.cll-owned/upstream-tree, and reused
+# across runs only when that record matches the directory's path and inode,
 # its origin remote matches -u, and git status --porcelain --ignored is clean.
 # Any pre-existing unmarked directory at build/upstream-tree/ or at a cleared
 # build slot is refused rather than adopted or overwritten.
@@ -59,7 +61,7 @@ do
     u) upstream_url="$OPTARG";;
     r) upstream_ref="$OPTARG";;
     P) pdf="yes";;
-    [?h]) sed -n '3,26p' "$0"; exit 1;;
+    [?h]) sed -n '3,28p' "$0"; exit 1;;
   esac
 done
 
@@ -114,11 +116,11 @@ fi
 
 verify_upstream_build_slots() {
   local check_err="" _fslot
-  check_err="$("$owned_dir_helper" check --label "build path" \
+  check_err="$("$owned_dir_helper" check --root "$build_dir" --label "build path" \
     --owner scripts/Makefile --owner scripts/diff_upstream \
     "$build_dir/xhtml_no_chunks" 2>&1)" \
     || die "$check_err"
-  check_err="$("$owned_dir_helper" check --label "output path" \
+  check_err="$("$owned_dir_helper" check --root "$build_dir" --label "output path" \
     --allow-legacy-diff-output \
     --owner scripts/diff_official --owner scripts/diff_upstream \
     "$build_dir/diff_from_upstream" 2>&1)" \
@@ -193,9 +195,9 @@ then
     && uptree_git="$(git -C "$uptree" rev-parse --git-dir 2>/dev/null)" \
     && { [ "$uptree_git" = ".git" ] || [ "$uptree_git" = "$uptree_expected/.git" ]; } \
     || die "$uptree/.git is not a valid Git checkout; move or delete '$uptree' by hand and rerun"
-  [ -f "$uptree/.cll-generated" ] && [ ! -L "$uptree/.cll-generated" ] \
-    && [ "$(head -n 1 "$uptree/.cll-generated" 2>/dev/null || true)" = "generated-by=scripts/diff_upstream" ] \
-    || die "refusing to reuse unmarked checkout '$uptree' (missing scripts/diff_upstream .cll-generated ownership marker); move or delete '$uptree' by hand and rerun"
+  uptree_own_err="$("$owned_dir_helper" check --root "$dir/build" --label "upstream checkout" \
+    --skip-git-tree-check --owner scripts/diff_upstream "$uptree" 2>&1)" \
+    || die "$uptree_own_err"
 
   # Check every child entry other than .git for nested Git directories/stores.
   shopt -s nullglob dotglob
@@ -218,7 +220,13 @@ then
   while IFS= read -r _st_line; do
     [ -n "$_st_line" ] || continue
     case "$_st_line" in
-      "?? .cll-generated"|"!! .cll-generated") ;;
+      "?? .cll-generated"|"!! .cll-generated")
+        # Treat a leftover in-folder marker from a round 9 build as harmless if
+        # it is a regular non-symlink file.
+        if [ ! -f "$uptree/.cll-generated" ] || [ -L "$uptree/.cll-generated" ]; then
+          die "refusing to reuse '$uptree': checkout has unexpected '.cll-generated' entry; move or delete '$uptree' by hand and rerun"
+        fi
+        ;;
       *)
         die "refusing to reuse '$uptree': checkout has local or untracked files ('$_st_line'); move or delete '$uptree' by hand and rerun"
         ;;
@@ -230,27 +238,35 @@ EOF
   echo "Updating upstream checkout ($upstream_url $upstream_ref) ..."
   git -C "$uptree" fetch -q --depth 1 origin "$upstream_ref" || die "fetch of $upstream_ref from $upstream_url failed"
   git -C "$uptree" checkout -q -f FETCH_HEAD || die "checkout of upstream $upstream_ref failed"
-  git -C "$uptree" clean -qfd -e '/.cll-generated' || die "could not clean upstream tree"
+  git -C "$uptree" clean -qfd || die "could not clean upstream tree"
+  if [ -f "$uptree/.cll-generated" ] && [ ! -L "$uptree/.cll-generated" ]; then
+    rm -f -- "$uptree/.cll-generated"
+  fi
+  # Ensure an upgraded round-9 cache now carries an external ownership record.
+  if [ ! -f "$build_dir/.cll-owned/upstream-tree" ]; then
+    [ ! -L "$build_dir/.cll-owned" ] && [ ! -L "$build_dir/.cll-owned/upstream-tree" ] \
+      || die "ownership registry under '$build_dir/.cll-owned' must not be a symbolic link"
+    mkdir -p "$build_dir/.cll-owned"
+    printf 'generated-by=scripts/diff_upstream\nrealpath=%s\ndev_ino=%s\n' \
+      "$uptree_expected" "$(stat -c '%d:%i' -- "$uptree")" \
+      > "$build_dir/.cll-owned/upstream-tree"
+  fi
 else
   echo "Cloning upstream ($upstream_url $upstream_ref) ..."
   mkdir -p build
   [ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; move or delete '$uptree' by hand and rerun"
-  mkdir -p "$uptree" || die "cannot create $uptree"
-  [ -d "$uptree" ] && [ ! -L "$uptree" ] \
-    || die "$uptree must be a real directory, not a symbolic link"
-  printf 'generated-by=scripts/diff_upstream\n' > "$uptree/.cll-generated" \
-    || { "$safe_rm_tree" --root "$dir/build" "$uptree" >/dev/null 2>&1 || true; die "cannot write .cll-generated in $uptree"; }
+  create_err="$("$owned_dir_helper" create --root "$dir/build" --label "upstream checkout" \
+    --write-owner scripts/diff_upstream "$uptree" 2>&1)" \
+    || die "$create_err"
   if ! git -C "$uptree" init -q \
-    || ! mkdir -p "$uptree/.git/info" \
-    || ! printf '/.cll-generated\n' >> "$uptree/.git/info/exclude" \
     || ! git -C "$uptree" remote add origin "${upstream_url_real:-$upstream_url}" \
     || ! git -C "$uptree" fetch -q --depth 1 origin "$upstream_ref" \
     || ! git -C "$uptree" checkout -q -f FETCH_HEAD; then
-    "$safe_rm_tree" --root "$dir/build" "$uptree" >/dev/null 2>&1 || true
+    "$owned_dir_helper" remove --root "$dir/build" "$uptree" >/dev/null 2>&1 || true
     die "clone of $upstream_url ($upstream_ref) failed"
   fi
 fi
-[ -d "$uptree" ] && [ ! -L "$uptree" ] && [ -f "$uptree/.cll-generated" ] \
+[ -d "$uptree" ] && [ ! -L "$uptree" ] && [ -f "$build_dir/.cll-owned/upstream-tree" ] \
   || die "$uptree must be an owned directory, not a symbolic link"
 upstream_sha=$(git -C "$uptree" rev-parse --short HEAD) || die "cannot resolve upstream HEAD"
 echo "Upstream is at $upstream_sha."
@@ -258,9 +274,8 @@ echo "Upstream is at $upstream_sha."
 # ---- build local single-page HTML (fresh) ----
 echo "Building this tree's xhtml-no-chunks in the container ..."
 verify_upstream_build_slots
-if [ -d "$dir/build/xhtml_no_chunks" ]; then
-  prep_err="$("$owned_dir_helper" prepare --root "$dir/build" --label "build path" \
-    --write-owner scripts/Makefile \
+if [ -e "$dir/build/xhtml_no_chunks" ]; then
+  prep_err="$("$owned_dir_helper" clear-if-exists --root "$dir/build" --label "build path" \
     --owner scripts/Makefile --owner scripts/diff_upstream \
     "$dir/build/xhtml_no_chunks" 2>&1)" \
     || die "$prep_err"

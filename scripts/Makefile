@@ -141,7 +141,7 @@ all: xhtml_chapters xhtml_sections xhtml_nochunks pdf epub html_check
 .PHONY: clean
 clean:
 	# Keep downloaded tools. realclean still removes them.
-	for d in "$(_defbuild_r)" "$(_covbuild_r)" "$(_builddir_r)"; do if [ -d "$$d" ]; then find "$$d" \( -type d \( -name weasyprint-tools -o -name glossary-mathjax -o -path '*/tools/epubcheck' -o -path '*/tools/vnu' \) -prune \) -o \! -name 'jbovlaste*.xml' -type f -print0 | xargs -0 -r rm -f --; fi; done
+	for d in "$(_defbuild_r)" "$(_covbuild_r)" "$(_builddir_r)"; do if [ -d "$$d" ]; then find "$$d" \( -type d \( -name .cll-owned -o -name weasyprint-tools -o -name glossary-mathjax -o -path '*/tools/epubcheck' -o -path '*/tools/vnu' \) -prune \) -o \! -name 'jbovlaste*.xml' -type f -print0 | xargs -0 -r rm -f --; fi; done
 
 .PHONY: realclean
 realclean: clean
@@ -210,7 +210,7 @@ ifdef copydir
 	$(SAFE_RM_TREE) --root "$(copydir)" "$(copydir)/cll-$(notdir $(basename $<))"
 	cp -pr "$(basename $<)" "$(copydir)/cll-$(notdir $(basename $<))"
 	# A service worker keeps old pages in the browser. That is unhelpful when testing.
-	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js" "$(copydir)/cll-$(notdir $(basename $<))/.cll-generated"
+	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js"
 endif
 
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glossary_definition.rb
@@ -231,9 +231,8 @@ $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): 
 
 $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver
 	rm -f "$@"
-	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
-	mkdir -p $(builddir)/xhtml_$*_chunks
-	printf 'generated-by=scripts/Makefile\n' > $(builddir)/xhtml_$*_chunks/.cll-generated
+	scripts/cll-owned-dir.sh remove --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
+	scripts/cll-owned-dir.sh create --root "$(builddir)" --label "HTML build folder" --write-owner scripts/Makefile "$(builddir)/xhtml_$*_chunks"
 	xmlto -m xml/docbook2html_config_$*_chunks.xsl -x $(xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 # Handle the no-chunk case; can't figure out how to set the
 # name of the output file, so move it to index.html
@@ -408,5 +407,5 @@ ifneq ($(covcopydir),)
 	$(SAFE_RM_TREE) --root "$(covcopydir)" "$(covcopydir)/cll-xhtml_no_chunks"
 	cp -pr $(builddir)/xhtml_no_chunks $(covcopydir)/cll-xhtml_no_chunks
 	# A service worker keeps old pages in the browser. That is unhelpful when testing.
-	rm -f "$(covcopydir)/cll-xhtml_no_chunks/sw.js" "$(covcopydir)/cll-xhtml_no_chunks/.cll-generated"
+	rm -f "$(covcopydir)/cll-xhtml_no_chunks/sw.js"
 endif

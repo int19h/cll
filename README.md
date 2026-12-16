@@ -266,10 +266,11 @@ That script reads the DocBook comparison builder from the `pages` branch and wri
 - `build/diff_from_uncll/` compares with the unCLL 1.2.16 baseline (`baseline/uncll-1.2.16`).
 - `build/diff_from_previous/` compares with this edition's previous final release from `pages/versions.tsv`.
 
-Each comparison folder contains `difference.html`, `difference_prefixed.html`, and a `.cll-generated` ownership marker file.
+Each comparison folder contains `difference.html` and `difference_prefixed.html`.
 Both pages load `final.css` and `assets/` from `../xhtml_no_chunks/`, so their layout, pictures, reading bar, and word cards work when you open them from disk.
-Later runs clear an existing comparison folder only when it carries `.cll-generated` (or, when upgrading from the old comparison writer, when it contains nothing but `.html` and `.pdf` regular files); any other unmarked folder is refused so you can move or delete it by hand.
-`scripts/diff_upstream` writes `build/diff_from_upstream/` in the same format and caches its shallow upstream checkout in `build/upstream-tree/` with `.cll-generated`, reusing that cache only when the marker is present, its `origin` remote matches `-u`, and `git status --porcelain --ignored` is clean.
+Ownership of managed output folders is recorded outside the folders in `build/.cll-owned/<name>` (binding canonical path and inode, so no marker file ever sits inside published HTML or comparison folders).
+Later runs clear an existing comparison folder only when `build/.cll-owned/<name>` matches it (or, when upgrading from the old comparison writer, when the folder contains nothing but `.html` and `.pdf` regular files); any other unmarked or user-replaced folder is refused so you can move or delete it by hand.
+`scripts/diff_upstream` writes `build/diff_from_upstream/` in the same format and caches its shallow upstream checkout in `build/upstream-tree/` under `build/.cll-owned/upstream-tree`, reusing that cache only when the external record matches, its `origin` remote matches `-u`, and `git status --porcelain --ignored` is clean.
 The build prints the `pages` ref, commit hash, and commit date that supplied the builder.
 Set `CLL_PAGES_REF` to choose another Git ref (such as `pages` to test local `pages` commits before pushing), or set `CLL_DIFF_TOOLS_DIR` to load the `docbook-diff*` files from a directory on disk.
 For automatic previous-release selection with `CLL_DIFF_TOOLS_DIR`, place `site-versions.sh` and `versions.tsv` in that directory beside the `docbook-diff*` files, or choose the previous side explicitly (for example `CLL_PREVIOUS_SOURCE=v1.3.7 CLL_PREVIOUS_LABEL=v1.3.7`).

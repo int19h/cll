@@ -41,9 +41,11 @@
 #   CLL_NEW_LABEL                   New-side version label on comparison banners
 #
 # Ownership:
-#   Each output folder carries a .cll-generated ownership marker. An existing
-#   unmarked folder is refused unless it is a legacy comparison folder holding
-#   only .html and .pdf regular files (no subdirectories, links, or other files).
+#   Each output folder's ownership is recorded outside the folder in
+#   <builddir>/.cll-owned/<name> (binding canonical path and device:inode).
+#   An existing unmarked folder is refused unless it is a legacy comparison
+#   folder holding only .html and .pdf regular files (plus an optional
+#   harmless round-9 .cll-generated file).
 
 set -euo pipefail
 shopt -s inherit_errexit 2>/dev/null || true
@@ -86,7 +88,7 @@ die() {
 }
 
 usage() {
-  sed -n '2,46s/^# \{0,1\}//p' "$0"
+  sed -n '2,47s/^# \{0,1\}//p' "$0"
   exit "${1:-1}"
 }
 
@@ -342,7 +344,7 @@ unset _bdir_anc
   || die "missing $builddir/xhtml_no_chunks/index.html; build xhtml_nochunks first or pass -n to cll_build to skip comparisons"
 
 case "$only_mode:$only_out" in
-  yes:*/*|yes:|yes:.|yes:..|yes:xhtml_no_chunks|yes:.site_diff.*)
+  yes:*/*|yes:|yes:.|yes:..|yes:xhtml_no_chunks|yes:.site_diff.*|yes:.cll-owned)
     die "invalid output folder name '$only_out'"
     ;;
 esac
@@ -388,7 +390,7 @@ assert_safe_output_dir() { # <out-name>
   local out_name="$1"
   local out_path="$builddir/$out_name"
   [ ! -L "$out_path" ] \
-    || die "refusing to clear output path '$out_path': path is a symbolic link"
+    || die "refusing to clear output path '$out_path': path is a symbolic link; move or delete '$out_path' by hand and rerun"
 
   local out_real="$out_path"
   if [ -e "$out_path" ]; then
@@ -448,8 +450,9 @@ assert_safe_output_dir() { # <out-name>
   done
 
   local check_err=""
-  check_err="$("$owned_dir_helper" check --label "output path" --allow-legacy-diff-output \
-    --owner scripts/diff_official --owner scripts/diff_upstream "$out_real" 2>&1)" \
+  check_err="$("$owned_dir_helper" check --root "$builddir" --label "output path" \
+    --allow-legacy-diff-output \
+    --owner scripts/diff_official --owner scripts/diff_upstream "$out_path" 2>&1)" \
     || die "$check_err"
 }
 
@@ -466,6 +469,17 @@ check_planned_input_overlaps() { # <out-name...>
     ${tools_input_dir:+--tools-dir "$tools_input_dir"} \
     "${clear_args[@]}" 2>&1)" \
     || { echo "$overlap_err" >&2; exit 1; }
+}
+
+clear_output_dir_if_exists() { # <out-name>
+  local out_name="$1" clr_err=""
+  assert_safe_output_dir "$out_name"
+  check_planned_input_overlaps "$out_name"
+  clr_err="$("$owned_dir_helper" clear-if-exists --root "$builddir" --label "output path" \
+    --allow-legacy-diff-output \
+    --owner scripts/diff_official --owner scripts/diff_upstream \
+    "$builddir/$out_name" 2>&1)" \
+    || die "$clr_err"
 }
 
 prepare_output_dir() { # <out-name>
@@ -574,8 +588,6 @@ work_root_base="$(basename -- "$work_root")"
 work_root_real="$builddir_real/$work_root_base"
 [ "$work_root" = "$work_root_real" ] \
   || die "staging root path mismatch: $work_root"
-printf 'generated-by=scripts/diff_official\n' > "$work_root/.cll-generated" \
-  || die "cannot write ownership marker in $work_root"
 work_root_created=yes
 trees_root="$work_root/trees"
 mkdir -p "$trees_root" || die "cannot create staged trees root in $work_root"
@@ -990,8 +1002,8 @@ PY
     --stats "$d/build/dbdiff-stats.json"
 
   [ -s "$builddir/$outname/difference.html" ] && [ -s "$builddir/$outname/difference_prefixed.html" ] \
-    && [ -f "$builddir/$outname/.cll-generated" ] \
-    || die "docbook-diff finish did not write comparison pages and ownership marker in $builddir/$outname"
+    && [ -f "$builddir/.cll-owned/$outname" ] \
+    || die "docbook-diff finish did not write comparison pages and ownership record for $builddir/$outname"
 
   "$safe_rm_tree" --root "$trees_root" "$d"
   echo "==> [$newlabel] wrote $builddir/$outname/difference.html and $builddir/$outname/difference_prefixed.html"
@@ -1069,10 +1081,7 @@ else
 fi
 
 for _std_out in diff_from_uncll diff_from_official diff_from_previous; do
-  assert_safe_output_dir "$_std_out"
-  if [ -e "$builddir/$_std_out" ]; then
-    prepare_output_dir "$_std_out"
-  fi
+  clear_output_dir_if_exists "$_std_out"
 done
 unset _std_out
 

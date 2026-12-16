@@ -162,12 +162,16 @@ def verify_comparison_outputs(tc: unittest.TestCase, builddir: Path, outname: st
     outdir = builddir / outname
     tc.assertTrue(outdir.is_dir(), f'missing comparison directory {outdir}')
     entries = sorted(p.name for p in outdir.iterdir())
-    tc.assertEqual(entries, ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
+    tc.assertEqual(entries, ['difference.html', 'difference_prefixed.html'],
                    f'unexpected files in {outdir}: {entries}')
-    tc.assertEqual(
-        (outdir / '.cll-generated').read_text(encoding='utf-8').splitlines()[0],
-        'generated-by=scripts/diff_official',
-    )
+    rec_file = builddir / '.cll-owned' / outname
+    tc.assertTrue(rec_file.is_file() and not rec_file.is_symlink(),
+                  f'missing external ownership record {rec_file}')
+    rec_lines = rec_file.read_text(encoding='utf-8').splitlines()
+    tc.assertIn('generated-by=scripts/diff_official', rec_lines)
+    tc.assertIn(f'realpath={outdir.resolve()}', rec_lines)
+    st = outdir.stat()
+    tc.assertIn(f'dev_ino={st.st_dev}:{st.st_ino}', rec_lines)
 
     for variant in ('difference.html', 'difference_prefixed.html'):
         page_path = outdir / variant
@@ -622,8 +626,9 @@ class LocalDiffUnitTests(unittest.TestCase):
                 outdir = ctx['builddir'] / folder
                 self.assertEqual(
                     sorted(p.name for p in outdir.iterdir()),
-                    ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
+                    ['difference.html', 'difference_prefixed.html'],
                 )
+                self.assertTrue((ctx['builddir'] / '.cll-owned' / folder).is_file())
                 for variant in ('difference.html', 'difference_prefixed.html'):
                     html = (outdir / variant).read_text(encoding='utf-8')
                     self.assertIn(f'Changes from {old_label} to 1.3.7+dev.', html)
@@ -665,8 +670,9 @@ class LocalDiffUnitTests(unittest.TestCase):
             for folder, _old_label, _deleted_token in expected_sets:
                 self.assertEqual(
                     sorted(p.name for p in (ctx['builddir'] / folder).iterdir()),
-                    ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
+                    ['difference.html', 'difference_prefixed.html'],
                 )
+                self.assertTrue((ctx['builddir'] / '.cll-owned' / folder).is_file())
 
             # Oldest final release (1.3.2): no earlier final release exists, so
             # diff_from_previous must mirror diff_from_uncll.
@@ -681,6 +687,11 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertEqual(oldest_res.returncode, 0,
                              oldest_res.stdout + '\n' + oldest_res.stderr)
             self.assertIn('mirroring diff_from_uncll as diff_from_previous', oldest_res.stdout)
+            self.assertEqual(
+                sorted(p.name for p in (ctx['builddir'] / 'diff_from_previous').iterdir()),
+                ['difference.html', 'difference_prefixed.html'],
+            )
+            self.assertTrue((ctx['builddir'] / '.cll-owned' / 'diff_from_previous').is_file())
             for variant in ('difference.html', 'difference_prefixed.html'):
                 prev_html = (ctx['builddir'] / 'diff_from_previous' / variant).read_text(
                     encoding='utf-8',
@@ -2392,6 +2403,15 @@ class LocalDiffUnitTests(unittest.TestCase):
                        env=git_env, check=True)
         return caller
 
+    def _create_owned_slot(self, root: Path, slot_name: str, owner: str) -> Path:
+        slot = root / slot_name
+        subprocess.run(
+            ['bash', str(ROOT / 'scripts' / 'cll-owned-dir.sh'),
+             'create', '--root', str(root), '--write-owner', owner, str(slot)],
+            check=True,
+        )
+        return slot
+
     def test_e1_git_stores_explicit_bare_and_separate_git_dir_preserved(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
@@ -2426,12 +2446,13 @@ class LocalDiffUnitTests(unittest.TestCase):
                     # 1a. diff_official: bare clone under safe.bareRepository=explicit.
                     bdir_bare = work / f'e1-off-bare-{mode_idx}-{int(marked)}'
                     shutil.copytree(ctx['builddir'], bdir_bare)
-                    slot_dir = bdir_bare / 'diff_from_official'
-                    slot_dir.mkdir(parents=True)
                     if marked:
-                        (slot_dir / '.cll-generated').write_text(
-                            'generated-by=scripts/diff_official\n', encoding='utf-8',
+                        slot_dir = self._create_owned_slot(
+                            bdir_bare, 'diff_from_official', 'scripts/diff_official',
                         )
+                    else:
+                        slot_dir = bdir_bare / 'diff_from_official'
+                        slot_dir.mkdir(parents=True)
                     store_bare = slot_dir / 'archive' / 'store'
                     store_bare.parent.mkdir(parents=True)
                     subprocess.run(
@@ -2454,12 +2475,13 @@ class LocalDiffUnitTests(unittest.TestCase):
                     # 1b. diff_official: --separate-git-dir store with outside checkout + staged file.
                     bdir_sep = work / f'e1-off-sep-{mode_idx}-{int(marked)}'
                     shutil.copytree(ctx['builddir'], bdir_sep)
-                    slot_sep = bdir_sep / 'diff_from_official'
-                    slot_sep.mkdir(parents=True)
                     if marked:
-                        (slot_sep / '.cll-generated').write_text(
-                            'generated-by=scripts/diff_official\n', encoding='utf-8',
+                        slot_sep = self._create_owned_slot(
+                            bdir_sep, 'diff_from_official', 'scripts/diff_official',
                         )
+                    else:
+                        slot_sep = bdir_sep / 'diff_from_official'
+                        slot_sep.mkdir(parents=True)
                     store_sep = slot_sep / 'archive' / 'store'
                     store_sep.parent.mkdir(parents=True)
                     outside_wt = work / f'e1-outside-wt-{mode_idx}-{int(marked)}'
@@ -2527,12 +2549,11 @@ class LocalDiffUnitTests(unittest.TestCase):
                     if (caller / 'build').is_symlink() or (caller / 'build').exists():
                         (caller / 'build').unlink()
                     (caller / 'build').symlink_to(ext_b)
-                    slot_p = ext_b / slot_rel
-                    slot_p.mkdir(parents=True)
                     if mark_slot:
-                        (slot_p / '.cll-generated').write_text(
-                            'generated-by=scripts/Makefile\n', encoding='utf-8',
-                        )
+                        slot_p = self._create_owned_slot(ext_b, slot_rel, 'scripts/Makefile')
+                    else:
+                        slot_p = ext_b / slot_rel
+                        slot_p.mkdir(parents=True)
                     store_p = slot_p / 'archive' / 'store'
                     store_p.parent.mkdir(parents=True)
                     out_wt = None
@@ -2594,10 +2615,7 @@ class LocalDiffUnitTests(unittest.TestCase):
                 bdir1 = work / f'e2-bdir-file-{mode_idx}'
                 shutil.copytree(ctx['builddir'], bdir1)
                 for slot_name in ('draft', 'diff_from_uncll'):
-                    (bdir1 / slot_name).mkdir(parents=True)
-                    (bdir1 / slot_name / '.cll-generated').write_text(
-                        'generated-by=scripts/diff_official\n', encoding='utf-8',
-                    )
+                    self._create_owned_slot(bdir1, slot_name, 'scripts/diff_official')
                 target_file = bdir1 / 'draft' / 'my-edit.xml'
                 target_file.write_bytes(orig_chap_bytes)
                 (nt1 / 'chapters' / '01.xml').unlink()
@@ -2650,10 +2668,7 @@ class LocalDiffUnitTests(unittest.TestCase):
                 (nt2 / 'cll_build').chmod(0o755)
                 bdir2 = work / f'e2-bdir-dir-{mode_idx}'
                 shutil.copytree(ctx['builddir'], bdir2)
-                (bdir2 / 'draft').mkdir(parents=True)
-                (bdir2 / 'draft' / '.cll-generated').write_text(
-                    'generated-by=scripts/diff_official\n', encoding='utf-8',
-                )
+                self._create_owned_slot(bdir2, 'draft', 'scripts/diff_official')
                 linked_chaps = bdir2 / 'draft' / 'chapters-store'
                 shutil.move(str(nt2 / 'chapters'), str(linked_chaps))
                 (nt2 / 'chapters').symlink_to(linked_chaps)
@@ -2718,10 +2733,8 @@ class LocalDiffUnitTests(unittest.TestCase):
                 )
                 stub_eng.chmod(0o755)
                 ext_b = work / f'e2-up-build-{eng_idx}'
-                (ext_b / 'xhtml_no_chunks').mkdir(parents=True)
-                (ext_b / 'xhtml_no_chunks' / '.cll-generated').write_text(
-                    'generated-by=scripts/Makefile\n', encoding='utf-8',
-                )
+                ext_b.mkdir(parents=True)
+                self._create_owned_slot(ext_b, 'xhtml_no_chunks', 'scripts/Makefile')
                 tools_in_slot = ext_b / 'xhtml_no_chunks' / 'my-tools'
                 tools_in_slot.mkdir()
                 for fname in ('docbook-diff.py', 'docbook-diff-gloss.rb',
@@ -2791,14 +2804,12 @@ class LocalDiffUnitTests(unittest.TestCase):
                         'cmd="${*: -1}"\n'
                         'case "$cmd" in\n'
                         '  *"cll_build -n -T xhtml_nochunks"*)\n'
-                        '    mkdir -p build/xhtml_no_chunks\n'
-                        '    printf "generated-by=scripts/Makefile\\n" > build/xhtml_no_chunks/.cll-generated\n'
+                        '    scripts/cll-owned-dir.sh prepare --root build --write-owner scripts/Makefile --owner scripts/Makefile --owner scripts/diff_upstream build/xhtml_no_chunks\n'
                         '    printf "<html><body/></html>\\n" > build/xhtml_no_chunks/index.html\n'
                         '    touch build/xhtml_no_chunks.done\n'
                         '    exit 0 ;;\n'
                         '  *"diff_official --only"*)\n'
-                        '    mkdir -p build/diff_from_upstream\n'
-                        '    printf "generated-by=scripts/diff_official\\n" > build/diff_from_upstream/.cll-generated\n'
+                        '    scripts/cll-owned-dir.sh prepare --root build --write-owner scripts/diff_official --owner scripts/diff_official --owner scripts/diff_upstream build/diff_from_upstream\n'
                         '    printf "<html><body>d</body></html>\\n" > build/diff_from_upstream/difference.html\n'
                         '    printf "<html><body>p</body></html>\\n" > build/diff_from_upstream/difference_prefixed.html\n'
                         '    exit 0 ;;\n'
@@ -2878,7 +2889,16 @@ class LocalDiffUnitTests(unittest.TestCase):
             )
             self.assertEqual(res_init.returncode, 0, res_init.stdout + '\n' + res_init.stderr)
             cache_dir = ext_cache / 'upstream-tree'
-            self.assertTrue((cache_dir / '.cll-generated').is_file())
+            self.assertFalse((cache_dir / '.cll-generated').exists())
+            self.assertTrue((ext_cache / '.cll-owned' / 'upstream-tree').is_file())
+            excl = cache_dir / '.git' / 'info' / 'exclude'
+            if excl.exists():
+                self.assertNotIn('.cll-generated', excl.read_text(encoding='utf-8'))
+            clean_st = subprocess.run(
+                ['git', '-C', str(cache_dir), 'status', '--porcelain', '--ignored'],
+                env=git_env, check=True, capture_output=True, text=True,
+            )
+            self.assertEqual(clean_st.stdout, '')
 
             # Clean reuse succeeds.
             res_reuse = subprocess.run(
@@ -2975,7 +2995,8 @@ class LocalDiffUnitTests(unittest.TestCase):
                 self.assertEqual(res_e5_pass.returncode, 0,
                                  res_e5_pass.stdout + '\n' + res_e5_pass.stderr)
                 self.assertTrue((bdir_e4_pass / out_slot / 'difference.html').is_file())
-                self.assertTrue((bdir_e4_pass / out_slot / '.cll-generated').is_file())
+                self.assertFalse((bdir_e4_pass / out_slot / '.cll-generated').exists())
+                self.assertTrue((bdir_e4_pass / '.cll-owned' / out_slot).is_file())
 
             # E4 & E5 failing render path.
             try:
@@ -3050,8 +3071,10 @@ class LocalDiffUnitTests(unittest.TestCase):
             (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
             (ctx['new_tree'] / 'cll_build').chmod(0o755)
 
-            # 2. Unmarked legacy old-writer output folder (.html and .pdf regular files only)
-            #    clears cleanly on upgrade, writes .cll-generated, and clears again on run 2.
+            # 2. Unmarked legacy old-writer output folder (.html and .pdf regular files only,
+            #    plus a harmless round-9 .cll-generated file in diff_from_previous) clears
+            #    cleanly on upgrade, writes external build/.cll-owned/<slot> (never inside the
+            #    folder), and clears again on run 2.
             bdir_leg = work / 'own-legacy-upgrade'
             shutil.copytree(ctx['builddir'], bdir_leg)
             for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
@@ -3061,6 +3084,9 @@ class LocalDiffUnitTests(unittest.TestCase):
                 (sdir / 'difference_prefixed.html').write_text('<html>oldp</html>\n', encoding='utf-8')
                 (sdir / 'cll_difference.pdf').write_text('%PDF-old\n', encoding='utf-8')
                 (sdir / 'cll_difference_prefixed.pdf').write_text('%PDF-oldp\n', encoding='utf-8')
+            (bdir_leg / 'diff_from_previous' / '.cll-generated').write_text(
+                'generated-by=scripts/diff_official\n', encoding='utf-8',
+            )
 
             res_upg = subprocess.run(
                 ['bash', str(DIFF_OFFICIAL),
@@ -3074,11 +3100,11 @@ class LocalDiffUnitTests(unittest.TestCase):
                 sdir = bdir_leg / slot
                 self.assertEqual(
                     sorted(p.name for p in sdir.iterdir()),
-                    ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
+                    ['difference.html', 'difference_prefixed.html'],
                 )
                 self.assertIn(
                     'generated-by=scripts/diff_official',
-                    (sdir / '.cll-generated').read_text(encoding='utf-8'),
+                    (bdir_leg / '.cll-owned' / slot).read_text(encoding='utf-8'),
                 )
                 (sdir / 'extra-stale.txt').write_text('stale\n', encoding='utf-8')
 
@@ -3093,8 +3119,9 @@ class LocalDiffUnitTests(unittest.TestCase):
             for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
                 self.assertEqual(
                     sorted(p.name for p in (bdir_leg / slot).iterdir()),
-                    ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
+                    ['difference.html', 'difference_prefixed.html'],
                 )
+                self.assertTrue((bdir_leg / '.cll-owned' / slot).is_file())
 
     def test_duplicate_or_malformed_version_assignments_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -3200,6 +3227,434 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertNotEqual(res2.returncode, 0)
             self.assertFalse((bdir2 / 'diff_from_uncll').exists())
 
+    def test_makefile_html_folders_and_selected_formats_copy_without_markers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+
+            checkout = work / 'html-checkout'
+            (checkout / 'scripts').mkdir(parents=True)
+            (checkout / 'chapters').mkdir(parents=True)
+            (checkout / 'dtd').mkdir(parents=True)
+            (checkout / 'xml' / 'docbook-xsl-1.78.1' / 'xhtml5').mkdir(parents=True)
+            (checkout / 'assets' / 'css').mkdir(parents=True)
+            (checkout / 'assets' / 'scripts').mkdir(parents=True)
+            (checkout / 'assets' / 'fonts').mkdir(parents=True)
+            (checkout / 'assets' / 'media').mkdir(parents=True)
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(checkout)],
+                           env=git_env, check=True)
+
+            shutil.copy2(ROOT / '.env', checkout / '.env')
+            for script_name in (
+                'Makefile',
+                'safe-rm-tree.sh',
+                'check-no-git-tree.sh',
+                'cll-owned-dir.sh',
+                'build-version.sh',
+                'build-selected-formats.sh',
+            ):
+                src = ROOT / 'scripts' / script_name
+                if src.exists():
+                    shutil.copy2(src, checkout / 'scripts' / script_name)
+
+            # Touch remaining Makefile HTML recipe prerequisites in the scratch checkout.
+            for prereq in (
+                'chapters/01.xml',
+                'xml/docbook2html_config_section_chunks.xsl',
+                'xml/docbook2html_config_no_chunks.xsl',
+                'xml/docbook2html_config_common.xsl',
+                'xml/docbook2html_config_headings.xsl',
+                'xml/docbook2html_config_xhtml.xsl',
+                'xml/docbook2html_reading_bar.xsl',
+                'xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl',
+                'xml/docbook-xsl-1.78.1/xhtml5/chunk.xsl',
+                'xml/iso-pub.ent',
+                'assets/css/master.css',
+                'assets/css/reading.css',
+                'assets/css/html-math-font.css',
+                'assets/css/html-layout.css',
+                'assets/scripts/offline.js',
+                'scripts/xhtml_postprocess_offline.rb',
+                'scripts/sw.template.js',
+                'scripts/xhtml_postprocess_cleanup_file.rb',
+                'scripts/html_large_text_breaks.rb',
+                'scripts/html_table_spans.rb',
+                'scripts/html_format.rb',
+                'scripts/html_whitespace_guard.rb',
+                'scripts/html_stylesheet_scan.rb',
+                'scripts/html_link_previews.rb',
+                'scripts/util.rb',
+            ):
+                p = checkout / prereq
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text('/* fixture */\n', encoding='utf-8')
+            (checkout / 'chapters' / '01.xml').write_text(
+                '<chapter><para>seed</para></chapter>\n', encoding='utf-8',
+            )
+            cleanup_stub = checkout / 'scripts' / 'xhtml_postprocess_cleanup.sh'
+            cleanup_stub.write_text('#!/bin/bash\nexit 0\n', encoding='utf-8')
+            cleanup_stub.chmod(0o755)
+            mathml_stub = checkout / 'scripts' / 'check-mathml-output.py'
+            mathml_stub.write_text('#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n', encoding='utf-8')
+            mathml_stub.chmod(0o755)
+
+            stub_bin = work / 'stub-bin'
+            stub_bin.mkdir()
+            xmlto_stub = stub_bin / 'xmlto'
+            xmlto_stub.write_text(
+                '#!/usr/bin/env python3\n'
+                'import sys\n'
+                'from pathlib import Path\n'
+                'args = sys.argv[1:]\n'
+                'out = Path(args[args.index("-o") + 1])\n'
+                'out.mkdir(parents=True, exist_ok=True)\n'
+                'page = "<!DOCTYPE html><html><head><title>t</title></head><body><p>ok</p></body></html>\\n"\n'
+                'if "xhtml-nochunks" in args:\n'
+                '    (out / "cll_processed_xhtml.html").write_text(page, encoding="utf-8")\n'
+                'else:\n'
+                '    (out / "index.html").write_text(page, encoding="utf-8")\n'
+                '    (out / "section-1.html").write_text(page, encoding="utf-8")\n'
+                'print("xmlto fixture")\n',
+                encoding='utf-8',
+            )
+            xmlto_stub.chmod(0o755)
+
+            old_flags = (
+                '-o', 'build/cll.xml',
+                '-o', 'build/cll_processed_xhtml.xml',
+                '-o', 'build/words-data.js',
+                '-o', 'build/build-metadata',
+                '-o', 'build/pdf.done',
+            )
+            seed_build = (
+                'mkdir -p build\n'
+                '[ -f build/cll.xml ] || printf "<book/>\\n" > build/cll.xml\n'
+                '[ -f build/sance.js ] || printf "/* sance */\\n" > build/sance.js\n'
+                '[ -f build/cll_processed_xhtml.xml ] || printf "<book/>\\n" > build/cll_processed_xhtml.xml\n'
+                '[ -f build/words-data.js ] || printf "window.CLL_WORDS = {};\\n" > build/words-data.js\n'
+                '[ -f build/cll.pdf ] || printf "%%PDF\\n" > build/cll.pdf\n'
+                '[ -f build/pdf.done ] || touch build/pdf.done\n'
+            )
+
+            cll_build_stub = checkout / 'cll_build'
+            cll_build_stub.write_text(
+                '#!/bin/bash\n'
+                'set -euo pipefail\n'
+                + seed_build +
+                'target=""\n'
+                'while [ $# -gt 0 ]; do\n'
+                '  case "$1" in\n'
+                '    -T) target="$2"; shift 2 ;;\n'
+                '    *) shift ;;\n'
+                '  esac\n'
+                'done\n'
+                'exec make --no-print-directory -f scripts/Makefile '
+                'PWD="$PWD" builddir=build chapters=chapters/01.xml offline=no '
+                '-o build/cll.xml -o build/cll_processed_xhtml.xml '
+                '-o build/words-data.js -o build/build-metadata -o build/pdf.done $target\n',
+                encoding='utf-8',
+            )
+            cll_build_stub.chmod(0o755)
+
+            subprocess.run(
+                ['git', '-C', str(checkout), 'add', '.env', 'cll_build', 'chapters', 'scripts'],
+                env=git_env, check=True,
+            )
+            subprocess.run(['git', '-C', str(checkout), 'commit', '-q', '-m', 'seed'],
+                           env=git_env, check=True)
+
+            run_env = _clean_git_env()
+            run_env['PATH'] = f"{stub_bin}{os.pathsep}{run_env['PATH']}"
+            run_env['PWD'] = str(checkout)
+
+            # Run the exact scripts/build-selected-formats.sh html pipeline (which invokes
+            # ./cll_build -> Makefile's real xhtml_%_chunks.done recipe, then cp -pr + find).
+            preview_out = work / 'selected-formats-out'
+            res_fmt = subprocess.run(
+                ['bash', 'scripts/build-selected-formats.sh', 'html', str(preview_out)],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_fmt.returncode, 0, res_fmt.stdout + '\n' + res_fmt.stderr)
+
+            def find_marker_entries(base: Path) -> list:
+                found = []
+                for root_dir, dirnames, filenames in os.walk(base):
+                    for name in (*dirnames, *filenames):
+                        if name in ('.cll-generated', '.cll-owned'):
+                            found.append(str((Path(root_dir) / name).relative_to(base)))
+                return sorted(found)
+
+            html_dest = preview_out / 'html'
+            self.assertTrue((html_dest / 'xhtml_section_chunks' / 'index.html').is_file())
+            self.assertTrue((html_dest / 'xhtml_no_chunks' / 'index.html').is_file())
+            self.assertEqual(
+                find_marker_entries(html_dest), [],
+                'ownership marker leaked into build-selected-formats.sh HTML output',
+            )
+            for dir_name in ('xhtml_section_chunks', 'xhtml_no_chunks'):
+                built_dir = checkout / 'build' / dir_name
+                self.assertEqual(
+                    find_marker_entries(built_dir), [],
+                    f'ownership marker should not sit inside {built_dir}',
+                )
+                ext_rec = checkout / 'build' / '.cll-owned' / dir_name
+                self.assertTrue(ext_rec.is_file(), f'missing external record {ext_rec}')
+                rec_text = ext_rec.read_text(encoding='utf-8').splitlines()
+                self.assertIn('generated-by=scripts/Makefile', rec_text)
+                self.assertIn(f'realpath={built_dir.resolve()}', rec_text)
+                st = built_dir.stat()
+                self.assertIn(f'dev_ino={st.st_dev}:{st.st_ino}', rec_text)
+
+            # Also verify Makefile's copydir and covcopydir archives contain no marker files,
+            # and that `make clean` preserves .cll-owned while `make realclean` removes it.
+            archive_out = work / 'archive-copy'
+            res_arch = subprocess.run(
+                ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                 f'PWD={checkout}', 'builddir=build', 'ALLOW_OUTSIDE_BUILDDIR=yes',
+                 'chapters=chapters/01.xml', 'offline=no', *old_flags,
+                 f'copydir={archive_out}', 'xhtml_sections', 'xhtml_nochunks'],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_arch.returncode, 0, res_arch.stdout + '\n' + res_arch.stderr)
+            self.assertEqual(find_marker_entries(archive_out), [])
+
+            cov_out = work / 'cov-copy'
+            res_cov = subprocess.run(
+                ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                 f'PWD={checkout}', 'builddir=build', 'ALLOW_OUTSIDE_BUILDDIR=yes',
+                 'chapters=chapters/01.xml', 'offline=no', *old_flags,
+                 f'covcopydir={cov_out}', '-o', 'clean', 'coverage'],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_cov.returncode, 0, res_cov.stdout + '\n' + res_cov.stderr)
+            self.assertEqual(find_marker_entries(cov_out), [])
+
+            res_clean = subprocess.run(
+                ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                 f'PWD={checkout}', 'builddir=build', 'chapters=chapters/01.xml', 'clean'],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_clean.returncode, 0, res_clean.stdout + '\n' + res_clean.stderr)
+            self.assertTrue((checkout / 'build' / '.cll-owned' / 'xhtml_no_chunks').is_file())
+
+            res_realclean = subprocess.run(
+                ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                 f'PWD={checkout}', 'builddir=build', 'chapters=chapters/01.xml', 'realclean'],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_realclean.returncode, 0,
+                             res_realclean.stdout + '\n' + res_realclean.stderr)
+            self.assertFalse((checkout / 'build' / '.cll-owned').exists())
+
+    def test_stale_external_record_does_not_cover_replaced_renamed_or_linked_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated failure" >&2\nexit 7\n'
+
+            # Seed an authentic owned build directory via a normal run of scripts/diff_official.
+            bdir_seed = work / 'stale-seed-build'
+            shutil.copytree(ctx['builddir'], bdir_seed)
+            res_seed = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_seed)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_seed.returncode, 0, res_seed.stdout + '\n' + res_seed.stderr)
+            for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                self.assertFalse((bdir_seed / slot / '.cll-generated').exists())
+                self.assertTrue((bdir_seed / '.cll-owned' / slot).is_file())
+
+            for mode_idx, (mode_label, stub_body) in enumerate((
+                ('pass-path', orig_stub),
+                ('fail-path', failing_stub),
+            )):
+                (ctx['new_tree'] / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+                # 1. Replaced directory (new inode at same path, holding only .html so
+                #    accidental fallthrough to legacy upgrade would have wiped it).
+                bdir_rep = work / f'stale-replaced-{mode_idx}'
+                shutil.copytree(bdir_seed, bdir_rep)
+                # Refresh records to match bdir_rep's inodes first, then replace one folder.
+                for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                    st = (bdir_rep / slot).stat()
+                    (bdir_rep / '.cll-owned' / slot).write_text(
+                        f'generated-by=scripts/diff_official\n'
+                        f'realpath={(bdir_rep / slot).resolve()}\n'
+                        f'dev_ino={st.st_dev}:{st.st_ino}\n',
+                        encoding='utf-8',
+                    )
+                moved_orig = work / f'moved-orig-official-{mode_idx}'
+                os.rename(bdir_rep / 'diff_from_official', moved_orig)
+                (bdir_rep / 'diff_from_official').mkdir()
+                user_html = bdir_rep / 'diff_from_official' / 'user-notes.html'
+                user_html.write_text('<html>keep user html</html>\n', encoding='utf-8')
+                res_rep = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_rep)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_rep.returncode, 0, mode_label)
+                self.assertIn('diff_from_official', res_rep.stderr)
+                self.assertIn('move or delete', res_rep.stderr)
+                self.assertEqual(
+                    user_html.read_text(encoding='utf-8'),
+                    '<html>keep user html</html>\n',
+                )
+
+                # 2. User-renamed sibling folder onto managed name while external record exists.
+                bdir_ren = work / f'stale-renamed-{mode_idx}'
+                shutil.copytree(bdir_seed, bdir_ren)
+                for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                    st = (bdir_ren / slot).stat()
+                    (bdir_ren / '.cll-owned' / slot).write_text(
+                        f'generated-by=scripts/diff_official\n'
+                        f'realpath={(bdir_ren / slot).resolve()}\n'
+                        f'dev_ino={st.st_dev}:{st.st_ino}\n',
+                        encoding='utf-8',
+                    )
+                user_saved = bdir_ren / 'my_saved_work'
+                user_saved.mkdir()
+                (user_saved / 'important.html').write_text('saved!\n', encoding='utf-8')
+                os.rename(bdir_ren / 'diff_from_uncll', work / f'moved-uncll-{mode_idx}')
+                os.rename(user_saved, bdir_ren / 'diff_from_uncll')
+                res_ren = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_ren)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_ren.returncode, 0, mode_label)
+                self.assertIn('diff_from_uncll', res_ren.stderr)
+                self.assertIn('move or delete', res_ren.stderr)
+                self.assertEqual(
+                    (bdir_ren / 'diff_from_uncll' / 'important.html').read_text(encoding='utf-8'),
+                    'saved!\n',
+                )
+
+                # 3. Symlink at managed path pointing to the moved original owned directory
+                #    (same target dev:ino, verifying links are refused even when target inode matches).
+                bdir_lnk = work / f'stale-linked-{mode_idx}'
+                shutil.copytree(bdir_seed, bdir_lnk)
+                for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                    st = (bdir_lnk / slot).stat()
+                    (bdir_lnk / '.cll-owned' / slot).write_text(
+                        f'generated-by=scripts/diff_official\n'
+                        f'realpath={(bdir_lnk / slot).resolve()}\n'
+                        f'dev_ino={st.st_dev}:{st.st_ino}\n',
+                        encoding='utf-8',
+                    )
+                moved_prev = work / f'moved-prev-{mode_idx}'
+                os.rename(bdir_lnk / 'diff_from_previous', moved_prev)
+                (moved_prev / 'keep-moved.txt').write_text('intact\n', encoding='utf-8')
+                (bdir_lnk / 'diff_from_previous').symlink_to(moved_prev)
+                res_lnk = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_lnk)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_lnk.returncode, 0, mode_label)
+                self.assertIn('diff_from_previous', res_lnk.stderr)
+                self.assertIn('move or delete', res_lnk.stderr)
+                self.assertEqual(
+                    (moved_prev / 'keep-moved.txt').read_text(encoding='utf-8'),
+                    'intact\n',
+                )
+
+            (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+            (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+            # 4. scripts/diff_upstream: stale build/.cll-owned/upstream-tree record does not
+            #    cover a replaced build/upstream-tree clone (even with matching origin and clean status).
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+            upstream_src = work / 'stale-up-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UP').write_text('v1\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UP'], env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'u1'],
+                           env=git_env, check=True)
+            caller = self._make_caller_for_diff_upstream(work, 'stale-up-caller')
+            ext_up = work / 'stale-up-build'
+            ext_up.mkdir()
+            (caller / 'build').symlink_to(ext_up)
+            stub_eng = work / 'stale-up-podman'
+            stub_eng.write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "--version" ]; then echo "podman version 99"; exit 0; fi\n'
+                'if [ "${1:-}" = "info" ] || [ "${1:-}" = "image" ] || [ "${1:-}" = "inspect" ]; then exit 0; fi\n'
+                'cmd="${*: -1}"\n'
+                'case "$cmd" in\n'
+                '  *"cll_build -n -T xhtml_nochunks"*)\n'
+                '    scripts/cll-owned-dir.sh prepare --root build --write-owner scripts/Makefile --owner scripts/Makefile --owner scripts/diff_upstream build/xhtml_no_chunks\n'
+                '    printf "<html><body/></html>\\n" > build/xhtml_no_chunks/index.html\n'
+                '    touch build/xhtml_no_chunks.done ;;\n'
+                '  *"diff_official --only"*)\n'
+                '    scripts/cll-owned-dir.sh prepare --root build --write-owner scripts/diff_official --owner scripts/diff_official --owner scripts/diff_upstream build/diff_from_upstream\n'
+                '    printf "<html><body>d</body></html>\\n" > build/diff_from_upstream/difference.html\n'
+                '    printf "<html><body>p</body></html>\\n" > build/diff_from_upstream/difference_prefixed.html ;;\n'
+                'esac\n'
+                'exit 0\n',
+                encoding='utf-8',
+            )
+            stub_eng.chmod(0o755)
+            up_env = dict(_clean_git_env(), CONTAINER_BIN=str(stub_eng))
+            res_up_init = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=up_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_up_init.returncode, 0,
+                             res_up_init.stdout + '\n' + res_up_init.stderr)
+            self.assertTrue((ext_up / '.cll-owned' / 'upstream-tree').is_file())
+            os.rename(ext_up / 'upstream-tree', work / 'moved-upstream-tree')
+            subprocess.run(
+                ['git', 'clone', '-q', str(upstream_src.resolve()), str(ext_up / 'upstream-tree')],
+                env=git_env, check=True,
+            )
+            subprocess.run(
+                ['git', '-C', str(ext_up / 'upstream-tree'), 'checkout', '-q', '-b', 'my-local-branch'],
+                env=git_env, check=True,
+            )
+            snap_replaced = self._snapshot_git_repo(ext_up / 'upstream-tree')
+            res_up_stale = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=up_env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_up_stale.returncode, 0)
+            self.assertIn('upstream-tree', res_up_stale.stderr)
+            self.assertIn('move or delete', res_up_stale.stderr)
+            self.assertEqual(self._snapshot_git_repo(ext_up / 'upstream-tree'), snap_replaced)
+
 
 class LocalDiffRenderTests(unittest.TestCase):
     def test_small_change_comparison_has_site_structure_and_resolves_assets(self):
@@ -3224,6 +3679,8 @@ class LocalDiffRenderTests(unittest.TestCase):
             )
             self.assertEqual(build_book.returncode, 0,
                              build_book.stdout + '\n' + build_book.stderr)
+            self.assertFalse((builddir / 'xhtml_no_chunks' / '.cll-generated').exists())
+            self.assertTrue((builddir / '.cll-owned' / 'xhtml_no_chunks').is_file())
 
             for outname, chap_args in (
                 ('diff_from_previous', ()),

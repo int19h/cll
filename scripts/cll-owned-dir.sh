@@ -1,25 +1,35 @@
 #!/bin/bash
-# Ownership-marker helper for folders and build slots cleared or replaced by
-# scripts/diff_official and scripts/diff_upstream.
+# External ownership-record helper for folders and build slots cleared or
+# replaced by scripts/Makefile, scripts/diff_official, and scripts/diff_upstream.
 #
-# Marker file: <dir>/.cll-generated
-# Marker line: generated-by=<producer>
+# No marker file is ever placed inside an output folder. Instead, each owned
+# folder <root>/<name> has an external record at <root>/.cll-owned/<name>:
+#   generated-by=<producer>
+#   realpath=<resolved-dir>
+#   dev_ino=<device>:<inode>
 #
-# An existing folder may be cleared only if:
-#   1. It holds a regular non-symlink .cll-generated file naming one of the
-#      allowed producers (--owner PRODUCER, repeatable), OR
-#   2. --allow-legacy-diff-output is passed and the folder is a non-empty
-#      legacy comparison output folder containing ONLY non-hidden regular files
-#      (no subdirectories, no symbolic links, no dotfiles, no special files)
-#      with extensions produced by the comparison writers: .html and .pdf.
+# The record is written before the folder is created and removed after the
+# folder is removed. Because the record binds both canonical path and
+# device:inode (and symbolic links are always refused), a folder linked,
+# renamed, or recreated by the user is never covered by a stale sibling record.
 #
-# In every case, scripts/check-no-git-tree.sh also runs as a second line of
-# defence so a Git worktree or storage directory dropped inside an owned folder
-# is still preserved.
+# Upgrade paths when no external record exists at <root>/.cll-owned/<name>:
+#   1. With --allow-legacy-diff-output: a non-empty legacy comparison output
+#      folder containing only non-hidden, non-symlink regular files ending in
+#      .html or .pdf (plus an optional harmless .cll-generated regular file
+#      from round 9 builds).
+#   2. A folder carrying a valid in-folder .cll-generated regular file from a
+#      round 9 build naming an allowed --owner.
+#
+# scripts/check-no-git-tree.sh also runs (unless --skip-git-tree-check is set
+# for build/upstream-tree itself) as a second line of defence.
 #
 # Subcommands:
-#   check [--label LABEL] [--allow-legacy-diff-output] --owner OWNER [--owner OWNER...] DIR
-#   prepare --root ROOT [--label LABEL] [--allow-legacy-diff-output] --write-owner OWNER --owner OWNER [--owner OWNER...] DIR
+#   check --root ROOT [--label LABEL] [--allow-legacy-diff-output] [--skip-git-tree-check] --owner OWNER... DIR
+#   create --root ROOT [--label LABEL] --write-owner OWNER DIR
+#   remove --root ROOT DIR
+#   clear-if-exists --root ROOT [--label LABEL] [--allow-legacy-diff-output] --owner OWNER... DIR
+#   prepare --root ROOT [--label LABEL] [--allow-legacy-diff-output] --write-owner OWNER --owner OWNER... DIR
 #   check-file-slot [--label LABEL] PATH
 
 set -euo pipefail
@@ -28,7 +38,8 @@ shopt -s inherit_errexit 2>/dev/null || true
 script_dir="$(dirname "$(readlink -f "$0")")"
 safe_rm_tree="$script_dir/safe-rm-tree.sh"
 check_no_git_tree="$script_dir/check-no-git-tree.sh"
-MARKER_NAME=".cll-generated"
+OWNED_REG_NAME=".cll-owned"
+ROUND9_MARKER_NAME=".cll-generated"
 
 fail() {
   echo "$*" >&2
@@ -36,7 +47,7 @@ fail() {
 }
 
 usage() {
-  echo "cll-owned-dir: usage: cll-owned-dir.sh <check|prepare|check-file-slot> ..." >&2
+  echo "cll-owned-dir: usage: cll-owned-dir.sh <check|create|remove|clear-if-exists|prepare|check-file-slot> ..." >&2
   exit 2
 }
 
@@ -44,28 +55,123 @@ usage() {
 subcmd="$1"
 shift
 
-has_valid_owner_marker() { # <dir> <owner...>
-  local dir="$1"
+resolve_root_and_record() { # <root> <dir> <out-root-real> <out-rec-file> <out-expected-dir>
+  local root_arg="$1" dir_arg="$2" out_root="$3" out_rec="$4" out_exp="$5"
+  local r_real base reg_dir
+  r_real="$(realpath -- "$root_arg")" || fail "cannot resolve root '$root_arg'"
+  [ -d "$r_real" ] || fail "root '$root_arg' is not a directory"
+  base="$(basename -- "${dir_arg%/}")"
+  [ -n "$base" ] && [ "$base" != "." ] && [ "$base" != ".." ] && [ "$base" != "$OWNED_REG_NAME" ] \
+    || fail "invalid managed directory name '$dir_arg'"
+  reg_dir="$r_real/$OWNED_REG_NAME"
+  [ ! -L "$reg_dir" ] \
+    || fail "ownership registry '$reg_dir' must not be a symbolic link"
+  printf -v "$out_root" '%s' "$r_real"
+  printf -v "$out_rec" '%s' "$reg_dir/$base"
+  printf -v "$out_exp" '%s' "$r_real/$base"
+}
+
+owner_in_list() { # <candidate> <owner...>
+  local cand="$1" owner
   shift
-  local marker="$dir/$MARKER_NAME" line="" owner
-  [ -f "$marker" ] && [ ! -L "$marker" ] || return 1
-  IFS= read -r line < "$marker" || [ -n "$line" ] || return 1
   for owner in "$@"; do
-    if [ "$line" = "generated-by=$owner" ]; then
+    if [ "$cand" = "$owner" ]; then
       return 0
     fi
   done
   return 1
 }
 
+has_round9_in_folder_marker() { # <dir> <owner...>
+  local dir="$1"
+  shift
+  local marker="$dir/$ROUND9_MARKER_NAME" line=""
+  [ -f "$marker" ] && [ ! -L "$marker" ] || return 1
+  IFS= read -r line < "$marker" || [ -n "$line" ] || return 1
+  case "$line" in
+    generated-by=*)
+      owner_in_list "${line#generated-by=}" "$@"
+      return $?
+      ;;
+  esac
+  return 1
+}
+
+check_external_record() { # <rec-file> <expected-real> <dir> <out-status-var> <out-reason-var> <owner...>
+  local rec_file="$1" expected_real="$2" dir="$3" status_var="$4" reason_var="$5"
+  shift 5
+
+  if [ -L "$rec_file" ]; then
+    printf -v "$status_var" '%s' "stale"
+    printf -v "$reason_var" '%s' "ownership record '$rec_file' is a symbolic link"
+    return 1
+  fi
+  if [ ! -e "$rec_file" ]; then
+    printf -v "$status_var" '%s' "absent"
+    printf -v "$reason_var" '%s' "missing ownership record '$rec_file'"
+    return 1
+  fi
+  if [ ! -f "$rec_file" ]; then
+    printf -v "$status_var" '%s' "stale"
+    printf -v "$reason_var" '%s' "ownership record '$rec_file' is not a regular file"
+    return 1
+  fi
+
+  local rec_owner="" rec_real="" rec_dev_ino="" rec_state="" line key val
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      generated-by=*) rec_owner="${line#generated-by=}" ;;
+      realpath=*)     rec_real="${line#realpath=}" ;;
+      dev_ino=*)      rec_dev_ino="${line#dev_ino=}" ;;
+      state=*)        rec_state="${line#state=}" ;;
+    esac
+  done < "$rec_file"
+
+  if [ -z "$rec_owner" ] || ! owner_in_list "$rec_owner" "$@"; then
+    printf -v "$status_var" '%s' "stale"
+    printf -v "$reason_var" '%s' "ownership record '$rec_file' has unexpected producer '${rec_owner:-<empty>}'"
+    return 1
+  fi
+
+  local actual_real="" actual_dev_ino=""
+  actual_real="$(realpath -- "$dir" 2>/dev/null)" || actual_real=""
+  if [ -z "$actual_real" ] || [ "$actual_real" != "$expected_real" ] || [ "$rec_real" != "$actual_real" ]; then
+    printf -v "$status_var" '%s' "stale"
+    printf -v "$reason_var" '%s' "stale ownership record '$rec_file' path '$rec_real' does not match '$actual_real'"
+    return 1
+  fi
+
+  if [ "$rec_state" = "creating" ] && [ -z "$rec_dev_ino" ]; then
+    local nonempty=""
+    nonempty="$(find -P "$dir" -mindepth 1 -print -quit 2>/dev/null || echo nonempty)"
+    if [ -z "$nonempty" ]; then
+      printf -v "$status_var" '%s' "valid"
+      return 0
+    fi
+    printf -v "$status_var" '%s' "stale"
+    printf -v "$reason_var" '%s' "incomplete ownership record '$rec_file' cannot cover non-empty folder"
+    return 1
+  fi
+
+  actual_dev_ino="$(stat -c '%d:%i' -- "$dir" 2>/dev/null)" || actual_dev_ino=""
+  if [ -z "$rec_dev_ino" ] || [ -z "$actual_dev_ino" ] || [ "$rec_dev_ino" != "$actual_dev_ino" ]; then
+    printf -v "$status_var" '%s' "stale"
+    printf -v "$reason_var" '%s' "stale ownership record '$rec_file' (recorded $rec_dev_ino, found $actual_dev_ino; folder was replaced or renamed)"
+    return 1
+  fi
+
+  printf -v "$status_var" '%s' "valid"
+  return 0
+}
+
 # Exact upgrade rule for unmarked legacy comparison output folders:
-#   - non-empty directory
-#   - every entry is a non-symlink, non-hidden regular file
-#   - every filename ends with .html or .pdf (the sole extensions written by
-#     the old scripts/diff.js + optional Prince PDF comparison pipeline)
+#   - non-empty directory containing at least one .html or .pdf file
+#   - every entry is a non-symlink regular file
+#   - every filename ends with .html or .pdf, except an optional harmless
+#     .cll-generated regular file left by a round 9 build
 check_legacy_diff_output() { # <dir> <out-reason-var>
   local dir="$1" reason_var="$2"
-  local entries=() entry base
+  local entries=() entry base html_or_pdf_count=0
   local old_nullglob old_dotglob
   old_nullglob="$(shopt -p nullglob || true)"
   old_dotglob="$(shopt -p dotglob || true)"
@@ -75,29 +181,32 @@ check_legacy_diff_output() { # <dir> <out-reason-var>
   eval "$old_dotglob"
 
   if [ "${#entries[@]}" -eq 0 ]; then
-    printf -v "$reason_var" '%s' "directory is empty and has no $MARKER_NAME marker"
+    printf -v "$reason_var" '%s' "directory is empty and has no ownership record"
     return 1
   fi
   for entry in "${entries[@]}"; do
     base="$(basename -- "$entry")"
     if [ -L "$entry" ]; then
-      printf -v "$reason_var" '%s' "contains symbolic link '$base' and has no $MARKER_NAME marker"
+      printf -v "$reason_var" '%s' "contains symbolic link '$base' and has no ownership record"
       return 1
     fi
     if [ -d "$entry" ]; then
-      printf -v "$reason_var" '%s' "contains subdirectory '$base' and has no $MARKER_NAME marker"
+      printf -v "$reason_var" '%s' "contains subdirectory '$base' and has no ownership record"
       return 1
     fi
     if [ ! -f "$entry" ]; then
-      printf -v "$reason_var" '%s' "contains non-regular entry '$base' and has no $MARKER_NAME marker"
+      printf -v "$reason_var" '%s' "contains non-regular entry '$base' and has no ownership record"
       return 1
     fi
     case "$base" in
+      "$ROUND9_MARKER_NAME")
+        ;;
       .*)
-        printf -v "$reason_var" '%s' "contains hidden file '$base' instead of a valid $MARKER_NAME marker"
+        printf -v "$reason_var" '%s' "contains hidden file '$base' and has no ownership record"
         return 1
         ;;
       *.html|*.pdf)
+        html_or_pdf_count=$((html_or_pdf_count + 1))
         ;;
       *)
         printf -v "$reason_var" '%s' "contains unexpected file '$base' (only .html and .pdf regular files are accepted in unmarked legacy comparison folders)"
@@ -105,24 +214,53 @@ check_legacy_diff_output() { # <dir> <out-reason-var>
         ;;
     esac
   done
+  if [ "$html_or_pdf_count" -eq 0 ]; then
+    printf -v "$reason_var" '%s' "contains no .html or .pdf comparison files and has no external ownership record"
+    return 1
+  fi
   return 0
 }
 
-verify_dir_clearable() { # <label> <allow_legacy> <dir> <owner...>
-  local label="$1" allow_legacy="$2" dir="$3"
-  shift 3
+verify_dir_clearable() { # <root> <label> <allow_legacy> <skip_git_check> <dir> <owner...>
+  local root_arg="$1" label="$2" allow_legacy="$3" skip_git="$4" dir="$5"
+  shift 5
   [ -n "$dir" ] || fail "refusing to clear empty $label"
   [ ! -L "$dir" ] \
     || fail "refusing to clear $label '$dir': path is a symbolic link; move or delete '$dir' by hand and rerun"
+
+  local root_real="" rec_file="" expected_real=""
+  resolve_root_and_record "$root_arg" "$dir" root_real rec_file expected_real
+
   [ -e "$dir" ] || return 0
   [ -d "$dir" ] \
     || fail "refusing to clear $label '$dir': path exists and is not a directory; move or delete '$dir' by hand and rerun"
 
-  local git_err=""
-  git_err="$("$check_no_git_tree" --label "$label" "$dir" 2>&1)" \
-    || fail "$git_err; move or delete '$dir' by hand and rerun"
+  local dir_parent_real=""
+  dir_parent_real="$(realpath -- "$(dirname -- "${dir%/}")")" \
+    || fail "cannot resolve parent of '$dir'"
+  [ "$dir_parent_real/$(basename -- "${dir%/}")" = "$expected_real" ] \
+    || fail "refusing to clear $label '$dir': directory does not sit directly under '$root_real'"
 
-  if has_valid_owner_marker "$dir" "$@"; then
+  if [ "$skip_git" != yes ]; then
+    local git_err=""
+    git_err="$("$check_no_git_tree" --label "$label" "$dir" 2>&1)" \
+      || fail "$git_err; move or delete '$dir' by hand and rerun"
+  fi
+
+  local rec_status="" rec_reason=""
+  if check_external_record "$rec_file" "$expected_real" "$dir" rec_status rec_reason "$@"; then
+    return 0
+  fi
+
+  # A stale or mismatched external record means the folder at $dir was replaced,
+  # linked, or renamed after the record was written; never fall through to
+  # legacy upgrade on a stale record.
+  if [ "$rec_status" = "stale" ]; then
+    fail "refusing to clear $label '$dir' ($rec_reason); move or delete '$dir' by hand and rerun"
+  fi
+
+  # Upgrade from a round 9 build whose in-folder .cll-generated marker matches.
+  if has_round9_in_folder_marker "$dir" "$@"; then
     return 0
   fi
 
@@ -134,19 +272,117 @@ verify_dir_clearable() { # <label> <allow_legacy> <dir> <owner...>
     fail "refusing to clear unmarked $label '$dir' ($legacy_reason); move or delete '$dir' by hand and rerun"
   fi
 
-  if [ -e "$dir/$MARKER_NAME" ] || [ -L "$dir/$MARKER_NAME" ]; then
-    fail "refusing to clear $label '$dir': invalid or unexpected $MARKER_NAME ownership marker; move or delete '$dir' by hand and rerun"
+  fail "refusing to clear unmarked $label '$dir' ($rec_reason); move or delete '$dir' by hand and rerun"
+}
+
+create_owned_dir() { # <root> <label> <write_owner> <dir>
+  local root_arg="$1" label="$2" write_owner="$3" dir="$4"
+  [ ! -L "$dir" ] && [ ! -e "$dir" ] \
+    || fail "cannot create $label '$dir': path already exists"
+
+  local root_real="" rec_file="" expected_real="" reg_dir=""
+  resolve_root_and_record "$root_arg" "$dir" root_real rec_file expected_real
+  reg_dir="$(dirname -- "$rec_file")"
+  mkdir -p "$reg_dir" || fail "cannot create ownership registry '$reg_dir'"
+  [ -d "$reg_dir" ] && [ ! -L "$reg_dir" ] \
+    || fail "ownership registry '$reg_dir' must be a real directory"
+  [ ! -L "$rec_file" ] && [ ! -d "$rec_file" ] \
+    || fail "ownership record '$rec_file' must not be a link or directory"
+
+  # Write the record BEFORE creating the folder.
+  printf 'generated-by=%s\nrealpath=%s\nstate=creating\n' "$write_owner" "$expected_real" > "$rec_file" \
+    || fail "cannot write ownership record '$rec_file'"
+
+  if ! mkdir -p "$dir" || [ ! -d "$dir" ] || [ -L "$dir" ]; then
+    rm -f -- "$rec_file"
+    fail "cannot create $label '$dir'"
   fi
-  fail "refusing to clear unmarked $label '$dir' (missing $MARKER_NAME ownership marker); move or delete '$dir' by hand and rerun"
+
+  local actual_real="" actual_dev_ino=""
+  actual_real="$(realpath -- "$dir")" || fail "cannot resolve '$dir'"
+  [ "$actual_real" = "$expected_real" ] \
+    || { "$safe_rm_tree" --root "$root_real" "$dir"; rm -f -- "$rec_file"; fail "$label '$dir' resolved to unexpected path '$actual_real'"; }
+  actual_dev_ino="$(stat -c '%d:%i' -- "$dir")" || fail "cannot stat '$dir'"
+
+  printf 'generated-by=%s\nrealpath=%s\ndev_ino=%s\n' \
+    "$write_owner" "$actual_real" "$actual_dev_ino" > "$rec_file" \
+    || fail "cannot finalize ownership record '$rec_file'"
+}
+
+remove_owned_dir() { # <root> <dir>
+  local root_arg="$1" dir="$2"
+  local root_real="" rec_file="" expected_real=""
+  resolve_root_and_record "$root_arg" "$dir" root_real rec_file expected_real
+  if [ -e "$dir" ] || [ -L "$dir" ]; then
+    "$safe_rm_tree" --root "$root_real" "$dir"
+  fi
+  # Remove the ownership record AFTER the folder is removed.
+  rm -f -- "$rec_file"
 }
 
 case "$subcmd" in
   check)
+    root=""
+    label="output path"
+    allow_legacy=no
+    skip_git=no
+    owners=()
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --root) [ $# -ge 2 ] || usage; root="$2"; shift 2 ;;
+        --label) [ $# -ge 2 ] || usage; label="$2"; shift 2 ;;
+        --allow-legacy-diff-output) allow_legacy=yes; shift ;;
+        --skip-git-tree-check) skip_git=yes; shift ;;
+        --owner) [ $# -ge 2 ] || usage; owners+=("$2"); shift 2 ;;
+        --) shift; break ;;
+        -*) usage ;;
+        *) break ;;
+      esac
+    done
+    [ $# -eq 1 ] && [ -n "$root" ] && [ "${#owners[@]}" -ge 1 ] || usage
+    verify_dir_clearable "$root" "$label" "$allow_legacy" "$skip_git" "$1" "${owners[@]}"
+    ;;
+
+  create)
+    root=""
+    label="output path"
+    write_owner=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --root) [ $# -ge 2 ] || usage; root="$2"; shift 2 ;;
+        --label) [ $# -ge 2 ] || usage; label="$2"; shift 2 ;;
+        --write-owner) [ $# -ge 2 ] || usage; write_owner="$2"; shift 2 ;;
+        --) shift; break ;;
+        -*) usage ;;
+        *) break ;;
+      esac
+    done
+    [ $# -eq 1 ] && [ -n "$root" ] && [ -n "$write_owner" ] || usage
+    create_owned_dir "$root" "$label" "$write_owner" "$1"
+    ;;
+
+  remove)
+    root=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --root) [ $# -ge 2 ] || usage; root="$2"; shift 2 ;;
+        --) shift; break ;;
+        -*) usage ;;
+        *) break ;;
+      esac
+    done
+    [ $# -eq 1 ] && [ -n "$root" ] || usage
+    remove_owned_dir "$root" "$1"
+    ;;
+
+  clear-if-exists)
+    root=""
     label="output path"
     allow_legacy=no
     owners=()
     while [ $# -gt 0 ]; do
       case "$1" in
+        --root) [ $# -ge 2 ] || usage; root="$2"; shift 2 ;;
         --label) [ $# -ge 2 ] || usage; label="$2"; shift 2 ;;
         --allow-legacy-diff-output) allow_legacy=yes; shift ;;
         --owner) [ $# -ge 2 ] || usage; owners+=("$2"); shift 2 ;;
@@ -155,8 +391,11 @@ case "$subcmd" in
         *) break ;;
       esac
     done
-    [ $# -eq 1 ] && [ "${#owners[@]}" -ge 1 ] || usage
-    verify_dir_clearable "$label" "$allow_legacy" "$1" "${owners[@]}"
+    [ $# -eq 1 ] && [ -n "$root" ] && [ "${#owners[@]}" -ge 1 ] || usage
+    verify_dir_clearable "$root" "$label" "$allow_legacy" no "$1" "${owners[@]}"
+    if [ -e "$1" ]; then
+      remove_owned_dir "$root" "$1"
+    fi
     ;;
 
   prepare)
@@ -179,32 +418,11 @@ case "$subcmd" in
     done
     [ $# -eq 1 ] && [ -n "$root" ] && [ -n "$write_owner" ] && [ "${#owners[@]}" -ge 1 ] || usage
     dir="$1"
-    verify_dir_clearable "$label" "$allow_legacy" "$dir" "${owners[@]}"
-
-    if [ ! -e "$dir" ]; then
-      mkdir -p "$dir" || fail "cannot create $label '$dir'"
-      [ -d "$dir" ] && [ ! -L "$dir" ] || fail "$label '$dir' must be a real directory"
-      printf 'generated-by=%s\n' "$write_owner" > "$dir/$MARKER_NAME" \
-        || fail "cannot write $MARKER_NAME in '$dir'"
-    else
-      # Write/refresh the ownership marker first, then remove every other entry
-      # while keeping .cll-generated in place throughout the replacement.
-      [ ! -L "$dir/$MARKER_NAME" ] && [ ! -d "$dir/$MARKER_NAME" ] \
-        || fail "refusing to overwrite non-file $MARKER_NAME in '$dir'"
-      printf 'generated-by=%s\n' "$write_owner" > "$dir/$MARKER_NAME" \
-        || fail "cannot update $MARKER_NAME in '$dir'"
-      shopt -s nullglob dotglob
-      to_delete=()
-      for entry in "$dir"/*; do
-        base="$(basename -- "$entry")"
-        [ "$base" = "$MARKER_NAME" ] && continue
-        to_delete+=("$entry")
-      done
-      shopt -u nullglob dotglob
-      if [ "${#to_delete[@]}" -gt 0 ]; then
-        "$safe_rm_tree" --root "$root" "${to_delete[@]}"
-      fi
+    verify_dir_clearable "$root" "$label" "$allow_legacy" no "$dir" "${owners[@]}"
+    if [ -e "$dir" ]; then
+      remove_owned_dir "$root" "$dir"
     fi
+    create_owned_dir "$root" "$label" "$write_owner" "$dir"
     ;;
 
   check-file-slot)

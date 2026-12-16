@@ -10,7 +10,7 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=en_US.UTF-8
 # Core toolchain:
 #  - xmlto pulls in xsltproc and libxml2-utils (xmllint)
 #  - ruby + build deps for native gems (nokogiri)
-#  - nodejs/npm for regenerator and the diff tooling
+#  - nodejs/npm for regenerator
 #  - zip/unzip, wget, git, make
 #  - fonts + default-jre are for the PDF and EPUB targets
 # Bootstrap HTTPS before APT installs the snapshot's ca-certificates package.
@@ -35,7 +35,7 @@ RUN apt-get update -o APT::Update::Error-Mode=any && apt-get install -y --no-ins
 
 # The build scripts hardcode the en_US.UTF-8 locale (glossary collation).
 # The current tree's scripts use #!/bin/bash, but HISTORICAL build trees
-# (older refs built by diff_upstream / the pages workflow) still have
+# (older refs built by the pages workflow) still have
 # #!/bin/sh scripts with bash arrays/here-strings that dash rejects; on
 # the old Fedora image /bin/sh was bash, so reproduce that here to build
 # those trees unchanged.

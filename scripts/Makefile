@@ -28,6 +28,7 @@ epubnavdir = $(abspath $(builddir))/epub-nav
 # override, so a command-line assignment cannot replace the guard's own
 # calculations.
 override SAFE_RM_TREE := scripts/safe-rm-tree.sh
+override _owned_dir_helper := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))/cll-owned-dir.sh
 override _reject_words = $(if $(filter 1,$(words $(2))),,$(error $(1) must be exactly one folder, not "$(2)"))$(if $(findstring ',$(2)),$(error $(1) must not contain a single quote: $(2)),)
 ifeq ($(strip $(builddir)),)
 $(error builddir is empty; give builddir=<the checkout build folder> or leave it unset)
@@ -141,7 +142,8 @@ all: xhtml_chapters xhtml_sections xhtml_nochunks pdf epub html_check
 .PHONY: clean
 clean:
 	# Keep downloaded tools. realclean still removes them.
-	for d in "$(_defbuild_r)" "$(_covbuild_r)" "$(_builddir_r)"; do if [ -d "$$d" ]; then find "$$d" \( -type d \( -name weasyprint-tools -o -name glossary-mathjax -o -path '*/tools/epubcheck' -o -path '*/tools/vnu' \) -prune \) -o \! -name 'jbovlaste*.xml' -type f -print0 | xargs -0 -r rm -f --; fi; done
+	for d in "$(_builddir_r)" "$(_covbuild_r)" "$(_defbuild_r)"; do if [ -d "$$d" ]; then "$(_owned_dir_helper)" clean-root "$$d" || exit $$?; fi; done
+	for d in "$(_defbuild_r)" "$(_covbuild_r)" "$(_builddir_r)"; do if [ -d "$$d" ]; then find "$$d" \( -type d \( -name weasyprint-tools -o -name glossary-mathjax -o -path '*/tools/epubcheck' -o -path '*/tools/vnu' \) -prune \) -o \! -name 'jbovlaste*.xml' -type f -print0 | xargs -0 -r rm -f -- || exit $$?; fi; done
 
 .PHONY: realclean
 realclean: clean
@@ -231,12 +233,13 @@ xhtml_checker = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),
 interlinear_edition = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),$(xhtml_driver)),plain,online)
 interlinear_inputs := scripts/interlinear_reflow.rb scripts/interlinear_reflow_css.rb $(addprefix assets/fonts/linux-libertine/,LinLibertine_R.otf LinLibertine_RI.otf LinLibertine_RB.otf LinLibertine_RBI.otf) assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
-	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)")
+	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)" "owned-dir-v2")
 
 $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs)
 	rm -f "$@"
-	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
-	mkdir -p $(builddir)/xhtml_$*_chunks
+	# Unchecked clear of fixed Makefile HTML output folder predates ownership checks (issue #532).
+	scripts/cll-owned-dir.sh remove-unchecked --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
+	scripts/cll-owned-dir.sh create --root "$(builddir)" --label "HTML build folder" --write-owner scripts/Makefile "$(builddir)/xhtml_$*_chunks"
 	xmlto -m xml/docbook2html_config_$*_chunks.xsl -x $(xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 # Handle the no-chunk case; can't figure out how to set the
 # name of the output file, so move it to index.html

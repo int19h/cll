@@ -1,103 +1,1106 @@
 #!/bin/bash
-# Text comparison of the new HTML with an old HTML archive.
-# The HTML5 markup change makes every element differ, so this script is
-# not a check of that change. cll_build runs it unless -n is set.
-# The site build sets -n.
+# Build local visual comparisons of the book from DocBook sources (issues #127, #405).
+#
+# Uses the comparison builder on the pages branch (scripts/docbook-diff.py and
+# its stylesheets) so local and published comparison pages share one builder
+# and one layout. Comparison pages load final.css and assets/ from
+# ../xhtml_no_chunks/ inside the build directory (issue #458).
+#
+# Usage:
+#   scripts/diff_official [options]
+#
+# Options:
+#   --builddir DIR                  Build directory containing xhtml_no_chunks/
+#                                   (default: ./build)
+#   --repo DIR                      Git repository holding pages and baseline
+#                                   commits (default: .)
+#   --new-tree DIR                  New edition source tree (default: .)
+#   --build-opt OPT                 Option forwarded to cll_build when rendering
+#                                   an annotated comparison tree (repeatable,
+#                                   for example -t or -s)
+#   --chapters "CHAPTER..."         Space-separated chapter paths passed to
+#                                   cll_build when rendering an annotated tree
+#   --only OLD_SPEC OUT_NAME LABEL  Build one comparison into <builddir>/OUT_NAME/
+#                                   instead of the three standard comparisons
+#   --resolve-previous TSV SITE_SH  Print "<version>\t<ref>" of the previous
+#                                   final release for --new-tree/.env and exit
+#
+# Environment overrides:
+#   CLL_PAGES_REF                   Git ref supplying scripts/docbook-diff* and
+#                                   pages/versions.tsv (default: origin/pages,
+#                                   pages, or upstream/pages)
+#   CLL_DIFF_TOOLS_DIR              Directory supplying docbook-diff* files on
+#                                   disk instead of reading them from Git
+#                                   (also place site-versions.sh and
+#                                   versions.tsv there, or set
+#                                   CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL)
+#   CLL11_SOURCE, CLL11_LABEL       Commit/ref and label for diff_from_official
+#   UNCLL_SOURCE, UNCLL_LABEL       Commit/ref and label for diff_from_uncll
+#   CLL_PREVIOUS_SOURCE,            Commit/ref and label for diff_from_previous
+#     CLL_PREVIOUS_LABEL            (must be set together)
+#   CLL_NEW_LABEL                   New-side version label on comparison banners
+#
+# Ownership:
+#   Each output folder's ownership is recorded outside the folder in
+#   <builddir>/.cll-owned/<name> (binding canonical path and device:inode).
+#   An existing unrecorded folder is adopted if it is an empty real directory
+#   (not a link or mount point), or cleared if it is a legacy comparison folder
+#   whose top level holds only .html and .pdf regular files plus zero, one, or
+#   both real subdirectories diff_old_xhtml_no_chunks and
+#   diff_new_xhtml_no_chunks (and an optional harmless round-9 .cll-generated
+#   file); any other unrecorded or user-replaced folder is refused.
 
 set -euo pipefail
+shopt -s inherit_errexit 2>/dev/null || true
 
-safe_rm_tree="$(dirname "$(readlink -f "$0")")/safe-rm-tree.sh"
+# Clear repository-local Git variables (for example when invoked from a Git
+# hook) so neither our temporary bare store nor child processes operate on or
+# mutate a caller's repository.
+clear_local_git_env() {
+  unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG GIT_CONFIG_PARAMETERS \
+        GIT_CONFIG_COUNT GIT_OBJECT_DIRECTORY GIT_DIR GIT_WORK_TREE \
+        GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_INDEX_FILE \
+        GIT_NO_REPLACE_OBJECTS GIT_REPLACE_REF_BASE GIT_PREFIX \
+        GIT_SHALLOW_FILE GIT_COMMON_DIR
+  local git_var
+  while IFS= read -r git_var; do
+    [ -n "$git_var" ] || continue
+    case "$git_var" in
+      [A-Za-z_][A-Za-z0-9_]*) unset "$git_var" ;;
+    esac
+  done < <(git rev-parse --local-env-vars 2>/dev/null || true)
+}
+clear_local_git_env
 
-type=xhtml_no_chunks
+caller_pwd="$(pwd -P)"
 
-read_var() {
-    VAR=$(grep $1 $2 | xargs)
-    IFS="=" read -ra VAR <<< "$VAR"
-    echo ${VAR[1]}
+CLL11_DEFAULT_COMMIT="6c0556c7b17f96b3bf41e8123ba18ef4868e056a"
+CLL11_LABEL="${CLL11_LABEL:-CLL 1.1 (the official book)}"
+UNCLL_FALLBACK_COMMIT="13ce309d49a99bbef4a0f37c699230456622a4f2"
+UNCLL_LABEL="${UNCLL_LABEL:-UnCLL 1.2.16}"
+
+script_dir="$(dirname "$(readlink -f "$0")")"
+safe_rm_tree="$script_dir/safe-rm-tree.sh"
+check_no_git_tree="$script_dir/check-no-git-tree.sh"
+owned_dir_helper="$script_dir/cll-owned-dir.sh"
+stage_helper="$script_dir/stage-comparison-tree.py"
+
+die() {
+  echo "scripts/diff_official: $*" >&2
+  exit 1
 }
 
+usage() {
+  sed -n '2,51s/^# \{0,1\}//p' "$0"
+  exit "${1:-1}"
+}
 
-# compare with the official release
+read_env_version_raw() { # <out-var> <env-file>
+  local out_var="$1" env_file="$2" line trimmed raw_val quote inner val="" count=0 first_lineno=0 lineno=0
+  [ -f "$env_file" ] && [ -r "$env_file" ] \
+    || { echo "scripts/diff_official: cannot read $env_file" >&2; return 1; }
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    line="${line%$'\r'}"
+    trimmed="${line#"${line%%[![:space:]]*}"}"
+    trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
+    case "$trimmed" in
+      ''|'#'*) continue ;;
+    esac
+    if [[ "$trimmed" =~ ^(export[[:space:]]+)?VERSION([[:space:]]*=(.*))?$ ]]; then
+      if [ -n "${BASH_REMATCH[1]:-}" ] || [ -z "${BASH_REMATCH[2]:-}" ]; then
+        echo "scripts/diff_official: malformed VERSION line at $env_file:$lineno; expected VERSION=\"colojban-<version>[+dev]\"" >&2
+        return 1
+      fi
+      count=$((count + 1))
+      if [ "$count" -gt 1 ]; then
+        echo "scripts/diff_official: multiple VERSION assignments in $env_file (lines $first_lineno and $lineno); keep a single VERSION assignment or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+        return 1
+      fi
+      first_lineno="$lineno"
+      raw_val="${BASH_REMATCH[3]}"
+      raw_val="${raw_val#"${raw_val%%[![:space:]]*}"}"
+      raw_val="${raw_val%"${raw_val##*[![:space:]]}"}"
+      case "$raw_val" in
+        \"*|"'*")
+          quote="${raw_val:0:1}"
+          if [ "${#raw_val}" -lt 2 ] || [ "${raw_val: -1}" != "$quote" ]; then
+            echo "scripts/diff_official: unmatched quote in VERSION at $env_file:$lineno" >&2
+            return 1
+          fi
+          inner="${raw_val:1:${#raw_val}-2}"
+          if [[ "$inner" == *"$quote"* ]]; then
+            echo "scripts/diff_official: unexpected inner quote in VERSION at $env_file:$lineno" >&2
+            return 1
+          fi
+          val="$inner"
+          ;;
+        *)
+          if [[ "$raw_val" == *\"* || "$raw_val" == *\'* || "$raw_val" == *[[:space:]]* ]]; then
+            echo "scripts/diff_official: malformed unquoted VERSION at $env_file:$lineno" >&2
+            return 1
+          fi
+          val="$raw_val"
+          ;;
+      esac
+    fi
+  done < "$env_file"
+  if [ "$count" -eq 0 ] || [ -z "$val" ]; then
+    echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+    return 1
+  fi
+  printf -v "$out_var" '%s' "$val"
+}
 
-tempdir=./build/diff_from_official
+validated_site_rows() { # <versions-tsv>
+  local versions_tsv="$1"
+  [ -f "$versions_tsv" ] && [ -r "$versions_tsv" ] \
+    || { echo "scripts/diff_official: cannot read $versions_tsv" >&2; return 1; }
+  local sort_probe
+  sort_probe="$(printf '1.0.0\n1.0.0-rc1\n' | site_sort_versions)" \
+    || { echo "scripts/diff_official: version sorting failed (requires sort -V)" >&2; return 1; }
+  if [ "$sort_probe" != $'1.0.0-rc1\n1.0.0' ]; then
+    echo "scripts/diff_official: version sorting returned unexpected order" >&2
+    return 1
+  fi
 
-mkdir -p ./build
-"$safe_rm_tree" --root ./build "$tempdir"
-mkdir -p $tempdir
+  local expected_count=0 line
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%$'\r'}"
+    case "$line" in ''|'#'*) continue ;; esac
+    expected_count=$((expected_count + 1))
+  done < "$versions_tsv"
+  [ "$expected_count" -gt 0 ] || { echo "versions.tsv: no versions" >&2; return 1; }
 
-compare_with=$(read_var COMPARE_OFFICIAL .env)
-source_dir_old="official/cll_v1.1_"
-if [[ compare_with ]]
-then
-  type_="${type//_/-}"
-  source_dir_old=official/$compare_with"_"$type_
+  local out_rows actual_count=0
+  out_rows="$(site_rows "$versions_tsv")" || return 1
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    actual_count=$((actual_count + 1))
+  done <<< "$out_rows"
+  if [ "$actual_count" -ne "$expected_count" ]; then
+    echo "scripts/diff_official: expected $expected_count sorted version rows from $versions_tsv, got $actual_count" >&2
+    return 1
+  fi
+  printf '%s\n' "$out_rows"
+}
+
+select_previous_release() { # [--tagged] <env-file> <versions-tsv> <site-versions-sh>
+  local tagged=no
+  if [ "${1:-}" = "--tagged" ]; then
+    tagged=yes
+    shift
+  fi
+  local env_file="$1" versions_tsv="$2" site_sh="$3"
+  (
+    set -euo pipefail
+    shopt -s inherit_errexit 2>/dev/null || true
+    [ -f "$site_sh" ] && [ -r "$site_sh" ] \
+      || { echo "scripts/diff_official: cannot read $site_sh" >&2; exit 1; }
+    # shellcheck disable=SC1090
+    . "$site_sh"
+    env_ver=""
+    read_env_version_raw env_ver "$env_file" || exit 1
+    is_dev=no
+    clean_ver="$env_ver"
+    if [[ "$clean_ver" == *+dev ]]; then
+      is_dev=yes
+      clean_ver="${clean_ver%+dev}"
+    fi
+    clean_ver="${clean_ver#colojban-}"
+    if ! site_is_version "$clean_ver"; then
+      echo "scripts/diff_official: cannot order VERSION='$env_ver' from $env_file against pages/versions.tsv; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+      exit 1
+    fi
+
+    rows="$(validated_site_rows "$versions_tsv")" || exit 1
+
+    chosen_ver=""
+    chosen_ref=""
+    while IFS=$'\t' read -r ver ref _formats; do
+      [ -n "$ver" ] || continue
+      if site_is_prerelease "$ver"; then
+        continue
+      fi
+      sorted_pair="$(printf '%s\n%s\n' "$ver" "$clean_ver" | site_sort_versions)" || exit 1
+      [[ "$sorted_pair" == *$'\n'* ]] || exit 1
+      first_ver="${sorted_pair%%$'\n'*}"
+      if [ "$is_dev" = yes ]; then
+        if [ "$first_ver" = "$ver" ]; then
+          chosen_ver="$ver"
+          chosen_ref="$ref"
+        fi
+      else
+        if [ "$ver" != "$clean_ver" ] && [ "$first_ver" = "$ver" ]; then
+          chosen_ver="$ver"
+          chosen_ref="$ref"
+        fi
+      fi
+    done <<< "$rows"
+
+    if [ "$tagged" = yes ]; then
+      if [ -n "$chosen_ver" ]; then
+        printf 'PREV\t%s\t%s\n' "$chosen_ver" "$chosen_ref"
+      else
+        printf 'NONE\n'
+      fi
+    elif [ -n "$chosen_ver" ]; then
+      printf '%s\t%s\n' "$chosen_ver" "$chosen_ref"
+    fi
+  )
+}
+
+builddir="./build"
+repo="."
+newtree="."
+build_opts=()
+chapters_inputs=()
+chapters_given=no
+only_mode=no
+only_old=""
+only_out=""
+only_label=""
+resolve_prev_mode=no
+resolve_prev_tsv=""
+resolve_prev_sh=""
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --builddir)
+      [ $# -ge 2 ] || die "--builddir requires a path"
+      builddir="$2"
+      shift 2
+      ;;
+    --repo)
+      [ $# -ge 2 ] || die "--repo requires a path"
+      repo="$2"
+      shift 2
+      ;;
+    --new-tree)
+      [ $# -ge 2 ] || die "--new-tree requires a path"
+      newtree="$2"
+      shift 2
+      ;;
+    --build-opt)
+      [ $# -ge 2 ] || die "--build-opt requires an option"
+      build_opts+=("$2")
+      shift 2
+      ;;
+    --chapters)
+      [ $# -ge 2 ] || die "--chapters requires a value"
+      chapters_inputs+=("$2")
+      chapters_given=yes
+      shift 2
+      ;;
+    --only)
+      [ $# -ge 4 ] || die "--only requires OLD_SPEC OUT_NAME OLD_LABEL"
+      only_mode=yes
+      only_old="$2"
+      only_out="$3"
+      only_label="$4"
+      shift 4
+      ;;
+    --resolve-previous)
+      [ $# -ge 3 ] || die "--resolve-previous requires VERSIONS_TSV SITE_VERSIONS_SH"
+      resolve_prev_mode=yes
+      resolve_prev_tsv="$2"
+      resolve_prev_sh="$3"
+      shift 3
+      ;;
+    -h|--help)
+      usage 0
+      ;;
+    *)
+      die "unknown argument '$1' (use --help for usage)"
+      ;;
+  esac
+done
+
+if [ "$resolve_prev_mode" = yes ]; then
+  [ -f "$newtree/.env" ] && [ -r "$newtree/.env" ] || die "missing or unreadable $newtree/.env"
+  select_previous_release "$newtree/.env" "$resolve_prev_tsv" "$resolve_prev_sh"
+  exit 0
 fi
 
-source_dir_new=./build/$type
+[ -f "$newtree/.env" ] && [ -r "$newtree/.env" ] && [ -f "$newtree/cll_build" ] \
+  || die "run from the repository root, or pass --new-tree DIR (missing or unreadable $newtree/.env or missing $newtree/cll_build)"
 
-target_dir_old=$tempdir/diff_old_$type
-target_dir_new=$tempdir/diff_new_$type
-"$safe_rm_tree" --root "$tempdir" "$target_dir_old" "$target_dir_new"
+repo="$(realpath -- "$repo")" || die "cannot resolve --repo"
+newtree="$(realpath -- "$newtree")" || die "cannot resolve --new-tree"
+builddir="$(realpath -m -- "$builddir")" || die "cannot resolve --builddir"
+[ ! -e "$builddir/.git" ] && [ ! -L "$builddir/.git" ] \
+  || die "build directory resolves to a Git repository ($builddir); refusing to use it as build output"
+_bdir_anc="$builddir"
+while [ "$_bdir_anc" != "/" ]; do
+  _bdir_anc="$(dirname -- "$_bdir_anc")"
+  if [ -e "$_bdir_anc/.git" ] || [ -L "$_bdir_anc/.git" ]; then
+    case "$builddir" in
+      "$_bdir_anc"/build|"$_bdir_anc"/build/*|"$_bdir_anc"/coverage/build|"$_bdir_anc"/coverage/build/*) ;;
+      *) die "build directory '$builddir' lies inside Git checkout '$_bdir_anc' outside its build/ folder" ;;
+    esac
+    break
+  fi
+done
+unset _bdir_anc
 
-echo $source_dir_old
-echo $target_dir_old
-echo $target_dir_new
+[ -s "$builddir/xhtml_no_chunks/index.html" ] \
+  || die "missing $builddir/xhtml_no_chunks/index.html; build xhtml_nochunks first or pass -n to cll_build to skip comparisons"
 
-cp -pr $source_dir_old $target_dir_old
-cp -pr $source_dir_new $target_dir_new
-find $target_dir_old $target_dir_new -name "*.html" -type f | xargs sed -r -i -e 's/<a id="idm[0-9]+"/<a id="idmXXX"/g' -e 's/#idm[0-9]+"/#idmXXX"/g' -e 's/</\n</g'
-# Why this needs to be its own line is something I'm not 100%
-# clear on, but it just deletes blank lines
-find $target_dir_old $target_dir_new -name "*.html" -type f | xargs sed -r -i -e '/^\s*$/d'
+case "$only_mode:$only_out" in
+  yes:*/*|yes:|yes:.|yes:..|yes:xhtml_no_chunks|yes:.site_diff.*|yes:.cll-owned)
+    die "invalid output folder name '$only_out'"
+    ;;
+esac
 
-echo "Preparing a visual HTML diff file ..."
-node $PWD/scripts/diff $tempdir
-prince -vvv --script=scripts/prince_check_margins.js --script=scripts/prince_shave_index.js $tempdir/difference.html -o $tempdir/cll_difference.pdf
-prince -vvv --script=scripts/prince_check_margins.js --script=scripts/prince_shave_index.js $tempdir/difference_prefixed.html -o $tempdir/cll_difference_prefixed.pdf
-echo "A visual HTML diff is placed in $tempdir/difference.html $tempdir/difference_prefixed.html $tempdir/cll_difference.pdf $tempdir/cll_difference_prefixed.pdf files."
-
-
-# compare with the previous release
-
-tempdir=./build/diff_from_previous
-
-mkdir -p ./build
-"$safe_rm_tree" --root ./build "$tempdir"
-mkdir -p $tempdir
-
-compare_with=$(read_var COMPARE_PREVIOUS .env)
-source_dir_old="official/cll_v1.1_"
-if [[ compare_with ]]
-then
-  type_="${type//_/-}"
-  source_dir_old=official/$compare_with"_"$type_
+only_old_dir=""
+if [ "$only_mode" = yes ] && [ -d "$only_old" ]; then
+  only_old_dir="$(realpath -- "$only_old")" || die "cannot resolve comparison source '$only_old'"
+  only_old="$only_old_dir"
 fi
 
-source_dir_new=./build/$type
+tools_input_dir=""
+if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ] && [ -d "$CLL_DIFF_TOOLS_DIR" ]; then
+  tools_input_dir="$(realpath -- "$CLL_DIFF_TOOLS_DIR" 2>/dev/null || true)"
+fi
 
-target_dir_old=$tempdir/diff_old_$type
-target_dir_new=$tempdir/diff_new_$type
-"$safe_rm_tree" --root "$tempdir" "$target_dir_old" "$target_dir_new"
+repo_top_dir=""
+if _rtop="$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null)" && [ -n "$_rtop" ]; then
+  repo_top_dir="$(realpath -- "$_rtop" 2>/dev/null || true)"
+fi
+unset _rtop
 
-echo $source_dir_old
-echo $target_dir_old
-echo $target_dir_new
+repo_git_dir=""
+if _rgit="$(git -C "$repo" rev-parse --git-dir 2>/dev/null)" && [ -n "$_rgit" ]; then
+  case "$_rgit" in
+    /*) ;;
+    *) _rgit="$repo/$_rgit" ;;
+  esac
+  repo_git_dir="$(realpath -- "$_rgit" 2>/dev/null || true)"
+fi
+unset _rgit
 
-cp -pr $source_dir_old $target_dir_old
-cp -pr $source_dir_new $target_dir_new
-find $target_dir_old $target_dir_new -name "*.html" -type f | xargs sed -r -i -e 's/<a id="idm[0-9]+"/<a id="idmXXX"/g' -e 's/#idm[0-9]+"/#idmXXX"/g' -e 's/</\n</g'
-# Why this needs to be its own line is something I'm not 100%
-# clear on, but it just deletes blank lines
-find $target_dir_old $target_dir_new -name "*.html" -type f | xargs sed -r -i -e '/^\s*$/d'
+repo_common_dir=""
+if _rcom="$(git -C "$repo" rev-parse --git-common-dir 2>/dev/null)" && [ -n "$_rcom" ]; then
+  case "$_rcom" in
+    /*) ;;
+    *) _rcom="$repo/$_rcom" ;;
+  esac
+  repo_common_dir="$(realpath -- "$_rcom" 2>/dev/null || true)"
+fi
+unset _rcom
 
-echo "Preparing a visual HTML diff file ..."
-node $PWD/scripts/diff $tempdir
-prince -vvv --script=scripts/prince_check_margins.js --script=scripts/prince_shave_index.js $tempdir/difference.html -o $tempdir/cll_difference.pdf
-prince -vvv --script=scripts/prince_check_margins.js --script=scripts/prince_shave_index.js $tempdir/difference_prefixed.html -o $tempdir/cll_difference_prefixed.pdf
-echo "A visual HTML diff is placed in $tempdir/difference.html $tempdir/difference_prefixed.html $tempdir/cll_difference.pdf $tempdir/cll_difference_prefixed.pdf files."
+assert_safe_output_dir() { # <out-name>
+  local out_name="$1"
+  local out_path="$builddir/$out_name"
+  [ ! -L "$out_path" ] \
+    || die "refusing to clear output path '$out_path': path is a symbolic link; move or delete '$out_path' by hand and rerun"
 
-echo
-echo
-echo "Diffs done.  All files used for diffing can be found in $tempdir if you want to investigate anything yourself."
-echo
-echo
+  local out_real="$out_path"
+  if [ -e "$out_path" ]; then
+    out_real="$(realpath -- "$out_path")" \
+      || die "cannot resolve output path '$out_path'"
+    [ "$out_real" = "$out_path" ] \
+      || die "refusing to clear output path '$out_path': resolved path '$out_real' differs"
+  fi
+
+  local in_pair in_label in_dir
+  for in_pair in \
+    "old comparison input:$only_old_dir" \
+    "CLL_DIFF_TOOLS_DIR:$tools_input_dir" \
+    "Git directory:$repo_git_dir" \
+    "Git common directory:$repo_common_dir"
+  do
+    in_label="${in_pair%%:*}"
+    in_dir="${in_pair#*:}"
+    [ -n "$in_dir" ] || continue
+    if [ "$out_real" = "$in_dir" ]; then
+      die "refusing to clear output path '$out_real': it is the $in_label ('$in_dir')"
+    fi
+    case "$in_dir" in
+      "$out_real"/*)
+        die "refusing to clear output path '$out_real': it contains the $in_label ('$in_dir')"
+        ;;
+    esac
+    case "$out_real" in
+      "$in_dir"/*)
+        die "refusing to clear output path '$out_real': it lies inside the $in_label ('$in_dir')"
+        ;;
+    esac
+  done
+
+  for in_pair in \
+    "new comparison tree:$newtree" \
+    "repository:$repo" \
+    "checkout:$repo_top_dir"
+  do
+    in_label="${in_pair%%:*}"
+    in_dir="${in_pair#*:}"
+    [ -n "$in_dir" ] || continue
+    if [ "$out_real" = "$in_dir" ]; then
+      die "refusing to clear output path '$out_real': it is the $in_label ('$in_dir')"
+    fi
+    case "$in_dir" in
+      "$out_real"/*)
+        die "refusing to clear output path '$out_real': it contains the $in_label ('$in_dir')"
+        ;;
+    esac
+    case "$out_real" in
+      "$in_dir"/build/*|"$in_dir"/coverage/build/*) ;;
+      "$in_dir"/*)
+        die "refusing to clear output path '$out_real': it lies inside the $in_label ('$in_dir')"
+        ;;
+    esac
+  done
+
+  local check_err=""
+  check_err="$("$owned_dir_helper" check --root "$builddir" --label "output path" \
+    --allow-legacy-diff-output \
+    --owner scripts/diff_official --owner scripts/diff_upstream "$out_path" 2>&1)" \
+    || die "$check_err"
+}
+
+check_planned_input_overlaps() { # <out-name...>
+  local clear_args=() out_name
+  for out_name in "$@"; do
+    clear_args+=(--clear "$builddir/$out_name")
+  done
+  local overlap_err=""
+  overlap_err="$(python3 "$stage_helper" check-overlap \
+    --caller "scripts/diff_official" \
+    --new-tree "$newtree" \
+    ${only_old_dir:+--old-tree "$only_old_dir"} \
+    ${tools_input_dir:+--tools-dir "$tools_input_dir"} \
+    "${clear_args[@]}" 2>&1)" \
+    || { echo "$overlap_err" >&2; exit 1; }
+}
+
+clear_output_dir_if_exists() { # <out-name>
+  local out_name="$1" clr_err=""
+  assert_safe_output_dir "$out_name"
+  check_planned_input_overlaps "$out_name"
+  clr_err="$("$owned_dir_helper" clear-if-exists --root "$builddir" --label "output path" \
+    --allow-legacy-diff-output \
+    --owner scripts/diff_official --owner scripts/diff_upstream \
+    "$builddir/$out_name" 2>&1)" \
+    || die "$clr_err"
+}
+
+prepare_output_dir() { # <out-name>
+  local out_name="$1" prep_err=""
+  assert_safe_output_dir "$out_name"
+  check_planned_input_overlaps "$out_name"
+  prep_err="$("$owned_dir_helper" prepare --root "$builddir" --label "output path" \
+    --allow-legacy-diff-output --write-owner scripts/diff_official \
+    --owner scripts/diff_official --owner scripts/diff_upstream \
+    "$builddir/$out_name" 2>&1)" \
+    || die "$prep_err"
+}
+
+if [ "$only_mode" = yes ]; then
+  assert_safe_output_dir "$only_out"
+  check_planned_input_overlaps "$only_out"
+else
+  assert_safe_output_dir diff_from_uncll
+  assert_safe_output_dir diff_from_official
+  assert_safe_output_dir diff_from_previous
+  check_planned_input_overlaps diff_from_uncll diff_from_official diff_from_previous
+fi
+
+if [ "$only_mode" != yes ] && [ -z "${CLL_PREVIOUS_SOURCE:-}" ]; then
+  _validated_env_ver=""
+  read_env_version_raw _validated_env_ver "$newtree/.env" || exit 1
+fi
+
+if [ -z "${CLL_BUILD_VERSION:-}" ]; then
+  _fallback_env_ver=""
+  read_env_version_raw _fallback_env_ver "$newtree/.env" || exit 1
+  if ! CLL_BUILD_VERSION="$("$newtree/scripts/build-version.sh" 2>/dev/null)" || [ -z "$CLL_BUILD_VERSION" ]; then
+    if ! CLL_BUILD_VERSION="$(cd "$repo" && "$newtree/scripts/build-version.sh" 2>/dev/null)" || [ -z "$CLL_BUILD_VERSION" ]; then
+      CLL_BUILD_VERSION="$_fallback_env_ver"
+    fi
+  fi
+  [ -n "$CLL_BUILD_VERSION" ] || die "could not determine CLL_BUILD_VERSION"
+  export CLL_BUILD_VERSION
+fi
+newlabel="${CLL_NEW_LABEL:-${CLL_BUILD_VERSION#colojban-}}"
+
+# Map every --chapters selector to chapters/<name>.xml inside the staged new
+# tree so inner cll_build renders the annotated copy written by docbook-diff.py
+# rather than an unmarked file in the checkout.
+chapter_args=()
+if [ "$chapters_given" = yes ]; then
+  [ -d "$newtree/chapters" ] \
+    || die "missing chapters/ directory in $newtree"
+  new_chapters_dir="$(realpath -- "$newtree/chapters")" || die "cannot resolve $newtree/chapters"
+  raw_chapters=()
+  set -f
+  for chap_input in ${chapters_inputs[@]+"${chapters_inputs[@]}"}; do
+    for tok in $chap_input; do
+      [ -n "$tok" ] && raw_chapters+=("$tok")
+    done
+  done
+  set +f
+  [ "${#raw_chapters[@]}" -gt 0 ] \
+    || die "--chapters requires at least one chapter file in $newtree/chapters/*.xml"
+  for sel in "${raw_chapters[@]}"; do
+    mapped=""
+    candidates=()
+    case "$sel" in
+      /*) candidates=("$sel") ;;
+      *)  candidates=("$newtree/$sel" "$caller_pwd/$sel") ;;
+    esac
+    for cand_path in "${candidates[@]}"; do
+      cand_parent="$(dirname -- "$cand_path")"
+      cand_base="$(basename -- "$cand_path")"
+      case "$cand_base" in
+        .xml|.|..) continue ;;
+        *.xml) ;;
+        *) continue ;;
+      esac
+      if [ -d "$cand_parent" ] \
+        && resolved_parent="$(realpath -- "$cand_parent" 2>/dev/null)" \
+        && [ "$resolved_parent" = "$new_chapters_dir" ] \
+        && [ -f "$newtree/chapters/$cand_base" ]; then
+        mapped="chapters/$cand_base"
+        break
+      fi
+    done
+    [ -n "$mapped" ] \
+      || die "chapter selector '$sel' does not name an existing XML chapter in $newtree/chapters/ (only chapters/*.xml are annotated for comparisons)"
+    chapter_args+=("$mapped")
+  done
+fi
+
+mkdir -p "$builddir"
+builddir_real="$(realpath -- "$builddir")" || die "cannot resolve build directory: $builddir"
+[ ! -e "$builddir_real/.git" ] && [ ! -L "$builddir_real/.git" ] \
+  || die "build directory resolves to a Git repository ($builddir_real); refusing to use it as build output"
+work_root=""
+work_root_created=no
+cleanup() {
+  if [ "$work_root_created" = yes ] && [ -n "${work_root:-}" ]; then
+    "$safe_rm_tree" --root "$builddir_real" "$work_root" >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
+work_root="$(mktemp -d "$builddir_real/.site_diff.XXXXXXXXXX")" \
+  || die "cannot create private staging directory in $builddir_real"
+[ -d "$work_root" ] && [ ! -L "$work_root" ] \
+  || die "staging root must be a real directory: $work_root"
+work_root_base="$(basename -- "$work_root")"
+work_root_real="$builddir_real/$work_root_base"
+[ "$work_root" = "$work_root_real" ] \
+  || die "staging root path mismatch: $work_root"
+work_root_created=yes
+trees_root="$work_root/trees"
+mkdir -p "$trees_root" || die "cannot create staged trees root in $work_root"
+[ -d "$trees_root" ] && [ ! -L "$trees_root" ] \
+  || die "staged trees root must be a real directory: $trees_root"
+
+fetch_repo=""
+fetch_git_dir=""
+
+# Create a disposable Git store under $work_root/git-fetch (.git accessed
+# explicitly via --git-dir=$fetch_git_dir, while $fetch_repo holds .git so
+# docbook-diff.py's `git -C` also works under safe.bareRepository=explicit)
+# that borrows $repo's existing objects via objects/info/alternates (unless
+# $repo is a partial/promisor clone). When $repo is shallow, copy its shallow
+# graft list into the temporary store so Git does not walk missing parents of
+# borrowed shallow commits. Fallback shallow fetches go here instead of
+# $repo/.git, so a complete clone never becomes shallow, FETCH_HEAD and refs
+# in $repo stay untouched, and fetches also work when $repo's .git is mounted
+# read-only in a container.
+init_fetch_repo() {
+  local cand="$work_root/git-fetch" cand_expected="$work_root_real/git-fetch"
+  local gdir="$cand/.git" gdir_expected="$cand_expected/.git" resolved_gdir=""
+  [ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
+  [ ! -L "$cand" ] || die "temporary Git store must not be a symbolic link: $cand"
+  if [ -n "$fetch_repo" ] && [ -n "$fetch_git_dir" ]; then
+    [ ! -L "$fetch_repo" ] && [ ! -L "$fetch_git_dir" ] \
+      || die "temporary Git store must not be a symbolic link: $fetch_repo"
+    if [ "$fetch_repo" = "$cand" ] && [ "$fetch_git_dir" = "$gdir" ] && [ -d "$fetch_git_dir" ]; then
+      resolved_gdir="$(git rev-parse --resolve-git-dir "$fetch_git_dir" 2>/dev/null)" || resolved_gdir=""
+      if [ "$resolved_gdir" = "$gdir_expected" ] \
+        && [ "$(cd "$fetch_repo" && pwd -P)" = "$cand_expected" ]; then
+        return 0
+      fi
+    fi
+  fi
+  "$safe_rm_tree" --root "$work_root" "$cand"
+  [ ! -e "$cand" ] && [ ! -L "$cand" ] || die "cannot clear temporary Git store path: $cand"
+  mkdir -p "$cand"
+  [ -d "$cand" ] && [ ! -L "$cand" ] || die "temporary Git store must not be a symbolic link: $cand"
+  git init -q "$cand" || die "cannot initialize temporary Git store in $cand"
+  [ -d "$gdir" ] && [ ! -L "$gdir" ] || die "temporary Git store .git must not be a symbolic link: $gdir"
+  resolved_gdir="$(git rev-parse --resolve-git-dir "$gdir" 2>/dev/null)" \
+    && [ "$resolved_gdir" = "$gdir_expected" ] \
+    && [ "$(cd "$cand" && pwd -P)" = "$cand_expected" ] \
+    || die "temporary Git store in $cand is not an isolated Git directory"
+
+  local has_promisor=no
+  if git -C "$repo" config --get extensions.partialclone >/dev/null 2>&1 \
+    || git -C "$repo" config --get-regexp '^remote\..*\.promisor$' >/dev/null 2>&1; then
+    has_promisor=yes
+  fi
+
+  local repo_objects="" repo_shallow="" alt_line alt_obj
+  if [ "$has_promisor" = no ] \
+    && repo_objects="$(git -C "$repo" rev-parse --git-path objects 2>/dev/null)"; then
+    case "$repo_objects" in
+      /*) ;;
+      *) repo_objects="$repo/$repo_objects" ;;
+    esac
+    if [ -d "$repo_objects" ]; then
+      repo_objects="$(realpath -- "$repo_objects")"
+      mkdir -p "$gdir/objects/info"
+      printf '%s\n' "$repo_objects" > "$gdir/objects/info/alternates"
+      if repo_shallow="$(git -C "$repo" rev-parse --git-path shallow 2>/dev/null)"; then
+        case "$repo_shallow" in
+          /*) ;;
+          *) repo_shallow="$repo/$repo_shallow" ;;
+        esac
+        if [ -f "$repo_shallow" ]; then
+          cp "$repo_shallow" "$gdir/shallow" || die "cannot copy shallow grafts to temporary Git store"
+        fi
+      fi
+      if [ -f "$repo_objects/info/alternates" ]; then
+        while IFS= read -r alt_line || [ -n "$alt_line" ]; do
+          case "$alt_line" in
+            ''|'#'*) continue ;;
+            /*) alt_obj="$alt_line" ;;
+            *) alt_obj="$repo_objects/$alt_line" ;;
+          esac
+          if [ -d "$alt_obj" ]; then
+            alt_obj="$(realpath -- "$alt_obj")"
+            printf '%s\n' "$alt_obj" >> "$gdir/objects/info/alternates"
+            if [ -f "$(dirname -- "$alt_obj")/shallow" ]; then
+              cat "$(dirname -- "$alt_obj")/shallow" >> "$gdir/shallow"
+            fi
+          fi
+        done < "$repo_objects/info/alternates"
+      fi
+    fi
+  fi
+
+  local remote url
+  for remote in origin upstream; do
+    if url="$(git -C "$repo" remote get-url "$remote" 2>/dev/null)" && [ -n "$url" ]; then
+      case "$url" in
+        /*|*://*|*@*:*) ;;
+        *)
+          if [ -e "$repo/$url" ]; then
+            url="$(realpath -- "$repo/$url")"
+          fi
+          ;;
+      esac
+      git --git-dir="$gdir" remote add "$remote" "$url" || die "cannot configure remote $remote in temporary Git store"
+    fi
+  done
+
+  fetch_repo="$cand"
+  fetch_git_dir="$gdir"
+}
+
+pages_display_ref=""
+pages_full_sha=""
+pages_short_sha=""
+pages_date=""
+pages_source_kind=""
+
+stage_tools() { # <dest-dir>
+  local dest="$1"
+  [ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
+  [ ! -L "$dest" ] || die "tools staging directory must not be a symbolic link: $dest"
+  "$safe_rm_tree" --root "$work_root" "$dest"
+  mkdir -p "$dest" || die "cannot create $dest"
+  [ -d "$dest" ] && [ ! -L "$dest" ] || die "tools staging directory must not be a symbolic link: $dest"
+
+  local required=(
+    docbook-diff.py
+    docbook-diff-gloss.rb
+    docbook-diff.xsl
+    docbook-diff-html5.xsl
+    docbook-diff-style.xsl
+  )
+
+  if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ]; then
+    local src_tools f
+    [ -d "$CLL_DIFF_TOOLS_DIR" ] || die "CLL_DIFF_TOOLS_DIR is not a directory: $CLL_DIFF_TOOLS_DIR"
+    src_tools="$(realpath -- "$CLL_DIFF_TOOLS_DIR")" || die "cannot resolve CLL_DIFF_TOOLS_DIR"
+    for f in "${required[@]}"; do
+      [ -f "$src_tools/$f" ] || die "CLL_DIFF_TOOLS_DIR ($src_tools) is missing $f"
+      cp "$src_tools/$f" "$dest/$f" || die "cannot copy $src_tools/$f"
+    done
+    if [ -f "$src_tools/site-versions.sh" ]; then
+      cp "$src_tools/site-versions.sh" "$dest/site-versions.sh" || die "cannot copy site-versions.sh"
+    fi
+    if [ -f "$src_tools/versions.tsv" ]; then
+      cp "$src_tools/versions.tsv" "$dest/versions.tsv" || die "cannot copy versions.tsv"
+    fi
+    pages_source_kind="dir"
+    pages_display_ref="CLL_DIFF_TOOLS_DIR ($src_tools)"
+    echo "==> [$newlabel] comparison builder: $pages_display_ref"
+    return 0
+  fi
+
+  local pages_from_fetch=no pages_ref="" cand remote
+  pages_git_cmd() {
+    if [ "$pages_from_fetch" = yes ]; then
+      git --git-dir="$fetch_git_dir" "$@"
+    else
+      git -C "$repo" "$@"
+    fi
+  }
+  if [ -n "${CLL_PAGES_REF:-}" ]; then
+    if git -C "$repo" cat-file -e "${CLL_PAGES_REF}:scripts/docbook-diff.py" 2>/dev/null; then
+      pages_ref="$CLL_PAGES_REF"
+      pages_display_ref="$CLL_PAGES_REF"
+      pages_source_kind="explicit"
+    else
+      die "CLL_PAGES_REF '$CLL_PAGES_REF' does not hold scripts/docbook-diff.py in $repo"
+    fi
+  else
+    for cand in origin/pages pages upstream/pages; do
+      if git -C "$repo" cat-file -e "${cand}:scripts/docbook-diff.py" 2>/dev/null; then
+        pages_ref="$cand"
+        pages_display_ref="$cand"
+        pages_source_kind="local"
+        break
+      fi
+    done
+    if [ -z "$pages_ref" ]; then
+      init_fetch_repo
+      for remote in origin upstream; do
+        if git --git-dir="$fetch_git_dir" remote get-url "$remote" >/dev/null 2>&1 \
+          && git --git-dir="$fetch_git_dir" fetch -q --depth=1 "$remote" pages 2>/dev/null \
+          && git --git-dir="$fetch_git_dir" cat-file -e "FETCH_HEAD:scripts/docbook-diff.py" 2>/dev/null; then
+          pages_from_fetch=yes
+          pages_ref="FETCH_HEAD"
+          pages_display_ref="$remote/pages (fetched)"
+          pages_source_kind="fetched"
+          break
+        fi
+      done
+    fi
+  fi
+
+  [ -n "$pages_ref" ] || die "the comparison builder on the pages branch is not available in $repo. Fetch it with 'git fetch origin pages' (or in a main-only fork: 'git fetch https://github.com/int19h/cll.git pages:pages'), or pass -n to cll_build to skip comparisons."
+
+  pages_full_sha="$(pages_git_cmd rev-parse "${pages_ref}^{commit}")" \
+    || die "cannot resolve commit of $pages_display_ref"
+  pages_short_sha="$(pages_git_cmd show -s --format='%h' "$pages_full_sha")" \
+    || die "cannot format short hash of $pages_display_ref"
+  pages_date="$(pages_git_cmd show -s --format='%cs' "$pages_full_sha")" \
+    || die "cannot read commit date of $pages_display_ref"
+
+  echo "==> [$newlabel] comparison builder: $pages_display_ref ($pages_short_sha, $pages_date)"
+
+  if [ "$pages_source_kind" = "local" ] && [ "$pages_display_ref" = "origin/pages" ]; then
+    local local_pages_sha=""
+    if local_pages_sha="$(git -C "$repo" rev-parse -q --verify "refs/heads/pages^{commit}" 2>/dev/null)" \
+      && [ "$local_pages_sha" != "$pages_full_sha" ] \
+      && git -C "$repo" merge-base --is-ancestor "$pages_full_sha" "$local_pages_sha" 2>/dev/null; then
+      echo "WARNING: local branch 'pages' (${local_pages_sha:0:8}) is ahead of 'origin/pages' ($pages_short_sha, $pages_date); using 'origin/pages'. Set CLL_PAGES_REF=pages to use local pages commits." >&2
+    fi
+  fi
+
+  local f
+  for f in "${required[@]}"; do
+    pages_git_cmd show "${pages_ref}:scripts/$f" > "$dest/$f" \
+      || die "cannot read scripts/$f from $pages_display_ref"
+  done
+  if pages_git_cmd cat-file -e "${pages_ref}:scripts/site-versions.sh" 2>/dev/null; then
+    pages_git_cmd show "${pages_ref}:scripts/site-versions.sh" > "$dest/site-versions.sh" \
+      || die "cannot read scripts/site-versions.sh from $pages_display_ref"
+  fi
+  if pages_git_cmd cat-file -e "${pages_ref}:pages/versions.tsv" 2>/dev/null; then
+    pages_git_cmd show "${pages_ref}:pages/versions.tsv" > "$dest/versions.tsv" \
+      || die "cannot read pages/versions.tsv from $pages_display_ref"
+  fi
+}
+
+check_pages_freshness() { # <env-file> <versions-tsv> <site-versions-sh>
+  [ "$pages_source_kind" != "dir" ] || return 0
+  [ -f "$2" ] && [ -f "$3" ] || return 0
+  local env_file="$1" versions_tsv="$2" site_sh="$3"
+  (
+    set -euo pipefail
+    shopt -s inherit_errexit 2>/dev/null || true
+    [ -f "$site_sh" ] && [ -r "$site_sh" ] || exit 1
+    # shellcheck disable=SC1090
+    . "$site_sh"
+    rows="$(validated_site_rows "$versions_tsv")" || exit 1
+    known="$(cut -f1 <<< "$rows")" || exit 1
+    newest="$(tail -n 1 <<< "$known")" || exit 1
+    env_ver=""
+    read_env_version_raw env_ver "$env_file" || exit 1
+    if [[ "$env_ver" == *+dev ]]; then
+      base_ver="${env_ver%+dev}"
+      base_ver="${base_ver#colojban-}"
+      if site_is_version "$base_ver"; then
+        match_rc=0
+        grep -qxF -- "$base_ver" <<< "$known" || match_rc=$?
+        [ "$match_rc" -le 1 ] || { echo "scripts/diff_official: grep failed (status $match_rc)" >&2; exit 1; }
+        if [ "$match_rc" -eq 1 ]; then
+          echo "WARNING: .env VERSION is '$env_ver', but $pages_display_ref ($pages_short_sha, $pages_date) has no '$base_ver' row in pages/versions.tsv; '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
+          exit 0
+        fi
+      fi
+    fi
+    if [ -n "$newest" ]; then
+      tags="$(git -C "$repo" tag --list 'v[0-9]*')" || exit 1
+      while IFS= read -r tag; do
+        [ -n "$tag" ] || continue
+        tag_ver="${tag#v}"
+        if site_is_version "$tag_ver"; then
+          match_rc=0
+          grep -qxF -- "$tag_ver" <<< "$known" || match_rc=$?
+          [ "$match_rc" -le 1 ] || { echo "scripts/diff_official: grep failed (status $match_rc)" >&2; exit 1; }
+          if [ "$match_rc" -eq 1 ]; then
+            sorted_pair="$(printf '%s\n%s\n' "$newest" "$tag_ver" | site_sort_versions)" || exit 1
+            [[ "$sorted_pair" == *$'\n'* ]] || exit 1
+            if [ "${sorted_pair##*$'\n'}" = "$tag_ver" ]; then
+              echo "WARNING: local tag '$tag' is newer than pages/versions.tsv ($newest) on $pages_display_ref ($pages_short_sha, $pages_date); '$pages_display_ref' may be stale (run 'git fetch origin pages')." >&2
+              break
+            fi
+          fi
+        fi
+      done <<< "$tags"
+    fi
+  )
+}
+
+resolve_git_rev() { # <out-var> <what> <fetch-ref-or-empty> <candidate...>
+  local out_var="$1" what="$2" fetch_specs="$3"
+  shift 3
+  local cand sha remote spec
+  for cand in "$@"; do
+    [ -n "$cand" ] || continue
+    if sha="$(git -C "$repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)" \
+      || { [ -n "$fetch_git_dir" ] && [ ! -L "$fetch_repo" ] && [ ! -L "$fetch_git_dir" ] && sha="$(git --git-dir="$fetch_git_dir" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; }; then
+      printf -v "$out_var" '%s' "$sha"
+      return 0
+    fi
+  done
+  if [ -n "$fetch_specs" ]; then
+    init_fetch_repo
+    for spec in $fetch_specs; do
+      for remote in origin upstream; do
+        if git --git-dir="$fetch_git_dir" remote get-url "$remote" >/dev/null 2>&1 \
+          && git --git-dir="$fetch_git_dir" fetch -q --depth=1 "$remote" "$spec" 2>/dev/null \
+          && sha="$(git --git-dir="$fetch_git_dir" rev-parse -q --verify "FETCH_HEAD^{commit}" 2>/dev/null)"; then
+          printf -v "$out_var" '%s' "$sha"
+          return 0
+        fi
+      done
+    done
+  fi
+  die "cannot resolve $what in $repo (tried: $*). Fetch the comparison refs or pass -n to cll_build to skip comparisons."
+}
+
+tools_dir="$work_root/tools"
+stage_tools "$tools_dir"
+
+printed_skip_notice=no
+
+stage_source_tree() { # <src-tree> <dest-tree>
+  local src_tree="$1" dest_tree="$2" emit_notice=yes
+  if [ "$printed_skip_notice" = yes ]; then
+    emit_notice=no
+  fi
+  python3 "$stage_helper" stage \
+    --caller "scripts/diff_official" \
+    --new-tree "$src_tree" \
+    --dest "$dest_tree" \
+    --label "$newlabel" \
+    --emit-notice "$emit_notice"
+  printed_skip_notice=yes
+}
+
+make_diff() { # <old-spec> <out-name> <old-label>
+  local oldspec="$1" outname="$2" oldlabel="$3"
+  local d="$trees_root/$outname"
+  [ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
+  [ ! -L "$trees_root" ] || die "staged trees root must not be a symbolic link: $trees_root"
+  [ ! -L "$d" ] || die "staged source tree must not be a symbolic link: $d"
+  "$safe_rm_tree" --root "$trees_root" "$d"
+  [ ! -e "$d" ] && [ ! -L "$d" ] || die "cannot clear staged source tree path: $d"
+  mkdir -p "$d"
+  [ -d "$d" ] && [ ! -L "$d" ] && [ ! -e "$d/.git" ] && [ ! -L "$d/.git" ] \
+    || die "staged source tree must be a real non-repository directory: $d"
+
+  # Stage only the paths that docbook-diff.py and cll_build read, dereferencing
+  # links inside that input set and skipping unrelated links so neither broken
+  # external links, ancestor links, nor large external folders break or bloat
+  # local comparisons, and no write can follow a link into another checkout.
+  stage_source_tree "$newtree" "$d"
+
+  local leftover_link=""
+  leftover_link="$(find "$d" -type l -print -quit)" || die "failed to inspect staged source tree $d"
+  [ -z "$leftover_link" ] \
+    || die "staged source tree must not contain symbolic links: $leftover_link"
+
+  mkdir -p "$d/build"
+  if [ -d "$builddir/glossary-mathjax" ] && [ ! -e "$d/build/glossary-mathjax" ]; then
+    ln -s "$builddir/glossary-mathjax" "$d/build/glossary-mathjax"
+  fi
+
+  local old_repo="$repo"
+  if [ ! -d "$oldspec" ]; then
+    if git -C "$repo" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
+      old_repo="$repo"
+    elif [ -n "$fetch_git_dir" ]; then
+      [ ! -L "$fetch_repo" ] && [ ! -L "$fetch_git_dir" ] \
+        || die "temporary Git store must not be a symbolic link: $fetch_repo"
+      if git --git-dir="$fetch_git_dir" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
+        old_repo="$fetch_repo"
+      fi
+    fi
+  fi
+
+  echo "==> [$newlabel] diffing vs $oldlabel -> $builddir/$outname"
+  python3 "$tools_dir/docbook-diff.py" --repo "$old_repo" --stats "$d/build/dbdiff-stats.json" \
+    "$oldspec" "$newtree" "$d"
+
+  local diff_driver=docbook-diff.xsl driver_rc=0
+  grep -q -F 'xhtml5/docbook.xsl' "$d/scripts/Makefile" || driver_rc=$?
+  case "$driver_rc" in
+    0) diff_driver=docbook-diff-html5.xsl ;;
+    1) diff_driver=docbook-diff.xsl ;;
+    *) die "failed to inspect $d/scripts/Makefile for xhtml5 driver (grep exited $driver_rc)" ;;
+  esac
+  cp --remove-destination "$tools_dir/$diff_driver" "$d/xml/docbook2html_diff.xsl"
+  cp --remove-destination "$tools_dir/docbook-diff-style.xsl" "$d/xml/docbook-diff-style.xsl"
+  echo "==> [$newlabel] comparison driver for $outname: $diff_driver"
+
+  python3 - "$d/scripts/Makefile" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+makefile = Path(sys.argv[1])
+text = makefile.read_text(encoding='utf-8')
+updated, count = re.subn(
+    r'(?m)^(xhtml_nochunks:\s*xsl_file\s*=\s*).*$',
+    r'\1xml/docbook2html_diff.xsl',
+    text,
+)
+if count != 1:
+    sys.exit(f'scripts/diff_official: cannot point {makefile} at xml/docbook2html_diff.xsl')
+makefile.write_text(updated, encoding='utf-8')
+PY
+
+  [ -d "$d" ] && [ ! -L "$d" ] && [ ! -e "$d/.git" ] && [ ! -L "$d/.git" ] \
+    || die "staged source tree must be a real non-repository directory: $d"
+  (
+    cd "$d"
+    offline=no ./cll_build -n ${build_opts[@]+"${build_opts[@]}"} -T xhtml_nochunks ${chapter_args[@]+"${chapter_args[@]}"}
+  )
+  [ -s "$d/build/xhtml_no_chunks/index.html" ] \
+    || die "comparison render produced no $d/build/xhtml_no_chunks/index.html for $outname"
+
+  prepare_output_dir "$outname"
+  python3 "$tools_dir/docbook-diff.py" finish "$d/build/xhtml_no_chunks/index.html" "$builddir/$outname" \
+    --old-label "$oldlabel" --new-label "$newlabel" --assets ../xhtml_no_chunks/ \
+    --stats "$d/build/dbdiff-stats.json"
+
+  [ -s "$builddir/$outname/difference.html" ] && [ -s "$builddir/$outname/difference_prefixed.html" ] \
+    && [ -f "$builddir/.cll-owned/$outname" ] \
+    || die "docbook-diff finish did not write comparison pages and ownership record for $builddir/$outname"
+
+  "$safe_rm_tree" --root "$trees_root" "$d"
+  echo "==> [$newlabel] wrote $builddir/$outname/difference.html and $builddir/$outname/difference_prefixed.html"
+}
+
+if [ "$only_mode" = yes ]; then
+  if [ ! -d "$only_old" ]; then
+    resolve_git_rev only_old "comparison source '$only_old'" "" "$only_old"
+  else
+    only_old="$(realpath -- "$only_old")" || die "cannot resolve comparison source '$only_old'"
+  fi
+  make_diff "$only_old" "$only_out" "$only_label"
+  exit 0
+fi
+
+if { [ -n "${CLL_PREVIOUS_SOURCE:-}" ] && [ -z "${CLL_PREVIOUS_LABEL:-}" ]; } \
+  || { [ -z "${CLL_PREVIOUS_SOURCE:-}" ] && [ -n "${CLL_PREVIOUS_LABEL:-}" ]; }; then
+  die "CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL must be set together"
+fi
+
+official_rev=""
+if [ -n "${CLL11_SOURCE:-}" ]; then
+  resolve_git_rev official_rev "CLL 1.1 source ($CLL11_SOURCE)" "" "$CLL11_SOURCE"
+else
+  resolve_git_rev official_rev "CLL 1.1 source ($CLL11_DEFAULT_COMMIT)" "refs/tags/v1.1-2016-08-26-html" \
+    "$CLL11_DEFAULT_COMMIT" "refs/tags/v1.1-2016-08-26-html"
+fi
+
+uncll_rev=""
+if [ -n "${UNCLL_SOURCE:-}" ]; then
+  resolve_git_rev uncll_rev "UnCLL 1.2.16 baseline ($UNCLL_SOURCE)" "" "$UNCLL_SOURCE"
+else
+  resolve_git_rev uncll_rev "UnCLL 1.2.16 baseline" "baseline/uncll-1.2.16" \
+    "origin/baseline/uncll-1.2.16" "baseline/uncll-1.2.16" "upstream/baseline/uncll-1.2.16" \
+    "$UNCLL_FALLBACK_COMMIT"
+fi
+
+prev_rev=""
+prev_label=""
+if [ -n "${CLL_PREVIOUS_SOURCE:-}" ]; then
+  resolve_git_rev prev_rev "previous release ($CLL_PREVIOUS_SOURCE)" "" "$CLL_PREVIOUS_SOURCE"
+  prev_label="$CLL_PREVIOUS_LABEL"
+  echo "==> [$newlabel] previous release override: $prev_label (${prev_rev:0:8})"
+else
+  if [ ! -f "$tools_dir/versions.tsv" ] || [ ! -f "$tools_dir/site-versions.sh" ]; then
+    if [ "$pages_source_kind" = "dir" ]; then
+      die "CLL_DIFF_TOOLS_DIR is missing versions.tsv or site-versions.sh needed for automatic previous-release selection; place both in CLL_DIFF_TOOLS_DIR or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL"
+    fi
+    die "missing pages/versions.tsv or scripts/site-versions.sh from pages branch; set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL"
+  fi
+  check_pages_freshness "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh" \
+    || die "failed to validate pages/versions.tsv on $pages_display_ref"
+  prev_choice="$(select_previous_release --tagged "$newtree/.env" "$tools_dir/versions.tsv" "$tools_dir/site-versions.sh")" \
+    || die "failed to select previous release from pages/versions.tsv on $pages_display_ref"
+  prev_is_oldest=no
+  case "$prev_choice" in
+    $'PREV\t'*)
+      prev_rest="${prev_choice#PREV$'\t'}"
+      prev_ver="${prev_rest%%$'\t'*}"
+      prev_ref="${prev_rest#*$'\t'}"
+      [ -n "$prev_ver" ] && [ -n "$prev_ref" ] \
+        || die "incomplete previous-release entry '$prev_choice'"
+      resolve_git_rev prev_rev "previous final release v$prev_ver" "refs/tags/v$prev_ver $prev_ref" \
+        "refs/tags/v$prev_ver" "v$prev_ver" "origin/$prev_ref" "$prev_ref" "upstream/$prev_ref"
+      prev_label="v$prev_ver"
+      echo "==> [$newlabel] previous final release: $prev_label (${prev_rev:0:8})"
+      ;;
+    NONE)
+      prev_is_oldest=yes
+      ;;
+    *)
+      die "previous-release selection did not complete cleanly"
+      ;;
+  esac
+fi
+
+for _std_out in diff_from_uncll diff_from_official diff_from_previous; do
+  clear_output_dir_if_exists "$_std_out"
+done
+unset _std_out
+
+make_diff "$uncll_rev" diff_from_uncll "$UNCLL_LABEL"
+make_diff "$official_rev" diff_from_official "$CLL11_LABEL"
+
+if [ -n "$prev_rev" ]; then
+  make_diff "$prev_rev" diff_from_previous "$prev_label"
+elif [ "$prev_is_oldest" = yes ]; then
+  echo "==> [$newlabel] no earlier final release; mirroring diff_from_uncll as diff_from_previous"
+  prepare_output_dir diff_from_previous
+  cp -p "$builddir/diff_from_uncll/difference.html" \
+    "$builddir/diff_from_uncll/difference_prefixed.html" \
+    "$builddir/diff_from_previous/"
+else
+  die "missing previous release target for diff_from_previous"
+fi
+
+echo "Comparisons done: $builddir/diff_from_official $builddir/diff_from_uncll $builddir/diff_from_previous"

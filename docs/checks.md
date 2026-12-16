@@ -93,7 +93,6 @@ python3 scripts/test-context-assets.py
 python3 scripts/test-build-version.py
 node tests/test-run-probes.js
 node tests/test-audio-loading.js
-node tests/test-legacy-html-diff.js
 node tests/test-offline-worker.js
 node tests/test-offline-register.js
 node tests/test-prince-index-guard.js
@@ -235,8 +234,7 @@ Set `offline` to `no` to skip `sw.js`.
 Any other value of `offline` writes `sw.js`.
 `cll_build` passes its environment through to `make`.
 It does not accept make variables as arguments.
-The pages branch will set `offline=no` for comparison builds.
-It will use this command:
+Comparison builds set `offline=no` with this command:
 
 ```sh
 offline=no ./cll_build -n -T xhtml_nochunks
@@ -297,7 +295,7 @@ The renderer also needs Pango, HarfBuzz, and the fonts listed in [build-weasypri
 
 | Check | What it tests | Command |
 | --- | --- | --- |
-| Script syntax | Each build script parses as Bash, checked by its own `bash -n` command (one per file, so a failure names the file) | `bash -n cll_build`, `bash -n run_container.sh`, `bash -n run_weasyprint_container.sh`, `bash -n run_typst_container.sh`, `bash -n run_context_container.sh`, `bash -n scripts/build_context.sh`, `bash -n scripts/container-names.sh` |
+| Script syntax | Each build script parses as Bash, checked by its own `bash -n` command (one per file, so a failure names the file) | `bash -n cll_build`, `bash -n run_container.sh`, `bash -n run_weasyprint_container.sh`, `bash -n run_typst_container.sh`, `bash -n run_context_container.sh`, `bash -n scripts/build_context.sh`, `bash -n scripts/check-no-git-tree.sh`, `bash -n scripts/cll-owned-dir.sh`, `bash -n scripts/container-names.sh`, `bash -n scripts/diff_official`, `bash -n scripts/diff_upstream` |
 | ConTeXt converter | `scripts/docbook_to_context.rb` on small books | `ruby scripts/test-docbook-to-context.rb` |
 | ConTeXt assets | `scripts/context_assets.py`, which prepares images for the ConTeXt PDF | `python3 scripts/test-context-assets.py` |
 
@@ -324,7 +322,6 @@ If the workflow changes the pin, use the commit in `.github/workflows/checks.yml
 | Comma syllables | camxes splits each word in `scripts/reviewed-comma-words.json` into syllables at its commas | `ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js` |
 | Probe runner | `tests/run-probes.js` reports parser failures correctly | `node tests/test-run-probes.js` |
 | Audio loading | `assets/scripts/sance-next.js`, which plays pronunciation audio in the HTML book, handles loading failures | `node tests/test-audio-loading.js` |
-| Legacy HTML comparison | Both output forms omit preview tags and mark changes in the book text | `node tests/test-legacy-html-diff.js` |
 | Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. It stores the lazy files that a page reports it used, and replies when it has finished. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
 | Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver. It tells the worker which files of the book folder the page used, including fonts that the browser reused without a request, and sets `data-offline` after the worker replies | `node tests/test-offline-register.js` |
 | Prince index | The Prince scripts that check and format the index | `node tests/test-prince-index-guard.js`, `node tests/test-prince-index-prep.js`, and `node tests/test-prince-index.js` |
@@ -348,6 +345,10 @@ The report also lists lines that are invalid on purpose.
 Check the result for any example that you changed.
 
 ## Other tests
+
+`word-cards-browser` also runs `python3 scripts/test-local-diff.py --fixture-builddir build --outname width-comparison` and `node tests/browser-local-comparison.cjs` in Chromium and WebKit.
+Those checks build a local DocBook comparison of a small change, make sure that `difference.html` and `difference_prefixed.html` match the site's structure and resolve their assets from `../xhtml_no_chunks/`, and open both files from disk to make sure that stylesheets, pictures, the reading bar, and word cards load.
+You can also run `python3 scripts/test-local-diff.py` on its own when the HTML build tools are installed.
 
 These tests do not run in the `checks` workflow:
 

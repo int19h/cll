@@ -1,9 +1,10 @@
 #!/bin/bash
 
-# Produce the same kind of visual htmldiff as scripts/diff_official, but
-# with UPSTREAM (lojban/cll) as the old side and this tree as the new
-# side: both trees are built to xhtml-no-chunks with the same container
-# image, then normalized and diffed with scripts/diff.js.
+# Produce a visual DocBook comparison (like scripts/diff_official), with
+# UPSTREAM (lojban/cll) as the old side and this tree as the new side:
+# this tree is built to xhtml_no_chunks in the container, and
+# scripts/diff_official renders the DocBook comparison against the upstream
+# checkout.
 #
 # Usage: scripts/diff_upstream [-u <upstream-url>] [-r <upstream-ref>] [-P]
 #
@@ -11,19 +12,47 @@
 #   -r  upstream ref       (default docbook-prince, upstream's default branch)
 #   -P  also render the diff to PDF with Prince (inside the container)
 #
-# Outputs land in build/diff_from_upstream/: difference.html,
-# difference_prefixed.html (and cll_difference*.pdf with -P). The upstream
-# checkout is kept in build/upstream-tree/ and reused across runs.
+# Outputs land in build/diff_from_upstream/: difference.html and
+# difference_prefixed.html (and cll_difference*.pdf with -P), with ownership
+# recorded outside the folder in build/.cll-owned/diff_from_upstream.
+# The upstream checkout is kept in build/upstream-tree/ with its ownership
+# recorded outside the folder in build/.cll-owned/upstream-tree, and reused
+# across runs only when that record matches the directory's path and inode,
+# its origin remote matches -u, and git status --porcelain --ignored is clean.
+# Any pre-existing unrecorded directory at build/upstream-tree/ or at an old
+# build/xhtml_no_chunks/ (before a new build writes its record) is refused and
+# must be deleted once by hand; an old build/diff_from_upstream/ folder with
+# top-level .html/.pdf regular files and diff_old_xhtml_no_chunks/ /
+# diff_new_xhtml_no_chunks/ subfolders upgrades automatically.
 #
 # Run from the repository root. Requires podman (preferred) or docker;
-# the book builds and the htmldiff both run inside the lojban/cll_build
+# the book build and comparison render run inside the lojban/cll_build:latest
 # container image (build it once with ./run_container.sh or
-# `<podman|docker> build -t lojban/cll_build -f Dockerfile .`).
+# `<podman|docker> build -t lojban/cll_build:latest -f Dockerfile .`).
 
 set -u
 
-cd "$(dirname "$(readlink -f "$0")")/.."
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG GIT_CONFIG_PARAMETERS \
+      GIT_CONFIG_COUNT GIT_OBJECT_DIRECTORY GIT_DIR GIT_WORK_TREE \
+      GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_INDEX_FILE \
+      GIT_NO_REPLACE_OBJECTS GIT_REPLACE_REF_BASE GIT_PREFIX \
+      GIT_SHALLOW_FILE GIT_COMMON_DIR
+while IFS= read -r _cll_git_var; do
+  [ -n "$_cll_git_var" ] || continue
+  case "$_cll_git_var" in
+    [A-Za-z_][A-Za-z0-9_]*) unset "$_cll_git_var" ;;
+  esac
+done <<EOF
+$(git rev-parse --local-env-vars 2>/dev/null || true)
+EOF
+unset _cll_git_var
+
+dir="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)" || exit 1
+cd "$dir" || exit 1
 safe_rm_tree="scripts/safe-rm-tree.sh"
+check_no_git_tree="scripts/check-no-git-tree.sh"
+owned_dir_helper="scripts/cll-owned-dir.sh"
+stage_helper="scripts/stage-comparison-tree.py"
 
 upstream_url="https://github.com/lojban/cll.git"
 upstream_ref="docbook-prince"
@@ -35,7 +64,7 @@ do
     u) upstream_url="$OPTARG";;
     r) upstream_ref="$OPTARG";;
     P) pdf="yes";;
-    [?h]) sed -n '3,23p' "$0"; exit 1;;
+    [?h]) sed -n '3,31p' "$0"; exit 1;;
   esac
 done
 
@@ -46,99 +75,243 @@ CONTAINER_BIN=${CONTAINER_BIN:-$(command -v docker 2>/dev/null)}
 [ -n "$CONTAINER_BIN" ] && "$CONTAINER_BIN" info >/dev/null 2>&1 \
   || die "need a working podman or docker"
 
-"$CONTAINER_BIN" image exists lojban/cll_build 2>/dev/null \
-  || "$CONTAINER_BIN" inspect lojban/cll_build >/dev/null 2>&1 \
-  || die "container image lojban/cll_build not found; build it first (e.g. run ./run_container.sh once, or: $CONTAINER_BIN build -t lojban/cll_build -f Dockerfile .)"
+image="lojban/cll_build:latest"
+if ! "$CONTAINER_BIN" image exists "$image" 2>/dev/null \
+  && ! "$CONTAINER_BIN" inspect "$image" >/dev/null 2>&1; then
+  die "container image $image not found; build it first (e.g. run ./run_container.sh -n once, or: $CONTAINER_BIN build -t $image -f Dockerfile .)"
+fi
 
-# Ownership mapping differs by runtime: podman's --userns=keep-id maps
-# container-root writes back to the invoking host user; docker has no
-# such mode (its --userns only accepts "host"), so run as the host uid.
-case "$(basename "$CONTAINER_BIN")" in
-  podman) run_opts=(--userns=keep-id) ;;
-  *)      run_opts=(--user "$(id -u):$(id -g)") ;;
-esac
+user_args=(--user "$(id -u):$(id -g)")
+if "$CONTAINER_BIN" --version | grep -qi podman; then
+  user_args=(--userns=keep-id)
+elif security_options=$("$CONTAINER_BIN" info --format '{{.SecurityOptions}}' 2>/dev/null); then
+  if [[ "$security_options" == *name=rootless* ]]; then
+    user_args=()
+  fi
+fi
 
-in_container() { # <host-tree> <command...>
-  local tree; tree="$(readlink -f "$1")"; shift
-  "$CONTAINER_BIN" run --rm "${run_opts[@]}" -v "$tree":/srv/cll \
-    lojban/cll_build /bin/bash -c "cd /srv/cll ; $*"
+mkdir -p "$dir/build"
+build_dir="$(realpath "$dir/build")" || die "cannot resolve build directory"
+[ ! -e "$build_dir/.git" ] && [ ! -L "$build_dir/.git" ] \
+  || die "$dir/build resolves to a Git repository ($build_dir); refusing to use it as build output"
+_bdir_anc="$build_dir"
+while [ "$_bdir_anc" != "/" ]; do
+  _bdir_anc="$(dirname -- "$_bdir_anc")"
+  if [ -e "$_bdir_anc/.git" ] || [ -L "$_bdir_anc/.git" ]; then
+    case "$build_dir" in
+      "$_bdir_anc"/build|"$_bdir_anc"/build/*|"$_bdir_anc"/coverage/build|"$_bdir_anc"/coverage/build/*) ;;
+      *) die "build directory '$build_dir' lies inside Git checkout '$_bdir_anc' outside its build/ folder" ;;
+    esac
+    break
+  fi
+done
+unset _bdir_anc
+
+diff_tools_dir=""
+if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ]; then
+  [ -d "$CLL_DIFF_TOOLS_DIR" ] || die "CLL_DIFF_TOOLS_DIR is not a directory: $CLL_DIFF_TOOLS_DIR"
+  diff_tools_dir="$(realpath -- "$CLL_DIFF_TOOLS_DIR" && printf .)" || die "cannot resolve CLL_DIFF_TOOLS_DIR"
+  diff_tools_dir=${diff_tools_dir%$'\n.'}
+  case "$diff_tools_dir" in
+    *[[:space:]]*|*:*) die "CLL_DIFF_TOOLS_DIR path must not contain whitespace or colons: $diff_tools_dir" ;;
+  esac
+fi
+
+verify_upstream_build_slots() {
+  local check_err="" _fslot
+  check_err="$("$owned_dir_helper" check --root "$build_dir" --label "build path" \
+    --owner scripts/Makefile --owner scripts/diff_upstream \
+    "$build_dir/xhtml_no_chunks" 2>&1)" \
+    || die "$check_err"
+  check_err="$("$owned_dir_helper" check --root "$build_dir" --label "output path" \
+    --allow-legacy-diff-output \
+    --owner scripts/diff_official --owner scripts/diff_upstream \
+    "$build_dir/diff_from_upstream" 2>&1)" \
+    || die "$check_err"
+  for _fslot in xhtml_no_chunks.done cll.xml cll_processed_xhtml.xml; do
+    check_err="$("$owned_dir_helper" check-file-slot --label "build file slot" \
+      "$build_dir/$_fslot" 2>&1)" \
+      || die "$check_err"
+  done
+  check_err="$(python3 "$stage_helper" check-overlap \
+    --caller "scripts/diff_upstream" \
+    --new-tree "$dir" \
+    ${diff_tools_dir:+--tools-dir "$diff_tools_dir"} \
+    --clear "$build_dir/xhtml_no_chunks" \
+    --clear "$build_dir/xhtml_no_chunks.done" \
+    --clear "$build_dir/cll.xml" \
+    --clear "$build_dir/cll_processed_xhtml.xml" \
+    --clear "$build_dir/diff_from_upstream" \
+    --clear "$build_dir/upstream-tree" 2>&1)" \
+    || die "$check_err"
 }
 
-# Build xhtml-no-chunks for a tree, from scratch, and confirm THIS run
-# produced the output (the historical cll_build can exit 0 on failure).
-build_nochunks() { # <host-tree> <label>
-  local tree="$1" label="$2"
-  mkdir -p "$tree/build"
-  "$safe_rm_tree" --root "$tree/build" "$tree/build/xhtml_no_chunks" "$tree/build/xhtml_no_chunks.done" \
-         "$tree/build/cll.xml" "$tree/build/cll_processed_xhtml.xml"
-  in_container "$tree" "./cll_build -n -T xhtml_nochunks" \
-    || die "$label build failed"
-  # The Makefile writes index.html BEFORE the media copies, postprocessors,
-  # and the final `touch ...done`, and the historical cll_build does not
-  # propagate a make failure. Require BOTH the fresh nonempty index.html
-  # and the .done marker (zero-length, so test existence, not size), both
-  # removed above, so their presence proves this run reached the end.
-  [ -s "$tree/build/xhtml_no_chunks/index.html" ] \
-    || die "$label build produced no build/xhtml_no_chunks/index.html"
-  [ -e "$tree/build/xhtml_no_chunks.done" ] \
-    || die "$label build did not complete (no xhtml_no_chunks.done marker)"
+verify_upstream_build_slots
+mounts=(-v "$dir:$dir" -v "$build_dir:$build_dir")
+if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
+  && [ -n "$git_common_dir" ]; then
+  case "$git_common_dir" in
+    /*) ;;
+    *) git_common_dir="$dir/$git_common_dir" ;;
+  esac
+  if git_common_dir=$(realpath "$git_common_dir" 2>/dev/null) && [ -d "$git_common_dir" ]; then
+    case "$git_common_dir" in
+      "$dir"|"$dir"/*) ;;
+      *[[:space:]]*|*:*) ;;
+      *) mounts+=(-v "$git_common_dir:$git_common_dir:ro") ;;
+    esac
+  fi
+fi
+build_version="$("$dir/scripts/build-version.sh")" || die "cannot determine build version"
+env_args=(-e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache -e CLL_BUILD_VERSION="$build_version")
+if [ -n "$diff_tools_dir" ]; then
+  mounts+=(-v "$diff_tools_dir:/tmp/cll-diff-tools:ro")
+  env_args+=(-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools)
+fi
+for diff_var in CLL_PAGES_REF CLL_NEW_LABEL; do
+  if [ -n "${!diff_var:-}" ]; then
+    env_args+=(-e "$diff_var=${!diff_var}")
+  fi
+done
+
+in_container() { # <command...>
+  "$CONTAINER_BIN" run --init --rm "${user_args[@]}" "${mounts[@]}" -w "$dir" \
+    "${env_args[@]}" \
+    "$image" /bin/bash -c "$*"
 }
 
 # ---- get / update the upstream tree ----
 uptree=build/upstream-tree
-if [ -d "$uptree/.git" ]
+[ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; move or delete '$uptree' by hand and rerun"
+uptree_expected="$build_dir/upstream-tree"
+upstream_url_real=""
+if [ -d "$upstream_url" ]; then
+  upstream_url_real="$(realpath -- "$upstream_url" 2>/dev/null || true)"
+fi
+if [ -d "$uptree" ] && [ ! -L "$uptree" ] && [ ! -e "$build_dir/.cll-owned/upstream-tree" ] \
+  && [ -r "$uptree" ] && [ -x "$uptree" ] \
+  && [ -z "$(find -P "$uptree" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null || echo nonempty)" ]; then
+  _empty_up_err="$("$owned_dir_helper" clear-if-exists --root "$dir/build" \
+    --label "upstream checkout" --owner scripts/diff_upstream "$uptree" 2>&1)" \
+    || die "$_empty_up_err"
+fi
+if [ -e "$uptree" ]
 then
+  [ -d "$uptree" ] && [ ! -L "$uptree" ] \
+    || die "$uptree exists and is not a directory; move or delete '$uptree' by hand and rerun"
+  [ -d "$uptree/.git" ] && [ ! -L "$uptree/.git" ] \
+    && uptree_top="$(git -C "$uptree" rev-parse --show-toplevel 2>/dev/null)" \
+    && [ "$uptree_top" = "$uptree_expected" ] \
+    && uptree_git="$(git -C "$uptree" rev-parse --git-dir 2>/dev/null)" \
+    && { [ "$uptree_git" = ".git" ] || [ "$uptree_git" = "$uptree_expected/.git" ]; } \
+    || die "$uptree/.git is not a valid Git checkout; move or delete '$uptree' by hand and rerun"
+  uptree_own_err="$("$owned_dir_helper" check --root "$dir/build" --label "upstream checkout" \
+    --skip-git-tree-check --owner scripts/diff_upstream "$uptree" 2>&1)" \
+    || die "$uptree_own_err"
+
+  # Check every child entry other than .git for nested Git directories/stores.
+  shopt -s nullglob dotglob
+  for _up_child in "$uptree"/*; do
+    _up_base="$(basename -- "$_up_child")"
+    [ "$_up_base" = ".git" ] && continue
+    _nested_err="$("$check_no_git_tree" --label "upstream cache entry" "$_up_child" 2>&1)" \
+      || die "$_nested_err; move or delete '$uptree' by hand and rerun"
+  done
+  shopt -u nullglob dotglob
+
+  actual_origin="$(git -C "$uptree" remote get-url origin 2>/dev/null || true)"
+  if [ "$actual_origin" != "$upstream_url" ] \
+    && { [ -z "$upstream_url_real" ] || [ "$actual_origin" != "$upstream_url_real" ]; }; then
+    die "refusing to reuse '$uptree': remote origin is '$actual_origin' instead of expected '$upstream_url'; move or delete '$uptree' by hand and rerun"
+  fi
+
+  uptree_status="$(git -C "$uptree" status --porcelain --ignored -uall)" \
+    || die "cannot inspect git status in '$uptree'"
+  while IFS= read -r _st_line; do
+    [ -n "$_st_line" ] || continue
+    case "$_st_line" in
+      "?? .cll-generated"|"!! .cll-generated")
+        # Treat a leftover in-folder marker from a round 9 build as harmless if
+        # it is a regular non-symlink file.
+        if [ ! -f "$uptree/.cll-generated" ] || [ -L "$uptree/.cll-generated" ]; then
+          die "refusing to reuse '$uptree': checkout has unexpected '.cll-generated' entry; move or delete '$uptree' by hand and rerun"
+        fi
+        ;;
+      *)
+        die "refusing to reuse '$uptree': checkout has local or untracked files ('$_st_line'); move or delete '$uptree' by hand and rerun"
+        ;;
+    esac
+  done <<EOF
+$uptree_status
+EOF
+
   echo "Updating upstream checkout ($upstream_url $upstream_ref) ..."
-  git -C "$uptree" remote set-url origin "$upstream_url" || die "could not set upstream remote"
   git -C "$uptree" fetch -q --depth 1 origin "$upstream_ref" || die "fetch of $upstream_ref from $upstream_url failed"
   git -C "$uptree" checkout -q -f FETCH_HEAD || die "checkout of upstream $upstream_ref failed"
-  # drop stray untracked files from a prior ref, but keep ignored caches
-  # (build/, the unpacked docbook-xsl) so we don't re-download every run
   git -C "$uptree" clean -qfd || die "could not clean upstream tree"
+  if [ -f "$uptree/.cll-generated" ] && [ ! -L "$uptree/.cll-generated" ]; then
+    rm -f -- "$uptree/.cll-generated"
+  fi
+  # Ensure an upgraded round-9 cache now carries an external ownership record.
+  if [ ! -f "$build_dir/.cll-owned/upstream-tree" ]; then
+    [ ! -L "$build_dir/.cll-owned" ] && [ ! -L "$build_dir/.cll-owned/upstream-tree" ] \
+      || die "ownership registry under '$build_dir/.cll-owned' must not be a symbolic link"
+    mkdir -p "$build_dir/.cll-owned"
+    printf 'generated-by=scripts/diff_upstream\nrealpath=%s\ndev_ino=%s\n' \
+      "$uptree_expected" "$(stat -c '%d:%i' -- "$uptree")" \
+      > "$build_dir/.cll-owned/upstream-tree"
+  fi
 else
   echo "Cloning upstream ($upstream_url $upstream_ref) ..."
   mkdir -p build
-  git clone -q --depth 1 -b "$upstream_ref" "$upstream_url" "$uptree" || die "clone of $upstream_url failed"
+  [ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; move or delete '$uptree' by hand and rerun"
+  create_err="$("$owned_dir_helper" create --root "$dir/build" --label "upstream checkout" \
+    --write-owner scripts/diff_upstream "$uptree" 2>&1)" \
+    || die "$create_err"
+  if ! git -C "$uptree" init -q \
+    || ! git -C "$uptree" remote add origin "${upstream_url_real:-$upstream_url}" \
+    || ! git -C "$uptree" fetch -q --depth 1 origin "$upstream_ref" \
+    || ! git -C "$uptree" checkout -q -f FETCH_HEAD; then
+    "$owned_dir_helper" clear-if-exists --root "$dir/build" --label "upstream checkout" \
+      --skip-git-tree-check --owner scripts/diff_upstream "$uptree" >/dev/null 2>&1 || true
+    die "clone of $upstream_url ($upstream_ref) failed"
+  fi
 fi
-upstream_sha=$(git -C "$uptree" rev-parse --short HEAD)
+[ -d "$uptree" ] && [ ! -L "$uptree" ] && [ -f "$build_dir/.cll-owned/upstream-tree" ] \
+  || die "$uptree must be an owned directory, not a symbolic link"
+upstream_sha=$(git -C "$uptree" rev-parse --short HEAD) || die "cannot resolve upstream HEAD"
 echo "Upstream is at $upstream_sha."
 
-# Ruby-3 compatibility patch for the historical upstream tree
-# (output-neutral, build tooling only): File.exists?/Dir.exists? were
-# removed in Ruby 3.2. The current tree already uses File.exist?.
-sed -r -i 's/\bFile\.exists\?/File.exist?/g; s/\bDir\.exists\?/Dir.exist?/g' \
-  "$uptree"/scripts/*.rb 2>/dev/null || true
-
-# ---- build both sides (fresh) ----
-echo "Building upstream xhtml-no-chunks in the container (this takes a while) ..."
-build_nochunks "$uptree" "upstream"
+# ---- build local single-page HTML (fresh) ----
 echo "Building this tree's xhtml-no-chunks in the container ..."
-build_nochunks "." "local"
+verify_upstream_build_slots
+if [ -e "$dir/build/xhtml_no_chunks" ]; then
+  prep_err="$("$owned_dir_helper" clear-if-exists --root "$dir/build" --label "build path" \
+    --owner scripts/Makefile --owner scripts/diff_upstream \
+    "$dir/build/xhtml_no_chunks" 2>&1)" \
+    || die "$prep_err"
+fi
+"$safe_rm_tree" --root "$dir/build" "$dir/build/xhtml_no_chunks.done" \
+       "$dir/build/cll.xml" "$dir/build/cll_processed_xhtml.xml"
+in_container "./cll_build -n -T xhtml_nochunks" || die "local build failed"
+[ -s "$dir/build/xhtml_no_chunks/index.html" ] \
+  || die "local build produced no build/xhtml_no_chunks/index.html"
+[ -e "$dir/build/xhtml_no_chunks.done" ] \
+  || die "local build did not complete (no xhtml_no_chunks.done marker)"
 
-# ---- normalize and diff (same pipeline as scripts/diff_official) ----
+# ---- DocBook comparison via scripts/diff_official ----
 tempdir=./build/diff_from_upstream
-type=xhtml_no_chunks
-"$safe_rm_tree" --root ./build "$tempdir"  # clear ALL stale output, incl. difference*.html
-mkdir -p "$tempdir"
-target_dir_old=$tempdir/diff_old_$type
-target_dir_new=$tempdir/diff_new_$type
-
-cp -pr "$uptree/build/$type" "$target_dir_old"
-cp -pr "./build/$type" "$target_dir_new"
-find "$target_dir_old" "$target_dir_new" -name "*.html" -type f | xargs sed -r -i -e 's/<a id="idm[0-9]+"/<a id="idmXXX"/g' -e 's/#idm[0-9]+"/#idmXXX"/g' -e 's/</\n</g'
-find "$target_dir_old" "$target_dir_new" -name "*.html" -type f | xargs sed -r -i -e '/^\s*$/d'
-
-echo "Preparing a visual HTML diff (upstream $upstream_sha -> local $(git rev-parse --short HEAD)) ..."
-# Run the htmldiff inside the container (node lives in the image, not
-# necessarily on the host).
-in_container . "node scripts/diff $tempdir" || die "htmldiff failed"
+local_sha=$(git rev-parse --short HEAD 2>/dev/null) || die "cannot resolve local HEAD"
+echo "Preparing a visual DocBook comparison (upstream $upstream_sha -> local $local_sha) ..."
+in_container "./scripts/diff_official --only '$uptree' diff_from_upstream 'upstream ($upstream_sha)'" \
+  || die "DocBook comparison failed"
 [ -s "$tempdir/difference.html" ] && [ -s "$tempdir/difference_prefixed.html" ] \
-  || die "htmldiff did not produce both difference.html and difference_prefixed.html"
+  || die "comparison did not produce both difference.html and difference_prefixed.html"
 
 if [ "$pdf" = "yes" ]
 then
   rm -f "$tempdir/cll_difference.pdf" "$tempdir/cll_difference_prefixed.pdf"
-  in_container . "set -e; for f in difference difference_prefixed; do prince -vvv --script=scripts/prince_check_margins.js --script=scripts/prince_shave_index.js $tempdir/\$f.html -o $tempdir/cll_\$f.pdf; done" \
+  in_container "set -e; for f in difference difference_prefixed; do prince -vvv --script=scripts/prince_check_margins.js --script=scripts/prince_shave_index.js $tempdir/\$f.html -o $tempdir/cll_\$f.pdf; done" \
     && { [ -s "$tempdir/cll_difference.pdf" ] && [ -s "$tempdir/cll_difference_prefixed.pdf" ]; } \
     || echo "warning: Prince PDF rendering failed or incomplete; the HTML diffs are still valid" >&2
 fi

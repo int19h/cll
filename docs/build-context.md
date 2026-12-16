@@ -61,7 +61,7 @@ Run the new target:
 ./cll_build -n -t -T pdf_context chapters/18.xml
 ```
 
-The `-n` flag skips the existing HTML comparison workflow.
+The ConTeXt target does not build single-page HTML, so `cll_build` skips the visual comparisons. `-n` is still accepted.
 If `context` is outside `PATH`, set `CONTEXT_BIN` to its executable path.
 The script finds `mtxrun` beside that executable.
 Set `MTXRUN_BIN` if the executables use different directories.

@@ -48,11 +48,13 @@ Copy output to your web directory:
 
 Diff-related options:
 
-  By default, we diff the new output to the latest official/ version.  The unpacked diffables are left in /build/cll_diffs/ for your use.
+  By default, whole-book builds that include single-page HTML also build visual
+  DocBook comparisons in build/diff_from_official/, build/diff_from_uncll/, and
+  build/diff_from_previous/, using the comparison builder from the pages branch.
 
--n: Skip the diff
+-n: Skip the visual comparisons
 
--d: Run the diff without asking
+-d: Run the visual comparisons (even for selected chapters)
 
 Special and Unusual options:
 
@@ -78,7 +80,8 @@ coverage=""
 update_jbovlaste=""
 builddir="build"
 target="all"
-diff='yes'
+diff='auto'
+explicit_chapters=""
 
 while getopts "jndcC:a:A:sSthVT:" opt
 do
@@ -133,8 +136,10 @@ Since you specified chapters, you need to specify -s or -t.  -t is faster.
 fi
 
 # Set up defaults
-if [ ! "$chapters" ]
+if [ "$chapters" ]
 then
+  explicit_chapters="yes"
+else
   chapters="$(ls chapters/* | tr '\012' ' ')"
 fi
 
@@ -195,7 +200,7 @@ fi
 
 ruby scripts/docbook-index-language.rb xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl || exit
 else
-  # The legacy diff command compares HTML, which this target does not build.
+  # Native PDF targets neither unpack DocBook XSL nor build single-page HTML.
   diff=no
 fi
 
@@ -251,9 +256,39 @@ then
   echo -e "\n\nBUILD FAILED: make exited with status $make_rc\n" >&2
 fi
 
+if [ "$diff" = 'auto' ]
+then
+  if [ -n "$coverage" -o -n "$explicit_chapters" ]
+  then
+    diff='no'
+  else
+    case " $target " in
+      *" all "*|*" xhtml_nochunks "*|*" html_check "*|*xhtml_no_chunks*)
+        diff='yes'
+        ;;
+      *)
+        diff='no'
+        ;;
+    esac
+  fi
+fi
+
 if [ $make_rc -eq 0 -a $diff = 'yes' ]
 then
-  ./scripts/diff_official
+  diff_args=()
+  if [ "$builddir" != "build" ]
+  then
+    diff_args+=(--builddir "$builddir")
+  fi
+  for diff_opt in $optlist
+  do
+    diff_args+=(--build-opt "$diff_opt")
+  done
+  if [ -n "$explicit_chapters" ]
+  then
+    diff_args+=(--chapters "$chapters")
+  fi
+  ./scripts/diff_official "${diff_args[@]}"
   diff_rc=$?
   if [ "$diff_rc" -ne 0 ]; then
     echo "WARNING: book build succeeded, but scripts/diff_official failed (status $diff_rc). Use -n to skip comparisons." >&2

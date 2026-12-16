@@ -70,7 +70,6 @@ dateish="$(date +%Y-%m-%d)"
 
 if [ "$xhtml" ]
 then
-  # Update diff_official if you change this list, as it's c&p
   for type in 'xhtml?no?chunks' 'xhtml?chapter?chunks' 'xhtml?section?chunks'
   do
     prettytype=$(ls -d build/$type | sed 's;.*/;;')

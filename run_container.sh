@@ -3,6 +3,21 @@
 # Bash 3.2 treats empty arrays as unset, so keep nounset disabled.
 set -eo pipefail
 
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG GIT_CONFIG_PARAMETERS \
+      GIT_CONFIG_COUNT GIT_OBJECT_DIRECTORY GIT_DIR GIT_WORK_TREE \
+      GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_INDEX_FILE \
+      GIT_NO_REPLACE_OBJECTS GIT_REPLACE_REF_BASE GIT_PREFIX \
+      GIT_SHALLOW_FILE GIT_COMMON_DIR
+while IFS= read -r _cll_git_var; do
+  [ -n "$_cll_git_var" ] || continue
+  case "$_cll_git_var" in
+    [A-Za-z_][A-Za-z0-9_]*) unset "$_cll_git_var" ;;
+  esac
+done <<EOF
+$(git rev-parse --local-env-vars 2>/dev/null || true)
+EOF
+unset _cll_git_var
+
 script_path=$(readlink -f "$0")
 dir=${script_path%/*}
 dir=${dir:-/}
@@ -21,6 +36,21 @@ if [ -n "${CLL_CONTAINER_NAME:-}" ]; then
   container_name=$CLL_CONTAINER_NAME
 else
   container_name=$(cll_container_name "$dir")
+fi
+
+diff_tools_dir=""
+if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ]; then
+  if [ ! -d "$CLL_DIFF_TOOLS_DIR" ]; then
+    echo "CLL_DIFF_TOOLS_DIR does not exist or is not a directory: $CLL_DIFF_TOOLS_DIR" >&2
+    exit 2
+  fi
+  diff_tools_dir=$(realpath -- "$CLL_DIFF_TOOLS_DIR" && printf .)
+  diff_tools_dir=${diff_tools_dir%$'\n.'}
+  case "$diff_tools_dir" in
+    *[[:space:]]*|*:*)
+      echo "CLL_DIFF_TOOLS_DIR path must not contain whitespace or colons: $diff_tools_dir" >&2
+      exit 2 ;;
+  esac
 fi
 
 # Select one engine; do not fall back when the selected engine is unavailable.
@@ -59,6 +89,17 @@ do
     nextargfile="/tmp/cll-export-$index"
     extra_vols+=(-v "$nextarg:$nextargfile")
     args[$index+1]="$nextargfile"
+  fi
+done
+
+extra_env=()
+if [ -n "$diff_tools_dir" ]; then
+  extra_vols+=(-v "$diff_tools_dir:/tmp/cll-diff-tools:ro")
+  extra_env+=(-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools)
+fi
+for diff_var in CLL_PAGES_REF CLL11_SOURCE CLL11_LABEL UNCLL_SOURCE UNCLL_LABEL CLL_PREVIOUS_SOURCE CLL_PREVIOUS_LABEL CLL_NEW_LABEL; do
+  if [ -n "${!diff_var:-}" ]; then
+    extra_env+=(-e "$diff_var=${!diff_var}")
   fi
 done
 
@@ -105,6 +146,25 @@ esac
 cll_take_lock "$build_dir/.container.lock" \
   "Another build already uses this checkout's build directory ($build_dir)."
 mounts=(-v "$dir:$dir" -v "$build_dir:$build_dir")
+# A Git worktree points at a shared .git folder outside the checkout. Mount it
+# read-only so the DocBook comparison builder inside the container can read
+# the pages branch and comparison baseline commits without changing .git.
+if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
+  && [ -n "$git_common_dir" ]; then
+  case "$git_common_dir" in
+    /*) ;;
+    *) git_common_dir="$dir/$git_common_dir" ;;
+  esac
+  if git_common_dir=$(realpath "$git_common_dir" 2>/dev/null) && [ -d "$git_common_dir" ]; then
+    case "$git_common_dir" in
+      "$dir"|"$dir"/*) ;;
+      *[[:space:]]*|*:*)
+        echo "Warning: Git common directory path cannot be mounted ($git_common_dir); local comparisons inside the container may need -n." >&2 ;;
+      *)
+        mounts+=(-v "$git_common_dir:$git_common_dir:ro") ;;
+    esac
+  fi
+fi
 build_version=$("$dir/scripts/build-version.sh") || exit 1
 
 # FOR TESTING; forces complete container rebuild
@@ -168,6 +228,6 @@ run_rc=0
 cll_run_bg "${engine[@]}" run --init --rm --name "$container_name" --label "cll.run=$cll_run_tag" \
   "${user_args[@]}" "${mounts[@]}" "${extra_vols[@]}" -w "$dir" \
   -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache \
-  -e CLL_BUILD_VERSION="$build_version" "${terminal[@]}" "$image_id" \
+  -e CLL_BUILD_VERSION="$build_version" "${extra_env[@]}" "${terminal[@]}" "$image_id" \
   ./scripts/container-command.sh ./cll_build "${args[@]}" || run_rc=$?
 exit "$run_rc"

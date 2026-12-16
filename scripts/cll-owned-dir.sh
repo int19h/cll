@@ -27,8 +27,9 @@
 # Subcommands:
 #   check --root ROOT [--label LABEL] [--allow-legacy-diff-output] [--skip-git-tree-check] --owner OWNER... DIR
 #   create --root ROOT [--label LABEL] --write-owner OWNER DIR
-#   remove --root ROOT DIR
-#   clear-if-exists --root ROOT [--label LABEL] [--allow-legacy-diff-output] --owner OWNER... DIR
+#   remove-unchecked --root ROOT DIR   (unchecked clear for scripts/Makefile, issue #532)
+#   clean-root ROOT                    (retire recorded folders and .cll-owned for make clean)
+#   clear-if-exists --root ROOT [--label LABEL] [--allow-legacy-diff-output] [--skip-git-tree-check] --owner OWNER... DIR
 #   prepare --root ROOT [--label LABEL] [--allow-legacy-diff-output] --write-owner OWNER --owner OWNER... DIR
 #   check-file-slot [--label LABEL] PATH
 
@@ -47,7 +48,7 @@ fail() {
 }
 
 usage() {
-  echo "cll-owned-dir: usage: cll-owned-dir.sh <check|create|remove|clear-if-exists|prepare|check-file-slot> ..." >&2
+  echo "cll-owned-dir: usage: cll-owned-dir.sh <check|create|remove-unchecked|clean-root|clear-if-exists|prepare|check-file-slot> ..." >&2
   exit 2
 }
 
@@ -309,7 +310,11 @@ create_owned_dir() { # <root> <label> <write_owner> <dir>
     || fail "cannot finalize ownership record '$rec_file'"
 }
 
-remove_owned_dir() { # <root> <dir>
+# Removes $dir and its external record without checking ownership; callers that
+# protect user data must call verify_dir_clearable first (clear-if-exists/prepare).
+# Direct remove-unchecked exists only for scripts/Makefile's pre-existing HTML
+# output folder clear, tracked in issue #532.
+remove_dir_and_record_unchecked() { # <root> <dir>
   local root_arg="$1" dir="$2"
   local root_real="" rec_file="" expected_real=""
   resolve_root_and_record "$root_arg" "$dir" root_real rec_file expected_real
@@ -318,6 +323,66 @@ remove_owned_dir() { # <root> <dir>
   fi
   # Remove the ownership record AFTER the folder is removed.
   rm -f -- "$rec_file"
+}
+
+clean_owned_root() { # <root>
+  local root_arg="$1"
+  [ -n "$root_arg" ] || fail "clean-root requires a build root path"
+  local r_real="" reg_dir=""
+  r_real="$(realpath -- "$root_arg")" || fail "cannot resolve root '$root_arg'"
+  [ -d "$r_real" ] || return 0
+  reg_dir="$r_real/$OWNED_REG_NAME"
+  [ ! -L "$reg_dir" ] \
+    || fail "ownership registry '$reg_dir' must not be a symbolic link"
+  [ -e "$reg_dir" ] || return 0
+  if [ ! -d "$reg_dir" ]; then
+    rm -f -- "$reg_dir"
+    return 0
+  fi
+
+  local entries=() rec_file base cand_dir rec_owner rec_real rec_dev_ino rec_state line actual_real actual_dev_ino
+  local old_nullglob old_dotglob
+  old_nullglob="$(shopt -p nullglob || true)"
+  old_dotglob="$(shopt -p dotglob || true)"
+  shopt -s nullglob dotglob
+  entries=("$reg_dir"/*)
+  eval "$old_nullglob"
+  eval "$old_dotglob"
+
+  for rec_file in "${entries[@]}"; do
+    base="$(basename -- "$rec_file")"
+    if [ -z "$base" ] || [ "$base" = "." ] || [ "$base" = ".." ] || [ "$base" = "$OWNED_REG_NAME" ]; then
+      continue
+    fi
+    cand_dir="$r_real/$base"
+    if [ ! -L "$rec_file" ] && [ -f "$rec_file" ] && [ ! -L "$cand_dir" ] && [ -d "$cand_dir" ]; then
+      rec_owner=""
+      rec_real=""
+      rec_dev_ino=""
+      rec_state=""
+      while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+          generated-by=*) rec_owner="${line#generated-by=}" ;;
+          realpath=*)     rec_real="${line#realpath=}" ;;
+          dev_ino=*)      rec_dev_ino="${line#dev_ino=}" ;;
+          state=*)        rec_state="${line#state=}" ;;
+        esac
+      done < "$rec_file"
+      actual_real="$(realpath -- "$cand_dir" 2>/dev/null || true)"
+      actual_dev_ino="$(stat -c '%d:%i' -- "$cand_dir" 2>/dev/null || true)"
+      if [ -n "$rec_owner" ] && [ "$actual_real" = "$cand_dir" ] && [ "$rec_real" = "$cand_dir" ]; then
+        if { [ -n "$rec_dev_ino" ] && [ "$rec_dev_ino" = "$actual_dev_ino" ]; } \
+          || { [ "$rec_state" = "creating" ] && [ -z "$rec_dev_ino" ] && [ -z "$(find -P "$cand_dir" -mindepth 1 -print -quit 2>/dev/null || echo nonempty)" ]; }; then
+          "$safe_rm_tree" --root "$r_real" "$cand_dir"
+        fi
+      fi
+    fi
+    if [ -f "$rec_file" ] || [ -L "$rec_file" ]; then
+      rm -f -- "$rec_file"
+    fi
+  done
+
+  "$safe_rm_tree" --root "$r_real" "$reg_dir"
 }
 
 case "$subcmd" in
@@ -361,7 +426,8 @@ case "$subcmd" in
     create_owned_dir "$root" "$label" "$write_owner" "$1"
     ;;
 
-  remove)
+  # Unchecked clear for scripts/Makefile's fixed HTML folders (issue #532); never use in comparison paths.
+  remove-unchecked)
     root=""
     while [ $# -gt 0 ]; do
       case "$1" in
@@ -372,19 +438,29 @@ case "$subcmd" in
       esac
     done
     [ $# -eq 1 ] && [ -n "$root" ] || usage
-    remove_owned_dir "$root" "$1"
+    remove_dir_and_record_unchecked "$root" "$1"
+    ;;
+
+  clean-root)
+    if [ "${1:-}" = "--" ]; then
+      shift
+    fi
+    [ $# -eq 1 ] || usage
+    clean_owned_root "$1"
     ;;
 
   clear-if-exists)
     root=""
     label="output path"
     allow_legacy=no
+    skip_git=no
     owners=()
     while [ $# -gt 0 ]; do
       case "$1" in
         --root) [ $# -ge 2 ] || usage; root="$2"; shift 2 ;;
         --label) [ $# -ge 2 ] || usage; label="$2"; shift 2 ;;
         --allow-legacy-diff-output) allow_legacy=yes; shift ;;
+        --skip-git-tree-check) skip_git=yes; shift ;;
         --owner) [ $# -ge 2 ] || usage; owners+=("$2"); shift 2 ;;
         --) shift; break ;;
         -*) usage ;;
@@ -392,9 +468,9 @@ case "$subcmd" in
       esac
     done
     [ $# -eq 1 ] && [ -n "$root" ] && [ "${#owners[@]}" -ge 1 ] || usage
-    verify_dir_clearable "$root" "$label" "$allow_legacy" no "$1" "${owners[@]}"
+    verify_dir_clearable "$root" "$label" "$allow_legacy" "$skip_git" "$1" "${owners[@]}"
     if [ -e "$1" ]; then
-      remove_owned_dir "$root" "$1"
+      remove_dir_and_record_unchecked "$root" "$1"
     fi
     ;;
 
@@ -420,7 +496,7 @@ case "$subcmd" in
     dir="$1"
     verify_dir_clearable "$root" "$label" "$allow_legacy" no "$dir" "${owners[@]}"
     if [ -e "$dir" ]; then
-      remove_owned_dir "$root" "$dir"
+      remove_dir_and_record_unchecked "$root" "$dir"
     fi
     create_owned_dir "$root" "$label" "$write_owner" "$dir"
     ;;

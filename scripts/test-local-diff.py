@@ -3227,143 +3227,150 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertNotEqual(res2.returncode, 0)
             self.assertFalse((bdir2 / 'diff_from_uncll').exists())
 
+    def _setup_makefile_html_checkout(self, work: Path) -> tuple[Path, dict, tuple, Path]:
+        git_env = _clean_git_env()
+        git_env.update({
+            'GIT_AUTHOR_NAME': 'Test Bot',
+            'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+            'GIT_COMMITTER_NAME': 'Test Bot',
+            'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+        })
+
+        checkout = work / 'html-checkout'
+        (checkout / 'scripts').mkdir(parents=True)
+        (checkout / 'chapters').mkdir(parents=True)
+        subprocess.run(['git', 'init', '-q', '-b', 'main', str(checkout)],
+                       env=git_env, check=True)
+
+        shutil.copy2(ROOT / '.env', checkout / '.env')
+        (checkout / 'xml').symlink_to(ROOT / 'xml')
+        (checkout / 'dtd').symlink_to(ROOT / 'dtd')
+
+        # Mirror every file path under assets/ as a tiny regular file so every
+        # current or future Makefile prerequisite under assets/ exists without
+        # copying tens of megabytes of fonts/audio or linking back into ROOT.
+        for root_dir, dirnames, filenames in os.walk(ROOT / 'assets'):
+            rel_dir = Path(root_dir).relative_to(ROOT)
+            dest_dir = checkout / rel_dir
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            for dname in dirnames:
+                (dest_dir / dname).mkdir(exist_ok=True)
+            for fname in filenames:
+                (dest_dir / fname).write_text('/* fixture */\n', encoding='utf-8')
+
+        # Mirror every script in scripts/ (copying the tested helpers and
+        # linking the rest) so new Makefile prerequisites on main never break.
+        copied_scripts = {
+            'Makefile',
+            'safe-rm-tree.sh',
+            'check-no-git-tree.sh',
+            'cll-owned-dir.sh',
+            'build-version.sh',
+            'build-selected-formats.sh',
+        }
+        stubbed_scripts = {
+            'xhtml_postprocess_cleanup.sh',
+            'check-mathml-output.py',
+        }
+        for item in (ROOT / 'scripts').iterdir():
+            if item.name == '__pycache__' or item.name in stubbed_scripts:
+                continue
+            dest = checkout / 'scripts' / item.name
+            if item.name in copied_scripts:
+                shutil.copy2(item, dest)
+            else:
+                dest.symlink_to(item)
+
+        (checkout / 'chapters' / '01.xml').write_text(
+            '<chapter><para>seed</para></chapter>\n', encoding='utf-8',
+        )
+        cleanup_stub = checkout / 'scripts' / 'xhtml_postprocess_cleanup.sh'
+        cleanup_stub.write_text('#!/bin/bash\nexit 0\n', encoding='utf-8')
+        cleanup_stub.chmod(0o755)
+        mathml_stub = checkout / 'scripts' / 'check-mathml-output.py'
+        mathml_stub.write_text('#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n', encoding='utf-8')
+        mathml_stub.chmod(0o755)
+
+        xmlto_log = work / 'xmlto-invocations.log'
+        stub_bin = work / 'stub-bin'
+        stub_bin.mkdir()
+        ruby_stub = stub_bin / 'ruby'
+        ruby_stub.write_text('#!/bin/bash\nexit 0\n', encoding='utf-8')
+        ruby_stub.chmod(0o755)
+        xmlto_stub = stub_bin / 'xmlto'
+        xmlto_stub.write_text(
+            '#!/usr/bin/env python3\n'
+            'import sys\n'
+            'from pathlib import Path\n'
+            'args = sys.argv[1:]\n'
+            'out = Path(args[args.index("-o") + 1])\n'
+            'out.mkdir(parents=True, exist_ok=True)\n'
+            f'with Path({str(xmlto_log)!r}).open("a", encoding="utf-8") as fh:\n'
+            '    fh.write(str(out) + "\\n")\n'
+            'page = "<!DOCTYPE html><html><head><title>t</title></head><body><p>ok</p></body></html>\\n"\n'
+            'if "xhtml-nochunks" in args:\n'
+            '    (out / "cll_processed_xhtml.html").write_text(page, encoding="utf-8")\n'
+            'else:\n'
+            '    (out / "index.html").write_text(page, encoding="utf-8")\n'
+            '    (out / "section-1.html").write_text(page, encoding="utf-8")\n'
+            'print("xmlto fixture")\n',
+            encoding='utf-8',
+        )
+        xmlto_stub.chmod(0o755)
+
+        old_flags = (
+            '-o', 'build/cll.xml',
+            '-o', 'build/cll_processed_xhtml.xml',
+            '-o', 'build/words-data.js',
+            '-o', 'build/build-metadata',
+            '-o', 'build/pdf.done',
+        )
+        seed_build = (
+            'mkdir -p build\n'
+            '[ -f build/cll.xml ] || printf "<book/>\\n" > build/cll.xml\n'
+            '[ -f build/sance.js ] || printf "/* sance */\\n" > build/sance.js\n'
+            '[ -f build/cll_processed_xhtml.xml ] || printf "<book/>\\n" > build/cll_processed_xhtml.xml\n'
+            '[ -f build/words-data.js ] || printf "window.CLL_WORDS = {};\\n" > build/words-data.js\n'
+            '[ -f build/cll.pdf ] || printf "%%PDF\\n" > build/cll.pdf\n'
+            '[ -f build/pdf.done ] || touch build/pdf.done\n'
+        )
+
+        cll_build_stub = checkout / 'cll_build'
+        cll_build_stub.write_text(
+            '#!/bin/bash\n'
+            'set -euo pipefail\n'
+            + seed_build +
+            'target=""\n'
+            'while [ $# -gt 0 ]; do\n'
+            '  case "$1" in\n'
+            '    -T) target="$2"; shift 2 ;;\n'
+            '    *) shift ;;\n'
+            '  esac\n'
+            'done\n'
+            'exec make --no-print-directory -f scripts/Makefile '
+            'PWD="$PWD" builddir=build chapters=chapters/01.xml offline=no '
+            '-o build/cll.xml -o build/cll_processed_xhtml.xml '
+            '-o build/words-data.js -o build/build-metadata -o build/pdf.done $target\n',
+            encoding='utf-8',
+        )
+        cll_build_stub.chmod(0o755)
+
+        subprocess.run(
+            ['git', '-C', str(checkout), 'add', '.env', 'cll_build', 'chapters'],
+            env=git_env, check=True,
+        )
+        subprocess.run(['git', '-C', str(checkout), 'commit', '-q', '-m', 'seed'],
+                       env=git_env, check=True)
+
+        run_env = _clean_git_env()
+        run_env['PATH'] = f"{stub_bin}{os.pathsep}{run_env['PATH']}"
+        run_env['PWD'] = str(checkout)
+        return checkout, run_env, old_flags, xmlto_log
+
     def test_makefile_html_folders_and_selected_formats_copy_without_markers(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
-            git_env = _clean_git_env()
-            git_env.update({
-                'GIT_AUTHOR_NAME': 'Test Bot',
-                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
-                'GIT_COMMITTER_NAME': 'Test Bot',
-                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
-            })
-
-            checkout = work / 'html-checkout'
-            (checkout / 'scripts').mkdir(parents=True)
-            (checkout / 'chapters').mkdir(parents=True)
-            subprocess.run(['git', 'init', '-q', '-b', 'main', str(checkout)],
-                           env=git_env, check=True)
-
-            shutil.copy2(ROOT / '.env', checkout / '.env')
-            (checkout / 'xml').symlink_to(ROOT / 'xml')
-            (checkout / 'dtd').symlink_to(ROOT / 'dtd')
-
-            # Mirror every file path under assets/ as a tiny regular file so every
-            # current or future Makefile prerequisite under assets/ exists without
-            # copying tens of megabytes of fonts/audio or linking back into ROOT.
-            for root_dir, dirnames, filenames in os.walk(ROOT / 'assets'):
-                rel_dir = Path(root_dir).relative_to(ROOT)
-                dest_dir = checkout / rel_dir
-                dest_dir.mkdir(parents=True, exist_ok=True)
-                for dname in dirnames:
-                    (dest_dir / dname).mkdir(exist_ok=True)
-                for fname in filenames:
-                    (dest_dir / fname).write_text('/* fixture */\n', encoding='utf-8')
-
-            # Mirror every script in scripts/ (copying the tested helpers and
-            # linking the rest) so new Makefile prerequisites on main never break.
-            copied_scripts = {
-                'Makefile',
-                'safe-rm-tree.sh',
-                'check-no-git-tree.sh',
-                'cll-owned-dir.sh',
-                'build-version.sh',
-                'build-selected-formats.sh',
-            }
-            stubbed_scripts = {
-                'xhtml_postprocess_cleanup.sh',
-                'check-mathml-output.py',
-            }
-            for item in (ROOT / 'scripts').iterdir():
-                if item.name == '__pycache__' or item.name in stubbed_scripts:
-                    continue
-                dest = checkout / 'scripts' / item.name
-                if item.name in copied_scripts:
-                    shutil.copy2(item, dest)
-                else:
-                    dest.symlink_to(item)
-
-            (checkout / 'chapters' / '01.xml').write_text(
-                '<chapter><para>seed</para></chapter>\n', encoding='utf-8',
-            )
-            cleanup_stub = checkout / 'scripts' / 'xhtml_postprocess_cleanup.sh'
-            cleanup_stub.write_text('#!/bin/bash\nexit 0\n', encoding='utf-8')
-            cleanup_stub.chmod(0o755)
-            mathml_stub = checkout / 'scripts' / 'check-mathml-output.py'
-            mathml_stub.write_text('#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n', encoding='utf-8')
-            mathml_stub.chmod(0o755)
-
-            stub_bin = work / 'stub-bin'
-            stub_bin.mkdir()
-            ruby_stub = stub_bin / 'ruby'
-            ruby_stub.write_text('#!/bin/bash\nexit 0\n', encoding='utf-8')
-            ruby_stub.chmod(0o755)
-            xmlto_stub = stub_bin / 'xmlto'
-            xmlto_stub.write_text(
-                '#!/usr/bin/env python3\n'
-                'import sys\n'
-                'from pathlib import Path\n'
-                'args = sys.argv[1:]\n'
-                'out = Path(args[args.index("-o") + 1])\n'
-                'out.mkdir(parents=True, exist_ok=True)\n'
-                'page = "<!DOCTYPE html><html><head><title>t</title></head><body><p>ok</p></body></html>\\n"\n'
-                'if "xhtml-nochunks" in args:\n'
-                '    (out / "cll_processed_xhtml.html").write_text(page, encoding="utf-8")\n'
-                'else:\n'
-                '    (out / "index.html").write_text(page, encoding="utf-8")\n'
-                '    (out / "section-1.html").write_text(page, encoding="utf-8")\n'
-                'print("xmlto fixture")\n',
-                encoding='utf-8',
-            )
-            xmlto_stub.chmod(0o755)
-
-            old_flags = (
-                '-o', 'build/cll.xml',
-                '-o', 'build/cll_processed_xhtml.xml',
-                '-o', 'build/words-data.js',
-                '-o', 'build/build-metadata',
-                '-o', 'build/pdf.done',
-            )
-            seed_build = (
-                'mkdir -p build\n'
-                '[ -f build/cll.xml ] || printf "<book/>\\n" > build/cll.xml\n'
-                '[ -f build/sance.js ] || printf "/* sance */\\n" > build/sance.js\n'
-                '[ -f build/cll_processed_xhtml.xml ] || printf "<book/>\\n" > build/cll_processed_xhtml.xml\n'
-                '[ -f build/words-data.js ] || printf "window.CLL_WORDS = {};\\n" > build/words-data.js\n'
-                '[ -f build/cll.pdf ] || printf "%%PDF\\n" > build/cll.pdf\n'
-                '[ -f build/pdf.done ] || touch build/pdf.done\n'
-            )
-
-            cll_build_stub = checkout / 'cll_build'
-            cll_build_stub.write_text(
-                '#!/bin/bash\n'
-                'set -euo pipefail\n'
-                + seed_build +
-                'target=""\n'
-                'while [ $# -gt 0 ]; do\n'
-                '  case "$1" in\n'
-                '    -T) target="$2"; shift 2 ;;\n'
-                '    *) shift ;;\n'
-                '  esac\n'
-                'done\n'
-                'exec make --no-print-directory -f scripts/Makefile '
-                'PWD="$PWD" builddir=build chapters=chapters/01.xml offline=no '
-                '-o build/cll.xml -o build/cll_processed_xhtml.xml '
-                '-o build/words-data.js -o build/build-metadata -o build/pdf.done $target\n',
-                encoding='utf-8',
-            )
-            cll_build_stub.chmod(0o755)
-
-            subprocess.run(
-                ['git', '-C', str(checkout), 'add', '.env', 'cll_build', 'chapters'],
-                env=git_env, check=True,
-            )
-            subprocess.run(['git', '-C', str(checkout), 'commit', '-q', '-m', 'seed'],
-                           env=git_env, check=True)
-
-            run_env = _clean_git_env()
-            run_env['PATH'] = f"{stub_bin}{os.pathsep}{run_env['PATH']}"
-            run_env['PWD'] = str(checkout)
+            checkout, run_env, old_flags, _xmlto_log = self._setup_makefile_html_checkout(work)
 
             # Run the exact scripts/build-selected-formats.sh html pipeline (which invokes
             # ./cll_build -> Makefile's real xhtml_%_chunks.done recipe, then cp -pr + find).
@@ -3433,7 +3440,9 @@ class LocalDiffUnitTests(unittest.TestCase):
                 cwd=checkout, env=run_env, capture_output=True, text=True,
             )
             self.assertEqual(res_clean.returncode, 0, res_clean.stdout + '\n' + res_clean.stderr)
-            self.assertTrue((checkout / 'build' / '.cll-owned' / 'xhtml_no_chunks').is_file())
+            self.assertFalse((checkout / 'build' / '.cll-owned').exists())
+            self.assertFalse((checkout / 'build' / 'xhtml_no_chunks').exists())
+            self.assertFalse((checkout / 'build' / 'xhtml_section_chunks').exists())
 
             res_realclean = subprocess.run(
                 ['make', '--no-print-directory', '-f', 'scripts/Makefile',
@@ -3646,6 +3655,302 @@ class LocalDiffUnitTests(unittest.TestCase):
             self.assertIn('upstream-tree', res_up_stale.stderr)
             self.assertIn('move or delete', res_up_stale.stderr)
             self.assertEqual(self._snapshot_git_repo(ext_up / 'upstream-tree'), snap_replaced)
+
+    def test_diff_upstream_and_diff_official_succeed_after_make_clean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+
+            upstream_src = work / 'clean-up-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UP').write_text('upstream-v1\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UP'], env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'u1'],
+                           env=git_env, check=True)
+
+            caller = self._make_caller_for_diff_upstream(work, 'clean-up-caller')
+            shutil.copy2(ROOT / 'scripts' / 'Makefile', caller / 'scripts' / 'Makefile')
+            (caller / 'dtd').symlink_to(ROOT / 'dtd')
+            (caller / 'assets').mkdir()
+            (caller / 'assets' / 'css').mkdir()
+            (caller / 'assets' / 'fonts').mkdir()
+            (caller / 'assets' / 'media').mkdir()
+
+            ext_build = work / 'clean-up-ext-build'
+            ext_build.mkdir()
+            (caller / 'build').symlink_to(ext_build)
+
+            stub_eng = work / 'clean-up-podman'
+            stub_eng.write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "--version" ]; then echo "podman version 99"; exit 0; fi\n'
+                'if [ "${1:-}" = "info" ] || [ "${1:-}" = "image" ] || [ "${1:-}" = "inspect" ]; then exit 0; fi\n'
+                'cmd="${*: -1}"\n'
+                'case "$cmd" in\n'
+                '  *"cll_build -n -T xhtml_nochunks"*)\n'
+                '    scripts/cll-owned-dir.sh prepare --root build --write-owner scripts/Makefile --owner scripts/Makefile --owner scripts/diff_upstream build/xhtml_no_chunks\n'
+                '    printf "<html><body/></html>\\n" > build/xhtml_no_chunks/index.html\n'
+                '    touch build/xhtml_no_chunks.done ;;\n'
+                '  *"diff_official --only"*)\n'
+                '    scripts/cll-owned-dir.sh prepare --root build --write-owner scripts/diff_official --owner scripts/diff_official --owner scripts/diff_upstream build/diff_from_upstream\n'
+                '    printf "<html><body>d</body></html>\\n" > build/diff_from_upstream/difference.html\n'
+                '    printf "<html><body>p</body></html>\\n" > build/diff_from_upstream/difference_prefixed.html ;;\n'
+                'esac\n'
+                'exit 0\n',
+                encoding='utf-8',
+            )
+            stub_eng.chmod(0o755)
+            up_env = dict(_clean_git_env(), CONTAINER_BIN=str(stub_eng), PWD=str(caller))
+
+            # 1. Initial diff_upstream succeeds and populates build/.cll-owned/*.
+            res_first = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=up_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_first.returncode, 0,
+                             res_first.stdout + '\n' + res_first.stderr)
+            self.assertTrue((ext_build / 'upstream-tree' / '.git' / 'HEAD').is_file())
+            self.assertTrue((ext_build / '.cll-owned' / 'upstream-tree').is_file())
+            self.assertTrue((ext_build / 'diff_from_upstream' / 'difference.html').is_file())
+            self.assertTrue((ext_build / '.cll-owned' / 'diff_from_upstream').is_file())
+
+            # 2. make clean, realclean, and coverage (through clean) retire recorded
+            #    folders and .cll-owned so a subsequent diff_upstream succeeds cleanly.
+            (caller / 'xml' / 'docbook-xsl-1.78.1' / 'xhtml5').mkdir(parents=True, exist_ok=True)
+            for target_name, extra_args in (
+                ('clean', ()),
+                ('realclean', ()),
+                ('coverage', ('-o', 'xhtml_nochunks', '-o', 'pdf')),
+            ):
+                res_cln = subprocess.run(
+                    ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                     f'PWD={caller}', 'builddir=build', 'chapters=chapters/01.xml',
+                     *extra_args, target_name],
+                    cwd=caller, env=up_env, capture_output=True, text=True,
+                )
+                self.assertEqual(res_cln.returncode, 0,
+                                 f'{target_name}: {res_cln.stdout}\n{res_cln.stderr}')
+                no_owned_after_clean = not (ext_build / '.cll-owned').exists()
+                no_uptree_after_clean = not (ext_build / 'upstream-tree').exists()
+                no_diff_after_clean = not (ext_build / 'diff_from_upstream').exists()
+
+                res_after = subprocess.run(
+                    ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                     '-u', str(upstream_src), '-r', 'main'],
+                    cwd=caller, env=up_env, capture_output=True, text=True,
+                )
+                self.assertEqual(
+                    res_after.returncode, 0,
+                    f'after {target_name}: {res_after.stdout}\n{res_after.stderr}',
+                )
+                self.assertTrue(no_owned_after_clean, f'.cll-owned remained after {target_name}')
+                self.assertTrue(no_uptree_after_clean, f'upstream-tree remained after {target_name}')
+                self.assertTrue(no_diff_after_clean, f'diff_from_upstream remained after {target_name}')
+                self.assertTrue((ext_build / 'upstream-tree' / '.git' / 'HEAD').is_file())
+                self.assertTrue((ext_build / '.cll-owned' / 'upstream-tree').is_file())
+                self.assertTrue((ext_build / 'diff_from_upstream' / 'difference.html').is_file())
+
+            # 3. Also verify diff_official -> make clean -> rebuild -> diff_official succeeds.
+            off_work = work / 'off-clean-ctx'
+            off_work.mkdir()
+            ctx = self._make_synthetic_repo_and_tree(off_work)
+            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh'):
+                shutil.copy2(ROOT / 'scripts' / hname, ctx['new_tree'] / 'scripts' / hname)
+            (ctx['new_tree'] / 'dtd').symlink_to(ROOT / 'dtd')
+            for sub in ('css', 'fonts', 'media'):
+                (ctx['new_tree'] / 'assets' / sub).mkdir(parents=True, exist_ok=True)
+            off_env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                off_env.pop(var, None)
+            off_env['PWD'] = str(ctx['new_tree'])
+            res_off1 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir'])],
+                env=off_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_off1.returncode, 0, res_off1.stdout + '\n' + res_off1.stderr)
+            res_off_clean = subprocess.run(
+                ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                 f"PWD={ctx['new_tree']}", f"builddir={ctx['builddir']}",
+                 'ALLOW_OUTSIDE_BUILDDIR=yes', 'chapters=chapters/01.xml', 'clean'],
+                cwd=ctx['new_tree'], env=off_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_off_clean.returncode, 0,
+                             res_off_clean.stdout + '\n' + res_off_clean.stderr)
+            self.assertFalse((ctx['builddir'] / '.cll-owned').exists())
+            self.assertFalse((ctx['builddir'] / 'diff_from_official').exists())
+            # Restore rendered book HTML after clean, then rerun diff_official.
+            (ctx['builddir'] / 'xhtml_no_chunks').mkdir(parents=True, exist_ok=True)
+            (ctx['builddir'] / 'xhtml_no_chunks' / 'index.html').write_text(
+                '<html><body/></html>\n', encoding='utf-8',
+            )
+            res_off2 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(ctx['builddir'])],
+                env=off_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_off2.returncode, 0, res_off2.stdout + '\n' + res_off2.stderr)
+
+    def test_remove_subcommand_renamed_to_remove_unchecked_and_unused_in_comparisons(self):
+        helper = ROOT / 'scripts' / 'cll-owned-dir.sh'
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            bdir = work / 'bdir'
+            bdir.mkdir()
+            slot = bdir / 'unowned_slot'
+            slot.mkdir()
+            (slot / 'notes.txt').write_text('keep\n', encoding='utf-8')
+
+            # Old ambiguous `remove` subcommand must be rejected without touching the folder.
+            res_old = subprocess.run(
+                ['bash', str(helper), 'remove', '--root', str(bdir), str(slot)],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_old.returncode, 0, 'cll-owned-dir.sh remove unexpectedly succeeded')
+            self.assertEqual((slot / 'notes.txt').read_text(encoding='utf-8'), 'keep\n')
+
+            helper_text = helper.read_text(encoding='utf-8')
+            self.assertIn('remove-unchecked', helper_text)
+            self.assertIn('#532', helper_text)
+
+            for comp_script in (DIFF_OFFICIAL, ROOT / 'scripts' / 'diff_upstream'):
+                comp_text = comp_script.read_text(encoding='utf-8')
+                self.assertNotIn('remove-unchecked', comp_text, str(comp_script))
+                self.assertNotRegex(
+                    comp_text,
+                    r'(?:owned_dir_helper|cll-owned-dir\.sh)["\']?\s+remove(?:\s|$)',
+                    str(comp_script),
+                )
+
+            # Also verify diff_upstream failed initial clone cleans up via checked clear-if-exists
+            # and leaves no orphaned build/.cll-owned/upstream-tree record.
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+            upstream_src = work / 'fail-clone-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UP').write_text('u\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UP'], env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'u1'],
+                           env=git_env, check=True)
+            caller = self._make_caller_for_diff_upstream(work, 'fail-clone-caller')
+            ext_b = work / 'fail-clone-build'
+            ext_b.mkdir()
+            (caller / 'build').symlink_to(ext_b)
+            stub_eng = work / 'fail-clone-podman'
+            stub_eng.write_text('#!/bin/bash\nexit 0\n', encoding='utf-8')
+            stub_eng.chmod(0o755)
+            res_fail_clone = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'nonexistent-branch-511'],
+                cwd=caller, env=dict(_clean_git_env(), CONTAINER_BIN=str(stub_eng)),
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_fail_clone.returncode, 0)
+            self.assertFalse((ext_b / 'upstream-tree').exists())
+            self.assertFalse((ext_b / '.cll-owned' / 'upstream-tree').exists())
+
+    def test_round9_incremental_html_upgrade_removes_old_in_folder_markers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            checkout, run_env, old_flags, xmlto_log = self._setup_makefile_html_checkout(work)
+            run_env = dict(run_env, CLL_BUILD_VERSION='colojban-1.3.7+pin')
+
+            # Simulate Round 9 (07630b3c) Makefile output with current render stamps:
+            # 2-line xhtml_*_chunks.driver (without owned-dir-v2), in-folder .cll-generated
+            # inside build/xhtml_*_chunks, and no external build/.cll-owned/* records.
+            current_mk = (checkout / 'scripts' / 'Makefile').read_text(encoding='utf-8')
+            r9_mk = current_mk.replace(' "owned-dir-v2"', '')
+            r9_mk = re.sub(
+                r'(?:\t# Unchecked clear[^\n]*\n)?'
+                r'\tscripts/cll-owned-dir\.sh remove(?:-unchecked)? --root "\$\(builddir\)" "\$\(builddir\)/xhtml_\$\*_chunks"\n'
+                r'\tscripts/cll-owned-dir\.sh create --root "\$\(builddir\)" --label "HTML build folder" --write-owner scripts/Makefile "\$\(builddir\)/xhtml_\$\*_chunks"',
+                '\t$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"\n'
+                '\tmkdir -p $(builddir)/xhtml_$*_chunks\n'
+                '\tprintf \'generated-by=scripts/Makefile\\\\n\' > $(builddir)/xhtml_$*_chunks/.cll-generated',
+                r9_mk,
+                count=1,
+            )
+            self.assertNotEqual(r9_mk, current_mk, 'failed to construct Round 9 Makefile fixture')
+            (checkout / 'scripts' / 'Makefile').write_text(r9_mk, encoding='utf-8')
+
+            r9_out = work / 'round9-selected'
+            res_r9 = subprocess.run(
+                ['bash', 'scripts/build-selected-formats.sh', 'html', str(r9_out)],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_r9.returncode, 0, res_r9.stdout + '\n' + res_r9.stderr)
+            self.assertTrue((checkout / 'build' / 'xhtml_section_chunks' / '.cll-generated').is_file())
+            self.assertTrue((checkout / 'build' / 'xhtml_no_chunks' / '.cll-generated').is_file())
+
+            # Upgrade scripts/Makefile in place without touching any source input or clearing build/.
+            (checkout / 'scripts' / 'Makefile').write_text(current_mk, encoding='utf-8')
+            xmlto_log.write_text('', encoding='utf-8')
+
+            def find_marker_entries(base: Path) -> list:
+                found = []
+                for root_dir, dirnames, filenames in os.walk(base):
+                    for name in (*dirnames, *filenames):
+                        if name in ('.cll-generated', '.cll-owned'):
+                            found.append(str((Path(root_dir) / name).relative_to(base)))
+                return sorted(found)
+
+            inc_out = work / 'incremental-selected'
+            res_inc = subprocess.run(
+                ['bash', 'scripts/build-selected-formats.sh', 'html', str(inc_out)],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_inc.returncode, 0, res_inc.stdout + '\n' + res_inc.stderr)
+            self.assertEqual(
+                find_marker_entries(inc_out / 'html'), [],
+                'Round 9 .cll-generated marker leaked on incremental build-selected-formats.sh copy',
+            )
+            for dir_name in ('xhtml_section_chunks', 'xhtml_no_chunks'):
+                self.assertEqual(find_marker_entries(checkout / 'build' / dir_name), [])
+                self.assertTrue((checkout / 'build' / '.cll-owned' / dir_name).is_file())
+
+            arch_out = work / 'incremental-archive'
+            res_arch = subprocess.run(
+                ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                 f'PWD={checkout}', 'builddir=build', 'ALLOW_OUTSIDE_BUILDDIR=yes',
+                 'chapters=chapters/01.xml', 'offline=no', *old_flags,
+                 f'copydir={arch_out}', 'xhtml_sections', 'xhtml_nochunks'],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_arch.returncode, 0, res_arch.stdout + '\n' + res_arch.stderr)
+            self.assertEqual(find_marker_entries(arch_out), [])
+
+            # A second incremental run right after migration must not re-render via xmlto.
+            xmlto_log.write_text('', encoding='utf-8')
+            inc_out_2 = work / 'incremental-selected-second'
+            res_inc_2 = subprocess.run(
+                ['bash', 'scripts/build-selected-formats.sh', 'html', str(inc_out_2)],
+                cwd=checkout, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_inc_2.returncode, 0, res_inc_2.stdout + '\n' + res_inc_2.stderr)
+            self.assertEqual(xmlto_log.read_text(encoding='utf-8'), '')
+            self.assertEqual(find_marker_entries(inc_out_2 / 'html'), [])
 
 
 class LocalDiffRenderTests(unittest.TestCase):

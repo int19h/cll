@@ -262,7 +262,8 @@ else
     || ! git -C "$uptree" remote add origin "${upstream_url_real:-$upstream_url}" \
     || ! git -C "$uptree" fetch -q --depth 1 origin "$upstream_ref" \
     || ! git -C "$uptree" checkout -q -f FETCH_HEAD; then
-    "$owned_dir_helper" remove --root "$dir/build" "$uptree" >/dev/null 2>&1 || true
+    "$owned_dir_helper" clear-if-exists --root "$dir/build" --label "upstream checkout" \
+      --skip-git-tree-check --owner scripts/diff_upstream "$uptree" >/dev/null 2>&1 || true
     die "clone of $upstream_url ($upstream_ref) failed"
   fi
 fi

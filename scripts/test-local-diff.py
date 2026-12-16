@@ -3071,10 +3071,10 @@ class LocalDiffUnitTests(unittest.TestCase):
             (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
             (ctx['new_tree'] / 'cll_build').chmod(0o755)
 
-            # 2. Unmarked legacy old-writer output folder (.html and .pdf regular files only,
-            #    plus a harmless round-9 .cll-generated file in diff_from_previous) clears
-            #    cleanly on upgrade, writes external build/.cll-owned/<slot> (never inside the
-            #    folder), and clears again on run 2.
+            # 2. Unmarked legacy old-writer output folder (.html and .pdf regular files plus
+            #    diff_old_xhtml_no_chunks/ and diff_new_xhtml_no_chunks/ subfolders, and a
+            #    harmless round-9 .cll-generated file in diff_from_previous) clears cleanly on
+            #    upgrade, writes external build/.cll-owned/<slot>, and clears again on run 2.
             bdir_leg = work / 'own-legacy-upgrade'
             shutil.copytree(ctx['builddir'], bdir_leg)
             for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
@@ -3084,6 +3084,10 @@ class LocalDiffUnitTests(unittest.TestCase):
                 (sdir / 'difference_prefixed.html').write_text('<html>oldp</html>\n', encoding='utf-8')
                 (sdir / 'cll_difference.pdf').write_text('%PDF-old\n', encoding='utf-8')
                 (sdir / 'cll_difference_prefixed.pdf').write_text('%PDF-oldp\n', encoding='utf-8')
+            for sub in ('diff_old_xhtml_no_chunks', 'diff_new_xhtml_no_chunks'):
+                (bdir_leg / 'diff_from_official' / sub / 'media').mkdir(parents=True)
+                (bdir_leg / 'diff_from_official' / sub / 'index.html').write_text('<html/>', encoding='utf-8')
+                (bdir_leg / 'diff_from_official' / sub / 'media' / 'sample.mp3').write_bytes(b'ID3')
             (bdir_leg / 'diff_from_previous' / '.cll-generated').write_text(
                 'generated-by=scripts/diff_official\n', encoding='utf-8',
             )
@@ -4239,6 +4243,245 @@ class LocalDiffUnitTests(unittest.TestCase):
                     sorted(p.name for p in (bdir_g2 / slot).iterdir()),
                     ['difference.html', 'difference_prefixed.html'],
                 )
+
+    def _populate_real_legacy_diff_folder(self, sdir: Path, subfolders=('diff_old_xhtml_no_chunks', 'diff_new_xhtml_no_chunks')) -> None:
+        sdir.mkdir(parents=True, exist_ok=True)
+        (sdir / 'difference.html').write_text('<html><body>old diff</body></html>\n', encoding='utf-8')
+        (sdir / 'difference_prefixed.html').write_text('<html><body>old prefixed</body></html>\n', encoding='utf-8')
+        (sdir / 'cll_difference.pdf').write_text('%PDF-1.4 old\n', encoding='utf-8')
+        (sdir / 'cll_difference_prefixed.pdf').write_text('%PDF-1.4 old prefixed\n', encoding='utf-8')
+        for sub in subfolders:
+            book = sdir / sub
+            (book / 'dtd').mkdir(parents=True, exist_ok=True)
+            (book / 'media').mkdir(parents=True, exist_ok=True)
+            (book / 'assets' / 'css').mkdir(parents=True, exist_ok=True)
+            (book / 'assets' / 'scripts').mkdir(parents=True, exist_ok=True)
+            (book / 'index.html').write_text('<html><body>copied book</body></html>\n', encoding='utf-8')
+            (book / 'final.css').write_text('body { margin: 0; }\n', encoding='utf-8')
+            (book / 'dtd' / 'docbook-5.0.dtd').write_text('<!-- dtd -->\n', encoding='utf-8')
+            (book / 'media' / 'clip.mp3').write_bytes(b'ID3\x03\x00')
+            (book / 'media' / 'clip.ogg').write_bytes(b'OggS\x00')
+            (book / 'assets' / 'css' / 'word-cards.css').write_text('.card {}\n', encoding='utf-8')
+            (book / 'assets' / 'scripts' / 'words-data.js').write_text('window.CLL_WORDS={};\n', encoding='utf-8')
+
+    def test_full_legacy_old_writer_layout_accepted_and_invalid_variants_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            # 1. Acceptance: full old-writer layout (both diff_old_xhtml_no_chunks/ and
+            #    diff_new_xhtml_no_chunks/ subfolders with nested HTML/CSS/DTD/MP3/OGG/assets,
+            #    plus one-subfolder variant) upgrades cleanly and writes all 3 comparisons.
+            bdir_full = work / 'legacy-full-accept'
+            shutil.copytree(ctx['builddir'], bdir_full)
+            self._populate_real_legacy_diff_folder(bdir_full / 'diff_from_official')
+            self._populate_real_legacy_diff_folder(bdir_full / 'diff_from_previous')
+            self._populate_real_legacy_diff_folder(
+                bdir_full / 'diff_from_uncll', subfolders=('diff_old_xhtml_no_chunks',),
+            )
+
+            res_acc = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_full)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_acc.returncode, 0, res_acc.stdout + '\n' + res_acc.stderr)
+            for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                self.assertEqual(
+                    sorted(p.name for p in (bdir_full / slot).iterdir()),
+                    ['difference.html', 'difference_prefixed.html'],
+                )
+                self.assertTrue((bdir_full / '.cll-owned' / slot).is_file())
+
+            # 2. Refusal cases on the full old layout (both passing and failing render paths):
+            #    a) a third subfolder, b) diff_old_xhtml_no_chunks or diff_new_xhtml_no_chunks
+            #       as a symbolic link, c) one of those names as a regular file, and
+            #       d) an unexpected top-level file.
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated failure" >&2\nexit 7\n'
+            for mode_idx, stub_body in enumerate((orig_stub, failing_stub)):
+                (ctx['new_tree'] / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+                # 2a. Third subfolder at top level.
+                bdir_third = work / f'legacy-third-sub-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_third)
+                self._populate_real_legacy_diff_folder(bdir_third / 'diff_from_official')
+                third_sub = bdir_third / 'diff_from_official' / 'extra_subfolder'
+                third_sub.mkdir()
+                (third_sub / 'keep.txt').write_text('keep\n', encoding='utf-8')
+                res_third = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_third)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_third.returncode, 0)
+                self.assertIn('extra_subfolder', res_third.stderr)
+                self.assertIn('move or delete', res_third.stderr)
+                self.assertEqual((third_sub / 'keep.txt').read_text(encoding='utf-8'), 'keep\n')
+
+                # 2b. One of the two allowed subfolder names as a symbolic link.
+                for link_idx, link_name in enumerate(('diff_old_xhtml_no_chunks', 'diff_new_xhtml_no_chunks')):
+                    bdir_sublink = work / f'legacy-sublink-{mode_idx}-{link_idx}'
+                    shutil.copytree(ctx['builddir'], bdir_sublink)
+                    other_sub = (
+                        'diff_new_xhtml_no_chunks'
+                        if link_name == 'diff_old_xhtml_no_chunks'
+                        else 'diff_old_xhtml_no_chunks'
+                    )
+                    self._populate_real_legacy_diff_folder(
+                        bdir_sublink / 'diff_from_official', subfolders=(other_sub,),
+                    )
+                    outside_book = work / f'outside-book-{mode_idx}-{link_idx}'
+                    outside_book.mkdir()
+                    (outside_book / 'keep-book.html').write_text('keep\n', encoding='utf-8')
+                    (bdir_sublink / 'diff_from_official' / link_name).symlink_to(outside_book)
+                    res_sublink = subprocess.run(
+                        ['bash', str(DIFF_OFFICIAL),
+                         '--repo', str(ctx['repo']),
+                         '--new-tree', str(ctx['new_tree']),
+                         '--builddir', str(bdir_sublink)],
+                        env=env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(res_sublink.returncode, 0)
+                    self.assertIn(link_name, res_sublink.stderr)
+                    self.assertIn('symbolic link', res_sublink.stderr)
+                    self.assertIn('move or delete', res_sublink.stderr)
+                    self.assertEqual(
+                        (outside_book / 'keep-book.html').read_text(encoding='utf-8'), 'keep\n',
+                    )
+
+                # 2c. Allowed subfolder name as a regular file instead of a directory.
+                bdir_file_as_sub = work / f'legacy-filesub-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_file_as_sub)
+                self._populate_real_legacy_diff_folder(
+                    bdir_file_as_sub / 'diff_from_official', subfolders=('diff_new_xhtml_no_chunks',),
+                )
+                (bdir_file_as_sub / 'diff_from_official' / 'diff_old_xhtml_no_chunks').write_text(
+                    'not a directory\n', encoding='utf-8',
+                )
+                res_filesub = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_file_as_sub)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_filesub.returncode, 0)
+                self.assertIn('diff_old_xhtml_no_chunks', res_filesub.stderr)
+                self.assertIn('move or delete', res_filesub.stderr)
+
+                # 2d. Unexpected top-level file alongside the two subfolders.
+                bdir_topfile = work / f'legacy-topfile-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_topfile)
+                self._populate_real_legacy_diff_folder(bdir_topfile / 'diff_from_official')
+                (bdir_topfile / 'diff_from_official' / 'notes.txt').write_text(
+                    'keep note\n', encoding='utf-8',
+                )
+                res_topfile = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_topfile)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_topfile.returncode, 0)
+                self.assertIn('notes.txt', res_topfile.stderr)
+                self.assertIn('move or delete', res_topfile.stderr)
+                self.assertEqual(
+                    (bdir_topfile / 'diff_from_official' / 'notes.txt').read_text(encoding='utf-8'),
+                    'keep note\n',
+                )
+
+            (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+            (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+            # 3. scripts/diff_upstream: old build/diff_from_upstream with the full two-subfolder
+            #    layout upgrades automatically, whereas an old unrecorded build/xhtml_no_chunks
+            #    met before any new build stays a refusal.
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+            upstream_src = work / 'leg-up-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UP').write_text('v1\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UP'], env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'u1'],
+                           env=git_env, check=True)
+            caller = self._make_caller_for_diff_upstream(work, 'leg-up-caller')
+            stub_eng = work / 'leg-up-podman'
+            stub_eng.write_text(
+                '#!/bin/bash\n'
+                'if [ "${1:-}" = "--version" ]; then echo "podman version 99"; exit 0; fi\n'
+                'if [ "${1:-}" = "info" ] || [ "${1:-}" = "image" ] || [ "${1:-}" = "inspect" ]; then exit 0; fi\n'
+                'cmd="${*: -1}"\n'
+                'case "$cmd" in\n'
+                '  *"cll_build -n -T xhtml_nochunks"*)\n'
+                '    scripts/cll-owned-dir.sh prepare --root build --write-owner scripts/Makefile --owner scripts/Makefile --owner scripts/diff_upstream build/xhtml_no_chunks\n'
+                '    printf "<html><body/></html>\\n" > build/xhtml_no_chunks/index.html\n'
+                '    touch build/xhtml_no_chunks.done ;;\n'
+                '  *"diff_official --only"*)\n'
+                '    scripts/cll-owned-dir.sh prepare --root build --allow-legacy-diff-output --write-owner scripts/diff_official --owner scripts/diff_official --owner scripts/diff_upstream build/diff_from_upstream\n'
+                '    printf "<html><body>d</body></html>\\n" > build/diff_from_upstream/difference.html\n'
+                '    printf "<html><body>p</body></html>\\n" > build/diff_from_upstream/difference_prefixed.html ;;\n'
+                'esac\n'
+                'exit 0\n',
+                encoding='utf-8',
+            )
+            stub_eng.chmod(0o755)
+            up_env = dict(_clean_git_env(), CONTAINER_BIN=str(stub_eng))
+
+            # 3a. Member 4 stays a refusal: old unrecorded non-empty build/xhtml_no_chunks.
+            ext_up_refuse = work / 'leg-up-refuse-xhtml'
+            (ext_up_refuse / 'xhtml_no_chunks').mkdir(parents=True)
+            (ext_up_refuse / 'xhtml_no_chunks' / 'index.html').write_text('<html/>', encoding='utf-8')
+            self._populate_real_legacy_diff_folder(ext_up_refuse / 'diff_from_upstream')
+            (caller / 'build').symlink_to(ext_up_refuse)
+            res_up_refuse = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=up_env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_up_refuse.returncode, 0)
+            self.assertIn('xhtml_no_chunks', res_up_refuse.stderr)
+            self.assertIn('move or delete', res_up_refuse.stderr)
+
+            # 3b. Old build/diff_from_upstream with the two subfolders upgrades cleanly
+            #     once build/xhtml_no_chunks is either absent or built by the new Makefile.
+            ext_up_accept = work / 'leg-up-accept'
+            ext_up_accept.mkdir()
+            self._populate_real_legacy_diff_folder(ext_up_accept / 'diff_from_upstream')
+            (caller / 'build').unlink()
+            (caller / 'build').symlink_to(ext_up_accept)
+            res_up_accept = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=up_env, capture_output=True, text=True,
+            )
+            self.assertEqual(
+                res_up_accept.returncode, 0,
+                res_up_accept.stdout + '\n' + res_up_accept.stderr,
+            )
+            self.assertEqual(
+                sorted(p.name for p in (ext_up_accept / 'diff_from_upstream').iterdir()),
+                ['difference.html', 'difference_prefixed.html'],
+            )
+            self.assertTrue((ext_up_accept / '.cll-owned' / 'diff_from_upstream').is_file())
 
 
 class LocalDiffRenderTests(unittest.TestCase):

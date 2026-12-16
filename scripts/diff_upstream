@@ -19,8 +19,11 @@
 # recorded outside the folder in build/.cll-owned/upstream-tree, and reused
 # across runs only when that record matches the directory's path and inode,
 # its origin remote matches -u, and git status --porcelain --ignored is clean.
-# Any pre-existing unmarked directory at build/upstream-tree/ or at a cleared
-# build slot is refused rather than adopted or overwritten.
+# Any pre-existing unrecorded directory at build/upstream-tree/ or at an old
+# build/xhtml_no_chunks/ (before a new build writes its record) is refused and
+# must be deleted once by hand; an old build/diff_from_upstream/ folder with
+# top-level .html/.pdf regular files and diff_old_xhtml_no_chunks/ /
+# diff_new_xhtml_no_chunks/ subfolders upgrades automatically.
 #
 # Run from the repository root. Requires podman (preferred) or docker;
 # the book build and comparison render run inside the lojban/cll_build:latest
@@ -61,7 +64,7 @@ do
     u) upstream_url="$OPTARG";;
     r) upstream_ref="$OPTARG";;
     P) pdf="yes";;
-    [?h]) sed -n '3,28p' "$0"; exit 1;;
+    [?h]) sed -n '3,31p' "$0"; exit 1;;
   esac
 done
 

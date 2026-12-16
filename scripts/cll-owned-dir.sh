@@ -18,9 +18,11 @@
 #      separate device from <root>) holds no user data, so it is adopted and
 #      its external record is written.
 #   2. With --allow-legacy-diff-output: a non-empty legacy comparison output
-#      folder containing only non-hidden, non-symlink regular files ending in
-#      .html or .pdf (plus an optional harmless .cll-generated regular file
-#      from round 9 builds).
+#      folder whose top level contains only non-hidden, non-symlink regular
+#      files ending in .html or .pdf and zero, one, or both real (non-symlink)
+#      subdirectories named diff_old_xhtml_no_chunks and
+#      diff_new_xhtml_no_chunks (plus an optional harmless .cll-generated
+#      regular file from round 9 builds).
 #   3. A folder carrying a valid in-folder .cll-generated regular file from a
 #      round 9 build naming an allowed --owner.
 #
@@ -169,13 +171,16 @@ check_external_record() { # <rec-file> <expected-real> <dir> <out-status-var> <o
 }
 
 # Exact upgrade rule for unmarked legacy comparison output folders:
-#   - non-empty directory containing at least one .html or .pdf file
-#   - every entry is a non-symlink regular file
-#   - every filename ends with .html or .pdf, except an optional harmless
-#     .cll-generated regular file left by a round 9 build
+#   - non-empty directory containing at least one legacy comparison output entry
+#   - at the top level, every entry is either:
+#       * a real (non-symlink) subdirectory named diff_old_xhtml_no_chunks or
+#         diff_new_xhtml_no_chunks (the old writer's copied book folders; their
+#         contents are not inspected further), or
+#       * a non-symlink regular file ending with .html or .pdf (plus an optional
+#         harmless .cll-generated regular file left by a round 9 build)
 check_legacy_diff_output() { # <dir> <out-reason-var>
   local dir="$1" reason_var="$2"
-  local entries=() entry base html_or_pdf_count=0
+  local entries=() entry base legacy_entry_count=0
   local old_nullglob old_dotglob
   old_nullglob="$(shopt -p nullglob || true)"
   old_dotglob="$(shopt -p dotglob || true)"
@@ -195,8 +200,16 @@ check_legacy_diff_output() { # <dir> <out-reason-var>
       return 1
     fi
     if [ -d "$entry" ]; then
-      printf -v "$reason_var" '%s' "contains subdirectory '$base' and has no ownership record"
-      return 1
+      case "$base" in
+        diff_old_xhtml_no_chunks|diff_new_xhtml_no_chunks)
+          legacy_entry_count=$((legacy_entry_count + 1))
+          continue
+          ;;
+        *)
+          printf -v "$reason_var" '%s' "contains subdirectory '$base' and has no ownership record"
+          return 1
+          ;;
+      esac
     fi
     if [ ! -f "$entry" ]; then
       printf -v "$reason_var" '%s' "contains non-regular entry '$base' and has no ownership record"
@@ -210,16 +223,16 @@ check_legacy_diff_output() { # <dir> <out-reason-var>
         return 1
         ;;
       *.html|*.pdf)
-        html_or_pdf_count=$((html_or_pdf_count + 1))
+        legacy_entry_count=$((legacy_entry_count + 1))
         ;;
       *)
-        printf -v "$reason_var" '%s' "contains unexpected file '$base' (only .html and .pdf regular files are accepted in unmarked legacy comparison folders)"
+        printf -v "$reason_var" '%s' "contains unexpected file '$base' (only .html and .pdf regular files and diff_old_xhtml_no_chunks/diff_new_xhtml_no_chunks folders are accepted in unmarked legacy comparison folders)"
         return 1
         ;;
     esac
   done
-  if [ "$html_or_pdf_count" -eq 0 ]; then
-    printf -v "$reason_var" '%s' "contains no .html or .pdf comparison files and has no external ownership record"
+  if [ "$legacy_entry_count" -eq 0 ]; then
+    printf -v "$reason_var" '%s' "contains no legacy comparison outputs and has no external ownership record"
     return 1
   fi
   return 0

@@ -210,7 +210,7 @@ ifdef copydir
 	$(SAFE_RM_TREE) --root "$(copydir)" "$(copydir)/cll-$(notdir $(basename $<))"
 	cp -pr "$(basename $<)" "$(copydir)/cll-$(notdir $(basename $<))"
 	# A service worker keeps old pages in the browser. That is unhelpful when testing.
-	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js"
+	rm -f "$(copydir)/cll-$(notdir $(basename $<))/sw.js" "$(copydir)/cll-$(notdir $(basename $<))/.cll-generated"
 endif
 
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glossary_definition.rb
@@ -233,6 +233,7 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 	rm -f "$@"
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	mkdir -p $(builddir)/xhtml_$*_chunks
+	printf 'generated-by=scripts/Makefile\n' > $(builddir)/xhtml_$*_chunks/.cll-generated
 	xmlto -m xml/docbook2html_config_$*_chunks.xsl -x $(xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 # Handle the no-chunk case; can't figure out how to set the
 # name of the output file, so move it to index.html
@@ -407,5 +408,5 @@ ifneq ($(covcopydir),)
 	$(SAFE_RM_TREE) --root "$(covcopydir)" "$(covcopydir)/cll-xhtml_no_chunks"
 	cp -pr $(builddir)/xhtml_no_chunks $(covcopydir)/cll-xhtml_no_chunks
 	# A service worker keeps old pages in the browser. That is unhelpful when testing.
-	rm -f "$(covcopydir)/cll-xhtml_no_chunks/sw.js"
+	rm -f "$(covcopydir)/cll-xhtml_no_chunks/sw.js" "$(covcopydir)/cll-xhtml_no_chunks/.cll-generated"
 endif

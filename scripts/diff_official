@@ -39,6 +39,11 @@
 #   CLL_PREVIOUS_SOURCE,            Commit/ref and label for diff_from_previous
 #     CLL_PREVIOUS_LABEL            (must be set together)
 #   CLL_NEW_LABEL                   New-side version label on comparison banners
+#
+# Ownership:
+#   Each output folder carries a .cll-generated ownership marker. An existing
+#   unmarked folder is refused unless it is a legacy comparison folder holding
+#   only .html and .pdf regular files (no subdirectories, links, or other files).
 
 set -euo pipefail
 shopt -s inherit_errexit 2>/dev/null || true
@@ -72,6 +77,8 @@ UNCLL_LABEL="${UNCLL_LABEL:-UnCLL 1.2.16}"
 script_dir="$(dirname "$(readlink -f "$0")")"
 safe_rm_tree="$script_dir/safe-rm-tree.sh"
 check_no_git_tree="$script_dir/check-no-git-tree.sh"
+owned_dir_helper="$script_dir/cll-owned-dir.sh"
+stage_helper="$script_dir/stage-comparison-tree.py"
 
 die() {
   echo "scripts/diff_official: $*" >&2
@@ -79,7 +86,7 @@ die() {
 }
 
 usage() {
-  sed -n '2,41s/^# \{0,1\}//p' "$0"
+  sed -n '2,46s/^# \{0,1\}//p' "$0"
   exit "${1:-1}"
 }
 
@@ -441,16 +448,45 @@ assert_safe_output_dir() { # <out-name>
   done
 
   local check_err=""
-  check_err="$("$check_no_git_tree" --label "output path" "$out_real" 2>&1)" \
+  check_err="$("$owned_dir_helper" check --label "output path" --allow-legacy-diff-output \
+    --owner scripts/diff_official --owner scripts/diff_upstream "$out_real" 2>&1)" \
     || die "$check_err"
+}
+
+check_planned_input_overlaps() { # <out-name...>
+  local clear_args=() out_name
+  for out_name in "$@"; do
+    clear_args+=(--clear "$builddir/$out_name")
+  done
+  local overlap_err=""
+  overlap_err="$(python3 "$stage_helper" check-overlap \
+    --caller "scripts/diff_official" \
+    --new-tree "$newtree" \
+    ${only_old_dir:+--old-tree "$only_old_dir"} \
+    ${tools_input_dir:+--tools-dir "$tools_input_dir"} \
+    "${clear_args[@]}" 2>&1)" \
+    || { echo "$overlap_err" >&2; exit 1; }
+}
+
+prepare_output_dir() { # <out-name>
+  local out_name="$1" prep_err=""
+  assert_safe_output_dir "$out_name"
+  check_planned_input_overlaps "$out_name"
+  prep_err="$("$owned_dir_helper" prepare --root "$builddir" --label "output path" \
+    --allow-legacy-diff-output --write-owner scripts/diff_official \
+    --owner scripts/diff_official --owner scripts/diff_upstream \
+    "$builddir/$out_name" 2>&1)" \
+    || die "$prep_err"
 }
 
 if [ "$only_mode" = yes ]; then
   assert_safe_output_dir "$only_out"
+  check_planned_input_overlaps "$only_out"
 else
   assert_safe_output_dir diff_from_uncll
   assert_safe_output_dir diff_from_official
   assert_safe_output_dir diff_from_previous
+  check_planned_input_overlaps diff_from_uncll diff_from_official diff_from_previous
 fi
 
 if [ "$only_mode" != yes ] && [ -z "${CLL_PREVIOUS_SOURCE:-}" ]; then
@@ -538,29 +574,39 @@ work_root_base="$(basename -- "$work_root")"
 work_root_real="$builddir_real/$work_root_base"
 [ "$work_root" = "$work_root_real" ] \
   || die "staging root path mismatch: $work_root"
+printf 'generated-by=scripts/diff_official\n' > "$work_root/.cll-generated" \
+  || die "cannot write ownership marker in $work_root"
 work_root_created=yes
+trees_root="$work_root/trees"
+mkdir -p "$trees_root" || die "cannot create staged trees root in $work_root"
+[ -d "$trees_root" ] && [ ! -L "$trees_root" ] \
+  || die "staged trees root must be a real directory: $trees_root"
 
 fetch_repo=""
+fetch_git_dir=""
 
-# Create a disposable bare Git store under $work_root/git-fetch that
-# borrows $repo's existing objects via objects/info/alternates (unless $repo
-# is a partial/promisor clone). When $repo is shallow, copy its shallow graft
-# list into the temporary store so Git does not walk missing parents of
+# Create a disposable Git store under $work_root/git-fetch (.git accessed
+# explicitly via --git-dir=$fetch_git_dir, while $fetch_repo holds .git so
+# docbook-diff.py's `git -C` also works under safe.bareRepository=explicit)
+# that borrows $repo's existing objects via objects/info/alternates (unless
+# $repo is a partial/promisor clone). When $repo is shallow, copy its shallow
+# graft list into the temporary store so Git does not walk missing parents of
 # borrowed shallow commits. Fallback shallow fetches go here instead of
 # $repo/.git, so a complete clone never becomes shallow, FETCH_HEAD and refs
 # in $repo stay untouched, and fetches also work when $repo's .git is mounted
 # read-only in a container.
 init_fetch_repo() {
-  local cand="$work_root/git-fetch" cand_expected="$work_root_real/git-fetch" cand_git=""
+  local cand="$work_root/git-fetch" cand_expected="$work_root_real/git-fetch"
+  local gdir="$cand/.git" gdir_expected="$cand_expected/.git" resolved_gdir=""
   [ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
   [ ! -L "$cand" ] || die "temporary Git store must not be a symbolic link: $cand"
-  if [ -n "$fetch_repo" ]; then
-    [ ! -L "$fetch_repo" ] || die "temporary Git store must not be a symbolic link: $fetch_repo"
-    if [ "$fetch_repo" = "$cand" ] && [ -d "$fetch_repo" ]; then
-      cand_git="$(git -C "$fetch_repo" rev-parse --git-dir 2>/dev/null)" || cand_git=""
-      if { [ "$cand_git" = "." ] || [ "$cand_git" = "$cand_expected" ]; } \
-        && [ "$(cd "$fetch_repo" && pwd -P)" = "$cand_expected" ] \
-        && [ "$(git -C "$fetch_repo" rev-parse --is-bare-repository 2>/dev/null)" = "true" ]; then
+  if [ -n "$fetch_repo" ] && [ -n "$fetch_git_dir" ]; then
+    [ ! -L "$fetch_repo" ] && [ ! -L "$fetch_git_dir" ] \
+      || die "temporary Git store must not be a symbolic link: $fetch_repo"
+    if [ "$fetch_repo" = "$cand" ] && [ "$fetch_git_dir" = "$gdir" ] && [ -d "$fetch_git_dir" ]; then
+      resolved_gdir="$(git rev-parse --resolve-git-dir "$fetch_git_dir" 2>/dev/null)" || resolved_gdir=""
+      if [ "$resolved_gdir" = "$gdir_expected" ] \
+        && [ "$(cd "$fetch_repo" && pwd -P)" = "$cand_expected" ]; then
         return 0
       fi
     fi
@@ -569,12 +615,12 @@ init_fetch_repo() {
   [ ! -e "$cand" ] && [ ! -L "$cand" ] || die "cannot clear temporary Git store path: $cand"
   mkdir -p "$cand"
   [ -d "$cand" ] && [ ! -L "$cand" ] || die "temporary Git store must not be a symbolic link: $cand"
-  git init --bare -q "$cand" || die "cannot initialize temporary Git store in $cand"
-  cand_git="$(git -C "$cand" rev-parse --git-dir 2>/dev/null)" \
-    && { [ "$cand_git" = "." ] || [ "$cand_git" = "$cand_expected" ]; } \
+  git init -q "$cand" || die "cannot initialize temporary Git store in $cand"
+  [ -d "$gdir" ] && [ ! -L "$gdir" ] || die "temporary Git store .git must not be a symbolic link: $gdir"
+  resolved_gdir="$(git rev-parse --resolve-git-dir "$gdir" 2>/dev/null)" \
+    && [ "$resolved_gdir" = "$gdir_expected" ] \
     && [ "$(cd "$cand" && pwd -P)" = "$cand_expected" ] \
-    && [ "$(git -C "$cand" rev-parse --is-bare-repository 2>/dev/null)" = "true" ] \
-    || die "temporary Git store in $cand is not an isolated bare repository"
+    || die "temporary Git store in $cand is not an isolated Git directory"
 
   local has_promisor=no
   if git -C "$repo" config --get extensions.partialclone >/dev/null 2>&1 \
@@ -591,15 +637,15 @@ init_fetch_repo() {
     esac
     if [ -d "$repo_objects" ]; then
       repo_objects="$(realpath -- "$repo_objects")"
-      mkdir -p "$cand/objects/info"
-      printf '%s\n' "$repo_objects" > "$cand/objects/info/alternates"
+      mkdir -p "$gdir/objects/info"
+      printf '%s\n' "$repo_objects" > "$gdir/objects/info/alternates"
       if repo_shallow="$(git -C "$repo" rev-parse --git-path shallow 2>/dev/null)"; then
         case "$repo_shallow" in
           /*) ;;
           *) repo_shallow="$repo/$repo_shallow" ;;
         esac
         if [ -f "$repo_shallow" ]; then
-          cp "$repo_shallow" "$cand/shallow" || die "cannot copy shallow grafts to temporary Git store"
+          cp "$repo_shallow" "$gdir/shallow" || die "cannot copy shallow grafts to temporary Git store"
         fi
       fi
       if [ -f "$repo_objects/info/alternates" ]; then
@@ -611,9 +657,9 @@ init_fetch_repo() {
           esac
           if [ -d "$alt_obj" ]; then
             alt_obj="$(realpath -- "$alt_obj")"
-            printf '%s\n' "$alt_obj" >> "$cand/objects/info/alternates"
+            printf '%s\n' "$alt_obj" >> "$gdir/objects/info/alternates"
             if [ -f "$(dirname -- "$alt_obj")/shallow" ]; then
-              cat "$(dirname -- "$alt_obj")/shallow" >> "$cand/shallow"
+              cat "$(dirname -- "$alt_obj")/shallow" >> "$gdir/shallow"
             fi
           fi
         done < "$repo_objects/info/alternates"
@@ -632,11 +678,12 @@ init_fetch_repo() {
           fi
           ;;
       esac
-      git -C "$cand" remote add "$remote" "$url" || die "cannot configure remote $remote in temporary Git store"
+      git --git-dir="$gdir" remote add "$remote" "$url" || die "cannot configure remote $remote in temporary Git store"
     fi
   done
 
   fetch_repo="$cand"
+  fetch_git_dir="$gdir"
 }
 
 pages_display_ref=""
@@ -681,7 +728,14 @@ stage_tools() { # <dest-dir>
     return 0
   fi
 
-  local pages_git="$repo" pages_ref="" cand remote
+  local pages_from_fetch=no pages_ref="" cand remote
+  pages_git_cmd() {
+    if [ "$pages_from_fetch" = yes ]; then
+      git --git-dir="$fetch_git_dir" "$@"
+    else
+      git -C "$repo" "$@"
+    fi
+  }
   if [ -n "${CLL_PAGES_REF:-}" ]; then
     if git -C "$repo" cat-file -e "${CLL_PAGES_REF}:scripts/docbook-diff.py" 2>/dev/null; then
       pages_ref="$CLL_PAGES_REF"
@@ -702,10 +756,10 @@ stage_tools() { # <dest-dir>
     if [ -z "$pages_ref" ]; then
       init_fetch_repo
       for remote in origin upstream; do
-        if git -C "$fetch_repo" remote get-url "$remote" >/dev/null 2>&1 \
-          && git -C "$fetch_repo" fetch -q --depth=1 "$remote" pages 2>/dev/null \
-          && git -C "$fetch_repo" cat-file -e "FETCH_HEAD:scripts/docbook-diff.py" 2>/dev/null; then
-          pages_git="$fetch_repo"
+        if git --git-dir="$fetch_git_dir" remote get-url "$remote" >/dev/null 2>&1 \
+          && git --git-dir="$fetch_git_dir" fetch -q --depth=1 "$remote" pages 2>/dev/null \
+          && git --git-dir="$fetch_git_dir" cat-file -e "FETCH_HEAD:scripts/docbook-diff.py" 2>/dev/null; then
+          pages_from_fetch=yes
           pages_ref="FETCH_HEAD"
           pages_display_ref="$remote/pages (fetched)"
           pages_source_kind="fetched"
@@ -717,11 +771,11 @@ stage_tools() { # <dest-dir>
 
   [ -n "$pages_ref" ] || die "the comparison builder on the pages branch is not available in $repo. Fetch it with 'git fetch origin pages' (or in a main-only fork: 'git fetch https://github.com/int19h/cll.git pages:pages'), or pass -n to cll_build to skip comparisons."
 
-  pages_full_sha="$(git -C "$pages_git" rev-parse "${pages_ref}^{commit}")" \
+  pages_full_sha="$(pages_git_cmd rev-parse "${pages_ref}^{commit}")" \
     || die "cannot resolve commit of $pages_display_ref"
-  pages_short_sha="$(git -C "$pages_git" show -s --format='%h' "$pages_full_sha")" \
+  pages_short_sha="$(pages_git_cmd show -s --format='%h' "$pages_full_sha")" \
     || die "cannot format short hash of $pages_display_ref"
-  pages_date="$(git -C "$pages_git" show -s --format='%cs' "$pages_full_sha")" \
+  pages_date="$(pages_git_cmd show -s --format='%cs' "$pages_full_sha")" \
     || die "cannot read commit date of $pages_display_ref"
 
   echo "==> [$newlabel] comparison builder: $pages_display_ref ($pages_short_sha, $pages_date)"
@@ -737,15 +791,15 @@ stage_tools() { # <dest-dir>
 
   local f
   for f in "${required[@]}"; do
-    git -C "$pages_git" show "${pages_ref}:scripts/$f" > "$dest/$f" \
+    pages_git_cmd show "${pages_ref}:scripts/$f" > "$dest/$f" \
       || die "cannot read scripts/$f from $pages_display_ref"
   done
-  if git -C "$pages_git" cat-file -e "${pages_ref}:scripts/site-versions.sh" 2>/dev/null; then
-    git -C "$pages_git" show "${pages_ref}:scripts/site-versions.sh" > "$dest/site-versions.sh" \
+  if pages_git_cmd cat-file -e "${pages_ref}:scripts/site-versions.sh" 2>/dev/null; then
+    pages_git_cmd show "${pages_ref}:scripts/site-versions.sh" > "$dest/site-versions.sh" \
       || die "cannot read scripts/site-versions.sh from $pages_display_ref"
   fi
-  if git -C "$pages_git" cat-file -e "${pages_ref}:pages/versions.tsv" 2>/dev/null; then
-    git -C "$pages_git" show "${pages_ref}:pages/versions.tsv" > "$dest/versions.tsv" \
+  if pages_git_cmd cat-file -e "${pages_ref}:pages/versions.tsv" 2>/dev/null; then
+    pages_git_cmd show "${pages_ref}:pages/versions.tsv" > "$dest/versions.tsv" \
       || die "cannot read pages/versions.tsv from $pages_display_ref"
   fi
 }
@@ -808,7 +862,7 @@ resolve_git_rev() { # <out-var> <what> <fetch-ref-or-empty> <candidate...>
   for cand in "$@"; do
     [ -n "$cand" ] || continue
     if sha="$(git -C "$repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)" \
-      || { [ -n "$fetch_repo" ] && [ ! -L "$fetch_repo" ] && sha="$(git -C "$fetch_repo" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; }; then
+      || { [ -n "$fetch_git_dir" ] && [ ! -L "$fetch_repo" ] && [ ! -L "$fetch_git_dir" ] && sha="$(git --git-dir="$fetch_git_dir" rev-parse -q --verify "${cand}^{commit}" 2>/dev/null)"; }; then
       printf -v "$out_var" '%s' "$sha"
       return 0
     fi
@@ -817,9 +871,9 @@ resolve_git_rev() { # <out-var> <what> <fetch-ref-or-empty> <candidate...>
     init_fetch_repo
     for spec in $fetch_specs; do
       for remote in origin upstream; do
-        if git -C "$fetch_repo" remote get-url "$remote" >/dev/null 2>&1 \
-          && git -C "$fetch_repo" fetch -q --depth=1 "$remote" "$spec" 2>/dev/null \
-          && sha="$(git -C "$fetch_repo" rev-parse -q --verify "FETCH_HEAD^{commit}" 2>/dev/null)"; then
+        if git --git-dir="$fetch_git_dir" remote get-url "$remote" >/dev/null 2>&1 \
+          && git --git-dir="$fetch_git_dir" fetch -q --depth=1 "$remote" "$spec" 2>/dev/null \
+          && sha="$(git --git-dir="$fetch_git_dir" rev-parse -q --verify "FETCH_HEAD^{commit}" 2>/dev/null)"; then
           printf -v "$out_var" '%s' "$sha"
           return 0
         fi
@@ -839,166 +893,22 @@ stage_source_tree() { # <src-tree> <dest-tree>
   if [ "$printed_skip_notice" = yes ]; then
     emit_notice=no
   fi
-  python3 - "$src_tree" "$dest_tree" "$newlabel" "$emit_notice" <<'PY'
-import os
-from pathlib import Path
-import shutil
-import subprocess
-import sys
-
-src_root = Path(sys.argv[1])
-dst_root = Path(sys.argv[2])
-newlabel = sys.argv[3]
-emit_notice = sys.argv[4] == 'yes'
-
-if dst_root.is_symlink():
-    sys.exit(f'scripts/diff_official: staged source tree must not be a symbolic link: {dst_root}')
-
-STAGE_ROOTS = (
-    '.env',
-    'cll_build',
-    'Gemfile',
-    'Gemfile.lock',
-    'package.json',
-    'package-lock.json',
-    'assets',
-    'chapters',
-    'dictionary',
-    'dtd',
-    'scripts',
-    'xml',
-)
-QUIET_SKIP_TOP = {'.git', 'build', 'official', 'orig', 'epub', 'coverage'}
-REQUIRED_SINGLE_FILES = {'.env', 'cll_build', 'scripts/Makefile', 'dictionary/all_words.xml'}
-
-tracked_files = None
-tracked_dirs = None
-if (
-    not src_root.is_symlink()
-    and not (src_root / '.git').is_symlink()
-    and (src_root / '.git').exists()
-):
-    src_abs = Path(os.path.abspath(src_root))
-    src_expected = (src_abs.parent.resolve() / src_abs.name) if src_abs.name else src_abs.resolve()
-    top_res = subprocess.run(
-        ['git', '-C', str(src_root), 'rev-parse', '--show-toplevel'],
-        capture_output=True,
-        text=True,
-    )
-    if top_res.returncode == 0 and top_res.stdout.strip() == str(src_expected):
-        ls_res = subprocess.run(
-            ['git', '-C', str(src_root), 'ls-files', '-z'],
-            capture_output=True,
-        )
-        if ls_res.returncode == 0:
-            tracked_files = set()
-            tracked_dirs = set()
-            for raw in ls_res.stdout.split(b'\0'):
-                if not raw:
-                    continue
-                rel = raw.decode('utf-8', errors='surrogateescape')
-                tracked_files.add(rel)
-                parts = rel.split('/')
-                for idx in range(1, len(parts)):
-                    tracked_dirs.add('/'.join(parts[:idx]))
-
-
-def is_required_input(rel: str) -> bool:
-    if rel in STAGE_ROOTS or rel in REQUIRED_SINGLE_FILES:
-        return True
-    parts = rel.split('/')
-    if len(parts) == 2 and parts[0] == 'chapters' and parts[1].endswith('.xml'):
-        return True
-    if parts[0] in ('xml', 'dtd'):
-        return True
-    if tracked_files is not None:
-        return rel in tracked_files or rel in tracked_dirs
-    return True
-
-
-def is_ancestor_or_same(candidate: Path, active_dirs: set) -> bool:
-    return any(candidate == d or candidate in d.parents for d in active_dirs)
-
-
-skipped = []
-
-
-def copy_entry(src: Path, dst: Path, rel: str, active_dirs: set) -> None:
-    if src.is_symlink():
-        raw_target = os.readlink(src)
-        required = is_required_input(rel)
-        try:
-            os.stat(src)
-        except OSError as exc:
-            if required:
-                sys.exit(
-                    f"scripts/diff_official: cannot stage broken symbolic link "
-                    f"'{rel}' -> '{raw_target}' in {src_root}: {exc.strerror}"
-                )
-            skipped.append(f'{rel} -> {raw_target}')
-            return
-
-        target_real = src.resolve()
-        if os.path.isdir(src):
-            if is_ancestor_or_same(target_real, active_dirs):
-                if rel in STAGE_ROOTS or (
-                    rel.startswith('chapters/') and rel.count('/') == 1 and rel.endswith('.xml')
-                ):
-                    sys.exit(
-                        f"scripts/diff_official: cannot stage cyclic symbolic link "
-                        f"'{rel}' -> '{raw_target}' in {src_root}"
-                    )
-                skipped.append(f'{rel} -> {raw_target}')
-                return
-            if not required:
-                skipped.append(f'{rel} -> {raw_target}')
-                return
-            dst.mkdir(parents=True, exist_ok=True)
-            next_active = active_dirs | {target_real}
-            for child in sorted(target_real.iterdir(), key=lambda p: p.name):
-                copy_entry(child, dst / child.name, f'{rel}/{child.name}', next_active)
-            return
-
-        if not required:
-            skipped.append(f'{rel} -> {raw_target}')
-            return
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst, follow_symlinks=True)
-        return
-
-    if src.is_dir():
-        real_dir = src.resolve()
-        dst.mkdir(parents=True, exist_ok=True)
-        next_active = active_dirs | {real_dir}
-        for child in sorted(src.iterdir(), key=lambda p: p.name):
-            copy_entry(child, dst / child.name, f'{rel}/{child.name}', next_active)
-    elif src.is_file():
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst, follow_symlinks=True)
-
-
-src_real = src_root.resolve()
-for top_entry in sorted(src_root.iterdir(), key=lambda p: p.name):
-    name = top_entry.name
-    if name not in STAGE_ROOTS:
-        if top_entry.is_symlink() and name not in QUIET_SKIP_TOP:
-            skipped.append(f'{name} -> {os.readlink(top_entry)}')
-        continue
-    copy_entry(top_entry, dst_root / name, name, {src_real})
-
-if skipped and emit_notice:
-    joined = ', '.join(skipped)
-    print(f'==> [{newlabel}] skipping symbolic link(s) outside comparison inputs: {joined}')
-PY
+  python3 "$stage_helper" stage \
+    --caller "scripts/diff_official" \
+    --new-tree "$src_tree" \
+    --dest "$dest_tree" \
+    --label "$newlabel" \
+    --emit-notice "$emit_notice"
   printed_skip_notice=yes
 }
 
 make_diff() { # <old-spec> <out-name> <old-label>
   local oldspec="$1" outname="$2" oldlabel="$3"
-  local d="$work_root/$outname"
+  local d="$trees_root/$outname"
   [ ! -L "$work_root" ] || die "staging root must not be a symbolic link: $work_root"
+  [ ! -L "$trees_root" ] || die "staged trees root must not be a symbolic link: $trees_root"
   [ ! -L "$d" ] || die "staged source tree must not be a symbolic link: $d"
-  "$safe_rm_tree" --root "$work_root" "$d"
+  "$safe_rm_tree" --root "$trees_root" "$d"
   [ ! -e "$d" ] && [ ! -L "$d" ] || die "cannot clear staged source tree path: $d"
   mkdir -p "$d"
   [ -d "$d" ] && [ ! -L "$d" ] && [ ! -e "$d/.git" ] && [ ! -L "$d/.git" ] \
@@ -1024,9 +934,10 @@ make_diff() { # <old-spec> <out-name> <old-label>
   if [ ! -d "$oldspec" ]; then
     if git -C "$repo" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
       old_repo="$repo"
-    elif [ -n "$fetch_repo" ]; then
-      [ ! -L "$fetch_repo" ] || die "temporary Git store must not be a symbolic link: $fetch_repo"
-      if git -C "$fetch_repo" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
+    elif [ -n "$fetch_git_dir" ]; then
+      [ ! -L "$fetch_repo" ] && [ ! -L "$fetch_git_dir" ] \
+        || die "temporary Git store must not be a symbolic link: $fetch_repo"
+      if git --git-dir="$fetch_git_dir" cat-file -e "${oldspec}^{commit}" 2>/dev/null; then
         old_repo="$fetch_repo"
       fi
     fi
@@ -1073,16 +984,16 @@ PY
   [ -s "$d/build/xhtml_no_chunks/index.html" ] \
     || die "comparison render produced no $d/build/xhtml_no_chunks/index.html for $outname"
 
-  assert_safe_output_dir "$outname"
-  "$safe_rm_tree" --root "$builddir" "$builddir/$outname"
+  prepare_output_dir "$outname"
   python3 "$tools_dir/docbook-diff.py" finish "$d/build/xhtml_no_chunks/index.html" "$builddir/$outname" \
     --old-label "$oldlabel" --new-label "$newlabel" --assets ../xhtml_no_chunks/ \
     --stats "$d/build/dbdiff-stats.json"
 
   [ -s "$builddir/$outname/difference.html" ] && [ -s "$builddir/$outname/difference_prefixed.html" ] \
-    || die "docbook-diff finish did not write both comparison pages in $builddir/$outname"
+    && [ -f "$builddir/$outname/.cll-generated" ] \
+    || die "docbook-diff finish did not write comparison pages and ownership marker in $builddir/$outname"
 
-  "$safe_rm_tree" --root "$work_root" "$d"
+  "$safe_rm_tree" --root "$trees_root" "$d"
   echo "==> [$newlabel] wrote $builddir/$outname/difference.html and $builddir/$outname/difference_prefixed.html"
 }
 
@@ -1157,11 +1068,13 @@ else
   esac
 fi
 
-assert_safe_output_dir diff_from_uncll
-assert_safe_output_dir diff_from_official
-assert_safe_output_dir diff_from_previous
-"$safe_rm_tree" --root "$builddir" \
-  "$builddir/diff_from_uncll" "$builddir/diff_from_official" "$builddir/diff_from_previous"
+for _std_out in diff_from_uncll diff_from_official diff_from_previous; do
+  assert_safe_output_dir "$_std_out"
+  if [ -e "$builddir/$_std_out" ]; then
+    prepare_output_dir "$_std_out"
+  fi
+done
+unset _std_out
 
 make_diff "$uncll_rev" diff_from_uncll "$UNCLL_LABEL"
 make_diff "$official_rev" diff_from_official "$CLL11_LABEL"
@@ -1170,8 +1083,10 @@ if [ -n "$prev_rev" ]; then
   make_diff "$prev_rev" diff_from_previous "$prev_label"
 elif [ "$prev_is_oldest" = yes ]; then
   echo "==> [$newlabel] no earlier final release; mirroring diff_from_uncll as diff_from_previous"
-  assert_safe_output_dir diff_from_previous
-  cp -pr "$builddir/diff_from_uncll" "$builddir/diff_from_previous"
+  prepare_output_dir diff_from_previous
+  cp -p "$builddir/diff_from_uncll/difference.html" \
+    "$builddir/diff_from_uncll/difference_prefixed.html" \
+    "$builddir/diff_from_previous/"
 else
   die "missing previous release target for diff_from_previous"
 fi

@@ -1,8 +1,10 @@
 #!/bin/bash
-# Refuse a candidate output or build path if it is a symbolic link or if, at
-# any depth, it is or contains a Git repository, worktree (.git entry), or
-# bare Git repository (HEAD with sibling objects/ and refs/ or reftable/,
-# confirmed with git rev-parse).
+# Second-line-of-defence check before clearing an output or build path:
+# refuse if PATH is a symbolic link or if, at any depth, it holds a .git entry,
+# a Git directory recognized by `git rev-parse --resolve-git-dir` (bare clones
+# including under safe.bareRepository=explicit, and --separate-git-dir stores),
+# or an ambiguous repository-shaped folder (HEAD with sibling objects/ and
+# refs/ or reftable/).
 #
 # Usage: scripts/check-no-git-tree.sh [--label LABEL] PATH...
 
@@ -48,7 +50,7 @@ check_one() {
     || fail "refusing to clear $label '$target': path is a symbolic link"
   [ -e "$target" ] || return 0
 
-  local entry base cand_dir cand_git cand_real find_fd find_pid
+  local entry base cand_dir find_fd find_pid
   exec {find_fd}< <(
     find -P "$target" \( -name .git -o \( -name HEAD \( -type f -o -type l \) \) \) -print0
   )
@@ -61,15 +63,16 @@ check_one() {
       fail "refusing to clear $label '$target': it is or contains a Git repository or worktree ('$entry')"
     fi
     cand_dir="$(dirname -- "$entry")"
-    if [ ! -L "$cand_dir" ] && [ -d "$cand_dir/objects" ] \
-      && { [ -d "$cand_dir/refs" ] || [ -d "$cand_dir/reftable" ]; }; then
-      cand_git="$(git -C "$cand_dir" rev-parse --git-dir 2>/dev/null || true)"
-      cand_real="$(cd "$cand_dir" 2>/dev/null && pwd -P || true)"
-      if { [ "$cand_git" = "." ] || { [ -n "$cand_real" ] && [ "$cand_git" = "$cand_real" ]; }; } \
-        && [ "$(git -C "$cand_dir" rev-parse --is-bare-repository 2>/dev/null || true)" = "true" ]; then
+    if [ ! -L "$cand_dir" ] && [ -d "$cand_dir" ]; then
+      if git rev-parse --resolve-git-dir "$cand_dir" >/dev/null 2>&1; then
         exec {find_fd}<&-
         wait "$find_pid" 2>/dev/null || true
-        fail "refusing to clear $label '$target': it is or contains a bare Git repository ('$cand_dir')"
+        fail "refusing to clear $label '$target': it is or contains a Git directory ('$cand_dir')"
+      fi
+      if [ -d "$cand_dir/objects" ] && { [ -d "$cand_dir/refs" ] || [ -d "$cand_dir/reftable" ]; }; then
+        exec {find_fd}<&-
+        wait "$find_pid" 2>/dev/null || true
+        fail "refusing to clear $label '$target': it is or contains a repository-shaped directory ('$cand_dir')"
       fi
     fi
   done

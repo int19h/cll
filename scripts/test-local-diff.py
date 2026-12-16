@@ -162,8 +162,12 @@ def verify_comparison_outputs(tc: unittest.TestCase, builddir: Path, outname: st
     outdir = builddir / outname
     tc.assertTrue(outdir.is_dir(), f'missing comparison directory {outdir}')
     entries = sorted(p.name for p in outdir.iterdir())
-    tc.assertEqual(entries, ['difference.html', 'difference_prefixed.html'],
+    tc.assertEqual(entries, ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
                    f'unexpected files in {outdir}: {entries}')
+    tc.assertEqual(
+        (outdir / '.cll-generated').read_text(encoding='utf-8').splitlines()[0],
+        'generated-by=scripts/diff_official',
+    )
 
     for variant in ('difference.html', 'difference_prefixed.html'):
         page_path = outdir / variant
@@ -618,7 +622,7 @@ class LocalDiffUnitTests(unittest.TestCase):
                 outdir = ctx['builddir'] / folder
                 self.assertEqual(
                     sorted(p.name for p in outdir.iterdir()),
-                    ['difference.html', 'difference_prefixed.html'],
+                    ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
                 )
                 for variant in ('difference.html', 'difference_prefixed.html'):
                     html = (outdir / variant).read_text(encoding='utf-8')
@@ -643,6 +647,9 @@ class LocalDiffUnitTests(unittest.TestCase):
                 (ctx['builddir'] / folder / 'stale-from-run1.html').write_text(
                     'stale\n', encoding='utf-8',
                 )
+                (ctx['builddir'] / folder / 'stale-note.txt').write_text(
+                    'owned-folder-stale-file\n', encoding='utf-8',
+                )
             second_res = subprocess.run(
                 ['bash', str(DIFF_OFFICIAL),
                  '--repo', str(ctx['repo']),
@@ -658,7 +665,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             for folder, _old_label, _deleted_token in expected_sets:
                 self.assertEqual(
                     sorted(p.name for p in (ctx['builddir'] / folder).iterdir()),
-                    ['difference.html', 'difference_prefixed.html'],
+                    ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
                 )
 
             # Oldest final release (1.3.2): no earlier final release exists, so
@@ -1447,12 +1454,14 @@ class LocalDiffUnitTests(unittest.TestCase):
                 env=git_env, check=True,
             )
             shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
-            shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
-                         caller / 'scripts' / 'safe-rm-tree.sh')
-            shutil.copy2(ROOT / 'scripts' / 'check-no-git-tree.sh',
-                         caller / 'scripts' / 'check-no-git-tree.sh')
-            shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
-                         caller / 'scripts' / 'build-version.sh')
+            for helper_name in (
+                'safe-rm-tree.sh',
+                'check-no-git-tree.sh',
+                'cll-owned-dir.sh',
+                'stage-comparison-tree.py',
+                'build-version.sh',
+            ):
+                shutil.copy2(ROOT / 'scripts' / helper_name, caller / 'scripts' / helper_name)
             shutil.copy2(ROOT / '.env', caller / '.env')
             subprocess.run(['git', '-C', str(caller), 'add', '.env', 'scripts'],
                            env=git_env, check=True)
@@ -1536,12 +1545,14 @@ class LocalDiffUnitTests(unittest.TestCase):
                 env=git_env, check=True,
             )
             shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
-            shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
-                         caller / 'scripts' / 'safe-rm-tree.sh')
-            shutil.copy2(ROOT / 'scripts' / 'check-no-git-tree.sh',
-                         caller / 'scripts' / 'check-no-git-tree.sh')
-            shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
-                         caller / 'scripts' / 'build-version.sh')
+            for helper_name in (
+                'safe-rm-tree.sh',
+                'check-no-git-tree.sh',
+                'cll-owned-dir.sh',
+                'stage-comparison-tree.py',
+                'build-version.sh',
+            ):
+                shutil.copy2(ROOT / 'scripts' / helper_name, caller / 'scripts' / helper_name)
             shutil.copy2(ROOT / '.env', caller / '.env')
             subprocess.run(['git', '-C', str(caller), 'add', '.env', 'scripts'],
                            env=git_env, check=True)
@@ -2255,12 +2266,14 @@ class LocalDiffUnitTests(unittest.TestCase):
             subprocess.run(['git', 'init', '-q', '-b', 'main', str(caller)],
                            env=git_env, check=True)
             shutil.copy2(diff_upstream, caller / 'scripts' / 'diff_upstream')
-            shutil.copy2(ROOT / 'scripts' / 'safe-rm-tree.sh',
-                         caller / 'scripts' / 'safe-rm-tree.sh')
-            shutil.copy2(ROOT / 'scripts' / 'check-no-git-tree.sh',
-                         caller / 'scripts' / 'check-no-git-tree.sh')
-            shutil.copy2(ROOT / 'scripts' / 'build-version.sh',
-                         caller / 'scripts' / 'build-version.sh')
+            for helper_name in (
+                'safe-rm-tree.sh',
+                'check-no-git-tree.sh',
+                'cll-owned-dir.sh',
+                'stage-comparison-tree.py',
+                'build-version.sh',
+            ):
+                shutil.copy2(ROOT / 'scripts' / helper_name, caller / 'scripts' / helper_name)
             shutil.copy2(ROOT / '.env', caller / '.env')
             (caller / 'chapters' / '01.xml').write_text('<chapter><para>seed</para></chapter>\n', encoding='utf-8')
             subprocess.run(['git', '-C', str(caller), 'add', '.env', 'scripts', 'chapters'],
@@ -2336,6 +2349,751 @@ class LocalDiffUnitTests(unittest.TestCase):
                 self.assertIn('nested-store', res_bare.stderr)
                 self._assert_bare_repo_intact(
                     bare_info, f'nested bare at build/{slot_name}/{nested_rel}',
+                )
+
+    def _make_explicit_bare_gitconfig(self, work: Path) -> Path:
+        cfg = work / 'gitconfig-explicit-bare'
+        cfg.write_text('[safe]\n\tbareRepository = explicit\n', encoding='utf-8')
+        return cfg
+
+    def _make_caller_for_diff_upstream(self, work: Path, name: str) -> Path:
+        git_env = _clean_git_env()
+        git_env.update({
+            'GIT_AUTHOR_NAME': 'Test Bot',
+            'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+            'GIT_COMMITTER_NAME': 'Test Bot',
+            'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+        })
+        caller = work / name
+        (caller / 'scripts').mkdir(parents=True)
+        (caller / 'chapters').mkdir(parents=True)
+        subprocess.run(['git', 'init', '-q', '-b', 'main', str(caller)],
+                       env=git_env, check=True)
+        for helper_name in (
+            'diff_upstream',
+            'safe-rm-tree.sh',
+            'check-no-git-tree.sh',
+            'cll-owned-dir.sh',
+            'stage-comparison-tree.py',
+            'build-version.sh',
+        ):
+            shutil.copy2(ROOT / 'scripts' / helper_name, caller / 'scripts' / helper_name)
+        shutil.copy2(ROOT / '.env', caller / '.env')
+        (caller / 'cll_build').write_text('#!/bin/bash\nexit 0\n', encoding='utf-8')
+        (caller / 'cll_build').chmod(0o755)
+        (caller / 'chapters' / '01.xml').write_text(
+            '<chapter><para>seed</para></chapter>\n', encoding='utf-8',
+        )
+        subprocess.run(
+            ['git', '-C', str(caller), 'add', '.env', 'cll_build', 'scripts', 'chapters'],
+            env=git_env, check=True,
+        )
+        subprocess.run(['git', '-C', str(caller), 'commit', '-q', '-m', 'c1'],
+                       env=git_env, check=True)
+        return caller
+
+    def test_e1_git_stores_explicit_bare_and_separate_git_dir_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            explicit_cfg = self._make_explicit_bare_gitconfig(work)
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+            env['GIT_CONFIG_GLOBAL'] = str(explicit_cfg)
+
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated failure" >&2\nexit 7\n'
+
+            for mode_idx, (mode_label, stub_body) in enumerate((
+                ('pass-path', orig_stub),
+                ('fail-path', failing_stub),
+            )):
+                (ctx['new_tree'] / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+                for marked in (False, True):
+                    # 1a. diff_official: bare clone under safe.bareRepository=explicit.
+                    bdir_bare = work / f'e1-off-bare-{mode_idx}-{int(marked)}'
+                    shutil.copytree(ctx['builddir'], bdir_bare)
+                    slot_dir = bdir_bare / 'diff_from_official'
+                    slot_dir.mkdir(parents=True)
+                    if marked:
+                        (slot_dir / '.cll-generated').write_text(
+                            'generated-by=scripts/diff_official\n', encoding='utf-8',
+                        )
+                    store_bare = slot_dir / 'archive' / 'store'
+                    store_bare.parent.mkdir(parents=True)
+                    subprocess.run(
+                        ['git', 'clone', '-q', '--bare', str(ctx['repo']), str(store_bare)],
+                        env=git_env, check=True,
+                    )
+                    bare_snap = self._snapshot_git_repo(store_bare)
+                    res_b = subprocess.run(
+                        ['bash', str(DIFF_OFFICIAL),
+                         '--repo', str(ctx['repo']),
+                         '--new-tree', str(ctx['new_tree']),
+                         '--builddir', str(bdir_bare)],
+                        env=env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(res_b.returncode, 0, f'{mode_label} marked={marked}')
+                    self.assertIn('diff_from_official', res_b.stderr)
+                    self.assertIn('move or delete', res_b.stderr)
+                    self.assertEqual(self._snapshot_git_repo(store_bare), bare_snap)
+
+                    # 1b. diff_official: --separate-git-dir store with outside checkout + staged file.
+                    bdir_sep = work / f'e1-off-sep-{mode_idx}-{int(marked)}'
+                    shutil.copytree(ctx['builddir'], bdir_sep)
+                    slot_sep = bdir_sep / 'diff_from_official'
+                    slot_sep.mkdir(parents=True)
+                    if marked:
+                        (slot_sep / '.cll-generated').write_text(
+                            'generated-by=scripts/diff_official\n', encoding='utf-8',
+                        )
+                    store_sep = slot_sep / 'archive' / 'store'
+                    store_sep.parent.mkdir(parents=True)
+                    outside_wt = work / f'e1-outside-wt-{mode_idx}-{int(marked)}'
+                    subprocess.run(
+                        ['git', 'clone', '-q', f'--separate-git-dir={store_sep}',
+                         str(ctx['repo']), str(outside_wt)],
+                        env=git_env, check=True,
+                    )
+                    (outside_wt / 'staged-e1.txt').write_text('keep\n', encoding='utf-8')
+                    subprocess.run(['git', '-C', str(outside_wt), 'add', 'staged-e1.txt'],
+                                   env=git_env, check=True)
+                    sep_snap = self._snapshot_git_repo(store_sep)
+                    res_s = subprocess.run(
+                        ['bash', str(DIFF_OFFICIAL),
+                         '--repo', str(ctx['repo']),
+                         '--new-tree', str(ctx['new_tree']),
+                         '--builddir', str(bdir_sep)],
+                        env=env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(res_s.returncode, 0)
+                    self.assertIn('diff_from_official', res_s.stderr)
+                    self.assertIn('move or delete', res_s.stderr)
+                    self.assertEqual(self._snapshot_git_repo(store_sep), sep_snap)
+                    st_check = subprocess.run(
+                        ['git', '-C', str(outside_wt), 'status', '--porcelain'],
+                        env=git_env, check=True, capture_output=True, text=True,
+                    )
+                    self.assertIn('A  staged-e1.txt', st_check.stdout)
+
+            (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+            (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+            # 2. diff_upstream: explicit-bare and --separate-git-dir under xhtml_no_chunks/archive/store
+            #    (marked and unmarked) and cll.xml/store, on passing and failing container runs.
+            upstream_src = work / 'e1-upstream-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UP').write_text('u\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UP'], env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'u'],
+                           env=git_env, check=True)
+            caller = self._make_caller_for_diff_upstream(work, 'e1-up-caller')
+
+            for eng_idx, eng_rc in enumerate((0, 9)):
+                stub_eng = work / f'e1-podman-{eng_idx}'
+                stub_eng.write_text(
+                    '#!/bin/bash\n'
+                    'if [ "${1:-}" = "--version" ]; then echo "podman version 99"; exit 0; fi\n'
+                    'if [ "${1:-}" = "info" ] || [ "${1:-}" = "image" ] || [ "${1:-}" = "inspect" ]; then exit 0; fi\n'
+                    f'exit {eng_rc}\n',
+                    encoding='utf-8',
+                )
+                stub_eng.chmod(0o755)
+                up_env = dict(env, CONTAINER_BIN=str(stub_eng))
+
+                for slot_idx, (slot_rel, mark_slot, store_kind) in enumerate((
+                    ('xhtml_no_chunks', True, 'bare'),
+                    ('xhtml_no_chunks', False, 'sep'),
+                    ('cll.xml', False, 'bare'),
+                    ('cll.xml', False, 'sep'),
+                )):
+                    ext_b = work / f'e1-up-build-{eng_idx}-{slot_idx}'
+                    ext_b.mkdir()
+                    if (caller / 'build').is_symlink() or (caller / 'build').exists():
+                        (caller / 'build').unlink()
+                    (caller / 'build').symlink_to(ext_b)
+                    slot_p = ext_b / slot_rel
+                    slot_p.mkdir(parents=True)
+                    if mark_slot:
+                        (slot_p / '.cll-generated').write_text(
+                            'generated-by=scripts/Makefile\n', encoding='utf-8',
+                        )
+                    store_p = slot_p / 'archive' / 'store'
+                    store_p.parent.mkdir(parents=True)
+                    out_wt = None
+                    if store_kind == 'bare':
+                        subprocess.run(
+                            ['git', 'clone', '-q', '--bare', str(upstream_src), str(store_p)],
+                            env=git_env, check=True,
+                        )
+                    else:
+                        out_wt = work / f'e1-up-outwt-{eng_idx}-{slot_idx}'
+                        subprocess.run(
+                            ['git', 'clone', '-q', f'--separate-git-dir={store_p}',
+                             str(upstream_src), str(out_wt)],
+                            env=git_env, check=True,
+                        )
+                        (out_wt / 's.txt').write_text('s\n', encoding='utf-8')
+                        subprocess.run(['git', '-C', str(out_wt), 'add', 's.txt'],
+                                       env=git_env, check=True)
+                    snap_before = self._snapshot_git_repo(store_p)
+                    res_up = subprocess.run(
+                        ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                         '-u', str(upstream_src), '-r', 'main'],
+                        cwd=caller, env=up_env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(res_up.returncode, 0)
+                    self.assertIn(slot_rel, res_up.stderr)
+                    self.assertIn('move or delete', res_up.stderr)
+                    self.assertEqual(self._snapshot_git_repo(store_p), snap_before)
+                    if out_wt is not None:
+                        st = subprocess.run(
+                            ['git', '-C', str(out_wt), 'status', '--porcelain'],
+                            env=git_env, check=True, capture_output=True, text=True,
+                        )
+                        self.assertIn('A  s.txt', st.stdout)
+
+    def test_e2_linked_chapter_file_folder_and_host_tools_overlap_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            orig_chap_bytes = (ctx['new_tree'] / 'chapters' / '01.xml').read_bytes()
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated failure" >&2\nexit 7\n'
+
+            for mode_idx, (mode_label, stub_body) in enumerate((
+                ('pass-path', orig_stub),
+                ('fail-path', failing_stub),
+            )):
+                # 1. chapters/01.xml linked into owned build/draft/my-edit.xml and build/diff_from_uncll/my-edit.xml.
+                nt1 = work / f'e2-nt-file-{mode_idx}'
+                shutil.copytree(ctx['new_tree'], nt1)
+                (nt1 / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (nt1 / 'cll_build').chmod(0o755)
+                bdir1 = work / f'e2-bdir-file-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir1)
+                for slot_name in ('draft', 'diff_from_uncll'):
+                    (bdir1 / slot_name).mkdir(parents=True)
+                    (bdir1 / slot_name / '.cll-generated').write_text(
+                        'generated-by=scripts/diff_official\n', encoding='utf-8',
+                    )
+                target_file = bdir1 / 'draft' / 'my-edit.xml'
+                target_file.write_bytes(orig_chap_bytes)
+                (nt1 / 'chapters' / '01.xml').unlink()
+                (nt1 / 'chapters' / '01.xml').symlink_to(target_file)
+
+                res_only = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(nt1),
+                     '--builddir', str(bdir1),
+                     '--only', 'v1.3.7', 'draft', 'draft'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_only.returncode, 0, mode_label)
+                self.assertIn('draft', res_only.stderr)
+                self.assertEqual(target_file.read_bytes(), orig_chap_bytes)
+
+                # Sibling output name succeeds on the passing render path and preserves target_file.
+                if mode_label == 'pass-path':
+                    res_sib = subprocess.run(
+                        ['bash', str(DIFF_OFFICIAL),
+                         '--repo', str(ctx['repo']),
+                         '--new-tree', str(nt1),
+                         '--builddir', str(bdir1),
+                         '--only', 'v1.3.7', 'sibling', 'draft'],
+                        env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(res_sib.returncode, 0, res_sib.stdout + '\n' + res_sib.stderr)
+                    self.assertEqual(target_file.read_bytes(), orig_chap_bytes)
+
+                target_uncll = bdir1 / 'diff_from_uncll' / 'my-edit.xml'
+                target_uncll.write_bytes(orig_chap_bytes)
+                (nt1 / 'chapters' / '01.xml').unlink()
+                (nt1 / 'chapters' / '01.xml').symlink_to(target_uncll)
+                res_def = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(nt1),
+                     '--builddir', str(bdir1)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_def.returncode, 0, mode_label)
+                self.assertIn('diff_from_uncll', res_def.stderr)
+                self.assertEqual(target_uncll.read_bytes(), orig_chap_bytes)
+
+                # 2. Entire chapters/ folder of new tree or old tree linked into output folder.
+                nt2 = work / f'e2-nt-dir-{mode_idx}'
+                shutil.copytree(ctx['new_tree'], nt2)
+                (nt2 / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (nt2 / 'cll_build').chmod(0o755)
+                bdir2 = work / f'e2-bdir-dir-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir2)
+                (bdir2 / 'draft').mkdir(parents=True)
+                (bdir2 / 'draft' / '.cll-generated').write_text(
+                    'generated-by=scripts/diff_official\n', encoding='utf-8',
+                )
+                linked_chaps = bdir2 / 'draft' / 'chapters-store'
+                shutil.move(str(nt2 / 'chapters'), str(linked_chaps))
+                (nt2 / 'chapters').symlink_to(linked_chaps)
+                res_new_chaps = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(nt2),
+                     '--builddir', str(bdir2),
+                     '--only', 'v1.3.7', 'draft', 'draft'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_new_chaps.returncode, 0, mode_label)
+                self.assertIn('draft', res_new_chaps.stderr)
+                self.assertEqual((linked_chaps / '01.xml').read_bytes(), orig_chap_bytes)
+
+                old_dir = work / f'e2-old-dir-{mode_idx}'
+                shutil.copytree(ctx['new_tree'], old_dir)
+                old_chaps = bdir2 / 'draft' / 'old-chapters-store'
+                shutil.move(str(old_dir / 'chapters'), str(old_chaps))
+                (old_dir / 'chapters').symlink_to(old_chaps)
+                nt_clean = work / f'e2-nt-clean-{mode_idx}'
+                shutil.copytree(ctx['new_tree'], nt_clean)
+                (nt_clean / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (nt_clean / 'cll_build').chmod(0o755)
+                res_old_chaps = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(nt_clean),
+                     '--builddir', str(bdir2),
+                     '--only', str(old_dir), 'draft', 'draft'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_old_chaps.returncode, 0, mode_label)
+                self.assertIn('draft', res_old_chaps.stderr)
+                self.assertEqual((old_chaps / '01.xml').read_bytes(), orig_chap_bytes)
+
+            # 3. diff_upstream: host CLL_DIFF_TOOLS_DIR under owned build/xhtml_no_chunks.
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+            upstream_src = work / 'e2-up-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / 'UP').write_text('u\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', 'UP'], env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'u'],
+                           env=git_env, check=True)
+            caller = self._make_caller_for_diff_upstream(work, 'e2-up-caller')
+            for eng_idx, eng_rc in enumerate((0, 9)):
+                stub_eng = work / f'e2-podman-{eng_idx}'
+                stub_eng.write_text(
+                    '#!/bin/bash\n'
+                    'if [ "${1:-}" = "--version" ]; then echo "podman version 99"; exit 0; fi\n'
+                    'if [ "${1:-}" = "info" ] || [ "${1:-}" = "image" ] || [ "${1:-}" = "inspect" ]; then exit 0; fi\n'
+                    f'exit {eng_rc}\n',
+                    encoding='utf-8',
+                )
+                stub_eng.chmod(0o755)
+                ext_b = work / f'e2-up-build-{eng_idx}'
+                (ext_b / 'xhtml_no_chunks').mkdir(parents=True)
+                (ext_b / 'xhtml_no_chunks' / '.cll-generated').write_text(
+                    'generated-by=scripts/Makefile\n', encoding='utf-8',
+                )
+                tools_in_slot = ext_b / 'xhtml_no_chunks' / 'my-tools'
+                tools_in_slot.mkdir()
+                for fname in ('docbook-diff.py', 'docbook-diff-gloss.rb',
+                              'docbook-diff.xsl', 'docbook-diff-html5.xsl',
+                              'docbook-diff-style.xsl'):
+                    (tools_in_slot / fname).write_text(f'# {fname}\n', encoding='utf-8')
+                if (caller / 'build').is_symlink() or (caller / 'build').exists():
+                    (caller / 'build').unlink()
+                (caller / 'build').symlink_to(ext_b)
+                up_env = dict(
+                    env,
+                    CONTAINER_BIN=str(stub_eng),
+                    CLL_DIFF_TOOLS_DIR=str(caller / 'build' / 'xhtml_no_chunks' / 'my-tools'),
+                )
+                res_tools = subprocess.run(
+                    ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                     '-u', str(upstream_src), '-r', 'main'],
+                    cwd=caller, env=up_env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_tools.returncode, 0)
+                self.assertIn('xhtml_no_chunks', res_tools.stderr)
+                self.assertIn('CLL_DIFF_TOOLS_DIR', res_tools.stderr)
+                self.assertTrue((tools_in_slot / 'docbook-diff.py').is_file())
+
+    def test_e3_diff_upstream_ownership_and_clean_cache_reuse(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            explicit_cfg = self._make_explicit_bare_gitconfig(work)
+            git_env = _clean_git_env()
+            git_env.update({
+                'GIT_AUTHOR_NAME': 'Test Bot',
+                'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                'GIT_COMMITTER_NAME': 'Test Bot',
+                'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+            })
+
+            upstream_src = work / 'e3-upstream-remote'
+            upstream_src.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(upstream_src)],
+                           env=git_env, check=True)
+            (upstream_src / '.gitignore').write_text('/build/\n', encoding='utf-8')
+            (upstream_src / 'UP').write_text('upstream-v1\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(upstream_src), 'add', '.gitignore', 'UP'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(upstream_src), 'commit', '-q', '-m', 'u1'],
+                           env=git_env, check=True)
+
+            other_remote = work / 'e3-other-remote'
+            other_remote.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(other_remote)],
+                           env=git_env, check=True)
+            (other_remote / 'OTHER').write_text('other\n', encoding='utf-8')
+            subprocess.run(['git', '-C', str(other_remote), 'add', 'OTHER'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(other_remote), 'commit', '-q', '-m', 'o1'],
+                           env=git_env, check=True)
+
+            caller = self._make_caller_for_diff_upstream(work, 'e3-caller')
+
+            def make_engine(idx: int, pass_run: bool) -> Path:
+                eng = work / f'e3-engine-{idx}'
+                if pass_run:
+                    eng.write_text(
+                        '#!/bin/bash\n'
+                        'if [ "${1:-}" = "--version" ]; then echo "podman version 99"; exit 0; fi\n'
+                        'if [ "${1:-}" = "info" ] || [ "${1:-}" = "image" ] || [ "${1:-}" = "inspect" ]; then exit 0; fi\n'
+                        'cmd="${*: -1}"\n'
+                        'case "$cmd" in\n'
+                        '  *"cll_build -n -T xhtml_nochunks"*)\n'
+                        '    mkdir -p build/xhtml_no_chunks\n'
+                        '    printf "generated-by=scripts/Makefile\\n" > build/xhtml_no_chunks/.cll-generated\n'
+                        '    printf "<html><body/></html>\\n" > build/xhtml_no_chunks/index.html\n'
+                        '    touch build/xhtml_no_chunks.done\n'
+                        '    exit 0 ;;\n'
+                        '  *"diff_official --only"*)\n'
+                        '    mkdir -p build/diff_from_upstream\n'
+                        '    printf "generated-by=scripts/diff_official\\n" > build/diff_from_upstream/.cll-generated\n'
+                        '    printf "<html><body>d</body></html>\\n" > build/diff_from_upstream/difference.html\n'
+                        '    printf "<html><body>p</body></html>\\n" > build/diff_from_upstream/difference_prefixed.html\n'
+                        '    exit 0 ;;\n'
+                        'esac\n'
+                        'exit 0\n',
+                        encoding='utf-8',
+                    )
+                else:
+                    eng.write_text(
+                        '#!/bin/bash\n'
+                        'if [ "${1:-}" = "--version" ]; then echo "podman version 99"; exit 0; fi\n'
+                        'if [ "${1:-}" = "info" ] || [ "${1:-}" = "image" ] || [ "${1:-}" = "inspect" ]; then exit 0; fi\n'
+                        'exit 9\n',
+                        encoding='utf-8',
+                    )
+                eng.chmod(0o755)
+                return eng
+
+            # 1. Pre-existing independent clone at build/upstream-tree (staged + untracked + unrelated origin).
+            for mode_idx, pass_run in enumerate((True, False)):
+                ext_b = work / f'e3-indep-build-{mode_idx}'
+                ext_b.mkdir()
+                if (caller / 'build').is_symlink() or (caller / 'build').exists():
+                    (caller / 'build').unlink()
+                (caller / 'build').symlink_to(ext_b)
+                indep = ext_b / 'upstream-tree'
+                subprocess.run(['git', 'clone', '-q', str(other_remote), str(indep)],
+                               env=git_env, check=True)
+                (indep / 'staged.txt').write_text('staged\n', encoding='utf-8')
+                subprocess.run(['git', '-C', str(indep), 'add', 'staged.txt'],
+                               env=git_env, check=True)
+                (indep / 'untracked.txt').write_text('untracked\n', encoding='utf-8')
+                snap_before = self._snapshot_git_repo(indep)
+                origin_before = subprocess.run(
+                    ['git', '-C', str(indep), 'remote', 'get-url', 'origin'],
+                    env=git_env, check=True, capture_output=True, text=True,
+                ).stdout.strip()
+                eng = make_engine(mode_idx, pass_run)
+                run_env = _clean_git_env()
+                run_env['CONTAINER_BIN'] = str(eng)
+                run_env['GIT_CONFIG_GLOBAL'] = str(explicit_cfg)
+                res_indep = subprocess.run(
+                    ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                     '-u', str(upstream_src), '-r', 'main'],
+                    cwd=caller, env=run_env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_indep.returncode, 0)
+                self.assertIn('upstream-tree', res_indep.stderr)
+                self.assertIn('move or delete', res_indep.stderr)
+                self.assertEqual(self._snapshot_git_repo(indep), snap_before)
+                self.assertEqual(
+                    subprocess.run(
+                        ['git', '-C', str(indep), 'remote', 'get-url', 'origin'],
+                        env=git_env, check=True, capture_output=True, text=True,
+                    ).stdout.strip(),
+                    origin_before,
+                )
+                self.assertTrue((indep / 'staged.txt').is_file())
+                self.assertTrue((indep / 'untracked.txt').is_file())
+
+            # 2. Script creates its own cache, reuses it cleanly when untouched, and refuses
+            #    dirty state, unexpected remote, or nested ordinary/bare clones (on pass + fail paths).
+            ext_cache = work / 'e3-owned-cache-build'
+            ext_cache.mkdir()
+            (caller / 'build').unlink()
+            (caller / 'build').symlink_to(ext_cache)
+            pass_eng = make_engine(10, True)
+            fail_eng = make_engine(11, False)
+            base_up_env = _clean_git_env()
+            base_up_env['GIT_CONFIG_GLOBAL'] = str(explicit_cfg)
+
+            res_init = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=dict(base_up_env, CONTAINER_BIN=str(pass_eng)),
+                capture_output=True, text=True,
+            )
+            self.assertEqual(res_init.returncode, 0, res_init.stdout + '\n' + res_init.stderr)
+            cache_dir = ext_cache / 'upstream-tree'
+            self.assertTrue((cache_dir / '.cll-generated').is_file())
+
+            # Clean reuse succeeds.
+            res_reuse = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(upstream_src), '-r', 'main'],
+                cwd=caller, env=dict(base_up_env, CONTAINER_BIN=str(pass_eng)),
+                capture_output=True, text=True,
+            )
+            self.assertEqual(res_reuse.returncode, 0, res_reuse.stdout + '\n' + res_reuse.stderr)
+
+            # Different -u remote is refused without repointing origin.
+            res_bad_remote = subprocess.run(
+                ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                 '-u', str(other_remote), '-r', 'main'],
+                cwd=caller, env=dict(base_up_env, CONTAINER_BIN=str(pass_eng)),
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_bad_remote.returncode, 0)
+            self.assertIn('remote origin', res_bad_remote.stderr)
+
+            # Nested ordinary clone and nested explicit-bare clone (even inside ignored build/)
+            # inside the script's own cache are refused and preserved on both pass and fail paths.
+            nested_ord = cache_dir / 'nested-ordinary'
+            subprocess.run(['git', 'clone', '-q', str(other_remote), str(nested_ord)],
+                           env=git_env, check=True)
+            nested_bare = cache_dir / 'build' / 'nested-bare.git'
+            nested_bare.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(['git', 'clone', '-q', '--bare', str(other_remote), str(nested_bare)],
+                           env=git_env, check=True)
+            ord_snap = self._snapshot_git_repo(nested_ord)
+            bare_snap = self._snapshot_git_repo(nested_bare)
+            for eng in (pass_eng, fail_eng):
+                res_nested = subprocess.run(
+                    ['bash', str(caller / 'scripts' / 'diff_upstream'),
+                     '-u', str(upstream_src), '-r', 'main'],
+                    cwd=caller, env=dict(base_up_env, CONTAINER_BIN=str(eng)),
+                    capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_nested.returncode, 0)
+                self.assertIn('upstream', res_nested.stderr)
+                self.assertIn('move or delete', res_nested.stderr)
+                self.assertEqual(self._snapshot_git_repo(nested_ord), ord_snap)
+                self.assertEqual(self._snapshot_git_repo(nested_bare), bare_snap)
+
+    def test_e4_and_e5_explicit_bare_fetch_and_tools_output_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            explicit_cfg = self._make_explicit_bare_gitconfig(work)
+            git_env = _clean_git_env()
+
+            main_only = work / 'e4-main-only'
+            subprocess.run(
+                ['git', 'clone', '-q', '--no-local', '--single-branch', '-b', 'main',
+                 str(ctx['repo']), str(main_only)],
+                env=git_env, check=True,
+            )
+            before_clone = self._snapshot_git_repo(main_only)
+
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+            env['GIT_CONFIG_GLOBAL'] = str(explicit_cfg)
+
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated render failure" >&2\nexit 7\n'
+
+            # E4 passing path: main-only fallback fetch under safe.bareRepository=explicit.
+            bdir_e4_pass = work / 'e4-bdir-pass'
+            shutil.copytree(ctx['builddir'], bdir_e4_pass)
+            res_e4_pass = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(main_only),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_e4_pass)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_e4_pass.returncode, 0,
+                             res_e4_pass.stdout + '\n' + res_e4_pass.stderr)
+            self.assertEqual(self._snapshot_git_repo(main_only), before_clone)
+
+            # E5 passing path: --only v1.3.7 tools old and --only v1.3.7 git-fetch old.
+            for out_slot in ('tools', 'git-fetch'):
+                res_e5_pass = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_e4_pass),
+                     '--only', 'v1.3.7', out_slot, 'old'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertEqual(res_e5_pass.returncode, 0,
+                                 res_e5_pass.stdout + '\n' + res_e5_pass.stderr)
+                self.assertTrue((bdir_e4_pass / out_slot / 'difference.html').is_file())
+                self.assertTrue((bdir_e4_pass / out_slot / '.cll-generated').is_file())
+
+            # E4 & E5 failing render path.
+            try:
+                (ctx['new_tree'] / 'cll_build').write_text(failing_stub, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+                bdir_e4_fail = work / 'e4-bdir-fail'
+                shutil.copytree(ctx['builddir'], bdir_e4_fail)
+                res_e4_fail = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(main_only),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_e4_fail)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_e4_fail.returncode, 0)
+                self.assertIn('simulated render failure', res_e4_fail.stderr)
+                self.assertEqual(self._snapshot_git_repo(main_only), before_clone)
+
+                res_e5_fail = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_e4_fail),
+                     '--only', 'v1.3.7', 'tools', 'old'],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_e5_fail.returncode, 0)
+                self.assertNotIn('No such file or directory', res_e5_fail.stderr)
+                self.assertIn('simulated render failure', res_e5_fail.stderr)
+            finally:
+                (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+    def test_ownership_markers_refuse_unmarked_and_upgrade_legacy_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+
+            orig_stub = (ctx['new_tree'] / 'cll_build').read_text(encoding='utf-8')
+            failing_stub = '#!/bin/bash\necho "simulated failure" >&2\nexit 7\n'
+
+            # 1. Unmarked output folders with unexpected files, subdirectories, or empty
+            #    are refused on both passing and failing render paths.
+            for mode_idx, stub_body in enumerate((orig_stub, failing_stub)):
+                (ctx['new_tree'] / 'cll_build').write_text(stub_body, encoding='utf-8')
+                (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+                bdir_unexp = work / f'own-unexp-{mode_idx}'
+                shutil.copytree(ctx['builddir'], bdir_unexp)
+                unmarked = bdir_unexp / 'diff_from_official'
+                unmarked.mkdir()
+                (unmarked / 'difference.html').write_text('<html/>', encoding='utf-8')
+                (unmarked / 'my-notes.txt').write_text('keep me\n', encoding='utf-8')
+                res_unexp = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL),
+                     '--repo', str(ctx['repo']),
+                     '--new-tree', str(ctx['new_tree']),
+                     '--builddir', str(bdir_unexp)],
+                    env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_unexp.returncode, 0)
+                self.assertIn('diff_from_official', res_unexp.stderr)
+                self.assertIn('my-notes.txt', res_unexp.stderr)
+                self.assertIn('move or delete', res_unexp.stderr)
+                self.assertEqual((unmarked / 'my-notes.txt').read_text(encoding='utf-8'), 'keep me\n')
+
+            (ctx['new_tree'] / 'cll_build').write_text(orig_stub, encoding='utf-8')
+            (ctx['new_tree'] / 'cll_build').chmod(0o755)
+
+            # 2. Unmarked legacy old-writer output folder (.html and .pdf regular files only)
+            #    clears cleanly on upgrade, writes .cll-generated, and clears again on run 2.
+            bdir_leg = work / 'own-legacy-upgrade'
+            shutil.copytree(ctx['builddir'], bdir_leg)
+            for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                sdir = bdir_leg / slot
+                sdir.mkdir()
+                (sdir / 'difference.html').write_text('<html>old</html>\n', encoding='utf-8')
+                (sdir / 'difference_prefixed.html').write_text('<html>oldp</html>\n', encoding='utf-8')
+                (sdir / 'cll_difference.pdf').write_text('%PDF-old\n', encoding='utf-8')
+                (sdir / 'cll_difference_prefixed.pdf').write_text('%PDF-oldp\n', encoding='utf-8')
+
+            res_upg = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_leg)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_upg.returncode, 0, res_upg.stdout + '\n' + res_upg.stderr)
+            for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                sdir = bdir_leg / slot
+                self.assertEqual(
+                    sorted(p.name for p in sdir.iterdir()),
+                    ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
+                )
+                self.assertIn(
+                    'generated-by=scripts/diff_official',
+                    (sdir / '.cll-generated').read_text(encoding='utf-8'),
+                )
+                (sdir / 'extra-stale.txt').write_text('stale\n', encoding='utf-8')
+
+            res_run2 = subprocess.run(
+                ['bash', str(DIFF_OFFICIAL),
+                 '--repo', str(ctx['repo']),
+                 '--new-tree', str(ctx['new_tree']),
+                 '--builddir', str(bdir_leg)],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_run2.returncode, 0, res_run2.stdout + '\n' + res_run2.stderr)
+            for slot in ('diff_from_official', 'diff_from_uncll', 'diff_from_previous'):
+                self.assertEqual(
+                    sorted(p.name for p in (bdir_leg / slot).iterdir()),
+                    ['.cll-generated', 'difference.html', 'difference_prefixed.html'],
                 )
 
     def test_duplicate_or_malformed_version_assignments_fail_cleanly(self):

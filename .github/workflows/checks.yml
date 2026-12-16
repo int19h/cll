@@ -419,6 +419,8 @@ jobs:
           bash -n run_typst_container.sh
           bash -n run_context_container.sh
           bash -n scripts/build_context.sh
+          bash -n scripts/check-no-git-tree.sh
+          bash -n scripts/cll-owned-dir.sh
           bash -n scripts/container-names.sh
           bash -n scripts/diff_official
           bash -n scripts/diff_upstream

@@ -13,8 +13,12 @@
 #   -P  also render the diff to PDF with Prince (inside the container)
 #
 # Outputs land in build/diff_from_upstream/: difference.html,
-# difference_prefixed.html (and cll_difference*.pdf with -P). The upstream
-# checkout is kept in build/upstream-tree/ and reused across runs.
+# difference_prefixed.html, .cll-generated (and cll_difference*.pdf with -P).
+# The upstream checkout is kept in build/upstream-tree/ with a .cll-generated
+# ownership marker and reused across runs only when that marker is present,
+# its origin remote matches -u, and git status --porcelain --ignored is clean.
+# Any pre-existing unmarked directory at build/upstream-tree/ or at a cleared
+# build slot is refused rather than adopted or overwritten.
 #
 # Run from the repository root. Requires podman (preferred) or docker;
 # the book build and comparison render run inside the lojban/cll_build:latest
@@ -42,6 +46,8 @@ dir="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)" || exit 1
 cd "$dir" || exit 1
 safe_rm_tree="scripts/safe-rm-tree.sh"
 check_no_git_tree="scripts/check-no-git-tree.sh"
+owned_dir_helper="scripts/cll-owned-dir.sh"
+stage_helper="scripts/stage-comparison-tree.py"
 
 upstream_url="https://github.com/lojban/cll.git"
 upstream_ref="docbook-prince"
@@ -53,7 +59,7 @@ do
     u) upstream_url="$OPTARG";;
     r) upstream_ref="$OPTARG";;
     P) pdf="yes";;
-    [?h]) sed -n '3,22p' "$0"; exit 1;;
+    [?h]) sed -n '3,26p' "$0"; exit 1;;
   esac
 done
 
@@ -96,16 +102,46 @@ while [ "$_bdir_anc" != "/" ]; do
 done
 unset _bdir_anc
 
-assert_safe_build_slot() { # <name-under-build>
-  local slot_name="$1" check_err=""
-  check_err="$("$check_no_git_tree" --label "build path" "$build_dir/$slot_name" 2>&1)" \
+diff_tools_dir=""
+if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ]; then
+  [ -d "$CLL_DIFF_TOOLS_DIR" ] || die "CLL_DIFF_TOOLS_DIR is not a directory: $CLL_DIFF_TOOLS_DIR"
+  diff_tools_dir="$(realpath -- "$CLL_DIFF_TOOLS_DIR" && printf .)" || die "cannot resolve CLL_DIFF_TOOLS_DIR"
+  diff_tools_dir=${diff_tools_dir%$'\n.'}
+  case "$diff_tools_dir" in
+    *[[:space:]]*|*:*) die "CLL_DIFF_TOOLS_DIR path must not contain whitespace or colons: $diff_tools_dir" ;;
+  esac
+fi
+
+verify_upstream_build_slots() {
+  local check_err="" _fslot
+  check_err="$("$owned_dir_helper" check --label "build path" \
+    --owner scripts/Makefile --owner scripts/diff_upstream \
+    "$build_dir/xhtml_no_chunks" 2>&1)" \
+    || die "$check_err"
+  check_err="$("$owned_dir_helper" check --label "output path" \
+    --allow-legacy-diff-output \
+    --owner scripts/diff_official --owner scripts/diff_upstream \
+    "$build_dir/diff_from_upstream" 2>&1)" \
+    || die "$check_err"
+  for _fslot in xhtml_no_chunks.done cll.xml cll_processed_xhtml.xml; do
+    check_err="$("$owned_dir_helper" check-file-slot --label "build file slot" \
+      "$build_dir/$_fslot" 2>&1)" \
+      || die "$check_err"
+  done
+  check_err="$(python3 "$stage_helper" check-overlap \
+    --caller "scripts/diff_upstream" \
+    --new-tree "$dir" \
+    ${diff_tools_dir:+--tools-dir "$diff_tools_dir"} \
+    --clear "$build_dir/xhtml_no_chunks" \
+    --clear "$build_dir/xhtml_no_chunks.done" \
+    --clear "$build_dir/cll.xml" \
+    --clear "$build_dir/cll_processed_xhtml.xml" \
+    --clear "$build_dir/diff_from_upstream" \
+    --clear "$build_dir/upstream-tree" 2>&1)" \
     || die "$check_err"
 }
 
-for _slot in xhtml_no_chunks xhtml_no_chunks.done cll.xml cll_processed_xhtml.xml diff_from_upstream; do
-  assert_safe_build_slot "$_slot"
-done
-unset _slot
+verify_upstream_build_slots
 mounts=(-v "$dir:$dir" -v "$build_dir:$build_dir")
 if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
   && [ -n "$git_common_dir" ]; then
@@ -123,13 +159,7 @@ if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
 fi
 build_version="$("$dir/scripts/build-version.sh")" || die "cannot determine build version"
 env_args=(-e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache -e CLL_BUILD_VERSION="$build_version")
-if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ]; then
-  [ -d "$CLL_DIFF_TOOLS_DIR" ] || die "CLL_DIFF_TOOLS_DIR is not a directory: $CLL_DIFF_TOOLS_DIR"
-  diff_tools_dir="$(realpath -- "$CLL_DIFF_TOOLS_DIR" && printf .)" || die "cannot resolve CLL_DIFF_TOOLS_DIR"
-  diff_tools_dir=${diff_tools_dir%$'\n.'}
-  case "$diff_tools_dir" in
-    *[[:space:]]*|*:*) die "CLL_DIFF_TOOLS_DIR path must not contain whitespace or colons: $diff_tools_dir" ;;
-  esac
+if [ -n "$diff_tools_dir" ]; then
   mounts+=(-v "$diff_tools_dir:/tmp/cll-diff-tools:ro")
   env_args+=(-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools)
 fi
@@ -147,39 +177,95 @@ in_container() { # <command...>
 
 # ---- get / update the upstream tree ----
 uptree=build/upstream-tree
-[ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; remove $uptree and rerun"
+[ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; move or delete '$uptree' by hand and rerun"
 uptree_expected="$build_dir/upstream-tree"
-if [ -e "$uptree/.git" ] || [ -L "$uptree/.git" ]
+upstream_url_real=""
+if [ -d "$upstream_url" ]; then
+  upstream_url_real="$(realpath -- "$upstream_url" 2>/dev/null || true)"
+fi
+if [ -e "$uptree" ]
 then
+  [ -d "$uptree" ] && [ ! -L "$uptree" ] \
+    || die "$uptree exists and is not a directory; move or delete '$uptree' by hand and rerun"
   [ -d "$uptree/.git" ] && [ ! -L "$uptree/.git" ] \
     && uptree_top="$(git -C "$uptree" rev-parse --show-toplevel 2>/dev/null)" \
     && [ "$uptree_top" = "$uptree_expected" ] \
     && uptree_git="$(git -C "$uptree" rev-parse --git-dir 2>/dev/null)" \
     && { [ "$uptree_git" = ".git" ] || [ "$uptree_git" = "$uptree_expected/.git" ]; } \
-    || die "$uptree/.git is not a valid Git checkout; remove $uptree and rerun"
+    || die "$uptree/.git is not a valid Git checkout; move or delete '$uptree' by hand and rerun"
+  [ -f "$uptree/.cll-generated" ] && [ ! -L "$uptree/.cll-generated" ] \
+    && [ "$(head -n 1 "$uptree/.cll-generated" 2>/dev/null || true)" = "generated-by=scripts/diff_upstream" ] \
+    || die "refusing to reuse unmarked checkout '$uptree' (missing scripts/diff_upstream .cll-generated ownership marker); move or delete '$uptree' by hand and rerun"
+
+  # Check every child entry other than .git for nested Git directories/stores.
+  shopt -s nullglob dotglob
+  for _up_child in "$uptree"/*; do
+    _up_base="$(basename -- "$_up_child")"
+    [ "$_up_base" = ".git" ] && continue
+    _nested_err="$("$check_no_git_tree" --label "upstream cache entry" "$_up_child" 2>&1)" \
+      || die "$_nested_err; move or delete '$uptree' by hand and rerun"
+  done
+  shopt -u nullglob dotglob
+
+  actual_origin="$(git -C "$uptree" remote get-url origin 2>/dev/null || true)"
+  if [ "$actual_origin" != "$upstream_url" ] \
+    && { [ -z "$upstream_url_real" ] || [ "$actual_origin" != "$upstream_url_real" ]; }; then
+    die "refusing to reuse '$uptree': remote origin is '$actual_origin' instead of expected '$upstream_url'; move or delete '$uptree' by hand and rerun"
+  fi
+
+  uptree_status="$(git -C "$uptree" status --porcelain --ignored -uall)" \
+    || die "cannot inspect git status in '$uptree'"
+  while IFS= read -r _st_line; do
+    [ -n "$_st_line" ] || continue
+    case "$_st_line" in
+      "?? .cll-generated"|"!! .cll-generated") ;;
+      *)
+        die "refusing to reuse '$uptree': checkout has local or untracked files ('$_st_line'); move or delete '$uptree' by hand and rerun"
+        ;;
+    esac
+  done <<EOF
+$uptree_status
+EOF
+
   echo "Updating upstream checkout ($upstream_url $upstream_ref) ..."
-  git -C "$uptree" remote set-url origin "$upstream_url" || die "could not set upstream remote"
   git -C "$uptree" fetch -q --depth 1 origin "$upstream_ref" || die "fetch of $upstream_ref from $upstream_url failed"
   git -C "$uptree" checkout -q -f FETCH_HEAD || die "checkout of upstream $upstream_ref failed"
-  git -C "$uptree" clean -qfd || die "could not clean upstream tree"
+  git -C "$uptree" clean -qfd -e '/.cll-generated' || die "could not clean upstream tree"
 else
   echo "Cloning upstream ($upstream_url $upstream_ref) ..."
   mkdir -p build
-  [ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; remove $uptree and rerun"
-  git clone -q --depth 1 -b "$upstream_ref" "$upstream_url" "$uptree" || die "clone of $upstream_url failed"
+  [ ! -L "$uptree" ] || die "$uptree must not be a symbolic link; move or delete '$uptree' by hand and rerun"
+  mkdir -p "$uptree" || die "cannot create $uptree"
+  [ -d "$uptree" ] && [ ! -L "$uptree" ] \
+    || die "$uptree must be a real directory, not a symbolic link"
+  printf 'generated-by=scripts/diff_upstream\n' > "$uptree/.cll-generated" \
+    || { "$safe_rm_tree" --root "$dir/build" "$uptree" >/dev/null 2>&1 || true; die "cannot write .cll-generated in $uptree"; }
+  if ! git -C "$uptree" init -q \
+    || ! mkdir -p "$uptree/.git/info" \
+    || ! printf '/.cll-generated\n' >> "$uptree/.git/info/exclude" \
+    || ! git -C "$uptree" remote add origin "${upstream_url_real:-$upstream_url}" \
+    || ! git -C "$uptree" fetch -q --depth 1 origin "$upstream_ref" \
+    || ! git -C "$uptree" checkout -q -f FETCH_HEAD; then
+    "$safe_rm_tree" --root "$dir/build" "$uptree" >/dev/null 2>&1 || true
+    die "clone of $upstream_url ($upstream_ref) failed"
+  fi
 fi
-[ -d "$uptree" ] && [ ! -L "$uptree" ] \
-  || die "$uptree must be a real directory, not a symbolic link"
+[ -d "$uptree" ] && [ ! -L "$uptree" ] && [ -f "$uptree/.cll-generated" ] \
+  || die "$uptree must be an owned directory, not a symbolic link"
 upstream_sha=$(git -C "$uptree" rev-parse --short HEAD) || die "cannot resolve upstream HEAD"
 echo "Upstream is at $upstream_sha."
 
 # ---- build local single-page HTML (fresh) ----
 echo "Building this tree's xhtml-no-chunks in the container ..."
-for _slot in xhtml_no_chunks xhtml_no_chunks.done cll.xml cll_processed_xhtml.xml diff_from_upstream; do
-  assert_safe_build_slot "$_slot"
-done
-unset _slot
-"$safe_rm_tree" --root "$dir/build" "$dir/build/xhtml_no_chunks" "$dir/build/xhtml_no_chunks.done" \
+verify_upstream_build_slots
+if [ -d "$dir/build/xhtml_no_chunks" ]; then
+  prep_err="$("$owned_dir_helper" prepare --root "$dir/build" --label "build path" \
+    --write-owner scripts/Makefile \
+    --owner scripts/Makefile --owner scripts/diff_upstream \
+    "$dir/build/xhtml_no_chunks" 2>&1)" \
+    || die "$prep_err"
+fi
+"$safe_rm_tree" --root "$dir/build" "$dir/build/xhtml_no_chunks.done" \
        "$dir/build/cll.xml" "$dir/build/cll_processed_xhtml.xml"
 in_container "./cll_build -n -T xhtml_nochunks" || die "local build failed"
 [ -s "$dir/build/xhtml_no_chunks/index.html" ] \

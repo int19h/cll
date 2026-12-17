@@ -1546,7 +1546,7 @@
       If sumti were allowed to begin with
       <valsi>ke</valsi>, unavoidable ambiguities would result, so
       <valsi>ke</valsi>
-      grouping of sumti is allowed only just after a logical connective. This rule does not apply to
+      grouping of sumti is allowed only after an ek or a joik, possibly with a tense or modal in between. This rule does not apply to
       <valsi>tu'e</valsi>
       grouping of bridi, as
       <xref linkend="example-random-id-erTb" />
@@ -1876,7 +1876,7 @@
       <valsi>ke</valsi>
       &hellip;
       <valsi>ke'e</valsi>
-      bracketing only just after a connective applies to bridi-tails as to sumti, so the first two bridi-tails in
+      bracketing only after a connective (here a gihek, possibly with a tense or modal in between) applies to bridi-tails as to sumti, so the first two bridi-tails in
       <xref linkend="example-random-id-rH4n" />
       cannot be explicitly grouped; implicit left-grouping suffices to associate them.
     </para>
@@ -2034,9 +2034,9 @@
       <title><anchor xml:id="c14e10d11" /></title>
 
       <interlinear-gloss>
-        <jbo>mi gonai lo zarci cu klama gi lo bisli cu dansu</jbo>
-        <gloss>I either-but-not-both to-the office - go or on-the ice - dance.</gloss>
-        <natlang>I either go to the office or dance on the ice (but not both).</natlang>
+        <jbo>mi gonai lo zarci cu klama gi lo bisli cu cadzu</jbo>
+        <gloss>I either-but-not-both to-the market - go or on-the ice - walk.</gloss>
+        <natlang>I either go to the market or walk on the ice (but not both).</natlang>
       </interlinear-gloss>
     </example>
   </section>
@@ -3815,7 +3815,7 @@
       <valsi>bi'i</valsi>, and
       <quote>from ... to</quote>
       for
-      <valsi>bi'o</valsi>. In Lojban too, non-logical connectives can be expressed in forethought. Rather than using a separate selma'o, the forethought logical connectives are constructed from the afterthought ones by suffixing
+      <valsi>bi'o</valsi>. In Lojban too, non-logical connectives can be expressed in forethought. Rather than using a separate selma'o, the forethought non-logical connectives are constructed from the afterthought ones by suffixing
       <valsi>gi</valsi>. Such a compound cmavo is not unnaturally called a
       <quote><phrase role="cited-form" xml:lang="jbo">joigik</phrase></quote>; the syntax of joigiks is any of:
       <indexterm type="lojban-word"><primary xml:lang="en">GAhO selma'o</primary><secondary>usage with JOI in forethought connectives</secondary>
@@ -3851,7 +3851,7 @@
     <para>
       <indexterm type="general"><primary>joigiks</primary><secondary>connection types</secondary>
       </indexterm>
-      Joigiks may be used to non-logically connect bridi, sumti, and bridi-tails; and also in termsets.
+      Joigiks may be used to non-logically connect bridi, sumti, bridi-tails, and mathematical operands (see <xref linkend="section-mekso-connections" />); and also in termsets.
     </para>
     <para>
       <xref linkend="example-random-id-pC5x" />
@@ -4047,7 +4047,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>mathematical intervals</primary></indexterm>
-      Non-logical connection with joiks or joigiks is also permitted between operands and between operators. One use for this construct is to connect operands with
+      Non-logical connection is also permitted: between operands with joiks or joigiks, and between operators with joiks (like tanru components, operators have no forethought non-logical form). One use for this construct is to connect operands with
       <valsi>bi'i</valsi>
       to create mathematical intervals:
     </para>
@@ -4231,14 +4231,18 @@
       <valsi>pu</valsi>
       cmavo in the two bridi-tails express the time of both actions with respect to the speaker: in the past. The
       <valsi>ba</valsi>
-      relates the two items to one another: the second item is later than the first item. The grammar does not permit omitting the
-      <valsi>bo</valsi>; if it were omitted, the
+      relates the two items to one another: the second item is later than the first item. We need
+      <valsi>bo</valsi>
+      here to keep
       <valsi>ba</valsi>
-      and the second
+      on the connective. Without it,
+      <valsi>ba</valsi>
+      takes
+      <valsi>mi</valsi>
+      as its sumti, leaving the buyer unstated. The second
       <valsi>pu</valsi>
-      would run together to form a compound tense
-      <valsi>bapu</valsi>
-      applying to the second bridi-tail only.
+      still applies to
+      <valsi valid="maybe">tervecnu</valsi>.
     </para>
     <para>
       <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>usage with BO</secondary>
@@ -4410,14 +4414,14 @@
       </indexterm><indexterm type="lojban-word"><primary>bo</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">tu'e</phrase>&quot; for tensed logical connection</secondary>
       </indexterm><indexterm type="lojban-word"><primary>ke</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">bo</phrase>&quot; for tensed logical connection</secondary>
       </indexterm><indexterm type="lojban-word"><primary>bo</primary><secondary>contrasted with &quot;<phrase xml:lang="jbo">ke</phrase>&quot; for tensed logical connection</secondary>
-      </indexterm>As <xref linkend="example-random-id-AhnP" /> and <xref linkend="example-random-id-GBgP" /> show, the choice between <valsi>bo</valsi> and <valsi>ke</valsi> (or <valsi>tu'e</valsi>) is arbitrary when only two things are being connected. If there were no tense information to include, of course neither would be required; it is only the rule that tense information must always be sandwiched between the logical connective and a following <valsi>bo</valsi>, <valsi>ke</valsi>, or <valsi>tu'e</valsi> that calls for one of these grouping cmavo in <xref linkend="example-random-id-129L" /> and <xref linkend="example-random-id-APPE" /> through <xref linkend="example-random-id-Ce09" />.</para>
+      </indexterm>Where the grammar offers two grouping words, as in <xref linkend="example-random-id-AhnP" /> and <xref linkend="example-random-id-GBgP" />, the choice between them is arbitrary when only two things are being connected. If there were no tense information to include, of course no grouping word would be required; it is only the rule that tense information on an afterthought connective must be followed by a grouping cmavo that calls for one in <xref linkend="example-random-id-129L" /> and <xref linkend="example-random-id-APPE" /> through <xref linkend="example-random-id-Ce09" />.</para>
     <para><indexterm type="general"><primary>mathematical expressions</primary><secondary>tensed connection in</secondary>
       </indexterm><indexterm type="general"><primary>tensed connectives</primary><secondary>in mathematical expressions</secondary>
       </indexterm><indexterm type="general"><primary>tensed non-logical connectives</primary><secondary>forethought</secondary>
       </indexterm><indexterm type="general"><primary>tensed logical connectives</primary><secondary>forethought</secondary>
       </indexterm><indexterm type="general"><primary>forethought connectives</primary><secondary>with tense</secondary>
       </indexterm><indexterm type="general"><primary>tensed non-logical connectives</primary></indexterm><indexterm type="general"><primary>non-logical connectives</primary><secondary>including tense</secondary>
-      </indexterm>Non-logical connectives with <valsi>bo</valsi> and <valsi>ke</valsi> can include tense information in exactly the same way as logical connectives. Forethought connectives, however (except as noted below), cannot do so, nor can termsets or tense connectives. Mathematical operands and operators can also include tense information in their logical connectives, because they parallel sumti and tanru components so closely, operands corresponding to sumti and operators to tanru components respectively:</para>
+      </indexterm>Non-logical afterthought connectives can include tense or modal information too. Which grouping word follows the tense or modal depends on what is connected: <valsi>bo</valsi> or <valsi>tu'e</valsi> between sentences; <valsi>bo</valsi> or <valsi>ke</valsi> between sumti, bridi-tails, or mathematical operands; and between tanru parts or mathematical operators, only <valsi>bo</valsi> after a jek, but either <valsi>bo</valsi> or <valsi>ke</valsi> after a joik. Forethought logical and non-logical connectives, however (except as noted below), cannot do so, nor can termset, tense, modal, or abstractor connectives. Mathematical operands and operators can include tense or modal information in their connectives in the same ways as sumti and tanru parts respectively:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-sgUo">
       <title><anchor xml:id="c14e18d14" /></title>
 
@@ -4483,11 +4487,13 @@
         <natlang>The doctor is interested in the process of me sleeping but not in the state of me sleeping.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>abstractions</primary><secondary>grouping of connectives in</secondary>
+    <para role="indent"><indexterm type="general"><primary>joiks</primary><secondary>connecting abstractors</secondary>
+      </indexterm><indexterm type="general"><primary>abstractions</primary><secondary>non-logical connection of</secondary>
+      </indexterm><indexterm type="general"><primary>abstractions</primary><secondary>grouping of connectives in</secondary>
       </indexterm><indexterm type="general"><primary>grouping</primary><secondary>of connection in abstractions</secondary>
       </indexterm><indexterm type="general"><primary>abstractions</primary><secondary>forethought connection in</secondary>
       </indexterm><indexterm type="general"><primary>forethought connection</primary><secondary>in abstractions</secondary>
-      </indexterm>As with tenses and modals, there is no forethought form, and no way to override the left-grouping rule.</para>
+      </indexterm>Non-logical connection with joiks is also possible between abstractors, as in <jbophrase>lo pu'u joi za'i mi sipna</jbophrase>. As with tenses and modals, there is no forethought form, and no way to override the left-grouping rule.</para>
     <para><indexterm type="general"><primary>logical connection</primary><secondary>inside abstractions</secondary>
         <tertiary>contrasted with outside</tertiary>
       </indexterm><indexterm type="general"><primary>logical connection</primary><secondary>in abstractions</secondary>
@@ -4534,7 +4540,7 @@
   </section>
   <section xml:id="section-constructs-summary">
     <title><anchor xml:id="c14s20" />Constructs and appropriate connectives</title>
-    <para>      <indexterm type="general"><primary>connectives</primary><secondary>table by constructs connected</secondary>      </indexterm>      The following table specifies, for each kind of construct that can be logically or non-logically connected in Lojban, what kind of connective is required for both afterthought and (when possible) forethought modes. An asterisk (*) indicates that tensed connection is permitted.    </para>    <para>A dash indicates that connection of the specified type is not possible.</para>
+    <para>      <indexterm type="general"><primary>connectives</primary><secondary>table by constructs connected</secondary>      </indexterm>      The following table specifies, for each kind of construct that can be logically or non-logically connected in Lojban, what kind of connective is required for both afterthought and (when possible) forethought modes. An asterisk (*) marks an afterthought connective to which a tense or modal may be added. Which grouping word follows it depends on what is connected (see <xref linkend="section-sumtcita" />). For forethought tense and modal connection with <valsi>gi</valsi>, such as <jbophrase>pugi</jbophrase>, see <xref linkend="section-modal-connectives" /> and <xref linkend="section-tense-connection" />.    </para>    <para>A dash indicates that connection of the specified type is not possible.</para>
     <informaltable class="vertsep">
       <thead>
         <tr>
@@ -4597,10 +4603,10 @@
           <link linkend="section-termsets">gek</link>
         </td>
         <td>
-          <link linkend="section-termsets"><phrase role="cited-form" xml:lang="jbo">pe'e</phrase> + joik</link>
+          <link linkend="section-non-logical-continued"><phrase role="cited-form" xml:lang="jbo">pe'e</phrase> + joik</link>
         </td>
         <td>
-          <link linkend="section-termsets">joigik</link>
+          <link linkend="section-non-logical-continued">joigik</link>
         </td>
       </tr>
       <tr>
@@ -4612,7 +4618,7 @@
           <link linkend="section-tanru">guhek</link>
         </td>
         <td>
-          <link linkend="section-tanru">joik*</link>
+          <link linkend="section-non-logical-connectives">joik*</link>
         </td>
         <td>-</td>
       </tr>

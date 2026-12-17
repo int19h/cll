@@ -687,7 +687,7 @@
         <gloss>That-named John -- exceeds that-named George</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>lo ka mi prami</jbo>
+        <jbo>lo ka mi prami -</jbo>
         <gloss>in-the property-of (I love X)</gloss>
         <natlang>I love John more than I love George.</natlang>
       </interlinear-gloss>
@@ -1709,7 +1709,7 @@
 
       <interlinear-gloss>
         <jbo>lo jai rinka be lo nu do morsi</jbo>
-        <gloss>that-which-is associated-with causing ( the event-of your death )</gloss>
+        <gloss>that-which-is associated-with causing ( the event-of your death)</gloss>
         <natlang>the one who caused your death</natlang>
       </interlinear-gloss>
     </example>
@@ -1732,7 +1732,7 @@
 
       <interlinear-gloss>
         <jbo>lo jai--gau rinka be lo nu do morsi</jbo>
-        <gloss>that-which-is agent-in causing ( the event-of your death )</gloss>
+        <gloss>that-which-is agent-in causing ( the event-of your death)</gloss>
       </interlinear-gloss>
     </example>
   </section>

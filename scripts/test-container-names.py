@@ -716,6 +716,95 @@ class SignalTests(unittest.TestCase):
             self.assertNotIn('--iidfile', log, log)
             self.assertEqual(run.markers(), [])
 
+    def test_diff_env_overrides_forwarded_and_validated(self):
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
+            tools_dir = Path(directory) / 'custom-diff-tools'
+            tools_dir.mkdir()
+            resolved_tools = os.path.realpath(str(tools_dir))
+            overrides = {
+                'CLL_PAGES_REF': 'pages',
+                'CLL11_SOURCE': '6c0556c7',
+                'CLL11_LABEL': 'Official11',
+                'UNCLL_SOURCE': '13ce309d',
+                'UNCLL_LABEL': 'UnCLL1216',
+                'CLL_PREVIOUS_SOURCE': 'v1.3.7',
+                'CLL_PREVIOUS_LABEL': 'Release137',
+                'CLL_NEW_LABEL': '1.3.7+local',
+            }
+            run = StubRun(
+                directory,
+                STUB_BUILD_SLEEP='0',
+                STUB_RUN_SLEEP='0',
+                CLL_DIFF_TOOLS_DIR=str(tools_dir),
+                **overrides,
+            )
+            rc = run.finish()
+            self.assertEqual(rc, 0, run.out_path.read_text())
+            lines = '\n'.join(run.calls())
+            for key, val in overrides.items():
+                self.assertIn('-e %s=%s' % (key, val), lines, lines)
+            self.assertIn(
+                '-v %s:/tmp/cll-diff-tools:ro' % resolved_tools, lines, lines)
+            self.assertIn(
+                '-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools', lines, lines)
+
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
+            bad_run = StubRun(
+                directory,
+                STUB_BUILD_SLEEP='0',
+                STUB_RUN_SLEEP='0',
+                CLL_DIFF_TOOLS_DIR=str(Path(directory) / 'missing-tools-dir'),
+            )
+            rc = bad_run.finish()
+            self.assertEqual(rc, 2)
+            self.assertEqual(bad_run.calls(), [])
+            self.assertEqual(bad_run.markers(), [])
+
+    def test_worktree_mounts_git_common_dir_readonly(self):
+        git_env = {
+            k: v for k, v in os.environ.items()
+            if not k.startswith('GIT_')
+        }
+        git_env.update({
+            'GIT_AUTHOR_NAME': 'Test',
+            'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+            'GIT_COMMITTER_NAME': 'Test',
+            'GIT_COMMITTER_EMAIL': 'test@example.invalid',
+        })
+        with tempfile.TemporaryDirectory(dir=SCRATCH) as parent:
+            base = Path(parent)
+            main_repo = base / 'main-repo'
+            wt_dir = base / 'linked-wt'
+            main_repo.mkdir()
+            subprocess.run(['git', 'init', '-q', '-b', 'main', str(main_repo)],
+                           env=git_env, check=True)
+            (main_repo / 'README').write_text('seed\n')
+            subprocess.run(['git', '-C', str(main_repo), 'add', 'README'],
+                           env=git_env, check=True)
+            subprocess.run(['git', '-C', str(main_repo), 'commit', '-q', '-m', 'init'],
+                           env=git_env, check=True)
+            subprocess.run(
+                ['git', '-C', str(main_repo), 'worktree', 'add', '-q',
+                 '-b', 'wt-branch', str(wt_dir)],
+                env=git_env, check=True,
+            )
+            make_launcher_tree(wt_dir, launcher='run_container.sh')
+            common_git = os.path.realpath(str(main_repo / '.git'))
+            with tempfile.TemporaryDirectory(dir=SCRATCH) as directory:
+                run = StubRun(
+                    directory,
+                    tree=wt_dir,
+                    STUB_BUILD_SLEEP='0',
+                    STUB_RUN_SLEEP='0',
+                )
+                rc = run.finish()
+                self.assertEqual(rc, 0, run.out_path.read_text())
+                lines = '\n'.join(run.calls())
+                self.assertIn(
+                    '-v %s:%s:ro' % (common_git, common_git), lines, lines)
+                self.assertNotIn(
+                    '-v %s:%s ' % (common_git, common_git), lines, lines)
+
     def test_normal_run_leaves_no_run_tag(self):
         # With --rm the engine removes the container itself when the run
         # ends, before the launcher's cleanup runs; the run tag must still

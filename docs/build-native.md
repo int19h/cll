@@ -9,10 +9,11 @@ The Dockerfile is the ground truth for the container toolset.
 
 `cll_build` exits with a nonzero status after `make` reports a failure.
 A missing tool in a recipe is one such failure. Examples are `regenerator` and `prince`.
-`cll_build` prints `BUILD FAILED`. It then skips the comparison with `official/`.
+`cll_build` prints `BUILD FAILED`. It then skips the visual comparisons.
 `cll_build` also exits with a nonzero status after `scripts/diff_official` fails.
 It prints a warning that names the comparison status.
-Use `-n` to skip the comparison.
+Use `-n` to skip the comparisons.
+Targets that do not build `xhtml_nochunks`, and single-chapter builds without `-d`, skip the comparisons automatically.
 The XHTML post-processing scripts stop after a tool fails.
 They keep the original page. They do not write an empty file in its place.
 
@@ -40,6 +41,12 @@ The build uses these tools:
 
 Full-book builds of HTML, EPUB, Prince, and WeasyPrint need Python 3.
 The build uses it to make sure that inline math stays with its attached text.
+`scripts/diff_official` also uses Python 3 and `git` to run the DocBook comparison builder from the `pages` branch against the comparison baseline commits.
+Each comparison output folder holds `difference.html` and `difference_prefixed.html`, with ownership recorded outside the folder in `build/.cll-owned/<name>` (empty real output folders and legacy comparison folders whose top level holds only `.html` and `.pdf` regular files plus optional real `diff_old_xhtml_no_chunks/` and `diff_new_xhtml_no_chunks/` subfolders upgrade automatically; any other non-empty unrecorded or user-replaced folder — including an old `build/upstream-tree/` or an old `build/xhtml_no_chunks/` met by `scripts/diff_upstream` before a new build — is refused and must be moved or deleted once by hand).
+Set `CLL_PAGES_REF` to read the builder and `pages/versions.tsv` from another Git ref, or set `CLL_DIFF_TOOLS_DIR` to load the `docbook-diff*` files from a directory on disk.
+Automatic previous-release selection with `CLL_DIFF_TOOLS_DIR` also needs `site-versions.sh` and `versions.tsv` in that directory; otherwise set `CLL_PREVIOUS_SOURCE` and `CLL_PREVIOUS_LABEL` (for example `CLL_PREVIOUS_SOURCE=v1.3.7 CLL_PREVIOUS_LABEL=v1.3.7`).
+See `./scripts/diff_official --help` for the baseline and label overrides.
+It does not need Prince.
 
 The optional ConTeXt PDF has a [separate build guide](build-context.md).
 It runs beside the Prince pipeline and writes `build/cll-context.pdf`.

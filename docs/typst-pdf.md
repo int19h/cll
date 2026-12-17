@@ -28,7 +28,7 @@ The installer checks the SHA-256 hash of the release archive for Linux x86_64 or
 
 The launcher supports `-a DIRECTORY` to copy `cll-typst.pdf` to another directory.
 It forwards chapter selection and the existing `-s` and `-t` modes to `cll_build`.
-The legacy HTML comparison does not run for the Typst target.
+The visual comparisons do not run for the Typst target.
 
 ## Concurrent worktrees
 

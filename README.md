@@ -35,7 +35,7 @@ A release keeps the files that it had when it was published, so an older release
 
 Each release has two forms on the site: section by section (one page for each section) and single page (the whole book on one page).
 The HTML book is tested in Chromium (the engine of Chrome and Edge) and WebKit (the engine of Safari), at desktop widths and at phone widths of 320 and 390 pixels.
-The word cards, the contents panel, the text size, and the saved offline copy are also tested in Firefox.
+The word cards, the contents panel, the text size, the saved offline copy, and the browser's phrase search in the examples with word-by-word glosses are also tested in Firefox.
 Safari itself and real phones are not tested.
 
 What the HTML book offers and lacks:
@@ -53,8 +53,8 @@ What the HTML book offers and lacks:
 Offline reading:
 
 - After you open the online book once, the browser saves a copy of the form that you opened and can show it with no network.
-  The first visit downloads about 7 MB for the section-by-section form, or about 21 MB for the single-page form, which includes the Chinese and Korean fonts. The copy then takes about 24 MB or 17 MB of storage.
-- In the single-page form, the copy saves the Chinese and Korean fonts only when you reload the page while online, and it then takes about 36 MB ([#490](https://github.com/int19h/cll/issues/490)). In the section-by-section form, a page with Chinese or Korean text that you open after the first visit saves its font, and the copy can reach about 42 MB.
+  The first visit downloads about 7 MB for the section-by-section form, or about 21 MB for the single-page form, which includes the Chinese and Korean fonts. The copy then takes about 24 MB or 36 MB of storage.
+- The copy saves the Chinese and Korean fonts when a page that you open online uses them. The single-page form uses both, so its first visit saves them. In the section-by-section form, each page with Chinese or Korean text saves its font, and the copy can reach about 42 MB.
 - If the browser's data saver is on, it saves no copy.
 - The saved copy holds only that form. The site's start page, the page of each release, the other form, and the comparison pages do not open without a network. To read offline, open a page of the form itself, for example from a bookmark.
 - The saved copy has no audio. Without a network, a listen button is disabled after you press it.
@@ -66,10 +66,11 @@ Offline reading:
 
 Known problems:
 
-- With a large default text size, some pages are wider than a phone screen, and the page moves sideways.
-  The title page does this at 125% and above (tested up to 200%).
-  An index page and an example with word-by-word glosses in the chapter on dialects do it at 175% and 200%.
-  A smaller text size avoids it.
+- With a large default text size on a phone, the HTML book uses a narrow layout. This happens when the screen is narrower than 20 times the default text size, for example a 390 px screen with text of 20 px or more.
+  In the narrow layout, a heading can put its number on a line of its own, and words joined by a slash can wrap after the slash.
+  A word that is wider than its line breaks between two letters.
+  The glossary uses one column instead of two. On a wider screen it keeps two columns.
+  Tables keep their words whole and scroll sideways.
 - Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
 - In the single-page form without JavaScript, the contents panel stays open after you follow a link in it. Close it with its close button or the Escape key.
 - A browser that cannot play Ogg Opus audio shows no listen buttons on examples.
@@ -84,6 +85,7 @@ It is tested by hand in Apple Books and Kindle on macOS, an iPhone 15 Pro, and a
 Kindle is also tested on a Kindle Oasis, and Google Play Books is tested on Android.
 Kindle converts the ePub before it shows it, so the book can look different there.
 Browser tests check the layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
+For the examples with word-by-word glosses, they also imitate some behavior of Apple Books, Google Play Books, Kindle, and KOReader.
 No other reader is tested.
 
 What the ePub offers and lacks:
@@ -95,7 +97,14 @@ What the ePub offers and lacks:
 
 Known problems:
 
-- On a phone, the examples with word-by-word glosses do not fit the screen well ([#443](https://github.com/int19h/cll/issues/443)). Google Play Books squeezes their columns and breaks words inside themselves. Apple Books shrinks each example to fit, so long examples become too small to read. Kindle shows each example small, with a zoom button.
+- On a phone, the examples with word-by-word glosses are made for the full screen and a text size of up to 125% of the reader's default (Google Play Books shows this percentage) ([#443](https://github.com/int19h/cll/issues/443)).
+  A split screen is not supported.
+  Long examples wrap onto more lines, and most keep each gloss under its word.
+  Some long examples show all of their Lojban words first and all of their glosses below them.
+  At a larger text size, more examples do this.
+  On a phone, this layout is tested in Apple Books and Google Play Books.
+  Kindle does not wrap the examples.
+  It shows a wide example small, and each example has a zoom button.
 - Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
 - Google Play Books shows its own font unless you set the font to "Original".
   With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.
@@ -135,12 +144,12 @@ Known problems:
 | `typst/` | The Typst page layout, `book.typ` |
 | `epub/` | ePub templates. EPUBCheck is installed by `scripts/install-epubcheck.sh` |
 | `dictionary/` | `all_words.xml`, the jbovlaste dictionary export that the glossary uses. If this file is missing or empty, the build downloads a new export. `cll_build -j` fetches a fresh export into that file. |
-| `official/` | Published builds of CLL 1.1 and of the upstream 1.2 versions, which the local comparison step uses. `official/gadri/` keeps the ratified text of the article reform. |
+| `official/` | Historical published builds of CLL 1.1 and of the upstream 1.2 versions. `official/gadri/` keeps the ratified text of the article reform. |
 | `orig/` | Files from the first edition, and the SVG source of the chapter 2 diagram |
 | `coverage/` | Small test books for the coverage mode of `cll_build` (`-c`). They predate the current asset layout, and no check runs them. |
 | `docs/` | Contributor guides |
 
-The `pages` branch holds the workflow that publishes the book site.
+The `pages` branch holds the DocBook comparison builder and the workflow that publishes the book site.
 
 ## Build on your computer
 
@@ -207,7 +216,8 @@ The launchers reject paths with whitespace before building an image because `scr
 | `-s` | Like `-t`, but with the full glossary |
 | `-T TARGET` | Build one target instead of `all` |
 | `-a DIRECTORY` | Copy the results to `DIRECTORY` as well. The launcher creates the directory if needed and resolves it to an absolute path before mounting it. Relative paths start from the current directory. |
-| `-n` | Skip the comparison with `official/` |
+| `-n` | Skip the visual comparisons |
+| `-d` | Build the visual comparisons, even when chapter files are listed |
 | `-j` | Fetch a fresh Jbovlaste export into `dictionary/all_words.xml`. Review that file before committing it. |
 | `-h` | Print the usage, including the list of targets. `./cll_build -h` prints it without a container. |
 
@@ -218,7 +228,7 @@ To build one or more chapters, give their files after `-t` or `-s`:
 ./run_container.sh -t -n chapters/05.xml chapters/06.xml
 ```
 
-The `-n` option skips the comparison with the copies in `official/`, which would compare these chapters with the whole book.
+Single-chapter builds skip the visual comparisons unless you pass `-d`. `-n` also skips them on full builds.
 
 `-t` without chapter files builds the whole book faster than a full build:
 
@@ -256,10 +266,23 @@ To build all default formats and copy them to `output`, run:
 ./run_container.sh -a output
 ```
 
-After a successful build, `cll_build` compares the single-page HTML with the copies in `official/`.
-It writes the visual comparisons to `build/diff_from_official/` and `build/diff_from_previous/`.
-This step needs `build/xhtml_no_chunks/`.
-To build another target alone, add `-n`.
+After a full build that includes single-page HTML (`all`, `xhtml_nochunks`, or `html_check`), `cll_build` runs `scripts/diff_official`.
+That script reads the DocBook comparison builder from the `pages` branch and writes three visual comparisons:
+
+- `build/diff_from_official/` compares with official CLL 1.1 (tag `v1.1-2016-08-26-html`, commit `6c0556c7`).
+- `build/diff_from_uncll/` compares with the unCLL 1.2.16 baseline (`baseline/uncll-1.2.16`).
+- `build/diff_from_previous/` compares with this edition's previous final release from `pages/versions.tsv`.
+
+Each comparison folder contains `difference.html` and `difference_prefixed.html`.
+Both pages load `final.css` and `assets/` from `../xhtml_no_chunks/`, so their layout, pictures, reading bar, and word cards work when you open them from disk.
+Ownership of managed output folders is recorded outside the folders in `build/.cll-owned/<name>` (binding canonical path and inode, so no marker file ever sits inside published HTML or comparison folders).
+Later runs clear an existing comparison folder only when `build/.cll-owned/<name>` matches it (or when it is an empty real directory, or, when upgrading from the old comparison writer, when its top level contains only `.html` and `.pdf` regular files plus zero, one, or both real subdirectories `diff_old_xhtml_no_chunks` and `diff_new_xhtml_no_chunks`); any other unrecorded or user-replaced folder is refused so you can move or delete it by hand.
+`scripts/diff_upstream` writes `build/diff_from_upstream/` in the same format (upgrading an old `build/diff_from_upstream/` folder under the same rule) and caches its shallow upstream checkout in `build/upstream-tree/` under `build/.cll-owned/upstream-tree`, reusing that cache only when the external record matches, its `origin` remote matches `-u`, and `git status --porcelain --ignored` is clean; an old unrecorded `build/upstream-tree/` or an old unrecorded `build/xhtml_no_chunks/` met by `scripts/diff_upstream` before any new build is refused and must be deleted once by hand.
+The build prints the `pages` ref, commit hash, and commit date that supplied the builder.
+Set `CLL_PAGES_REF` to choose another Git ref (such as `pages` to test local `pages` commits before pushing), or set `CLL_DIFF_TOOLS_DIR` to load the `docbook-diff*` files from a directory on disk.
+For automatic previous-release selection with `CLL_DIFF_TOOLS_DIR`, place `site-versions.sh` and `versions.tsv` in that directory beside the `docbook-diff*` files, or choose the previous side explicitly (for example `CLL_PREVIOUS_SOURCE=v1.3.7 CLL_PREVIOUS_LABEL=v1.3.7`).
+`run_container.sh` forwards these variables into the container and mounts `CLL_DIFF_TOOLS_DIR` read-only.
+If you cloned a fork that copied `main` only, add `-n` to skip the comparisons, or fetch the `pages` branch and release tags from `https://github.com/int19h/cll.git` first.
 
 ### Other PDF engines
 

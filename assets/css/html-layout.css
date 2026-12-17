@@ -22,6 +22,114 @@
   }
 }
 
+/* An empty span after a heading label, as in "Chapter 10.", and after a
+   slash between two words. The HTML build adds it, and it gives the line a
+   break point only with a large text size (below). */
+.large-text-break {
+  display: none;
+}
+
+/* The run around such a break point. The span splits the text, and
+   Chromium would then hyphenate the word after it, which it does not do in
+   the plain run. Keep the plain run's hyphenation. */
+.large-text-run {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+/* A viewport narrower than 20 times the default text size: a phone with a
+   larger text size (issue #479). At the default size, this needs a
+   viewport narrower than 320 px, so these rules leave the default layout
+   alone. A word, or words joined by a no-break space or a slash, can then
+   be wider than the text column and widen the page. */
+@media screen and (width < 20em) {
+  /* Words joined to a label by a no-break space, or by a slash, can break
+     after the label or the slash. The zero-width space is generated content
+     with empty alternative text, so copied text, find and the accessible
+     name do not contain it. A browser without that syntax drops the
+     declaration and gets no break point. */
+  .large-text-break {
+    display: inline;
+  }
+
+  .large-text-break::after {
+    content: "\200B" / "";
+  }
+
+  /* Break a run that still overflows where it must. Tables, examples and
+     preformatted text keep their words whole and scroll instead. */
+  body {
+    overflow-wrap: break-word;
+  }
+
+  :is(table, div.example, div.informaltable, div.table, .simplelist-scroll,
+      .literallayout > p, pre, .word-card) {
+    overflow-wrap: normal;
+  }
+
+  /* The glossary splits the column in two, and each half would hold only
+     a few large words. Use one column. */
+  section.glossary {
+    column-count: auto;
+  }
+
+  /* An inline formula and the text attached to it can also be wider than
+     the column. Let them wrap outside tables and scroll boxes. */
+  .math-keep {
+    white-space: normal;
+  }
+
+  table .math-keep,
+  div.example .math-keep,
+  div.informaltable .math-keep,
+  div.table .math-keep,
+  .simplelist-scroll .math-keep,
+  .literallayout > p .math-keep,
+  pre .math-keep,
+  .word-card .math-keep {
+    white-space: nowrap;
+  }
+
+  /* The title page heading is 2.67 times the text size, and the widest
+     word of the title is about 6.7 times the heading's size. Keep the
+     heading narrower than the column: the viewport less the body's
+     padding of 1em on each side. */
+  .book > .titlepage .title {
+    font-size: min(2.66666667em, calc((100vw - 2rem) / 7.2));
+  }
+
+  /* A status note stands 1.5em in from the column, and its badge has its
+     own padding. "Established" in a badge then no longer fits its line,
+     and would break between two letters. Give the note a margin of 1.05em,
+     and set the margin symbol 0.25em before the note's border instead of
+     at the column's edge, so that the widest symbol still clears the
+     border. */
+  p.status-note {
+    margin-left: 1.05em;
+  }
+
+  p.status-note::before {
+    left: auto;
+    right: calc(100% + 0.25em);
+  }
+
+  /* A note in a list item moves back over the list's indent, so that it
+     starts where a note outside a list starts and its badge has the same
+     room. The indent is in the list's em, and the note's text is 0.92 of
+     that size. */
+  li > p.status-note {
+    margin-left: calc(1.05em - 1.75em / 0.92);
+  }
+
+  ul.itemizedlist > li > p.status-note {
+    margin-left: calc(1.05em - 1em / 0.92);
+  }
+
+  ul.bullets > li > p.status-note {
+    margin-left: calc(1.05em - 3em / 0.92);
+  }
+}
+
 /* The listen buttons of numbered examples and glossary entries, and the
    frame that the example buttons share (issues #483 and #484).
    assets/scripts/sance-next.js adds the buttons. The build marks each

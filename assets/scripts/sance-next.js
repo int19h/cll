@@ -186,6 +186,9 @@
 		var markers = document.querySelectorAll('.glossterm > .guibutton');
 		for (var i = 0; i < markers.length; i++) {
 			var marker = markers[i];
+			// A word in the cell of an interlinear example keeps the width that
+			// the build measured, so it gets no button.
+			if (marker.closest && marker.closest('.ix')) continue;
 			var term = marker.parentNode;
 			var name = marker.textContent.trim();
 			marker.parentNode.removeChild(marker);

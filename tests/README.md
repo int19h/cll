@@ -50,11 +50,11 @@ node "$PLAYWRIGHT_CORE/cli.js" install chromium firefox webkit
 ./cll_build -n -T xhtml_nochunks
 ```
 
-Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. The selected-format CI workflow checks both complete editions at 320 and 390 px in Chromium and WebKit before uploading HTML. PR CI checks the table and diagram fixture and both legacy comparison variants at 320, 390, and 513 px in both engines.
+Check that each page fits its viewport in both HTML editions. The test opens the files directly with page scripts disabled so it can measure the publication layout without waiting for audio controls. Pass a comparison page's HTML file to check it with its published assets. A width written as `WIDTH@SIZE`, such as `390@32`, checks the pages at that width with a default text size of SIZE px, as on a phone with a larger text size. In these passes, the test also turns hyphenation off and checks that no word breaks between two letters when the run that holds it would fit the text column. A run ends at a space or a hyphen, or where the build's break point after a slash ends the text. A no-break space does not end a run. No word of the book title or of a status badge may break. On a screen narrower than 20em, no element may use two columns. The large-text rules apply only when WIDTH is less than 20 times SIZE. At a pass such as `390@19`, the page keeps its default layout and two-column glossary, so the split-word check can report words that also break on main. At the default text size on a screen of 20em or wider, the test reads the lines of each block that holds a large-text run span, takes the spans out, and fails if a line changes. Only Chromium runs these passes: Playwright cannot set the default text size of WebKit, so WebKit skips them. The selected-format CI workflow checks both complete editions at 320 and 390 px in Chromium and WebKit, and at 325 and 390 px with 32 px text (200%) in Chromium, before uploading HTML. PR CI builds a local DocBook comparison of the fixtures with `scripts/test-local-diff.py`, checks the table and diagram fixture and both comparison variants at 320, 390, and 513 px in both engines and at 325 and 390 px with 32 px text in Chromium, and opens both comparison variants from disk with `tests/browser-local-comparison.cjs` to make sure that stylesheets, pictures, the reading bar, and word cards load from `../xhtml_no_chunks/`. At 325 px with 32 px text, the badge of a status note has the least room of these passes.
 
 ```sh
 for engine in chromium webkit; do
-  CLL_WIDTH_BROWSER="$engine" node tests/browser-page-width.cjs 320,360,412,512,513,568,640,768 \
+  CLL_WIDTH_BROWSER="$engine" node tests/browser-page-width.cjs 320,360,412,512,513,568,640,768,390@32 \
     build/xhtml_no_chunks build/xhtml_section_chunks || exit
 done
 ```
@@ -153,3 +153,119 @@ and body settings. Pass `chromium` to use the CI browser.
 ```sh
 node tests/browser-epub-titlepage.cjs build/epub webkit build/epub-titlepage-screenshots
 ```
+
+### Interlinear examples
+
+Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs` tests the layout of the examples with word-by-word glosses that wrap. Each example is one or more boxes of word rows. The rows are paired: they share one place, with each gloss under its word. Where the text column is too narrow for the box, the rows stand below each other. The test takes a mode, an engine (`chromium`, `webkit`, or `firefox`), and one or more built pages. It serves each EPUB page as XHTML, as a reader parses it. The comment at the top of the script lists the options of each mode, and `MODE_OPTIONS` in the script lists the options that each mode reads.
+
+- `layout`: every box is in the state that its rules give. The cells, texts, borders, and copy order are right, the copy holds no generated empty line, and each cell is an inline block with its text on the baseline. A pointer at each text hits that text.
+- `pagebreak`: the page in columns of a fixed height. No page edge cuts a cell, and in paired rows, each gloss stays on the same page as its word. No box of the picture captions page is split, unless the box is taller than a page.
+- `switch`: the four tests of the size switch, on an EPUB page.
+- `font`: adds letter spacing based on 8% of each cell text's width in the browser, and checks that paired columns stay aligned.
+- `narrow`: text columns from 0 to 9.6em.
+- `noclamp`: a browser without `clamp()`, where the rows are always paired.
+- `moves`: the cells that extra rules move. With `--against=nolh`, the cells of the full stylesheet against the stylesheet without its `lh` units.
+- `find`: the phrase search of the browser inside the examples. Each engine must find each phrase without a space. The test takes a phrase with a space as a phrase across cells: WebKit must find it in both editions, and Firefox online. With `--every`, each engine must find each phrase in both editions. Use it for a phrase inside one cell, such as a phrase across a forced break of a long cell text.
+- `captions`: the page of picture captions. In the EPUB, each label stands above its caption. Online, the layout table keeps its columns.
+- `fallback`: an EPUB page as Kindle, KOReader, Google Play Books, and Google Play Books on iOS read it.
+- `htmlparse`: each EPUB page parsed as XHTML and as HTML gives the same layout.
+- `overlay`: each word card that opens from a cell paints above every cell, on an online page.
+
+The test exits with status 1 and lists the faults if a check fails. The `word-cards-browser` CI job builds the fixture chapter `tests/fixtures/interlinear-reflow-chapter.xml` and runs these commands in Chromium and WebKit:
+
+```sh
+./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' tests/fixtures/interlinear-reflow-chapter.xml
+reflow=chapter-interlinear-reflow-test.html
+for browser in chromium webkit; do
+  node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
+  node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100 --widths=600,1000 --media=print
+  node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200
+  node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
+  node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks
+  node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
+  node tests/browser-interlinear-reflow.cjs find "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow" '--phrases=ckule|cmalu nixli ckule'
+  node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
+  node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow"
+  node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow"
+  node tests/browser-interlinear-reflow.cjs moves "$browser" "build/epub/$reflow" --against=nolh
+done
+```
+
+The CI job builds other fixture chapters in the same command. The `switch`, `font`, `narrow`, and `noclamp` modes do not run in CI. Run them, and the other modes, on the pages of a full build when you change the layout.
+
+#### Reader models E1 and E2
+
+The modes that add `--css` to every page they open also take `--reader=E1` or `--reader=E2`: `layout`, `pagebreak`, `switch`, `font`, `narrow`, `find`, `captions`, `htmlparse`, and `fallback`. Each model adds rules before `--css` that make a desktop engine place the cells as Apple Books does. The `moves` mode adds the model to both sides of its comparison, so the model is not part of the change under test. The `noclamp` and `overlay` modes open their pages without the added rules, so they stop with an error at `--reader`. Each mode also stops with an error at an option that it does not read. A run that makes no check fails, for example a run with an empty list of pages, widths, sizes, or shifts, or `--steps=0`. A `layout` or `moves` run that finds no example on its pages also fails.
+
+- E1 forces each cell (`.ix .k`) to be an inline block on the baseline. A browser places a cell by its `vertical-align`. Apple Books places an inline-block cell by the baseline of its last line box, whatever `vertical-align` says. In a row whose cells have different line counts, a cell with fewer lines then sits lower than its neighbors, unless the build gives it empty lines (the `bN` classes of the EPUB).
+- E2 is E1, and it also forces the empty mark of an empty cell (`.ix .k > .z`) onto the baseline. An empty inline block has its baseline at its bottom edge, so without its generated line the mark raises its line.
+
+The models cover the placement of a cell only. They do not model the line spacing or the fonts of a reader. The reader probe below cannot show this class of faults, because Apple Books lays out a document that runs a script differently.
+
+The `interlinear-reader-model` CI job builds chapters 1 and 5 with the fixture chapter and runs these commands:
+
+```sh
+./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' chapters/01.xml chapters/05.xml tests/fixtures/interlinear-reflow-chapter.xml
+reflow=chapter-interlinear-reflow-test.html
+for browser in chromium webkit; do
+  node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" \
+    build/epub/section-captions.html build/epub/section-ke-grouping.html build/epub/section-me-selbri.html \
+    --reader=E2 --fonts=book,wide --sizes=100,125 --widths=320,390 --pointer=none
+  node tests/browser-interlinear-reflow.cjs fallback "$browser" \
+    build/epub/section-captions.html build/epub/section-ke-grouping.html build/epub/section-me-selbri.html \
+    --emulations=playbooks --widths=320,390 --sizes=125
+done
+for browser in chromium webkit firefox; do
+  node tests/browser-interlinear-reflow.cjs find "$browser" \
+    build/xhtml_section_chunks/section-captions.html build/epub/section-captions.html \
+    '--phrases=The-previous-sentence' --every
+  node tests/browser-interlinear-reflow.cjs find "$browser" \
+    build/xhtml_section_chunks/section-me-selbri.html build/epub/section-me-selbri.html \
+    '--phrases=cusku be do' --every
+done
+```
+
+The fixture, the picture captions page (section 1.7), and section 5.10 hold rows whose cells have different line counts. Section 5.10 also holds forced breaks of long cell texts: without the generated line feed of its breaks, the layout step finds faults there. Section 5.5 holds Example 5.34, whose empty cells test the empty marks. The fallback step runs the Google Play Books emulation, with no `@supports` block and no `@media not amzn-kf8` block, on the three book pages at 320 and 390 px and 125%. A size group (the classes `gW-H`, `hW-H`, and `kW-H`) sets the state of a box from the text column and the text size. The generator writes the size groups in three blocks: for an ordinary screen, an upright screen, and an upright phone. Under this emulation, the order of these blocks decides whether a box keeps its rows paired. The find steps search phrases across a forced break. The build breaks such a text with an empty `span.fb` and a generated line feed, so the text stays one run for search, copy, and screen readers.
+
+### Reader probe for interlinear examples
+
+No desktop browser shows every fault of an EPUB reader. The probe tool
+copies a built EPUB and adds the script `tests/interlinear-probe.js` to four
+pages: `section-captions.html` (section 1.7),
+`section-pretty-school-groupings.html` (section 5.16),
+`section-logical-connection.html` (section 5.6), and
+`section-sample-dialogue.html` (section 13.15). The copy has its own title
+and identifier. The default title ends with the first eight hex digits of
+the SHA-256 of the built EPUB. The identifier follows the built EPUB and the
+script. Open the copy in a reader that runs scripts. At the top of each
+probe page, a panel shows the count of boxes (tables) of interlinear
+examples, the count of faulty boxes, and the first five faults.
+
+The script finds the cells of a line by their horizontal order: a cell
+continues the line if it starts at the border of the cell before it and
+overlaps it vertically. So a line of one cell, a new page column,
+and a new page are not faults. The script reports a fault in these cases,
+each with a tolerance of 0.02em:
+
+- A cell starts higher or lower than the first cell of its line.
+- Where the rows are paired, a cell of a later row does not start at the
+  top of the cell of the first row in its column.
+- Where the rows are paired, the text of a row starts above the bottom of
+  the text over it.
+
+A reader can lay out a document that runs a script differently from one
+without scripts. Apple Books does: it places the cells of a row whose cells
+have different line counts, or of a row with an empty cell, differently in
+the probe pages. So the probe's faults for such rows are not evidence about
+the book itself. Compare those rows in the built EPUB, which runs no script.
+
+The copy is a test tool. The release build does not make it.
+
+```sh
+python3 tests/make-interlinear-probe.py [--title=TEXT] build/cll.epub build/cll-probe.epub [PAGE ...]
+```
+
+`--title=TEXT` sets another title, and it must come before the built EPUB.
+The tool stops if the output file exists. To probe other pages, name them
+after the output file. A `PAGE` is a file name inside the EPUB, such as
+`section-gismu.html`.

@@ -64,6 +64,7 @@ scripts/check-edition-branding.sh
 scripts/install-epub-font-tools.sh build/epub-font-tools
 python3 scripts/test-build-epub.py CoverRendering FontToolInstaller
 build/epub-font-tools/bin/python scripts/test-build-epub.py FontSubsets EpubAssets
+build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py self-test
 python3 scripts/test-epubcheck.py
 python3 scripts/test-epub-nav.py
 python3 scripts/test-xml-prince-postprocess.py
@@ -73,6 +74,8 @@ ruby scripts/test-html-format.rb
 ruby scripts/test-html-table-spans.rb
 ruby scripts/test-html-link-previews.rb
 ruby scripts/test-html-example-audio.rb
+ruby scripts/test-interlinear-reflow.rb
+ruby scripts/test-html-large-text-breaks.rb
 ruby scripts/test-lint-gloss-columns.rb
 ruby scripts/lint-gloss-columns.rb chapters/*.xml
 ruby scripts/test-lint-index-types.rb
@@ -91,7 +94,6 @@ python3 scripts/test-context-assets.py
 python3 scripts/test-build-version.py
 node tests/test-run-probes.js
 node tests/test-listen-buttons.js
-node tests/test-legacy-html-diff.js
 node tests/test-offline-worker.js
 node tests/test-offline-register.js
 node tests/test-prince-index-guard.js
@@ -120,6 +122,40 @@ node tests/test-prince-index.js
 
 The book check joins `scripts/header.xml`, every `chapters/*.xml` file, and a closing `</book>` into one file.
 `xmllint` reports undefined entities and duplicate IDs only as warnings, so the workflow searches its output for them and fails on a match.
+
+## word-cards-browser
+
+This job builds small fixture chapters in both HTML forms and the ePub, and runs browser tests on them.
+This section lists its checks of the examples with word-by-word glosses.
+[tests/README.md](../tests/README.md#interlinear-examples) describes the browser test, its modes, and the commands that the job runs.
+
+| Check | What it tests | Command |
+| --- | --- | --- |
+| Interlinear markup | The examples of the fixture build have the form of the layout, and the word columns of the section pages equal those of the ePub. The line count classes of each cell agree with its forced breaks, the room, width, and group classes agree with the line counts and the widths of the cells, and the stylesheet of each output folder has exactly one rule for each class or class pair that an example uses, and no rule of those families that no example uses. The classes are those of the cells, the rows, and the boxes | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py markup build` |
+| Interlinear layout rules | The guard of the layout rules, on the stylesheet of the HTML and of the ePub. The rules of a column width, a row room, a width group, and a size group have the exact values that their class names give, also as members of a selector list. A rule of empty lines (a selector that ends in `.bN::after`, with no `content`) must have a single selector, and the exact margins and priority of its classes. Each other layout rule, in each block, has the exact declarations, in order and with their priority, of `scripts/interlinear-reflow-fixed-epub.css` or `scripts/interlinear-reflow-fixed-online.css`, and the fixed rules stand in the order of that file. The guard fails on a layout rule that it cannot classify. Each fault of a fixed rule names the file of its edition and the command that rewrites it. A selector list that mixes numbered and other selectors also fails, and its fault says to split the rule. The size groups stand in the order of the generator: ordinary screen, upright, upright phone. In any block, no rule other than the rule of the forced break (`.ix .k > .c .fb::before`) may set `content`, `white-space`, or `display` if its subject has the element `span`, `*`, or none, no ID or attribute, and no class other than `fb`. Outside the layout rules, a rule fails if it sets `display`, `position`, `float`, or `white-space` and its selector names an example, for example with `.ix`. Apart from that check, the guard does not see a rule of another shape outside the layout rules, such as `div.fb`, `span.fb.other`, or an attribute selector on `class`. The reader-model layout step on section 5.10 finds a lost forced break from any rule | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/xhtml_no_chunks/final.css online` and `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/epub/final.css epub` |
+| Interlinear browser tests | The layout, page breaks, word cards, phrase search, picture captions, reader emulations, HTML parse, and `lh` units of the fixture examples, in Chromium and WebKit | `node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE...` (see [tests/README.md](../tests/README.md#interlinear-examples)) |
+
+### A change of the fixed layout rules
+
+If you change a fixed rule in `scripts/interlinear_reflow_css.rb`, or add one, the layout rule check fails until the files of the fixed rules agree. Then do these steps:
+
+1. Build both HTML forms and the ePub, for example with `./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub'` and the fixture chapters of the CI job.
+2. Run the `css` checks of the table above. The next command does not run them, so it would copy a faulty rule into the files.
+3. Run `"${CLL_EPUB_FONT_PYTHON:-build/epub-font-tools/bin/python}" scripts/check-interlinear-reflow.py golden build`. The command writes the fixed rules of `build/epub/final.css` and `build/xhtml_no_chunks/final.css` to `scripts/interlinear-reflow-fixed-epub.css` and `scripts/interlinear-reflow-fixed-online.css`, in the form that the check compares.
+4. Read the diff of the two files. It must show only the change that you intended.
+5. Commit the diff together with the generator change, so that the reviewer sees each changed rule.
+
+The command writes each layout rule whose values the guard does not derive, also a rule with a numbered class. Such a rule does not belong in these files: derive its values in `class_declarations` in the guard instead, and run the command again.
+
+## interlinear-reader-model
+
+This job builds chapters 1 and 5 with the interlinear fixture chapter, in both HTML forms and the ePub. [tests/README.md](../tests/README.md#reader-models-e1-and-e2) describes the reader models and the commands.
+
+| Check | What it tests | Command |
+| --- | --- | --- |
+| Interlinear cells as Apple Books places them | The layout test under the reader model E2 (each cell and each empty mark on the baseline), on the fixture, the picture captions page, section 5.5 (empty cells), and section 5.10 (forced breaks), in Chromium and WebKit | `node tests/browser-interlinear-reflow.cjs layout ENGINE PAGE... --reader=E2 --fonts=book,wide --sizes=100,125 --widths=320,390 --pointer=none` |
+| Size groups as Google Play Books reads them | The fallback test with the Google Play Books emulation (no `@supports` block and no `@media not amzn-kf8` block) on the picture captions page, section 5.5, and section 5.10, at 320 and 390 px and 125%, in Chromium and WebKit: each box is in the state that the size groups give, which depends on the order of their blocks | `node tests/browser-interlinear-reflow.cjs fallback ENGINE PAGE... --emulations=playbooks --widths=320,390 --sizes=125` |
+| Phrase search across a forced break | Each engine finds "The-previous-sentence" and "cusku be do" in both editions, across the forced break of a long cell text, in Chromium, WebKit, and Firefox | `node tests/browser-interlinear-reflow.cjs find ENGINE PAGE... --phrases=PHRASE --every` |
 
 ## cmevla-dot-lint
 
@@ -155,6 +191,7 @@ The status lint reports a `status-note` without `condition` as a warning, and th
 | --- | --- | --- |
 | Edition branding | The PDF running head and the ePub name this edition from `.env`, and never the first edition | `scripts/check-edition-branding.sh` |
 | ePub packaging | The cover renders its diphthongs and spaces its blocks evenly. The packager keeps referenced fonts and checks glyph coverage against the final content | See the ePub test commands above |
+| Interlinear layout guard self-test | The markup check and the guard of the interlinear layout rules reject each planted defect, in a sample page and in sample stylesheets of both editions from the real generator. The guard rejects, among others, a grid cell and a cell text off the baseline | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py self-test` |
 | EPUBCheck pin and status | The installer rejects a bad archive before extraction. A warning is printed and the build continues. An error stops the build. CI installs the pinned checker first. If `CI` is set and the jar is missing, the live check fails. A missing spine page fails the real checker | `./scripts/install-epubcheck.sh build/tools/epubcheck` and `python3 scripts/test-epubcheck.py` |
 
 ## epub-nav
@@ -172,12 +209,14 @@ The check needs `xsltproc` as well as Ruby and Nokogiri.
 | Prince postprocessor | `scripts/xml_prince_postprocess.rb`, the last step before Prince, on `tests/fixtures/xml-prince-postprocess.xhtml` | `python3 scripts/test-xml-prince-postprocess.py` |
 | Offline file list | `scripts/xhtml_postprocess_offline.rb` writes `sw.js` for one HTML folder. It stops for a missing file or an unsafe name. It stops for a path that starts with `/`. It stops for a reference in a form it does not read, or for a precache above 20 MiB | `python3 scripts/test-offline-list.py` |
 | Nokogiri spaces | The Ruby build scripts keep the spaces between inline elements | `python3 scripts/test-nokogiri-spaces.py` |
+| Large-text break points | The HTML build adds an empty span after a heading label such as "Chapter 10." and after a slash between two words, outside tables, examples, code and Lojban text. Only with a large text size does the stylesheet give the span a zero-width space, as generated content, so copied text never contains it. A second span around the run, between two points where a line can already break, keeps the hyphenation of the plain text. The browser page-width test checks the layout with a `WIDTH@SIZE` pass, such as `325@32`: no page is wider than the screen, no word that fits its line breaks between two letters, and no word of the book title or of a status badge breaks. That promise holds only where the large-text rules apply, on a screen narrower than 20 times the text size (WIDTH < 20 × SIZE). At `340@17`, `360@18` or `390@19` the page keeps its default layout, the glossary keeps two columns, and the test can report words that also break on main | `ruby scripts/test-html-large-text-breaks.rb` and `node tests/browser-page-width.cjs WIDTH[@SIZE],... HTML-DIRECTORY` |
 | HTML formatter | The formatter indents only between visible blocks. The guard rejects every other change. The stylesheet test recomputes the exclusion set and the whitespace-freeze set. If `origin/pages` is missing, that test fails and names `git fetch origin pages` | `ruby scripts/test-html-format.rb` |
 | HTML table spans | The cleanup step drops an empty `colgroup` and replaces the placeholder colspan with the real column count of the table | `ruby scripts/test-html-table-spans.rb` |
 | HTML link previews | The cleanup step makes text-only tags from page prose and adds them to the HTML head | `ruby scripts/test-html-link-previews.rb` |
-| Recorded examples | In the chapter and section forms, the cleanup step marks each numbered example that has a recording in `assets/media/examples` with `data-audio`, so that the script can add its listen button at load | `ruby scripts/test-html-example-audio.rb` |
+| Recorded examples | In the chapter and section forms, the cleanup step marks each numbered example whose `xml:id` appears in `scripts/example-recordings.tsv`, and whose Lojban text still matches the recording's source text, with `data-audio`, so that the script can add its listen button at load | `ruby scripts/test-html-example-audio.rb` |
+| Interlinear layout | The step that turns each example with word-by-word glosses into one or more boxes of rows and cells, and the generator of its style rules | `ruby scripts/test-interlinear-reflow.rb` |
 | Gloss columns self-test | The lint below, on fixtures | `ruby scripts/test-lint-gloss-columns.rb` |
-| Gloss columns | Each gloss line has a column for every Lojban word, and structural words such as `cu` and terminators have suitable glosses (see [markup-tags.md](markup-tags.md#interlinear-gloss)) | `ruby scripts/lint-gloss-columns.rb chapters/*.xml` |
+| Gloss columns | Each gloss line has the same number of columns as every `jbo` line in the stack directly above it (no missing or extra gloss columns), and structural words such as `cu` and terminators have suitable glosses (see [markup-tags.md](markup-tags.md#interlinear-gloss)) | `ruby scripts/lint-gloss-columns.rb chapters/*.xml` |
 | Index types self-test | The lint below, on fixtures | `ruby scripts/test-lint-index-types.rb` |
 | Index types | Every hand-written `indexterm` has the type `general` or `lojban-word`, the only two indexes that the build makes | `ruby scripts/lint-index-types.rb chapters/*.xml` |
 | Branding values | `.env` values with `&`, `'`, `=` and quotes reach the title page unchanged and as well-formed XML | `ruby scripts/test-merge-branding.rb` |
@@ -197,8 +236,7 @@ Set `offline` to `no` to skip `sw.js`.
 Any other value of `offline` writes `sw.js`.
 `cll_build` passes its environment through to `make`.
 It does not accept make variables as arguments.
-The pages branch will set `offline=no` for comparison builds.
-It will use this command:
+Comparison builds set `offline=no` with this command:
 
 ```sh
 offline=no ./cll_build -n -T xhtml_nochunks
@@ -259,7 +297,7 @@ The renderer also needs Pango, HarfBuzz, and the fonts listed in [build-weasypri
 
 | Check | What it tests | Command |
 | --- | --- | --- |
-| Script syntax | Each build script parses as Bash, checked by its own `bash -n` command (one per file, so a failure names the file) | `bash -n cll_build`, `bash -n run_container.sh`, `bash -n run_weasyprint_container.sh`, `bash -n run_typst_container.sh`, `bash -n run_context_container.sh`, `bash -n scripts/build_context.sh`, `bash -n scripts/container-names.sh` |
+| Script syntax | Each build script parses as Bash, checked by its own `bash -n` command (one per file, so a failure names the file) | `bash -n cll_build`, `bash -n run_container.sh`, `bash -n run_weasyprint_container.sh`, `bash -n run_typst_container.sh`, `bash -n run_context_container.sh`, `bash -n scripts/build_context.sh`, `bash -n scripts/check-no-git-tree.sh`, `bash -n scripts/cll-owned-dir.sh`, `bash -n scripts/container-names.sh`, `bash -n scripts/diff_official`, `bash -n scripts/diff_upstream` |
 | ConTeXt converter | `scripts/docbook_to_context.rb` on small books | `ruby scripts/test-docbook-to-context.rb` |
 | ConTeXt assets | `scripts/context_assets.py`, which prepares images for the ConTeXt PDF | `python3 scripts/test-context-assets.py` |
 
@@ -286,9 +324,8 @@ If the workflow changes the pin, use the commit in `.github/workflows/checks.yml
 | Comma syllables | camxes splits each word in `scripts/reviewed-comma-words.json` into syllables at its commas | `ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js` |
 | Probe runner | `tests/run-probes.js` reports parser failures correctly | `node tests/test-run-probes.js` |
 | Listen buttons | `assets/scripts/sance-next.js` adds the listen buttons of the HTML book at load, requests a recording only on a press, plays one recording at a time, and disables a button whose recording does not load | `node tests/test-listen-buttons.js` |
-| Legacy HTML comparison | Both output forms omit preview tags and mark changes in the book text | `node tests/test-legacy-html-diff.js` |
-| Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
-| Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver | `node tests/test-offline-register.js` |
+| Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. It stores the lazy files that a page reports it used, and replies when it has finished. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
+| Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver. It tells the worker which files of the book folder the page used, including fonts that the browser reused without a request, and sets `data-offline` after the worker replies | `node tests/test-offline-register.js` |
 | Prince index | The Prince scripts that check and format the index | `node tests/test-prince-index-guard.js`, `node tests/test-prince-index-prep.js`, and `node tests/test-prince-index.js` |
 | Magic-word probes | The parser accepts or rejects each probe in `tests/fixtures/magic-word-probes.tsv` as expected | `ILMENTUFA_DIR=../ilmentufa node tests/run-probes.js` |
 
@@ -311,6 +348,10 @@ Check the result for any example that you changed.
 
 ## Other tests
 
+`word-cards-browser` also runs `python3 scripts/test-local-diff.py --fixture-builddir build --outname width-comparison` and `node tests/browser-local-comparison.cjs` in Chromium and WebKit.
+Those checks build a local DocBook comparison of a small change, make sure that `difference.html` and `difference_prefixed.html` match the site's structure and resolve their assets from `../xhtml_no_chunks/`, and open both files from disk to make sure that stylesheets, pictures, the reading bar, and word cards load.
+You can also run `python3 scripts/test-local-diff.py` on its own when the HTML build tools are installed.
+
 These tests do not run in the `checks` workflow:
 
 - `python3 scripts/check-pdf-page-numbers.py build/cll-weasyprint.pdf build/cll.pdf` checks every Table of Contents page number and inline `(p. N)` cross-reference against actual destination pages and headings in a finished WeasyPrint or Prince PDF. It needs PyMuPDF. (Its unit test, `scripts/test-check-pdf-page-numbers.py`, runs in `weasyprint-smoke`.)
@@ -318,6 +359,7 @@ These tests do not run in the `checks` workflow:
 - `python3 scripts/test-context-indexes.py build/cll-context.pdf` checks the printed indexes of a finished ConTeXt PDF. It needs PyMuPDF.
 - `python3 scripts/test-context-references.py build/cll-context.pdf` checks the printed cross-references of a finished ConTeXt PDF. It needs PyMuPDF.
 - `python3 scripts/test-context-link-fonts.py build/cll-context.pdf` checks that linked Lojban words print italic in a finished ConTeXt PDF. It needs PyMuPDF.
+- `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py markup build BASE` compares the interlinear examples of a build with a build of `main` in the folder `BASE`, which holds `xhtml_no_chunks`, `xhtml_section_chunks`, and `epub`. The script needs tinycss2. `scripts/install-epub-font-tools.sh build/epub-font-tools` installs it in that environment, and the build and CI use the same interpreter. If you set `CLL_EPUB_FONT_PYTHON`, use that interpreter. The comparison finds a changed or lost cell text, two words joined at a forced break, a gloss row with the wrong kind, and a lost, new, or duplicated ID. It also finds an internal link (a link with a `#`) with another destination, text, or count. The command fails if `build` has none of the three folders, if `BASE` lacks a folder that `build` has, if a page is in only one of the two builds, or if a page does not parse. The `checks` workflow runs the same command without `BASE`. Without `BASE`, the command still compares the word columns of `xhtml_section_chunks` with those of `epub`, but it does not compare the build with a base. Run this comparison by hand for each change to `scripts/interlinear_reflow.rb`.
 
 ### Offline reading in a browser
 
@@ -364,11 +406,12 @@ The script serves the build on the local port. It checks all of the following:
 9. With the network off, the other HTML form and the version landing page do not load.
 10. During the offline steps, the server log has no request, apart from a Firefox update request for `sw.js`.
 11. On a controlled page, the server log has no `GET` for the page or for `final.css`. A `HEAD` request returns 200. A `Range` request returns 206.
-12. A visit to the one-page form creates a second cache. The first cache stays.
+12. A visit to the one-page form creates a second cache, with the precache files and the Chinese and Korean fonts that the page uses. The first cache stays.
 13. After a visit to a page with Chinese text, the Noto font is in the cache and loads offline.
-14. After one page changes and the generator runs, a reload installs a new cache. The next reload shows the new page.
+14. After one page changes and the generator runs, a reload installs a new cache. The new cache also holds the fonts of the open page. The next reload shows the new page.
 15. A `sw.js` whose build hash does not match the page fails to install. The old worker still serves the book offline. After the generator runs, the next visit completes the installation.
 16. No page reports a script error.
+17. In a new browser profile, one visit to the one-page form, and to a section page with Chinese text, stores the fonts that the page uses. The server gets one request for each font. With the network off, a reload loads those fonts from the saved copy.
 
 ### Offline reading of a draft release
 

@@ -66,10 +66,24 @@
     return null;
   }
 
+  // A run of width changes keeps one anchor and the place where it stood
+  // when the run started. Each correction aims at that place. A browser can
+  // round the scroll position to whole pixels, so a correction measured from
+  // the last rounded place would add one rounding error per change. The run
+  // goes on only while the anchor is still exactly where the last correction
+  // left it. A scroll by the reader, a resize that reflows the text, or any
+  // other move of the anchor starts a new run from the place shown now, and
+  // so does an anchor that is gone.
+  let run = null;
   function keepPlace(change) {
-    const anchor = document.body && scrollY > 0 ? readingAnchor() : null;
+    if (!run || !run.node.isConnected || !run.node.getClientRects().length ||
+        run.node.getBoundingClientRect().top !== run.at) {
+      run = document.body && scrollY > 0 ? readingAnchor() : null;
+    }
     change();
-    if (anchor) scrollBy(0, anchor.node.getBoundingClientRect().top - anchor.top);
+    if (!run) return;
+    scrollBy(0, run.node.getBoundingClientRect().top - run.top);
+    run.at = run.node.getBoundingClientRect().top;
   }
 
   // The single-page edition: follow the section the reader is in. Only
@@ -97,6 +111,10 @@
       const copy = source.cloneNode(true);
       for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
       for (const link of copy.querySelectorAll('a')) link.replaceWith(...link.childNodes);
+      // The bar's title stays on one line: drop the large-text break points.
+      for (const node of copy.querySelectorAll('.large-text-break')) node.remove();
+      for (const run of copy.querySelectorAll('.large-text-run')) run.replaceWith(...run.childNodes);
+      copy.normalize();
       return [...copy.childNodes];
     }
 

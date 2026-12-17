@@ -83,7 +83,11 @@ function readFontRules() {
       declarations.push(`${selector} uses a fixed font size (${sizes.join(', ')})`);
     }
     const widths = queries.filter(query => /\bwidth\b/i.test(query));
-    const compactTitle = widths.length === 1 && widths[0] === 'screen and (max-width: 512px)' &&
+    // On a phone, the title page heading fits the column. It is smaller
+    // below 512 px, and with a large text size it shrinks with the viewport
+    // (issue #479).
+    const compactTitle = widths.length === 1 &&
+      ['screen and (max-width: 512px)', 'screen and (width < 20em)'].includes(widths[0]) &&
       selector === '.book > .titlepage .title';
     if (widths.length && sizes.length && !compactTitle) {
       declarations.push(`${selector} sets a font size at ${widths.join(' / ')}`);

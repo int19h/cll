@@ -3811,7 +3811,7 @@
         <dbmath>Both 2 + 2 = 4 and 2 × 2 = 4.</dbmath>
       </interlinear-gloss>
     </example>
-    <para role="indent">Here is a classic example of operand logical connection:</para>
+    <para role="indent">Here is a classic example of operator logical connection:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k36J">
       <title><anchor xml:id="c18e17d6" /><indexterm type="general"><primary>quadratic formula</primary></indexterm></title>
 
@@ -4711,7 +4711,7 @@
 
       <interlinear-gloss>
         <jbo>li bize</jbo>
-        <gloss>eight seven</gloss>
+        <gloss>the-number eighty-seven</gloss>
         <dbmath>87</dbmath>
       </interlinear-gloss>
     </example>

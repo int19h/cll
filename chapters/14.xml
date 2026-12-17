@@ -1546,7 +1546,7 @@
       If sumti were allowed to begin with
       <valsi>ke</valsi>, unavoidable ambiguities would result, so
       <valsi>ke</valsi>
-      grouping of sumti is allowed only just after a logical connective. This rule does not apply to
+      grouping of sumti is allowed only just after a connective. This rule does not apply to
       <valsi>tu'e</valsi>
       grouping of bridi, as
       <xref linkend="example-random-id-erTb" />
@@ -2035,8 +2035,8 @@
 
       <interlinear-gloss>
         <jbo>mi gonai lo zarci cu klama gi lo bisli cu dansu</jbo>
-        <gloss>I either-but-not-both to-the office - go or on-the ice - dance.</gloss>
-        <natlang>I either go to the office or dance on the ice (but not both).</natlang>
+        <gloss>I either-but-not-both to-the market - go or on-the ice - dance.</gloss>
+        <natlang>I either go to the market or dance on the ice (but not both).</natlang>
       </interlinear-gloss>
     </example>
   </section>
@@ -3815,7 +3815,7 @@
       <valsi>bi'i</valsi>, and
       <quote>from ... to</quote>
       for
-      <valsi>bi'o</valsi>. In Lojban too, non-logical connectives can be expressed in forethought. Rather than using a separate selma'o, the forethought logical connectives are constructed from the afterthought ones by suffixing
+      <valsi>bi'o</valsi>. In Lojban too, non-logical connectives can be expressed in forethought. Rather than using a separate selma'o, the forethought non-logical connectives are constructed from the afterthought ones by suffixing
       <valsi>gi</valsi>. Such a compound cmavo is not unnaturally called a
       <quote><phrase role="cited-form" xml:lang="jbo">joigik</phrase></quote>; the syntax of joigiks is any of:
       <indexterm type="lojban-word"><primary xml:lang="en">GAhO selma'o</primary><secondary>usage with JOI in forethought connectives</secondary>
@@ -3851,7 +3851,7 @@
     <para>
       <indexterm type="general"><primary>joigiks</primary><secondary>connection types</secondary>
       </indexterm>
-      Joigiks may be used to non-logically connect bridi, sumti, and bridi-tails; and also in termsets.
+      Joigiks may be used to non-logically connect bridi, sumti, bridi-tails, and mathematical operands (see <xref linkend="section-mekso-connections" />); and also in termsets.
     </para>
     <para>
       <xref linkend="example-random-id-pC5x" />
@@ -4047,7 +4047,7 @@
     </example>
     <para role="indent">
       <indexterm type="general"><primary>mathematical intervals</primary></indexterm>
-      Non-logical connection with joiks or joigiks is also permitted between operands and between operators. One use for this construct is to connect operands with
+      Non-logical connection is also permitted: between operands with joiks or joigiks, and between operators with joiks (like tanru components, operators have no forethought non-logical form). One use for this construct is to connect operands with
       <valsi>bi'i</valsi>
       to create mathematical intervals:
     </para>
@@ -4417,7 +4417,7 @@
       </indexterm><indexterm type="general"><primary>tensed logical connectives</primary><secondary>forethought</secondary>
       </indexterm><indexterm type="general"><primary>forethought connectives</primary><secondary>with tense</secondary>
       </indexterm><indexterm type="general"><primary>tensed non-logical connectives</primary></indexterm><indexterm type="general"><primary>non-logical connectives</primary><secondary>including tense</secondary>
-      </indexterm>Non-logical connectives with <valsi>bo</valsi> and <valsi>ke</valsi> can include tense information in exactly the same way as logical connectives. Forethought connectives, however (except as noted below), cannot do so, nor can termsets or tense connectives. Mathematical operands and operators can also include tense information in their logical connectives, because they parallel sumti and tanru components so closely, operands corresponding to sumti and operators to tanru components respectively:</para>
+      </indexterm>Non-logical connectives can include tense information in the same way, with <valsi>bo</valsi>, <valsi>ke</valsi>, or <valsi>tu'e</valsi> (and a joik can also take a tense before <valsi>ke</valsi> in tanru and between mathematical operators, where jeks allow only <valsi>bo</valsi>). Forethought logical and non-logical connectives, however (except as noted below), cannot do so, nor can termset, tense, or abstractor connectives. Mathematical operands and operators can include tense information in their connectives in the same ways as sumti and tanru components respectively:</para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-sgUo">
       <title><anchor xml:id="c14e18d14" /></title>
 
@@ -4483,11 +4483,13 @@
         <natlang>The doctor is interested in the process of me sleeping but not in the state of me sleeping.</natlang>
       </interlinear-gloss>
     </example>
-    <para role="indent"><indexterm type="general"><primary>abstractions</primary><secondary>grouping of connectives in</secondary>
+    <para role="indent"><indexterm type="general"><primary>joiks</primary><secondary>connecting abstractors</secondary>
+      </indexterm><indexterm type="general"><primary>abstractions</primary><secondary>non-logical connection of</secondary>
+      </indexterm><indexterm type="general"><primary>abstractions</primary><secondary>grouping of connectives in</secondary>
       </indexterm><indexterm type="general"><primary>grouping</primary><secondary>of connection in abstractions</secondary>
       </indexterm><indexterm type="general"><primary>abstractions</primary><secondary>forethought connection in</secondary>
       </indexterm><indexterm type="general"><primary>forethought connection</primary><secondary>in abstractions</secondary>
-      </indexterm>As with tenses and modals, there is no forethought form, and no way to override the left-grouping rule.</para>
+      </indexterm>Non-logical connection with joiks is also possible between abstractors, as in <jbophrase>lo pu'u joi za'i mi sipna</jbophrase>. As with tenses and modals, there is no forethought form, and no way to override the left-grouping rule.</para>
     <para><indexterm type="general"><primary>logical connection</primary><secondary>inside abstractions</secondary>
         <tertiary>contrasted with outside</tertiary>
       </indexterm><indexterm type="general"><primary>logical connection</primary><secondary>in abstractions</secondary>
@@ -4534,7 +4536,7 @@
   </section>
   <section xml:id="section-constructs-summary">
     <title><anchor xml:id="c14s20" />Constructs and appropriate connectives</title>
-    <para>      <indexterm type="general"><primary>connectives</primary><secondary>table by constructs connected</secondary>      </indexterm>      The following table specifies, for each kind of construct that can be logically or non-logically connected in Lojban, what kind of connective is required for both afterthought and (when possible) forethought modes. An asterisk (*) indicates that tensed connection is permitted.    </para>    <para>A dash indicates that connection of the specified type is not possible.</para>
+    <para>      <indexterm type="general"><primary>connectives</primary><secondary>table by constructs connected</secondary>      </indexterm>      The following table specifies, for each kind of construct that can be logically or non-logically connected in Lojban, what kind of connective is required for both afterthought and (when possible) forethought modes. An asterisk (*) indicates that a tense or modal may be added to the connective with <valsi>bo</valsi>, <valsi>ke</valsi>, or <valsi>tu'e</valsi> (see <xref linkend="section-sumtcita" />; for forethought tense and modal connection with <valsi>gi</valsi>, such as <jbophrase>pugi</jbophrase>, see <xref linkend="section-modal-connectives" /> and <xref linkend="section-tense-connection" />).    </para>    <para>A dash indicates that connection of the specified type is not possible.</para>
     <informaltable class="vertsep">
       <thead>
         <tr>
@@ -4597,10 +4599,10 @@
           <link linkend="section-termsets">gek</link>
         </td>
         <td>
-          <link linkend="section-termsets"><phrase role="cited-form" xml:lang="jbo">pe'e</phrase> + joik</link>
+          <link linkend="section-non-logical-continued"><phrase role="cited-form" xml:lang="jbo">pe'e</phrase> + joik</link>
         </td>
         <td>
-          <link linkend="section-termsets">joigik</link>
+          <link linkend="section-non-logical-continued">joigik</link>
         </td>
       </tr>
       <tr>
@@ -4612,7 +4614,7 @@
           <link linkend="section-tanru">guhek</link>
         </td>
         <td>
-          <link linkend="section-tanru">joik*</link>
+          <link linkend="section-non-logical-connectives">joik*</link>
         </td>
         <td>-</td>
       </tr>

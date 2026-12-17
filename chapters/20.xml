@@ -215,7 +215,7 @@
       <xref linkend="section-quantifier-grouping" />)
     </bridgehead>
 
-    <para>Joins multiple terms into a termset. Termsets are used to associate several terms for logical connectives, for equal quantifier scope, or for special constructs in tenses.</para>
+    <para>Joins multiple terms into a termset. Termsets are used to associate several terms for logical or non-logical connectives, for equal quantifier scope, or for special constructs in tenses.</para>
     <interlinear-gloss>
       <jbo>mi ce'e do pe'e je la--.djan. ce'e la--.djeimyz. cu pendo</jbo>
       <gloss>I [,] you [joint] and John [,] James -- are-friends-of.</gloss>
@@ -509,10 +509,13 @@
     </bridgehead>
 
     <para>
-      Separates two logically or non-logically connected sumti, tanru units, bridi-tails, or other things, when the prefix is a forethought connective involving
+      Separates two connected sumti, tanru units, bridi-tails, or other things, when the prefix is a forethought connective involving
       <xref linkend="GA" />,
-      <xref linkend="GUhA" />, or
-      <xref linkend="JOI" />.
+      <xref linkend="GUhA" />,
+      <xref linkend="JOI" />,
+      <xref linkend="BIhI" />, or a tense or modal; also follows
+      <xref linkend="JOI" />,
+      <xref linkend="BIhI" />, or a tense or modal to form that forethought connective.
     </para>
     <interlinear-gloss>
       <jbophrase>ge la .djan. nanmu gi la .djeimyz. ninmu</jbophrase>
@@ -561,9 +564,9 @@
     </bridgehead>
 
     <para>
-      Indicates the beginning of two logically connected tanru units. Takes the place of
+      Indicates the beginning of two logically connected tanru units or mathematical operators. Takes the place of
       <xref linkend="GA" />
-      when forming logically-connected tanru. See
+      when connecting tanru units or operators. See
       <xref linkend="GI" />.
     </para>
     <interlinear-gloss>
@@ -585,7 +588,7 @@
       selma'o JA (<xref linkend="section-six-types" />)
     </bridgehead>
 
-    <para>Specifies a logical connection (e.g. “and”, “or”, “if”) between two tanru units, mathematical operands, tenses, or abstractions.</para>
+    <para>Specifies a logical connection (e.g. “and”, “or”, “if”) between two tanru units, mathematical operators, tenses or modals, or abstractors; when preceded by <xref linkend="I" />, between sentences; when preceded by <xref linkend="PEhE" />, between termsets.</para>
     <interlinear-gloss>
       <jbo>ti blanu je zdani</jbo>
       <gloss>This is-blue and a-house.</gloss>
@@ -1204,7 +1207,7 @@
 
     <para>
       Precedes a logical or non-logical connective that joins two termsets. Termsets (see
-      <xref linkend="CEhE" />) are used to associate several terms for logical connectives, for equal quantifier scope, or for special constructs in tenses.
+      <xref linkend="CEhE" />) are used to associate several terms for logical or non-logical connectives, for equal quantifier scope, or for special constructs in tenses.
     </para>
     <interlinear-gloss>
       <jbo>mi ce'e do pe'e je la--.djan. ce'e la--.djeimyz. cu pendo</jbo>

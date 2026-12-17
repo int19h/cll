@@ -17,12 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class VersionTests(unittest.TestCase):
     def _prepare_scratch(self) -> Path:
-        build_root = ROOT / 'build'
-        build_root.mkdir(parents=True, exist_ok=True)
-        scratch = build_root / 'version-tests'
+        build_link = ROOT / 'build'
+        build_real = Path(os.path.realpath(build_link))
+        build_real.mkdir(parents=True, exist_ok=True)
+        scratch = build_real / 'version-tests'
         self.assertFalse(scratch.is_symlink(), f'refusing symbolic link at {scratch}')
         scratch.mkdir(parents=True, exist_ok=True)
-        self.assertEqual(scratch.resolve(), build_root.resolve() / 'version-tests')
+        self.assertEqual(scratch.resolve(), scratch)
         return scratch
 
     def test_tagged_untagged_and_exported_sources(self):

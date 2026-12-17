@@ -175,16 +175,17 @@ realclean: clean
 # Track build choices alongside file prerequisites. Keep the input record's
 # timestamp on a repeat build, and invalidate its outputs when a choice changes.
 define record_build_inputs
-@mkdir -p "$(@D)"
-@scripts/check-build-subdir.sh check-file-slot "$(builddir)" "$(notdir $@)"
-@scripts/check-build-subdir.sh check-file-slot "$(builddir)" "$(notdir $@).tmp"
+@mkdir -p "$(_builddir_r)" "$(@D)"
+@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" "$(notdir $@)"
+@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" "$(notdir $@).tmp"
 @{ $(1); } > "$@.tmp" || { rm -f "$@.tmp"; exit 1; }
 @cmp -s "$@.tmp" "$@" && rm -f "$@.tmp" || mv "$@.tmp" "$@"
 endef
 
 docbook_xsl_stamp = $(xsl_base)/.cll-prepared
 docbook_xsl_drivers = $(xsl_base)/xhtml5/docbook.xsl $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml/autoidx.xsl
-docbook_xsl_inputs := scripts/prepare-docbook-xsl.sh scripts/check-build-subdir.sh scripts/docbook-index-language.rb xml/docbook-xsl-1.78.1.zip
+docbook_xsl_zip = $(or $(wildcard xml/docbook-xsl-1.78.1.zip),$(wildcard $(builddir)/docbook-xsl-1.78.1.zip))
+docbook_xsl_inputs = scripts/prepare-docbook-xsl.sh scripts/check-build-subdir.sh scripts/docbook-index-language.rb $(docbook_xsl_zip)
 
 $(docbook_xsl_stamp): $(docbook_xsl_inputs)
 	scripts/prepare-docbook-xsl.sh --quiet-if-ready "$(builddir)"
@@ -201,9 +202,9 @@ $(builddir)/build-metadata: build_inputs_force
 mathjax_inputs := scripts/mathjax_packages.rb scripts/mathjax_require.cjs scripts/glossary-mathml.cjs scripts/mathml-signs.cjs scripts/weasyprint/mathjax.cjs scripts/weasyprint/package.json scripts/weasyprint/package-lock.json
 glossary_math_inputs := scripts/glossary_mathml.rb scripts/inline_math.rb $(mathjax_inputs) dtd/mathml3.dtd dtd/mathml3-qname.mod dtd/htmlmathml-f.ent
 $(builddir)/cll.xml: $(selected_chapters) scripts/docbook-index-language.rb scripts/sync-build-xml.sh xml/iso-pub.ent xml/identity.xsl xml/docbook2html_config_common.xsl scripts/update_jbovlaste_xml.sh scripts/generate_glossary.rb scripts/util.rb scripts/header.xml scripts/merge.sh .env dictionary/all_words.xml assets/scripts/sance-next.js $(glossary_math_inputs) $(builddir)/build-metadata
-	@mkdir -p "$(builddir)"
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" sance.js
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll.xml
+	@mkdir -p "$(_builddir_r)"
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" sance.js
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" cll.xml
 	regenerator --include-runtime $(PWD)/assets/scripts/sance-next.js > $(builddir)/sance.js
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/dtd"
 	scripts/sync-build-xml.sh "$(PWD)/xml" "$(builddir)/xml"
@@ -211,8 +212,9 @@ $(builddir)/cll.xml: $(selected_chapters) scripts/docbook-index-language.rb scri
 	scripts/merge.sh -b "$(builddir)" $(test) $(chapter_args)
 
 $(builddir)/cll_processed_xhtml.xml: $(builddir)/cll.xml scripts/xml_preprocess.rb scripts/gloss-cells.rb scripts/inline_math.rb scripts/util.rb scripts/header.xml xml/iso-pub.ent $(dtd_files)
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll_processed_xhtml.xml
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" xml_preprocess.out
+	@mkdir -p "$(_builddir_r)"
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" cll_processed_xhtml.xml
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" xml_preprocess.out
 	ruby scripts/xml_preprocess.rb $(builddir)/cll.xml >$(builddir)/cll_processed_xhtml.xml 2>$(builddir)/xml_preprocess.out || (tail $(builddir)/xml_preprocess.out && false)
 
 #*******
@@ -251,8 +253,9 @@ ifdef copydir
 endif
 
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glossary_definition.rb
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" words-data.js
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" words-data.js.tmp
+	@mkdir -p "$(_builddir_r)"
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" words-data.js
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" words-data.js.tmp
 	$(if $(fast_glossary_flag),printf '%s\n' 'window.CLL_WORDS = {};',ruby scripts/word_cards.rb "$<") > "$@.tmp" && mv "$@.tmp" "$@"
 
 # Do the actual chunking work.
@@ -275,7 +278,8 @@ $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): 
 	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)" "owned-dir-v2")
 
 $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js scripts/sync-build-xml.sh xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/html_example_audio.rb scripts/example-recordings.tsv scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" "xhtml_$*_chunks.done"
+	@mkdir -p "$(_builddir_r)"
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" "xhtml_$*_chunks.done"
 	rm -f "$@"
 	scripts/sync-build-xml.sh "$(PWD)/xml" "$(builddir)/xml"
 	# Unchecked clear of fixed Makefile HTML output folder predates ownership checks (issue #532).
@@ -327,8 +331,9 @@ ifdef copydir
 	cp $(builddir)/cll.pdf $(copydir)/cll.pdf
 endif
 $(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl assets/css/master.css assets/css/prince.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml scripts/xml_prince_postprocess.rb scripts/prince_check_margins.js scripts/prince_shave_index.js scripts/prince_check_index.js xml/iso-pub.ent $(pdf_copied_files) $(mathml_checker) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" pdf.done
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll.pdf
+	@mkdir -p "$(_builddir_r)"
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" pdf.done
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" cll.pdf
 	rm -f "$@"
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/pdf"
 	mkdir -p $(builddir)/pdf
@@ -378,10 +383,10 @@ $(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_x
 	mv $@.tmp $@
 
 $(builddir)/cll-weasyprint.pdf: $(builddir)/weasyprint/cll_processed_xhtml_pdf.html assets/css/weasyprint.css scripts/weasyprint/render.py $(mathjax_inputs) scripts/weasyprint/requirements.txt
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" weasyprint/weasyprint.css
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll-weasyprint.pdf
-	cp assets/css/weasyprint.css $(builddir)/weasyprint/weasyprint.css
-	PYTHONDONTWRITEBYTECODE=1 $(WEASYPRINT_PYTHON) scripts/weasyprint/render.py $< $@ --build-dir "$(abspath $(builddir))"
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" weasyprint/weasyprint.css
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" cll-weasyprint.pdf
+	cp assets/css/weasyprint.css "$(_builddir_r)/weasyprint/weasyprint.css"
+	PYTHONDONTWRITEBYTECODE=1 $(WEASYPRINT_PYTHON) scripts/weasyprint/render.py "$(_builddir_r)/weasyprint/cll_processed_xhtml_pdf.html" "$(_builddir_r)/cll-weasyprint.pdf" --build-dir "$(_builddir_r)"
 
 #*******
 # Typst PDF (optional; the default PDF target remains Prince)
@@ -415,8 +420,9 @@ $(builddir)/epub-cover.png: .env scripts/build_epub.sh scripts/epub_branding.rb 
 epub_package_inputs := $(builddir)/epub-xhtml/index.html $(builddir)/epub-cover.png scripts/build_epub.sh scripts/epub_css.py scripts/epub_fonts.py scripts/epub-font-requirements.txt scripts/install-epub-font-tools.sh scripts/epub_pages.rb scripts/epub_glossary.rb scripts/glossary_definition.rb scripts/epub_diagrams.rb scripts/check_epub_nav.rb scripts/epub_branding.rb scripts/run-epubcheck.sh scripts/install-epubcheck.sh .env epub/mimetype epub/* epub/META-INF/container.xml $(mathml_checker)
 
 $(builddir)/cll.epub: $(epub_package_inputs)
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll.epub
-	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll.tmp.epub
+	@mkdir -p "$(_builddir_r)"
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" cll.epub
+	@scripts/check-build-subdir.sh check-file-slot "$(_builddir_r)" cll.tmp.epub
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)"
 	mv $(builddir)/cll.epub $(builddir)/cll.tmp.epub
 	ruby scripts/check_epub_nav.rb $(builddir)/epub $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"

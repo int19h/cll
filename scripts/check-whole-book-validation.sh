@@ -21,8 +21,9 @@ export PYTHONDONTWRITEBYTECODE=1
 
 cd "$(dirname "$(readlink -f "$0")")/.."
 
-builddir=${1:-build/whole-book-validation}
-scripts/check-build-subdir.sh check-builddir . "$builddir" --allow-outside
+builddir_arg=${1:-build/whole-book-validation}
+scripts/check-build-subdir.sh check-builddir . "$builddir_arg" --allow-outside
+builddir=$(realpath -m -- "$builddir_arg")
 mkdir -p -- "$builddir"
 for slot in merge.log preprocess.log validation.log cll.xml cll_processed_xhtml.xml jbovlaste.xml jbovlaste.xml.new; do
   scripts/check-build-subdir.sh check-file-slot "$builddir" "$slot"

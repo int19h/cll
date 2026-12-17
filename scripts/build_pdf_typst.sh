@@ -8,8 +8,8 @@ fi
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo"
 scripts/check-build-subdir.sh check-builddir "$repo" "$1" --allow-outside
-mkdir -p -- "$1"
-builddir=$(realpath "$1")
+builddir=$(realpath -m -- "$1")
+mkdir -p -- "$builddir"
 scripts/check-build-subdir.sh check-tree "$builddir" typst --no-inner-symlinks
 scripts/check-build-subdir.sh check-file-slot "$builddir" cll-typst.pdf
 scripts/check-build-subdir.sh check-file-slot "$builddir" cll-typst.pdf.tmp

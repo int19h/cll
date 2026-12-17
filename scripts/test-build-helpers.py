@@ -45,8 +45,9 @@ DICTIONARY = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 OTHER_DICTIONARY = DICTIONARY.replace("hello, a greeting", "goodbye, a farewell")
 
 TOOLS = (
-    "bash", "dirname", "readlink", "mktemp", "chmod", "mv", "rm", "cp", "stat",
-    "diff", "xmllint", "find", "grep", "sed", "sort", "date", "cat", "wget",
+    "bash", "dirname", "basename", "readlink", "realpath", "mkdir", "mktemp",
+    "chmod", "mv", "rm", "unlink", "cp", "stat", "diff", "xmllint", "find",
+    "grep", "sed", "sort", "date", "cat", "wget",
 )
 
 
@@ -204,6 +205,7 @@ class DictionaryRefresh(unittest.TestCase):
         scripts = root / "scripts"
         scripts.mkdir()
         shutil.copy2(UPDATER, scripts / UPDATER.name)
+        shutil.copy2(ROOT / "scripts" / "check-build-subdir.sh", scripts / "check-build-subdir.sh")
         (root / "dictionary").mkdir()
         (root / "build").mkdir()
         return root

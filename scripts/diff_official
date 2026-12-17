@@ -331,15 +331,16 @@ fi
 repo="$(realpath -- "$repo")" || die "cannot resolve --repo"
 newtree="$(realpath -- "$newtree")" || die "cannot resolve --new-tree"
 _bdir_lex="$(realpath -m -s -- "$builddir")" || die "cannot normalize --builddir"
+_defbuild_real="$(realpath -m -- "$newtree/build" 2>/dev/null || true)"
 case "$_bdir_lex" in
-  "$newtree/build"|"$newtree/build/"*)
+  "$newtree/build"|"$newtree/build/"*|"$_defbuild_real"|"$_defbuild_real/"*)
     _bdir_err=""
     _bdir_err="$("$subdir_guard" check-builddir "$newtree" "$_bdir_lex" --allow-outside 2>&1)" \
       || die "$_bdir_err"
     unset _bdir_err
     ;;
 esac
-unset _bdir_lex
+unset _bdir_lex _defbuild_real
 builddir="$(realpath -m -- "$builddir")" || die "cannot resolve --builddir"
 [ ! -e "$builddir/.git" ] && [ ! -L "$builddir/.git" ] \
   || die "build directory resolves to a Git repository ($builddir); refusing to use it as build output"

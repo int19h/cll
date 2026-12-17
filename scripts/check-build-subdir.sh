@@ -92,10 +92,10 @@ case "$subcmd" in
           || fail "the build folder link points into the source tree: $defbuild_real"
         ;;
     esac
-    if [ -L "$checkout_real/build" ]; then
-      [ -d "$checkout_real/build" ] \
-        || fail "the build folder link does not point to an existing directory: $checkout_real/build -> $defbuild_real"
-    elif [ -e "$checkout_real/build" ] && [ ! -d "$checkout_real/build" ]; then
+    if [ -e "$defbuild_real" ] && [ ! -d "$defbuild_real" ]; then
+      fail "the build folder exists and is not a directory: $checkout_real/build -> $defbuild_real"
+    fi
+    if [ ! -L "$checkout_real/build" ] && [ -e "$checkout_real/build" ] && [ ! -d "$checkout_real/build" ]; then
       fail "the build folder exists and is not a directory: $checkout_real/build"
     fi
 
@@ -108,18 +108,31 @@ case "$subcmd" in
     no_control_or_glob "$build_real" "builddir"
     check_not_forbidden "$build_real" "$checkout_real" "$home_real" "builddir ($builddir_arg)"
 
-    case "$build_lex" in
-      "$checkout_real/build")
+    # Resolve the top-level build root once ($defbuild_real) and locate the
+    # shortest prefix of $build_lex that resolves to $defbuild_real, so only
+    # components strictly below the build root are checked for symbolic links
+    # (even when $checkout_real/build is a link or an ancestor above the
+    # checkout is a link).
+    matched_root_prefix=""
+    IFS=/ read -ra lex_parts <<< "$build_lex"
+    cand_prefix=""
+    for lpart in "${lex_parts[@]}"; do
+      [ -n "$lpart" ] || continue
+      cand_prefix="$cand_prefix/$lpart"
+      cand_real="$(realpath -m -- "$cand_prefix" 2>/dev/null || true)"
+      if [ "$cand_real" = "$defbuild_real" ]; then
+        matched_root_prefix="$cand_prefix"
+        break
+      fi
+    done
+
+    if [ -n "$matched_root_prefix" ]; then
+      if [ "$build_lex" = "$matched_root_prefix" ]; then
         [ "$build_real" = "$defbuild_real" ] \
           || fail "builddir '$builddir_arg' resolves to '$build_real' instead of '$defbuild_real'"
-        ;;
-      "$checkout_real/build/"*|"$defbuild_real/"*)
-        if [[ "$build_lex" == "$checkout_real/build/"* ]]; then
-          rel="${build_lex#"$checkout_real/build/"}"
-        else
-          rel="${build_lex#"$defbuild_real/"}"
-        fi
-        cur_lex="$checkout_real/build"
+      else
+        rel="${build_lex#"$matched_root_prefix/"}"
+        cur_lex="$matched_root_prefix"
         cur_real="$defbuild_real"
         IFS=/ read -ra rel_parts <<< "$rel"
         for part in "${rel_parts[@]}"; do
@@ -136,24 +149,23 @@ case "$subcmd" in
         done
         [ "$build_real" = "$defbuild_real/$rel" ] \
           || fail "builddir '$builddir_arg' under build/ resolves outside '$defbuild_real/$rel': $build_real"
-        ;;
-      *)
-        case "$build_real" in
-          "$defbuild_real"|"$defbuild_real"/*) ;;
-          "$checkout_real"/*)
-            fail "builddir '$builddir_arg' points into the source tree: $build_real"
-            ;;
-          *)
-            if [ "$allow_outside" != "yes" ]; then
-              fail "builddir '$builddir_arg' is outside the resolved build folder: $build_real"
-            fi
-            ;;
-        esac
-        if [ -e "$build_real" ] && [ ! -d "$build_real" ]; then
-          fail "builddir exists and is not a directory: $builddir_arg"
-        fi
-        ;;
-    esac
+      fi
+    else
+      case "$build_real" in
+        "$defbuild_real"|"$defbuild_real"/*) ;;
+        "$checkout_real"/*)
+          fail "builddir '$builddir_arg' points into the source tree: $build_real"
+          ;;
+        *)
+          if [ "$allow_outside" != "yes" ]; then
+            fail "builddir '$builddir_arg' is outside the resolved build folder: $build_real"
+          fi
+          ;;
+      esac
+      if [ -e "$build_real" ] && [ ! -d "$build_real" ]; then
+        fail "builddir exists and is not a directory: $builddir_arg"
+      fi
+    fi
     ;;
 
   check-tree)

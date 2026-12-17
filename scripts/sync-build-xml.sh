@@ -10,18 +10,25 @@ set -euo pipefail
 src_dir="$1"
 dst_dir="$2"
 
-script_dir="$(dirname "$(readlink -f "$0")")"
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+repo_root="$(cd "$script_dir/.." && pwd)"
 subdir_guard="$script_dir/check-build-subdir.sh"
+
+while [[ "$dst_dir" == */ && "$dst_dir" != "/" ]]; do
+  dst_dir="${dst_dir%/}"
+done
 
 [ -d "$src_dir" ] || { echo "sync-build-xml.sh: missing source directory: $src_dir" >&2; exit 1; }
 [ ! -L "$dst_dir" ] || { echo "sync-build-xml.sh: destination must not be a symbolic link: $dst_dir" >&2; exit 1; }
 
 dst_parent="$(dirname -- "$dst_dir")"
 dst_base="$(basename -- "$dst_dir")"
-mkdir -p -- "$dst_parent"
-"$subdir_guard" check-tree "$dst_parent" "$dst_base" --no-inner-symlinks
-mkdir -p -- "$dst_dir"
-dst_real="$(realpath -- "$dst_dir")"
+"$subdir_guard" check-builddir "$repo_root" "$dst_parent" --allow-outside
+parent_real="$(realpath -m -- "$dst_parent")"
+mkdir -p -- "$parent_real"
+"$subdir_guard" check-tree "$parent_real" "$dst_base" --no-inner-symlinks
+dst_real="$parent_real/$dst_base"
+mkdir -p -- "$dst_real"
 
 while IFS= read -r -d '' entry; do
   base="$(basename -- "$entry")"

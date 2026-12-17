@@ -19,6 +19,15 @@ if [[ "${2:-}" != "" && "${2:-}" != --refresh ]]; then
   echo "Unknown option: $2" >&2
   exit 1
 fi
+while [[ "$builddir" == */ && "$builddir" != "/" ]]; do
+  builddir="${builddir%/}"
+done
+if [ -x "$sdir/check-build-subdir.sh" ]; then
+  "$sdir/check-build-subdir.sh" check-builddir "$(pwd)" "$builddir" --allow-outside
+fi
+build_real="$(readlink -f "$builddir")" || { echo "update_jbovlaste_xml.sh: cannot resolve builddir: $builddir" >&2; exit 1; }
+mkdir -p -- "$build_real"
+builddir="$build_real"
 [ ! -L "$builddir/jbovlaste.xml" ] || { echo "update_jbovlaste_xml.sh: refusing symbolic link: $builddir/jbovlaste.xml" >&2; exit 1; }
 [ ! -L "$builddir/jbovlaste.xml.new" ] || { echo "update_jbovlaste_xml.sh: refusing symbolic link: $builddir/jbovlaste.xml.new" >&2; exit 1; }
 

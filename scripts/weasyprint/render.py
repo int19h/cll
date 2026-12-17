@@ -24,25 +24,44 @@ def _refuse_symlink(path: Path, label: str) -> None:
         raise RuntimeError(f'Refusing symbolic link at {label}: {path}')
 
 
-def _check_no_symlinks_under(base: Path, target: Path, label: str) -> None:
-    _refuse_symlink(target, label)
-    base_real = base.resolve()
-    try:
-        rel_parts = Path(os.path.relpath(os.path.abspath(target), base_real)).parts
-    except ValueError as exc:
-        raise RuntimeError(f'{label} cannot be compared with {base_real}: {target}') from exc
-    if not rel_parts or rel_parts[0] == '..':
+def _resolve_checked_path(target: Path, label: str, *, build_root: Path | None) -> Path:
+    """Resolve the build root once and check only components strictly below it.
+
+    A top-level build/ symbolic link to an external folder is supported; links
+    below the resolved build root are refused.
+    """
+    if build_root is None:
+        _refuse_symlink(target, label)
+        return target.parent.resolve() / target.name
+
+    base_real = build_root.resolve()
+    if not base_real.is_dir():
+        raise RuntimeError(f'Build directory does not exist: {build_root}')
+
+    target_lex = Path(os.path.abspath(target))
+    matched_prefix = None
+    cur_pref = Path(target_lex.anchor)
+    for part in target_lex.parts[1:]:
+        cur_pref = cur_pref / part
+        if os.path.exists(cur_pref) and cur_pref.resolve() == base_real:
+            matched_prefix = cur_pref
+            break
+
+    if matched_prefix is None:
         raise RuntimeError(f'{label} lies outside build directory {base_real}: {target}')
+
+    rel = target_lex.relative_to(matched_prefix)
+    if not rel.parts:
+        raise RuntimeError(f'{label} must lie strictly inside build directory {base_real}: {target}')
+
     cur = base_real
-    for part in rel_parts:
-        if part in ('', '.'):
-            continue
+    for part in rel.parts:
         cur = cur / part
         _refuse_symlink(cur, label)
+    return cur
 
 
 def _atomic_write_bytes(target: Path, payload: bytes, label: str) -> None:
-    _refuse_symlink(target.parent, f'{label} directory')
     _refuse_symlink(target, label)
     fd, tmp_name = tempfile.mkstemp(prefix=f'.{target.name}.', dir=str(target.parent))
     tmp_path = Path(tmp_name)
@@ -259,32 +278,31 @@ def prepared_path(directory):
 
 
 def render(input_path, output_path, max_passes=8, *, build_dir=None):
-    raw_input = Path(input_path)
-    raw_output = Path(output_path)
-    _refuse_symlink(raw_input, 'WeasyPrint input XHTML')
-    _refuse_symlink(raw_input.parent, 'WeasyPrint input directory')
-    _refuse_symlink(raw_output, 'WeasyPrint output PDF')
-    _refuse_symlink(raw_output.parent, 'WeasyPrint output directory')
-    if build_dir is not None:
-        bdir = Path(build_dir)
-        _check_no_symlinks_under(bdir, raw_input, 'WeasyPrint input XHTML')
-        _check_no_symlinks_under(bdir, raw_output, 'WeasyPrint output PDF')
-    input_path = raw_input.resolve()
-    output_path = raw_output.resolve()
+    base_real = Path(build_dir).resolve() if build_dir is not None else None
+    input_path = _resolve_checked_path(
+        Path(input_path), 'WeasyPrint input XHTML', build_root=base_real,
+    )
+    output_path = _resolve_checked_path(
+        Path(output_path), 'WeasyPrint output PDF', build_root=base_real,
+    )
     tree = html.parse(str(input_path), parser=html.HTMLParser(encoding='utf-8')).getroot()
     directory = input_path.parent
     # The input is already processed XHTML. Do not fetch its old external DTD.
     for script in list(tree.iter('script')):
         script.getparent().remove(script)
     hidden_anchors = preserve_hidden_index_anchors(tree)
-    math = typeset_math(tree, directory, build_dir)
+    math = typeset_math(tree, directory, base_real)
     tree.find('head').append(etree.Element('link', rel='stylesheet', href='weasyprint.css'))
     indexes = collect_indexes(tree)
     page_refs = collect_page_refs(tree)
-    prepared = prepared_path(directory)
-    _refuse_symlink(prepared.parent, 'WeasyPrint working directory')
-    if build_dir is not None:
-        _check_no_symlinks_under(Path(build_dir), prepared, 'WeasyPrint working HTML')
+    prepared_raw = prepared_path(directory)
+    if base_real is not None:
+        prepared = _resolve_checked_path(
+            prepared_raw, 'WeasyPrint working HTML', build_root=base_real,
+        )
+    else:
+        _refuse_symlink(prepared_raw.parent, 'WeasyPrint working directory')
+        prepared = prepared_raw
     prepared.parent.mkdir(parents=True, exist_ok=True)
     _refuse_symlink(prepared, 'WeasyPrint working HTML')
     font_config = FontConfiguration()

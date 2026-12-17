@@ -186,6 +186,13 @@ class SingleOutputFolderTests(unittest.TestCase):
             'cll-owned-dir.sh',
             'check-no-git-tree.sh',
             'docbook-index-language.rb',
+            'record-build-toolchain.sh',
+            'update_jbovlaste_xml.sh',
+            'build_pdf_typst.sh',
+            'build_context.sh',
+            'check-whole-book-validation.sh',
+            'diff_official',
+            'stage-comparison-tree.py',
             'build-version.sh',
             'branding-value.rb',
             'merge.sh',
@@ -202,11 +209,15 @@ class SingleOutputFolderTests(unittest.TestCase):
             path.write_text(body, encoding='utf-8')
             path.chmod(0o755)
 
-        write_exec(repo / 'scripts' / 'record-build-toolchain.sh',
-                   '#!/bin/bash\nmkdir -p "$1"\nprintf "ok\\n" > "$1/tools.txt"\n')
         write_exec(repo / 'scripts' / 'install-epubcheck.sh', '#!/bin/bash\nexit 0\n')
-        write_exec(repo / 'scripts' / 'update_jbovlaste_xml.sh',
-                   '#!/bin/bash\ncp dictionary/all_words.xml "$1/jbovlaste.xml"\n')
+        write_exec(repo / 'scripts' / 'docbook_to_typst.rb',
+                   '#!/usr/bin/env ruby\nFile.write(ARGV.last, "= Fixture\\n")\n')
+        (repo / 'scripts' / 'status_labels.rb').write_text('# stub\n', encoding='utf-8')
+        write_exec(repo / 'scripts' / 'docbook_to_context.rb',
+                   '#!/usr/bin/env ruby\n'
+                   'File.write(ARGV[1], "\\\\starttext ok\\\\stoptext\\n")\n'
+                   'File.write(ARGV[2], "{\\"images\\":[]}\\n")\n')
+        write_exec(repo / 'scripts' / 'context_assets.py', '#!/usr/bin/env python3\nexit(0)\n')
         write_exec(repo / 'scripts' / 'generate_glossary.rb',
                    '#!/usr/bin/env ruby\nputs "<glossary xml:id=\\"glossary\\"><title>G</title></glossary>"\n')
         write_exec(repo / 'scripts' / 'xml_preprocess.rb',
@@ -222,6 +233,8 @@ class SingleOutputFolderTests(unittest.TestCase):
         (repo / 'scripts' / 'glossary-mathml.cjs').write_text('// stub\n', encoding='utf-8')
         (repo / 'scripts' / 'mathml-signs.cjs').write_text('// stub\n', encoding='utf-8')
         (repo / 'scripts' / 'weasyprint').mkdir()
+        shutil.copy2(ROOT / 'scripts/weasyprint/render.py', repo / 'scripts/weasyprint/render.py')
+        (repo / 'scripts' / 'weasyprint' / 'requirements.txt').write_text('# stub\n', encoding='utf-8')
         (repo / 'scripts' / 'weasyprint' / 'mathjax.cjs').write_text('// stub\n', encoding='utf-8')
         (repo / 'scripts' / 'weasyprint' / 'package.json').write_text('{}\n', encoding='utf-8')
         (repo / 'scripts' / 'weasyprint' / 'package-lock.json').write_text('{}\n', encoding='utf-8')
@@ -257,9 +270,14 @@ class SingleOutputFolderTests(unittest.TestCase):
                      repo / 'coverage' / 'coverage_small_1.xml')
         (repo / 'dictionary').mkdir()
         (repo / 'dictionary' / 'all_words.xml').write_text(
-            '<dictionary><direction from="lojban" to="English"/></dictionary>\n',
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<dictionary><direction from="lojban" to="English">'
+            '<valsi word="coi"><definition>hello, greeting long enough to exceed 100 bytes.</definition></valsi>'
+            '</direction></dictionary>\n',
             encoding='utf-8',
         )
+        (repo / 'typst').mkdir()
+        (repo / 'typst' / 'book.typ').write_text('// fixture\n', encoding='utf-8')
 
         shutil.copytree(ROOT / 'dtd', repo / 'dtd')
         (repo / 'xml').mkdir()
@@ -276,6 +294,8 @@ class SingleOutputFolderTests(unittest.TestCase):
             'assets/css/html-layout.css',
             'assets/css/print-epub-math-font.css',
             'assets/css/prince.css',
+            'assets/css/weasyprint.css',
+            'assets/context/cll-layout.tex',
             'assets/css/word-cards.css',
             'assets/css/theme.css',
             'assets/css/forced-colors.css',
@@ -336,6 +356,8 @@ class SingleOutputFolderTests(unittest.TestCase):
             'from pathlib import Path\n'
             'import sys\n'
             'args = sys.argv[1:]\n'
+            'if "--version" in args:\n'
+            '    print("Prince stub"); sys.exit(0)\n'
             'out = Path(args[args.index("-o") + 1])\n'
             'out.write_bytes(b"%PDF-1.4\\n%fixture\\n")\n',
         )
@@ -433,8 +455,8 @@ class SingleOutputFolderTests(unittest.TestCase):
             orig_cll_build = (repo / 'cll_build').read_text(encoding='utf-8')
             try:
                 mutated = orig_cll_build.replace(
-                    'mkdir -p -- "$builddir" || exit 1',
-                    'mkdir -p -- "$builddir" || exit 1\nprintf "stray\\n" > log.txt',
+                    '# Prepare the output folder for the toolchain record.',
+                    '# Prepare the output folder for the toolchain record.\nprintf "stray\\n" > log.txt',
                     1,
                 )
                 self.assertNotEqual(mutated, orig_cll_build)
@@ -762,6 +784,298 @@ class SingleOutputFolderTests(unittest.TestCase):
                     (repo / 'build/xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl').read_text(encoding='utf-8'),
                 )
                 self.assertTrue((repo / 'build/xhtml_no_chunks/index.html').is_file())
+
+    def _write_weasyprint_py_stubs(self, stub_py: Path) -> None:
+        (stub_py / 'lxml').mkdir(parents=True, exist_ok=True)
+        (stub_py / 'lxml' / '__init__.py').write_text(
+            'import xml.etree.ElementTree as _ET\n'
+            'class _TreeWrap:\n'
+            '    def __init__(self, root): self._root = root\n'
+            '    def getroot(self): return self._root\n'
+            'class etree:\n'
+            '    Element = staticmethod(_ET.Element)\n'
+            '    SubElement = staticmethod(_ET.SubElement)\n'
+            '    @staticmethod\n'
+            '    def tostring(node, encoding="unicode", with_tail=False):\n'
+            '        return _ET.tostring(node, encoding=encoding)\n'
+            'class html:\n'
+            '    class HTMLParser:\n'
+            '        def __init__(self, **kw): pass\n'
+            '    @staticmethod\n'
+            '    def parse(path, parser=None):\n'
+            '        txt = open(path, "r", encoding="utf-8").read()\n'
+            '        if txt.lower().startswith("<!doctype"):\n'
+            '            txt = txt.split(">", 1)[1]\n'
+            '        root = _ET.fromstring(txt)\n'
+            '        return _TreeWrap(root)\n'
+            '    @staticmethod\n'
+            '    def tostring(root, encoding="utf-8", doctype=""):\n'
+            '        body = _ET.tostring(root, encoding="unicode")\n'
+            '        return ((doctype + "\\n" if doctype else "") + body).encode(encoding)\n',
+            encoding='utf-8',
+        )
+        (stub_py / 'weasyprint').mkdir(parents=True, exist_ok=True)
+        (stub_py / 'weasyprint' / '__init__.py').write_text(
+            '__version__ = "70.0-stub"\n'
+            'class _Page:\n'
+            '    anchors = {}\n'
+            'class _Doc:\n'
+            '    pages = [_Page()]\n'
+            '    def write_pdf(self, path):\n'
+            '        with open(path, "wb") as fh: fh.write(b"%PDF-1.4\\n%weasyprint-stub\\n")\n'
+            'class HTML:\n'
+            '    def __init__(self, **kw): pass\n'
+            '    def render(self, **kw): return _Doc()\n',
+            encoding='utf-8',
+        )
+        (stub_py / 'weasyprint' / 'text').mkdir(exist_ok=True)
+        (stub_py / 'weasyprint' / 'text' / '__init__.py').write_text('', encoding='utf-8')
+        (stub_py / 'weasyprint' / 'text' / 'fonts.py').write_text(
+            'class FontConfiguration: pass\n', encoding='utf-8',
+        )
+        (stub_py / 'weasyprint' / 'urls.py').write_text(
+            'class URLFetcher:\n    def __init__(self, **kw): pass\n', encoding='utf-8',
+        )
+
+    def test_b1_every_guard_accepts_linked_top_level_build_root_and_nested_and_refuses_links_below(self):
+        # PR #546 B1: every guard in Python, Ruby, shell, and Make must resolve
+        # the top-level build root once (so a linked top-level build -> ../ext-out
+        # works for both build/ and nested build/preview/, even when the checkout
+        # is reached via an ancestor link), while refusing any link below the root.
+        with tempfile.TemporaryDirectory(prefix='cll-b1-linked-') as tmp:
+            work = Path(tmp)
+            real_parent = work / 'real-parent'
+            real_parent.mkdir()
+            repo, run_env = self._stage_minimal_build_repo(real_parent)
+            ext_out = real_parent / 'ext-out'
+            ext_out.mkdir()
+            (repo / 'build').symlink_to('../ext-out', target_is_directory=True)
+
+            via_link = work / 'via-link'
+            via_link.symlink_to(real_parent, target_is_directory=True)
+            linked_repo = via_link / 'checkout'
+
+            stub_py = work / 'stub-py'
+            self._write_weasyprint_py_stubs(stub_py)
+
+            stub_tools = work / 'stub-tools'
+            stub_tools.mkdir()
+            for name, body in (
+                ('typst',
+                 '#!/usr/bin/env python3\n'
+                 'from pathlib import Path\n'
+                 'import sys\n'
+                 'if "--version" in sys.argv:\n'
+                 '    print("typst 0.15.1 (stub)"); sys.exit(0)\n'
+                 'Path(sys.argv[-1]).write_bytes(b"%PDF-1.4\\n%typst\\n")\n'),
+                ('mtxrun', '#!/bin/bash\nexit 0\n'),
+                ('context',
+                 '#!/bin/bash\n'
+                 'if [ "${1:-}" = "--version" ]; then echo "ConTeXt stub"; exit 0; fi\n'
+                 'printf "%%PDF-1.4\\n%%context\\n" > cll-context.pdf\n'),
+            ):
+                p = stub_tools / name
+                p.write_text(body, encoding='utf-8')
+                p.chmod(0o755)
+
+            env = dict(run_env)
+            env['PWD'] = str(repo)
+            env['PATH'] = f"{stub_tools}{os.pathsep}{env['PATH']}"
+            env['PYTHONPATH'] = str(stub_py)
+            env.pop('CLL_WEASYPRINT_PYTHON', None)
+            env.pop('CLL_MATHJAX_DIR', None)
+
+            # 1. WeasyPrint render.py CLI & Make pdf_weasyprint on linked root and nested build/preview.
+            with self.subTest(guard='weasyprint_render_and_make'):
+                wp_env = dict(env, CLL_WEASYPRINT_PYTHON=sys.executable)
+                for bdir_rel, out_dir in (('build', ext_out), ('build/preview', ext_out / 'preview')):
+                    res_mk = subprocess.run(
+                        ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                         f'PWD={repo}', f'builddir={bdir_rel}', 'test=-t',
+                         'chapters=chapters/01.xml', 'offline=no', 'pdf_weasyprint'],
+                        cwd=repo, env=wp_env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(
+                        res_mk.returncode, 0,
+                        f'make pdf_weasyprint ({bdir_rel}):\n{res_mk.stdout}\n{res_mk.stderr}',
+                    )
+                    self.assertTrue((out_dir / 'cll-weasyprint.pdf').is_file())
+
+                    # Also invoke render.py directly with checkout-spelled paths and --build-dir.
+                    (out_dir / 'cll-weasyprint.pdf').unlink()
+                    res_direct = subprocess.run(
+                        [sys.executable, 'scripts/weasyprint/render.py',
+                         f'{bdir_rel}/weasyprint/cll_processed_xhtml_pdf.html',
+                         f'{bdir_rel}/cll-weasyprint.pdf',
+                         '--build-dir', str(repo / bdir_rel)],
+                        cwd=repo, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(
+                        res_direct.returncode, 0,
+                        f'render.py ({bdir_rel}):\n{res_direct.stdout}\n{res_direct.stderr}',
+                    )
+                    self.assertTrue((out_dir / 'cll-weasyprint.pdf').is_file())
+
+                # Link below linked build root must be refused with outside bytes intact.
+                outside_pdf = work / 'outside-wp.pdf'
+                outside_pdf.write_bytes(b'SENTINEL-WP\n')
+                (ext_out / 'cll-weasyprint.pdf').unlink()
+                (ext_out / 'cll-weasyprint.pdf').symlink_to(outside_pdf)
+                res_bad_wp = subprocess.run(
+                    [sys.executable, 'scripts/weasyprint/render.py',
+                     'build/weasyprint/cll_processed_xhtml_pdf.html',
+                     'build/cll-weasyprint.pdf',
+                     '--build-dir', str(repo / 'build')],
+                    cwd=repo, env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(res_bad_wp.returncode, 0)
+                self.assertEqual(outside_pdf.read_bytes(), b'SENTINEL-WP\n')
+                (ext_out / 'cll-weasyprint.pdf').unlink()
+
+            # 2. check-build-subdir.sh (including ancestor-symlinked checkout path).
+            with self.subTest(guard='check-build-subdir.sh'):
+                for ok_arg in ('build', 'build/preview', str(ext_out), str(ext_out / 'preview'),
+                               str(linked_repo / 'build'), str(linked_repo / 'build/preview')):
+                    r_ok = subprocess.run(
+                        ['bash', 'scripts/check-build-subdir.sh', 'check-builddir', str(linked_repo), ok_arg],
+                        cwd=linked_repo, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(r_ok.returncode, 0, f'{ok_arg}: {r_ok.stderr}')
+
+                outside_sub = work / 'outside-sub'
+                outside_sub.mkdir()
+                (ext_out / 'linked-sub').symlink_to(outside_sub, target_is_directory=True)
+                for bad_arg in ('build/linked-sub', str(linked_repo / 'build/linked-sub'),
+                                str(ext_out / 'linked-sub')):
+                    r_bad = subprocess.run(
+                        ['bash', 'scripts/check-build-subdir.sh', 'check-builddir',
+                         str(linked_repo), bad_arg, '--allow-outside'],
+                        cwd=linked_repo, env=env, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(r_bad.returncode, 0, f'expected refusal for {bad_arg}')
+                (ext_out / 'linked-sub').unlink()
+
+            # 3. docbook-index-language.rb (direct child under linked build/, nested, and refused inner link).
+            with self.subTest(guard='docbook-index-language.rb'):
+                with zipfile.ZipFile(repo / 'xml/docbook-xsl-1.78.1.zip') as zf:
+                    raw_autoidx = zf.read('docbook-xsl-1.78.1/xhtml/autoidx.xsl')
+                (ext_out / 'autoidx.xsl').write_bytes(raw_autoidx)
+                r_root_rb = subprocess.run(
+                    ['ruby', 'scripts/docbook-index-language.rb', 'build/autoidx.xsl'],
+                    cwd=repo, env=env, capture_output=True, text=True,
+                )
+                self.assertEqual(r_root_rb.returncode, 0, r_root_rb.stderr)
+                self.assertIn('mode="cll.index.language"', (ext_out / 'autoidx.xsl').read_text(encoding='utf-8'))
+                (ext_out / 'autoidx.xsl').unlink()
+
+                r_nested_rb = subprocess.run(
+                    ['ruby', 'scripts/docbook-index-language.rb', '--root', 'build/preview',
+                     'build/preview/xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl'],
+                    cwd=repo, env=env, capture_output=True, text=True,
+                )
+                self.assertEqual(r_nested_rb.returncode, 0, r_nested_rb.stderr)
+
+                outside_idx = work / 'outside-idx.xsl'
+                outside_idx.write_bytes(raw_autoidx)
+                (ext_out / 'autoidx.xsl').symlink_to(outside_idx)
+                r_bad_rb = subprocess.run(
+                    ['ruby', 'scripts/docbook-index-language.rb', 'build/autoidx.xsl'],
+                    cwd=repo, env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(r_bad_rb.returncode, 0)
+                self.assertEqual(outside_idx.read_bytes(), raw_autoidx)
+                (ext_out / 'autoidx.xsl').unlink()
+
+            # 4. record-build-toolchain.sh (direct linked root, nested toolchain, and refused inner link).
+            with self.subTest(guard='record-build-toolchain.sh'):
+                for tc_arg in ('build', 'build/toolchain', 'build/preview/toolchain'):
+                    r_tc = subprocess.run(
+                        ['bash', 'scripts/record-build-toolchain.sh', tc_arg],
+                        cwd=repo, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(r_tc.returncode, 0, f'{tc_arg}: {r_tc.stderr}')
+
+                outside_tc = work / 'outside-tc'
+                outside_tc.mkdir()
+                (outside_tc / 'tools.txt').write_bytes(b'KEEP-TC\n')
+                (ext_out / 'bad-tc').symlink_to(outside_tc, target_is_directory=True)
+                r_bad_tc = subprocess.run(
+                    ['bash', 'scripts/record-build-toolchain.sh', 'build/bad-tc'],
+                    cwd=repo, env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(r_bad_tc.returncode, 0)
+                self.assertEqual((outside_tc / 'tools.txt').read_bytes(), b'KEEP-TC\n')
+                (ext_out / 'bad-tc').unlink()
+
+            # 5. sync-build-xml.sh & prepare-docbook-xsl.sh & update_jbovlaste_xml.sh.
+            with self.subTest(guard='sync_prepare_jbovlaste'):
+                for sub_prefix in ('build', 'build/preview'):
+                    r_sync = subprocess.run(
+                        ['bash', 'scripts/sync-build-xml.sh', 'xml', f'{sub_prefix}/xml/'],
+                        cwd=repo, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(r_sync.returncode, 0, r_sync.stderr)
+                    r_prep = subprocess.run(
+                        ['bash', 'scripts/prepare-docbook-xsl.sh', sub_prefix],
+                        cwd=repo, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(r_prep.returncode, 0, r_prep.stderr)
+                    r_jbo = subprocess.run(
+                        ['bash', 'scripts/update_jbovlaste_xml.sh', f'{sub_prefix}/'],
+                        cwd=repo, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(r_jbo.returncode, 0, r_jbo.stderr)
+
+                outside_xml = work / 'outside-xml'
+                outside_xml.mkdir()
+                (outside_xml / 'identity.xsl').write_bytes(b'KEEP-ID\n')
+                (ext_out / 'linked-xml').symlink_to(outside_xml, target_is_directory=True)
+                r_bad_sync = subprocess.run(
+                    ['bash', 'scripts/sync-build-xml.sh', 'xml', 'build/linked-xml/'],
+                    cwd=repo, env=env, capture_output=True, text=True,
+                )
+                self.assertNotEqual(r_bad_sync.returncode, 0, 'trailing slash on symlinked xml dir must fail')
+                self.assertEqual((outside_xml / 'identity.xsl').read_bytes(), b'KEEP-ID\n')
+                (ext_out / 'linked-xml').unlink()
+
+            # 6. Typst, ConTeXt, and whole-book validation under linked build/ and nested build/preview.
+            with self.subTest(guard='typst_context_validation'):
+                for bdir_rel, out_dir in (('build', ext_out), ('build/preview', ext_out / 'preview')):
+                    for script_rel, pdf_name in (
+                        ('scripts/build_pdf_typst.sh', 'cll-typst.pdf'),
+                        ('scripts/build_context.sh', 'cll-context.pdf'),
+                    ):
+                        res_pdf = subprocess.run(
+                            ['bash', script_rel, bdir_rel],
+                            cwd=repo, env=env, capture_output=True, text=True,
+                        )
+                        self.assertEqual(res_pdf.returncode, 0, f'{script_rel} ({bdir_rel}): {res_pdf.stderr}')
+                        self.assertTrue((out_dir / pdf_name).is_file())
+
+                res_wbv = subprocess.run(
+                    ['bash', 'scripts/check-whole-book-validation.sh'],
+                    cwd=repo, env=env, capture_output=True, text=True,
+                )
+                self.assertEqual(res_wbv.returncode, 0, res_wbv.stdout + '\n' + res_wbv.stderr)
+                self.assertTrue((ext_out / 'whole-book-validation/cll_processed_xhtml.xml').is_file())
+
+    def test_b2_docbook_xsl_zip_fallback_under_build_succeeds_in_make(self):
+        # PR #546 B2: when tracked xml/docbook-xsl-1.78.1.zip is absent and a
+        # verified copy lives at <builddir>/docbook-xsl-1.78.1.zip, both
+        # cll_build and Make must succeed without requiring the tracked path.
+        with tempfile.TemporaryDirectory(prefix='cll-b2-fallback-') as tmp:
+            work = Path(tmp)
+            repo, run_env = self._stage_minimal_build_repo(work)
+            run_env['PWD'] = str(repo)
+            (repo / 'build').mkdir()
+            (repo / 'xml/docbook-xsl-1.78.1.zip').rename(repo / 'build/docbook-xsl-1.78.1.zip')
+
+            res = subprocess.run(
+                ['bash', './cll_build', '-t', '-n', '-T', 'xhtml_nochunks', 'chapters/01.xml'],
+                cwd=repo, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+            self.assertTrue((repo / 'build/xhtml_no_chunks/index.html').is_file())
 
     def test_sibling_importing_python_scripts_disable_bytecode(self):
         import re

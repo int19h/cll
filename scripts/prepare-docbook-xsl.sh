@@ -24,8 +24,8 @@ safe_rm_tree="$script_dir/safe-rm-tree.sh"
 patcher="$script_dir/docbook-index-language.rb"
 
 "$subdir_guard" check-builddir "$repo_root" "$builddir" --allow-outside
-mkdir -p -- "$builddir"
-build_real="$(realpath -- "$builddir")"
+build_real="$(realpath -m -- "$builddir")"
+mkdir -p -- "$build_real"
 
 validate_xsl_destination() {
   "$subdir_guard" check-tree "$build_real" xml --no-inner-symlinks
@@ -82,7 +82,7 @@ run_locked() {
     if [ "$quiet_if_ready" != "yes" ]; then
       echo "xsl already unpacked; if you think this is in error, delete $builddir/xml/docbook-xsl-1.78.1/ and/or $xsl_display_zip"
     fi
-    ruby "$patcher" "$xsl_dir/xhtml/autoidx.xsl"
+    ruby "$patcher" --root "$build_real" "$xsl_dir/xhtml/autoidx.xsl"
     if [ ! -f "$stamp" ] \
       || [ "$xsl_zip" -nt "$stamp" ] \
       || [ "$patcher" -nt "$stamp" ] \
@@ -112,7 +112,7 @@ run_locked() {
       echo -e "\n\nI don't see valid unpacked xsl in $builddir/xml/docbook-xsl-1.78.1; bailing.\n\n" >&2
       exit 1
     fi
-    if ! ruby "$patcher" "$tmp_unpack/docbook-xsl-1.78.1/xhtml/autoidx.xsl"; then
+    if ! ruby "$patcher" --root "$build_real" "$tmp_unpack/docbook-xsl-1.78.1/xhtml/autoidx.xsl"; then
       "$safe_rm_tree" --root "$build_real" "$tmp_unpack"
       exit 1
     fi

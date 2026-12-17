@@ -8,8 +8,8 @@ if [ "$#" -ne 1 ]; then
 fi
 repo=$(cd "$(dirname "$0")/.." && pwd)
 "$repo/scripts/check-build-subdir.sh" check-builddir "$repo" "$1" --allow-outside
-mkdir -p -- "$1"
-build=$(realpath "$1")
+build=$(realpath -m -- "$1")
+mkdir -p -- "$build"
 "$repo/scripts/check-build-subdir.sh" check-tree "$build" context --no-inner-symlinks
 "$repo/scripts/check-build-subdir.sh" check-file-slot "$build" cll-context.pdf
 "$repo/scripts/check-build-subdir.sh" check-file-slot "$build" cll-context.pdf.tmp

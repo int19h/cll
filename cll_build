@@ -194,7 +194,7 @@ echo "optlist: $optlist"
 echo "target: $target"
 
 # Prepare the output folder for the toolchain record.
-mkdir -p -- "$builddir" || exit 1
+mkdir -p -- "$(realpath -m -- "$builddir")" || exit 1
 # An archive folder named with -a or -A is outside the build folder on
 # purpose; grant permission only for copydir/covcopydir, never for builddir
 # itself (issues #271, #541).
@@ -213,7 +213,7 @@ fi
 # checker when the ePub recipe does run.
 install_prebuild_epubcheck() {
   scripts/check-build-subdir.sh check-builddir "$sdir" build || exit 1
-  mkdir -p -- build || exit 1
+  mkdir -p -- "$(realpath -m -- build)" || exit 1
   scripts/check-build-subdir.sh check-tree build tools/epubcheck --no-inner-symlinks || exit 1
   scripts/install-epubcheck.sh build/tools/epubcheck || exit
 }

@@ -2,12 +2,22 @@
 # Keep the package and font inventory beside each book build.
 set -euo pipefail
 output=${1:?Usage: scripts/record-build-toolchain.sh OUTPUT_DIRECTORY}
-[ ! -L "$output" ] || { echo "record-build-toolchain.sh: refusing symbolic link output directory: $output" >&2; exit 1; }
-if [ -d "$output" ]; then
-  bad_link=$(find -P "$output" -type l -print -quit)
-  [ -z "$bad_link" ] || { echo "record-build-toolchain.sh: refusing symbolic link in $output: $bad_link" >&2; exit 1; }
+while [[ "$output" == */ && "$output" != "/" ]]; do
+  output="${output%/}"
+done
+root=$(cd "$(dirname "$0")/.." && pwd)
+if [ -x "$root/scripts/check-build-subdir.sh" ]; then
+  "$root/scripts/check-build-subdir.sh" check-builddir "$root" "$output" --allow-outside
+else
+  [ ! -L "$output" ] || { echo "record-build-toolchain.sh: refusing symbolic link output directory: $output" >&2; exit 1; }
 fi
-mkdir -p -- "$output"
+out_real=$(realpath -m -- "$output")
+if [ -d "$out_real" ]; then
+  bad_link=$(find -P "$out_real" -type l -print -quit)
+  [ -z "$bad_link" ] || { echo "record-build-toolchain.sh: refusing symbolic link in $out_real: $bad_link" >&2; exit 1; }
+fi
+mkdir -p -- "$out_real"
+output="$out_real"
 rm -f "$output/system-packages.tsv" "$output/ubuntu.sources" "$output/context-sources.txt" \
   "$output/tools.txt" "$output/fonts.tsv" "$output/book-fonts.sha256" "$output/python-packages.txt"
 if command -v dpkg-query >/dev/null; then
@@ -19,7 +29,6 @@ fi
 if [ -f /usr/local/share/cll/context-sources.txt ]; then
   cp /usr/local/share/cll/context-sources.txt "$output/context-sources.txt"
 fi
-root=$(cd "$(dirname "$0")/.." && pwd)
 {
   for tool in ruby node npm xsltproc xmllint prince context typst; do
     if command -v "$tool" >/dev/null; then

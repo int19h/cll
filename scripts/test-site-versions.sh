@@ -146,10 +146,14 @@ EOF
 cat > "$w/scripts/check-site-width.sh" <<'EOF'
 #!/bin/bash
 set -euo pipefail
-echo "width $3" >> "$LOG/events"
+kind=width
+if [ "$1" = --comparisons ]; then kind=width-comparisons; shift; fi
+echo "$kind $3" >> "$LOG/events"
 book="$2/$3"
-test -s "$book/xhtml_section_chunks/index.html"
-test -s "$book/xhtml_no_chunks/index.html"
+if [ "$kind" = width ]; then
+  test -s "$book/xhtml_section_chunks/index.html"
+  test -s "$book/xhtml_no_chunks/index.html"
+fi
 for comparison in diff_from_official diff_from_uncll diff_from_previous; do
   for page in "$book/$comparison/"difference{,_prefixed}.html; do
     test -s "$page"
@@ -260,8 +264,10 @@ run_bv() {
   ( cd "$w" && PATH="$w/bin:$PATH" REL="$w/rel" LOG="$w/log" GITHUB_REPOSITORY=o/r BASELINE_COMMIT=b \
       CLL_WIDTH_CHECKER=stub.cjs FORCE_REBUILD="${1:-false}" bash scripts/build-versions.sh versions.tsv origin/baseline "$w/out" ) > "$w/log/run" 2>&1
 }
-printf '1.3.5\tedition/1.3.5\thtml\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/no-width.tsv"
-eq "published HTML and source-built PDF-only skip browser setup" false "$(prepare_width no-width.tsv)"
+printf '1.3.6-rc1\tedition/1.3.6-rc1\tpdf-weasyprint\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/no-width.tsv"
+eq "published and source-built PDF-only versions skip browser setup" false "$(prepare_width no-width.tsv)"
+printf '1.3.5\tedition/1.3.5\thtml\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/published-width.tsv"
+eq "published HTML needs browser setup for its comparison pages" true "$(prepare_width published-width.tsv)"
 eq "source-built HTML needs browser setup" true "$(prepare_width versions.tsv)"
 if SITE_RELEASES_JSON="$w/releases.json" run_bv; then
   echo "ok   build-versions.sh runs with the prepared snapshot"
@@ -271,8 +277,10 @@ else
   fails=$((fails + 1))
 fi
 checked_versions=$'width 1.3.6-rc2\nwidth 1.3.6\nwidth 1.3.7'
-eq "checks source-built HTML versions and skips published versions" \
+eq "checks source-built HTML versions in full" \
   "$checked_versions" "$(grep '^width ' "$w/log/events" || true)"
+eq "checks only the comparison pages of published HTML versions" \
+  "width-comparisons 1.3.5" "$(grep '^width-comparisons ' "$w/log/events" || true)"
 eq "order, formats and previous final release" \
 "1.3.5 formats=html,epub,pdf prev= label= diffs_only=1|1.3.6-rc1 formats=pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=1|1.3.6-rc2 formats=html,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.6 formats=html,epub,pdf,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.7 formats=html prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" \
   "$(paste -sd'|' "$w/log/build-site")"
@@ -312,6 +320,8 @@ run_bv
 eq "second run restores everything from the cache" "" "$(cat "$w/log/build-site")"
 eq "checks the same source-built HTML on cache hits" \
   "$checked_versions" "$(grep '^width ' "$w/log/events" || true)"
+eq "checks the published comparison pages on cache hits" \
+  "width-comparisons 1.3.5" "$(grep '^width-comparisons ' "$w/log/events" || true)"
 assembled="$t/assembled"
 mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"
@@ -483,6 +493,109 @@ width_write_order() {
   done
 }
 width_write_order
+
+# A published version's comparison pages pass the width check too. The
+# check precedes the cache writes on a fresh build of its comparisons, and
+# a failure stops both a fresh build and a cache hit before any write.
+published_width_write_order() {
+  local original="$w" w="$t/published-width-order"
+  mkdir -p "$w/scripts" "$w/bin" "$w/rel" "$w/log" "$t/published-arch/1.5/xhtml_no_chunks" "$t/published-arch/1.5/xhtml_section_chunks"
+  cp "$original/scripts/"* "$w/scripts/"
+  cp "$original/bin/"* "$w/bin/"
+  rel v1.5 false false
+  echo released > "$t/published-arch/1.5/xhtml_no_chunks/index.html"
+  echo released > "$t/published-arch/1.5/xhtml_section_chunks/index.html"
+  tar -C "$t/published-arch" -czf "$w/rel/v1.5/cll-1.5-html.tar.gz" 1.5
+  printf '1.5\tedition/1.5\thtml\n' > "$w/versions.tsv"
+
+  : > "$w/log/events"; : > "$w/log/build-site"
+  run_bv true
+  eq "published fresh build rebuilds only the comparisons" "1.5 formats=html prev= label= diffs_only=1" \
+    "$(cat "$w/log/build-site")"
+  eq "passing published comparison check precedes the cache writes" \
+    $'width-comparisons 1.5\ncreate site-build-cache\nview site-build-cache\nupload site-build-cache' \
+    "$(cat "$w/log/events")"
+
+  local source force
+  for source in build cache; do
+    force=false; [ "$source" = build ] && force=true
+    : > "$w/log/events"; : > "$w/log/gh"; : > "$w/log/build-site"
+    if FAIL_WIDTH=1.5 run_bv "$force"; then
+      echo "FAIL a wide published comparison page stops the $source path"; fails=$((fails + 1))
+    else
+      echo "ok   a wide published comparison page stops the $source path"
+    fi
+    eq "failed published $source check runs before any write" "width-comparisons 1.5" "$(cat "$w/log/events")"
+    eq "failed published $source check writes no release or cache asset" "" "$(cat "$w/log/gh")"
+    eq "failed published $source check names the version" 1 \
+      "$(grep -c '::error::\[1.5\] phone-width check failed' "$w/log/run")"
+    if [ "$source" = build ]; then
+      eq "failed published build check followed a fresh build" "1.5 formats=html prev= label= diffs_only=1" \
+        "$(cat "$w/log/build-site")"
+    else
+      eq "failed published cache check needed no rebuild" "" "$(cat "$w/log/build-site")"
+    fi
+  done
+  eq "the published release keeps its assets" "cll-1.5-html.tar.gz" "$(ls "$w/rel/v1.5" | paste -sd' ')"
+}
+published_width_write_order
+
+# The real check-site-width.sh, with a recording checker in place of the
+# browser tool. The tests above replace the wrapper, so this one checks
+# which files, widths and engines it passes on, and its exit status.
+real_width_wrapper() {
+  local s="$t/real-width" rec="$t/real-width/checker.cjs" log="$t/real-width/calls" out status
+  mkdir -p "$s"
+  cat > "$rec" <<'EOF'
+const fs = require('fs');
+const [widths, ...paths] = process.argv.slice(2);
+const browser = process.env.CLL_WIDTH_BROWSER;
+fs.appendFileSync(process.env.RECORD, [browser, widths, ...paths].join(' ') + '\n');
+process.exit(browser === process.env.FAIL_ENGINE ? 1 : 0);
+EOF
+  expected_paths() { # [--comparisons] <version>...
+    local books=true v c
+    if [ "$1" = --comparisons ]; then books=false; shift; fi
+    for v in "$@"; do
+      if "$books"; then printf ' %s' "$s/$v/xhtml_section_chunks" "$s/$v/xhtml_no_chunks"; fi
+      for c in diff_from_official diff_from_uncll diff_from_previous; do
+        printf ' %s' "$s/$v/$c/difference.html" "$s/$v/$c/difference_prefixed.html"
+      done
+    done
+  }
+  wrapper() { : > "$log"; RECORD="$log" bash "$here/check-site-width.sh" "$@" 2>/dev/null; }
+
+  status=0; wrapper "$rec" "$s" 1.4 1.5 || status=$?
+  out="$(expected_paths 1.4 1.5)"
+  eq "real width wrapper checks both books and six comparison pages per version" \
+    "chromium 320,390$out"$'\n'"webkit 320,390$out" "$(cat "$log")"
+  eq "real width wrapper passes when both engines pass" 0 "$status"
+
+  status=0; wrapper --comparisons "$rec" "$s" 1.4 1.5 || status=$?
+  out="$(expected_paths --comparisons 1.4 1.5)"
+  eq "real width wrapper with --comparisons checks only the comparison pages" \
+    "chromium 320,390$out"$'\n'"webkit 320,390$out" "$(cat "$log")"
+  eq "real width wrapper with --comparisons names no book directory" 0 \
+    "$(grep -c 'xhtml_' "$log" || true)"
+  eq "real width wrapper with --comparisons passes when both engines pass" 0 "$status"
+
+  local mode engine
+  for mode in full --comparisons; do
+    for engine in chromium webkit; do
+      if [ "$mode" = full ]; then
+        status=0; FAIL_ENGINE=$engine wrapper "$rec" "$s" 1.4 || status=$?
+      else
+        status=0; FAIL_ENGINE=$engine wrapper --comparisons "$rec" "$s" 1.4 || status=$?
+      fi
+      eq "real width wrapper ($mode) fails when only $engine fails" 1 "$status"
+      eq "real width wrapper ($mode) still runs both engines when $engine fails" \
+        "chromium webkit" "$(cut -d' ' -f1 "$log" | paste -sd' ')"
+    done
+  done
+
+  fails_with "real width wrapper needs a version" bash "$here/check-site-width.sh" "$rec" "$s"
+}
+real_width_wrapper
 
 # A published version's comparison tree is the release tag's commit.
 main_w=$w

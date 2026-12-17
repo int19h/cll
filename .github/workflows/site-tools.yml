@@ -23,6 +23,8 @@ jobs:
         run: python3 scripts/test-docbook-diff-toc.py
       - name: Table-row markers in DocBook comparisons
         run: python3 scripts/test-docbook-diff-tablerows.py
+      - name: Wide content in comparison pages
+        run: python3 scripts/test-docbook-diff-width.py
       - name: Guarded recursive delete helper
         run: python3 scripts/test-safe-rm-tree.py
       - name: Makefile folder guard
@@ -71,4 +73,17 @@ jobs:
             PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
               node tests/browser-diff-reading-bar.cjs "$browser" \
                 "$RUNNER_TEMP/diff-bar/1.3.2/difference.html" "$RUNNER_TEMP/diff-bar/1.3.7/difference.html"
+          done
+      - name: Comparison pages fit the window with release stylesheets in browsers
+        run: |
+          python3 tests/diff-width-fixtures.py "$RUNNER_TEMP/diff-width"
+          for browser in chromium webkit; do
+            PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+              node tests/browser-diff-width.cjs "$browser" "$RUNNER_TEMP"/diff-width/*/difference*.html
+          done
+      - name: The Pages deploy's width checker passes the same comparison pages
+        run: |
+          for browser in chromium webkit; do
+            PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" CLL_WIDTH_BROWSER="$browser" \
+              node tests/browser-page-width.cjs 320,390 "$RUNNER_TEMP"/diff-width/*/difference*.html
           done

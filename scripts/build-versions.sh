@@ -86,7 +86,7 @@
 #                       releases stay as they are.
 #   BASELINE_COMMIT     the baseline commit, recorded in BUILD-INFO
 #   SITE_RELEASES_JSON  optional saved snapshot from --prepare-width-check
-#   CLL_WIDTH_CHECKER   path to the browser checker for source-built HTML
+#   CLL_WIDTH_CHECKER   path to the browser checker for the HTML versions
 set -euo pipefail
 
 prepare_width_check=false
@@ -120,9 +120,11 @@ is_published() { # <tag>
   [ -n "$(release_field "$1" id)" ] && [ "$(release_field "$1" draft)" != true ]
 }
 
+# Every HTML version needs the browsers: a source-built one for its book
+# and comparison pages, a published one for its comparison pages.
 if "$prepare_width_check"; then
   while IFS=$'\t' read -r ver ref formats; do
-    if site_has_format "$formats" html && ! is_published "v$ver"; then
+    if site_has_format "$formats" html; then
       echo true
       exit 0
     fi
@@ -330,10 +332,14 @@ while IFS=$'\t' read -r ver ref formats; do
     store_cache=yes
   fi
 
-  # Skip published versions. Their comparisons load the release's own CSS,
-  # which a deploy cannot change. Check source-built cache hits again.
-  if [ -z "$published" ] && site_has_format "$formats" html; then
-    if ! bash scripts/check-site-width.sh "${CLL_WIDTH_CHECKER:?missing browser width checker}" "$outdir" "$ver"; then
+  # A published version keeps the book files of its release, so only its
+  # comparison pages are checked. They load the release's own CSS, but
+  # they carry their own rules for wide content (docbook-diff.py
+  # contain_wide_content, issue #486). Check cache hits again.
+  if site_has_format "$formats" html; then
+    scope=()
+    [ -z "$published" ] || scope=(--comparisons)
+    if ! bash scripts/check-site-width.sh ${scope[@]+"${scope[@]}"} "${CLL_WIDTH_CHECKER:?missing browser width checker}" "$outdir" "$ver"; then
       echo "::error::[$ver] phone-width check failed before release and cache writes" >&2
       exit 1
     fi

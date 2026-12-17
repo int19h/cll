@@ -1106,8 +1106,10 @@ STATS = {
 
 
 def without_reading_bar(page):
-    """The page without the reading bar, its pop-up, style and script."""
+    """The page without the reading bar, its pop-up, style and script, and
+    without the style for wide content."""
     for pattern in (r'<style id="diff-reading-style">.*?</style>',
+                    r'<style id="diff-layout-style">.*?</style>',
                     r'<header id="diff-reading-bar">.*?</header><div class="diff-reading-space"></div>',
                     r'<nav id="diff-reading-contents".*?</nav><script>.*?</script>'):
         page, count = re.subn(pattern, '', page, count=1, flags=re.S)

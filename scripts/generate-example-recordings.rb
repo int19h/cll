@@ -65,10 +65,15 @@ def strip_noise(node)
 end
 
 def extract_spoken(example)
+  pron_jbo = example.xpath('./pronunciation/jbo')
+  unless pron_jbo.empty?
+    return ['pronunciation', pron_jbo.map { |node| strip_noise(node) }.reject(&:empty?).join(' ')]
+  end
+
   nodes = example.xpath(
     './jbophrase | ./interlinear-gloss/jbo | ./interlinear-gloss/jbophrase' \
     ' | ./interlinear-gloss-itemized/jbo | ./lujvo-making/jbo' \
-    ' | ./lojbanization/jbo | ./pronunciation/jbo | ./compound-cmavo/jbo'
+    ' | ./lojbanization/jbo | ./compound-cmavo/jbo'
   )
   kind = 'jbo'
   if nodes.empty?

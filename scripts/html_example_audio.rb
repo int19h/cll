@@ -19,6 +19,18 @@ module HtmlExampleAudio
   # book's examples have no title text; a DocBook title would follow the label.
   LABEL = /\AExample[[:space:]]+([0-9A-Z]+\.[0-9]+)\.(?:[[:space:]]|\z)/
 
+  # Reviewed pronunciation examples whose recording speaks the base word once
+  # while the recording-era example listed alternative syllabication guides
+  # for that same word (issue #522). Dropping a redundant guide keeps the
+  # button only when the base word is unchanged and every remaining guide was
+  # already present (with commas preserved) in the recording's source lines.
+  ALTERNATIVE_GUIDE_EXAMPLES = {
+    'example-random-id-WHAV' => '3.21.ogg says sairgoi once; sai,r,goi was a redundant guide',
+    'example-random-id-nK5r' => '3.22.ogg says klezba once; klez,ba was a redundant guide',
+    'example-random-id-hNb7' => '3.28.ogg says bisydja once; BI,syd,ja was a redundant guide',
+    'example-random-id-5g4j' => "3.29.ogg says da'udja once; da'UD,ja was a redundant guide",
+  }.freeze
+
   Entry = Struct.new(:file, :id, :source_number, :kind, :source_text, keyword_init: true)
 
   module_function
@@ -64,12 +76,19 @@ module HtmlExampleAudio
     )
     return ['jbo', ''] unless contents
 
+    pron_jbo = contents.xpath(
+      './/h:p[contains(concat(" ", normalize-space(@class), " "), " pronunciation-jbo ")]',
+      'h' => XHTML
+    )
+    unless pron_jbo.empty?
+      return ['pronunciation', pron_jbo.map { |node| strip_noise(node) }.reject(&:empty?).join(' ')]
+    end
+
     nodes = contents.xpath(
       './/h:tr[contains(concat(" ", normalize-space(@class), " "), " jbo ")]' \
       ' | .//h:table[contains(concat(" ", normalize-space(@class), " "), " lujvo-making ")]' \
         '//h:p[contains(concat(" ", normalize-space(@class), " "), " jbo ")]' \
       ' | .//h:p[contains(concat(" ", normalize-space(@class), " "), " jbophrase ")]' \
-      ' | .//h:p[contains(concat(" ", normalize-space(@class), " "), " pronunciation-jbo ")]' \
       ' | .//h:p[contains(concat(" ", normalize-space(@class), " "), " compound-cmavo-jbo ")]',
       'h' => XHTML
     )
@@ -86,17 +105,19 @@ module HtmlExampleAudio
 
   # Strict normalization for comparing an example's current spoken text against
   # its recording's source text:
-  # - IPA examples: collapse whitespace only.
-  # - Lojban examples: keep letter case (stress marks in pronunciation
-  #   examples) and apostrophes (') intact; drop silent syllable commas (,);
-  #   replace elidable brackets ([ ]), continuation ellipses (… / ...),
-  #   grouping-aid dashes (-- / standalone - / en- and em-dashes), and pause
-  #   dots (.) with spaces; collapse whitespace. Any added, removed, or
-  #   changed word fails the match.
+  # - IPA examples (kind == 'ipa'): collapse whitespace only.
+  # - Pronunciation examples (kind == 'pronunciation'): keep letter case,
+  #   apostrophes ('), and commas (,), since commas in pronunciation guides can
+  #   distinguish spoken syllable breaks (e.g. .mei,in. vs .me,iin.).
+  # - Ordinary Lojban examples (kind == 'jbo'): keep letter case and
+  #   apostrophes (') intact; drop silent syllable commas (,).
+  # In both Lojban kinds, replace elidable brackets ([ ]), continuation
+  # ellipses (… / ...), grouping-aid dashes (-- / standalone - / en- and
+  # em-dashes), and pause dots (.) with spaces, then collapse whitespace.
   def normalize(text, kind = 'jbo')
     return text.gsub(/[[:space:]]+/, ' ').strip if kind == 'ipa'
 
-    s = text.delete(',')
+    s = kind == 'pronunciation' ? text.dup : text.delete(',')
     s = s.tr('[]', '  ')
     s = s.gsub('…', ' ').gsub('...', ' ')
     s = s.gsub(/[–—]/, ' ')
@@ -104,6 +125,25 @@ module HtmlExampleAudio
     s = s.gsub(/(?:\A|[[:space:]])-(?=[[:space:]]|\z)/, ' ')
     s = s.tr('.', ' ')
     s.gsub(/[[:space:]]+/, ' ').strip
+  end
+
+  def matches_source?(entry, kind, spoken)
+    return false unless kind == entry.kind && !spoken.empty?
+
+    current = normalize(spoken, kind)
+    source = normalize(entry.source_text, entry.kind)
+    return true if current == source
+
+    if kind == 'pronunciation' && ALTERNATIVE_GUIDE_EXAMPLES.key?(entry.id)
+      current_forms = current.split
+      source_forms = source.split
+      return !current_forms.empty? &&
+             current_forms.first == source_forms.first &&
+             current_forms.uniq.size == current_forms.size &&
+             (current_forms - source_forms).empty?
+    end
+
+    false
   end
 
   # Returns the count of examples that got a mark.
@@ -123,8 +163,7 @@ module HtmlExampleAudio
       next unless File.file?(File.join(folder, entry.file))
 
       kind, spoken = extract_spoken(example)
-      next unless kind == entry.kind && !spoken.empty?
-      next unless normalize(spoken, kind) == normalize(entry.source_text, entry.kind)
+      next unless matches_source?(entry, kind, spoken)
 
       example['data-audio'] = entry.file
       marked += 1

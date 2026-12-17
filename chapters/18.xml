@@ -465,8 +465,7 @@
       <indexterm type="general"><primary>commas in numbers</primary><secondary>with elided digits</secondary>
       </indexterm>
       It is also possible to have less than three digits between successive
-      <valsi>ki'o</valsi>
-      s, in which case zeros are assumed to have been elided:
+      <valsi>ki'o</valsi>s, in which case zeros are assumed to have been elided:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-TTBx">
@@ -4236,7 +4235,7 @@
       </interlinear-gloss>
     </example>
     <para role="noindent">
-      <indexterm type="lojban-word"><primary>me'o</primary><secondary>relation to &quot;<phrase xml:lang="jbo">li</phrase>&quot; compared with &quot;l&quot;a/&quot;<phrase xml:lang="jbo">zo</phrase>&quot; relation</secondary>
+      <indexterm type="lojban-word"><primary>me'o</primary><secondary>relation to &quot;<phrase xml:lang="jbo">li</phrase>&quot; compared with &quot;<phrase xml:lang="jbo">la</phrase>&quot;/&quot;<phrase xml:lang="jbo">zo</phrase>&quot; relation</secondary>
       </indexterm>
       <indexterm type="lojban-word"><primary>li</primary><secondary>relation to &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; compared with &quot;<phrase xml:lang="jbo">la</phrase>&quot;/&quot;<phrase xml:lang="jbo">zo</phrase>&quot; relation</secondary>
       </indexterm>

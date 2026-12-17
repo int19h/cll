@@ -2336,7 +2336,7 @@
     <para role="indent">Relative phrases and clauses are explained in much more detail in <xref linkend="chapter-relative-clauses" />. However, there is a construction which combines a modal with a relative phrase, and it belongs in this chapter. Consider the following examples of relative clauses:</para>
     <example xml:id="example-random-id-qmPP" role="interlinear-gloss-example">
       <title>
-        <indexterm type="general"><primary>Artur Rubenstein</primary></indexterm>
+        <indexterm type="general"><primary>Arthur Rubinstein</primary></indexterm>
         <anchor xml:id="c9e10d1" /></title>
 
       <interlinear-gloss>
@@ -2390,7 +2390,7 @@
     <example xml:id="example-random-id-qMq1" role="interlinear-gloss-example">
       <title>
         <indexterm type="general"><primary>Appassionata</primary></indexterm>
-        <indexterm type="general"><primary>Artur Rubenstein</primary></indexterm>
+        <indexterm type="general"><primary>Arthur Rubinstein</primary></indexterm>
         <anchor xml:id="c9e10d3" />
       </title>
 
@@ -2430,7 +2430,7 @@
     <example xml:id="example-random-id-qMqF" role="interlinear-gloss-example">
       <title>
         <indexterm type="general"><primary>Appassionata</primary></indexterm>
-        <indexterm type="general"><primary>Artur Rubenstein</primary></indexterm>
+        <indexterm type="general"><primary>Arthur Rubinstein</primary></indexterm>
         <anchor xml:id="c9e10d5" />
       </title>
 
@@ -2955,7 +2955,7 @@
     <para>
       <indexterm type="general"><primary>modal conversion</primary><secondary>with no modal specified</secondary>
       </indexterm>
-      <indexterm type="lojban-word"><primary>jai</primary><secondary>meaning withut modal</secondary>
+      <indexterm type="lojban-word"><primary>jai</primary><secondary>meaning without modal</secondary>
       </indexterm>
       In addition, it is grammatical to use
       <valsi>jai</valsi>

@@ -2069,8 +2069,7 @@
     <para role="indent">
       <xref linkend="example-random-id-qJef" />
       is particularly noteworthy because the phrase that would be produced by removing the
-      <valsi>zei</valsi>
-      s from it doesn't end with a brivla, and in fact is not even grammatical. As written, the example is a tanru with two components, but by adding a
+      <valsi>zei</valsi>s from it doesn't end with a brivla, and in fact is not even grammatical. As written, the example is a tanru with two components, but by adding a
       <valsi>zei</valsi>
       between
       <valsi>by.</valsi>
@@ -3226,7 +3225,7 @@
       <quote>Linnaean binomials</quote>
       after their inventor) which are internationally applied to each species of animal or plant. Where precision is essential, these names need not be Lojbanized, but can be directly inserted into Lojban text using the cmavo
       <valsi>la'o</valsi>, explained in
-      <xref linkend="section-more-quotations" />. Using this cmavo makes the already lengthy Latinized names at least four syllables longer, however, and leaves the pronunciation in doubt. The following suggestions, though incomplete, will assist in converting Linnaean binomals to valid Lojban names. They can also help to create fu'ivla based on Linnaean binomials or other words of the international scientific vocabulary. The term
+      <xref linkend="section-more-quotations" />. Using this cmavo makes the already lengthy Latinized names at least four syllables longer, however, and leaves the pronunciation in doubt. The following suggestions, though incomplete, will assist in converting Linnaean binomials to valid Lojban names. They can also help to create fu'ivla based on Linnaean binomials or other words of the international scientific vocabulary. The term
       <quote>back vowel</quote>
       in the following list refers to any of the letters
       <letteral>a</letteral>,

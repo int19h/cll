@@ -187,7 +187,8 @@ async function tabTo(page, button) {
 
 // Find a page of the section form with recorded examples.
 async function examplePage(page, root) {
-  for (const name of ['chapter-language-boundaries.html', 'section-language-boundaries.html']) {
+  for (const name of ['chapter-listen-test.html', 'section-listen-test.html',
+    'chapter-language-boundaries.html', 'section-language-boundaries.html']) {
     const response = await page.goto(new URL(name, root).href).catch(() => null);
     if (response?.ok() && await page.locator('div.example[data-audio]').count()) return page.url();
   }
@@ -269,13 +270,19 @@ async function examples(browser, root, output) {
     await frames(page);
     assert.deepEqual(requests, [], 'the page load requested a recording');
     const opus = await page.evaluate(() => Boolean(document.createElement('audio').canPlayType('audio/ogg; codecs="opus"')));
-    const marked = await page.locator('div.example[data-audio]').evaluateAll(nodes => nodes.map(node => ({
-      name: node.dataset.audio,
-      buttons: [...node.querySelectorAll(':scope > .example-title > .example-tools > button')].map(button => ({
-        label: button.getAttribute('aria-label'), title: button.title, lang: button.lang,
-        type: button.type, pressed: button.getAttribute('aria-pressed'),
-      })),
-    })));
+    const marked = await page.locator('div.example[data-audio]').evaluateAll(nodes => nodes.map(node => {
+      const titleText = (node.querySelector(':scope > .example-title')?.textContent || '').trim();
+      const numberMatch = /^Example\s+([0-9A-Z]+\.[0-9]+)\.(?:\s|$)/.exec(titleText);
+      return {
+        id: node.id,
+        name: node.dataset.audio,
+        number: numberMatch && numberMatch[1],
+        buttons: [...node.querySelectorAll(':scope > .example-title > .example-tools > button')].map(button => ({
+          label: button.getAttribute('aria-label'), title: button.title, lang: button.lang,
+          type: button.type, pressed: button.getAttribute('aria-pressed'),
+        })),
+      };
+    }));
     assert(marked.length > 0);
     if (!opus) {
       assert(marked.every(example => example.buttons.length === 0), 'a browser without Ogg Opus shows example buttons');
@@ -283,18 +290,32 @@ async function examples(browser, root, output) {
       return;
     }
     for (const example of marked) {
-      const number = example.name.replace(/\.ogg$/, '');
+      assert(example.number, `no printed example number for ${example.id || example.name}`);
       assert.deepEqual(example.buttons, [{
-        label: `Listen to Example ${number}`, title: `Listen to Example ${number}`, lang: 'en', type: 'button', pressed: 'false',
-      }], `Example ${number}`);
+        label: `Listen to Example ${example.number}`, title: `Listen to Example ${example.number}`, lang: 'en', type: 'button', pressed: 'false',
+      }], `Example ${example.number}`);
+    }
+    // On the listen fixture chapter, verify identity keying and text matching:
+    // moved examples play their xml:id's recording under their printed number,
+    // while changed-text and unrecorded examples get no button.
+    if (url.endsWith('chapter-listen-test.html') || url.endsWith('section-listen-test.html')) {
+      assert.deepEqual(marked.map(example => [example.id, example.name]), [
+        ['example-random-id-ULHn', '6.65.ogg'],
+        ['example-random-id-qLeB', '6.63.ogg'],
+      ], 'recorded examples on the listen fixture must be keyed by xml:id and text match');
+      assert.equal(await page.locator('#example-random-id-PutX[data-audio], #example-random-id-PutX button').count(), 0,
+        'an example whose text changed still got a listen button');
+      assert.equal(await page.locator('#listen-unrecorded[data-audio], #listen-unrecorded button').count(), 0,
+        'an unrecorded example got a listen button from its printed number');
     }
     const unmarked = await page.locator('div.example:not([data-audio]) .example-tools, div.example:not([data-audio]) button').count();
     assert.equal(unmarked, 0, 'an example without a recording has a button');
     await runningText(page, url);
     console.log(`${marked.length} recorded examples have one listen button each, and running text has none`);
 
-    // The accessible name comes from the label.
-    first = marked[0].name.replace(/\.ogg$/, '');
+    // The accessible name comes from the printed example number, while the
+    // recording file comes from data-audio.
+    first = marked[0].number;
     const button = page.getByRole('button', {name: `Listen to Example ${first}`, exact: true});
     assert.equal(await button.count(), 1);
 
@@ -327,7 +348,7 @@ async function examples(browser, root, output) {
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'false');
     if (marked.length > 1) {
-      const second = page.getByRole('button', {name: `Listen to Example ${marked[1].name.replace(/\.ogg$/, '')}`, exact: true});
+      const second = page.getByRole('button', {name: `Listen to Example ${marked[1].number}`, exact: true});
       await button.click();
       await second.click();
       assert.equal(await button.getAttribute('aria-pressed'), 'false', 'the first recording did not stop');

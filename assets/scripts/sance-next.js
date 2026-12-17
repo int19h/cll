@@ -174,9 +174,10 @@
 			var example = examples[i];
 			var title = example.querySelector(':scope > .example-title');
 			var name = example.getAttribute('data-audio');
-			var match = /^(.+)\.ogg$/.exec(name || '');
-			if (!title || !match) continue;
-			var label = 'Listen to Example ' + match[1];
+			if (!title || !/^[^/\\]+\.ogg$/.test(name || '')) continue;
+			var titleMatch = /^Example\s+([0-9A-Z]+\.[0-9]+)\.(?:\s|$)/.exec((title.textContent || '').trim());
+			if (!titleMatch) continue;
+			var label = 'Listen to Example ' + titleMatch[1];
 			exampleTools(title).appendChild(makeButton(EXAMPLES + encodeURIComponent(name), label, false));
 		}
 	}

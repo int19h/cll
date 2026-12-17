@@ -393,6 +393,7 @@ html_check:
             ('xml/docbook2html_config_common.xsl', xhtml_done, 'docbook2html_config_chapter_chunks.xsl', None),
             ('xml/docbook2html_config_headings.xsl', xhtml_done, 'docbook2html_config_chapter_chunks.xsl', None),
             ('scripts/xhtml_postprocess_offline.rb', xhtml_done, 'xhtml_postprocess_offline.rb', None),
+            ('scripts/example-recordings.tsv', xhtml_done, 'xhtml_chapter_chunks', None),
             ('scripts/sw.template.js', xhtml_done, 'sw.template.js', None),
             ('assets/scripts/offline.js', xhtml_done, 'xhtml_chapter_chunks', None),
             ('assets/fonts/crisa-regular.otf', epub_html, 'epub-xhtml', None),
@@ -408,6 +409,7 @@ html_check:
                 ('README.md', pdf_done),
                 (mp3_rel, pdf_done),
                 ('assets/media/examples', pdf_done),
+                ('scripts/example-recordings.tsv', pdf_done),
                 ('README.md', cll_xml)):
             with self.subTest(unchanged=changed, target=target.name):
                 output = self.make('-n', f'-W{changed}', target)

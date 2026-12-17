@@ -75,13 +75,20 @@ python3 -m http.server 18906 --bind 127.0.0.1 --directory build
 
 Run the suite in the terminal where you set the Playwright variables. The last argument saves screenshots and accessibility snapshots.
 
-The glossary can stall while it starts its audio controls. In the fallback tests, the suite replaces that one glossary script with an empty response. The tests still load the real glossary page and follow the original link to the entry.
-
 ```sh
 for engine in chromium firefox webkit; do
   node tests/browser-word-cards.cjs "$engine" \
     http://127.0.0.1:18906/xhtml_no_chunks/index.html \
     http://127.0.0.1:18906/xhtml_section_chunks/ "build/browser-word-cards/$engine" || exit
+done
+```
+
+Check the listen buttons of examples, glossary entries, and word cards in the same served build. The test needs the fixture build of the `word-cards-browser` CI job below, which has recorded examples. The last argument saves screenshots of the focus rings.
+
+```sh
+for engine in chromium firefox webkit; do
+  node tests/browser-listen.cjs "$engine" http://127.0.0.1:18906/xhtml_section_chunks/ \
+    http://127.0.0.1:18906/xhtml_no_chunks/index.html "build/browser-listen" || exit
 done
 ```
 

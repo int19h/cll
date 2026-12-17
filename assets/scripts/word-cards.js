@@ -79,6 +79,26 @@
     return event.target;
   }
 
+  // The head line: the headword, then a listen button if the word has a
+  // recording and the page plays recordings (sance.js defines CLL_LISTEN).
+  function makeHead(entry) {
+    const head = document.createElement('span');
+    head.className = 'word-card-head';
+    const word = document.createElement('b');
+    word.lang = 'jbo';
+    word.textContent = entry.word;
+    head.append(word);
+    const listen = window.CLL_LISTEN;
+    if (typeof entry.audio === 'string' && entry.audio && typeof listen?.word === 'function') {
+      try {
+        head.append(listen.word(entry.audio, entry.word));
+      } catch (error) {
+        console.warn('No listen button in the word card', error);
+      }
+    }
+    return head;
+  }
+
   function makeCard(entry) {
     const card = document.createElement('span');
     // Keep the fixed-position box next to the trigger in the DOM.
@@ -91,6 +111,7 @@
     card.style.fontSize = bookStyle.fontSize;
     card.style.fontFamily = bookStyle.fontFamily;
     card.innerHTML = entry.definition;
+    card.prepend(makeHead(entry));
     const label = document.createElement('span');
     label.id = 'cll-word-card-label';
     label.hidden = true;

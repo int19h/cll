@@ -45,10 +45,10 @@ What the HTML book offers and lacks:
 - In windows wider than 640 pixels at the default text size, the bar also lets you set the width of the text column.
 - The text follows the default text size of your browser.
 - When you hover over a linked Lojban word, focus it with the keyboard, or tap it, a card shows its glossary definition and any examples. On a touch screen, a second tap on the word opens the glossary.
-- In the section-by-section form, play buttons next to recorded words, examples, and glossary entries play their pronunciation. The single-page form has no play buttons.
+- In the section-by-section form, a listen button after the label of a recorded example plays the example. A glossary entry and the word card of a recorded word have a listen button after the headword. The single-page form has no listen buttons.
 - Each release on the site also has comparison pages, which show the whole book with the changes marked in place. They compare it with CLL 1.1 and with unCLL 1.2.16, an earlier community version. Releases after the first also compare it with the previous release.
 - Without JavaScript, the links and the contents panel still work, and the theme follows the system.
-  The word cards, the play buttons, the theme choice, the text width setting, the section name in the single-page bar, and saving the online book for offline reading need JavaScript.
+  The word cards, the listen buttons, the theme choice, the text width setting, the section name in the single-page bar, and saving the online book for offline reading need JavaScript.
 
 Offline reading:
 
@@ -57,13 +57,12 @@ Offline reading:
 - The copy saves the Chinese and Korean fonts when a page that you open online uses them. The single-page form uses both, so its first visit saves them. In the section-by-section form, each page with Chinese or Korean text saves its font, and the copy can reach about 42 MB.
 - If the browser's data saver is on, it saves no copy.
 - The saved copy holds only that form. The site's start page, the page of each release, the other form, and the comparison pages do not open without a network. To read offline, open a page of the form itself, for example from a bookmark.
-- The saved copy has no audio. Without a network, the play buttons are missing or do not play.
+- The saved copy has no audio. Without a network, a listen button is disabled after you press it.
 - The saved copy is tested in Chromium and Firefox, not in Safari or on a phone.
 - To read from disk instead, with or without JavaScript, download `cll-<version>-html.tar.gz` from the release and unpack it.
   The archive is about 170 MB. It holds both forms, the recordings, the comparison pages, the ePub, and the PDFs.
   In the `<version>` folder, open `xhtml_section_chunks/index.html` for the section-by-section form, or `xhtml_no_chunks/index.html` for the single-page form.
   The word cards and the bar work from disk.
-  In a book opened from disk, Chromium-based browsers do not show the play buttons next to words and examples. Firefox shows them.
 
 Known problems:
 
@@ -73,8 +72,8 @@ Known problems:
   The glossary uses one column instead of two. On a wider screen it keeps two columns.
   Tables keep their words whole and scroll sideways.
 - Section headings and the entries of the full contents are justified. On a phone, a heading that wraps can show wide gaps between words.
-- The play buttons have no visible focus ring, and a screen reader does not say what they play.
 - In the single-page form without JavaScript, the contents panel stays open after you follow a link in it. Close it with its close button or the Escape key.
+- A browser that cannot play Ogg Opus audio shows no listen buttons on examples.
 - If you change the theme, other open tabs show the change only after you reload them.
 - The comparison pages and browser printing always use the light theme.
 - Some comparison pages are much wider than the window, on phones and on desktops.

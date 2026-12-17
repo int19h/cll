@@ -223,7 +223,8 @@ $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glo
 # cll_build does not forward arguments to make. Pass the variable in the environment:
 #   offline=no ./cll_build -n -T xhtml_nochunks
 # The Pages comparison build substitutes its own driver for docbook.xsl.
-# Only the book's normal drivers enable preview tags.
+# Only the book's normal drivers enable preview tags. With them, the chapter
+# and section forms, which load sance.js, also mark the recorded examples.
 book_xhtml_drivers = $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml5/docbook.xsl
 comparison_xhtml_driver := xml/docbook2html_diff.xsl
 xhtml_driver = $(call resolved_paths,$(xsl_file))
@@ -235,7 +236,7 @@ interlinear_inputs := scripts/interlinear_reflow.rb scripts/interlinear_reflow_c
 $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
 	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)" "owned-dir-v2")
 
-$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs)
+$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/html_example_audio.rb scripts/example-recordings.tsv scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs)
 	rm -f "$@"
 	# Unchecked clear of fixed Makefile HTML output folder predates ownership checks (issue #532).
 	scripts/cll-owned-dir.sh remove-unchecked --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
@@ -250,7 +251,10 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_conf
 	rm -f $(builddir)/xhtml_$*_chunks/assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 	cp -avr $(builddir)/sance.js $(builddir)/xhtml_$*_chunks/assets/scripts/sance.js
 	cp $(builddir)/words-data.js $(builddir)/xhtml_$*_chunks/assets/scripts/words-data.js
-	CLL_INTERLINEAR=$(interlinear_edition) CLL_LARGE_TEXT_BREAKS=yes CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
+	CLL_INTERLINEAR=$(interlinear_edition) \
+	CLL_LARGE_TEXT_BREAKS=yes \
+	CLL_EXAMPLE_AUDIO=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),$(if $(filter no,$*),no,yes),no) \
+	CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
 	$(if $(filter online,$(interlinear_edition)),ruby scripts/interlinear_reflow_css.rb online $(builddir)/xhtml_$*_chunks)
 # Comparison pages include annotations and can include deleted text.
 	$(if $(xhtml_checker),python3 $(xhtml_checker) --expect-cards "$(builddir)/xhtml_$*_chunks")

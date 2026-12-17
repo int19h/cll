@@ -130,8 +130,123 @@
   }
 }
 
+/* The listen buttons of numbered examples and glossary entries, and the
+   frame that the example buttons share (issues #483 and #484).
+   assets/scripts/sance-next.js adds the buttons. The build marks each
+   example that has a recording with data-audio. The colours come from the
+   theme tokens in theme.css, with the light colours as the fallback. */
+@media screen {
+  .example-tools {
+    display: inline-flex;
+    gap: 0.125rem;
+    margin-left: 1.5rem;
+    vertical-align: middle;
+  }
+
+  .cll-tool {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--cll-muted, #555);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .cll-tool svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The tint of the reading bar. Gate :hover behind (hover: hover) so a
+     touch browser's sticky :hover does not keep the pressed look after a
+     recording ends or stops. */
+  .cll-tool[aria-pressed="true"] {
+    color: var(--cll-link, #0b486b);
+    background: var(--reading-tint, rgba(11, 72, 107, 0.08));
+  }
+
+  @media (hover: hover) {
+    .cll-tool:not([aria-disabled="true"]):hover {
+      color: var(--cll-link, #0b486b);
+      background: var(--reading-tint, rgba(11, 72, 107, 0.08));
+    }
+  }
+
+  .cll-tool:focus-visible {
+    outline: 2px solid var(--cll-link, #0b486b);
+    outline-offset: -2px;
+    color: var(--cll-link, #0b486b);
+  }
+
+  /* A recording that failed to load. The button keeps its focus. */
+  .cll-tool[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  /* After the headword of a glossary entry. */
+  .cll-tool-inline {
+    vertical-align: -0.35em;
+    margin-left: 0.15em;
+  }
+
+  @media (pointer: coarse) {
+    .cll-tool {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+
+  /* Keep the title line at the button height, so that the text below
+     does not move when the script adds the button. theme.js sets
+     cll-opus in the head when the browser plays Ogg Opus. Only then does
+     sance.js add example buttons. */
+  .cll-opus div.example[data-audio] > div.example-title {
+    min-height: 1.75rem;
+  }
+
+  @media (pointer: coarse) {
+    .cll-opus div.example[data-audio] > div.example-title {
+      min-height: 2.25rem;
+    }
+  }
+}
+
+@media screen and (forced-colors: active) {
+  .cll-tool {
+    color: ButtonText;
+  }
+
+  .cll-tool[aria-disabled="true"] {
+    color: GrayText;
+  }
+
+  .cll-tool[aria-pressed="true"] {
+    outline: 1px solid ButtonText;
+  }
+
+  .cll-tool:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
 @media print {
   .simplelist-scroll {
     display: contents;
+  }
+
+  .example-tools, .cll-tool {
+    display: none;
   }
 }

@@ -585,23 +585,26 @@ async function hoverAfterControl(browser, url) {
     await page.goto(new URL('section-BAI.html', url).href);
     await page.evaluate(() => document.fonts.ready);
     const klama = page.locator('a.glossterm[href$="#valsi-klama"]').first();
-    const audio = klama.locator('xpath=following-sibling::button[1]');
+    // Running text has no buttons of its own. Add one beside a word.
+    await klama.evaluate(node => node.after(Object.assign(document.createElement('button'),
+      {type: 'button', textContent: 'Control after klama'})));
+    const control = klama.locator('xpath=following-sibling::button[1]');
     const word = page.locator('a.glossterm[href$="#valsi-kaha"]').first();
-    await audio.click();
-    assert(await focused(audio), 'the mouse click did not focus the pronunciation button');
+    await control.click();
+    assert(await focused(control), 'the mouse click did not focus the control');
     await word.hover();
     await expectCard(page, "ka'a");
-    assert(await focused(audio), 'hover took focus from the pronunciation button');
+    assert(await focused(control), 'hover took focus from the control');
     await page.keyboard.press('Escape');
     await closed(page);
 
-    await keyboardFocus(page, audio);
+    await keyboardFocus(page, control);
     await page.mouse.move(2, 2);
     await word.hover();
     await page.waitForTimeout(360);
-    assert.equal(await dialog(page).count(), 0, 'hover overrode keyboard focus on the pronunciation button');
-    assert(await focused(audio));
-    console.log('Hover works after clicking the pronunciation button and respects keyboard focus on the same button');
+    assert.equal(await dialog(page).count(), 0, 'hover overrode keyboard focus on the control');
+    assert(await focused(control));
+    console.log('Hover works after clicking a control beside a word and respects keyboard focus on the same control');
   } finally {
     await page.close();
   }
@@ -713,11 +716,15 @@ async function pendingTransitions(browser, url) {
   });
 
   // Astra's actual section 9.6 case, with the data held or already loaded.
+  // The open card follows the word, so Tab reaches its listen button and
+  // the card stays open. While the data is held, Tab leaves the word for
+  // the next control, and the card does not open.
   for (const delayed of [true, false]) {
     await withHeldData(browser, address, async (page, data) => {
       const trigger = page.locator('a.glossterm[href$="#valsi-klama"]').first();
-      const audio = trigger.locator('xpath=following-sibling::button[1]');
-      await audio.waitFor({state: 'attached'});
+      await trigger.evaluate(node => node.after(Object.assign(document.createElement('button'),
+        {type: 'button', textContent: 'Control after klama'})));
+      const control = page.getByRole('button', {name: 'Control after klama'});
       await trigger.evaluate(node => node.scrollIntoView({block: 'center'}));
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const requested = data.requested();
@@ -726,11 +733,19 @@ async function pendingTransitions(browser, url) {
       if (!delayed) await expectCard(page, 'klama');
       if (!await focused(trigger)) await trigger.focus();
       await page.keyboard.press('Tab');
-      assert(await focused(audio), 'Tab should reach the pronunciation button');
-      await data.receive();
-      await page.waitForTimeout(330);
-      await closed(page);
-      assert(await focused(audio), 'the canceled card changed focus');
+      if (delayed) {
+        assert(await focused(control), 'Tab should reach the next control');
+        await data.receive();
+        await page.waitForTimeout(330);
+        await closed(page);
+        assert(await focused(control), 'the canceled card changed focus');
+      } else {
+        const listen = dialog(page).getByRole('button', {name: 'Listen to klama'});
+        assert(await focused(listen), 'Tab should reach the listen button of the card');
+        await data.receive();
+        await page.waitForTimeout(330);
+        await expectCard(page, 'klama');
+      }
       console.log('section 9.6 touch then Tab', delayed ? 'pending' : 'open', 'passed');
     }, delayed);
   }
@@ -899,17 +914,6 @@ async function fallbackChecks(browser, url, layout) {
     } else if (Object.hasOwn(badScripts, scenario)) {
       await page.route(dataPath, route =>
         route.fulfill({contentType: 'text/javascript', body: badScripts[scenario]}));
-    }
-    if (!single && !archive) {
-      // The glossary audio initializer can delay the target assertion.
-      // Keep the real document and native navigation to its fragment.
-      await page.route('**/assets/scripts/sance.js', route => {
-        const referrer = route.request().headers().referer;
-        if (referrer && new URL(referrer).pathname.endsWith('/go01.html')) {
-          return route.fulfill({contentType: 'text/javascript', body: ''});
-        }
-        return route.continue();
-      });
     }
     if (scenario === 'unstyled') await page.route('**/word-cards.css', route => route.abort());
     if (archive) await page.route(/^https?:/, route => route.abort());
@@ -1241,12 +1245,12 @@ async function languageChecks(browser, chapterUrl) {
   const glossary = await browser.newPage();
   try {
     await glossary.goto(new URL('go01.html', chapterUrl).href);
-    const control = glossary.locator('#valsi-klama button.tutci');
+    const control = glossary.locator('#valsi-klama').getByRole('button', {name: 'Listen to klama'});
     await control.waitFor({timeout: 5000});
     assert.equal(await control.getAttribute('lang'), 'en');
     assert.equal(await control.getAttribute('xml:lang'), 'en');
     assert.equal(await glossary.locator('#valsi-klama .glossterm').getAttribute('lang'), 'jbo');
-    console.log('Glossary audio button remains English inside the Lojban headword');
+    console.log('Glossary listen button remains English inside the Lojban headword');
   } finally {
     await glossary.close();
   }

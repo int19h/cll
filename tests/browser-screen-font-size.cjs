@@ -12,7 +12,7 @@ const requiredSelectors = [
   'p', '.interlinear-gloss-example span.comment', '.varname', 'table.cmavo-list td',
   '.glossary dt', '.indexdiv dt', '.book > .titlepage h1.title',
   '#reading-bar a', '.reading-title', '.hangul', 'code.filename',
-  'button.tutci', '.word-card > p',
+  'button.cll-tool', '.word-card > p',
 ];
 
 function readSizes({scope, rules, requiredSelectors}) {
@@ -113,7 +113,6 @@ async function measurePage(page, cdp, url, coverage) {
   for (const declaration of declarations) coverage.declarations.add(declaration);
 
   const hasWordCardFixture = new URL(url).pathname.endsWith('/chapter-word-card-test.html');
-  if (hasWordCardFixture) await page.locator('button.tutci').first().waitFor();
   const states = new Map();
   const defaults = [];
   async function sample(state, size, width, scope = 'html') {
@@ -195,11 +194,6 @@ async function main() {
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({serviceWorkers: 'block', colorScheme: 'light'});
-    // Let the real audio script load one recording and add its control.
-    // Skip unrelated audio requests to keep the sampled state repeatable.
-    await context.route('**/assets/media/{vreji,examples}/**', route =>
-      new URL(route.request().url()).pathname.endsWith('/vreji/bapli.mp3')
-        ? route.continue() : route.fulfill({status: 404}));
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     const coverage = {rules: new Set(), measuredRules: new Set(), selectors: new Set(), declarations: new Set()};

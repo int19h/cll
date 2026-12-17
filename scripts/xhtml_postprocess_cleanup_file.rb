@@ -32,6 +32,11 @@ unless book_title.empty?
   require "#{mydir}/html_link_previews.rb"
   HtmlLinkPreviews.add!($document, book_title)
 end
+# The online forms that play recordings. The page is in the book folder.
+if ENV['CLL_EXAMPLE_AUDIO'] == 'yes'
+  require "#{mydir}/html_example_audio.rb"
+  HtmlExampleAudio.mark!($document)
+end
 
 # Only the HTML editions show these break points (issue #479).
 if ENV['CLL_LARGE_TEXT_BREAKS'] == 'yes'

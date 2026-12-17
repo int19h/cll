@@ -1,0 +1,46 @@
+<chapter xml:id="chapter-listen-test">
+  <title>Listen button test chapter</title>
+  <section xml:id="section-listen-test">
+    <title>Recorded examples keyed by identity</title>
+    <para>
+      In this fixture chapter, the first two examples carry real book
+      <literal>xml:id</literal> values whose recordings live under their
+      original chapter-6 numbers. The third carries a recorded
+      <literal>xml:id</literal> whose Lojban text changed after recording, and
+      the fourth has no recording entry even though a file exists for its
+      printed number.
+    </para>
+    <example role="interlinear-gloss-example" xml:id="example-random-id-ULHn">
+      <title />
+      <interlinear-gloss>
+        <jbo>doi .djan.</jbo>
+        <gloss>O John.</gloss>
+        <natlang>John!</natlang>
+      </interlinear-gloss>
+    </example>
+    <example role="interlinear-gloss-example" xml:id="example-random-id-qLeB">
+      <title />
+      <interlinear-gloss>
+        <jbo>je'e</jbo>
+        <gloss>[acknowledgement]</gloss>
+        <natlang>Uh-huh.</natlang>
+      </interlinear-gloss>
+    </example>
+    <example role="interlinear-gloss-example" xml:id="example-random-id-PutX">
+      <title />
+      <interlinear-gloss>
+        <jbo>le mlatu cu gerku</jbo>
+        <gloss>The-cats are-dogs.</gloss>
+        <natlang>The cats are dogs.</natlang>
+      </interlinear-gloss>
+    </example>
+    <example role="interlinear-gloss-example" xml:id="listen-unrecorded">
+      <title />
+      <interlinear-gloss>
+        <jbo>mi klama lo zarci</jbo>
+        <gloss>I go-to the store.</gloss>
+        <natlang>I go to the store.</natlang>
+      </interlinear-gloss>
+    </example>
+  </section>
+</chapter>

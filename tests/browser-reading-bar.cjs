@@ -144,8 +144,11 @@ async function keepsPlace(page) {
     };
   });
   // A paragraph two thirds down the page, its first line just under the bar.
+  // Skip zero-margin continuation paragraphs inside a glossary entry, where
+  // the bar + 1 px probe lands on the preceding paragraph instead.
   await page.evaluate(() => {
-    const paragraphs = [...document.querySelectorAll('main p')].filter(node => node.getClientRects().length);
+    const paragraphs = [...document.querySelectorAll('main p')]
+      .filter(node => node.getClientRects().length && !node.matches('.glossary dd p + p'));
     const node = paragraphs.find(node => node.getBoundingClientRect().top + scrollY > document.documentElement.scrollHeight * 2 / 3) || paragraphs.at(-1);
     node.dataset.placeProbe = '';
   });

@@ -140,7 +140,7 @@ Dir.mktmpdir do |dir|
     check.(cards.keys.sort == doc.xpath('//glossentry').map { |entry| entry['xml:id'] }.sort,
            'card IDs differ from glossary IDs')
     card = cards.fetch('valsi-cinctu')
-    check.(card.keys.sort == %w[definition word], 'cards must contain only the definition and its accessible name')
+    check.(card.keys.sort == %w[definition word], 'a card without a recording must contain only the definition and its accessible name')
     definition = Nokogiri::XML("<definition>#{card.fetch('definition')}</definition>")
     check.(definition.xpath('.//m:math', ns).size == 5, 'card definition lost glossary MathML')
     check.(definition.xpath('.//span[contains(concat(" ", @class, " "), " math-nobreak ") and count(*) = 1 and m:math and not(text())]', ns).size == 5,
@@ -470,6 +470,10 @@ Dir.mktmpdir do |dir|
   check.(status.success?, "audio rerun failed\n#{stderr}")
   check.(stderr.include?('Generating new glossary file.'), "adding a pronunciation file reused the cache:\n#{stderr}")
   check.(stdout.include?('<guibutton xml:lang="en">klama</guibutton>'), 'the new pronunciation file did not add a button')
+  # The word card data takes the recording from the glossary marker.
+  cards = JSON.parse(WordCards.script(Nokogiri::XML(stdout).root).strip.delete_prefix('window.CLL_WORDS = ').delete_suffix(';'))
+  check.(cards.dig('valsi-klama', 'audio') == 'klama.mp3', "the card of klama does not name its recording: #{cards['valsi-klama'].inspect}")
+  check.(cards.values.count { |card| card.key?('audio') } == 1, 'a card without a recording names one')
 
   File.write(File.join(scripts, 'util.rb'), File.read(File.join(scripts, 'util.rb')) + "\n# cache bust\n")
   _stdout, stderr, status = run_generator(scripts, build, '-t')

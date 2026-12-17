@@ -136,9 +136,21 @@
     for (const {target} of entries) observer.observe(target);
   }
 
+  // sance.js adds listen buttons to recorded examples only where Ogg Opus
+  // plays. The class lets the example titles keep room for the button from
+  // the first paint, and only in those browsers (html-layout.css).
+  function markOpus() {
+    try {
+      if (document.createElement('audio').canPlayType('audio/ogg; codecs="opus"')) root.classList.add('cll-opus');
+    } catch {
+      // Without the probe the titles keep their normal height.
+    }
+  }
+
   // This script runs in the head before the browser parses the body.
   restoreTheme();
   applyWidth(storedWidth());
+  markOpus();
 
   document.addEventListener('DOMContentLoaded', () => {
     const contents = document.getElementById('reading-contents');

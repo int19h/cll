@@ -231,6 +231,8 @@ class SingleOutputFolderTests(unittest.TestCase):
         (repo / 'scripts' / 'html_whitespace_guard.rb').write_text('# stub\n', encoding='utf-8')
         (repo / 'scripts' / 'html_stylesheet_scan.rb').write_text('# stub\n', encoding='utf-8')
         (repo / 'scripts' / 'html_link_previews.rb').write_text('# stub\n', encoding='utf-8')
+        (repo / 'scripts' / 'html_example_audio.rb').write_text('# stub\n', encoding='utf-8')
+        (repo / 'scripts' / 'example-recordings.tsv').write_text('', encoding='utf-8')
         write_exec(repo / 'scripts' / 'xhtml_postprocess_offline.rb',
                    '#!/usr/bin/env ruby\n'
                    'dir = ARGV.find { |a| File.directory?(a) }\n'
@@ -485,6 +487,24 @@ class SingleOutputFolderTests(unittest.TestCase):
             # Neither cll_build nor clean/realclean may delete legacy user folders silently.
             self.assertEqual(legacy_xsl.read_text(encoding='utf-8'), 'stale-xsl-bytes\n')
             self.assertEqual(legacy_cov.read_text(encoding='utf-8'), 'stale-coverage-bytes\n')
+
+    def test_sibling_importing_python_scripts_disable_bytecode(self):
+        import re
+        sibling_re = re.compile(
+            r'(?:^\s*(?:from|import)\s+(?:safe_rmtree|epub_css|epub_fonts|context_assets)\b'
+            r'|spec_from_file_location\s*\(|import_module\s*\()',
+            re.M,
+        )
+        offenders = []
+        for folder in ('scripts', 'tests'):
+            for py in sorted((ROOT / folder).glob('*.py')):
+                text = py.read_text(encoding='utf-8')
+                if sibling_re.search(text) and 'sys.dont_write_bytecode = True' not in text:
+                    offenders.append(str(py.relative_to(ROOT)))
+        self.assertEqual(
+            offenders, [],
+            f'Python scripts importing sibling modules must set sys.dont_write_bytecode = True: {offenders}',
+        )
 
 
 def main() -> int:

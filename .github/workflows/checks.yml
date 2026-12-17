@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
 jobs:
   xml-wellformed:
     runs-on: ubuntu-latest
@@ -53,6 +56,8 @@ jobs:
       - name: Assemble book (build header + chapters) and check well-formedness
         run: |
           mkdir -p build
+          scripts/sync-build-xml.sh xml build/xml
+          cp -pr dtd build/
           { cat scripts/header.xml chapters/*.xml; echo '</book>'; } > build/book-assembled.xml
           set +e
           err=$(xmllint --loaddtd --noent --noout build/book-assembled.xml 2>&1)
@@ -118,7 +123,7 @@ jobs:
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml \
             tests/fixtures/page-width-chapter.xml tests/fixtures/language-boundaries-chapter.xml \
-            tests/fixtures/interlinear-reflow-chapter.xml
+            tests/fixtures/interlinear-reflow-chapter.xml tests/fixtures/listen-chapter.xml
       - name: Check the interlinear layout in built HTML and EPUB
         run: |
           # The ePub build installs tinycss2 in build/epub-font-tools.
@@ -191,7 +196,7 @@ jobs:
           python3 scripts/check-mathml-output.py --epub-source build/epub-xhtml --expect-glossary build/cll.epub
           python3 scripts/test-glossary-popups.py
           python3 scripts/check-glossary-popups.py build/cll.epub build/words-data.js
-      - name: Test word cards, the theme switch and screen font sizes in HTML
+      - name: Test word cards, listen buttons, the theme switch and screen font sizes in HTML
         run: |
           cp tests/fixtures/screen-font-size.html build/xhtml_section_chunks/
           python3 -m http.server 18906 --bind 127.0.0.1 --directory build > "$RUNNER_TEMP/cll-http.log" 2>&1 &
@@ -213,6 +218,10 @@ jobs:
               node tests/browser-contents-focus.cjs "$browser" "$sections/section-reading-navigation.html" \
                 http://127.0.0.1:18906/xhtml_no_chunks/index.html
           done
+          for browser in chromium webkit; do
+            PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+              node tests/browser-listen.cjs "$browser" "$sections/" http://127.0.0.1:18906/xhtml_no_chunks/index.html
+          done
           PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
             node tests/browser-screen-font-size.cjs "$fixture" "$sections/chapter-screen-font-size.html" \
               "$sections/go01.html" "$sections/ix02.html" "$sections/index.html" "$sections/screen-font-size.html" \
@@ -228,7 +237,6 @@ jobs:
             node tests/browser-glossary-layout.cjs "$browser" build/epub/go01.html build/xhtml_no_chunks/index.html
             node tests/browser-word-card-scroll.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
             node tests/browser-word-card-pointer.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
-            node tests/browser-word-audio.cjs "$browser" build/xhtml_section_chunks/chapter-word-card-test.html
           done
       - name: Check ePub ink diagram backing and Thorium inversion
         run: |
@@ -408,8 +416,8 @@ jobs:
           ruby-version: '3.3'
       # Gemfile.lock records the production pins. This job still installs the
       # gems directly, as the Dockerfile does, so the check does not depend on Bundler.
-      - name: Install libxml2-utils
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils
+      - name: Install libxml2-utils and Aspell
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils aspell aspell-en
       - name: Install the production Nokogiri, Optimist, and HTMLEntities gems
         run: gem install --no-document nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4
       - name: Prince postprocessor smoke test
@@ -421,6 +429,7 @@ jobs:
           ruby scripts/test-html-format.rb
           ruby scripts/test-html-table-spans.rb
           ruby scripts/test-html-link-previews.rb
+          ruby scripts/test-html-example-audio.rb
           ruby scripts/test-interlinear-reflow.rb
           ruby scripts/test-html-large-text-breaks.rb
       - name: Gloss column lint self-test
@@ -449,6 +458,10 @@ jobs:
         run: ruby scripts/test-lint-a01-word-lists.rb
       - name: Appendix A hidden word lists match texts
         run: ruby scripts/lint-a01-word-lists.rb chapters/a01.xml
+      - name: English spelling lint self-test
+        run: python3 scripts/test-lint-english-spelling.py
+      - name: English spelling in prose and index text
+        run: python3 scripts/lint-english-spelling.py chapters/*.xml
       - name: Index type lint self-test
         run: ruby scripts/test-lint-index-types.rb
       - name: Index term types
@@ -574,8 +587,8 @@ jobs:
         run: ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js
       - name: Test parser invocation failures
         run: node tests/test-run-probes.js
-      - name: Test audio loading failures
-        run: node tests/test-audio-loading.js
+      - name: Test the listen buttons
+        run: node tests/test-listen-buttons.js
       - name: Test the offline worker and its registration
         run: |
           node tests/test-offline-worker.js

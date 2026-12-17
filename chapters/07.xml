@@ -2082,31 +2082,31 @@
     <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>vo'a</cmavo>
         <selmaho>KOhA</selmaho>
         <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
-        <description><place>x1</place> of this bridi </description>
+        <description><place>x1</place> of outermost bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'e</cmavo>
         <selmaho>KOhA</selmaho>
         <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
-        <description><place>x2</place> of this bridi</description>
+        <description><place>x2</place> of outermost bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'i</cmavo>
         <selmaho>KOhA</selmaho>
         <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
-        <description><place>x3</place> of this bridi</description>
+        <description><place>x3</place> of outermost bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'o</cmavo>
         <selmaho>KOhA</selmaho>
         <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
-        <description><place>x4</place> of this bridi</description>
+        <description><place>x4</place> of outermost bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'u</cmavo>
         <selmaho>KOhA</selmaho>
         <series><phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series</series>
-        <description><place>x5</place> of this bridi</description>
+        <description><place>x5</place> of outermost bridi</description>
       </cmavo-entry>
 
       <cmavo-entry>
@@ -2127,13 +2127,13 @@
     <para role="indent">
       <indexterm type="general"><primary>reciprocal pro-sumti</primary></indexterm>
       <indexterm type="general"><primary>reflexive pro-sumti</primary></indexterm>
-      <indexterm type="general"><primary>pro-sumti</primary><secondary>referring to place of same bridi with <phrase xml:lang="jbo">vo'a</phrase>-series</secondary>
+      <indexterm type="general"><primary>pro-sumti</primary><secondary>referring to place of outermost bridi with <phrase xml:lang="jbo">vo'a</phrase>-series</secondary>
       </indexterm>
       <indexterm type="general"><primary>pro-sumti</primary><secondary><phrase xml:lang="jbo">vo'a</phrase>-series</secondary>
       </indexterm>
       <indexterm type="general"><primary>anaphora</primary><secondary>pro-sumti <phrase xml:lang="jbo">vo'a</phrase>-series as</secondary>
       </indexterm>
-      The cmavo of the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series are pro-sumti anaphora, like those of the <phrase role="cited-form" xml:lang="jbo">ri</phrase>-series, but have a specific function. These cmavo refer to the other places of the same bridi; the five of them represent up to five places. The same <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series cmavo mean different things in different bridi. Some examples:
+      The cmavo of the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series are pro-sumti anaphora, like those of the <phrase role="cited-form" xml:lang="jbo">ri</phrase>-series, but have a specific function. These five cmavo refer to the <place>x1</place> through <place>x5</place> places of the outermost (main) bridi of the current sentence. The same <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series cmavo therefore mean different things in different sentences. In a simple sentence with only one bridi, they refer to other places of that bridi:
     </para>
 
     <example xml:id="example-random-id-qLqT" role="interlinear-gloss-example">
@@ -2159,12 +2159,104 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">vo'a</phrase>-series</primary><secondary>in embedded bridi and descriptions</secondary>
+      </indexterm>
+      Even inside a description, a relative clause, or an abstraction, a <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series cmavo still refers to places of the sentence's outermost bridi:
+    </para>
+    <example role="interlinear-gloss-example" xml:id="example-voha-outermost">
+      <title><anchor xml:id="c7e8d7" /></title>
+
+      <interlinear-gloss>
+        <jbo>la .alis. cu djica lo nu</jbo>
+        <gloss>That-named Alice - desires the event-of</gloss>
+      </interlinear-gloss>
+      <interlinear-gloss>
+        <jbo>… la .bob. cu prami vo'a</jbo>
+        <gloss>… that-named Bob - loves [<place>x1</place>--of--outermost--bridi].</gloss>
+        <natlang>Alice wants Bob to love her.</natlang>
+      </interlinear-gloss>
+    </example>
+    <para role="indent">
+      Here
+      <valsi>vo'a</valsi>
+      stands inside
+      <jbophrase>la .bob. cu prami vo'a</jbophrase>,
+      yet refers to Alice, the <place>x1</place> of
+      <valsi>djica</valsi>; likewise, in
+      <jbophrase>la .alis. cu tcidu lo vo'a cukta</jbophrase>
+      (<quote>Alice reads her book</quote>, on the pattern of
+      <jbophrase>lo mi karce</jbophrase>
+      in
+      <xref linkend="example-random-id-9Uq6" />),
+      <valsi>vo'a</valsi>
+      is Alice. Inside an inner construct,
+      <valsi>ke'a</valsi>
+      stands for the relativized sumti in a relative clause (<xref linkend="section-keha" />),
+      <valsi>ce'u</valsi>
+      marks the open place of a
+      <valsi>ka</valsi>
+      property (<xref linkend="section-cehu" />), and
+      <valsi>ri</valsi>,
+      <valsi>ra</valsi>,
+      and
+      <valsi>ru</valsi>
+      count back to an already stated sumti (<xref linkend="section-ri-gohi-series" />), giving
+      <jbophrase>la .alis. cu djica lo nu la .bob. cu prami ri</jbophrase>
+      (<quote>Alice wants Bob to love himself</quote>). You can also assign a pro-sumti with
+      <valsi>goi</valsi>
+      (or use one already assigned, or a letter pro-sumti such as
+      <valsi>by.</valsi>; see
+      <xref linkend="section-koha-broda-series" />), as in
+      <jbophrase>la .alis. cu djica lo nu la .bob. goi ko'a cu benji lo xatra lo ko'a pendo</jbophrase>
+      (<quote>Alice wants Bob to send a letter to his friend</quote>). None of these words picks out an inner place by number; when in doubt, repeat the sumti.
+    </para>
+    <para>
       <indexterm type="general"><primary>pro-sumti</primary><secondary>referring to place of different bridi with <phrase xml:lang="jbo">go'i</phrase>-series</secondary>
       </indexterm>
-      To refer to places of neighboring bridi, constructions like
+      An
+      <valsi>.i</valsi>
+      starts a new sentence, alone or in an afterthought connective such as
+      <valsi>.ije</valsi>
+      (<xref linkend="section-bridi-connection" />), and the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series does not reach back across it; constructions like
       <jbophrase>lo se go'i ku</jbophrase>
-      do the job: this refers to the 2nd place of the previous main bridi, as explained in
-      <xref linkend="section-ri-gohi-series" />.
+      refer to places of a previous main bridi (here its 2nd place; see
+      <xref linkend="section-ri-gohi-series" />). A direct quotation in
+      <jbophrase>lu ... li'u</jbophrase>
+      forms its own context, so
+      <valsi>vo'a</valsi>
+      inside it refers to the quoted sentence's outermost bridi, while KOhA anaphora ignore higher metalinguistic levels such as
+      <valsi>sei</valsi>
+      and
+      <jbophrase>to ... toi</jbophrase>
+      (<xref linkend="section-parentheses" />). When the main bridi itself is compound, forethought
+      <jbophrase>ge ... gi</jbophrase>
+      makes one sentence of two bridi (<xref linkend="section-forethought-bridi-connection" />), and
+      <valsi>gi'e</valsi>
+      makes one compound bridi whose sumti before the first tail belong to both tails (<xref linkend="section-compound-bridi" />), settling
+      <valsi>vo'a</valsi>
+      if the tails share an <place>x1</place>.
+      <phrase role="status-mark" condition="status:unsettled">What remains an open question</phrase>
+      is which of those outermost bridi or tails in one sentence supplies a place when their places differ, and what
+      <valsi>vo'a</valsi>
+      refers to when used inside a parenthetical bridi.
+    </para>
+    <para role="status-note" condition="status:de-facto;also:historical">
+      <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">vo'a</phrase>-series</primary><secondary>scope in embedded bridi, status</secondary>
+      </indexterm>
+      Reading the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series from the outermost bridi of the sentence is established usage without official adoption. The October 1988 cmavo list gave the main bridi as the default and excluded embedded bridi inside sumti from the count, and the dictionary definitions likewise define
+      <valsi>vo'a</valsi>
+      through
+      <valsi>vo'u</valsi>
+      from the main bridi of the sentence. The first edition instead glossed these cmavo as <place>x1</place> through <place>x5</place>
+      <quote>of this bridi</quote>
+      and said that they
+      <quote>refer to the other places of the same bridi</quote>,
+      with only single-bridi examples. Where an embedded bridi or description distinguishes the two readings and context makes the referent clear, the outermost-bridi reading of
+      <valsi>vo'a</valsi>
+      is far more common in written Lojban, though some older text uses it locally. A 2004 BPFK working draft,
+      <quote>Anaphoric Pro-sumti</quote>
+      (the BPFK is the language-definition committee; see
+      <xref linkend="chapter-about" />), gave the same outermost-bridi rule, citing usage; the committee deferred its pro-sumti sections and never adopted that draft.
     </para>
     <para>
       <indexterm type="general"><primary>vice versa</primary><secondary>English</secondary>
@@ -2193,7 +2285,7 @@
 
       <interlinear-gloss>
         <jbo>mi prami do soi vo'a vo'e</jbo>
-        <gloss>I love you [reciprocity] [<place>x1</place>--of--this--bridi] [<place>x2</place>--of--this--bridi].</gloss>
+        <gloss>I love you [reciprocity] [<place>x1</place>--of--outermost--bridi] [<place>x2</place>--of--outermost--bridi].</gloss>
 
 
         <natlang>
@@ -2222,7 +2314,7 @@
 
       <interlinear-gloss>
         <jbo>mi prami do soi vo'a</jbo>
-        <gloss>I love you [reciprocity] [<place>x1</place>--of--this--bridi].</gloss>
+        <gloss>I love you [reciprocity] [<place>x1</place>--of--outermost--bridi].</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">again involves the <place>x1</place> and <place>x2</place> places.</para>
@@ -2269,7 +2361,7 @@
 
       <interlinear-gloss>
         <jbo>mi bajykla ti soi vo'i se'u - ta</jbo>
-        <gloss>I runningly-go-to this [reciprocity] [<place>x3</place>--of--this--bridi] -- from that</gloss>
+        <gloss>I runningly-go-to this [reciprocity] [<place>x3</place>--of--outermost--bridi] -- from that</gloss>
         <natlang>I runningly-go to this from that and vice versa.</natlang>
       </interlinear-gloss>
     </example>
@@ -2635,7 +2727,7 @@
       </indexterm>
       <indexterm type="general"><primary>utterance pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
-      Utterance pro-sumti are stable only within the utterance in which they appear; similarly, reflexive pro-sumti are stable only within the bridi in which they appear; and
+      Utterance pro-sumti are stable only within the utterance in which they appear; similarly, reflexive pro-sumti are bounded by the sentence in which they appear, taking their places from its outermost bridi (see <xref linkend="section-voha-series" /> when that outermost bridi is compound); and
       <valsi>ke'a</valsi>
       is stable only within its relative clause. Anaphoric pro-sumti and pro-bridi are stable only within narrow limits depending on the rules for the particular cmavo.
     </para>
@@ -3099,23 +3191,23 @@
     <cmavo-list>
       <cmavo-entry>
         <cmavo>vo'a</cmavo>
-        <description><place>x1</place> of this bridi</description>
+        <description><place>x1</place> of outermost bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'e</cmavo>
-        <description><place>x2</place> of this bridi</description>
+        <description><place>x2</place> of outermost bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'i</cmavo>
-        <description><place>x3</place> of this bridi</description>
+        <description><place>x3</place> of outermost bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'o</cmavo>
-        <description><place>x4</place> of this bridi</description>
+        <description><place>x4</place> of outermost bridi</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vo'u</cmavo>
-        <description><place>x5</place> of this bridi</description>
+        <description><place>x5</place> of outermost bridi</description>
       </cmavo-entry>
     </cmavo-list>
 

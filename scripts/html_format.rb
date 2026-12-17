@@ -65,13 +65,13 @@ module HtmlFormat
   # and from the comparison-page style.
   EXCLUSION_TAGS = %w[br h3 hr].freeze
   EXCLUSION_CLASSES = %w[
-    display-none example-break guibutton large-text-break math-nobreak
+    cll-tool display-none example-break example-tools guibutton large-text-break math-nobreak
     reading-bar reading-chapter-toggle reading-contents-layout reading-end-links reading-entry reading-icon
     reading-menu-link reading-middle reading-more-menu reading-more-toggle reading-nav
     reading-option reading-popover reading-popover-head reading-quiet reading-right
     reading-settings reading-skip reading-theme-menu reading-theme-ready reading-wide
     reading-width-head reading-width-menu reading-width-row reading-width-toggle
-    release-date release-separator release-version simplelist-scroll table-break tutci word-card
+    release-date release-separator release-version simplelist-scroll table-break word-card word-card-head
   ].freeze
   # Subjects of a whitespace-preserving rule. The property is inherited, so
   # the whole subtree is verbatim. The book's stylesheets have none: nowrap

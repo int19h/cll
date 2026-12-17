@@ -121,6 +121,12 @@ html_check:
         self.assertIn(f'-x {self.build}/xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl', book)
         self.assertIn('CLL_LINK_PREVIEWS=yes scripts/xhtml_postprocess_cleanup.sh', book)
         self.assertIn('CLL_LINK_PREVIEWS=no scripts/xhtml_postprocess_cleanup.sh', comparison)
+        # The one-page form and the comparison pages load no audio script.
+        for output in (book, comparison):
+            self.assertIn('CLL_EXAMPLE_AUDIO=no \\\n', output)
+        sections = self.make('-n', 'offline=no', 'xhtml_sections')
+        self.assertIn('CLL_EXAMPLE_AUDIO=yes \\\n', sections)
+        self.assertIn('CLL_LINK_PREVIEWS=yes scripts/xhtml_postprocess_cleanup.sh', sections)
         for output in (book, comparison):
             self.assertNotIn('xhtml_postprocess_offline.rb', output)
 
@@ -387,6 +393,7 @@ html_check:
             ('xml/docbook2html_config_common.xsl', xhtml_done, 'docbook2html_config_chapter_chunks.xsl', None),
             ('xml/docbook2html_config_headings.xsl', xhtml_done, 'docbook2html_config_chapter_chunks.xsl', None),
             ('scripts/xhtml_postprocess_offline.rb', xhtml_done, 'xhtml_postprocess_offline.rb', None),
+            ('scripts/example-recordings.tsv', xhtml_done, 'xhtml_chapter_chunks', None),
             ('scripts/sw.template.js', xhtml_done, 'sw.template.js', None),
             ('assets/scripts/offline.js', xhtml_done, 'xhtml_chapter_chunks', None),
             ('assets/fonts/crisa-regular.otf', epub_html, 'epub-xhtml', None),
@@ -402,6 +409,7 @@ html_check:
                 ('README.md', pdf_done),
                 (mp3_rel, pdf_done),
                 ('assets/media/examples', pdf_done),
+                ('scripts/example-recordings.tsv', pdf_done),
                 ('README.md', cll_xml)):
             with self.subTest(unchanged=changed, target=target.name):
                 output = self.make('-n', f'-W{changed}', target)

@@ -76,7 +76,9 @@ def check(epub, cards_path):
     assert glossary and glossary.keys() == cards.keys(), 'Card and glossary IDs differ'
     for entry_id, definition in glossary.items():
         card = cards[entry_id]
-        assert set(card) == {'word', 'definition'}, entry_id
+        assert set(card) - {'audio'} == {'word', 'definition'}, entry_id
+        # The HTML word card plays this recording. The ePub has no audio.
+        assert 'audio' not in card or (isinstance(card['audio'], str) and card['audio'].endswith('.mp3')), entry_id
         content = ET.fromstring(f'<definition>{card["definition"]}</definition>')
         assert definition and paragraphs(content) == definition, f'{entry_id}: paragraphs differ'
 

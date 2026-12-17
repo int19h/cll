@@ -29,6 +29,8 @@ Locally, read the output for warnings that contain `not defined`, `parser error`
 
 ```sh
 mkdir -p build
+scripts/sync-build-xml.sh xml build/xml
+cp -pr dtd build/
 { cat scripts/header.xml chapters/*.xml; echo '</book>'; } > build/book-assembled.xml
 xmllint --loaddtd --noent --noout build/book-assembled.xml; rm build/book-assembled.xml
 python3 scripts/test-single-output-folder.py
@@ -75,6 +77,7 @@ python3 scripts/test-nokogiri-spaces.py
 ruby scripts/test-html-format.rb
 ruby scripts/test-html-table-spans.rb
 ruby scripts/test-html-link-previews.rb
+ruby scripts/test-html-example-audio.rb
 ruby scripts/test-interlinear-reflow.rb
 ruby scripts/test-html-large-text-breaks.rb
 ruby scripts/test-lint-gloss-columns.rb
@@ -94,7 +97,7 @@ ruby scripts/test-docbook-to-context.rb
 python3 scripts/test-context-assets.py
 python3 scripts/test-build-version.py
 node tests/test-run-probes.js
-node tests/test-audio-loading.js
+node tests/test-listen-buttons.js
 node tests/test-offline-worker.js
 node tests/test-offline-register.js
 node tests/test-prince-index-guard.js
@@ -214,6 +217,7 @@ The check needs `xsltproc` as well as Ruby and Nokogiri.
 | HTML formatter | The formatter indents only between visible blocks. The guard rejects every other change. The stylesheet test recomputes the exclusion set and the whitespace-freeze set. If `origin/pages` is missing, that test fails and names `git fetch origin pages` | `ruby scripts/test-html-format.rb` |
 | HTML table spans | The cleanup step drops an empty `colgroup` and replaces the placeholder colspan with the real column count of the table | `ruby scripts/test-html-table-spans.rb` |
 | HTML link previews | The cleanup step makes text-only tags from page prose and adds them to the HTML head | `ruby scripts/test-html-link-previews.rb` |
+| Recorded examples | In the chapter and section forms, the cleanup step marks each numbered example whose `xml:id` appears in `scripts/example-recordings.tsv`, and whose Lojban text still matches the recording's source text, with `data-audio`, so that the script can add its listen button at load | `ruby scripts/test-html-example-audio.rb` |
 | Interlinear layout | The step that turns each example with word-by-word glosses into one or more boxes of rows and cells, and the generator of its style rules | `ruby scripts/test-interlinear-reflow.rb` |
 | Gloss columns self-test | The lint below, on fixtures | `ruby scripts/test-lint-gloss-columns.rb` |
 | Gloss columns | Each gloss line has the same number of columns as every `jbo` line in the stack directly above it (no missing or extra gloss columns), and structural words such as `cu` and terminators have suitable glosses (see [markup-tags.md](markup-tags.md#interlinear-gloss)) | `ruby scripts/lint-gloss-columns.rb chapters/*.xml` |
@@ -323,7 +327,7 @@ If the workflow changes the pin, use the commit in `.github/workflows/checks.yml
 | --- | --- | --- |
 | Comma syllables | camxes splits each word in `scripts/reviewed-comma-words.json` into syllables at its commas | `ILMENTUFA_DIR=../ilmentufa node scripts/check-comma-syllables.js` |
 | Probe runner | `tests/run-probes.js` reports parser failures correctly | `node tests/test-run-probes.js` |
-| Audio loading | `assets/scripts/sance-next.js`, which plays pronunciation audio in the HTML book, handles loading failures | `node tests/test-audio-loading.js` |
+| Listen buttons | `assets/scripts/sance-next.js` adds the listen buttons of the HTML book at load, requests a recording only on a press, plays one recording at a time, and disables a button whose recording does not load | `node tests/test-listen-buttons.js` |
 | Offline worker | The service worker stores the listed files, ignores audio and other unknown requests, and drops only its own old caches. It stores the lazy files that a page reports it used, and replies when it has finished. The test checks the filled worker script with `node --check` | `node tests/test-offline-worker.js` |
 | Offline registration | `assets/scripts/offline.js` registers `sw.js` for a page in the book folder, and skips comparison pages, `file:` URLs, and data saver. It tells the worker which files of the book folder the page used, including fonts that the browser reused without a request, and sets `data-offline` after the worker replies | `node tests/test-offline-register.js` |
 | Prince index | The Prince scripts that check and format the index | `node tests/test-prince-index-guard.js`, `node tests/test-prince-index-prep.js`, and `node tests/test-prince-index.js` |
@@ -423,7 +427,7 @@ Use current Chrome, Firefox, and Safari. Include one phone.
 2. Turn the network off. Open five pages that you did not open before, through links and through the table of contents. Each page loads with its fonts and pictures.
 3. Reload one of those pages. It loads.
 4. Open a page of version 1.3.7 with the network off. It fails to load.
-5. Turn the network on. Play one audio example. It plays.
+5. Turn the network on. Press the listen button of one example. The recording plays.
 6. Open a comparison page. The developer tools show no service worker for that page.
 7. Repeat steps 1 to 3 for the one-page form.
 8. The origin holds one cache for each form that you opened. Each cache name contains that version's path.

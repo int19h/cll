@@ -304,7 +304,7 @@ if [ -n "$prevlabel" ] && [ -s "$dest/diff_from_previous/difference.html" ]; the
 fi
 cat <<HTML
 </ul>
-<p class="muted"><a href="../">All versions</a></p>
+<p class="muted"><a href="$SITE_URL">All versions</a></p>
 </body></html>
 HTML
 } > "$dest/index.html"

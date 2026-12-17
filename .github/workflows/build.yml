@@ -37,6 +37,9 @@ on:
 
 permissions: {}
 
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
 jobs:
   build:
     permissions:
@@ -282,6 +285,9 @@ jobs:
               print('::error::Selected formats failed: ' + ', '.join(failed))
               raise SystemExit(1)
           PYTHON
+      - name: Check worktree wrote nothing outside build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: python3 scripts/test-single-output-folder.py --check-worktree
       - name: Upload Pages preview
         if: ${{ success() && steps.guard.outputs.preview == 'true' && steps.branch_rules.outputs.preview == 'true' && steps.build_html.outcome == 'success' }}
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

@@ -16,9 +16,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class VersionTests(unittest.TestCase):
-    def test_tagged_untagged_and_exported_sources(self):
-        scratch = ROOT / 'build/version-tests'
+    def _prepare_scratch(self) -> Path:
+        build_root = ROOT / 'build'
+        build_root.mkdir(parents=True, exist_ok=True)
+        scratch = build_root / 'version-tests'
+        self.assertFalse(scratch.is_symlink(), f'refusing symbolic link at {scratch}')
         scratch.mkdir(parents=True, exist_ok=True)
+        self.assertEqual(scratch.resolve(), build_root.resolve() / 'version-tests')
+        return scratch
+
+    def test_tagged_untagged_and_exported_sources(self):
+        scratch = self._prepare_scratch()
         with tempfile.TemporaryDirectory(dir=scratch) as directory:
             repo = Path(directory)
             (repo / 'scripts').mkdir()
@@ -62,8 +70,7 @@ class VersionTests(unittest.TestCase):
             self.assertEqual(run('scripts/build-version.sh'), env['CLL_BUILD_VERSION'])
 
     def test_clean_preserves_installed_runtime(self):
-        scratch = ROOT / 'build/version-tests'
-        scratch.mkdir(parents=True, exist_ok=True)
+        scratch = self._prepare_scratch()
         with tempfile.TemporaryDirectory(dir=scratch) as directory:
             repo = Path(directory).resolve()
             (repo / 'build/coverage').mkdir(parents=True)

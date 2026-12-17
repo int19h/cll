@@ -132,7 +132,14 @@ class PostprocessFailures(unittest.TestCase):
         return names
 
     def test_scripts_parse(self):
-        for path in (CLEANUP, UPDATER, ROOT / "scripts" / "diff_official", ROOT / "cll_build"):
+        for path in (
+            CLEANUP,
+            UPDATER,
+            ROOT / "scripts" / "diff_official",
+            ROOT / "scripts" / "check-build-subdir.sh",
+            ROOT / "scripts" / "prepare-docbook-xsl.sh",
+            ROOT / "cll_build",
+        ):
             subprocess.run(["bash", "-n", str(path)], check=True)
 
     def test_missing_ruby_keeps_the_page(self):
@@ -307,6 +314,8 @@ class CllBuildStatus(unittest.TestCase):
         scripts.mkdir()
         shutil.copy2(ROOT / "scripts" / "docbook-index-language.rb", scripts)
         shutil.copy2(ROOT / "scripts" / "safe-rm-tree.sh", scripts)
+        shutil.copy2(ROOT / "scripts" / "check-build-subdir.sh", scripts)
+        shutil.copy2(ROOT / "scripts" / "prepare-docbook-xsl.sh", scripts)
         write_executable(scripts / "record-build-toolchain.sh", "#!/bin/bash\nmkdir -p \"$1\"\n")
         write_executable(scripts / "install-epubcheck.sh", "#!/bin/bash\nexit 0\n")
         write_executable(

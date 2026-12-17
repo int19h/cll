@@ -1466,7 +1466,9 @@ class LocalDiffUnitTests(unittest.TestCase):
             for helper_name in (
                 'safe-rm-tree.sh',
                 'check-no-git-tree.sh',
+                'check-build-subdir.sh',
                 'cll-owned-dir.sh',
+                'prepare-docbook-xsl.sh',
                 'stage-comparison-tree.py',
                 'build-version.sh',
             ):
@@ -1557,7 +1559,9 @@ class LocalDiffUnitTests(unittest.TestCase):
             for helper_name in (
                 'safe-rm-tree.sh',
                 'check-no-git-tree.sh',
+                'check-build-subdir.sh',
                 'cll-owned-dir.sh',
+                'prepare-docbook-xsl.sh',
                 'stage-comparison-tree.py',
                 'build-version.sh',
             ):
@@ -2278,7 +2282,9 @@ class LocalDiffUnitTests(unittest.TestCase):
             for helper_name in (
                 'safe-rm-tree.sh',
                 'check-no-git-tree.sh',
+                'check-build-subdir.sh',
                 'cll-owned-dir.sh',
+                'prepare-docbook-xsl.sh',
                 'stage-comparison-tree.py',
                 'build-version.sh',
             ):
@@ -2382,7 +2388,9 @@ class LocalDiffUnitTests(unittest.TestCase):
             'diff_upstream',
             'safe-rm-tree.sh',
             'check-no-git-tree.sh',
+            'check-build-subdir.sh',
             'cll-owned-dir.sh',
+            'prepare-docbook-xsl.sh',
             'stage-comparison-tree.py',
             'build-version.sh',
         ):
@@ -3266,7 +3274,9 @@ class LocalDiffUnitTests(unittest.TestCase):
             'Makefile',
             'safe-rm-tree.sh',
             'check-no-git-tree.sh',
+            'check-build-subdir.sh',
             'cll-owned-dir.sh',
+            'prepare-docbook-xsl.sh',
             'sync-build-xml.sh',
             'build-version.sh',
             'build-selected-formats.sh',
@@ -3766,7 +3776,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             off_work = work / 'off-clean-ctx'
             off_work.mkdir()
             ctx = self._make_synthetic_repo_and_tree(off_work)
-            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh', 'sync-build-xml.sh'):
+            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh', 'check-build-subdir.sh', 'prepare-docbook-xsl.sh', 'sync-build-xml.sh'):
                 shutil.copy2(ROOT / 'scripts' / hname, ctx['new_tree'] / 'scripts' / hname)
             (ctx['new_tree'] / 'dtd').symlink_to(ROOT / 'dtd')
             for sub in ('css', 'fonts', 'media'):
@@ -4036,7 +4046,7 @@ class LocalDiffUnitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             ctx = self._make_synthetic_repo_and_tree(work)
-            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh', 'sync-build-xml.sh'):
+            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh', 'check-build-subdir.sh', 'prepare-docbook-xsl.sh', 'sync-build-xml.sh'):
                 shutil.copy2(ROOT / 'scripts' / hname, ctx['new_tree'] / 'scripts' / hname)
             (ctx['new_tree'] / 'dtd').symlink_to(ROOT / 'dtd')
             for sub in ('css', 'fonts', 'media'):

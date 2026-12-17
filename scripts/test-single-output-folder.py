@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 sys.dont_write_bytecode = True
 
@@ -176,6 +177,8 @@ class SingleOutputFolderTests(unittest.TestCase):
         (repo / 'scripts').mkdir()
         real_scripts = (
             'Makefile',
+            'check-build-subdir.sh',
+            'prepare-docbook-xsl.sh',
             'sync-build-xml.sh',
             'safe-rm-tree.sh',
             'safe_rmtree.py',
@@ -192,7 +195,8 @@ class SingleOutputFolderTests(unittest.TestCase):
             'sw.template.js',
         )
         for name in real_scripts:
-            shutil.copy2(ROOT / 'scripts' / name, repo / 'scripts' / name)
+            if (ROOT / 'scripts' / name).exists():
+                shutil.copy2(ROOT / 'scripts' / name, repo / 'scripts' / name)
 
         def write_exec(path: Path, body: str) -> None:
             path.write_text(body, encoding='utf-8')
@@ -302,6 +306,20 @@ class SingleOutputFolderTests(unittest.TestCase):
             'xsl = Path(args[args.index("-x") + 1])\n'
             'if not xsl.is_file():\n'
             '    sys.exit(f"missing xsl driver: {xsl}")\n'
+            'if xsl.parent.name == "xhtml5":\n'
+            '    autoidx = xsl.parent.parent / "xhtml" / "autoidx.xsl"\n'
+            'elif xsl.parent.name == "xml":\n'
+            '    imported = xsl.parent / "docbook-xsl-1.78.1" / "xhtml5" / "docbook.xsl"\n'
+            '    if not imported.is_file():\n'
+            '        sys.exit(f"missing imported docbook driver: {imported}")\n'
+            '    autoidx = xsl.parent / "docbook-xsl-1.78.1" / "xhtml" / "autoidx.xsl"\n'
+            'else:\n'
+            '    autoidx = None\n'
+            'if autoidx is not None:\n'
+            '    if not autoidx.is_file():\n'
+            '        sys.exit(f"missing autoidx.xsl: {autoidx}")\n'
+            '    if \'mode="cll.index.language"\' not in autoidx.read_text(encoding="utf-8"):\n'
+            '        sys.exit(f"unpatched autoidx.xsl: {autoidx}")\n'
             'out = Path(args[args.index("-o") + 1])\n'
             'out.mkdir(parents=True, exist_ok=True)\n'
             'src = Path(args[-1])\n'
@@ -415,8 +433,8 @@ class SingleOutputFolderTests(unittest.TestCase):
             orig_cll_build = (repo / 'cll_build').read_text(encoding='utf-8')
             try:
                 mutated = orig_cll_build.replace(
-                    'mkdir -p $builddir',
-                    'mkdir -p $builddir\nprintf "stray\\n" > log.txt',
+                    'mkdir -p -- "$builddir" || exit 1',
+                    'mkdir -p -- "$builddir" || exit 1\nprintf "stray\\n" > log.txt',
                     1,
                 )
                 self.assertNotEqual(mutated, orig_cll_build)
@@ -487,6 +505,263 @@ class SingleOutputFolderTests(unittest.TestCase):
             # Neither cll_build nor clean/realclean may delete legacy user folders silently.
             self.assertEqual(legacy_xsl.read_text(encoding='utf-8'), 'stale-xsl-bytes\n')
             self.assertEqual(legacy_cov.read_text(encoding='utf-8'), 'stale-coverage-bytes\n')
+
+    def test_a1_coverage_subpath_links_refused_before_writes_or_deletes(self):
+        # PR #546 A1: build/coverage linked outside build/ (with or without -A)
+        # or linked back to parent build/ must be refused before any unpack,
+        # write, or cleanup, both through cll_build and at direct Make entry,
+        # while a top-level build/ link to a scratch folder keeps working.
+        for case in ('outside', 'archive', 'parent', 'direct_make'):
+            with self.subTest(case=case):
+                with tempfile.TemporaryDirectory(prefix=f'cll-a1-{case}-') as tmp:
+                    work = Path(tmp)
+                    repo, run_env = self._stage_minimal_build_repo(work)
+                    run_env['PWD'] = str(repo)
+                    bdir = repo / 'build'
+                    bdir.mkdir()
+
+                    target = bdir if case == 'parent' else (work / 'outside')
+                    nested_xsl = target / 'xml/docbook-xsl-1.78.1'
+                    nested_xsl.mkdir(parents=True, exist_ok=True)
+                    note_top = target / 'notes'
+                    note_xsl = nested_xsl / 'notes'
+                    note_top.write_bytes(b'SENTINEL-TOP-NOTES\n')
+                    note_xsl.write_bytes(b'SENTINEL-XSL-NOTES\n')
+                    (bdir / 'coverage').symlink_to(target, target_is_directory=True)
+
+                    if case == 'outside':
+                        cmds = [['bash', './cll_build', '-c', 'small_1']]
+                    elif case == 'archive':
+                        cmds = [['bash', './cll_build', '-c', '-A', str(work / 'archive'), 'small_1']]
+                    elif case == 'parent':
+                        cmds = [
+                            ['bash', './cll_build', '-c', 'small_1'],
+                            ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                             f'PWD={repo}', 'builddir=build/coverage', 'clean'],
+                        ]
+                    else:
+                        cmds = [
+                            ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                             f'PWD={repo}', 'builddir=build/coverage', 'clean'],
+                            ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                             f'PWD={repo}', 'ALLOW_OUTSIDE_BUILDDIR=yes',
+                             'builddir=build/coverage', 'clean'],
+                            ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                             f'PWD={repo}', 'ALLOW_OUTSIDE_COPYDIR=yes',
+                             f'covcopydir={work / "archive"}',
+                             'builddir=build/coverage', 'coverage'],
+                        ]
+
+                    for cmd in cmds:
+                        res = subprocess.run(
+                            cmd, cwd=repo, env=run_env, capture_output=True, text=True,
+                        )
+                        self.assertNotEqual(
+                            res.returncode, 0,
+                            f'{case} ({cmd}) unexpectedly succeeded:\n{res.stdout}\n{res.stderr}',
+                        )
+                        self.assertTrue(note_top.is_file(), f'{note_top} was deleted')
+                        self.assertTrue(note_xsl.is_file(), f'{note_xsl} was deleted')
+                        self.assertEqual(note_top.read_bytes(), b'SENTINEL-TOP-NOTES\n')
+                        self.assertEqual(note_xsl.read_bytes(), b'SENTINEL-XSL-NOTES\n')
+                        self.assertFalse((target / 'xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl').exists())
+                    self.assertFalse((work / 'archive').exists())
+
+        with tempfile.TemporaryDirectory(prefix='cll-a1-linked-root-') as tmp:
+            work = Path(tmp)
+            repo, run_env = self._stage_minimal_build_repo(work)
+            run_env['PWD'] = str(repo)
+            scratch_out = work / 'scratch-build'
+            scratch_out.mkdir()
+            (repo / 'build').symlink_to(scratch_out, target_is_directory=True)
+            cov_archive = work / 'cov-archive'
+
+            res_main = subprocess.run(
+                ['bash', './cll_build', '-t', '-n', '-T', 'xhtml_nochunks', 'chapters/01.xml'],
+                cwd=repo, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_main.returncode, 0, res_main.stdout + '\n' + res_main.stderr)
+            res_cov = subprocess.run(
+                ['bash', './cll_build', '-c', '-A', str(cov_archive), 'small_1'],
+                cwd=repo, env=run_env, capture_output=True, text=True,
+            )
+            self.assertEqual(res_cov.returncode, 0, res_cov.stdout + '\n' + res_cov.stderr)
+            self.assertTrue((scratch_out / 'xhtml_no_chunks/index.html').is_file())
+            self.assertTrue((scratch_out / 'coverage/xhtml_no_chunks/index.html').is_file())
+            self.assertTrue((cov_archive / 'cll.pdf').is_file())
+            self.assertTrue((cov_archive / 'cll-xhtml_no_chunks/index.html').is_file())
+
+    def test_a2_xml_and_xsl_links_refused_without_modifying_outside_targets(self):
+        # PR #546 A2 (and Class 1 siblings): links at build/xml/*.xsl,
+        # build/xml/*.ent, cached xhtml/autoidx.xsl, build/xml -> repo/xml with
+        # an unpatched legacy extraction, or sibling slots under build/ must
+        # fail without modifying any outside file bytes.
+        ordinary = ['bash', './cll_build', '-t', '-n', '-T', 'xhtml_nochunks', 'chapters/01.xml']
+
+        # 1. Symlinks at build/xml/identity.xsl, iso-pub.ent, and a comparison stylesheet.
+        with self.subTest(case='xml_files'), tempfile.TemporaryDirectory(prefix='cll-a2-xmlfiles-') as tmp:
+            work = Path(tmp)
+            repo, run_env = self._stage_minimal_build_repo(work)
+            run_env['PWD'] = str(repo)
+            (repo / 'xml/docbook2html_diff.xsl').write_text('<xsl:stylesheet/>\n', encoding='utf-8')
+            (repo / 'build/xml').mkdir(parents=True)
+            sentinels = {}
+            for fname in ('identity.xsl', 'iso-pub.ent', 'docbook2html_diff.xsl'):
+                ext = work / f'outside-{fname}'
+                payload = f'SENTINEL-{fname}\n'.encode('utf-8')
+                ext.write_bytes(payload)
+                sentinels[fname] = (ext, payload)
+                (repo / 'build/xml' / fname).symlink_to(ext)
+
+            res = subprocess.run(ordinary, cwd=repo, env=run_env, capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+            for fname, (ext, payload) in sentinels.items():
+                self.assertEqual(ext.read_bytes(), payload, f'{fname} outside bytes modified')
+
+            res_sync = subprocess.run(
+                ['bash', 'scripts/sync-build-xml.sh', 'xml', 'build/xml'],
+                cwd=repo, env=run_env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_sync.returncode, 0, res_sync.stdout + '\n' + res_sync.stderr)
+            for fname, (ext, payload) in sentinels.items():
+                self.assertEqual(ext.read_bytes(), payload, f'{fname} modified by sync-build-xml.sh')
+
+        # 2. Cached 1,945-entry DocBook tree with a symlinked xhtml/autoidx.xsl.
+        with self.subTest(case='cached_autoidx'), tempfile.TemporaryDirectory(prefix='cll-a2-autoidx-') as tmp:
+            work = Path(tmp)
+            repo, run_env = self._stage_minimal_build_repo(work)
+            run_env['PWD'] = str(repo)
+            with zipfile.ZipFile(repo / 'xml/docbook-xsl-1.78.1.zip') as zf:
+                zf.extractall(repo / 'build/xml')
+            autoidx = repo / 'build/xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl'
+            outside_autoidx = work / 'outside-autoidx.xsl'
+            autoidx.rename(outside_autoidx)
+            raw_autoidx_bytes = outside_autoidx.read_bytes()
+            autoidx.symlink_to(outside_autoidx)
+
+            res = subprocess.run(ordinary, cwd=repo, env=run_env, capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+            self.assertEqual(outside_autoidx.read_bytes(), raw_autoidx_bytes)
+
+            res_rb = subprocess.run(
+                ['ruby', 'scripts/docbook-index-language.rb', str(autoidx)],
+                cwd=repo, env=run_env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_rb.returncode, 0)
+            self.assertEqual(outside_autoidx.read_bytes(), raw_autoidx_bytes)
+
+        # 3. build/xml linked to checkout xml/ containing an unpatched 1,945-entry legacy extraction.
+        with self.subTest(case='legacy_xml_dir'), tempfile.TemporaryDirectory(prefix='cll-a2-legacy-xmldir-') as tmp:
+            work = Path(tmp)
+            repo, run_env = self._stage_minimal_build_repo(work)
+            run_env['PWD'] = str(repo)
+            with zipfile.ZipFile(repo / 'xml/docbook-xsl-1.78.1.zip') as zf:
+                zf.extractall(repo / 'xml')
+            legacy_autoidx = repo / 'xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl'
+            legacy_bytes = legacy_autoidx.read_bytes()
+            (repo / 'build').mkdir()
+            (repo / 'build/xml').symlink_to(repo / 'xml', target_is_directory=True)
+
+            res = subprocess.run(ordinary, cwd=repo, env=run_env, capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+            self.assertEqual(
+                legacy_autoidx.read_bytes(), legacy_bytes,
+                'legacy xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl was modified on a failed build',
+            )
+
+        # 4. Sibling Class 1 slots under build/ (sance.js, toolchain).
+        for slot_name, is_dir in (('sance.js', False), ('toolchain', True)):
+            with self.subTest(slot=slot_name):
+                with tempfile.TemporaryDirectory(prefix=f'cll-a2-{slot_name}-') as tmp:
+                    work = Path(tmp)
+                    repo, run_env = self._stage_minimal_build_repo(work)
+                    run_env['PWD'] = str(repo)
+                    (repo / 'build').mkdir()
+                    if is_dir:
+                        ext_dir = work / 'outside-dir'
+                        ext_dir.mkdir()
+                        sentinel = ext_dir / 'tools.txt'
+                        sentinel.write_bytes(b'OUTSIDE-TOOLCHAIN\n')
+                        (repo / 'build' / slot_name).symlink_to(ext_dir, target_is_directory=True)
+                        expected_bytes = b'OUTSIDE-TOOLCHAIN\n'
+                    else:
+                        sentinel = work / 'outside-file'
+                        sentinel.write_bytes(b'OUTSIDE-SANCE\n')
+                        (repo / 'build' / slot_name).symlink_to(sentinel)
+                        expected_bytes = b'OUTSIDE-SANCE\n'
+                    res = subprocess.run(ordinary, cwd=repo, env=run_env, capture_output=True, text=True)
+                    self.assertNotEqual(res.returncode, 0, res.stdout + '\n' + res.stderr)
+                    self.assertEqual(sentinel.read_bytes(), expected_bytes)
+
+    def test_a3_make_prepares_patched_docbook_xsl_for_fresh_builddir_and_after_realclean(self):
+        # PR #546 A3 (Class 2): direct Make into a fresh external or nested
+        # builddir (including a comparison driver importing docbook.xsl) and
+        # cll_build -T 'realclean xhtml_nochunks' must both prepare the patched
+        # DocBook XSL tree automatically before xmlto runs.
+        with tempfile.TemporaryDirectory(prefix='cll-a3-') as tmp:
+            work = Path(tmp)
+            repo, run_env = self._stage_minimal_build_repo(work)
+            run_env['PWD'] = str(repo)
+            (repo / 'xml/docbook2html_diff.xsl').write_text(
+                '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">'
+                '<xsl:import href="docbook-xsl-1.78.1/xhtml5/docbook.xsl"/>'
+                '</xsl:stylesheet>\n',
+                encoding='utf-8',
+            )
+
+            fresh_ext = work / 'fresh-external'
+            with self.subTest(case='fresh_external'):
+                res_ext = subprocess.run(
+                    ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                     f'PWD={repo}', 'ALLOW_OUTSIDE_BUILDDIR=yes',
+                     f'builddir={fresh_ext}', 'test=-t', 'chapters=chapters/01.xml',
+                     'offline=no', 'xhtml_nochunks'],
+                    cwd=repo, env=run_env, capture_output=True, text=True,
+                )
+                self.assertEqual(res_ext.returncode, 0, res_ext.stdout + '\n' + res_ext.stderr)
+                self.assertTrue((fresh_ext / 'xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl').is_file())
+                self.assertIn(
+                    'mode="cll.index.language"',
+                    (fresh_ext / 'xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl').read_text(encoding='utf-8'),
+                )
+                self.assertTrue((fresh_ext / 'xhtml_no_chunks/index.html').is_file())
+
+            fresh_nested = repo / 'build/fresh-nested'
+            with self.subTest(case='fresh_nested'):
+                res_nested = subprocess.run(
+                    ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                     f'PWD={repo}', 'builddir=build/fresh-nested', 'test=-t',
+                     'chapters=chapters/01.xml', 'offline=no', 'xhtml_nochunks'],
+                    cwd=repo, env=run_env, capture_output=True, text=True,
+                )
+                self.assertEqual(res_nested.returncode, 0, res_nested.stdout + '\n' + res_nested.stderr)
+                self.assertTrue((fresh_nested / 'xhtml_no_chunks/index.html').is_file())
+
+            fresh_cmp = work / 'fresh-comparison'
+            with self.subTest(case='fresh_comparison'):
+                res_cmp = subprocess.run(
+                    ['make', '--no-print-directory', '-f', 'scripts/Makefile',
+                     f'PWD={repo}', 'ALLOW_OUTSIDE_BUILDDIR=yes',
+                     f'builddir={fresh_cmp}', 'test=-t', 'chapters=chapters/01.xml',
+                     'offline=no', 'xsl_file=xml/docbook2html_diff.xsl', 'xhtml_nochunks'],
+                    cwd=repo, env=run_env, capture_output=True, text=True,
+                )
+                self.assertEqual(res_cmp.returncode, 0, res_cmp.stdout + '\n' + res_cmp.stderr)
+                self.assertTrue((fresh_cmp / 'xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl').is_file())
+                self.assertTrue((fresh_cmp / 'xhtml_no_chunks/index.html').is_file())
+
+            with self.subTest(case='realclean_xhtml_nochunks'):
+                res_rc = subprocess.run(
+                    ['bash', './cll_build', '-t', '-n', '-T', 'realclean xhtml_nochunks', 'chapters/01.xml'],
+                    cwd=repo, env=run_env, capture_output=True, text=True,
+                )
+                self.assertEqual(res_rc.returncode, 0, res_rc.stdout + '\n' + res_rc.stderr)
+                self.assertTrue((repo / 'build/xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl').is_file())
+                self.assertIn(
+                    'mode="cll.index.language"',
+                    (repo / 'build/xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl').read_text(encoding='utf-8'),
+                )
+                self.assertTrue((repo / 'build/xhtml_no_chunks/index.html').is_file())
 
     def test_sibling_importing_python_scripts_disable_bytecode(self):
         import re

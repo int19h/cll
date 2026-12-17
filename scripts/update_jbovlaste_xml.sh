@@ -19,6 +19,8 @@ if [[ "${2:-}" != "" && "${2:-}" != --refresh ]]; then
   echo "Unknown option: $2" >&2
   exit 1
 fi
+[ ! -L "$builddir/jbovlaste.xml" ] || { echo "update_jbovlaste_xml.sh: refusing symbolic link: $builddir/jbovlaste.xml" >&2; exit 1; }
+[ ! -L "$builddir/jbovlaste.xml.new" ] || { echo "update_jbovlaste_xml.sh: refusing symbolic link: $builddir/jbovlaste.xml.new" >&2; exit 1; }
 
 # Jbovlaste is read-only. Lensisku is its de facto successor, but Lensisku's
 # XML export is a different shape (<entry><word>, not <valsi word>), and the
@@ -55,7 +57,13 @@ else
   trap - EXIT
 fi
 
-cp dictionary/all_words.xml "$builddir/jbovlaste.xml.new"
+tmp_jbovlaste=$(mktemp "$builddir/.jbovlaste.xml.XXXXXX")
+if ! cp -f -- dictionary/all_words.xml "$tmp_jbovlaste"; then
+  unlink -- "$tmp_jbovlaste" 2>/dev/null || true
+  exit 1
+fi
+chmod 0644 -- "$tmp_jbovlaste"
+mv -f -- "$tmp_jbovlaste" "$builddir/jbovlaste.xml.new"
 
 sizenew="$(stat -c %s "$builddir/jbovlaste.xml.new" || echo 0)"
 if [ ! -f "$builddir/jbovlaste.xml.new" -o ! "$sizenew" -o "$sizenew" -lt 100 ]
@@ -72,7 +80,7 @@ then
   echo
   echo "old jbovlaste build file is bad or doesn't exist; replacing"
   echo
-  mv "$builddir/jbovlaste.xml.new" "$builddir/jbovlaste.xml"
+  mv -f -- "$builddir/jbovlaste.xml.new" "$builddir/jbovlaste.xml"
 else
   if diff -q "$builddir/jbovlaste.xml.new" "$builddir/jbovlaste.xml" >/dev/null 2>&1
   then
@@ -83,6 +91,9 @@ else
     echo
     echo "New jbovlaste file found; putting in place."
     echo
-    cp "$builddir/jbovlaste.xml.new" "$builddir/jbovlaste.xml"
+    tmp_replace=$(mktemp "$builddir/.jbovlaste.xml.XXXXXX")
+    cp -f -- "$builddir/jbovlaste.xml.new" "$tmp_replace"
+    chmod 0644 -- "$tmp_replace"
+    mv -f -- "$tmp_replace" "$builddir/jbovlaste.xml"
   fi
 fi

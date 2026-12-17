@@ -91,6 +91,7 @@ elif security_options=$("$CONTAINER_BIN" info --format '{{.SecurityOptions}}' 2>
   fi
 fi
 
+scripts/check-build-subdir.sh check-builddir "$dir" "$dir/build" || die "invalid build directory"
 mkdir -p "$dir/build"
 build_dir="$(realpath "$dir/build")" || die "cannot resolve build directory"
 [ ! -e "$build_dir/.git" ] && [ ! -L "$build_dir/.git" ] \

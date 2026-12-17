@@ -23,7 +23,15 @@ class MakefileTests(unittest.TestCase):
 
     def make(self, *args, makefile=None, old=None, env=None, chapters='chapters/01.xml', expected=0):
         if old is None:
-            old = [self.build / 'cll_processed_xhtml.xml', self.build / 'build-metadata']
+            xsl = self.build / 'xml/docbook-xsl-1.78.1'
+            old = [
+                self.build / 'cll_processed_xhtml.xml',
+                self.build / 'build-metadata',
+                xsl / '.cll-prepared',
+                xsl / 'xhtml5/docbook.xsl',
+                xsl / 'xhtml5/chunk.xsl',
+                xsl / 'xhtml/autoidx.xsl',
+            ]
         command = ['make', '--no-print-directory', '-f',
                    str(makefile or SOURCE / 'scripts/Makefile'),
                    f'builddir={self.build}', 'ALLOW_OUTSIDE_BUILDDIR=yes']
@@ -683,6 +691,26 @@ print('xmlto fixture')
         self.make('-Wassets/css/master.css', target, env=env)
         self.assertIn('weasyprint fixture', target.read_text())
         self.assertFalse(leftover.exists())
+
+    def test_docbook_xsl_is_a_make_prerequisite_of_every_xmlto_consumer(self):
+        # PR #546 A3: every xmlto consumer (including comparison drivers that
+        # import docbook.xsl) must prepare the patched DocBook XSL tree first.
+        old_upstream = [self.build / 'cll_processed_xhtml.xml', self.build / 'build-metadata',
+                        self.build / 'cll.xml', self.build / 'words-data.js']
+        prep_cmd = f'scripts/prepare-docbook-xsl.sh --quiet-if-ready "{self.build}"'
+        for goal in (
+            ('xhtml_chapters',),
+            ('xhtml_sections',),
+            ('xhtml_nochunks',),
+            ('xsl_file=xml/docbook2html_diff.xsl', 'xhtml_nochunks'),
+            ('pdf',),
+            (self.build / 'weasyprint/cll_processed_xhtml_pdf.html',),
+            (self.build / 'epub-xhtml/index.html',),
+        ):
+            with self.subTest(goal=goal):
+                output = self.make('-n', 'offline=no', *goal, old=old_upstream)
+                self.assertIn(prep_cmd, output)
+                self.assertLess(output.index(prep_cmd), output.index('xmlto '))
 
     def test_offline_no_skips_the_generator(self):
         done = self.build / 'xhtml_no_chunks.done'

@@ -173,52 +173,20 @@ if [ -e coverage/build ] || [ -L coverage/build ]; then
   echo "note: legacy coverage/build/ is unused (coverage mode now builds in build/coverage/); remove coverage/build/ by hand." >&2
 fi
 
+# Validate build/ and builddir (including build/coverage) before creating,
+# deleting, unpacking, or patching anything under them (PR #546 A1/A2).
+scripts/check-build-subdir.sh check-builddir "$sdir" "$builddir" || exit 1
+
 #**********
 # Get the correct xsl version, which we'll need pretty much no
 # matter what.
 #**********
-# Native PDF routes do not consume DocBook XSL.
-if [[ "$target" != "pdf_typst" && "$target" != "typst" && "$target" != "pdf_context" ]]; then
-mkdir -p "$builddir/xml" || exit 1
-xsl_zip="xml/docbook-xsl-1.78.1.zip"
-xsl_expected_md5="51ed42fe67ed513763c5bd9f1abd680b"
-if [ -f "$xsl_zip" ] \
-  && [ "$(md5sum "$xsl_zip" 2>&1)" = "$xsl_expected_md5  $xsl_zip" ]
-then
-  echo "xsl already downloaded; if you think this is in error, delete $xsl_zip"
-else
-  xsl_zip="$builddir/docbook-xsl-1.78.1.zip"
-  if [ -f "$xsl_zip" ] \
-    && [ "$(md5sum "$xsl_zip" 2>&1)" = "$xsl_expected_md5  $xsl_zip" ]
-  then
-    echo "xsl already downloaded in $xsl_zip; if you think this is in error, delete $xsl_zip"
-  else
-    scripts/safe-rm-tree.sh --root "$builddir" "$xsl_zip" "$builddir/xml/docbook-xsl-1.78.1" || exit 1
-    # it would be best not to go to a specific mirror like this, but
-    # it's not obvious how to fix that
-    wget https://astuteinternet.dl.sourceforge.net/project/docbook/docbook-xsl/1.78.1/docbook-xsl-1.78.1.zip -O "$xsl_zip" || exit 1
-  fi
-fi
-
-xsl_dir="$builddir/xml/docbook-xsl-1.78.1"
-if [ -d "$xsl_dir" ] && [ "$(find "$xsl_dir" | sort | wc -l 2>&1)" = '1945' ]
-then
-  echo "xsl already unpacked; if you think this is in error, delete $xsl_dir/ and/or $xsl_zip"
-else
-  scripts/safe-rm-tree.sh --root "$builddir" "$xsl_dir" || exit 1
-  unzip -q "$xsl_zip" -d "$builddir/xml" || exit 1
-fi
-
-if [ "$(find "$xsl_dir" | sort | wc -l 2>&1)" != '1945' ]
-then
-  echo -e "\n\nI don't see valid unpacked xsl in $xsl_dir; bailing.\n\n"
-  exit 1
-fi
-
-ruby scripts/docbook-index-language.rb "$xsl_dir/xhtml/autoidx.xsl" || exit
-else
+# Native PDF routes do not consume DocBook XSL; clean/realclean only remove outputs.
+if [[ "$target" == "pdf_typst" || "$target" == "typst" || "$target" == "pdf_context" ]]; then
   # Native PDF targets neither unpack DocBook XSL nor build single-page HTML.
   diff=no
+elif [[ "$target" != "clean" && "$target" != "realclean" ]]; then
+  scripts/prepare-docbook-xsl.sh "$builddir" || exit 1
 fi
 
 echo "chapters: $chapters"
@@ -226,13 +194,14 @@ echo "optlist: $optlist"
 echo "target: $target"
 
 # Prepare the output folder for the toolchain record.
-mkdir -p $builddir
+mkdir -p -- "$builddir" || exit 1
 # An archive folder named with -a or -A is outside the build folder on
-# purpose; say so to the Makefile's parse-time guard (issue #271).
+# purpose; grant permission only for copydir/covcopydir, never for builddir
+# itself (issues #271, #541).
 allow_outside=""
 if [ -n "${archivedir:-}" -o -n "${covarchivedir:-}" ]
 then
-  allow_outside="ALLOW_OUTSIDE_BUILDDIR=yes"
+  allow_outside="ALLOW_OUTSIDE_COPYDIR=yes"
 fi
 # The ePub recipe installs EPUBCheck during make when no jar is already
 # selected. Install it first so the pre-build record names that checker.
@@ -242,6 +211,12 @@ fi
 # the build below. A fixed list of names misses a file goal and a combined
 # goal. If that dry run fails, install anyway so the record still names the
 # checker when the ePub recipe does run.
+install_prebuild_epubcheck() {
+  scripts/check-build-subdir.sh check-builddir "$sdir" build || exit 1
+  mkdir -p -- build || exit 1
+  scripts/check-build-subdir.sh check-tree build tools/epubcheck --no-inner-symlinks || exit 1
+  scripts/install-epubcheck.sh build/tools/epubcheck || exit
+}
 if [ -z "${EPUBCHECK_JAR:-}" ] \
   && [ ! -f "${EPUBCHECK_SYSTEM_JAR:-/usr/local/share/epubcheck/epubcheck.jar}" ]; then
   if epub_plan=$(make -n -f scripts/Makefile \
@@ -250,18 +225,21 @@ if [ -z "${EPUBCHECK_JAR:-}" ] \
   then
     case "$epub_plan" in
       *scripts/run-epubcheck.sh*)
-        scripts/install-epubcheck.sh build/tools/epubcheck || exit
+        install_prebuild_epubcheck
         ;;
     esac
   else
-    scripts/install-epubcheck.sh build/tools/epubcheck || exit
+    install_prebuild_epubcheck
   fi
 fi
+scripts/check-build-subdir.sh check-tree "$builddir" toolchain --no-inner-symlinks || exit 1
 scripts/record-build-toolchain.sh "$builddir/toolchain" || exit 1
 
 # Refresh now, even if make considers the glossary up to date.
 if [ "$update_jbovlaste" ]
 then
+  scripts/check-build-subdir.sh check-file-slot "$builddir" jbovlaste.xml || exit 1
+  scripts/check-build-subdir.sh check-file-slot "$builddir" jbovlaste.xml.new || exit 1
   scripts/update_jbovlaste_xml.sh "$builddir" --refresh || exit
 fi
 

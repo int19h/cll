@@ -7,7 +7,12 @@ if [ "$#" -ne 1 ]; then
   exit 2
 fi
 repo=$(cd "$(dirname "$0")/.." && pwd)
+"$repo/scripts/check-build-subdir.sh" check-builddir "$repo" "$1" --allow-outside
+mkdir -p -- "$1"
 build=$(realpath "$1")
+"$repo/scripts/check-build-subdir.sh" check-tree "$build" context --no-inner-symlinks
+"$repo/scripts/check-build-subdir.sh" check-file-slot "$build" cll-context.pdf
+"$repo/scripts/check-build-subdir.sh" check-file-slot "$build" cll-context.pdf.tmp
 renderer=${CONTEXT_BIN:-context}
 command -v "$renderer" >/dev/null || {
   echo 'ConTeXt is missing. Install ConTeXt LMTX or set CONTEXT_BIN to its context executable.' >&2

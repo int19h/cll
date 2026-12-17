@@ -85,6 +85,7 @@ script_dir="$(dirname "$(readlink -f "$0")")"
 safe_rm_tree="$script_dir/safe-rm-tree.sh"
 check_no_git_tree="$script_dir/check-no-git-tree.sh"
 owned_dir_helper="$script_dir/cll-owned-dir.sh"
+subdir_guard="$script_dir/check-build-subdir.sh"
 stage_helper="$script_dir/stage-comparison-tree.py"
 
 die() {
@@ -329,6 +330,16 @@ fi
 
 repo="$(realpath -- "$repo")" || die "cannot resolve --repo"
 newtree="$(realpath -- "$newtree")" || die "cannot resolve --new-tree"
+_bdir_lex="$(realpath -m -s -- "$builddir")" || die "cannot normalize --builddir"
+case "$_bdir_lex" in
+  "$newtree/build"|"$newtree/build/"*)
+    _bdir_err=""
+    _bdir_err="$("$subdir_guard" check-builddir "$newtree" "$_bdir_lex" --allow-outside 2>&1)" \
+      || die "$_bdir_err"
+    unset _bdir_err
+    ;;
+esac
+unset _bdir_lex
 builddir="$(realpath -m -- "$builddir")" || die "cannot resolve --builddir"
 [ ! -e "$builddir/.git" ] && [ ! -L "$builddir/.git" ] \
   || die "build directory resolves to a Git repository ($builddir); refusing to use it as build output"
@@ -943,7 +954,7 @@ make_diff() { # <old-spec> <out-name> <old-label>
     || die "staged source tree must not contain symbolic links: $leftover_link"
 
   mkdir -p "$d/build"
-  if [ -d "$builddir/glossary-mathjax" ] && [ ! -e "$d/build/glossary-mathjax" ]; then
+  if [ -d "$builddir/glossary-mathjax" ] && [ ! -L "$builddir/glossary-mathjax" ] && [ ! -e "$d/build/glossary-mathjax" ]; then
     ln -s "$builddir/glossary-mathjax" "$d/build/glossary-mathjax"
   fi
 

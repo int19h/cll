@@ -21,10 +21,13 @@ epubnavdir = $(abspath $(builddir))/epub-nav
 # checkout, must not point into the source tree, and must lie in or under
 # the resolved build folder (including build/coverage).
 # copydir and covcopydir are archive folders and are usually outside the
-# build folder: name one only together with ALLOW_OUTSIDE_BUILDDIR=yes,
-# which also allows a builddir outside the checkout (cll_build sets it
-# when -a or -A names an archive folder). The /, home, checkout and
-# above-the-checkout refusals apply even then. An empty copydir or
+# build folder: name one only together with ALLOW_OUTSIDE_COPYDIR=yes (which
+# cll_build sets when -a or -A names an archive folder) or
+# ALLOW_OUTSIDE_BUILDDIR=yes. Only ALLOW_OUTSIDE_BUILDDIR=yes allows builddir
+# itself to lie outside the resolved build folder, and any builddir lexically
+# under build/ (such as build/coverage) must still resolve inside the build
+# folder with no link escaping or pointing back to build/. The /, home,
+# checkout and above-the-checkout refusals apply even then. An empty copydir or
 # covcopydir means "no archive folder", as before. Internal names use
 # override, so a command-line assignment cannot replace the guard's own
 # calculations.
@@ -54,12 +57,15 @@ $(error PWD ($(PWD)) does not match the working folder ($(CURDIR)); run make fro
 endif
 override _home_r := $(if $(strip $(HOME)),$(shell realpath -m -- '$(HOME)'),)
 override _defbuild_r := $(shell realpath -m -- '$(CURDIR)/build')
+override _builddir_input := $(if $(filter /%,$(builddir)),$(builddir),$(CURDIR)/$(builddir))
+override _builddir_lex := $(shell realpath -m -s -- '$(_builddir_input)')
 override _builddir_r := $(shell realpath -m -- '$(builddir)')
 override _epubnavdir_r := $(shell realpath -m -- '$(epubnavdir)')
 override _copydir_r := $(if $(strip $(copydir)),$(shell realpath -m -- '$(copydir)'),)
 override _covcopydir_r := $(if $(strip $(covcopydir)),$(shell realpath -m -- '$(covcopydir)'),)
 override _reject_forbidden = $(if $(filter / $(_home_r) $(_checkout_r),$(2)),$(error $(1) resolves to /, the home folder, or the checkout itself: $(2)),$(if $(filter $(2)/%,$(_checkout_r)),$(error $(1) resolves to a folder above the checkout: $(2)),))
 override _reject_outside = $(if $(filter $(_defbuild_r) $(_defbuild_r)/%,$(2)),,$(if $(filter yes,$(ALLOW_OUTSIDE_BUILDDIR)),,$(error $(1) is outside the resolved build folder: $(2); set ALLOW_OUTSIDE_BUILDDIR=yes to allow it)))
+override _reject_outside_copy = $(if $(filter $(_defbuild_r) $(_defbuild_r)/%,$(2)),,$(if $(filter yes,$(ALLOW_OUTSIDE_COPYDIR) $(ALLOW_OUTSIDE_BUILDDIR)),,$(error $(1) is outside the resolved build folder: $(2); set ALLOW_OUTSIDE_COPYDIR=yes to allow it)))
 override _reject_resolved = $(call _reject_words,$(1),$(2))$(if $(findstring *,$(2))$(findstring ?,$(2))$(findstring [,$(2)),$(error $(1) resolves to a folder with a glob character: $(2)),)
 override _reject_source_tree = $(if $(filter $(_checkout_r)/%,$(2)),$(if $(filter $(_defbuild_r) $(_defbuild_r)/%,$(2)),,$(error $(1) points into the source tree: $(2))),)
 $(call _reject_resolved,the checkout,$(_checkout_r))
@@ -67,6 +73,7 @@ ifneq ($(strip $(HOME)),)
 $(call _reject_resolved,the home folder,$(_home_r))
 endif
 $(call _reject_resolved,the build folder,$(_defbuild_r))
+$(call _reject_resolved,builddir,$(_builddir_lex))
 $(call _reject_resolved,builddir,$(_builddir_r))
 $(call _reject_resolved,epubnavdir,$(_epubnavdir_r))
 ifneq ($(strip $(copydir)),)
@@ -79,6 +86,18 @@ $(call _reject_forbidden,the build folder ($(CURDIR)/build),$(_defbuild_r))
 ifneq ($(filter $(_checkout_r)/%,$(_defbuild_r)),)
 ifneq ($(_defbuild_r),$(_checkout_r)/build)
 $(error the build folder link points into the source tree: $(_defbuild_r))
+endif
+endif
+ifneq ($(filter $(_checkout_r)/build/%,$(_builddir_lex)),)
+override _builddir_sub := $(patsubst $(_checkout_r)/build/%,%,$(_builddir_lex))
+ifneq ($(_builddir_r),$(_defbuild_r)/$(_builddir_sub))
+$(error builddir under build/ resolves outside $(_defbuild_r)/$(_builddir_sub): $(_builddir_r))
+endif
+endif
+ifneq ($(filter $(_defbuild_r)/%,$(_builddir_lex)),)
+override _builddir_defsub := $(patsubst $(_defbuild_r)/%,%,$(_builddir_lex))
+ifneq ($(_builddir_r),$(_defbuild_r)/$(_builddir_defsub))
+$(error builddir under $(_defbuild_r)/ resolves outside $(_defbuild_r)/$(_builddir_defsub): $(_builddir_r))
 endif
 endif
 $(call _reject_forbidden,builddir,$(_builddir_r))
@@ -94,12 +113,12 @@ endif
 ifneq ($(strip $(copydir)),)
 $(call _reject_forbidden,copydir,$(_copydir_r))
 $(call _reject_source_tree,copydir,$(_copydir_r))
-$(call _reject_outside,copydir,$(_copydir_r))
+$(call _reject_outside_copy,copydir,$(_copydir_r))
 endif
 ifneq ($(strip $(covcopydir)),)
 $(call _reject_forbidden,covcopydir,$(_covcopydir_r))
 $(call _reject_source_tree,covcopydir,$(_covcopydir_r))
-$(call _reject_outside,covcopydir,$(_covcopydir_r))
+$(call _reject_outside_copy,covcopydir,$(_covcopydir_r))
 endif
 
 SHELL=/bin/bash -o pipefail
@@ -157,9 +176,21 @@ realclean: clean
 # timestamp on a repeat build, and invalidate its outputs when a choice changes.
 define record_build_inputs
 @mkdir -p "$(@D)"
+@scripts/check-build-subdir.sh check-file-slot "$(builddir)" "$(notdir $@)"
+@scripts/check-build-subdir.sh check-file-slot "$(builddir)" "$(notdir $@).tmp"
 @{ $(1); } > "$@.tmp" || { rm -f "$@.tmp"; exit 1; }
 @cmp -s "$@.tmp" "$@" && rm -f "$@.tmp" || mv "$@.tmp" "$@"
 endef
+
+docbook_xsl_stamp = $(xsl_base)/.cll-prepared
+docbook_xsl_drivers = $(xsl_base)/xhtml5/docbook.xsl $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml/autoidx.xsl
+docbook_xsl_inputs := scripts/prepare-docbook-xsl.sh scripts/check-build-subdir.sh scripts/docbook-index-language.rb xml/docbook-xsl-1.78.1.zip
+
+$(docbook_xsl_stamp): $(docbook_xsl_inputs)
+	scripts/prepare-docbook-xsl.sh --quiet-if-ready "$(builddir)"
+
+$(docbook_xsl_drivers): | $(docbook_xsl_stamp)
+	@test -f "$@" || scripts/prepare-docbook-xsl.sh --quiet-if-ready "$(builddir)"
 
 .PHONY: build_inputs_force
 $(builddir)/build-metadata: build_inputs_force
@@ -170,6 +201,9 @@ $(builddir)/build-metadata: build_inputs_force
 mathjax_inputs := scripts/mathjax_packages.rb scripts/mathjax_require.cjs scripts/glossary-mathml.cjs scripts/mathml-signs.cjs scripts/weasyprint/mathjax.cjs scripts/weasyprint/package.json scripts/weasyprint/package-lock.json
 glossary_math_inputs := scripts/glossary_mathml.rb scripts/inline_math.rb $(mathjax_inputs) dtd/mathml3.dtd dtd/mathml3-qname.mod dtd/htmlmathml-f.ent
 $(builddir)/cll.xml: $(selected_chapters) scripts/docbook-index-language.rb scripts/sync-build-xml.sh xml/iso-pub.ent xml/identity.xsl xml/docbook2html_config_common.xsl scripts/update_jbovlaste_xml.sh scripts/generate_glossary.rb scripts/util.rb scripts/header.xml scripts/merge.sh .env dictionary/all_words.xml assets/scripts/sance-next.js $(glossary_math_inputs) $(builddir)/build-metadata
+	@mkdir -p "$(builddir)"
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" sance.js
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll.xml
 	regenerator --include-runtime $(PWD)/assets/scripts/sance-next.js > $(builddir)/sance.js
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/dtd"
 	scripts/sync-build-xml.sh "$(PWD)/xml" "$(builddir)/xml"
@@ -177,6 +211,8 @@ $(builddir)/cll.xml: $(selected_chapters) scripts/docbook-index-language.rb scri
 	scripts/merge.sh -b "$(builddir)" $(test) $(chapter_args)
 
 $(builddir)/cll_processed_xhtml.xml: $(builddir)/cll.xml scripts/xml_preprocess.rb scripts/gloss-cells.rb scripts/inline_math.rb scripts/util.rb scripts/header.xml xml/iso-pub.ent $(dtd_files)
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll_processed_xhtml.xml
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" xml_preprocess.out
 	ruby scripts/xml_preprocess.rb $(builddir)/cll.xml >$(builddir)/cll_processed_xhtml.xml 2>$(builddir)/xml_preprocess.out || (tail $(builddir)/xml_preprocess.out && false)
 
 #*******
@@ -215,6 +251,8 @@ ifdef copydir
 endif
 
 $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glossary_definition.rb
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" words-data.js
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" words-data.js.tmp
 	$(if $(fast_glossary_flag),printf '%s\n' 'window.CLL_WORDS = {};',ruby scripts/word_cards.rb "$<") > "$@.tmp" && mv "$@.tmp" "$@"
 
 # Do the actual chunking work.
@@ -236,7 +274,8 @@ interlinear_inputs := scripts/interlinear_reflow.rb scripts/interlinear_reflow_c
 $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
 	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)" "owned-dir-v2")
 
-$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js scripts/sync-build-xml.sh xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/html_example_audio.rb scripts/example-recordings.tsv scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs)
+$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js scripts/sync-build-xml.sh xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/html_example_audio.rb scripts/example-recordings.tsv scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" "xhtml_$*_chunks.done"
 	rm -f "$@"
 	scripts/sync-build-xml.sh "$(PWD)/xml" "$(builddir)/xml"
 	# Unchecked clear of fixed Makefile HTML output folder predates ownership checks (issue #532).
@@ -287,7 +326,9 @@ ifdef copydir
 	mkdir -p $(copydir)
 	cp $(builddir)/cll.pdf $(copydir)/cll.pdf
 endif
-$(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl assets/css/master.css assets/css/prince.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml scripts/xml_prince_postprocess.rb scripts/prince_check_margins.js scripts/prince_shave_index.js scripts/prince_check_index.js xml/iso-pub.ent $(pdf_copied_files) $(mathml_checker)
+$(builddir)/pdf.done: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl assets/css/master.css assets/css/prince.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml scripts/xml_prince_postprocess.rb scripts/prince_check_margins.js scripts/prince_shave_index.js scripts/prince_check_index.js xml/iso-pub.ent $(pdf_copied_files) $(mathml_checker) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" pdf.done
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll.pdf
 	rm -f "$@"
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/pdf"
 	mkdir -p $(builddir)/pdf
@@ -323,7 +364,8 @@ endif
 # outside this folder, because the cleanup below parses this folder as XML.
 # Remove a working copy left here by an older renderer so that build
 # folders from before that move rebuild instead of failing in the cleanup.
-$(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl scripts/xml_prince_postprocess.rb scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css xml/iso-pub.ent $(dtd_files) $(WEASYPRINT_ASSETS) $(mathml_checker)
+$(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_prince.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl scripts/xml_prince_postprocess.rb scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb scripts/header.xml assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css xml/iso-pub.ent $(dtd_files) $(WEASYPRINT_ASSETS) $(mathml_checker) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
+	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/weasyprint"
 	mkdir -p $(builddir)/weasyprint
 	rm -f $(builddir)/weasyprint/cll-weasyprint.html
 	cp -pr $(PWD)/assets $(builddir)/weasyprint/
@@ -336,6 +378,8 @@ $(builddir)/weasyprint/cll_processed_xhtml_pdf.html: $(builddir)/cll_processed_x
 	mv $@.tmp $@
 
 $(builddir)/cll-weasyprint.pdf: $(builddir)/weasyprint/cll_processed_xhtml_pdf.html assets/css/weasyprint.css scripts/weasyprint/render.py $(mathjax_inputs) scripts/weasyprint/requirements.txt
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" weasyprint/weasyprint.css
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll-weasyprint.pdf
 	cp assets/css/weasyprint.css $(builddir)/weasyprint/weasyprint.css
 	PYTHONDONTWRITEBYTECODE=1 $(WEASYPRINT_PYTHON) scripts/weasyprint/render.py $< $@ --build-dir "$(abspath $(builddir))"
 
@@ -371,6 +415,8 @@ $(builddir)/epub-cover.png: .env scripts/build_epub.sh scripts/epub_branding.rb 
 epub_package_inputs := $(builddir)/epub-xhtml/index.html $(builddir)/epub-cover.png scripts/build_epub.sh scripts/epub_css.py scripts/epub_fonts.py scripts/epub-font-requirements.txt scripts/install-epub-font-tools.sh scripts/epub_pages.rb scripts/epub_glossary.rb scripts/glossary_definition.rb scripts/epub_diagrams.rb scripts/check_epub_nav.rb scripts/epub_branding.rb scripts/run-epubcheck.sh scripts/install-epubcheck.sh .env epub/mimetype epub/* epub/META-INF/container.xml $(mathml_checker)
 
 $(builddir)/cll.epub: $(epub_package_inputs)
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll.epub
+	@scripts/check-build-subdir.sh check-file-slot "$(builddir)" cll.tmp.epub
 	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)"
 	mv $(builddir)/cll.epub $(builddir)/cll.tmp.epub
 	ruby scripts/check_epub_nav.rb $(builddir)/epub $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
@@ -387,7 +433,7 @@ $(builddir)/cll.epub: $(epub_package_inputs)
 # path would be resolved against that directory (issue #208).
 # epubnavdir is defined and checked at the top of this file.
 
-$(builddir)/epub-xhtml/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl xml/docbook2html_config_epub.xsl assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(dtd_files) $(epub_copied_files) $(interlinear_inputs)
+$(builddir)/epub-xhtml/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl xml/docbook2html_config_epub.xsl assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(dtd_files) $(epub_copied_files) $(interlinear_inputs) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
 	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/epub-xhtml" "$(epubnavdir)"
 	mkdir -p $(builddir)/epub-xhtml/ $(epubnavdir)/
 	xmlto -m xml/docbook2html_config_epub.xsl --stringparam cll.epub.nav.file=$(epubnavdir)/toc.xhtml --stringparam generate.manifest=1 --stringparam manifest=$(epubnavdir)/spine.txt -o $(builddir)/epub-xhtml/ -x $(xsl_base)/xhtml5/chunk.xsl xhtml $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'

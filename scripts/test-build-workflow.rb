@@ -51,6 +51,9 @@ check.call(action['uses'].start_with?('actions/deploy-pages@') && action['if'] =
 check.call(link['if'] == "steps.deployment.outcome == 'success'", 'Only a successful deployment can produce a preview link.')
 check.call(deploy['steps'].none? { |s| s['uses']&.start_with?('actions/checkout@') }, 'Deployment must not check out branch code.')
 upload = steps.find { |s| s['name'] == 'Upload Pages preview' }
+worktree_guard = steps.find { |s| s['name'] == 'Check worktree wrote nothing outside build' }
+check.call(workflow.dig('env', 'PYTHONDONTWRITEBYTECODE') == '1', 'Build workflow must disable Python bytecode writes.')
+check.call(worktree_guard && worktree_guard['if'] == "${{ !cancelled() && steps.ready.outcome == 'success' }}" && worktree_guard['run'] == 'python3 scripts/test-single-output-folder.py --check-worktree' && steps.index(worktree_guard) < steps.index(upload), 'Build workflow must check the worktree before uploading a Pages preview.')
 check.call(upload['if'] == "${{ success() && steps.guard.outputs.preview == 'true' && steps.branch_rules.outputs.preview == 'true' && steps.build_html.outcome == 'success' }}", 'Pages upload must require the early guard and successful HTML/job.')
 %w[html epub pdf pdf-weasyprint pdf-typst pdf-context].each do |fmt|
   id = 'build_' + fmt.tr('-', '_')

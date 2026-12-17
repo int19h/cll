@@ -1466,9 +1466,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             for helper_name in (
                 'safe-rm-tree.sh',
                 'check-no-git-tree.sh',
-                'check-build-subdir.sh',
                 'cll-owned-dir.sh',
-                'prepare-docbook-xsl.sh',
                 'stage-comparison-tree.py',
                 'build-version.sh',
             ):
@@ -1559,9 +1557,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             for helper_name in (
                 'safe-rm-tree.sh',
                 'check-no-git-tree.sh',
-                'check-build-subdir.sh',
                 'cll-owned-dir.sh',
-                'prepare-docbook-xsl.sh',
                 'stage-comparison-tree.py',
                 'build-version.sh',
             ):
@@ -2282,9 +2278,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             for helper_name in (
                 'safe-rm-tree.sh',
                 'check-no-git-tree.sh',
-                'check-build-subdir.sh',
                 'cll-owned-dir.sh',
-                'prepare-docbook-xsl.sh',
                 'stage-comparison-tree.py',
                 'build-version.sh',
             ):
@@ -2390,7 +2384,6 @@ class LocalDiffUnitTests(unittest.TestCase):
             'check-no-git-tree.sh',
             'check-build-subdir.sh',
             'cll-owned-dir.sh',
-            'prepare-docbook-xsl.sh',
             'stage-comparison-tree.py',
             'build-version.sh',
         ):

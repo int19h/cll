@@ -55,11 +55,8 @@ jobs:
           ruby scripts/lint-punctuation-spacing.rb chapters/*.xml
       - name: Assemble book (build header + chapters) and check well-formedness
         run: |
-          scripts/check-build-subdir.sh check-builddir . build
           mkdir -p build
-          scripts/check-build-subdir.sh check-file-slot build book-assembled.xml
           scripts/sync-build-xml.sh xml build/xml
-          scripts/safe-rm-tree.sh --root build build/dtd
           cp -pr dtd build/
           { cat scripts/header.xml chapters/*.xml; echo '</book>'; } > build/book-assembled.xml
           set +e

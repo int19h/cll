@@ -21,19 +21,13 @@ export PYTHONDONTWRITEBYTECODE=1
 
 cd "$(dirname "$(readlink -f "$0")")/.."
 
-builddir_arg=${1:-build/whole-book-validation}
-scripts/check-build-subdir.sh check-builddir . "$builddir_arg" --allow-outside
-builddir=$(realpath -m -- "$builddir_arg")
-mkdir -p -- "$builddir"
-for slot in merge.log preprocess.log validation.log cll.xml cll_processed_xhtml.xml jbovlaste.xml jbovlaste.xml.new; do
-  scripts/check-build-subdir.sh check-file-slot "$builddir" "$slot"
-done
+builddir=${1:-build/whole-book-validation}
+mkdir -p "$builddir"
 
 # The merged book names its DTD and entities by paths relative to itself
 # (dtd/..., xml/iso-pub.ent), so copy them beside it, as the Makefile's
 # cll.xml rule does.
 scripts/sync-build-xml.sh xml "$builddir/xml"
-scripts/safe-rm-tree.sh --root "$builddir" "$builddir/dtd"
 cp -pr dtd "$builddir/"
 
 start=$(date +%s)

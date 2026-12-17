@@ -19,17 +19,6 @@ if [[ "${2:-}" != "" && "${2:-}" != --refresh ]]; then
   echo "Unknown option: $2" >&2
   exit 1
 fi
-while [[ "$builddir" == */ && "$builddir" != "/" ]]; do
-  builddir="${builddir%/}"
-done
-if [ -x "$sdir/check-build-subdir.sh" ]; then
-  "$sdir/check-build-subdir.sh" check-builddir "$(pwd)" "$builddir" --allow-outside
-fi
-build_real="$(readlink -f "$builddir")" || { echo "update_jbovlaste_xml.sh: cannot resolve builddir: $builddir" >&2; exit 1; }
-mkdir -p -- "$build_real"
-builddir="$build_real"
-[ ! -L "$builddir/jbovlaste.xml" ] || { echo "update_jbovlaste_xml.sh: refusing symbolic link: $builddir/jbovlaste.xml" >&2; exit 1; }
-[ ! -L "$builddir/jbovlaste.xml.new" ] || { echo "update_jbovlaste_xml.sh: refusing symbolic link: $builddir/jbovlaste.xml.new" >&2; exit 1; }
 
 # Jbovlaste is read-only. Lensisku is its de facto successor, but Lensisku's
 # XML export is a different shape (<entry><word>, not <valsi word>), and the
@@ -66,13 +55,7 @@ else
   trap - EXIT
 fi
 
-tmp_jbovlaste=$(mktemp "$builddir/.jbovlaste.xml.XXXXXX")
-if ! cp -f -- dictionary/all_words.xml "$tmp_jbovlaste"; then
-  unlink -- "$tmp_jbovlaste" 2>/dev/null || true
-  exit 1
-fi
-chmod 0644 -- "$tmp_jbovlaste"
-mv -f -- "$tmp_jbovlaste" "$builddir/jbovlaste.xml.new"
+cp dictionary/all_words.xml "$builddir/jbovlaste.xml.new"
 
 sizenew="$(stat -c %s "$builddir/jbovlaste.xml.new" || echo 0)"
 if [ ! -f "$builddir/jbovlaste.xml.new" -o ! "$sizenew" -o "$sizenew" -lt 100 ]
@@ -89,7 +72,7 @@ then
   echo
   echo "old jbovlaste build file is bad or doesn't exist; replacing"
   echo
-  mv -f -- "$builddir/jbovlaste.xml.new" "$builddir/jbovlaste.xml"
+  mv "$builddir/jbovlaste.xml.new" "$builddir/jbovlaste.xml"
 else
   if diff -q "$builddir/jbovlaste.xml.new" "$builddir/jbovlaste.xml" >/dev/null 2>&1
   then
@@ -100,9 +83,6 @@ else
     echo
     echo "New jbovlaste file found; putting in place."
     echo
-    tmp_replace=$(mktemp "$builddir/.jbovlaste.xml.XXXXXX")
-    cp -f -- "$builddir/jbovlaste.xml.new" "$tmp_replace"
-    chmod 0644 -- "$tmp_replace"
-    mv -f -- "$tmp_replace" "$builddir/jbovlaste.xml"
+    cp "$builddir/jbovlaste.xml.new" "$builddir/jbovlaste.xml"
   fi
 fi

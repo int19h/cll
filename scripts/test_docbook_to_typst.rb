@@ -5,13 +5,8 @@ require 'open3'
 require_relative 'docbook_to_typst'
 
 class DocBookTypstTest < Minitest::Test
-  BUILD_ROOT = File.expand_path('../build', __dir__)
-  FileUtils.mkdir_p(File.exist?(BUILD_ROOT) ? File.realpath(BUILD_ROOT) : BUILD_ROOT)
-  BUILD_ROOT_REAL = File.realpath(BUILD_ROOT)
-  TMP = File.join(BUILD_ROOT_REAL, 'typst-tests')
-  raise "Refusing symbolic link at #{TMP}" if File.symlink?(TMP)
+  TMP = File.expand_path('../build/typst-tests', __dir__)
   FileUtils.mkdir_p(TMP)
-  raise "#{TMP} resolves outside #{BUILD_ROOT_REAL}" unless File.realpath(TMP) == TMP
   def book(body)
     <<~XML
       <book><info><title>Test Book</title><author><personname><firstname>Ada</firstname></personname></author></info>

@@ -1,11 +1,6 @@
 #!/bin/bash
 # Prepare and patch <builddir>/xml/docbook-xsl-1.78.1 from tracked
 # xml/docbook-xsl-1.78.1.zip (or fallback <builddir>/docbook-xsl-1.78.1.zip).
-#
-# Validates the destination hierarchy under <builddir> before trusting any
-# cached tree, opening locks, deleting, unpacking, or patching files so no
-# symbolic link can redirect writes or deletes outside <builddir> (issues #541,
-# PR #546 A1-A3).
 set -euo pipefail
 
 quiet_if_ready="no"
@@ -25,20 +20,9 @@ patcher="$script_dir/docbook-index-language.rb"
 
 "$subdir_guard" check-builddir "$repo_root" "$builddir" --allow-outside
 build_real="$(realpath -m -- "$builddir")"
-mkdir -p -- "$build_real"
-
-validate_xsl_destination() {
-  "$subdir_guard" check-tree "$build_real" xml --no-inner-symlinks
-  "$subdir_guard" check-file-slot "$build_real" docbook-xsl-1.78.1.zip
-  "$subdir_guard" check-file-slot "$build_real" .docbook-xsl.lock
-}
-
-validate_xsl_destination
+mkdir -p -- "$build_real/xml"
 
 run_locked() {
-  validate_xsl_destination
-  mkdir -p -- "$build_real/xml"
-
   local xsl_zip="$repo_root/xml/docbook-xsl-1.78.1.zip"
   local xsl_display_zip="xml/docbook-xsl-1.78.1.zip"
   local expected_md5="51ed42fe67ed513763c5bd9f1abd680b"
@@ -51,7 +35,7 @@ run_locked() {
   else
     xsl_zip="$build_real/docbook-xsl-1.78.1.zip"
     xsl_display_zip="$builddir/docbook-xsl-1.78.1.zip"
-    if [ -f "$xsl_zip" ] && [ ! -L "$xsl_zip" ] \
+    if [ -f "$xsl_zip" ] \
       && [ "$(md5sum "$xsl_zip" 2>&1)" = "$expected_md5  $xsl_zip" ]; then
       if [ "$quiet_if_ready" != "yes" ]; then
         echo "xsl already downloaded in $xsl_display_zip; if you think this is in error, delete $xsl_display_zip"
@@ -78,11 +62,11 @@ run_locked() {
   local stamp="$xsl_dir/.cll-prepared"
   if [ -d "$xsl_dir" ] \
     && [ -f "$xsl_dir/xhtml/autoidx.xsl" ] \
-    && [ "$(find -P "$xsl_dir" ! -name '.cll-prepared' | sort | wc -l 2>&1)" = '1945' ]; then
+    && [ "$(find "$xsl_dir" ! -name '.cll-prepared' | sort | wc -l 2>&1)" = '1945' ]; then
     if [ "$quiet_if_ready" != "yes" ]; then
       echo "xsl already unpacked; if you think this is in error, delete $builddir/xml/docbook-xsl-1.78.1/ and/or $xsl_display_zip"
     fi
-    ruby "$patcher" --root "$build_real" "$xsl_dir/xhtml/autoidx.xsl"
+    ruby "$patcher" "$xsl_dir/xhtml/autoidx.xsl"
     if [ ! -f "$stamp" ] \
       || [ "$xsl_zip" -nt "$stamp" ] \
       || [ "$patcher" -nt "$stamp" ] \
@@ -96,23 +80,14 @@ run_locked() {
     "$safe_rm_tree" --root "$build_real" "$xsl_dir"
     local tmp_unpack
     tmp_unpack="$(mktemp -d "$build_real/xml/.docbook-xsl-unpack.XXXXXX")"
-    if ! unzip -q "$xsl_zip" -d "$tmp_unpack"; then
-      "$safe_rm_tree" --root "$build_real" "$tmp_unpack"
-      exit 1
-    fi
-    local inner_link
-    inner_link="$(find -P "$tmp_unpack" -type l -print -quit)"
-    if [ -n "$inner_link" ] \
+    if ! unzip -q "$xsl_zip" -d "$tmp_unpack" \
       || [ ! -d "$tmp_unpack/docbook-xsl-1.78.1" ] \
-      || [ ! -f "$tmp_unpack/docbook-xsl-1.78.1/xhtml5/docbook.xsl" ] \
-      || [ ! -f "$tmp_unpack/docbook-xsl-1.78.1/xhtml5/chunk.xsl" ] \
-      || [ ! -f "$tmp_unpack/docbook-xsl-1.78.1/xhtml/autoidx.xsl" ] \
-      || [ "$(find -P "$tmp_unpack/docbook-xsl-1.78.1" ! -name '.cll-prepared' | sort | wc -l 2>&1)" != '1945' ]; then
+      || [ "$(find "$tmp_unpack/docbook-xsl-1.78.1" ! -name '.cll-prepared' | sort | wc -l 2>&1)" != '1945' ]; then
       "$safe_rm_tree" --root "$build_real" "$tmp_unpack"
       echo -e "\n\nI don't see valid unpacked xsl in $builddir/xml/docbook-xsl-1.78.1; bailing.\n\n" >&2
       exit 1
     fi
-    if ! ruby "$patcher" --root "$build_real" "$tmp_unpack/docbook-xsl-1.78.1/xhtml/autoidx.xsl"; then
+    if ! ruby "$patcher" "$tmp_unpack/docbook-xsl-1.78.1/xhtml/autoidx.xsl"; then
       "$safe_rm_tree" --root "$build_real" "$tmp_unpack"
       exit 1
     fi

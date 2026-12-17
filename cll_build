@@ -174,7 +174,7 @@ if [ -e coverage/build ] || [ -L coverage/build ]; then
 fi
 
 # Validate build/ and builddir (including build/coverage) before creating,
-# deleting, unpacking, or patching anything under them (PR #546 A1/A2).
+# unpacking, or cleaning anything under them.
 scripts/check-build-subdir.sh check-builddir "$sdir" "$builddir" || exit 1
 
 #**********
@@ -211,12 +211,6 @@ fi
 # the build below. A fixed list of names misses a file goal and a combined
 # goal. If that dry run fails, install anyway so the record still names the
 # checker when the ePub recipe does run.
-install_prebuild_epubcheck() {
-  scripts/check-build-subdir.sh check-builddir "$sdir" build || exit 1
-  mkdir -p -- "$(realpath -m -- build)" || exit 1
-  scripts/check-build-subdir.sh check-tree build tools/epubcheck --no-inner-symlinks || exit 1
-  scripts/install-epubcheck.sh build/tools/epubcheck || exit
-}
 if [ -z "${EPUBCHECK_JAR:-}" ] \
   && [ ! -f "${EPUBCHECK_SYSTEM_JAR:-/usr/local/share/epubcheck/epubcheck.jar}" ]; then
   if epub_plan=$(make -n -f scripts/Makefile \
@@ -225,21 +219,18 @@ if [ -z "${EPUBCHECK_JAR:-}" ] \
   then
     case "$epub_plan" in
       *scripts/run-epubcheck.sh*)
-        install_prebuild_epubcheck
+        scripts/install-epubcheck.sh build/tools/epubcheck || exit
         ;;
     esac
   else
-    install_prebuild_epubcheck
+    scripts/install-epubcheck.sh build/tools/epubcheck || exit
   fi
 fi
-scripts/check-build-subdir.sh check-tree "$builddir" toolchain --no-inner-symlinks || exit 1
 scripts/record-build-toolchain.sh "$builddir/toolchain" || exit 1
 
 # Refresh now, even if make considers the glossary up to date.
 if [ "$update_jbovlaste" ]
 then
-  scripts/check-build-subdir.sh check-file-slot "$builddir" jbovlaste.xml || exit 1
-  scripts/check-build-subdir.sh check-file-slot "$builddir" jbovlaste.xml.new || exit 1
   scripts/update_jbovlaste_xml.sh "$builddir" --refresh || exit
 fi
 

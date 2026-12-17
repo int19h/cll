@@ -10,70 +10,12 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-import tempfile
 from urllib.parse import unquote
 
 from lxml import etree, html
 from weasyprint import HTML, __version__ as weasyprint_version
 from weasyprint.text.fonts import FontConfiguration
 from weasyprint.urls import URLFetcher
-
-
-def _refuse_symlink(path: Path, label: str) -> None:
-    if path.is_symlink():
-        raise RuntimeError(f'Refusing symbolic link at {label}: {path}')
-
-
-def _resolve_checked_path(target: Path, label: str, *, build_root: Path | None) -> Path:
-    """Resolve the build root once and check only components strictly below it.
-
-    A top-level build/ symbolic link to an external folder is supported; links
-    below the resolved build root are refused.
-    """
-    if build_root is None:
-        _refuse_symlink(target, label)
-        return target.parent.resolve() / target.name
-
-    base_real = build_root.resolve()
-    if not base_real.is_dir():
-        raise RuntimeError(f'Build directory does not exist: {build_root}')
-
-    target_lex = Path(os.path.abspath(target))
-    matched_prefix = None
-    cur_pref = Path(target_lex.anchor)
-    for part in target_lex.parts[1:]:
-        cur_pref = cur_pref / part
-        if os.path.exists(cur_pref) and cur_pref.resolve() == base_real:
-            matched_prefix = cur_pref
-            break
-
-    if matched_prefix is None:
-        raise RuntimeError(f'{label} lies outside build directory {base_real}: {target}')
-
-    rel = target_lex.relative_to(matched_prefix)
-    if not rel.parts:
-        raise RuntimeError(f'{label} must lie strictly inside build directory {base_real}: {target}')
-
-    cur = base_real
-    for part in rel.parts:
-        cur = cur / part
-        _refuse_symlink(cur, label)
-    return cur
-
-
-def _atomic_write_bytes(target: Path, payload: bytes, label: str) -> None:
-    _refuse_symlink(target, label)
-    fd, tmp_name = tempfile.mkstemp(prefix=f'.{target.name}.', dir=str(target.parent))
-    tmp_path = Path(tmp_name)
-    try:
-        with os.fdopen(fd, 'wb') as handle:
-            handle.write(payload)
-        os.chmod(tmp_path, 0o644)
-        _refuse_symlink(target, label)
-        os.replace(tmp_path, target)
-    except Exception:
-        tmp_path.unlink(missing_ok=True)
-        raise
 
 
 def has_class(node, name):
@@ -115,13 +57,8 @@ def typeset_math(tree, directory, build_dir=None):
         if node.get('id'):
             replacement.set('id', node.get('id'))
         node.getparent().replace(node, replacement)
-    fonts_dst = directory / 'mathjax-fonts'
-    _refuse_symlink(fonts_dst, 'WeasyPrint MathJax fonts folder')
-    if fonts_dst.is_dir():
-        for inner in fonts_dst.rglob('*'):
-            _refuse_symlink(inner, 'WeasyPrint MathJax font entry')
-    shutil.copytree(rendered['fonts'], fonts_dst, dirs_exist_ok=True)
-    _atomic_write_bytes(directory / 'mathjax.css', rendered['css'].encode('utf-8'), 'WeasyPrint MathJax CSS')
+    shutil.copytree(rendered['fonts'], directory / 'mathjax-fonts', dirs_exist_ok=True)
+    (directory / 'mathjax.css').write_text(rendered['css'])
     head = tree.find('head')
     head.append(etree.Element('link', rel='stylesheet', href='mathjax.css'))
     return {'expressions': len(nodes), 'version': rendered['version']}
@@ -278,33 +215,19 @@ def prepared_path(directory):
 
 
 def render(input_path, output_path, max_passes=8, *, build_dir=None):
-    base_real = Path(build_dir).resolve() if build_dir is not None else None
-    input_path = _resolve_checked_path(
-        Path(input_path), 'WeasyPrint input XHTML', build_root=base_real,
-    )
-    output_path = _resolve_checked_path(
-        Path(output_path), 'WeasyPrint output PDF', build_root=base_real,
-    )
+    input_path = Path(input_path).resolve()
     tree = html.parse(str(input_path), parser=html.HTMLParser(encoding='utf-8')).getroot()
     directory = input_path.parent
     # The input is already processed XHTML. Do not fetch its old external DTD.
     for script in list(tree.iter('script')):
         script.getparent().remove(script)
     hidden_anchors = preserve_hidden_index_anchors(tree)
-    math = typeset_math(tree, directory, base_real)
+    math = typeset_math(tree, directory, build_dir)
     tree.find('head').append(etree.Element('link', rel='stylesheet', href='weasyprint.css'))
     indexes = collect_indexes(tree)
     page_refs = collect_page_refs(tree)
-    prepared_raw = prepared_path(directory)
-    if base_real is not None:
-        prepared = _resolve_checked_path(
-            prepared_raw, 'WeasyPrint working HTML', build_root=base_real,
-        )
-    else:
-        _refuse_symlink(prepared_raw.parent, 'WeasyPrint working directory')
-        prepared = prepared_raw
+    prepared = prepared_path(directory)
     prepared.parent.mkdir(parents=True, exist_ok=True)
-    _refuse_symlink(prepared, 'WeasyPrint working HTML')
     font_config = FontConfiguration()
     errors = RenderErrors()
     logger = logging.getLogger('weasyprint')
@@ -313,11 +236,7 @@ def render(input_path, output_path, max_passes=8, *, build_dir=None):
     seen = set()
     try:
         for pass_number in range(1, max_passes + 1):
-            _atomic_write_bytes(
-                prepared,
-                html.tostring(tree, encoding='utf-8', doctype='<!doctype html>'),
-                'WeasyPrint working HTML',
-            )
+            prepared.write_bytes(html.tostring(tree, encoding='utf-8', doctype='<!doctype html>'))
             print(f'WeasyPrint pagination pass {pass_number}', flush=True)
             fetcher = URLFetcher(allowed_protocols=('file', 'data'), fail_on_errors=True)
             # Relative references name files beside the input, not beside
@@ -333,13 +252,10 @@ def render(input_path, output_path, max_passes=8, *, build_dir=None):
             signature = json.dumps({'indexes': ranges, 'refs': ref_pages})
             if (not indexes and not page_refs) or signature == previous:
                 temporary = output_path.with_suffix('.pdf.tmp')
-                _refuse_symlink(temporary, 'WeasyPrint temporary PDF')
-                _refuse_symlink(output_path, 'WeasyPrint output PDF')
                 try:
                     document.write_pdf(str(temporary))
                     if errors.messages:
                         raise RuntimeError('PDF writing failed:\n' + '\n'.join(errors.messages))
-                    _refuse_symlink(output_path, 'WeasyPrint output PDF')
                     os.replace(temporary, output_path)
                 finally:
                     temporary.unlink(missing_ok=True)
@@ -354,11 +270,7 @@ def render(input_path, output_path, max_passes=8, *, build_dir=None):
                     'page_refs': len(page_refs),
                     'index_targets': {target: pages[target] for _, targets in indexes for target in targets},
                 }
-                _atomic_write_bytes(
-                    directory / 'render-report.json',
-                    (json.dumps(report, indent=2) + '\n').encode('utf-8'),
-                    'WeasyPrint render report',
-                )
+                (directory / 'render-report.json').write_text(json.dumps(report, indent=2) + '\n')
                 print(f'Wrote {output_path}: {len(document.pages)} pages', flush=True)
                 return report
             if signature in seen:
@@ -383,4 +295,4 @@ if __name__ == '__main__':
     parser.add_argument('--build-dir', type=Path, help='Build directory for the shared MathJax packages')
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING)
-    render(args.input, args.output, build_dir=args.build_dir)
+    render(args.input.resolve(), args.output.resolve(), build_dir=args.build_dir)

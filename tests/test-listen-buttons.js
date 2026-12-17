@@ -77,6 +77,7 @@ function setup({opus = true, readyState = 'loading'} = {}) {
     return div;
   };
   const recorded = example('4.1.ogg', '4.1');
+  const shifted = example('6.65.ogg', '6.60');
   const silent = example(null, '2.1');
   const entry = body.appendChild(new Element('dt', {id: 'valsi-kaha'}));
   const term = entry.appendChild(new Element('span', {class: 'glossterm', lang: 'jbo'}, "ka'a"));
@@ -111,7 +112,7 @@ function setup({opus = true, readyState = 'loading'} = {}) {
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/scripts/sance-next.js'), 'utf8'), context);
   return {
-    window, document, audios, body, recorded, silent, term, control,
+    window, document, audios, body, recorded, shifted, silent, term, control,
     load() { for (const listener of document.listeners) listener(); },
   };
 }
@@ -140,6 +141,18 @@ const listenButtons = node => node.descendants().filter(child => child.localName
   assert.equal(pressed(exampleButton), 'false');
   assert.equal(exampleButton.children[0].localName, 'svg');
   assert.equal(exampleButton.children[0].getAttribute('aria-hidden'), 'true');
+
+  // When an example's printed number differs from its recording filename, the
+  // button takes its accessible name from the printed title and plays the file
+  // named in data-audio.
+  const [shiftedButton] = listenButtons(page.shifted);
+  assert(shiftedButton, 'the shifted recorded example has no button');
+  assert.equal(shiftedButton.getAttribute('aria-label'), 'Listen to Example 6.60');
+  assert.equal(shiftedButton.title, 'Listen to Example 6.60');
+  shiftedButton.click();
+  assert.equal(page.audios.at(-1).src, 'assets/media/examples/6.65.ogg');
+  page.audios.at(-1).dispatchEvent(new Event('ended'));
+  page.audios.length = 0;
 
   // The glossary marker becomes a button after the headword.
   const [termButton] = listenButtons(page.term);

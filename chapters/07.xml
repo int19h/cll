@@ -2177,72 +2177,72 @@
       </interlinear-gloss>
     </example>
     <para role="indent">
-      In
-      <xref linkend="example-voha-outermost" />,
+      Here
       <valsi>vo'a</valsi>
-      stands inside the abstraction bridi
+      stands inside
       <jbophrase>la .bob. cu prami vo'a</jbophrase>,
-      yet it refers to Alice, the <place>x1</place> of
-      <valsi>djica</valsi>. The same holds inside a description: in
+      yet refers to Alice, the <place>x1</place> of
+      <valsi>djica</valsi>; likewise, in
       <jbophrase>la .alis. cu tcidu lo vo'a cukta</jbophrase>
       (<quote>Alice reads her book</quote>, on the pattern of
       <jbophrase>lo mi karce</jbophrase>
       in
       <xref linkend="example-random-id-9Uq6" />),
       <valsi>vo'a</valsi>
-      again refers to Alice, the <place>x1</place> of
-      <valsi>tcidu</valsi>. To refer instead to a place of an embedded bridi, Lojban uses pro-sumti scoped to that construct:
+      is Alice. Other KOhA cmavo cover only specific cases:
       <valsi>ke'a</valsi>
-      for the relativized sumti in a relative clause (<xref linkend="section-keha" />),
+      stands for the relativized sumti in a relative clause (<xref linkend="section-keha" />);
       <valsi>ce'u</valsi>
-      for the property place in a
+      marks the open place of a
       <valsi>ka</valsi>
-      abstraction (<xref linkend="section-cehu" />), or
-      <valsi>ri</valsi>
-      or an assignable
-      <valsi>ko'a</valsi>-series pro-sumti (<xref linkend="section-koha-broda-series" />
+      property (<xref linkend="section-cehu" />);
+      <valsi>ri</valsi>,
+      <valsi>ra</valsi>,
       and
-      <xref linkend="section-ri-gohi-series" />) for another sumti stated in the inner bridi. Replacing
-      <valsi>vo'a</valsi>
-      with
-      <valsi>ri</valsi>
-      in
-      <xref linkend="example-voha-outermost" />
-      gives
+      <valsi>ru</valsi>
+      count back to an already stated sumti (<xref linkend="section-ri-gohi-series" />), giving
       <jbophrase>la .alis. cu djica lo nu la .bob. cu prami ri</jbophrase>
-      (<quote>Alice wants Bob to love himself</quote>).
+      (<quote>Alice wants Bob to love himself</quote>); and a
+      <phrase role="cited-form" xml:lang="jbo">ko'a</phrase>-series cmavo works only where
+      <valsi>goi</valsi>
+      assigned it at that sumti's occurrence (<xref linkend="section-koha-broda-series" />), as in
+      <jbophrase>la .alis. cu djica lo nu la .bob. goi ko'a cu benji lo xatra lo ko'a pendo</jbophrase>
+      (<quote>Alice wants Bob to send a letter to his friend</quote>). Lojban has no general counterpart of the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series for an embedded bridi, so otherwise a writer repeats the sumti or recasts the sentence.
     </para>
     <para>
       <indexterm type="general"><primary>pro-sumti</primary><secondary>referring to place of different bridi with <phrase xml:lang="jbo">go'i</phrase>-series</secondary>
       </indexterm>
-      An unconnected
+      An
       <valsi>.i</valsi>
-      starts a new sentence, and the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series does not reach back across it. To refer to places of a previous main bridi, constructions like
+      starts a new sentence, alone or in an afterthought connective such as
+      <valsi>.ije</valsi>
+      (<xref linkend="section-bridi-connection" />), and the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series does not reach back across it; constructions like
       <jbophrase>lo se go'i ku</jbophrase>
-      do the job: this refers to the 2nd place of the previous main bridi, as explained in
-      <xref linkend="section-ri-gohi-series" />. A direct quotation in
+      refer to places of a previous main bridi (here its 2nd place; see
+      <xref linkend="section-ri-gohi-series" />). Forethought
+      <jbophrase>ge ... gi</jbophrase>
+      makes one sentence of two bridi (<xref linkend="section-forethought-bridi-connection" />), and
+      <valsi>gi'e</valsi>
+      makes one compound bridi whose sumti before the first tail belong to both tails (<xref linkend="section-compound-bridi" />), so
+      <valsi>vo'a</valsi>
+      for that shared <place>x1</place> is settled. A direct quotation in
       <jbophrase>lu ... li'u</jbophrase>
-      forms its own discourse context, so
+      forms its own context, so
       <valsi>vo'a</valsi>
-      inside it refers to the outermost bridi of the quoted sentence rather than the quoting bridi outside.
-      <phrase role="status-mark" condition="status:unsettled">How the series behaves across logical connections and parenthetical bridi remains an open question</phrase>: the sources specify no rule when sentences or bridi-tails with different places are joined (for example with forethought
-      <jbophrase>ge ... gi</jbophrase>,
-      afterthought
-      <valsi>.ije</valsi>,
-      or
-      <valsi>gi'e</valsi>; see
-      <xref linkend="chapter-connectives" />) or when
-      <valsi>vo'a</valsi>
-      appears inside a free modifier that carries a bridi of its own (such as
+      inside it refers to the quoted sentence's outermost bridi, while KOhA anaphora ignore higher metalinguistic levels such as
+      <valsi>sei</valsi>
+      and
       <jbophrase>to ... toi</jbophrase>
-      or
-      <jbophrase>sei ... se'u</jbophrase>; see
-      <xref linkend="section-parentheses" />).
+      (<xref linkend="section-parentheses" />).
+      <phrase role="status-mark" condition="status:unsettled">What remains an open question</phrase>
+      is which of two joined bridi or tails supplies a place when their places differ, and what
+      <valsi>vo'a</valsi>
+      refers to when used inside a parenthetical bridi.
     </para>
     <para role="status-note" condition="status:de-facto;also:historical">
       <indexterm type="lojban-word"><primary><phrase xml:lang="jbo">vo'a</phrase>-series</primary><secondary>scope in embedded bridi, status</secondary>
       </indexterm>
-      Reading the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series from the outermost bridi of the sentence is established usage without official adoption. The October 1988 cmavo list gave the main bridi as the default and excluded embedded bridi inside sumti from the place count, and the official dictionary data likewise defines
+      Reading the <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series from the outermost bridi of the sentence is established usage without official adoption. The October 1988 cmavo list gave the main bridi as the default and excluded embedded bridi inside sumti from the count, and the dictionary definitions likewise define
       <valsi>vo'a</valsi>
       through
       <valsi>vo'u</valsi>
@@ -2250,16 +2250,12 @@
       <quote>of this bridi</quote>
       and said that they
       <quote>refer to the other places of the same bridi</quote>,
-      giving only single-bridi examples. In written Lojban where an embedded bridi or description distinguishes the two readings, the outermost-bridi reading is far more common in usage, though some older text uses
+      with only single-bridi examples. Where an embedded bridi or description distinguishes the two readings in written Lojban, the outermost-bridi reading is far more common, though some older text uses
       <valsi>vo'a</valsi>
-      locally for a place of the inner bridi itself. In 2004, the language-definition committee (the BPFK, introduced in
-      <xref linkend="chapter-about" />), in its working draft
-      <quote>Anaphoric Pro-sumti</quote>,
-      likewise defined
-      <valsi>vo'a</valsi>
-      through
-      <valsi>vo'u</valsi>
-      as the places of the outermost bridi of the sentence, citing usage; the committee deferred its pro-sumti sections and never adopted that draft.
+      locally. A 2004 BPFK working draft,
+      <quote>Anaphoric Pro-sumti</quote>
+      (the BPFK is the language-definition committee; see
+      <xref linkend="chapter-about" />), gave the same outermost-bridi rule, citing usage; the committee deferred its pro-sumti sections and never adopted that draft.
     </para>
     <para>
       <indexterm type="general"><primary>vice versa</primary><secondary>English</secondary>
@@ -2326,7 +2322,7 @@
       </indexterm>
       <indexterm type="general"><primary>reciprocity</primary><secondary>expressing with &quot;<phrase xml:lang="jbo">soi</phrase>&quot;</secondary>
       </indexterm>
-      Of course, other places can be involved, and other sumti may be used in place of <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series cmavo, provided those other sumti can be reasonably understood as referring to the same things mentioned in the bridi proper. (In an embedded bridi, where <valsi>vo'a</valsi> and <valsi>vo'e</valsi> still point to the outermost bridi of the sentence, <valsi>soi</valsi> uses such other sumti to mark reciprocity between places of the inner bridi.) Here are several examples that mean the same thing:
+      Of course, other places can be involved, and other sumti may be used in place of <phrase role="cited-form" xml:lang="jbo">vo'a</phrase>-series cmavo, provided those other sumti can be reasonably understood as referring to the same things mentioned in the bridi proper. Here are several examples that mean the same thing:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-rqNJ">
       <title><anchor xml:id="c7e8d5" /><indexterm type="general"><primary>vice versa</primary></indexterm></title>
@@ -2730,7 +2726,7 @@
       </indexterm>
       <indexterm type="general"><primary>utterance pro-sumti</primary><secondary>stability of</secondary>
       </indexterm>
-      Utterance pro-sumti are stable only within the utterance in which they appear; similarly, reflexive pro-sumti are stable only within the sentence (that is, its outermost bridi) in which they appear; and
+      Utterance pro-sumti are stable only within the utterance in which they appear; similarly, reflexive pro-sumti are bounded by the sentence in which they appear, taking their places from its outermost bridi (see <xref linkend="section-voha-series" /> for compound sentences and bridi); and
       <valsi>ke'a</valsi>
       is stable only within its relative clause. Anaphoric pro-sumti and pro-bridi are stable only within narrow limits depending on the rules for the particular cmavo.
     </para>

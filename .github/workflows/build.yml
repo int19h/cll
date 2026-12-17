@@ -37,6 +37,9 @@ on:
 
 permissions: {}
 
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
 jobs:
   build:
     permissions:
@@ -135,9 +138,12 @@ jobs:
         if: contains(format(' {0} ', steps.formats.outputs.list), ' pdf ')
         run: |
           # same version as the reviewed build container (Dockerfile)
-          wget -q "https://www.princexml.com/download/prince_16.2-1_ubuntu26.04_amd64.deb"
-          echo '40b31c21895956a277c2849b7609a377c5fae5c3554c8c0a712e71535633fd68  prince_16.2-1_ubuntu26.04_amd64.deb' | sha256sum -c -
-          sudo apt-get install -y ./prince_16.2-1_ubuntu26.04_amd64.deb
+          (
+            cd "$RUNNER_TEMP"
+            wget -q "https://www.princexml.com/download/prince_16.2-1_ubuntu26.04_amd64.deb"
+            echo '40b31c21895956a277c2849b7609a377c5fae5c3554c8c0a712e71535633fd68  prince_16.2-1_ubuntu26.04_amd64.deb' | sha256sum -c -
+            sudo apt-get install -y ./prince_16.2-1_ubuntu26.04_amd64.deb
+          )
           prince --version
 
       - name: Build prerequisites ready
@@ -150,7 +156,7 @@ jobs:
         env:
           CONTAINER_BIN: docker
         run: |
-          time bash scripts/build-selected-formats.sh html "$PWD/_artifacts"
+          time bash scripts/build-selected-formats.sh html "$PWD/build/artifacts"
           python3 scripts/test-language-boundaries.py --full-book build/xhtml_section_chunks build/xhtml_no_chunks
           python3 scripts/test-index-languages.py build/xhtml_section_chunks build/xhtml_no_chunks
           npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/cll-width" playwright-core@1.64.1
@@ -158,7 +164,7 @@ jobs:
           node "$PLAYWRIGHT_CORE/cli.js" install --with-deps chromium webkit
           for browser in chromium webkit; do
             time CLL_WIDTH_BROWSER="$browser" node tests/browser-page-width.cjs 320,390,325@32,390@32 \
-              _artifacts/html/xhtml_section_chunks _artifacts/html/xhtml_no_chunks
+              build/artifacts/html/xhtml_section_chunks build/artifacts/html/xhtml_no_chunks
           done
       - name: Upload html
         id: upload_html
@@ -166,7 +172,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cll-html
-          path: _artifacts/html/
+          path: build/artifacts/html/
           if-no-files-found: error
           retention-days: 14
       - name: Build epub
@@ -176,7 +182,7 @@ jobs:
         env:
           CONTAINER_BIN: docker
         run: |
-          bash scripts/build-selected-formats.sh epub "$PWD/_artifacts"
+          bash scripts/build-selected-formats.sh epub "$PWD/build/artifacts"
           python3 scripts/test-language-boundaries.py --full-book build/cll.epub
           python3 scripts/test-index-languages.py build/cll.epub
       - name: Upload epub
@@ -185,7 +191,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cll-epub
-          path: _artifacts/epub/
+          path: build/artifacts/epub/
           if-no-files-found: error
           retention-days: 14
       - name: Build pdf
@@ -194,14 +200,14 @@ jobs:
         continue-on-error: true
         env:
           CONTAINER_BIN: docker
-        run: bash scripts/build-selected-formats.sh pdf "$PWD/_artifacts"
+        run: bash scripts/build-selected-formats.sh pdf "$PWD/build/artifacts"
       - name: Upload pdf
         id: upload_pdf
         if: ${{ !cancelled() && steps.build_pdf.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cll-pdf
-          path: _artifacts/pdf/
+          path: build/artifacts/pdf/
           if-no-files-found: error
           retention-days: 14
       - name: Build pdf-weasyprint
@@ -210,14 +216,14 @@ jobs:
         continue-on-error: true
         env:
           CONTAINER_BIN: docker
-        run: bash scripts/build-selected-formats.sh pdf-weasyprint "$PWD/_artifacts"
+        run: bash scripts/build-selected-formats.sh pdf-weasyprint "$PWD/build/artifacts"
       - name: Upload pdf-weasyprint
         id: upload_pdf_weasyprint
         if: ${{ !cancelled() && steps.build_pdf_weasyprint.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cll-pdf-weasyprint
-          path: _artifacts/pdf-weasyprint/
+          path: build/artifacts/pdf-weasyprint/
           if-no-files-found: error
           retention-days: 14
       - name: Build pdf-typst
@@ -226,14 +232,14 @@ jobs:
         continue-on-error: true
         env:
           CONTAINER_BIN: docker
-        run: bash scripts/build-selected-formats.sh pdf-typst "$PWD/_artifacts"
+        run: bash scripts/build-selected-formats.sh pdf-typst "$PWD/build/artifacts"
       - name: Upload pdf-typst
         id: upload_pdf_typst
         if: ${{ !cancelled() && steps.build_pdf_typst.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cll-pdf-typst
-          path: _artifacts/pdf-typst/
+          path: build/artifacts/pdf-typst/
           if-no-files-found: error
           retention-days: 14
       - name: Build pdf-context
@@ -242,14 +248,14 @@ jobs:
         continue-on-error: true
         env:
           CONTAINER_BIN: docker
-        run: bash scripts/build-selected-formats.sh pdf-context "$PWD/_artifacts"
+        run: bash scripts/build-selected-formats.sh pdf-context "$PWD/build/artifacts"
       - name: Upload pdf-context
         id: upload_pdf_context
         if: ${{ !cancelled() && steps.build_pdf_context.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cll-pdf-context
-          path: _artifacts/pdf-context/
+          path: build/artifacts/pdf-context/
           if-no-files-found: error
           retention-days: 14
       - name: Summarize outputs and fail if a selected format failed
@@ -279,11 +285,14 @@ jobs:
               print('::error::Selected formats failed: ' + ', '.join(failed))
               raise SystemExit(1)
           PYTHON
+      - name: Check worktree wrote nothing outside build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: python3 scripts/test-single-output-folder.py --check-worktree
       - name: Upload Pages preview
         if: ${{ success() && steps.guard.outputs.preview == 'true' && steps.branch_rules.outputs.preview == 'true' && steps.build_html.outcome == 'success' }}
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: _artifacts/html
+          path: build/artifacts/html
           retention-days: 14
 
   deploy:

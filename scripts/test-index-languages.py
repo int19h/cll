@@ -7,7 +7,10 @@ from importlib import import_module
 from itertools import groupby
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
+
+sys.dont_write_bytecode = True
 
 documents = import_module('check-mathml-output').documents
 XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'

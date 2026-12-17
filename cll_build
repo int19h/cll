@@ -14,6 +14,7 @@ export LC_TELEPHONE="en_US.UTF-8"
 export LC_MEASUREMENT="en_US.UTF-8"
 export LC_IDENTIFICATION="en_US.UTF-8"
 export LC_ALL=
+export PYTHONDONTWRITEBYTECODE=1
 
 # Find and go to where the script lives
 sdir="$(dirname "$(readlink -f $0)")"
@@ -160,48 +161,32 @@ then
     fi
   done
   chapters=$new_chapters
-  builddir="coverage/build"
+  builddir="build/coverage"
+  export offline="${offline:-no}"
   archivedir=""
 fi
+
+if [ -e xml/docbook-xsl-1.78.1 ] || [ -L xml/docbook-xsl-1.78.1 ]; then
+  echo "note: legacy xml/docbook-xsl-1.78.1/ is unused (DocBook XSL now unpacks under build/); remove xml/docbook-xsl-1.78.1/ by hand." >&2
+fi
+if [ -e coverage/build ] || [ -L coverage/build ]; then
+  echo "note: legacy coverage/build/ is unused (coverage mode now builds in build/coverage/); remove coverage/build/ by hand." >&2
+fi
+
+# Validate build/ and builddir (including build/coverage) before creating,
+# unpacking, or cleaning anything under them.
+scripts/check-build-subdir.sh check-builddir "$sdir" "$builddir" || exit 1
 
 #**********
 # Get the correct xsl version, which we'll need pretty much no
 # matter what.
 #**********
-# Native PDF routes do not consume DocBook XSL.
-if [[ "$target" != "pdf_typst" && "$target" != "typst" && "$target" != "pdf_context" ]]; then
-if [ -f xml/docbook-xsl-1.78.1.zip \
-  -a "$(md5sum xml/docbook-xsl-1.78.1.zip 2>&1)" = '51ed42fe67ed513763c5bd9f1abd680b  xml/docbook-xsl-1.78.1.zip' ]
-then
-  echo "xsl already downloaded; if you think this is in error, delete xml/docbook-xsl-1.78.1.zip"
-else
-  # Fixed literal names only: the helper refuses a root inside the work
-  # tree outside build/, and these two entries live in xml/.
-  rm -f xml/docbook-xsl-1.78.1.zip
-  rm -rf -- xml/docbook-xsl-1.78.1
-  # it would be best not to go to a specific mirror like this, but
-  # it's not obivous how to fix that
-  wget https://astuteinternet.dl.sourceforge.net/project/docbook/docbook-xsl/1.78.1/docbook-xsl-1.78.1.zip -O xml/docbook-xsl-1.78.1.zip
-fi
-
-if [ -d xml/docbook-xsl-1.78.1 -a "$(find xml/docbook-xsl-1.78.1 | sort | wc -l 2>&1)" = '1945' ]
-then
-  echo "xsl already unpacked; if you think this is in error, delete xml/docbook-xsl-1.78.1/ and/or xml/docbook-xsl-1.78.1.zip"
-else
-  rm -rf -- xml/docbook-xsl-1.78.1
-  bash -c "cd xml/ ; unzip docbook-xsl-1.78.1.zip"
-fi
-
-if [ "$(find xml/docbook-xsl-1.78.1 | sort | wc -l 2>&1)" != '1945' ]
-then
-  echo -e "\n\nI don't see valid unpacked xsl in xml/docbook-xsl-1.78.1; bailing.\n\n"
-  exit 1
-fi
-
-ruby scripts/docbook-index-language.rb xml/docbook-xsl-1.78.1/xhtml/autoidx.xsl || exit
-else
+# Native PDF routes do not consume DocBook XSL; clean/realclean only remove outputs.
+if [[ "$target" == "pdf_typst" || "$target" == "typst" || "$target" == "pdf_context" ]]; then
   # Native PDF targets neither unpack DocBook XSL nor build single-page HTML.
   diff=no
+elif [[ "$target" != "clean" && "$target" != "realclean" ]]; then
+  scripts/prepare-docbook-xsl.sh "$builddir" || exit 1
 fi
 
 echo "chapters: $chapters"
@@ -209,13 +194,14 @@ echo "optlist: $optlist"
 echo "target: $target"
 
 # Prepare the output folder for the toolchain record.
-mkdir -p $builddir
+mkdir -p -- "$(realpath -m -- "$builddir")" || exit 1
 # An archive folder named with -a or -A is outside the build folder on
-# purpose; say so to the Makefile's parse-time guard (issue #271).
+# purpose; grant permission only for copydir/covcopydir, never for builddir
+# itself (issues #271, #541).
 allow_outside=""
 if [ -n "${archivedir:-}" -o -n "${covarchivedir:-}" ]
 then
-  allow_outside="ALLOW_OUTSIDE_BUILDDIR=yes"
+  allow_outside="ALLOW_OUTSIDE_COPYDIR=yes"
 fi
 # The ePub recipe installs EPUBCheck during make when no jar is already
 # selected. Install it first so the pre-build record names that checker.

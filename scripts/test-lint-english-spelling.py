@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+sys.dont_write_bytecode = True
+
 SCRIPT = Path(__file__).resolve().parent / 'lint-english-spelling.py'
 SPEC = importlib.util.spec_from_file_location('lint_english_spelling', SCRIPT)
 LINT = importlib.util.module_from_spec(SPEC)

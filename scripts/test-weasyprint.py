@@ -5,8 +5,11 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.dont_write_bytecode = True
 
 from safe_rmtree import safe_rmtree
 
@@ -42,7 +45,7 @@ class PreparationTests(unittest.TestCase):
 
 class RenderingTests(unittest.TestCase):
     def setUp(self):
-        base = ROOT / 'build/weasyprint-tests'
+        base = Path(os.path.realpath(ROOT / 'build')) / 'weasyprint-tests'
         base.mkdir(parents=True, exist_ok=True)
         self.base = base
         self.temp = tempfile.TemporaryDirectory(dir=base)
@@ -176,6 +179,40 @@ class RenderingTests(unittest.TestCase):
             self.assertIn('Chapter 2', rendered_pages[expected_page - 1])
             self.assertIn(str(expected_page), rendered_pages[0])
             self.assertIn(f'(p. {expected_page})', rendered_pages[2])
+
+
+    def test_linked_top_level_build_root_renders_pdf(self):
+        script = ROOT / 'scripts/weasyprint/render.py'
+        minimal_html = (
+            '<!doctype html><html><head><meta charset="utf-8"><title>T</title></head>'
+            '<body><p>Small linked-root test.</p></body></html>\n'
+        )
+        with tempfile.TemporaryDirectory(dir=self.base) as tmp:
+            work = Path(tmp)
+            co = work / 'co'
+            out = work / 'ext-out'
+            co.mkdir()
+            out.mkdir()
+            (co / 'build').symlink_to('../ext-out', target_is_directory=True)
+
+            env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+            env.pop('CLL_MATHJAX_DIR', None)
+
+            for rel_root, expected_dir in (('build', out), ('build/preview', out / 'preview')):
+                wp_dir = co / rel_root / 'weasyprint'
+                wp_dir.mkdir(parents=True, exist_ok=True)
+                (wp_dir / 'weasyprint.css').write_text('body { color: black; }\n', encoding='utf-8')
+                (wp_dir / 'cll_processed_xhtml_pdf.html').write_text(minimal_html, encoding='utf-8')
+                out_pdf = expected_dir / 'cll-weasyprint.pdf'
+                res = subprocess.run(
+                    [sys.executable, str(script),
+                     f'{rel_root}/weasyprint/cll_processed_xhtml_pdf.html',
+                     f'{rel_root}/cll-weasyprint.pdf',
+                     '--build-dir', str(co / rel_root)],
+                    cwd=co, env=env, capture_output=True, text=True,
+                )
+                self.assertEqual(res.returncode, 0, f'{rel_root}: {res.stderr}')
+                self.assertTrue(out_pdf.read_bytes().startswith(b'%PDF-'))
 
 
 if __name__ == '__main__':

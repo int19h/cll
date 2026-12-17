@@ -120,8 +120,8 @@ if [ -z "$font_python" ]; then
   bash "$basedir/scripts/install-epub-font-tools.sh" "$font_tools"
   font_python="$font_tools/bin/python"
 fi
-"$font_python" -E -s "$basedir/scripts/epub_css.py" "$epubbuilddir"
-"$font_python" -E -s "$basedir/scripts/epub_fonts.py" "$epubbuilddir" "$basedir"
+"$font_python" -B -E -s "$basedir/scripts/epub_css.py" "$epubbuilddir"
+"$font_python" -B -E -s "$basedir/scripts/epub_fonts.py" "$epubbuilddir" "$basedir"
 
 nav_properties=nav
 if grep -q '<math' "$navdir/toc.xhtml"

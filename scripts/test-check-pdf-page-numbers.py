@@ -16,8 +16,11 @@ import contextlib
 import importlib.util
 import io
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+
+sys.dont_write_bytecode = True
 
 import pymupdf
 

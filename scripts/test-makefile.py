@@ -23,7 +23,15 @@ class MakefileTests(unittest.TestCase):
 
     def make(self, *args, makefile=None, old=None, env=None, chapters='chapters/01.xml', expected=0):
         if old is None:
-            old = [self.build / 'cll_processed_xhtml.xml', self.build / 'build-metadata']
+            xsl = self.build / 'xml/docbook-xsl-1.78.1'
+            old = [
+                self.build / 'cll_processed_xhtml.xml',
+                self.build / 'build-metadata',
+                xsl / '.cll-prepared',
+                xsl / 'xhtml5/docbook.xsl',
+                xsl / 'xhtml5/chunk.xsl',
+                xsl / 'xhtml/autoidx.xsl',
+            ]
         command = ['make', '--no-print-directory', '-f',
                    str(makefile or SOURCE / 'scripts/Makefile'),
                    f'builddir={self.build}', 'ALLOW_OUTSIDE_BUILDDIR=yes']
@@ -116,9 +124,9 @@ html_check:
             text, re.M))
         book = self.make('-n', 'offline=no', 'xhtml_nochunks')
         comparison = self.make('-n', 'offline=no', 'xhtml_nochunks', makefile=makefile)
-        self.assertIn('-x xml/docbook2html_diff.xsl', comparison)
+        self.assertIn(f'-x {self.build}/xml/docbook2html_diff.xsl', comparison)
         self.assertNotIn('xhtml5/docbook.xsl', comparison)
-        self.assertIn('-x xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl', book)
+        self.assertIn(f'-x {self.build}/xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl', book)
         self.assertIn('CLL_LINK_PREVIEWS=yes scripts/xhtml_postprocess_cleanup.sh', book)
         self.assertIn('CLL_LINK_PREVIEWS=no scripts/xhtml_postprocess_cleanup.sh', comparison)
         # The one-page form and the comparison pages load no audio script.
@@ -256,8 +264,9 @@ html_check:
         return checkout, source
 
     def test_build_link_into_the_source_tree_is_refused(self):
-        # Round 3 (both reviewers, REAL): build -> chapters, and the same
-        # through coverage/build, stop before clean deletes a source.
+        # Round 3 (both reviewers, REAL): build -> chapters, and builddir
+        # pointing into coverage/build (now outside build/), stop before
+        # clean deletes a source.
         checkout, source = self.scratch_checkout('link-inside-co')
         (checkout / 'build').symlink_to('chapters', target_is_directory=True)
         result = self.make_in_scratch_checkout(checkout, 'clean')
@@ -265,12 +274,11 @@ html_check:
         self.assertIn('points into the source tree', result.stdout)
         self.assertEqual(source.read_text(), 'source')
 
-        checkout, source = self.scratch_checkout('covlink-inside-co')
+        checkout, source = self.scratch_checkout('covdir-inside-co')
         (checkout / 'build').mkdir()
-        (checkout / 'coverage').mkdir()
-        (checkout / 'coverage/build').symlink_to(
-            '../chapters', target_is_directory=True)
-        result = self.make_in_scratch_checkout(checkout, 'clean')
+        (checkout / 'coverage/build').mkdir(parents=True)
+        result = self.make_in_scratch_checkout(
+            checkout, 'clean', builddir='coverage/build')
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn('points into the source tree', result.stdout)
         self.assertEqual(source.read_text(), 'source')
@@ -297,21 +305,21 @@ html_check:
     def test_resolved_build_folder_with_space_or_glob_is_refused(self):
         # Round 3 (Astra L2): a link target with a space or a wildcard
         # must not split or expand in the cleanup recipes.
+        alt_build = self.root / 'alt-clean-build'
+        alt_build.mkdir()
         checkout, source = self.scratch_checkout('space-co')
-        (checkout / 'coverage/build').mkdir(parents=True)
         external = self.root / 'external chapters'
         external.mkdir()
         junk = external / 'junk.pdf'
         junk.write_text('junk')
         (checkout / 'build').symlink_to(external, target_is_directory=True)
         result = self.make_in_scratch_checkout(
-            checkout, 'clean', builddir='coverage/build')
+            checkout, 'ALLOW_OUTSIDE_BUILDDIR=yes', 'clean', builddir=str(alt_build))
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertEqual(source.read_text(), 'source')
         self.assertEqual(junk.read_text(), 'junk')
 
         checkout, source = self.scratch_checkout('glob-co')
-        (checkout / 'coverage/build').mkdir(parents=True)
         starred = self.root / 'build*'
         starred.mkdir()
         secret = self.root / 'build-secret'
@@ -320,7 +328,7 @@ html_check:
         marker.write_text('keep')
         (checkout / 'build').symlink_to(starred, target_is_directory=True)
         result = self.make_in_scratch_checkout(
-            checkout, 'clean', builddir='coverage/build')
+            checkout, 'ALLOW_OUTSIDE_BUILDDIR=yes', 'clean', builddir=str(alt_build))
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertEqual(source.read_text(), 'source')
         self.assertEqual(marker.read_text(), 'keep')
@@ -512,15 +520,17 @@ print('xmlto fixture')
     def test_mathml_check_identifies_html_drivers_by_path(self):
         book_chapters = ' '.join(str(path) for path in sorted((SOURCE / 'chapters').glob('*.xml')))
         checker = 'python3 scripts/check-mathml-output.py --expect-cards'
-        book_driver = 'xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl'
+        book_driver = f'{self.build}/xml/docbook-xsl-1.78.1/xhtml5/docbook.xsl'
+        rel_book_driver = os.path.relpath(book_driver, SOURCE)
         diff_driver = 'xml/docbook2html_diff.xsl'
+        build_diff_driver = f'{self.build}/xml/docbook2html_diff.xsl'
         for driver, should_check, previews in (
             (book_driver, True, 'yes'),
-            (f'./{book_driver}', True, 'yes'),
-            (str(SOURCE / book_driver), True, 'yes'),
+            (rel_book_driver, True, 'yes'),
             (diff_driver, False, 'no'),
             (f'./{diff_driver}', False, 'no'),
             (str(SOURCE / diff_driver), False, 'no'),
+            (build_diff_driver, False, 'no'),
             ('xml/custom-book.xsl', True, 'no'),
         ):
             with self.subTest(driver=driver):
@@ -564,11 +574,20 @@ print('xmlto fixture')
 
     def test_clean_keeps_the_epubcheck_install(self):
         # The checkout is make's working folder (CURDIR). Run in the
-        # scratch root; the decoy tree outside it is never walked.
-        coverage = self.root / 'coverage/build'
+        # scratch root; the decoy tree outside it and any legacy
+        # coverage/build folder outside build/ are never walked.
+        coverage = self.build / 'coverage'
         coverage.mkdir(parents=True)
         gone = coverage / 'gone.pdf'
         gone.write_text('gone')
+        legacy_coverage = self.root / 'coverage/build'
+        legacy_coverage.mkdir(parents=True)
+        legacy_keep = legacy_coverage / 'legacy.pdf'
+        legacy_keep.write_text('do-not-delete-silently')
+        unpacked_xsl = self.build / 'xml/docbook-xsl-1.78.1/xhtml5'
+        unpacked_xsl.mkdir(parents=True)
+        xsl_file = unpacked_xsl / 'docbook.xsl'
+        xsl_file.write_text('<xsl/>')
         tool = self.build / 'tools/epubcheck'
         tool.mkdir(parents=True)
         jar = tool / 'epubcheck.jar'
@@ -584,17 +603,22 @@ print('xmlto fixture')
         self.addCleanup(outside_temporary.cleanup)
         outside = Path(outside_temporary.name)
         (outside / 'build').mkdir()
-        (outside / 'coverage/build').mkdir(parents=True)
         survivor = outside / 'build/survivor.epub'
         survivor.write_text('keep')
         result = self.make_in_scratch_checkout(self.root, 'clean')
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(jar.read_text(), 'jar')
         self.assertEqual(stamp.read_text(), 'abc\n')
+        self.assertEqual(xsl_file.read_text(), '<xsl/>')
+        self.assertEqual(legacy_keep.read_text(), 'do-not-delete-silently')
         self.assertFalse(other.exists())
         self.assertFalse(work.exists())
         self.assertFalse(gone.exists())
         self.assertEqual(survivor.read_text(), 'keep')
+        realclean_res = self.make_in_scratch_checkout(self.root, 'realclean')
+        self.assertEqual(realclean_res.returncode, 0, realclean_res.stdout)
+        self.assertFalse(xsl_file.exists())
+        self.assertEqual(legacy_keep.read_text(), 'do-not-delete-silently')
 
     def test_formatter_rebuilds_html_and_pdf_stays_unformatted(self):
         processed = self.build / 'cll_processed_xhtml.xml'
@@ -667,6 +691,26 @@ print('xmlto fixture')
         self.make('-Wassets/css/master.css', target, env=env)
         self.assertIn('weasyprint fixture', target.read_text())
         self.assertFalse(leftover.exists())
+
+    def test_docbook_xsl_is_a_make_prerequisite_of_every_xmlto_consumer(self):
+        # PR #546 A3: every xmlto consumer (including comparison drivers that
+        # import docbook.xsl) must prepare the patched DocBook XSL tree first.
+        old_upstream = [self.build / 'cll_processed_xhtml.xml', self.build / 'build-metadata',
+                        self.build / 'cll.xml', self.build / 'words-data.js']
+        prep_cmd = f'scripts/prepare-docbook-xsl.sh --quiet-if-ready "{self.build}"'
+        for goal in (
+            ('xhtml_chapters',),
+            ('xhtml_sections',),
+            ('xhtml_nochunks',),
+            ('xsl_file=xml/docbook2html_diff.xsl', 'xhtml_nochunks'),
+            ('pdf',),
+            (self.build / 'weasyprint/cll_processed_xhtml_pdf.html',),
+            (self.build / 'epub-xhtml/index.html',),
+        ):
+            with self.subTest(goal=goal):
+                output = self.make('-n', 'offline=no', *goal, old=old_upstream)
+                self.assertIn(prep_cmd, output)
+                self.assertLess(output.index(prep_cmd), output.index('xmlto '))
 
     def test_offline_no_skips_the_generator(self):
         done = self.build / 'xhtml_no_chunks.done'

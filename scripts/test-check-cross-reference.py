@@ -3,6 +3,8 @@
 planted defect fails. Run from the repository root; exit 1 on any problem."""
 import importlib.util, os, re, sys, tempfile
 
+sys.dont_write_bytecode = True
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHAPTER = os.path.join(HERE, '..', 'chapters', '21.xml')
 

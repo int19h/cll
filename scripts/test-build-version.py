@@ -4,8 +4,11 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.dont_write_bytecode = True
 
 from safe_rmtree import safe_rmtree
 
@@ -63,7 +66,7 @@ class VersionTests(unittest.TestCase):
         scratch.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=scratch) as directory:
             repo = Path(directory).resolve()
-            (repo / 'coverage/build').mkdir(parents=True)
+            (repo / 'build/coverage').mkdir(parents=True)
             tools = repo / 'build/weasyprint-tools'
             tools.mkdir(parents=True)
             runtime = tools / 'installed-runtime'

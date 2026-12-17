@@ -8,8 +8,8 @@
 # inside ROOT once its parent is resolved. Checks run for every PATH before
 # anything is deleted. A PATH that does not exist is fine. A symbolic link
 # PATH is unlinked, never followed. A ROOT inside a Git work tree (an
-# ancestor holds .git) is refused unless it is that work tree's build or
-# coverage/build folder or below one of them, reached without a link into
+# ancestor holds .git) is refused unless it is that work tree's build
+# folder or below it (including build/coverage), reached without a link into
 # the source tree: a build link to a source folder must not become a
 # delete root. A ROOT outside every Git work tree is fine. A ROOT or PATH
 # with a newline or any other control character is refused: command
@@ -55,7 +55,7 @@ while :; do
 done
 if [ -n "$worktree" ]; then
   case $root in
-    "$worktree"/build|"$worktree"/build/*|"$worktree"/coverage/build|"$worktree"/coverage/build/*) ;;
+    "$worktree"/build|"$worktree"/build/*) ;;
     *) fail "ROOT is inside a Git work tree but is not its build folder: $root" ;;
   esac
   case $root_arg in
@@ -72,7 +72,7 @@ if [ -n "$worktree" ]; then
       case $target in
         "$worktree"|"$worktree"/*)
           case $target in
-            "$worktree"/build|"$worktree"/build/*|"$worktree"/coverage/build|"$worktree"/coverage/build/*) ;;
+            "$worktree"/build|"$worktree"/build/*) ;;
             *) fail "ROOT reaches the build folder through a link into the source tree: $root_arg" ;;
           esac
           ;;

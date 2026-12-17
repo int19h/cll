@@ -12,10 +12,13 @@ from importlib import import_module
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 import zipfile
+
+sys.dont_write_bytecode = True
 
 SOURCE = Path(__file__).resolve().parent.parent
 XHTML = '{http://www.w3.org/1999/xhtml}'

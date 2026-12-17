@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 
 if [ "$#" -ne 1 ]; then
   echo 'Usage: scripts/build_context.sh BUILD_DIRECTORY' >&2

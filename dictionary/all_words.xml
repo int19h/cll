@@ -90858,7 +90858,7 @@
       </user>
       <definition>selbri variable assignment; assigns broda series pro-bridi to a selbri.</definition>
       <definitionid>1428</definitionid>
-      <glossword word="pro-bridi assign"/>
+      <glossword word="pro-bridi assignment"/>
     </valsi>
     <valsi unofficial="true" word="cei'a" type="experimental cmavo">
       <selmaho>MOI</selmaho>
@@ -100876,7 +100876,7 @@
       </user>
       <definition>tense/modal question.</definition>
       <definitionid>1451</definitionid>
-      <glossword word="modal ?"/>
+      <glossword word="tense or modal question"/>
     </valsi>
     <valsi unofficial="true" word="cu'ei" type="experimental cmavo">
       <selmaho>UI</selmaho>
@@ -113196,9 +113196,9 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>mark space interval distributive aspects; labels interval tense modifiers as location-oriented.</definition>
+      <definition>spatial interval flag: makes a following interval modifier or event contour spatial.</definition>
       <definitionid>1528</definitionid>
-      <glossword word="make the following interval modifier spatial"/>
+      <glossword word="make the following interval modifier or event contour spatial"/>
     </valsi>
     <valsi word="fe'eba'o" type="cmavo-compound">
       <selmaho>ZAhO*</selmaho>
@@ -114095,9 +114095,9 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>elidable terminator: end nonce conversion of selbri to modal; usually elidable.</definition>
+      <definition>elidable terminator: closes a fi'o conversion of a selbri to a modal tag, or a bridi adverbial opened by poi'a or noi'a.</definition>
       <definitionid>1540</definitionid>
-      <glossword word="end tag conversion or bridi adverbial"/>
+      <glossword word="end selbri-to-tag conversion or bridi adverbial"/>
     </valsi>
     <valsi word="fe'ucmo" type="lujvo">
       <user>
@@ -114143,7 +114143,7 @@
       </user>
       <definition>sumti place tag: place structure number/tag question.</definition>
       <definitionid>1543</definitionid>
-      <glossword word="sumti place ?"/>
+      <glossword word="sumti place question"/>
     </valsi>
     <valsi unofficial="true" word="fiakre" type="obsolete fu'ivla">
       <user>
@@ -117270,7 +117270,7 @@
       </user>
       <definition>forethought logical connective for bridi, bridi-tails, sumti, termsets, and mathematical operands: inclusive “or”. The second part starts with gi.</definition>
       <definitionid>1564</definitionid>
-      <glossword word="fore or"/>
+      <glossword word="forethought or"/>
     </valsi>
     <valsi word="ga'a" type="cmavo">
       <selmaho>BAI</selmaho>
@@ -117868,7 +117868,7 @@
       </user>
       <definition>forethought logical connective for bridi, bridi-tails, sumti, termsets, and mathematical operands: “if the first holds, then the second holds”. The second part starts with gi.</definition>
       <definitionid>1573</definitionid>
-      <glossword word="fore only if"/>
+      <glossword word="forethought only if"/>
     </valsi>
     <valsi word="ganbaru" type="fu'ivla">
       <user>
@@ -118555,7 +118555,7 @@
       </user>
       <definition>forethought logical connective for bridi, bridi-tails, sumti, termsets, and mathematical operands: “and”. The second part starts with gi.</definition>
       <definitionid>1575</definitionid>
-      <glossword word="fore and"/>
+      <glossword word="forethought and"/>
     </valsi>
     <valsi word="ge'a" type="cmavo">
       <selmaho>VUhU0</selmaho>
@@ -118628,7 +118628,7 @@
       </user>
       <definition>forethought logical connective for bridi, bridi-tails, sumti, termsets, and mathematical operands: asks which logical relation applies. The second part starts with gi.</definition>
       <definitionid>1578</definitionid>
-      <glossword word="fore conn ?"/>
+      <glossword word="forethought connective question"/>
     </valsi>
     <valsi word="gei" type="cmavo">
       <selmaho>VUhU2</selmaho>
@@ -120149,7 +120149,7 @@
       </user>
       <definition>forethought logical connective for bridi, bridi-tails, sumti, termsets, and mathematical operands: “if and only if”. The second part starts with gi.</definition>
       <definitionid>1590</definitionid>
-      <glossword word="fore iff"/>
+      <glossword word="forethought if and only if"/>
     </valsi>
     <valsi word="go'a" type="cmavo">
       <selmaho>GOhA</selmaho>
@@ -120220,7 +120220,7 @@
       <definition>sumti assignment; used to define/assign ko'a/fo'a series pro-sumti; Latin 'sive'.</definition>
       <definitionid>1597</definitionid>
       <notes>The sumti that supplies the referent can go on either side of {goi}.</notes>
-      <glossword word="pro-sumti assign"/>
+      <glossword word="pro-sumti assignment"/>
     </valsi>
     <valsi unofficial="true" word="goi'e" type="experimental cmavo">
       <selmaho>COI3</selmaho>
@@ -121156,7 +121156,7 @@
       </user>
       <definition>forethought logical connective for tanru units and mathematical operators: inclusive “or”. The second part starts with gi.</definition>
       <definitionid>1600</definitionid>
-      <glossword word="fore tanru or"/>
+      <glossword word="forethought tanru or"/>
     </valsi>
     <valsi unofficial="true" word="gu'ai" type="experimental cmavo">
       <selmaho>VUhU2</selmaho>
@@ -121372,7 +121372,7 @@
       </user>
       <definition>forethought logical connective for tanru units and mathematical operators: “and”. The second part starts with gi.</definition>
       <definitionid>1602</definitionid>
-      <glossword word="fore tanru and"/>
+      <glossword word="forethought tanru and"/>
     </valsi>
     <valsi word="gu'ek zei uanta" type="zei-lujvo">
       <user>
@@ -124280,7 +124280,7 @@
       </user>
       <definition>forethought logical connective for tanru units and mathematical operators: asks which logical relation applies. The second part starts with gi.</definition>
       <definitionid>1603</definitionid>
-      <glossword word="fore tanru conn ?"/>
+      <glossword word="forethought tanru connective question"/>
     </valsi>
     <valsi unofficial="true" word="gu'i'a'a" type="experimental cmavo">
       <selmaho>GUhA</selmaho>
@@ -124536,7 +124536,7 @@
       </user>
       <definition>forethought logical connective for tanru units and mathematical operators: “if and only if”. The second part starts with gi.</definition>
       <definitionid>1604</definitionid>
-      <glossword word="fore tanru iff"/>
+      <glossword word="forethought tanru if and only if"/>
     </valsi>
     <valsi word="gu'onai" type="cmavo-compound">
       <selmaho>GUhA*</selmaho>
@@ -129841,6 +129841,7 @@
       <definition>$x_{1}$ pertains to the common Judeo-Christian-Moslem (Abrahamic) culture/religion/nationality in aspect $x_{2}$.</definition>
       <definitionid>464</definitionid>
       <notes>Also Muslim.  See also {lijda}, {muslo}, {dadjo}, {xriso}.</notes>
+      <glossword word="Abrahamic"/>
     </valsi>
     <valsi word="jegvocestu'a" type="fu'ivla">
       <user>
@@ -129884,7 +129885,7 @@
       </user>
       <definition>afterthought logical connective: asks which logical relation applies. Joins tanru units, abstractors, tenses or modals, and mathematical operators. After pe'e, it joins termsets. After .i, it joins sentences. At the start of a text, it can link back to earlier text.</definition>
       <definitionid>1657</definitionid>
-      <glossword word="tanru conn ?"/>
+      <glossword word="tanru connective question"/>
     </valsi>
     <valsi word="jei" type="cmavo">
       <rafsi>jez</rafsi>
@@ -130734,7 +130735,7 @@
       </user>
       <definition>afterthought logical connective for sumti and mathematical operands: asks which logical relation applies.</definition>
       <definitionid>1663</definitionid>
-      <glossword word="sumti conn ?"/>
+      <glossword word="sumti connective question"/>
     </valsi>
     <valsi word="ji'a" type="cmavo">
       <selmaho>UI3b</selmaho>
@@ -132492,6 +132493,7 @@
       <definition>connective: takes a predicate with at least two places and gives it JA syntax. The predicate states the relation between the connected propositions. The terminator is te'u.</definition>
       <definitionid>68736</definitionid>
       <notes>{je} = «ji'oi {zilkanxe} te'u»; {ja} = «ji'oi {zilvlina} te'u». All three sentences below require the proposed connective reform. The first two join sumti. The third joins bridi-tails. • «mi ji'oi balvi do snada» = «lo nu mi snada cu balvi lo nu do snada» • «mi ji'oi fanta do cmima» = «lo nu mi cmima cu fanta lo nu do cmima» • «mi se zunti ji'oi fanta cu jundi» = «lo nu mi se zunti cu fanta lo nu mi jundi»</notes>
+      <glossword word="connective from a predicate"/>
     </valsi>
     <valsi word="jipci" type="gismu">
       <user>
@@ -132988,7 +132990,7 @@
       </user>
       <definition>afterthought logical connective: “if and only if”. Joins tanru units, abstractors, tenses or modals, and mathematical operators. After pe'e, it joins termsets. After .i, it joins sentences. At the start of a text, it can link back to earlier text.</definition>
       <definitionid>1671</definitionid>
-      <glossword word="tanru iff"/>
+      <glossword word="tanru if and only if"/>
     </valsi>
     <valsi word="jo'a" type="cmavo">
       <selmaho>UI3a</selmaho>
@@ -133273,6 +133275,7 @@
       <definition>non-logical connective: the more ..., the more...</definition>
       <definitionid>71441</definitionid>
       <notes>The experimental connective {jo'oi} usually joins two sentences. For example, “broda .i jo'oi brode” says that an increase in broda entails an increase in brode. In Lojban, this is “lo nu lo ni broda kei cu zenba cu nibli lo nu lo ni brode kei cu zenba”. Adding {nai} after the connective changes the second increase to a decrease. Adding {na} before it changes the first increase to a decrease and requires a grammar that permits {na} there. Prefixing {se} swaps the two sides. The proposal also allows {jo'oi} between tanru components.</notes>
+      <glossword word="the more ..., the more ..."/>
     </valsi>
     <valsi word="jordo" type="gismu">
       <rafsi>jor</rafsi>
@@ -143351,7 +143354,7 @@
       </user>
       <definition>elidable terminator: end mathematical (mex) forethought (Polish) expression; often elidable.</definition>
       <definitionid>1728</definitionid>
-      <glossword word="end mex forethought"/>
+      <glossword word="end forethought mathematical expression"/>
     </valsi>
     <valsi word="ku'erda'o" type="lujvo">
       <user>
@@ -149204,7 +149207,7 @@
       </user>
       <definition>elidable terminator: end math express.(mex) sumti; end mex-to-sumti conversion; usually elidable.</definition>
       <definitionid>1781</definitionid>
-      <glossword word="end mex sumti"/>
+      <glossword word="end mathematical expression sumti"/>
     </valsi>
     <valsi unofficial="true" word="lo'oi" type="experimental cmavo">
       <selmaho>LOhOI</selmaho>
@@ -149861,7 +149864,7 @@
       </user>
       <definition>pro-sumti: sumti question (what/who/how/why/etc.); appropriately fill in sumti blank.</definition>
       <definitionid>1791</definitionid>
-      <glossword word="sumti ?"/>
+      <glossword word="sumti question"/>
       <examples>
         <example>
           <source>do djica ma</source>
@@ -152830,6 +152833,7 @@
       <definition>Convert abstract predicate sumti back to predicate</definition>
       <definitionid>20483</definitionid>
       <notes>Has an inverse: {me'ei}. Essentially synonymous with {ckaji}. Differences: ckaji2 is unary whereas the me'au-predicate can have any arity; me'au is in ME.</notes>
+      <glossword word="predicate from an abstract predicate sumti"/>
     </valsi>
     <valsi word="mebmla" type="lujvo">
       <user>
@@ -153331,7 +153335,7 @@
       <definition>$x_{1}$ [quantifier/expression] is a mathematical expression interpreted under rules/convention $x_{2}$.</definition>
       <definitionid>713</definitionid>
       <notes>See also {cmaci}, {dilcu}, {fancu}, {frinu}, {jalge}, {namcu}, {parbi}, {pilji}.</notes>
-      <glossword word="MEX"/>
+      <glossword word="mathematical expression"/>
     </valsi>
     <valsi word="meksota" type="fu'ivla">
       <user>
@@ -153741,7 +153745,7 @@
       </user>
       <definition>the mathematical expression (unevaluated); convert unevaluated mathematical expression to sumti.</definition>
       <definitionid>1804</definitionid>
-      <glossword word="the mex"/>
+      <glossword word="the mathematical expression"/>
     </valsi>
     <valsi unofficial="true" word="me'oi" type="experimental cmavo">
       <selmaho>MEhOI</selmaho>
@@ -156381,7 +156385,7 @@
       </user>
       <definition>pro-bridi: bridi/selbri/brivla question.</definition>
       <definitionid>1814</definitionid>
-      <glossword word="bridi ?"/>
+      <glossword word="bridi question"/>
       <examples>
         <example>
           <source>do mo</source>
@@ -166851,7 +166855,7 @@
       </user>
       <definition>afterthought logical connective for sumti and mathematical operands: “if and only if”.</definition>
       <definitionid>1909</definitionid>
-      <glossword word="sumti iff"/>
+      <glossword word="sumti if and only if"/>
     </valsi>
     <valsi word=".o'a" type="cmavo">
       <selmaho>UI1</selmaho>
@@ -167272,7 +167276,7 @@
       <definition>afterthought logical connective for sumti and mathematical operands: exclusive “or”.</definition>
       <definitionid>1932</definitionid>
       <glossword word="or" sense="exclusive or"/>
-      <glossword word="sumti xor"/>
+      <glossword word="sumti exclusive or"/>
     </valsi>
     <valsi word=".onckire" type="fu'ivla">
       <user>
@@ -170393,7 +170397,7 @@
       </user>
       <definition>introduces the logical or non-logical connective that joins two termsets in afterthought. It takes a JA connective or a joik.</definition>
       <definitionid>1967</definitionid>
-      <glossword word="termset conn mark"/>
+      <glossword word="termset connective marker"/>
     </valsi>
     <valsi word="pegjva" type="lujvo">
       <user>
@@ -181347,7 +181351,7 @@
       </user>
       <definition>converts number to an objectively quantified tense interval modifier; defaults to time tense.</definition>
       <definitionid>2066</definitionid>
-      <glossword word="n occurrences"/>
+      <glossword word="n times"/>
     </valsi>
     <valsi word="ro'inai" type="cmavo-compound">
       <selmaho>UI*4</selmaho>
@@ -210235,6 +210239,7 @@
       <definition>$x_{1}$ is the Earth/the home planet of race $x_{2}$; (adjective:) $x_{1}$ is terrestrial/earthbound.</definition>
       <definitionid>1163</definitionid>
       <notes>Use {dertu} for soil or dirt. {terdi} names the Earth or a home planet. It can also refer to the ground as a frame of reference, as in “the ground beneath us”. Compare {lunra}, {plini}, {solri}, {kensa}, and {tsani}.</notes>
+      <glossword word="Earth"/>
       <glossword word="home planet"/>
       <keyword word="terrestrial" place="1"/>
     </valsi>
@@ -211361,7 +211366,7 @@
         <username>officialdata</username>
         <realname>Official Data</realname>
       </user>
-      <definition>elidable terminator: ends a mathematical conversion or a vector opened by jo'i.</definition>
+      <definition>elidable terminator: ends a mathematical conversion, a vector opened by jo'i, or a predicate connective opened by ji'oi.</definition>
       <definitionid>2219</definitionid>
       <glossword word="end mathematical conversion, vector, or predicate connective"/>
     </valsi>
@@ -212125,7 +212130,7 @@
       <definition>$x_{1}$ (object) fills/becomes stuffed [up]/inflates/blows up with material $x_{2}$; $x_{2}$ pours into $x_{1}$.</definition>
       <definitionid>1175</definitionid>
       <notes>Implies some relative degree of fullness will result; agentive filling (= {tisyse'a}, {tisygau}, {tisyzu'e}); inflate/become inflated/blow up (= {gacytisna}, agentive {gacyse'a}); pour into (= {liktisna}, agentive {likse'a}).  See also {culno}, {kunti}, {rinci}, {setca}.</notes>
-      <glossword word="fill up"/>
+      <glossword word="become full"/>
     </valsi>
     <valsi word="tisycanti" type="lujvo">
       <user>
@@ -212677,7 +212682,7 @@
       <definition>start UI-applicative metalinguistic UI-parenthetical</definition>
       <definitionid>56614</definitionid>
       <notes>The indicators inside the parenthesis apply to the indicator immediately before it. If either the preceding indicator or the contents are omitted, {ge'e} supplies the missing part. The whole parenthesis acts as an indicator, so a nested or following parenthesis can apply to it in the same way. See also {koi'e} for grouping and {toi'o} for the terminator.</notes>
-      <glossword word="start indicators modifying the preceding indicator"/>
+      <glossword word="open a parenthesis of indicators modifying the preceding indicator"/>
     </valsi>
     <valsi unofficial="true" word="toi'o" type="experimental cmavo">
       <selmaho>TOIhO</selmaho>
@@ -212688,7 +212693,7 @@
       <definition>end UI-applicative metalinguistic UI-parenthetical (elidable terminator)</definition>
       <definitionid>56615</definitionid>
       <notes>Terminates {toi'e} parenthetical. Inherently functions as {fu'o} (only if abstraction-level and otherwise appropriately accessed) on any internal UI cmavo, with the added functionality of metalinguistic application. See also: {toi'e}.</notes>
-      <glossword word="end UI-applicative metalinguistic UI-parenthetical" sense="metalinguistic application of UI to other UI; (elidable terminator)"/>
+      <glossword word="close a parenthesis of indicators modifying the preceding indicator" sense="elidable terminator"/>
     </valsi>
     <valsi unofficial="true" word="tokios" type="obsolete cmevla">
       <user>
@@ -219658,7 +219663,7 @@
       </user>
       <definition>location tense interval: the whole of space.</definition>
       <definitionid>2325</definitionid>
-      <glossword word="whole space interval"/>
+      <glossword word="whole spatial interval"/>
     </valsi>
     <valsi unofficial="true" word="ve'e'a" type="experimental cmavo">
       <selmaho>SEhEhI</selmaho>
@@ -219729,7 +219734,7 @@
       </user>
       <definition>location tense interval: a tiny region of space.</definition>
       <definitionid>2326</definitionid>
-      <glossword word="tiny space interval"/>
+      <glossword word="tiny spatial interval"/>
     </valsi>
     <valsi word="vei" type="cmavo">
       <selmaho>VEI</selmaho>
@@ -220727,7 +220732,7 @@
       </user>
       <definition>location tense interval: a large region of space.</definition>
       <definitionid>2328</definitionid>
-      <glossword word="big space interval"/>
+      <glossword word="large spatial interval"/>
     </valsi>
     <valsi word="vi" type="cmavo">
       <rafsi>viz</rafsi>
@@ -227296,7 +227301,7 @@
       </user>
       <definition>number word: number/digit/lerfu question.</definition>
       <definitionid>2381</definitionid>
-      <glossword word="number ?"/>
+      <glossword word="number question"/>
     </valsi>
     <valsi unofficial="true" word="xo'a" type="experimental cmavo">
       <selmaho>XOhA</selmaho>
@@ -228018,7 +228023,7 @@
       </user>
       <definition>discursive: true-false question.</definition>
       <definitionid>2382</definitionid>
-      <glossword word="true-false ?"/>
+      <glossword word="true-false question"/>
       <examples>
         <example>
           <source>xu do pu djuno</source>
@@ -228620,6 +228625,7 @@
       <definition>bridi to sumti: marks the beginning of a subordinate bridi; the whole construct is a sumti referring to the enclosed bridi</definition>
       <definitionid>60528</definitionid>
       <notes>Terminator: {ku'au}</notes>
+      <glossword word="start a sumti referring to a whole bridi"/>
     </valsi>
     <valsi unofficial="true" word="xu'u'i" type="experimental cmavo">
       <selmaho>UI1b</selmaho>

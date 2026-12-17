@@ -109,8 +109,6 @@ def stage_checkout_skeleton(dest: Path) -> None:
         if item.name == 'docbook-xsl-1.78.1':
             continue
         shutil.copy2(item, xml_dest / item.name)
-    if (ROOT / 'xml' / 'docbook-xsl-1.78.1').is_dir():
-        shutil.copytree(ROOT / 'xml' / 'docbook-xsl-1.78.1', xml_dest / 'docbook-xsl-1.78.1')
 
 
 def prepare_fixture_trees(work: Path, chapters):
@@ -3269,6 +3267,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             'safe-rm-tree.sh',
             'check-no-git-tree.sh',
             'cll-owned-dir.sh',
+            'sync-build-xml.sh',
             'build-version.sh',
             'build-selected-formats.sh',
         }
@@ -3729,7 +3728,7 @@ class LocalDiffUnitTests(unittest.TestCase):
 
             # 2. make clean, realclean, and coverage (through clean) retire recorded
             #    folders and .cll-owned so a subsequent diff_upstream succeeds cleanly.
-            (caller / 'xml' / 'docbook-xsl-1.78.1' / 'xhtml5').mkdir(parents=True, exist_ok=True)
+            (ext_build / 'xml' / 'docbook-xsl-1.78.1' / 'xhtml5').mkdir(parents=True, exist_ok=True)
             for target_name, extra_args in (
                 ('clean', ()),
                 ('realclean', ()),
@@ -3767,7 +3766,7 @@ class LocalDiffUnitTests(unittest.TestCase):
             off_work = work / 'off-clean-ctx'
             off_work.mkdir()
             ctx = self._make_synthetic_repo_and_tree(off_work)
-            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh'):
+            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh', 'sync-build-xml.sh'):
                 shutil.copy2(ROOT / 'scripts' / hname, ctx['new_tree'] / 'scripts' / hname)
             (ctx['new_tree'] / 'dtd').symlink_to(ROOT / 'dtd')
             for sub in ('css', 'fonts', 'media'):
@@ -3812,7 +3811,7 @@ class LocalDiffUnitTests(unittest.TestCase):
 
             # 4. G1: Explicitly nested build folder (--builddir build/preview under a
             #    symlinked build -> external scratch) and coverage subfolder
-            #    (--builddir coverage/build/preview) must have their records and recorded
+            #    (--builddir build/coverage) must have their records and recorded
             #    folders retired before the parent recursive file sweep runs.
             ext_nested_scratch = work / 'nested-ext-scratch'
             ext_nested_scratch.mkdir()
@@ -3820,7 +3819,12 @@ class LocalDiffUnitTests(unittest.TestCase):
                 shutil.rmtree(ctx['new_tree'] / 'build')
             (ctx['new_tree'] / 'build').symlink_to(ext_nested_scratch)
 
-            for rel_bdir in ('build/preview', 'coverage/build/preview'):
+            for rel_bdir, clean_bdir in (
+                ('build/preview', 'build/preview'),
+                ('build/coverage', 'build/coverage'),
+                ('build/preview', 'build'),
+                ('build/coverage', 'build'),
+            ):
                 bdir_abs = ctx['new_tree'] / rel_bdir
                 (bdir_abs / 'xhtml_no_chunks').mkdir(parents=True, exist_ok=True)
                 (bdir_abs / 'xhtml_no_chunks' / 'index.html').write_text(
@@ -3843,7 +3847,7 @@ class LocalDiffUnitTests(unittest.TestCase):
 
                 res_n_clean = subprocess.run(
                     ['make', '--no-print-directory', '-f', 'scripts/Makefile',
-                     f"PWD={ctx['new_tree']}", f'builddir={rel_bdir}',
+                     f"PWD={ctx['new_tree']}", f'builddir={clean_bdir}',
                      'chapters=chapters/01.xml', 'clean'],
                     cwd=ctx['new_tree'], env=off_env, capture_output=True, text=True,
                 )
@@ -4032,7 +4036,7 @@ class LocalDiffUnitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             ctx = self._make_synthetic_repo_and_tree(work)
-            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh'):
+            for hname in ('Makefile', 'cll-owned-dir.sh', 'safe-rm-tree.sh', 'check-no-git-tree.sh', 'sync-build-xml.sh'):
                 shutil.copy2(ROOT / 'scripts' / hname, ctx['new_tree'] / 'scripts' / hname)
             (ctx['new_tree'] / 'dtd').symlink_to(ROOT / 'dtd')
             for sub in ('css', 'fonts', 'media'):

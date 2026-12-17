@@ -31,6 +31,7 @@
 # `<podman|docker> build -t lojban/cll_build:latest -f Dockerfile .`).
 
 set -u
+export PYTHONDONTWRITEBYTECODE=1
 
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG GIT_CONFIG_PARAMETERS \
       GIT_CONFIG_COUNT GIT_OBJECT_DIRECTORY GIT_DIR GIT_WORK_TREE \
@@ -99,7 +100,7 @@ while [ "$_bdir_anc" != "/" ]; do
   _bdir_anc="$(dirname -- "$_bdir_anc")"
   if [ -e "$_bdir_anc/.git" ] || [ -L "$_bdir_anc/.git" ]; then
     case "$build_dir" in
-      "$_bdir_anc"/build|"$_bdir_anc"/build/*|"$_bdir_anc"/coverage/build|"$_bdir_anc"/coverage/build/*) ;;
+      "$_bdir_anc"/build|"$_bdir_anc"/build/*) ;;
       *) die "build directory '$build_dir' lies inside Git checkout '$_bdir_anc' outside its build/ folder" ;;
     esac
     break
@@ -163,7 +164,7 @@ if git_common_dir=$(git -C "$dir" rev-parse --git-common-dir 2>/dev/null) \
   fi
 fi
 build_version="$("$dir/scripts/build-version.sh")" || die "cannot determine build version"
-env_args=(-e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache -e CLL_BUILD_VERSION="$build_version")
+env_args=(-e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache -e PYTHONDONTWRITEBYTECODE=1 -e CLL_BUILD_VERSION="$build_version")
 if [ -n "$diff_tools_dir" ]; then
   mounts+=(-v "$diff_tools_dir:/tmp/cll-diff-tools:ro")
   env_args+=(-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools)

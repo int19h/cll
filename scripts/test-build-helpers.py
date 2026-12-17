@@ -12,10 +12,13 @@ import os
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+
+sys.dont_write_bytecode = True
 
 from safe_rmtree import safe_rmtree
 
@@ -303,6 +306,7 @@ class CllBuildStatus(unittest.TestCase):
         scripts = root / "scripts"
         scripts.mkdir()
         shutil.copy2(ROOT / "scripts" / "docbook-index-language.rb", scripts)
+        shutil.copy2(ROOT / "scripts" / "safe-rm-tree.sh", scripts)
         write_executable(scripts / "record-build-toolchain.sh", "#!/bin/bash\nmkdir -p \"$1\"\n")
         write_executable(scripts / "install-epubcheck.sh", "#!/bin/bash\nexit 0\n")
         write_executable(
@@ -316,8 +320,12 @@ class CllBuildStatus(unittest.TestCase):
         chapters = root / "chapters"
         chapters.mkdir()
         (chapters / "01.xml").write_text("<chapter/>\n")
+        coverage = root / "coverage"
+        coverage.mkdir()
+        (coverage / "coverage_small_1.xml").write_text("<chapter/>\n")
         xml = root / "xml"
-        xsl = xml / "docbook-xsl-1.78.1"
+        xml.mkdir()
+        xsl = root / "build" / "xml" / "docbook-xsl-1.78.1"
         xsl.mkdir(parents=True)
         (xsl / "xhtml").mkdir()
         with zipfile.ZipFile(ROOT / "xml" / "docbook-xsl-1.78.1.zip") as archive:
@@ -655,6 +663,21 @@ class CllBuildStatus(unittest.TestCase):
                 text=True,
             )
             self.assertNotEqual(result.returncode, 0)
+
+    def test_docbook_xsl_and_coverage_stay_inside_build(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root, env = self.stage(temporary, make_rc=0, diff_rc=0, update_rc=0)
+            safe_rmtree(root / "build" / "xml", root / "build")
+            result = self.run_build(root, env, "-n")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((root / "build" / "xml" / "docbook-xsl-1.78.1" / "xhtml" / "autoidx.xsl").is_file())
+            self.assertFalse((root / "xml" / "docbook-xsl-1.78.1").exists())
+
+            cov = self.run_build(root, env, "-c", "small_1")
+            self.assertEqual(cov.returncode, 0, cov.stdout + cov.stderr)
+            self.assertTrue((root / "build" / "coverage" / "xml" / "docbook-xsl-1.78.1" / "xhtml" / "autoidx.xsl").is_file())
+            self.assertFalse((root / "coverage" / "build").exists())
+            self.assertIn("builddir=build/coverage", (root / "make.log").read_text())
 
 
 class GemPins(unittest.TestCase):

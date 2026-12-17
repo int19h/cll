@@ -33,7 +33,8 @@ RUN if [ -n "$CLL_CONTEXT_ARCHIVES" ]; then \
       bash /usr/local/src/install-context.sh /opt/context; \
     fi
 
-ENV PATH="/opt/context/platform-bin:${PATH}"
+ENV PATH="/opt/context/platform-bin:${PATH}" \
+    PYTHONDONTWRITEBYTECODE=1
 RUN context --version | grep -F 'current version: 2026.10.25 20:06'
 
 WORKDIR /srv/cll

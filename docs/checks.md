@@ -28,8 +28,10 @@ In CI, a problem makes the workflow print the `xmllint` output.
 Locally, read the output for warnings that contain `not defined`, `parser error`, or `already defined`.
 
 ```sh
-{ cat scripts/header.xml chapters/*.xml; echo '</book>'; } > book-assembled.xml
-xmllint --loaddtd --noent --noout book-assembled.xml; rm book-assembled.xml
+mkdir -p build
+{ cat scripts/header.xml chapters/*.xml; echo '</book>'; } > build/book-assembled.xml
+xmllint --loaddtd --noent --noout build/book-assembled.xml; rm build/book-assembled.xml
+python3 scripts/test-single-output-folder.py
 python3 scripts/test-build-actions.py
 ruby scripts/test-build-workflow.rb
 python3 scripts/test-makefile.py
@@ -336,8 +338,9 @@ Its failures do not fail the workflow.
 It extracts every Lojban example line and parses it with camxes:
 
 ```sh
-python3 scripts/extract-examples.py chapters/*.xml > examples.tsv
-ILMENTUFA_DIR=../ilmentufa node scripts/validate-examples.js examples.tsv
+mkdir -p build
+python3 scripts/extract-examples.py chapters/*.xml > build/examples.tsv
+ILMENTUFA_DIR=../ilmentufa node scripts/validate-examples.js build/examples.tsv
 ```
 
 The workflow saves the report as the `example-report` artifact.

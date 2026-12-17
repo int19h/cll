@@ -6,7 +6,8 @@ chapter_args := $(foreach chapter,$(selected_chapters),"$(chapter)")
 ifeq ($(origin builddir),undefined)
 builddir := $(CURDIR)/build
 endif
-xsl_base = xml/docbook-xsl-1.78.1
+export PYTHONDONTWRITEBYTECODE := 1
+xsl_base = $(builddir)/xml/docbook-xsl-1.78.1
 epubnavdir = $(abspath $(builddir))/epub-nav
 
 # Folder variables reach deletes, so check them at parse time, before any
@@ -17,8 +18,8 @@ epubnavdir = $(abspath $(builddir))/epub-nav
 # checkout is caught, while the supported link from build/ to a separate
 # folder (for example on /build) keeps working. A resolved folder must
 # not be /, the home folder, the checkout, or a folder above the
-# checkout, must not point into the source tree, and must lie in the
-# resolved build folder (or coverage/build).
+# checkout, must not point into the source tree, and must lie in or under
+# the resolved build folder (including build/coverage).
 # copydir and covcopydir are archive folders and are usually outside the
 # build folder: name one only together with ALLOW_OUTSIDE_BUILDDIR=yes,
 # which also allows a builddir outside the checkout (cll_build sets it
@@ -53,21 +54,19 @@ $(error PWD ($(PWD)) does not match the working folder ($(CURDIR)); run make fro
 endif
 override _home_r := $(if $(strip $(HOME)),$(shell realpath -m -- '$(HOME)'),)
 override _defbuild_r := $(shell realpath -m -- '$(CURDIR)/build')
-override _covbuild_r := $(shell realpath -m -- '$(CURDIR)/coverage/build')
 override _builddir_r := $(shell realpath -m -- '$(builddir)')
 override _epubnavdir_r := $(shell realpath -m -- '$(epubnavdir)')
 override _copydir_r := $(if $(strip $(copydir)),$(shell realpath -m -- '$(copydir)'),)
 override _covcopydir_r := $(if $(strip $(covcopydir)),$(shell realpath -m -- '$(covcopydir)'),)
 override _reject_forbidden = $(if $(filter / $(_home_r) $(_checkout_r),$(2)),$(error $(1) resolves to /, the home folder, or the checkout itself: $(2)),$(if $(filter $(2)/%,$(_checkout_r)),$(error $(1) resolves to a folder above the checkout: $(2)),))
-override _reject_outside = $(if $(filter $(_defbuild_r) $(_defbuild_r)/% $(_covbuild_r) $(_covbuild_r)/%,$(2)),,$(if $(filter yes,$(ALLOW_OUTSIDE_BUILDDIR)),,$(error $(1) is outside the resolved build folder: $(2); set ALLOW_OUTSIDE_BUILDDIR=yes to allow it)))
+override _reject_outside = $(if $(filter $(_defbuild_r) $(_defbuild_r)/%,$(2)),,$(if $(filter yes,$(ALLOW_OUTSIDE_BUILDDIR)),,$(error $(1) is outside the resolved build folder: $(2); set ALLOW_OUTSIDE_BUILDDIR=yes to allow it)))
 override _reject_resolved = $(call _reject_words,$(1),$(2))$(if $(findstring *,$(2))$(findstring ?,$(2))$(findstring [,$(2)),$(error $(1) resolves to a folder with a glob character: $(2)),)
-override _reject_source_tree = $(if $(filter $(_checkout_r)/%,$(2)),$(if $(filter $(_defbuild_r) $(_defbuild_r)/% $(_covbuild_r) $(_covbuild_r)/%,$(2)),,$(error $(1) points into the source tree: $(2))),)
+override _reject_source_tree = $(if $(filter $(_checkout_r)/%,$(2)),$(if $(filter $(_defbuild_r) $(_defbuild_r)/%,$(2)),,$(error $(1) points into the source tree: $(2))),)
 $(call _reject_resolved,the checkout,$(_checkout_r))
 ifneq ($(strip $(HOME)),)
 $(call _reject_resolved,the home folder,$(_home_r))
 endif
 $(call _reject_resolved,the build folder,$(_defbuild_r))
-$(call _reject_resolved,the coverage build folder,$(_covbuild_r))
 $(call _reject_resolved,builddir,$(_builddir_r))
 $(call _reject_resolved,epubnavdir,$(_epubnavdir_r))
 ifneq ($(strip $(copydir)),)
@@ -80,12 +79,6 @@ $(call _reject_forbidden,the build folder ($(CURDIR)/build),$(_defbuild_r))
 ifneq ($(filter $(_checkout_r)/%,$(_defbuild_r)),)
 ifneq ($(_defbuild_r),$(_checkout_r)/build)
 $(error the build folder link points into the source tree: $(_defbuild_r))
-endif
-endif
-$(call _reject_forbidden,the coverage build folder ($(CURDIR)/coverage/build),$(_covbuild_r))
-ifneq ($(filter $(_checkout_r)/%,$(_covbuild_r)),)
-ifneq ($(_covbuild_r),$(_checkout_r)/coverage/build)
-$(error the coverage build folder link points into the source tree: $(_covbuild_r))
 endif
 endif
 $(call _reject_forbidden,builddir,$(_builddir_r))
@@ -132,23 +125,29 @@ epub_copied_files := $(shell find assets/fonts assets/media -type f ! -path 'ass
 .PHONY: all
 all: xhtml_chapters xhtml_sections xhtml_nochunks pdf epub html_check
 
-# clean and realclean walk only the three folders named below: the
-# default build folder, coverage/build and builddir, each resolved with
-# realpath, checked at the top of this file, and quoted here so a name
-# cannot split into words or expand as a glob. find gets no -L, so a link
-# inside a build folder is neither followed nor matched by -type f, and
-# names move through -print0, so a file name with a space cannot split
-# into another path.
+# clean and realclean walk only builddir (which defaults to build/ and also
+# covers nested build folders such as build/coverage/), resolved with realpath,
+# checked at the top of this file, and quoted here so a name cannot split into
+# words or expand as a glob. find gets no -L, so a link inside a build folder
+# is neither followed nor matched by -type f, and names move through -print0,
+# so a file name with a space cannot split into another path.
 .PHONY: clean
 clean:
-	# Keep downloaded tools. realclean still removes them.
-	for d in "$(_builddir_r)" "$(_covbuild_r)" "$(_defbuild_r)"; do if [ -d "$$d" ]; then "$(_owned_dir_helper)" clean-root "$$d" || exit $$?; fi; done
-	for d in "$(_defbuild_r)" "$(_covbuild_r)" "$(_builddir_r)"; do if [ -d "$$d" ]; then find "$$d" \( -type d \( -name weasyprint-tools -o -name glossary-mathjax -o -path '*/tools/epubcheck' -o -path '*/tools/vnu' \) -prune \) -o \! -name 'jbovlaste*.xml' -type f -print0 | xargs -0 -r rm -f -- || exit $$?; fi; done
+	# Keep downloaded tools and unpacked DocBook XSL. realclean still removes them.
+	if [ -d "$(_builddir_r)" ]; then \
+	  "$(_owned_dir_helper)" clean-root "$(_builddir_r)" || exit $$?; \
+	  while IFS= read -r -d '' reg; do \
+	    "$(_owned_dir_helper)" clean-root "$$(dirname -- "$$reg")" || exit $$?; \
+	  done < <(find "$(_builddir_r)" -mindepth 2 -type d -name .cll-owned -print0); \
+	  find "$(_builddir_r)" \( -type d \( -name weasyprint-tools -o -name glossary-mathjax -o -path '*/tools/epubcheck' -o -path '*/tools/vnu' -o -path '*/xml/docbook-xsl-1.78.1' \) -prune \) -o \! -name 'jbovlaste*.xml' -type f -print0 | xargs -0 -r rm -f -- || exit $$?; \
+	fi
 
 .PHONY: realclean
 realclean: clean
-	for d in "$(_defbuild_r)" "$(_covbuild_r)" "$(_builddir_r)"; do if [ -d "$$d" ]; then find "$$d" -type f -print0 | xargs -0 -r rm -f --; fi; done
-	for d in "$(_defbuild_r)" "$(_covbuild_r)" "$(_builddir_r)"; do if [ -d "$$d" ]; then find "$$d" -depth -mindepth 1 -type d -empty -print0 | xargs -0 -r rmdir --; fi; done
+	if [ -d "$(_builddir_r)" ]; then \
+	  find "$(_builddir_r)" \( -type f -o -type l \) -print0 | xargs -0 -r rm -f -- || exit $$?; \
+	  find "$(_builddir_r)" -depth -mindepth 1 -type d -empty -print0 | xargs -0 -r rmdir -- || exit $$?; \
+	fi
 
 #*******
 # Basic prep
@@ -170,10 +169,10 @@ $(builddir)/build-metadata: build_inputs_force
 
 mathjax_inputs := scripts/mathjax_packages.rb scripts/mathjax_require.cjs scripts/glossary-mathml.cjs scripts/mathml-signs.cjs scripts/weasyprint/mathjax.cjs scripts/weasyprint/package.json scripts/weasyprint/package-lock.json
 glossary_math_inputs := scripts/glossary_mathml.rb scripts/inline_math.rb $(mathjax_inputs) dtd/mathml3.dtd dtd/mathml3-qname.mod dtd/htmlmathml-f.ent
-$(builddir)/cll.xml: $(selected_chapters) scripts/docbook-index-language.rb xml/iso-pub.ent xml/identity.xsl xml/docbook2html_config_common.xsl scripts/update_jbovlaste_xml.sh scripts/generate_glossary.rb scripts/util.rb scripts/header.xml scripts/merge.sh .env dictionary/all_words.xml assets/scripts/sance-next.js $(glossary_math_inputs) $(builddir)/build-metadata
+$(builddir)/cll.xml: $(selected_chapters) scripts/docbook-index-language.rb scripts/sync-build-xml.sh xml/iso-pub.ent xml/identity.xsl xml/docbook2html_config_common.xsl scripts/update_jbovlaste_xml.sh scripts/generate_glossary.rb scripts/util.rb scripts/header.xml scripts/merge.sh .env dictionary/all_words.xml assets/scripts/sance-next.js $(glossary_math_inputs) $(builddir)/build-metadata
 	regenerator --include-runtime $(PWD)/assets/scripts/sance-next.js > $(builddir)/sance.js
-	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/xml" "$(builddir)/dtd"
-	cp -pr $(PWD)/xml $(builddir)/
+	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/dtd"
+	scripts/sync-build-xml.sh "$(PWD)/xml" "$(builddir)/xml"
 	cp -pr $(PWD)/dtd $(builddir)/
 	scripts/merge.sh -b "$(builddir)" $(test) $(chapter_args)
 
@@ -225,22 +224,24 @@ $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glo
 # The Pages comparison build substitutes its own driver for docbook.xsl.
 # Only the book's normal drivers enable preview tags.
 book_xhtml_drivers = $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml5/docbook.xsl
-comparison_xhtml_driver := xml/docbook2html_diff.xsl
+comparison_xhtml_drivers = xml/docbook2html_diff.xsl $(builddir)/xml/docbook2html_diff.xsl
 xhtml_driver = $(call resolved_paths,$(xsl_file))
-xhtml_checker = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),$(xhtml_driver)),,$(mathml_checker))
+xmlto_xsl_file = $(if $(filter $(_checkout_r)/xml/%,$(xhtml_driver)),$(patsubst $(_checkout_r)/xml/%,$(builddir)/xml/%,$(xhtml_driver)),$(xsl_file))
+xhtml_checker = $(if $(filter $(call resolved_paths,$(comparison_xhtml_drivers)),$(xhtml_driver)),,$(mathml_checker))
 # Interlinear examples that wrap (issue #443). The comparison pages keep
 # their examples plain: the comparison marks change text inside the cells.
-interlinear_edition = $(if $(filter $(call resolved_paths,$(comparison_xhtml_driver)),$(xhtml_driver)),plain,online)
+interlinear_edition = $(if $(filter $(call resolved_paths,$(comparison_xhtml_drivers)),$(xhtml_driver)),plain,online)
 interlinear_inputs := scripts/interlinear_reflow.rb scripts/interlinear_reflow_css.rb $(addprefix assets/fonts/linux-libertine/,LinLibertine_R.otf LinLibertine_RI.otf LinLibertine_RB.otf LinLibertine_RBI.otf) assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
 	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)" "owned-dir-v2")
 
-$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs)
+$(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js scripts/sync-build-xml.sh xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs)
 	rm -f "$@"
+	scripts/sync-build-xml.sh "$(PWD)/xml" "$(builddir)/xml"
 	# Unchecked clear of fixed Makefile HTML output folder predates ownership checks (issue #532).
 	scripts/cll-owned-dir.sh remove-unchecked --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	scripts/cll-owned-dir.sh create --root "$(builddir)" --label "HTML build folder" --write-owner scripts/Makefile "$(builddir)/xhtml_$*_chunks"
-	xmlto -m xml/docbook2html_config_$*_chunks.xsl -x $(xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
+	xmlto -m xml/docbook2html_config_$*_chunks.xsl -x $(xmlto_xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 # Handle the no-chunk case; can't figure out how to set the
 # name of the output file, so move it to index.html
 	test -f $(builddir)/xhtml_$*_chunks/index.html || mv $(builddir)/xhtml_$*_chunks/cll_processed_xhtml.html $(builddir)/xhtml_$*_chunks/index.html

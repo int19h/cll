@@ -9,8 +9,11 @@ from importlib import import_module
 from pathlib import Path
 import posixpath
 import re
+import sys
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
+
+sys.dont_write_bytecode = True
 
 documents = import_module('check-mathml-output').documents
 XML_LANG = '{http://www.w3.org/XML/1998/namespace}lang'

@@ -19,6 +19,8 @@ import shutil
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True
+
 STAGE_ROOTS = (
     '.env',
     'cll_build',
@@ -120,6 +122,8 @@ def collect_tree_inputs(src_root: Path, side_label: str) -> list[tuple[str, Path
     tracked_files, tracked_dirs = load_tracked_set(src_root)
 
     def walk_entry(src: Path, rel: str, active_dirs: set) -> None:
+        if rel == 'xml/docbook-xsl-1.78.1':
+            return
         if src.is_symlink():
             if not is_required_input(rel, tracked_files, tracked_dirs):
                 return
@@ -162,10 +166,9 @@ def paths_overlap(input_path: Path, clear_path: Path, is_new_or_checkout_root: b
         return 'contains'
     if input_path in clear_path.parents:
         if is_new_or_checkout_root:
-            for allowed_sub in (input_path / 'build', input_path / 'coverage' / 'build'):
-                allowed_real = allowed_sub.resolve(strict=False)
-                if allowed_real in clear_path.parents:
-                    return None
+            allowed_real = (input_path / 'build').resolve(strict=False)
+            if allowed_real in clear_path.parents:
+                return None
         return 'lies inside'
     return None
 
@@ -231,6 +234,8 @@ def cmd_stage(args: argparse.Namespace) -> int:
     skipped: list[str] = []
 
     def copy_entry(src: Path, dst: Path, rel: str, active_dirs: set) -> None:
+        if rel == 'xml/docbook-xsl-1.78.1':
+            return
         if src.is_symlink():
             raw_target = os.readlink(src)
             required = is_required_input(rel, tracked_files, tracked_dirs)

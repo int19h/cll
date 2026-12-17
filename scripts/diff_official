@@ -11,7 +11,8 @@
 #
 # Options:
 #   --builddir DIR                  Build directory containing xhtml_no_chunks/
-#                                   (default: ./build)
+#                                   (default: ./build; prefer a folder under
+#                                   ./build/ such as ./build/preview)
 #   --repo DIR                      Git repository holding pages and baseline
 #                                   commits (default: .)
 #   --new-tree DIR                  New edition source tree (default: .)
@@ -52,6 +53,7 @@
 
 set -euo pipefail
 shopt -s inherit_errexit 2>/dev/null || true
+export PYTHONDONTWRITEBYTECODE=1
 
 # Clear repository-local Git variables (for example when invoked from a Git
 # hook) so neither our temporary bare store nor child processes operate on or
@@ -335,7 +337,7 @@ while [ "$_bdir_anc" != "/" ]; do
   _bdir_anc="$(dirname -- "$_bdir_anc")"
   if [ -e "$_bdir_anc/.git" ] || [ -L "$_bdir_anc/.git" ]; then
     case "$builddir" in
-      "$_bdir_anc"/build|"$_bdir_anc"/build/*|"$_bdir_anc"/coverage/build|"$_bdir_anc"/coverage/build/*) ;;
+      "$_bdir_anc"/build|"$_bdir_anc"/build/*) ;;
       *) die "build directory '$builddir' lies inside Git checkout '$_bdir_anc' outside its build/ folder" ;;
     esac
     break
@@ -445,7 +447,7 @@ assert_safe_output_dir() { # <out-name>
         ;;
     esac
     case "$out_real" in
-      "$in_dir"/build/*|"$in_dir"/coverage/build/*) ;;
+      "$in_dir"/build/*) ;;
       "$in_dir"/*)
         die "refusing to clear output path '$out_real': it lies inside the $in_label ('$in_dir')"
         ;;

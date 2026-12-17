@@ -150,7 +150,7 @@ class SafeRmTreeTests(unittest.TestCase):
         self.assertEqual((supported / 'chapters/source.xml').read_text(), 'source')
 
         for name, build in (('plain-repo', 'build'),
-                            ('coverage-repo', 'coverage/build')):
+                            ('coverage-repo', 'build/coverage')):
             with self.subTest(build=build):
                 repo = self.make_repo(name)
                 tree = repo / build / 'tree'
@@ -159,6 +159,13 @@ class SafeRmTreeTests(unittest.TestCase):
                 result = self.run_helper('--root', repo / build, tree)
                 self.assertEqual(result.returncode, 0, result.stdout)
                 self.assertFalse(tree.exists())
+
+        legacy_cov = self.make_repo('legacy-coverage-repo')
+        (legacy_cov / 'coverage/build/tree').mkdir(parents=True)
+        (legacy_cov / 'coverage/build/tree/file.txt').write_text('keep')
+        self.assert_refused('--root', legacy_cov / 'coverage/build',
+                            legacy_cov / 'coverage/build/tree')
+        self.assertEqual((legacy_cov / 'coverage/build/tree/file.txt').read_text(), 'keep')
 
     def test_symlink_path_is_unlinked_and_target_kept(self):
         link = self.root / 'link'

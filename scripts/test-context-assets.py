@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+
+sys.dont_write_bytecode = True
 
 from PIL import Image
 from context_assets import stage

@@ -17,6 +17,7 @@
 # The build dir defaults to build/whole-book-validation and is kept.
 
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 
 cd "$(dirname "$(readlink -f "$0")")/.."
 
@@ -26,7 +27,7 @@ mkdir -p "$builddir"
 # The merged book names its DTD and entities by paths relative to itself
 # (dtd/..., xml/iso-pub.ent), so copy them beside it, as the Makefile's
 # cll.xml rule does.
-cp -pr xml "$builddir/"
+scripts/sync-build-xml.sh xml "$builddir/xml"
 cp -pr dtd "$builddir/"
 
 start=$(date +%s)

@@ -22,7 +22,7 @@ They keep the original page. They do not write an empty file in its place.
 The merged `cll.xml` is a prerequisite of the XHTML, PDF, and EPUB targets.
 The build uses these tools:
 
-- `bash`, `make`, `wget`, and `unzip`. On the first run, the build downloads and unpacks the DocBook XSL stylesheets.
+- `bash`, `make`, `wget`, and `unzip`. On the first run, `cll_build` unpacks the tracked `xml/docbook-xsl-1.78.1.zip` archive into `<builddir>/xml/docbook-xsl-1.78.1/` (`build/xml/docbook-xsl-1.78.1/` by default, or `build/coverage/xml/docbook-xsl-1.78.1/` for `cll_build -c`). Every default build and test write stays inside `build/`. If an older checkout still has `xml/docbook-xsl-1.78.1/` or `coverage/build/` on disk, the build leaves them alone and uses `build/`; delete those two legacy folders once by hand (`rm -rf xml/docbook-xsl-1.78.1 coverage/build`) so `git status` stays clean.
 - `xmlto` and `xmllint`. `xmlto` pulls in `xsltproc`. On Debian and Ubuntu, `xmllint` is in `libxml2-utils`, and that package is installed with `xmlto`. The postprocessing scripts call `xmllint` directly.
 - `regenerator` from npm (`npm install -g regenerator`). The build uses it for the ES5 transform of `assets/scripts/sance-next.js` while it assembles `cll.xml`.
 - Node.js 22 or later and npm for MathJax.
@@ -45,7 +45,7 @@ The build uses it to make sure that inline math stays with its attached text.
 Each comparison output folder holds `difference.html` and `difference_prefixed.html`, with ownership recorded outside the folder in `build/.cll-owned/<name>` (empty real output folders and legacy comparison folders whose top level holds only `.html` and `.pdf` regular files plus optional real `diff_old_xhtml_no_chunks/` and `diff_new_xhtml_no_chunks/` subfolders upgrade automatically; any other non-empty unrecorded or user-replaced folder — including an old `build/upstream-tree/` or an old `build/xhtml_no_chunks/` met by `scripts/diff_upstream` before a new build — is refused and must be moved or deleted once by hand).
 Set `CLL_PAGES_REF` to read the builder and `pages/versions.tsv` from another Git ref, or set `CLL_DIFF_TOOLS_DIR` to load the `docbook-diff*` files from a directory on disk.
 Automatic previous-release selection with `CLL_DIFF_TOOLS_DIR` also needs `site-versions.sh` and `versions.tsv` in that directory; otherwise set `CLL_PREVIOUS_SOURCE` and `CLL_PREVIOUS_LABEL` (for example `CLL_PREVIOUS_SOURCE=v1.3.7 CLL_PREVIOUS_LABEL=v1.3.7`).
-See `./scripts/diff_official --help` for the baseline and label overrides.
+See `./scripts/diff_official --help` for the baseline and label overrides (when passing `--builddir`, prefer a subfolder under `build/`, such as `build/preview`).
 It does not need Prince.
 
 The optional ConTeXt PDF has a [separate build guide](build-context.md).

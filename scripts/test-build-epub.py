@@ -14,6 +14,8 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 
+sys.dont_write_bytecode = True
+
 from safe_rmtree import safe_rmtree
 
 SOURCE = Path(__file__).resolve().parent.parent
@@ -91,7 +93,7 @@ class FontToolInstaller(unittest.TestCase):
 
     def check_tools(self):
         return subprocess.run(
-            [self.destination / 'bin/python', '-E', '-s', SOURCE / 'scripts/epub_fonts.py',
+            [self.destination / 'bin/python', '-B', '-E', '-s', SOURCE / 'scripts/epub_fonts.py',
              '--check-tools'],
             text=True, capture_output=True,
         )
@@ -180,7 +182,7 @@ class FontSubsets(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='cll-epub-empty-') as directory:
             subprocess.run([sys.executable, '-m', 'venv', '--without-pip', directory], check=True)
             result = subprocess.run(
-                [Path(directory) / 'bin/python', '-E', '-s', SOURCE / 'scripts/epub_fonts.py',
+                [Path(directory) / 'bin/python', '-B', '-E', '-s', SOURCE / 'scripts/epub_fonts.py',
                  directory, SOURCE],
                 text=True, capture_output=True,
             )

@@ -2,8 +2,11 @@
 """Unit tests for HTML class-token matching in scripts/check-pdf-page-breaks.py."""
 import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+
+sys.dont_write_bytecode = True
 
 import pymupdf
 

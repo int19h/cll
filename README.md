@@ -147,7 +147,7 @@ Known problems:
 | `dictionary/` | `all_words.xml`, the jbovlaste dictionary export that the glossary uses. If this file is missing or empty, the build downloads a new export. `cll_build -j` fetches a fresh export into that file. |
 | `official/` | Historical published builds of CLL 1.1 and of the upstream 1.2 versions. `official/gadri/` keeps the ratified text of the article reform. |
 | `orig/` | Files from the first edition, and the SVG source of the chapter 2 diagram |
-| `coverage/` | Small test books for the coverage mode of `cll_build` (`-c`). They predate the current asset layout, and no check runs them. |
+| `coverage/` | Small test books for the coverage mode of `cll_build` (`-c`), which builds into `build/coverage/`. They predate the current asset layout, and no check runs them. |
 | `docs/` | Contributor guides |
 
 The `pages` branch holds the DocBook comparison builder and the workflow that publishes the book site.
@@ -206,6 +206,8 @@ The launchers also run from scripts and CI.
 Each launcher mounts the checkout at its absolute host path and uses it as the working directory.
 The build directory is mounted at its absolute host path too.
 Both absolute and relative `build/` symlinks can point outside the checkout.
+By default, every build target, coverage run (`build/coverage/`), unpacked DocBook XSL tree (`build/xml/docbook-xsl-1.78.1/`), tool cache, and local comparison writes inside `build/` and nowhere else in the checkout.
+If you upgrade an older checkout that still has `xml/docbook-xsl-1.78.1/` or `coverage/build/` on disk, the build ignores those folders and keeps working; delete them once by hand (`rm -rf xml/docbook-xsl-1.78.1 coverage/build`) so `git status` stays clean.
 The resolved checkout and build directory paths must not contain whitespace.
 The launchers reject paths with whitespace before building an image because `scripts/Makefile` cannot use them.
 

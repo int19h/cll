@@ -19,7 +19,7 @@ if [ "$(realpath -m -- "$destination")" != "$destination" ]; then
   exit 1
 fi
 if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$pin" ] &&
-   "$font_python" -E -s "$scriptdir/epub_fonts.py" --check-tools 2>/dev/null; then
+   "$font_python" -B -E -s "$scriptdir/epub_fonts.py" --check-tools 2>/dev/null; then
   exit 0
 fi
 # The lock must stay outside the venv while venv clears and rebuilds it.
@@ -37,5 +37,5 @@ printf '%s  %s\n' 9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514
   PIP_CONFIG_FILE=/dev/null PYTHONPATH="$bootstrap" "$font_python" -s -m pip --isolated install \
     --require-hashes --only-binary=:all: -r "$requirements"
 )
-"$font_python" -E -s "$scriptdir/epub_fonts.py" --check-tools
+"$font_python" -B -E -s "$scriptdir/epub_fonts.py" --check-tools
 printf '%s\n' "$pin" > "$stamp"

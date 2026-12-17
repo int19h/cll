@@ -59,7 +59,8 @@ ENV CLL_MATHJAX_DIR=/opt/cll-mathjax
 
 COPY scripts/install-epub-font-tools.sh scripts/epub-font-requirements.txt scripts/epub_fonts.py /usr/local/src/
 RUN bash /usr/local/src/install-epub-font-tools.sh /opt/cll-epub-fonts
-ENV CLL_EPUB_FONT_PYTHON=/opt/cll-epub-fonts/bin/python
+ENV CLL_EPUB_FONT_PYTHON=/opt/cll-epub-fonts/bin/python \
+    PYTHONDONTWRITEBYTECODE=1
 
 WORKDIR /srv/cll
 

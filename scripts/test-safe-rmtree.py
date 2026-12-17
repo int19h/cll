@@ -6,9 +6,12 @@ Run: python3 scripts/test-safe-rmtree.py
 import contextlib
 import io
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.dont_write_bytecode = True
 
 from safe_rmtree import safe_rmtree
 

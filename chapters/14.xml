@@ -4231,14 +4231,18 @@
       <valsi>pu</valsi>
       cmavo in the two bridi-tails express the time of both actions with respect to the speaker: in the past. The
       <valsi>ba</valsi>
-      relates the two items to one another: the second item is later than the first item. The grammar does not permit omitting the
-      <valsi>bo</valsi>; if it were omitted, the
+      relates the two items to one another: the second item is later than the first item. We need
+      <valsi>bo</valsi>
+      here to keep
       <valsi>ba</valsi>
-      and the second
+      on the connective. Without it,
+      <valsi>ba</valsi>
+      takes
+      <valsi>mi</valsi>
+      as its sumti, leaving the buyer unstated. The second
       <valsi>pu</valsi>
-      would run together to form a compound tense
-      <valsi>bapu</valsi>
-      applying to the second bridi-tail only.
+      still applies to
+      <valsi valid="maybe">tervecnu</valsi>.
     </para>
     <para>
       <indexterm type="lojban-word"><primary xml:lang="en">A selma'o</primary><secondary>usage with BO</secondary>

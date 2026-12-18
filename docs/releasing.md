@@ -130,10 +130,3 @@ Keep build caches in the draft release `site-build-cache`.
 Do not publish that release.
 The workflow input `force_rebuild` bypasses the cache.
 It does not permit changes to published book files.
-
-## Historical upstream tools
-
-`scripts/update_official` maintains the old `official/` output and creates upstream date-based tags.
-`scripts/tar_official` packages that output for the historical lojban.org publication process.
-These scripts remain available for work on historical upstream outputs.
-This fork publishes through edition branches, version tags, draft releases, and the Pages deployment described above.

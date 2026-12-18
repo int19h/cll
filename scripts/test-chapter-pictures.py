@@ -33,8 +33,8 @@ class ChapterPictures(unittest.TestCase):
                       (ROOT / 'chapters/02.xml').read_text())
 
     def test_no_leftover_chapter_svg_sources(self):
-        self.assertTrue((ROOT / 'orig/chapter-2-diagram.svg').is_file())
-        leftover = sorted(p.name for p in (ROOT / 'orig').glob('chapter-*.svg')
+        self.assertTrue((ROOT / 'sources/art/chapter-2-diagram.svg').is_file())
+        leftover = sorted(p.name for p in (ROOT / 'sources/art').glob('chapter-*.svg')
                           if p.name != 'chapter-2-diagram.svg')
         self.assertEqual(leftover, [], leftover)
 

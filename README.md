@@ -1,6 +1,6 @@
 # The Contemporary Lojban Language
 
-<a href="https://github.com/user-attachments/assets/bf44c8a8-314b-4bef-a5fa-1c7d5c6fa488"><img align="right" height="150" alt="Contemporary Lojban Language book cover" src="https://github.com/user-attachments/assets/bf44c8a8-314b-4bef-a5fa-1c7d5c6fa488" /></a>
+<a href="assets/media/readme-cover.svg"><img align="right" height="150" alt="Contemporary Lojban Language book cover" src="assets/media/readme-cover.svg" /></a>
 
 This repository holds the source of *The Contemporary Lojban Language*, an updated edition of *The Complete Lojban Language* (CLL) by John Woldemar Cowan.
 The edition describes Lojban as it is used today, and it marks the authority of each rule that changed after the first edition.

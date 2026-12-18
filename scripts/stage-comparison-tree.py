@@ -35,7 +35,7 @@ STAGE_ROOTS = (
     'scripts',
     'xml',
 )
-QUIET_SKIP_TOP = {'.git', 'build', 'official', 'orig', 'epub', 'coverage'}
+QUIET_SKIP_TOP = {'.git', 'build', 'sources', 'epub', 'coverage'}
 REQUIRED_SINGLE_FILES = {'.env', 'cll_build', 'scripts/Makefile', 'dictionary/all_words.xml'}
 TOOLS_FILES = (
     'docbook-diff.py',

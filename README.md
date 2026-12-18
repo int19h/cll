@@ -1,6 +1,6 @@
 # The Contemporary Lojban Language
 
-<a href="https://github.com/user-attachments/assets/bf44c8a8-314b-4bef-a5fa-1c7d5c6fa488"><img align="right" height="150" alt="Contemporary Lojban Language book cover" src="https://github.com/user-attachments/assets/bf44c8a8-314b-4bef-a5fa-1c7d5c6fa488" /></a>
+<a href="assets/media/readme-cover.svg"><img align="right" height="150" alt="Contemporary Lojban Language book cover" src="assets/media/readme-cover.svg" /></a>
 
 This repository holds the source of *The Contemporary Lojban Language*, an updated edition of *The Complete Lojban Language* (CLL) by John Woldemar Cowan.
 The edition describes Lojban as it is used today, and it marks the authority of each rule that changed after the first edition.
@@ -146,8 +146,7 @@ Known problems:
 | `typst/` | The Typst page layout, `book.typ` |
 | `epub/` | ePub templates. EPUBCheck is installed by `scripts/install-epubcheck.sh` |
 | `dictionary/` | `all_words.xml`, the jbovlaste dictionary export that the glossary uses. If this file is missing or empty, the build downloads a new export. `cll_build -j` fetches a fresh export into that file. |
-| `official/` | Historical published builds of CLL 1.1 and of the upstream 1.2 versions. `official/gadri/` keeps the ratified text of the article reform. |
-| `orig/` | Files from the first edition, and the SVG source of the chapter 2 diagram |
+| `sources/` | `sources/gadri/` keeps the ratified text of the article reform, and `sources/art/` holds the SVG source of the chapter 2 diagram |
 | `coverage/` | Small test books for the coverage mode of `cll_build` (`-c`), which builds into `build/coverage/`. They predate the current asset layout, and no check runs them. |
 | `docs/` | Contributor guides |
 

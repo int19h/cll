@@ -87,7 +87,7 @@ Match CLL's voice: instructional, driven by examples, and lightly wry. Preserve 
 
 Use "group (traditionally called mass)" for `gunma`. Use `cmevla` for the word class of names. Choose example articles according to the editorial decisions above.
 
-Give each changed rule a status marker. Include the change in the "Changes from the first edition" appendix. Do not claim community preferences or usage frequency without evidence that supports the exact claim.
+Give each changed rule a status marker. Include the change in the "Changes from the first edition" appendix. Do not claim community preferences or usage frequency without evidence that supports the exact claim. State a researched usage claim plainly in the book, and keep the corpus, counts, and method in the issue or pull request.
 
 Make sure that every Lojban example agrees with the relevant grammar and meaning. Use parser, morphology, semantics, and dictionary tools as appropriate. Investigate suspicious examples with a parser. Make sure that each gloss matches the example's meaning. Label intentionally invalid examples.
 

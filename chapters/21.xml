@@ -1,6 +1,6 @@
 <chapter xml:id="chapter-grammars">
   <title><anchor xml:id="c21" />Formal grammars</title>
-  <mediaobject xml:id="chapter-grammars-picture">    <textobject>      <phrase>A man in a top hat, bow tie, and formal jacket with a pocket handkerchief holds a short black-and-white wand.</phrase>    </textobject>
+  <mediaobject xml:id="chapter-grammars-picture">    <textobject>      <phrase>A man wears a top hat, a bow tie, and a formal jacket with a pocket handkerchief. He grips a black stick with a pale-topped knob, like the head of a cane.</phrase>    </textobject>
     <imageobject>
       <imagedata fileref="assets/media/chapter-grammars.png" />
     </imageobject>

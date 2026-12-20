@@ -147,7 +147,7 @@ class DocBookGfmTest < Minitest::Test
     assert_includes text, "`.i.ai`\n\n`[ʔi ʔaj]`\n\n> Ee! Eye!"
     assert_includes text, "`.iseci'i`\n\n`.i se ci'i`"
     assert_includes text, "`mamtypatfu`\n\nfrom `mamta patfu`\n\n**“mother father”**"
-    assert_includes text, "`zbasai`\n\n`zba + sai`\n\n$(1000 \\ast 6) - 3 = 5997$"
+    assert_includes text, "`zbasai`\n\n`zba + sai`\n\n$`(1000 \\ast 6) - 3 = 5997`$"
   end
 
   def test_lojbanization
@@ -207,10 +207,32 @@ class DocBookGfmTest < Minitest::Test
       <mmlmath><mrow><mn>3</mn><mo>&#x2062;</mo><mi>x</mi><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><mi>y</mi></mrow></mmlmath></example>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, 'The sign `$` ends a price, and $x_3 = 1$ is math.'
-    assert_includes text, 'Inline $3x$, $-1$, $35\%$, $3{:}22{:}40$, $300{,}000{,}000 = 3 \times 10 \mathbin{\text{^}} 8$, $\tan(\pi/2) = \infty$, $2 \mathbin{?} 2 \neq 5$, and $2\text{ rats} + 2\text{ rabbits}$ here.'
-    assert_includes text, '| ${\vert}a{\vert}$ |'
+    assert_includes text, 'The sign `$` ends a price, and $`x_3 = 1`$ is math.'
+    assert_includes text, 'Inline $`3x`$, $`-1`$, $`35\%`$, $`3{:}22{:}40`$, $`300{,}000{,}000 = 3 \times 10 \mathbin{\char94} 8`$, $`\tan(\pi/2) = \infty`$, $`2 \mathbin{?} 2 \neq 5`$, and $`2\text{ rats} + 2\text{ rabbits}`$ here.'
+    assert_includes text, '| $`{\vert}a{\vert}`$ |'
     assert_includes text, "```math\n3x + 2y\n```"
+  end
+
+  def test_github_inline_math_delimiters_and_supported_tex
+    body = <<~XML
+      <example xml:id="e1"><title><anchor xml:id="c1e1d1" /></title>
+      <interlinear-gloss><jbo>me'o re su'i re</jbo><gloss>the-expression two plus two</gloss>
+      <natlang><quote><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn></mrow></mmlinlinemath></quote></natlang></interlinear-gloss></example>
+      <example xml:id="e2"><title><anchor xml:id="c1e1d2" /></title>
+      <interlinear-gloss><jbo>li ci mu ce'i</jbo><gloss>the-number three five percent</gloss>
+      <natlang><mmlinlinemath><mrow><mn>35</mn><mo>%</mo></mrow></mmlinlinemath></natlang></interlinear-gloss></example>
+      <example xml:id="e3"><title><anchor xml:id="c1e1d3" /></title>
+      <interlinear-gloss><jbo>li ma'o sumji</jbo><gloss>the-number [operator] sum</gloss>
+      <natlang><mmlinlinemath><mrow><mi>sum</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>)</mo></mrow><mo>=</mo><mn>6</mn></mrow></mmlinlinemath></natlang></interlinear-gloss></example>
+      <para>Power <mmlinlinemath><msup><mn>10</mn><mn>8</mn></msup></mmlinlinemath> versus infix <mmlinlinemath><mrow><mn>10</mn><mo form="infix">^</mo><mn>8</mn></mrow></mmlinlinemath>.</para>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, '> “$`2 + 2`$”'
+    assert_includes text, '> $`35\%`$'
+    assert_includes text, '> $`\mathrm{sum}(1,2,3) = 6`$'
+    assert_includes text, 'Power $`10^8`$ versus infix $`10 \mathbin{\char94} 8`$.'
+    refute_includes text, '\operatorname'
+    refute_includes text, '\text{^}'
   end
 
   def test_chapter_two_diagram_is_text
@@ -397,9 +419,9 @@ class DocBookGfmTest < Minitest::Test
     out = convert("<chapter xml:id=\"chapter-test\"><title><anchor xml:id=\"c1\" />Testing</title>" \
       '<section xml:id="section-one"><title><anchor xml:id="c1s1" />First section</title>' + body)
     text = out['01.md']
-    assert_includes text, 'Text $x_n$ and $.1010_2 \mathbin{\mathrm{x}} 2^{110_2}$ here.'
+    assert_includes text, 'Text $`x_n`$ and $`.1010_2 \mathbin{\mathrm{x}} 2^{110_2}`$ here.'
     assert_includes text, 'name<sub>number</sub> = bnf-expression.'
-    assert_includes out['glossary.md'], '**`cinctu`** ${ci}_1$ teaches.'
+    assert_includes out['glossary.md'], '**`cinctu`** $`{ci}_1`$ teaches.'
   end
 
   # Round-3 regressions (review R2.1-R2.4).

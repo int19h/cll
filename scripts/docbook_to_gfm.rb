@@ -522,9 +522,7 @@ class DocBookGfm
       if name == 'math' && node.ancestors.any? { |a| a.name == 'glossary' }
         glossary_math(node, tex)
       else
-        recorded = "$#{tex}$"
-        @manifest['inline_math'] << recorded
-        recorded
+        inline_math_span(node, tex)
       end
     when 'foreignphrase'
       render_language_span(node, ctx)
@@ -814,7 +812,6 @@ end
       when '∞' then '\\infty'
       when 'ℵ' then '\\aleph'
       when 'tan' then '\\tan'
-      when 'sum' then '\\operatorname{sum}'
       else
         v.length > 1 && v.match?(/\A[A-Za-z]+\z/) ? "\\mathrm{#{v}}" : v
       end
@@ -835,7 +832,7 @@ end
       when '∗', '*' then ' \\ast '
       when 'x' then ' \\mathbin{\\mathrm{x}} '
       when '?' then ' \\mathbin{?} '
-      when '^' then ' \\mathbin{\\text{^}} '
+      when '^' then ' \\mathbin{\\char94} '
       when ':' then node['lspace'] == '0' ? '{:}' : ' : '
       when '%' then '\\%'
       when '|' then '{\\vert}'
@@ -872,7 +869,7 @@ end
     end
   end
 
-  def glossary_math(node, _tex)
+  def glossary_math(node, tex)
     # Simple x<sub>1</sub>-shaped slots become Unicode; anything needing
     # grouping stays TeX.
     msub = node.name == 'math' ? node.at_xpath('./msub') : nil
@@ -882,8 +879,15 @@ end
       s = plain(script)
       return "#{b}#{sub_digits(s)}" if b.length == 1 && simple_script?(s)
     end
-    tex = mathml_tex(node)
-    recorded = "$#{tex.strip}$"
+    inline_math_span(node, tex)
+  end
+
+  def inline_math_span(node, tex)
+    fail_at(node, 'empty inline TeX formula') if tex.empty?
+    if tex.include?('`') || tex.include?("\n")
+      fail_at(node, "inline TeX contains a backtick or newline: #{tex.inspect}")
+    end
+    recorded = "$`#{tex}`$"
     @manifest['inline_math'] << recorded
     recorded
   end

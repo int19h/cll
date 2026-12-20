@@ -9,3 +9,10 @@
   text-indent: 0;
   white-space: nowrap;
 }
+
+@media screen {
+  div.equation,
+  div.informalequation {
+    overflow-x: auto;
+  }
+}

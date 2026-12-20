@@ -25,6 +25,9 @@ No browser, GitHub API, or network check of external sites is involved.
 `scripts/docbook_to_gfm.rb` converts the merged source (`cll.xml`), which still carries validity flags and the original example children, and reads index terms from the preprocessed DocBook, which carries the generated word terms.
 It resolves every source ID to one lowercase anchor per structural object before case folding, because some mixed-case example IDs differ only in case.
 Interlinear glosses become pipe tables padded so their columns line up in the raw file, with Lojban in asterisks and the literal gloss in plain text; other italics use underscores, so the raw text keeps the two apart.
+An example made only of natural-language paragraphs renders them as block quotes, like the translation of a Lojban example; place-structure lines stay plain.
+The §2.1 diagram prints its source text alternative (Unicode box drawing) in a `text` fence instead of the picture.
+Each chapter picture is a centered HTML `img` whose `width` the converter computes from the PNG size, so it fits the HTML edition's limits (60% of GitHub's column, at most 350 pixels tall) without CSS.
 `scripts/gfm-zbalermorna.py` renders each distinct Zbalermorna string to a white-backed PNG with the book's Crisa font, and `scripts/gfm-assets.py` copies the chapter pictures, giving transparent ones a white backing.
 Status notes use `scripts/status_labels.rb`, and gloss cells come from `table_row_by_words` in `scripts/gloss-cells.rb`, the same helpers the other formats use.
 
@@ -40,5 +43,5 @@ bash scripts/build-gfm.sh
 ```
 
 The Ruby fixtures compare small inputs byte for byte.
-`scripts/check-gfm.py` runs as part of the build and checks links, fragments, anchor names, heading slugs, label counts, bare dollar signs, table widths, gloss alignment, and the generated chapter 21 cross-reference, parsing each file with `cmarkgfm` when it is available.
+`scripts/check-gfm.py` runs as part of the build and checks links, fragments, anchor names, heading slugs, label counts, bare dollar signs, table widths, gloss alignment, and the generated chapter 21 cross-reference, parsing each file with `cmarkgfm` (required).
 The whole-book-validation CI job runs all of this and uploads `build/gfm/` as the short-lived `cll-gfm` artifact.

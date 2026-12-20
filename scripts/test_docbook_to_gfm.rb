@@ -215,12 +215,12 @@ class DocBookGfmTest < Minitest::Test
     body = <<~XML
       <mediaobject><textobject><phrase>
             bridi
-            ______|______
+            ┌─────┴─────┐
             John       Sam
       </phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-2-diagram.svg.png" /></imageobject></mediaobject>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, "```text\nbridi\n______|______\nJohn       Sam\n```"
+    assert_includes text, "```text\nbridi\n┌─────┴─────┐\nJohn       Sam\n```"
     refute_includes text, 'chapter-2-diagram'
   end
 
@@ -432,6 +432,43 @@ class DocBookGfmTest < Minitest::Test
     text = convert(chapter(body))['01.md']
     assert_includes text, 'The era of _Homo sapiens_ is short, and _kanji_ is a script.'
     refute_includes text, '__'
+  end
+
+  def test_english_only_example_is_quoted_but_place_lines_are_not
+    body = <<~XML
+      <example xml:id="e1"><title><anchor xml:id="c1e1d1" /></title>
+      <para>John gives Sam the book.</para></example>
+      <example xml:id="e2"><title><anchor xml:id="c1e1d2" /></title>
+      <para>The chair is not brown.</para><para>Correct. The chair is wooden.</para></example>
+      <example xml:id="e3"><title><anchor xml:id="c1e1d3" /></title>
+      <para><place>x1</place> talks to <place>x2</place></para></example>
+      <example xml:id="e4"><title><anchor xml:id="c1e1d4" /></title>
+      <para>karce: ka1 is a car carrying ka2 propelled by ka3</para></example>
+      <example xml:id="e5"><title><anchor xml:id="c1e1d5" /></title>
+      <interlinear-gloss><jbo>.pav.</jbo><natlang>the One</natlang></interlinear-gloss>
+      <para>from the cmavo <valsi>pa</valsi>, meaning <quote>one</quote></para></example>
+      <example xml:id="e6"><title><anchor xml:id="c1e1d6" /></title>
+      <para><valsi>flalu</valsi>: f1 is a law specifying f2</para><para>by lawgiver f5</para></example>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, "**Example 1.1** <a name=\"c1e1d1\"></a>\n\n> John gives Sam the book."
+    assert_includes text, "> The chair is not brown.\n\n> Correct. The chair is wooden."
+    assert_includes text, "\nx₁ talks to x₂\n"
+    refute_includes text, '> x₁ talks'
+    assert_includes text, "\nkarce: ka1 is a car carrying ka2 propelled by ka3\n"
+    assert_includes text, "\nfrom the cmavo *pa*, meaning “one”\n"
+    refute_includes text, '> from the cmavo'
+    assert_includes text, "*flalu*: f1 is a law specifying f2\n\nby lawgiver f5"
+    refute_includes text, '> by lawgiver'
+  end
+
+  def test_chapter_picture_is_centered_html_with_computed_width
+    body = <<~XML
+      <mediaobject xml:id="chapter-test-picture"><textobject><phrase>The "tour" picture</phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject></mediaobject>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, '<p align="center"><img src="assets/media/chapter-tour.png" alt="The &quot;tour&quot; picture" width="331"></p>'
+    refute_includes text, '![The'
   end
 
   def test_coverage_rejects_unknown_role_and_table_child

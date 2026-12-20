@@ -1429,10 +1429,41 @@ end
     if id && emit_anchor?(@current_file, id.downcase)
       anchor = anchor_tag(id.downcase)
     end
-    ["#{anchor}![#{escape_label(alt)}](#{fileref})"]
+    # GitHub has no CSS, so each picture carries the HTML edition's
+    # limits (60% of GitHub's column = 528px, at most 350px tall) as an
+    # explicit centered width.
+    width = picture_display_width(node, fileref)
+    escaped_alt = alt.gsub('&', '&amp;').gsub('"', '&quot;').gsub('<', '&lt;').gsub('>', '&gt;')
+    ["#{anchor}<p align=\"center\"><img src=\"#{fileref}\" alt=\"#{escaped_alt}\" width=\"#{width}\"></p>"]
+  end
+
+  def picture_display_width(node, fileref)
+    fail_at(node, "referenced picture is missing: #{fileref}") unless File.file?(fileref)
+    header = File.binread(fileref, 24)
+    unless header&.bytesize == 24 && header[0, 8] == "\x89PNG\r\n\x1A\n".b
+      fail_at(node, "referenced picture is not a PNG: #{fileref}")
+    end
+    natural_width, natural_height = header[16, 8].unpack('N2')
+    [natural_width, 528, 350.0 * natural_width / natural_height].min.round
   end
 
   # ---------- examples ----------
+
+  # An example made only of natural-language paragraphs quotes them,
+  # like the translation of a Lojban example. A paragraph qualifies when
+  # it carries no place, definition, pattern, math, or block markup and
+  # is not a place-structure line (a literal place token such as ka1).
+  # The example converts as a whole or not at all, and examples with a
+  # visible title are left alone.
+  def natlang_sentence_para?(para)
+    return false if role?(para, 'status-note')
+    return false if para['lang'] && para['lang'] != 'en'
+    descendants = para.xpath('.//*').map(&:name)
+    return false if (descendants & %w[place definition grammar-template]).any?
+    return false if (descendants & BLOCK_CHILDREN).any?
+    return false if (descendants & %w[dbinlinemath mmlinlinemath math]).any?
+    plain(para).scan(/\b[a-z]{1,3}\d+\b/).empty?
+  end
 
   def render_example(node, ctx)
     flush = []
@@ -1441,17 +1472,26 @@ end
     name = anchor['id'].downcase
     blocks << "**Example #{@numbers[node.path]}** #{anchor_tag(name)}"
     title = node.at_xpath('./title')
+    visible_title = ''
     if title
       copy = title.dup
       copy.xpath('.//anchor | .//indexterm').remove
-      visible = clean_inline(inline_children(copy, ctx))
-      blocks << visible unless visible.empty?
+      visible_title = clean_inline(inline_children(copy, ctx))
+      blocks << visible_title unless visible_title.empty?
     end
+    content = node.element_children.reject { |child| child.name == 'title' }
+    quote_paras = visible_title.empty? && content.any? &&
+                  content.all? { |child| child.name == 'para' && natlang_sentence_para?(child) }
     saved = @pending_alignment
     @pending_alignment = nil
-    node.element_children.each do |child|
-      next if child.name == 'title'
-      blocks.concat(render_block(child, ctx))
+    content.each do |child|
+      if quote_paras
+        render_para(child, ctx).each do |block|
+          blocks << block.lines.map { |line| "> #{line.chomp}" }.join("\n")
+        end
+      else
+        blocks.concat(render_block(child, ctx))
+      end
     end
     flush_gloss(blocks)
     @pending_alignment = saved

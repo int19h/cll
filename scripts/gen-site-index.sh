@@ -9,6 +9,10 @@
 # the page of past versions. /latest/ selects a final release only. If no
 # final release exists, the generator writes the pages without a /latest/
 # redirect.
+#
+# The start page's text describes the newest release, and a release that
+# changes what a format offers must update pages/index.html in the same
+# change.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -364,14 +368,16 @@ def build_start_page():
             ""
         )
         if online_href:
+            cover_label = f"Read version {esc(latest)} online"
             cover_html = (
-                f'    <a class="cover" href="{esc(online_href)}" title="Read online">\n'
+                f'    <a class="cover" href="{esc(online_href)}" aria-label="{cover_label}" title="{cover_label}">\n'
                 f"{COVER_IMG}\n"
                 f"    </a>"
             )
         elif non_empty(vdir / "index.html"):
+            cover_label = f"Version {esc(latest)}"
             cover_html = (
-                f'    <a class="cover" href="{esc(latest)}/">\n'
+                f'    <a class="cover" href="{esc(latest)}/" aria-label="{cover_label}" title="{cover_label}">\n'
                 f"{COVER_IMG}\n"
                 f"    </a>"
             )

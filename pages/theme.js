@@ -13,6 +13,22 @@
   const buttons = menu.querySelectorAll('button[data-theme-choice]');
   const icons = toggle.querySelectorAll('[data-theme-icon]');
 
+  function apply(choice) {
+    if (choice === 'light' || choice === 'dark') {
+      root.dataset.theme = choice;
+    } else {
+      delete root.dataset.theme;
+    }
+  }
+
+  function restore() {
+    try {
+      apply(localStorage.getItem(key));
+    } catch {
+      // The page can still follow the system or accept a choice for this visit.
+    }
+  }
+
   function show() {
     const choice = root.dataset.theme || 'automatic';
     for (const button of buttons) {
@@ -24,11 +40,7 @@
   for (const button of buttons) {
     button.addEventListener('click', () => {
       const choice = button.dataset.themeChoice;
-      if (choice === 'light' || choice === 'dark') {
-        root.dataset.theme = choice;
-      } else {
-        delete root.dataset.theme;
-      }
+      apply(choice);
       show();
       try {
         if (choice === 'automatic') {
@@ -46,6 +58,13 @@
 
   menu.addEventListener('toggle', event => {
     toggle.toggleAttribute('data-open', event.newState === 'open');
+  });
+
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      restore();
+      show();
+    }
   });
 
   show();

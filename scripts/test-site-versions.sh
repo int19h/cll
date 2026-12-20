@@ -767,6 +767,8 @@ gen_index "$s" >/dev/null
 eq "no latest redirect when no final exists" no "$([ -e "$s/latest" ] && echo yes || echo no)"
 eq "only prereleases gives an empty final index" 1 "$(grep -c 'No final releases are available' "$s/index.html")"
 eq "only prereleases gives an empty past-versions page" 1 "$(grep -c 'No final releases are available' "$s/versions/index.html")"
+eq "unlinked cover keeps descriptive alt text without link wrapper" "div yes" \
+  "$(ruby -rnokogiri -e 'd=Nokogiri::HTML5(File.read(ARGV[0])); c=d.at_css(".cover"); puts "#{c&.name} #{c&.at_css("img")&.[]("alt")&.start_with?("The cover of the book:") ? "yes" : "no"}"' "$s/index.html")"
 check_html "prerelease-only site pages" "$s/index.html" "$s/versions/index.html"
 fails_with "explicit latest rejects RC without a final" gen_index "$s" 1.3.6-rc2
 
@@ -881,6 +883,9 @@ ver = Nokogiri::HTML5(ver_raw)
 end
 
 raise "wrong version heading" unless idx.at_css('.release b')&.text == 'Version 1.5.0'
+cover_link = idx.at_css('a.cover')
+raise "linked cover needs short aria-label" unless cover_link&.[]('aria-label') == 'Read version 1.5.0 online'
+raise "linked cover img must keep cover description" unless cover_link.at_css('img')&.[]('alt')&.start_with?('The cover of the book:')
 raise "wrong credits" unless idx.at_css('.credits')&.text == 'by John Woldemar Cowan, revised by the Lojban community'
 raise "wrong notice" unless idx.at_css('.notice')&.text == '(not a Logical Language Group publication)'
 raise "wrong release notes link" unless idx.at_css('.release a')&.[]('href') == 'https://github.com/someone/fork/releases/tag/v1.5.0'

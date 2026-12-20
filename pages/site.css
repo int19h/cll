@@ -58,7 +58,7 @@
     --rule: light-dark(#d9d7d2, #3d3c39);
     --panel: light-dark(#ffffff, #262624);
     --panel-edge: light-dark(#8c8c8c, #6a6864);
-    --tint: light-dark(rgba(11, 72, 107, 0.08), rgba(136, 189, 220, 0.14));
+    --tint: light-dark(rgba(11, 72, 107, 0.08), rgba(136, 189, 220, 0.10));
     --leaf: light-dark(#2b6907, #8fcf68);
     --cover-edge: light-dark(transparent, rgba(255, 255, 255, 0.16));
     --cover-shade: light-dark(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55));
@@ -68,6 +68,8 @@
 }
 
 * { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
@@ -312,6 +314,7 @@ h1 {
   border-color: var(--leaf);
   background: var(--tint);
 }
+.tile:hover .size { color: var(--text); }
 .tile .name {
   font-size: 1.4rem;
   font-weight: bold;
@@ -490,8 +493,9 @@ code {
 
 /* ---- Narrow windows ------------------------------------------------ */
 
-@media (max-width: 52rem) {
-  /* The cover stands beside the title, so that the buttons come early. */
+@media (max-width: 60rem) {
+  /* The cover stands beside the title, so that the buttons come early and
+     every tile label fits clear of its icon. */
   .book {
     grid-template-columns: minmax(5.5rem, 30%) minmax(0, 1fr);
     grid-template-areas: "cover titles" "actions actions";
@@ -503,6 +507,9 @@ code {
   h1 { font-size: clamp(1.6rem, 0.6rem + 5vw, 2.6rem); }
   .credits { margin-top: 0.6rem; font-size: 1.05rem; }
   .notice { font-size: 0.95rem; }
+}
+
+@media (max-width: 52rem) {
   .format { grid-template-columns: minmax(0, 1fr); }
 
   .versions, .versions tbody, .versions tr, .versions td { display: block; }
@@ -520,7 +527,7 @@ code {
   }
 }
 
-@media (max-width: 36rem) {
+@media (max-width: 38rem) {
   .tiles .tile, .tiles.one .tile, .tiles.two .tile, .tiles .tile.first { grid-column: 1 / -1; }
 }
 

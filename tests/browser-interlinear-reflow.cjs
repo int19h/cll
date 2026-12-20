@@ -846,8 +846,9 @@ async function layout(browser, engine, files, options, report) {
           const first = page.locator('.ix').first();
           if (await first.count()) {
             const tree = await first.ariaSnapshot();
-            const row = epub ? /^  - rowgroup:?\n    - row/m : /^  - row/m;
-            const cell = epub ? /^      - cell/m : /^    - cell/m;
+            // A name with ": " in it puts the line in quotes: - 'row "A: mi"'.
+            const row = epub ? /^  - rowgroup:?\n    - '?row/m : /^  - '?row/m;
+            const cell = epub ? /^      - '?cell/m : /^    - '?cell/m;
             if (!/^- table/.test(tree) || !row.test(tree) || !cell.test(tree))
               faults.push('the first example is not a table of rows of cells:\n' + tree);
           }

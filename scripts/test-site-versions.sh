@@ -395,7 +395,7 @@ eq "checks the published comparison pages on cache hits" \
 assembled="$t/assembled"
 mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"
-bash "$here/gen-site-index.sh" "$assembled" >/dev/null
+GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
   'Read or download version 1.3.5.'
 expect_preview "$assembled/1.3.6-rc1/index.html" 'The Contemporary Lojban Language, version 1.3.6-rc1' \
@@ -406,7 +406,7 @@ eq "assembly preserves the unassembled version page" yes \
   "$(cmp -s "$warm/1.3.5/index.html" "$w/out/1.3.5/index.html" && echo yes || echo no)"
 eq "assembly changes only the version page head" yes \
   "$(sed '/^<meta /d' "$assembled/1.3.5/index.html" | cmp -s "$warm/1.3.5/index.html" - && echo yes || echo no)"
-bash "$here/gen-site-index.sh" "$assembled" >/dev/null
+GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
   'Read or download version 1.3.5.'
 # Edition labels do not depend on publication tags. Reject bad metadata
@@ -723,11 +723,22 @@ eq "a missing tag writes no release" "" "$(cat "$w/log/gh" 2>/dev/null || true)"
 w=$main_w
 
 # --- gen-site-index.sh
+eq "landing generator and templates contain no hardcoded int19h" "0 0 0" \
+  "$(grep -c 'int19h' "$here/gen-site-index.sh" || true) $(grep -c 'int19h' "$here/../pages/index.html" || true) $(grep -c 'int19h' "$here/../pages/versions.html" || true)"
+
 landing_desc='A new edition of The Complete Lojban Language, the reference grammar of Lojban, brought up to date with the language as people speak and write it today. Read it online, or download it as a PDF or an ePub.'
 versions_desc='Every release of The Contemporary Lojban Language, with its files and its comparison pages.'
 
+gen_index() {
+  env -u GITHUB_SERVER_URL GITHUB_REPOSITORY=someone/fork bash "$here/gen-site-index.sh" "$@"
+}
+
 s="$t/site"; mkdir -p "$s"/{1.3.5,1.3.6-rc1,1.3.6-rc2,1.3.6,notaversion}
-bash "$here/gen-site-index.sh" "$s" >/dev/null
+fails_with "gen-site-index.sh requires GITHUB_REPOSITORY" env -u GITHUB_REPOSITORY bash "$here/gen-site-index.sh" "$s"
+GITHUB_SERVER_URL="https://git.example.test/" GITHUB_REPOSITORY=someone/fork bash "$here/gen-site-index.sh" "$s" >/dev/null
+eq "custom GITHUB_SERVER_URL reaches both pages without double slash" "yes yes 0" \
+  "$(grep -Fq 'href="https://git.example.test/someone/fork/issues"' "$s/index.html" && echo yes || echo no) $(grep -Fq 'href="https://git.example.test/someone/fork/releases"' "$s/versions/index.html" && echo yes || echo no) $(grep -c 'github\.com\|int19h' "$s/index.html" "$s/versions/index.html" | awk -F: '{sum+=$2} END{print sum+0}')"
+gen_index "$s" >/dev/null
 expect_landing_preview "$s/index.html" 'The Contemporary Lojban Language' "$landing_desc"
 expect_landing_preview "$s/versions/index.html" 'Past versions of The Contemporary Lojban Language' "$versions_desc"
 check_html "initial stub site pages" "$s/index.html" "$s/versions/index.html" "$s/latest/index.html"
@@ -744,7 +755,7 @@ eq "latest canonical link points to the final release" 1 \
 eq "latest fallback link points to the final release" 1 \
   "$(grep -Fc '<a href="../1.3.6/">version 1.3.6</a>' "$s/latest/index.html" || true)"
 "$here/safe-rm-tree.sh" --root "$s" "$s/1.3.6"
-bash "$here/gen-site-index.sh" "$s" >/dev/null
+gen_index "$s" >/dev/null
 eq "latest skips prereleases" 'url=../1.3.5/' "$(grep -o 'url=[^"]*' "$s/latest/index.html")"
 expect_preview "$s/latest/index.html" 'The Contemporary Lojban Language, latest release' \
   'Read or download the latest release (1.3.5).'
@@ -752,12 +763,12 @@ eq "single final release leaves no rows in past versions" 1 \
   "$(grep -Fc 'There are no earlier releases yet.' "$s/versions/index.html")"
 check_html "single-final site pages" "$s/index.html" "$s/versions/index.html" "$s/latest/index.html"
 "$here/safe-rm-tree.sh" --root "$s" "$s/1.3.5"
-bash "$here/gen-site-index.sh" "$s" >/dev/null
+gen_index "$s" >/dev/null
 eq "no latest redirect when no final exists" no "$([ -e "$s/latest" ] && echo yes || echo no)"
 eq "only prereleases gives an empty final index" 1 "$(grep -c 'No final releases are available' "$s/index.html")"
 eq "only prereleases gives an empty past-versions page" 1 "$(grep -c 'No final releases are available' "$s/versions/index.html")"
 check_html "prerelease-only site pages" "$s/index.html" "$s/versions/index.html"
-fails_with "explicit latest rejects RC without a final" bash "$here/gen-site-index.sh" "$s" 1.3.6-rc2
+fails_with "explicit latest rejects RC without a final" gen_index "$s" 1.3.6-rc2
 
 # Empty fields must not shift later columns. The final row can omit LF.
 printf '1.4\tedition/1.4\t\n1.5\tedition/1.5' > "$t/empty.tsv"
@@ -777,8 +788,8 @@ eq "published mismatch writes nothing, including cache" "" "$(cat "$w/log/gh")"
 rm "$w/rel/v1.3.6-rc1/extra.txt"
 
 mkdir -p "$s/1.3.5"
-fails_with "explicit latest cannot select RC when final exists" bash "$here/gen-site-index.sh" "$s" 1.3.6-rc2
-fails_with "explicit latest must exist" bash "$here/gen-site-index.sh" "$s" 9.9
+fails_with "explicit latest cannot select RC when final exists" gen_index "$s" 1.3.6-rc2
+fails_with "explicit latest must exist" gen_index "$s" 9.9
 
 # --- Full fixture tests for gen-site-index.sh:
 # 1. Partial-format newest release (1.3.7: html,epub,pdf,pdf-weasyprint;
@@ -805,11 +816,21 @@ eq "site.css reuses the newest version book fonts without copying fonts/" "yes n
   "$(grep -Fq '1.5.0/xhtml_section_chunks/assets/fonts/linux-libertine/LinLibertine_R.otf' "$full/site.css" && echo yes || echo no) $([ -e "$full/fonts" ] && echo yes || echo no)"
 eq "theme.js uses the book cll-theme key" 1 "$(grep -Fc "'cll-theme'" "$full/theme.js")"
 
-# Partial-formats fixture checks (1.3.7 newest, no markdown, no extra ePubs).
+# Partial-formats fixture checks (1.3.7 newest, no markdown, no extra ePubs, fork repo someone/fork).
 ruby -rnokogiri - "$partial" <<'RUBY'
 site = ARGV[0]
-idx = Nokogiri::HTML5(File.read("#{site}/index.html"))
-ver = Nokogiri::HTML5(File.read("#{site}/versions/index.html"))
+idx_raw = File.read("#{site}/index.html")
+ver_raw = File.read("#{site}/versions/index.html")
+raise "int19h leaked into partial fixture pages" if idx_raw.include?('int19h') || ver_raw.include?('int19h')
+idx = Nokogiri::HTML5(idx_raw)
+ver = Nokogiri::HTML5(ver_raw)
+
+[idx, ver].each do |doc|
+  ext = doc.css('a[href^="http"]').map { |a| a['href'] }
+  raise "expected external links on partial page" if ext.empty?
+  bad = ext.reject { |h| h.start_with?('https://github.com/someone/fork') }
+  raise "unexpected external links on partial page: #{bad.inspect}" unless bad.empty?
+end
 
 raise "wrong version heading" unless idx.at_css('.release b')&.text == 'Version 1.3.7'
 read_tiles = idx.css('#read + .tiles a.tile')
@@ -843,20 +864,44 @@ raise "oldest version must not show diff_from_previous" if oldest_hrefs.any? { |
 RUBY
 echo "ok   partial-formats fixture omits absent and unlisted formats"
 
-# All-formats fixture checks (1.5.0 newest with markdown, epub-ruby, epub-tables).
+# All-formats fixture checks (1.5.0 newest with markdown, epub-ruby, epub-tables, fork repo someone/fork).
 ruby -rnokogiri - "$full" <<'RUBY'
 site = ARGV[0]
-idx = Nokogiri::HTML5(File.read("#{site}/index.html"))
-ver = Nokogiri::HTML5(File.read("#{site}/versions/index.html"))
+idx_raw = File.read("#{site}/index.html")
+ver_raw = File.read("#{site}/versions/index.html")
+raise "int19h leaked into full fixture pages" if idx_raw.include?('int19h') || ver_raw.include?('int19h')
+idx = Nokogiri::HTML5(idx_raw)
+ver = Nokogiri::HTML5(ver_raw)
+
+[idx, ver].each do |doc|
+  ext = doc.css('a[href^="http"]').map { |a| a['href'] }
+  raise "expected external links on full page" if ext.empty?
+  bad = ext.reject { |h| h.start_with?('https://github.com/someone/fork') }
+  raise "unexpected external links on full page: #{bad.inspect}" unless bad.empty?
+end
 
 raise "wrong version heading" unless idx.at_css('.release b')&.text == 'Version 1.5.0'
 raise "wrong credits" unless idx.at_css('.credits')&.text == 'by John Woldemar Cowan, revised by the Lojban community'
 raise "wrong notice" unless idx.at_css('.notice')&.text == '(not a Logical Language Group publication)'
+raise "wrong release notes link" unless idx.at_css('.release a')&.[]('href') == 'https://github.com/someone/fork/releases/tag/v1.5.0'
+raise "wrong top-bar repo link" unless idx.at_css('nav.bar a[title="Source on GitHub"]')&.[]('href') == 'https://github.com/someone/fork'
+raise "wrong footer links" unless idx.css('footer.foot nav a').map { |a| a['href'] } == [
+  'versions/',
+  'https://github.com/someone/fork',
+  'https://github.com/someone/fork/issues'
+]
+raise "wrong versions top-bar repo link" unless ver.at_css('nav.bar a[title="Source on GitHub"]')&.[]('href') == 'https://github.com/someone/fork'
+raise "wrong versions footer links" unless ver.css('footer.foot nav a').map { |a| a['href'] } == [
+  '../',
+  'https://github.com/someone/fork/releases',
+  'https://github.com/someone/fork',
+  'https://github.com/someone/fork/issues'
+]
 
 read_tiles = idx.css('#read + .tiles a.tile')
 raise "expected 2 read tiles" unless read_tiles.map { |a| a['href'] } == [
   '1.5.0/xhtml_section_chunks/index.html',
-  'https://github.com/int19h/cll/tree/markdown/v1.5.0'
+  'https://github.com/someone/fork/tree/markdown/v1.5.0'
 ]
 raise "two-button read row must keep 4+2 'tiles' class" unless idx.at_css('#read + .tiles')['class'] == 'tiles'
 raise "first read tile must have class 'tile first'" unless read_tiles.first['class'] == 'tile first'
@@ -877,14 +922,14 @@ file_hrefs = idx.css('section.format ul.files a').map { |a| a['href'] }
 expected_hrefs = [
   '1.5.0/xhtml_section_chunks/index.html',
   '1.5.0/xhtml_no_chunks/index.html',
-  'https://github.com/int19h/cll/releases/download/v1.5.0/cll-1.5.0-html.tar.gz',
+  'https://github.com/someone/fork/releases/download/v1.5.0/cll-1.5.0-html.tar.gz',
   '1.5.0/cll.epub',
   '1.5.0/cll-ruby.epub',
   '1.5.0/cll-tables.epub',
   '1.5.0/cll.pdf',
   '1.5.0/cll-weasyprint.pdf',
-  'https://github.com/int19h/cll/tree/markdown/v1.5.0',
-  'https://github.com/int19h/cll/archive/refs/tags/markdown/v1.5.0.zip'
+  'https://github.com/someone/fork/tree/markdown/v1.5.0',
+  'https://github.com/someone/fork/archive/refs/tags/markdown/v1.5.0.zip'
 ]
 raise "unexpected detail links: #{file_hrefs.inspect}" unless file_hrefs == expected_hrefs
 

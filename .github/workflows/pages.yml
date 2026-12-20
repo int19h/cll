@@ -157,6 +157,8 @@ jobs:
 
       - name: Generate landing pages
         env:
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           SITE_RELEASES_JSON: ${{ runner.temp }}/cll-site-releases.json
         run: bash scripts/gen-site-index.sh build/_site
 

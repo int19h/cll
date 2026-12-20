@@ -17,6 +17,9 @@ root="$(cd "$here/.." && pwd)"
 
 site="${1:?usage: gen-site-index.sh <site-dir> [latest-version]}"
 latest="${2-}"
+repo="${GITHUB_REPOSITORY:?}"
+server_url="${GITHUB_SERVER_URL:-https://github.com}"
+export REPO_URL="${server_url%/}/$repo"
 
 env_file="${SITE_ENV_FILE:-$root/.env}"
 read_var() {
@@ -218,7 +221,7 @@ meta_path = Path(sys.argv[4])
 files_path = Path(sys.argv[5])
 releases_json_path = sys.argv[6]
 
-REPO_URL = "https://github.com/int19h/cll"
+REPO_URL = os.environ["REPO_URL"]
 MONTHS = [
     "", "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
@@ -646,6 +649,7 @@ def build_start_page():
     out = (templates / "index.html").read_text(encoding="utf-8")
     for key, val in (
         ("{{TITLE}}", esc(title)),
+        ("{{REPO_URL}}", esc(REPO_URL)),
         ("{{DESCRIPTION}}", esc(description)),
         ("{{AUTHOR}}", esc(author)),
         ("{{REVISER}}", esc(reviser)),
@@ -773,6 +777,7 @@ def build_versions_page():
     out = (templates / "versions.html").read_text(encoding="utf-8")
     for key, val in (
         ("{{TITLE}}", esc(title)),
+        ("{{REPO_URL}}", esc(REPO_URL)),
         ("{{VERSIONS_DESCRIPTION}}", esc(versions_desc)),
         ("{{VERSIONS_ABOUT}}", about_html),
         ("{{VERSIONS_BODY}}", versions_body),

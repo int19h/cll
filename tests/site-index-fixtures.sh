@@ -89,8 +89,18 @@ populate_version "$out/partial/site" 1.3.6-rc1 no cll.pdf=6500000
 populate_version "$out/partial/site" 1.3.5 no \
   cll.pdf=4020445 cll.epub=19710698 cll-weasyprint.pdf=6500000
 
-SITE_VERSIONS_TSV="$out/partial/versions.tsv" SITE_GIT_DIR="$git_repo" \
-  bash "$root/scripts/gen-site-index.sh" "$out/partial/site" >/dev/null
+fixture_repo="${SITE_FIXTURE_REPOSITORY:-someone/fork}"
+run_gen_index() { # <script> <tsv> <site-dir>
+  if [ -n "${SITE_FIXTURE_SERVER_URL:-}" ]; then
+    GITHUB_SERVER_URL="$SITE_FIXTURE_SERVER_URL" GITHUB_REPOSITORY="$fixture_repo" \
+      SITE_VERSIONS_TSV="$2" SITE_GIT_DIR="$git_repo" bash "$1" "$3" >/dev/null
+  else
+    env -u GITHUB_SERVER_URL GITHUB_REPOSITORY="$fixture_repo" \
+      SITE_VERSIONS_TSV="$2" SITE_GIT_DIR="$git_repo" bash "$1" "$3" >/dev/null
+  fi
+}
+
+run_gen_index "$root/scripts/gen-site-index.sh" "$out/partial/versions.tsv" "$out/partial/site"
 
 # --- 2. All-formats fixture (with a sandboxed site-versions.sh that registers
 #        epub-ruby, epub-tables, and markdown as issues #443 and #569 do).
@@ -147,5 +157,4 @@ for old in 1.3.5 1.3.4 1.3.3 1.3.2; do
   populate_version "$out/full/site" "$old" no cll.pdf=4000000 cll.epub=20000000
 done
 
-SITE_VERSIONS_TSV="$out/full/versions.tsv" SITE_GIT_DIR="$git_repo" \
-  bash "$out/full/repo/scripts/gen-site-index.sh" "$out/full/site" >/dev/null
+run_gen_index "$out/full/repo/scripts/gen-site-index.sh" "$out/full/versions.tsv" "$out/full/site"

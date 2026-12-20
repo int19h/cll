@@ -126,6 +126,7 @@ SKIP_ROLES = {
     'hangul',
     'logical-vowel',
     'display-none',
+    'text-diagram',
 }
 
 # Chapter 21 formal grammar rule lists (PEG, EBNF, cross-reference table).
@@ -190,6 +191,7 @@ BLOCK_BOUNDARY_ELEMENTS = {
     'attitudinal-scale',
     'footnote',
     'blockquote',
+    'textobject',
 }
 
 LINE_BREAK_ELEMENTS = {'sbr', 'br'}
@@ -366,7 +368,15 @@ def extract_english_stream(raw, path):
     root_children = parse_xml_tree(raw, path)
     chunks = []
 
-    def walk(node, lang='en', in_example=False, index_type=None, in_grammar_21=False, skip=False):
+    def walk(
+        node,
+        lang='en',
+        in_example=False,
+        index_type=None,
+        in_grammar_21=False,
+        in_textobject=False,
+        skip=False,
+    ):
         tag = node['tag']
         attrs = node['attrs']
         roles = set(attrs.get('role', '').split())
@@ -375,6 +385,8 @@ def extract_english_stream(raw, path):
 
         if xid in GRAMMAR_RULE_SECTIONS:
             in_grammar_21 = True
+        if tag == 'textobject':
+            in_textobject = True
 
         # Index terms are checked even when anchored inside <example>.
         if tag == 'indexterm':
@@ -428,6 +440,14 @@ def extract_english_stream(raw, path):
             if isinstance(child, tuple):
                 cline, ctext = child
                 if not in_example and is_english_lang(lang):
+                    if in_textobject and '"' in ctext:
+                        # Plain-text <textobject> descriptions cannot carry inline
+                        # Lojban markup; quoted captions transcribe verbatim image text.
+                        ctext = re.sub(
+                            r'"[^"\n]+"',
+                            lambda m: QUOTE_OPEN + (' ' * (len(m.group(0)) - 2)) + QUOTE_CLOSE,
+                            ctext,
+                        )
                     chunks.append((cline, ctext))
             else:
                 walk(
@@ -436,6 +456,7 @@ def extract_english_stream(raw, path):
                     in_example=in_example,
                     index_type=index_type,
                     in_grammar_21=in_grammar_21,
+                    in_textobject=in_textobject,
                     skip=now_skip,
                 )
 

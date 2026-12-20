@@ -101,12 +101,16 @@ for word in $TITLE; do
     grep -qF ">$word " "$tmp/cover.svg" || bad "the cover does not show the word $word of the title"
 done
 
-# Pin the code points of the fixed Zbalermorna cover title.
-python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not show the expected Zbalermorna title in Vrude"
+# Pin the code points of the fixed Zbalermorna cover title (Untitled1 is Drakono),
+# and check the baselines and font sizes of the multi-line cover blocks.
+python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
 import sys
 import xml.etree.ElementTree as ET
 
-title, = ET.parse(sys.argv[1]).findall('.//{*}text[@font-family="Vrude"]')
+root = ET.parse(sys.argv[1]).getroot()
+groups = [child for child in root if child.tag.endswith('}g')]
+assert len(groups) == 4, len(groups)
+title, = root.findall('.//{*}text[@font-family="Untitled1"]')
 expected = (
     0xED84, 0xEDA1, 0x0020,
     0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
@@ -114,6 +118,75 @@ expected = (
 )
 assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
 assert tuple(map(ord, title.text)) == expected
+english_lines = groups[1].findall('.//{*}text')
+assert len(english_lines) >= 1
+assert [float(node.get('font-size')) for node in english_lines] == [150.0] * len(english_lines)
+assert [float(node.get('y')) for node in english_lines] == [180.0 * i for i in range(len(english_lines))]
+credit_lines = groups[2].findall('.//{*}text')
+assert [(float(node.get('y')), float(node.get('font-size'))) for node in credit_lines] == [
+    (0.0, 80.0), (110.0, 90.0), (230.0, 70.0),
+]
+PYTHON
+
+# 6. Each social preview is well-formed SVG of the expected size and shows the Zbalermorna title.
+for spec in "social:1200:1200:1" "social-640:640:640:1" "social-wide:1280:640:2"; do
+  IFS=: read -r mode width height lines <<<"$spec"
+  svg="$tmp/$mode.svg"
+  ruby scripts/epub_branding.rb "$mode" >"$svg"
+  python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$svg" ||
+    bad "the generated $mode preview is not well-formed XML"
+  python3 - "$svg" "$mode" "$width" "$height" "$lines" <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
+import sys
+import xml.etree.ElementTree as ET
+
+path, mode, expected_w, expected_h, expected_lines = sys.argv[1:]
+root = ET.parse(path).getroot()
+assert root.tag == '{http://www.w3.org/2000/svg}svg'
+assert root.get('width') == expected_w and root.get('height') == expected_h
+assert root.get('viewBox') == f'0 0 {expected_w} {expected_h}'
+ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
+assert len(ids) == len(set(ids)), ids
+texts = root.findall('.//{*}text')
+assert len(texts) == int(expected_lines), len(texts)
+titles = root.findall('.//{*}text[@font-family="Untitled1"]')
+assert len(titles) == int(expected_lines)
+for node in titles:
+    assert node.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
+assert [float(node.get('font-size')) for node in titles] == [147.0] * int(expected_lines)
+assert [float(node.get('x')) for node in titles] == [float(expected_w) / 2.0] * int(expected_lines)
+if mode == 'social-wide':
+    assert [float(node.get('y')) for node in titles] == [0.0, 165.0]
+    tspans = titles[0].findall('{*}tspan')
+    assert len(tspans) == 1 and float(tspans[0].get('dx')) == -22.05
+else:
+    assert [float(node.get('y')) for node in titles] == [0.0]
+expected = (
+    0xED84, 0xEDA1, 0x0020,
+    0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
+    0xED96, 0xED90, 0xEDA3, 0xED90, 0xEDA9,
+)
+joined = ' '.join(''.join(node.itertext()) for node in titles)
+assert tuple(map(ord, joined)) == expected
+PYTHON
+done
+
+# 7. The committed README cover is well-formed outlined SVG with its transparent right strip.
+python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' assets/media/readme-cover.svg ||
+  bad "assets/media/readme-cover.svg is not well-formed XML"
+python3 - assets/media/readme-cover.svg <<'PYTHON' || bad "assets/media/readme-cover.svg is not an outlined 432x600 README cover"
+import pathlib
+import sys
+import xml.etree.ElementTree as ET
+
+path = pathlib.Path(sys.argv[1])
+text = path.read_text(encoding='utf-8')
+for forbidden in ('Linux Libertine', 'Untitled1', 'Drakono', 'font-family'):
+    assert forbidden not in text, forbidden
+root = ET.fromstring(text)
+assert root.tag == '{http://www.w3.org/2000/svg}svg'
+assert root.get('width') == '432' and root.get('height') == '600'
+assert root.get('viewBox') == '0 0 1800 2500'
+assert root.findall('.//{*}text') == []
 PYTHON
 
 if [ "$fail" = 0 ]; then

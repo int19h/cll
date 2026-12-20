@@ -284,7 +284,7 @@ class SingleOutputFolderTests(unittest.TestCase):
             'assets/fonts/linux-libertine/LinLibertine_RB.otf',
             'assets/fonts/linux-libertine/LinLibertine_RBI.otf',
             'assets/fonts/libertinus-math/LibertinusMath-Regular.otf',
-            'assets/fonts/vrude/vrude-regular.otf',
+            'assets/fonts/drakono/unicode-drakono.otf',
             'assets/media/logo.png',
         ):
             p = repo / rel

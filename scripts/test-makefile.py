@@ -567,9 +567,11 @@ print('xmlto fixture')
     def test_epub_cover_depends_on_each_libertine_face(self):
         cover = self.build / 'epub-cover.png'
         self.touch_output(cover)
-        for face in ('R', 'RB', 'RI', 'RBI'):
-            with self.subTest(face=face):
-                output = self.make('-n', f'-Wassets/fonts/linux-libertine/LinLibertine_{face}.otf', cover)
+        fonts = [*(f'assets/fonts/linux-libertine/LinLibertine_{face}.otf' for face in ('R', 'RB', 'RI', 'RBI')),
+                 'assets/fonts/drakono/unicode-drakono.otf']
+        for font in fonts:
+            with self.subTest(font=font):
+                output = self.make('-n', f'-W{font}', cover)
                 self.assertIn(' --cover', output)
 
     def test_clean_keeps_the_epubcheck_install(self):

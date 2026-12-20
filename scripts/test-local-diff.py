@@ -84,11 +84,11 @@ def stage_checkout_skeleton(dest: Path) -> None:
         rel_dir = Path(dirpath).relative_to(ROOT / 'assets' / 'fonts')
         target_dir = fonts_dest / rel_dir
         target_dir.mkdir(parents=True, exist_ok=True)
-        if 'vrude' in rel_dir.parts:
+        if 'drakono' in rel_dir.parts:
             continue
         for fname in filenames:
             os.symlink(Path(dirpath) / fname, target_dir / fname)
-    (fonts_dest / 'vrude').mkdir(parents=True, exist_ok=True)
+    (fonts_dest / 'drakono').mkdir(parents=True, exist_ok=True)
     media_dest = assets_dest / 'media'
     media_dest.mkdir()
     for item in (ROOT / 'assets' / 'media').iterdir():

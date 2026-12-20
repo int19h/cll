@@ -171,7 +171,7 @@ Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs`
 - `htmlparse`: each EPUB page parsed as XHTML and as HTML gives the same layout.
 - `overlay`: each word card that opens from a cell paints above every cell, on an online page.
 - `krwidth`: on an EPUB page in the Kindle emulation, each table shows at least as much cell text in its first view as with the base form of the cell `td.kr` (one no-break space, no padding class).
-- `ruby`: on a page of the ruby ePub for Kindle, each ruby paragraph stays inside the text column, and each gloss stands over its word.
+- `ruby`: on a page of the ruby ePub for Kindle, each ruby paragraph stays inside the text column, and each gloss stands over its word. A ruby pair cannot break, so the default text sizes are 100% and 125%. At a larger size, a long word or gloss can run past a narrow column.
 
 The test exits with status 1 and lists the faults if a check fails. The `word-cards-browser` CI job builds the fixture chapter `tests/fixtures/interlinear-reflow-chapter.xml` and runs these commands in Chromium and WebKit. `build/epub` is the main ePub, which joins split examples as the online HTML does. `build/epub-tables` is the table ePub, which keeps each printed line of an example a table of its own. `build/epub-ruby` is the ruby ePub, which turns most examples into Lojban words with ruby, each gloss over its word. Its other examples stay tables, and the layout test checks them. With `--a11y`, the layout test checks that the joined example of the fixture lists the whole Lojban row first, on each page outside an `epub-tables` folder.
 

@@ -211,6 +211,23 @@ def table_rows(node):
                 yield from (row for row in child if row.tag.endswith('}tr'))
 
 
+def ruby_rows(paragraph):
+    """The rows of a ruby paragraph of the ruby ePub for Kindle (p.exr), in
+    the form of a table: the words, with each ruby text (rt) removed, as the
+    Lojban row, and the ruby texts as the cells of the gloss row."""
+    tag = paragraph.tag[:-1]
+    source = ET.Element(tag + 'tr', {'class': 'jbo', 'lang': 'jbo'})
+    words = ET.SubElement(source, tag + 'td')
+    words.append(deepcopy(paragraph))
+    for ruby in [node for node in words.iter() if node.tag.endswith('}ruby')]:
+        for gloss in [node for node in ruby if node.tag.endswith('}rt')]:
+            ruby.remove(gloss)
+    row = ET.Element(tag + 'tr', {'class': 'gloss', 'lang': 'en'})
+    for gloss in (node for node in paragraph.iter() if node.tag.endswith('}rt')):
+        ET.SubElement(row, tag + 'td').append(deepcopy(gloss))
+    return source, row
+
+
 def parallel_rows(root):
     """Pair a gloss with its table's source and a translation with its source group."""
     for parent in root.iter():
@@ -224,6 +241,13 @@ def parallel_rows(root):
             translation_source = None
             if 'informaltable' in classes(child):
                 translation_source = previous_source
+            # A ruby paragraph of the ruby ePub stands in the wrapper of its
+            # example, as the table does in the other outputs.
+            if 'informaltable' in classes(child):
+                for paragraph in (node for node in child.iter() if node.tag.endswith('}p') and 'exr' in classes(node)):
+                    if any(node.tag.endswith('}rt') for node in paragraph.iter()):
+                        source, row = ruby_rows(paragraph)
+                        yield source, row, 'gloss'
             for row in table_rows(child):
                 roles = row_roles(row)
                 if 'jbo' in roles or ('para' in roles and any('jbophrase' in classes(p) for p in row.iter())):
@@ -294,7 +318,7 @@ def english_row_citations(root, name, failures):
                     if value not in cited:
                         continue
                     count += attribute == 'lang'
-                    location = (name, f'row {numbers[row]}', attribute, value)
+                    location = (name, f'row {numbers.get(row, "of a ruby paragraph")}', attribute, value)
                     if not span_has_language(text, languages, *match.span(match.lastindex), 'jbo'):
                         failures.add((*location, 'citation did not inherit jbo'))
                     if pattern is TRANSLATED_QUOTE and (languages[match.start()] != 'en'
@@ -411,6 +435,18 @@ def normalized_runs(node, inherited, attribute):
     for child in tuple(node):
         if {'title', 'example-title'}.intersection(classes(child)):
             node.remove(child)
+    # In the ruby ePub for Kindle, each gloss is the ruby text (rt) of its
+    # word. The test moves the ruby texts of a paragraph to its end: the
+    # words, then the glosses, as in a table (the Lojban row, then the
+    # gloss row), before the rows of full width after the paragraph.
+    if any(child.tag.endswith('}rt') for child in node.iter()):
+        node = deepcopy(node)
+        for paragraph in [child for child in node.iter() if 'exr' in classes(child)]:
+            for ruby in [child for child in paragraph.iter() if child.tag.endswith('}ruby')]:
+                for gloss in [child for child in ruby if child.tag.endswith('}rt')]:
+                    ruby.remove(gloss)
+                    gloss.tail = None
+                    paragraph.append(gloss)
     runs = []
     for text, lang in text_runs(node, inherited, attribute):
         value = ' '.join(text.split())

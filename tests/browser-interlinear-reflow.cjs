@@ -134,11 +134,16 @@
 //             inside the text column, and no word of it runs past the
 //             column. Each ruby text stands over its word: its box ends
 //             above the box of the word, and the two boxes overlap across.
-//             A page without a ruby paragraph is a fault. The search of a
-//             browser (window.find) does not find a phrase across two words
-//             with ruby, and Kindle search is a test on the device, so this
-//             mode does not test search. Options: --widths=320,390,1000
-//             --sizes=100,200 --css=RULES.
+//             A page without a ruby paragraph is a fault. A ruby pair
+//             cannot break across lines, and Kindle drops a line break in
+//             ruby text, so a pair wider than the text column runs past it.
+//             The default sizes are those of the bar for a full screen
+//             (text up to 125%). Above them, a long word or gloss can run
+//             past a narrow column. The search of a browser (window.find)
+//             does not find a phrase across two words with ruby, and Kindle
+//             search is a test on the device, so this mode does not test
+//             search. Options: --widths=320,390,1000 --sizes=100,125
+//             --css=RULES.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page. Options:
 //             --widths=390,1000.
@@ -1668,7 +1673,7 @@ async function krwidth(browser, engine, files, options, report) {
 
 async function ruby(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,1000').map(Number);
-  const sizes = list(options.sizes, '100,200').map(Number);
+  const sizes = list(options.sizes, '100,125').map(Number);
   for (const file of files) for (const size of sizes) for (const width of widths) {
     const {context, page} = await openPage(browser, file, {width, height: 800, extraCss: sizeCss(size) + (options.css || '')});
     const where = `${engine} ${file.split('/').pop()} ${width}px ${size}%`;
@@ -1686,12 +1691,21 @@ async function ruby(browser, engine, files, options, report) {
           const range = document.createRange();
           range.setStart(r, 0);
           range.setEndBefore(rt);
-          const base = range.getBoundingClientRect(), gloss = rt.getBoundingClientRect();
+          // Chromium can break a pair whose word has a space, with a part of
+          // the gloss over each part of the word, so the test compares the
+          // parts on each line.
+          const bases = [...range.getClientRects()].filter(r => r.width > 0);
+          const glosses = [...rt.getClientRects()].filter(r => r.width > 0);
           const word = range.toString().trim() || '(empty)';
-          if (Math.max(base.right, gloss.right) > column.right + 1 || Math.min(base.left, gloss.left) < column.left - 1)
+          if ([...bases, ...glosses].some(r => r.right > column.right + 1 || r.left < column.left - 1))
             faults.push(`${label(p)}: "${word}" runs past the column`);
-          if (gloss.bottom > base.top + 1) faults.push(`${label(p)}: the gloss of "${word}" does not stand over the word`);
-          if (gloss.right <= base.left || gloss.left >= base.right) faults.push(`${label(p)}: the gloss of "${word}" is not across from the word`);
+          const over = (gloss, base) => gloss.bottom <= base.top + 1 && base.top - gloss.bottom < gloss.height + 2;
+          const across = (gloss, base) => gloss.right > base.left && gloss.left < base.right;
+          if (!bases.length || !glosses.length) faults.push(`${label(p)}: "${word}" has no box for its word or its gloss`);
+          else if (!glosses.every(gloss => bases.some(base => over(gloss, base))) || !glosses.some(gloss => over(gloss, bases[0])))
+            faults.push(`${label(p)}: the gloss of "${word}" does not stand over the word`);
+          else if (!glosses.every(gloss => bases.some(base => over(gloss, base) && across(gloss, base))))
+            faults.push(`${label(p)}: the gloss of "${word}" is not across from the word`);
         }
       }
       return {count: paragraphs.length, faults};

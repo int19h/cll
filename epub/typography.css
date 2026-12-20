@@ -111,3 +111,8 @@ body.epub .book > .titlepage h2.reviser-credit {
 .book > .titlepage .release-date {
   white-space: nowrap;
 }
+
+div.equation,
+div.informalequation {
+  overflow-x: auto;
+}

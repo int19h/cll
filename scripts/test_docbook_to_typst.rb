@@ -143,6 +143,19 @@ class DocBookTypstTest < Minitest::Test
     assert_raises(RuntimeError) { convert('<chapter><title>Math</title><para><math><mn>#eval</mn></math></para></chapter>') }
   end
 
+  def test_extended_mathml_tokens_and_mtext
+    source = convert(<<~XML)
+      <chapter><title>Math</title><para>
+        <inlineequation><math><mrow><mn>1,234,567</mn><mo>≠</mo><mn>.022</mn><mo>∗</mo><msub><mi>ℵ</mi><mn>0</mn></msub></mrow></math></inlineequation>
+        <inlineequation><math><mrow><mi>tan</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>π</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></math></inlineequation>
+        <inlineequation><math><mrow><mn>3</mn><mo lspace="0" rspace="0">:</mo><mn>22</mn><mo form="infix">?</mo><mi>φ</mi><mo>=</mo><mn>2</mn><mtext>&#xA0;rats</mtext></mrow></math></inlineequation>
+      </para></chapter>
+    XML
+    assert_includes source, '$upright("1,234,567") eq.not upright(".022") ast.op attach(aleph, b: 0)$'
+    assert_includes source, '$upright("tan") upright("(") pi upright("/") 2 upright(")") = oo$'
+    assert_includes source, '$3 class("normal", ":") 22 class("binary", "?") phi.alt = 2 upright(" rats")$'
+  end
+
   def test_glossary_subscripts_keep_the_whole_base
     source = convert('<chapter><title>Math</title><para><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>c</mi><mi>i</mi></mrow><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>2</mn></msub><msub><mrow/><mn>3</mn></msub></math></para></chapter>')
     assert_includes source, '$attach(c i, b: 1) = attach(x, b: 2) attach(#[], b: 3)$'
@@ -266,7 +279,7 @@ class DocBookTypstTest < Minitest::Test
   def test_native_compilation_with_outline_links_and_indexes
     executable = ENV['TYPST']
     skip 'Set TYPST to run the native compilation test.' unless executable
-    source = convert('<chapter id="c"><title><anchor id="alias"/>A chapter</title><section id="s"><title>Section</title><para><indexterm type="general"><primary>fraction</primary></indexterm><xref linkend="alias"/> <inlineequation><math><mfrac><mn>2</mn><mn>7</mn></mfrac></math></inlineequation></para><para role="status-note" condition="status:de-facto;also:historical;date:2015-08-08">Usage note prose.</para><para role="status-note">Bare note.</para><para>Ordinary <phrase role="status-mark" condition="status:de-facto">accepted by parsers</phrase> here.</para></section></chapter>')
+    source = convert('<chapter id="c"><title><anchor id="alias"/>A chapter</title><section id="s"><title>Section</title><para><indexterm type="general"><primary>fraction</primary></indexterm><xref linkend="alias"/> <inlineequation><math><mfrac><mn>2</mn><mn>7</mn></mfrac></math></inlineequation> <inlineequation><math><mrow><mn>1,234</mn><mo>≠</mo><mn>3</mn><mo lspace="0" rspace="0">:</mo><mn>22</mn><mo form="infix">?</mo><msub><mi>ℵ</mi><mn>0</mn></msub><mo>∗</mo><mi>φ</mi><mo>+</mo><mn>2</mn><mtext>&#xA0;rats</mtext><mo>=</mo><mi>∞</mi></mrow></math></inlineequation></para><para role="status-note" condition="status:de-facto;also:historical;date:2015-08-08">Usage note prose.</para><para role="status-note">Bare note.</para><para>Ordinary <phrase role="status-mark" condition="status:de-facto">accepted by parsers</phrase> here.</para></section></chapter>')
     Dir.mktmpdir('compile-', TMP) do |dir|
       File.write(File.join(dir, 'cll.typ'), source)
       FileUtils.cp(File.expand_path('../typst/book.typ', __dir__), dir)

@@ -986,14 +986,7 @@
       <interlinear-gloss>
         <jbo>li xy.boixipa du li xy.boixire su'i xy.boixici</jbo>
         <gloss>The-number x-sub-1 equals the-number x-sub-2 plus x-sub-3</gloss>
-        <dbmath>
-          x
-          <subscript>1</subscript>
-          = x
-          <subscript>2</subscript>
-          + x
-          <subscript>3</subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="noindent">

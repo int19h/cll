@@ -141,13 +141,13 @@ class DocBookGfmTest < Minitest::Test
       <gloss><quote>mother father</quote></gloss></lujvo-making></example>
       <example xml:id="e4"><title><anchor xml:id="c1e1d4" /></title>
       <lujvo-making><jbo>zbasai</jbo><rafsi>zba + sai</rafsi>
-      <score><dbinlinemath>(1000 * 6) - 3 = 5997</dbinlinemath></score></lujvo-making></example>
+      <score><mmlinlinemath><mrow><mrow><mo>(</mo><mn>1000</mn><mo>∗</mo><mn>6</mn><mo>)</mo></mrow><mo>−</mo><mn>3</mn><mo>=</mo><mn>5997</mn></mrow></mmlinlinemath></score></lujvo-making></example>
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, "`.i.ai`\n\n`[ʔi ʔaj]`\n\n> Ee! Eye!"
     assert_includes text, "`.iseci'i`\n\n`.i se ci'i`"
     assert_includes text, "`mamtypatfu`\n\nfrom `mamta patfu`\n\n**“mother father”**"
-    assert_includes text, "`zbasai`\n\n`zba + sai`\n\n`(1000 * 6) - 3 = 5997`"
+    assert_includes text, "`zbasai`\n\n`zba + sai`\n\n$`(1000 \\ast 6) - 3 = 5997`$"
   end
 
   def test_lojbanization
@@ -200,15 +200,39 @@ class DocBookGfmTest < Minitest::Test
 
   def test_math_paths_and_literal_dollar
     body = <<~XML
-      <para>The sign $ ends a price, and <dbinlinemath>x<subscript>3</subscript> = 1</dbinlinemath> is text.</para>
-      <para>Inline <mmlinlinemath><mrow><mn>3</mn><mo>&#x2062;</mo><mi>x</mi></mrow></mmlinlinemath> here.</para>
+      <para>The sign $ ends a price, and <mmlinlinemath><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn></mrow></mmlinlinemath> is math.</para>
+      <para>Inline <mmlinlinemath><mrow><mn>3</mn><mo>&#x2062;</mo><mi>x</mi></mrow></mmlinlinemath>, <mmlinlinemath><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1</mn></mrow></mmlinlinemath>, <mmlinlinemath><mrow><mn>35</mn><mo>%</mo></mrow></mmlinlinemath>, <mmlinlinemath><mrow><mn>3</mn><mo lspace="0" rspace="0">:</mo><mn>22</mn><mo lspace="0" rspace="0">:</mo><mn>40</mn></mrow></mmlinlinemath>, <mmlinlinemath><mrow><mn>300,000,000</mn><mo>=</mo><mn>3</mn><mo>×</mo><mn>10</mn><mo form="infix">^</mo><mn>8</mn></mrow></mmlinlinemath>, <mmlinlinemath><mrow><mi>tan</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>π</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></mmlinlinemath>, <mmlinlinemath><mrow><mn>2</mn><mo form="infix" lspace="0.2222em" rspace="0.2222em">?</mo><mn>2</mn><mo>≠</mo><mn>5</mn></mrow></mmlinlinemath>, and <mmlinlinemath><mrow><mn>2</mn><mtext>&#xA0;rats</mtext><mo>+</mo><mn>2</mn><mtext>&#xA0;rabbits</mtext></mrow></mmlinlinemath> here.</para>
+      <informaltable><tr><td><mmlinlinemath><mrow><mo>|</mo><mi>a</mi><mo>|</mo></mrow></mmlinlinemath></td></tr></informaltable>
       <example xml:id="e1"><title><anchor xml:id="c1e1d1" /></title>
       <mmlmath><mrow><mn>3</mn><mo>&#x2062;</mo><mi>x</mi><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><mi>y</mi></mrow></mmlmath></example>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, 'The sign `$` ends a price, and `x₃ = 1` is text.'
-    assert_includes text, 'Inline $3x$ here.'
+    assert_includes text, 'The sign `$` ends a price, and $`x_3 = 1`$ is math.'
+    assert_includes text, 'Inline $`3x`$, $`-1`$, $`35\%`$, $`3{:}22{:}40`$, $`300{,}000{,}000 = 3 \times 10 \mathbin{\char94} 8`$, $`\tan(\pi/2) = \infty`$, $`2 \mathbin{?} 2 \neq 5`$, and $`2\text{ rats} + 2\text{ rabbits}`$ here.'
+    assert_includes text, '| $`{\vert}a{\vert}`$ |'
     assert_includes text, "```math\n3x + 2y\n```"
+  end
+
+  def test_github_inline_math_delimiters_and_supported_tex
+    body = <<~XML
+      <example xml:id="e1"><title><anchor xml:id="c1e1d1" /></title>
+      <interlinear-gloss><jbo>me'o re su'i re</jbo><gloss>the-expression two plus two</gloss>
+      <natlang><quote><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn></mrow></mmlinlinemath></quote></natlang></interlinear-gloss></example>
+      <example xml:id="e2"><title><anchor xml:id="c1e1d2" /></title>
+      <interlinear-gloss><jbo>li ci mu ce'i</jbo><gloss>the-number three five percent</gloss>
+      <natlang><mmlinlinemath><mrow><mn>35</mn><mo>%</mo></mrow></mmlinlinemath></natlang></interlinear-gloss></example>
+      <example xml:id="e3"><title><anchor xml:id="c1e1d3" /></title>
+      <interlinear-gloss><jbo>li ma'o sumji</jbo><gloss>the-number [operator] sum</gloss>
+      <natlang><mmlinlinemath><mrow><mi>sum</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>)</mo></mrow><mo>=</mo><mn>6</mn></mrow></mmlinlinemath></natlang></interlinear-gloss></example>
+      <para>Power <mmlinlinemath><msup><mn>10</mn><mn>8</mn></msup></mmlinlinemath> versus infix <mmlinlinemath><mrow><mn>10</mn><mo form="infix">^</mo><mn>8</mn></mrow></mmlinlinemath>.</para>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, '> “$`2 + 2`$”'
+    assert_includes text, '> $`35\%`$'
+    assert_includes text, '> $`\mathrm{sum}(1,2,3) = 6`$'
+    assert_includes text, 'Power $`10^8`$ versus infix $`10 \mathbin{\char94} 8`$.'
+    refute_includes text, '\operatorname'
+    refute_includes text, '\text{^}'
   end
 
   def test_text_diagram_role_selects_drawing_and_not_filename
@@ -415,9 +439,9 @@ class DocBookGfmTest < Minitest::Test
     assert_includes text, '> The city of New--York'
   end
 
-  def test_f6_textual_math_html_and_compound_mathml_base
+  def test_f6_inline_mathml_scripts_and_compound_mathml_base
     body = <<~XML
-      <para>Text <dbinlinemath>x<subscript>n</subscript></dbinlinemath> and <dbinlinemath>.1010<subscript>2</subscript> x 2<superscript>110<subscript>2</subscript></superscript></dbinlinemath> here.</para>
+      <para>Text <mmlinlinemath><msub><mi>x</mi><mi>n</mi></msub></mmlinlinemath> and <mmlinlinemath><mrow><msub><mn>.1010</mn><mn>2</mn></msub><mo>x</mo><msup><mn>2</mn><msub><mn>110</mn><mn>2</mn></msub></msup></mrow></mmlinlinemath> here.</para>
       <para>The form is name
       <subscript>number</subscript> = bnf-expression.</para>
       </section></chapter>
@@ -430,11 +454,9 @@ class DocBookGfmTest < Minitest::Test
     out = convert("<chapter xml:id=\"chapter-test\"><title><anchor xml:id=\"c1\" />Testing</title>" \
       '<section xml:id="section-one"><title><anchor xml:id="c1s1" />First section</title>' + body)
     text = out['01.md']
-    assert_includes text, '<code>x<sub>n</sub></code>'
-    assert_includes text, '<code>.1010₂ x 2<sup>110₂</sup></code>'
-    refute_includes text, '`x<sub>'
+    assert_includes text, 'Text $`x_n`$ and $`.1010_2 \mathbin{\mathrm{x}} 2^{110_2}`$ here.'
     assert_includes text, 'name<sub>number</sub> = bnf-expression.'
-    assert_includes out['glossary.md'], '**`cinctu`** ${ci}_1$ teaches.'
+    assert_includes out['glossary.md'], '**`cinctu`** $`{ci}_1`$ teaches.'
   end
 
   # Round-3 regressions (review R2.1-R2.4).

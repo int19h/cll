@@ -2,7 +2,7 @@ require_relative 'chapter-lint'
 
 abort "Usage: ruby #{$PROGRAM_NAME} chapters/*.xml" if ARGV.empty?
 
-math_elements = %w[dbmath dbinlinemath mmlmath mmlinlinemath math
+math_elements = %w[mmlmath mmlinlinemath math
                    equation informalequation inlineequation mathphrase]
 prose_in_equations = %w[title caption]
 

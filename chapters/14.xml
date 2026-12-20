@@ -4020,9 +4020,9 @@
         <jbo>li re su'i je pi'i re du li vo</jbo>
         <gloss>The-number 2 plus and times 2 equals the-number 4.</gloss>
         <natlang>
-          <dbinlinemath>2 + 2 = 4</dbinlinemath>
+          <mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath>
           and
-          <dbinlinemath>2 x 2 = 4</dbinlinemath>.
+          <mmlinlinemath><mrow><mn>2</mn><mo>x</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath>.
         </natlang>
       </interlinear-gloss>
     </example>
@@ -4039,9 +4039,9 @@
         <gloss>The-number two both plus and times two equals the-number four.</gloss>
         <natlang>
           Both
-          <dbinlinemath>2 + 2 = 4</dbinlinemath>
+          <mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath>
           and
-          <dbinlinemath>2 x 2 = 4</dbinlinemath>.
+          <mmlinlinemath><mrow><mn>2</mn><mo>x</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath>.
         </natlang>
       </interlinear-gloss>
     </example>
@@ -4063,7 +4063,7 @@
       <interlinear-gloss>
         <jbo>li no ga'o bi'i ke'i pa</jbo>
         <gloss>the-number zero (inclusive) from-to (exclusive) one</gloss>
-        <dbmath>[0,1)</dbmath>
+        <natlang><mmlinlinemath><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo></mrow></mmlinlinemath></natlang>
         <natlang>the numbers from zero to one, including zero but not including one</natlang>
 
       </interlinear-gloss>
@@ -4090,10 +4090,7 @@
           sequence
           <quote>e</quote>)
         </gloss>
-        <dbmath>
-          x
-          <subscript>a,e</subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><msub><mi>x</mi><mrow><mi>a</mi><mo>,</mo><mi>e</mi></mrow></msub></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">

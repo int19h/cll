@@ -90,6 +90,14 @@ class ContextBookTest < Minitest::Test
     assert_raises(RuntimeError) { book('<math><unsupported/></math>').to_tex }
   end
 
+  def test_extended_mathml_tokens_and_mtext
+    input = book(<<~XML)
+      <para><math><mrow><mn>1,234</mn><mo>x</mo><mn>10</mn><mo form="infix">^</mo><mn>8</mn><mo>=</mo><mi>tan</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>π</mi><mo>)</mo></mrow><mo form="infix">?</mo><mn>3</mn><mo lspace="0" rspace="0">:</mo><mn>22</mn><mtext>&#xA0;rats</mtext></mrow></math></para>
+    XML
+    tex = input.to_tex
+    assert_includes tex, '1{,}234\\mathbin{\\mathupright{x}}10\\mathbin{\\mathtext{\\letterhat{}}}8=\\mathupright{tan}(π)\\mathbin{?}3{:}22\\mathtext{ rats}'
+  end
+
   def test_glossary_subscripts_keep_the_whole_base
     input = book('<para><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>c</mi><mi>i</mi></mrow><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>2</mn></msub></math></para>')
     assert_includes input.to_tex, '{ci}_{1}={x}_{2}'

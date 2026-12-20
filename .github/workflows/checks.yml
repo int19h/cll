@@ -500,10 +500,11 @@ jobs:
         run: ruby scripts/test_docbook_to_gfm.rb
       - name: Build and check the GFM edition
         run: bash scripts/build-gfm.sh --validated build/whole-book-validation
-      - name: Zbalermorna rendering fixtures
+      - name: Zbalermorna and GFM checker fixtures
         run: |
           if [ -x build/gfm-tools/venv/bin/python ]; then PY=build/gfm-tools/venv/bin/python; else PY=python3; fi
           "$PY" scripts/test-gfm-zbalermorna.py
+          "$PY" scripts/test-check-gfm.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: cll-gfm

@@ -16,8 +16,6 @@ class PlaceNamesTest < Minitest::Test
 
   def test_explicit_math_is_exempt
     _, errors, status = lint(<<~XML)
-      <dbmath>#{SUBSCRIPT}</dbmath>
-      <para><dbinlinemath>#{SUBSCRIPT}</dbinlinemath></para>
       <mmlmath>#{SUBSCRIPT}</mmlmath>
       <mmlinlinemath>#{SUBSCRIPT}</mmlinlinemath>
       <equation><mathphrase><emphasis>#{SUBSCRIPT}</emphasis></mathphrase></equation>

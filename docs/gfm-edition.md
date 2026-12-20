@@ -53,7 +53,9 @@ Chapter pictures are centered. The converter rounds the display width to the nea
 `scripts/gfm-zbalermorna.py` renders each distinct Zbalermorna string to a white-backed PNG with the book's Crisa font, and `scripts/gfm-assets.py` copies the chapter pictures, giving transparent ones a white backing.
 Status notes use `scripts/status_labels.rb`, and gloss cells come from `table_row_by_words` in `scripts/gloss-cells.rb`, the same helpers the other formats use.
 
-GitHub presents the result with its own limits: wide tables can scroll or wrap on screen, `$...$` math renders through GitHub's math support, and custom anchors work through the lowercase `<a name>` targets the build emits.
+GitHub presents the result with its own limits: wide tables can scroll or wrap on screen, inline `` $`...`$ `` and fenced ```` ```math ```` formulas render through GitHub's math support, and custom anchors work through the lowercase `<a name>` targets the build emits.
+Every inline formula uses the backquote-delimited `` $`...`$ `` form rather than plain `$...$`: GitHub's Markdown pass leaves plain `$...$` unrendered when the opening `$` follows punctuation such as quotation marks (`“...$`), brackets (`[$...$]`), or `=` between adjacent glossary formulas, and CommonMark backslash unescaping turns `\%` inside plain `$...$` into a TeX `%` comment before the math renderer sees it.
+Putting the TeX inside `` $`...`$ `` protects it as a code span during Markdown parsing while still handing it to GitHub's math renderer, and the converter emits only TeX commands that GitHub's renderer supports (such as `\mathrm{sum}` and `\mathbin{\char94}` rather than `\operatorname` or `\text{^}`).
 The files themselves never hard-wrap a paragraph.
 
 ## Tests
@@ -61,6 +63,7 @@ The files themselves never hard-wrap a paragraph.
 ```sh
 ruby scripts/test_docbook_to_gfm.rb
 python3 scripts/test-gfm-zbalermorna.py
+python3 scripts/test-check-gfm.py
 bash scripts/build-gfm.sh
 ```
 

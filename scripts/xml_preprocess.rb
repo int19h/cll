@@ -21,6 +21,12 @@ require_relative 'gloss-cells'
 require_relative 'inline_math'
 
 
+AS_XML = Nokogiri::XML::Node::SaveOptions::AS_XML
+
+def raw_xml(node_or_set)
+  node_or_set.to_xml(save_with: AS_XML)
+end
+
 # Add index information ; put the index entry element as the first
 # child of this node
 def indexify!( node:, indextype:, role: nil )
@@ -91,7 +97,7 @@ def tableify node
   node.css('caption').remove
 
   # Add a colgroup and caption as the first children, to make docbook happy
-  node.children.first.add_previous_sibling "#{caption}<colgroup/>"
+  node.children.first.add_previous_sibling "#{raw_xml(caption)}<colgroup/>"
 
   # Save the old name
   if ! node['role']
@@ -164,7 +170,6 @@ $document.css('lujvo-making').each do |node|
   # Convert children into docbook elements
   node.css('jbo,natlang,gloss').each { |e| convert!( node: e, newname: 'para' ) }
   node.css('score').each { |e| convert!( node: e, newname: 'para', role: 'lujvo-score' ) }
-  node.css('dbinlinemath').each { |e| convert!( node: e, newname: 'mathphrase' ) ; e.replace("<inlineequation role='dbinlinemath'>#{e}</inlineequation>" ) }
   node.css('rafsi').each { |e| convert!( node: e, newname: 'foreignphrase', lang: 'jbo' ) }
   node.css('veljvo').each do |e|
     self_hidden = has_role?(e, 'display-none')
@@ -172,12 +177,12 @@ $document.css('lujvo-making').each do |node|
     convert!( node: e, newname: 'foreignphrase', lang: 'jbo' )
     e['role'] = "#{e['role']} display-none" if self_hidden
     indexify!(node: e, indextype: 'lojban-phrase') unless hidden
-    e.replace("<para>from #{e}</para>")
+    e.replace("<para>from #{raw_xml(e)}</para>")
   end
 
   # Make things into rows
   node.element_children.each do |child|
-    row = child.replace("<tr><td>#{child}</td></tr>").first
+    row = child.replace("<tr><td>#{raw_xml(child)}</td></tr>").first
     row['xml:lang'] = child['xml:lang'] if has_role?(child, 'jbo')
   end
 
@@ -189,16 +194,16 @@ end
 #     <interlinear-gloss>
 #       <jbo>pa re ci vo mu xa ze bi so no</jbo>
 #       <gloss>one two three four five six seven eight nine zero</gloss>
-#       <dbmath>1234567890</dbmath>
+#       <natlang><mmlinlinemath><mn>1234567890</mn></mmlinlinemath></natlang>
 #       <natlang>one billion, two hundred and thirty-four million, five hundred and sixty-seven thousand, eight hundred and ninety.</natlang>
 #       
 #     </interlinear-gloss>
 $document.css('interlinear-gloss').each do |node|
-  unless (node.css('jbo').length > 0 or node.css('jbophrase').length > 0) and (node.css('natlang').length > 0 or node.css('gloss').length > 0 or node.css('dbmath').length > 0 or node.css('mmlmath').length > 0)
-    abort "Found a bad interlinear-gloss element; it must have one jbo or jbophrase sub-element and at least one gloss or natlang or dbmath/mmlmath sub-element.  Context: #{node.to_xml}"
+  unless (node.css('jbo').length > 0 or node.css('jbophrase').length > 0) and (node.css('natlang').length > 0 or node.css('gloss').length > 0 or node.css('mmlmath').length > 0)
+    abort "Found a bad interlinear-gloss element; it must have one jbo or jbophrase sub-element and at least one gloss, natlang, or mmlmath sub-element.  Context: #{node.to_xml}"
   end
 
-  handle_children( node: node, allowed_children_names: [ 'jbo', 'jbophrase', 'gloss', 'dbmath', 'mmlmath', 'natlang', 'para' ] ) do |child|
+  handle_children( node: node, allowed_children_names: [ 'jbo', 'jbophrase', 'gloss', 'mmlmath', 'natlang', 'para' ] ) do |child|
     if child.name == 'jbo' or child.name == 'gloss'
       # A line that starts with "…" continues the line before it.
       # table_row_by_words deletes the "…", so mark the row first. The
@@ -207,14 +212,12 @@ $document.css('interlinear-gloss').each do |node|
       continued = child.text.lstrip.start_with?('…')
       row = table_row_by_words child
       row['class'] = "#{row['class']} continuation" if continued
-    elsif child.name == 'dbmath'
-      child.replace("<tr class='informalequation'><td colspan='0'>#{child}</td></tr>")
     elsif child.name == 'mmlmath'
-      child.replace("<tr class='informalequation'><td colspan='0'>#{child}</td></tr>" )
+      child.replace("<tr class='informalequation'><td colspan='0'>#{raw_xml(child)}</td></tr>" )
     else
       phrase_row = child.name == 'jbophrase'
       convert!( node: child, newname: 'para' )
-      row = child.replace("<tr class='para'><td colspan='0'>#{child}</td></tr>" ).first
+      row = child.replace("<tr class='para'><td colspan='0'>#{raw_xml(child)}</td></tr>" ).first
       row['xml:lang'] = child['xml:lang'] if phrase_row
     end
   end
@@ -254,13 +257,13 @@ $document.css('interlinear-gloss-itemized').each do |node|
         convert!( node: grandchild, newname: 'para' )
       end
 
-      child.children.each { |e| e.element? && e.replace("<td>#{e}</td>") }
+      child.children.each { |e| e.element? && e.replace("<td>#{raw_xml(e)}</td>") }
       child['class'] = child.name
       child.name = 'tr'
     else
       convert!( node: child, newname: 'para' )
 
-      child.replace("<tr class='para'><td colspan='0'>#{child}</td></tr>")
+      child.replace("<tr class='para'><td colspan='0'>#{raw_xml(child)}</td></tr>")
     end
   end
 
@@ -272,18 +275,14 @@ end
 
 
 # Math
-## <natlang>Both <dbinlinemath>2 + 2 = 4</dbinlinemath> and <dbinlinemath>2 x 2 = 4</dbinlinemath>.</natlang>
-$document.css('dbinlinemath').each { |e| convert!( node: e, newname: 'mathphrase' ) ; e.replace("<inlineequation role='dbinlinemath'>#{e}</inlineequation>" ) }
 $document.css('mmlinlinemath').each do |node|
-  children = node.children.to_xml
+  children = raw_xml(node.children)
   convert!(node: node, newname: 'inlineequation')
   node.inner_html = "<math>#{children}</math>"
 end
 
-## <dbmath>3:22:40 + 0:3:33 = 3:26:13</dbmath>
-$document.css('dbmath').each { |e| convert!( node: e, newname: 'mathphrase' ) ; e.replace("<informalequation role='dbmath'>#{e}</informalequation>" ) }
 $document.css('mmlmath').each do |node|
-  content = node.children.to_xml
+  content = raw_xml(node.children)
   convert!(node: node, newname: 'informalequation')
   node.inner_html = "<math display='block'>#{content}</math>"
 end
@@ -301,7 +300,7 @@ $document.css('pronunciation, compound-cmavo').each do |node|
   handle_children( node: node, allowed_children_names: [ 'jbo', 'ipa', 'natlang', 'comment' ] ) do |child|
     role = "#{node.name}-#{child.name}"
     convert!( node: child, newname: 'para', role: role )
-    child.replace(%Q{<listitem role="#{role}">#{child}</listitem>}) 
+    child.replace(%Q{<listitem role="#{role}">#{raw_xml(child)}</listitem>}) 
   end
 
   convert!( node: node, newname: 'itemizedlist' )
@@ -320,7 +319,7 @@ $document.css('valsi').each do |node|
     orignode = node.dup
     node = glossify node, orignode
     wrapper_role = self_hidden ? " role='display-none'" : ''
-    node = node.replace("<foreignphrase#{wrapper_role} xml:lang='jbo'>#{node}</foreignphrase>")
+    node = node.replace("<foreignphrase#{wrapper_role} xml:lang='jbo'>#{raw_xml(node)}</foreignphrase>")
     indexify!( node: node, indextype: 'lojban-word', role: orignode.name )
     # $stderr.puts "valsi: #{node.to_xml}"
   end
@@ -337,7 +336,7 @@ $document.css('grammar-template').each do |node|
   else
     # Block version
     convert!( node: node, newname: 'para' )
-    node.replace("<blockquote role='grammar-template'>#{node}</blockquote>")
+    node.replace("<blockquote role='grammar-template'>#{raw_xml(node)}</blockquote>")
   end
 end
 
@@ -352,7 +351,7 @@ $document.css('definition').each do |node|
   else
     # Block version
     convert!( node: node, newname: 'para' )
-    node.replace("<blockquote role='definition'>#{node}</blockquote>")
+    node.replace("<blockquote role='definition'>#{raw_xml(node)}</blockquote>")
   end
 end
 
@@ -361,7 +360,7 @@ $document.css('lojbanization').each do |node|
   handle_children( node: node, allowed_children_names: [ 'jbo', 'natlang' ] ) do |child|
     origname=child.name
     convert!( node: child, newname: 'para', role: child['role'] )
-    row = child.replace("<tr class='#{origname}'><td colspan='0'>#{child}</td></tr>").first
+    row = child.replace("<tr class='#{origname}'><td colspan='0'>#{raw_xml(child)}</td></tr>").first
     row['xml:lang'] = child['xml:lang'] if origname == 'jbo'
   end
   tableify node
@@ -452,7 +451,7 @@ $document.css('cmavo-list').each do |node|
     if child.name == 'cmavo-list-head'
       origname=child.name
       new = convert!( node: child, newname: 'tr' )
-      new.replace( %Q{<thead role="#{origname}">#{new}</thead>} )
+      new.replace( %Q{<thead role="#{origname}">#{raw_xml(new)}</thead>} )
     elsif child.name == 'title'
       # do nothing
     elsif child.name == 'cmavo-entry'
@@ -502,7 +501,11 @@ $document.css('cmavo-list').each do |node|
         convert!( node: grandchild, newname: 'para', role: role, lang: lang )
       end
 
-      child.children.each { |e| e.element? && e.replace("<td class='#{e['role']}'>#{e}</td>") }
+      child.children.each do |e|
+        next unless e.element?
+        inner = %w[cmavo gismu].include?(e['role']) ? e : raw_xml(e)
+        e.replace("<td class='#{e['role']}'>#{inner}</td>")
+      end
       convert!( node: child, newname: 'tr' )
     else
       abort "Bad node in cmavo-list: #{child.to_xml}"

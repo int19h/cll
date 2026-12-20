@@ -257,7 +257,7 @@ class PunctuationSpacingLintTest < Minitest::Test
       <interlinear-gloss>
         <jbo><phrase>foo</phrase> .gy. , bar</jbo>
         <gloss>The-number (
-          <dbinlinemath>n</dbinlinemath> ) , <quote>foo</quote> , bar</gloss>
+          <mmlinlinemath><mi>n</mi></mmlinlinemath> ) , <quote>foo</quote> , bar</gloss>
       </interlinear-gloss>
       <para><jbophrase>zoi gy. <phrase>John</phrase> .gy. cu jufra</jbophrase>.</para>
       <para><foreignphrase xml:lang="jbo"><phrase>John</phrase> .gy.</foreignphrase>.</para>
@@ -265,8 +265,8 @@ class PunctuationSpacingLintTest < Minitest::Test
       , bar ) <quote> x </quote></literallayout>
       <programlisting>( <literal>x</literal> , y )</programlisting>
       <para><grammar-template>( <valsi>ke</valsi> , <valsi>ke'e</valsi> )</grammar-template></para>
-      <dbmath>( <emphasis>a</emphasis> , b )</dbmath>
-      <para><dbinlinemath>( <emphasis>a</emphasis> , b )</dbinlinemath></para>
+      <mmlmath>( <mi>a</mi> , <mi>b</mi> )</mmlmath>
+      <para><mmlinlinemath>( <mi>a</mi> , <mi>b</mi> )</mmlinlinemath></para>
       <informalequation><math xmlns="http://www.w3.org/1998/Math/MathML">( <mi>x</mi> , <mi>y</mi> )</math></informalequation>
     XML
     assert status.success?, errors
@@ -283,7 +283,7 @@ class PunctuationSpacingLintTest < Minitest::Test
         , she said.</natlang>
       </interlinear-gloss>
       <equation><title>Using ( <valsi>li</valsi> , here)</title><mathphrase>( <emphasis>a</emphasis> , b )</mathphrase></equation>
-      <para>Value (<dbinlinemath>1 - B</dbinlinemath>
+      <para>Value (<mmlinlinemath><mrow><mn>1</mn><mo>−</mo><mi>B</mi></mrow></mmlinlinemath>
       , where B is a number).</para>
     XML
     refute status.success?
@@ -293,7 +293,7 @@ class PunctuationSpacingLintTest < Minitest::Test
     assert_includes errors, 'newline before "," after <quote> (inside <natlang>)'
     assert_includes errors, 'space after "(" before <valsi> (inside <title>)'
     assert_includes errors, 'space before "," after <valsi> (inside <title>)'
-    assert_includes errors, 'newline before "," after <dbinlinemath> (inside <para>)'
+    assert_includes errors, 'newline before "," after <mmlinlinemath> (inside <para>)'
     assert_includes errors, 'Found 7 punctuation spacing issues (5 newline, 2 same-line)'
   end
 

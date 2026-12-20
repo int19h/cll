@@ -3836,13 +3836,13 @@
       <listitem>
         <para>
           Count the total number of letters, including hyphens and apostrophes; call it
-          <dbinlinemath>L</dbinlinemath>.
+          <mmlinlinemath><mi>L</mi></mmlinlinemath>.
         </para>
       </listitem>
       <listitem>
         <para>
           Count the number of apostrophes; call it
-          <dbinlinemath>A</dbinlinemath>.
+          <mmlinlinemath><mi>A</mi></mmlinlinemath>.
         </para>
       </listitem>
       <listitem>
@@ -3851,13 +3851,13 @@
           <letteral>y-</letteral>,
           <letteral>r-</letteral>, and 
           n-hyphens; call it
-          <dbinlinemath>H</dbinlinemath>.
+          <mmlinlinemath><mi>H</mi></mmlinlinemath>.
         </para>
       </listitem>
       <listitem>
         <para>
           For each rafsi, find the value in the following table. Sum this value over all rafsi; call it
-          <dbinlinemath>R</dbinlinemath>:
+          <mmlinlinemath><mi>R</mi></mmlinlinemath>:
           <informaltable>
             <tr>
               <td>CVC/CV (final)</td>
@@ -3922,7 +3922,7 @@
         <para>
           Count the number of vowels, not including
           <letteral>y</letteral>; call it
-          <dbinlinemath>V</dbinlinemath>.
+          <mmlinlinemath><mi>V</mi></mmlinlinemath>.
         </para>
       </listitem>
     </orderedlist>
@@ -3931,7 +3931,7 @@
       </indexterm>
       <indexterm type="general"><primary>hierarchy of priorities for selecting lujvo form</primary></indexterm>
       The score is then:
-      <dbmath>(1000 * L) - (500 * A) + (100 * H) - (10 * R) - V</dbmath>
+      <mmlmath><mrow><mrow><mo>(</mo><mn>1000</mn><mo>∗</mo><mi>L</mi><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>500</mn><mo>∗</mo><mi>A</mi><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>100</mn><mo>∗</mo><mi>H</mi><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>10</mn><mo>∗</mo><mi>R</mi><mo>)</mo></mrow><mo>−</mo><mi>V</mi></mrow></mmlmath>
       <indexterm type="general"><primary>lujvo</primary><secondary>scored examples of</secondary>
       </indexterm>
       In case of ties, there is no preference. This should be rare. Note that the algorithm essentially encodes a hierarchy of priorities: short words are preferred (counting apostrophes as half a letter), then words with fewer hyphens, words with more pleasing rafsi (this judgment is subjective), and finally words with more vowels are chosen. Each decision principle is applied in turn if the ones before it have failed to choose; it is possible that a lower-ranked principle might dominate a higher-ranked one if it is ten times better than the alternative.
@@ -3951,7 +3951,7 @@
         <jbo>zbasai</jbo>
         <rafsi>zba + sai</rafsi>
         <score>
-          <dbinlinemath>(1000 * 6) - (500 * 0) + (100 * 0) - (10 * 15) - 3 = 5847</dbinlinemath>
+          <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1000</mn><mo>∗</mo><mn>6</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>500</mn><mo>∗</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>100</mn><mo>∗</mo><mn>0</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>10</mn><mo>∗</mo><mn>15</mn><mo>)</mo></mrow><mo>−</mo><mn>3</mn><mo>=</mo><mn>5847</mn></mrow></mmlinlinemath>
         </score>
       </lujvo-making>
     </example>
@@ -3962,7 +3962,7 @@
         <jbo>nunynau</jbo>
         <rafsi>nun + y + nau</rafsi>
         <score>
-          <dbinlinemath>(1000 * 7) - (500 * 0) + (100 * 1) - (10 * 13) - 3 = 6967</dbinlinemath>
+          <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1000</mn><mo>∗</mo><mn>7</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>500</mn><mo>∗</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>100</mn><mo>∗</mo><mn>1</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>10</mn><mo>∗</mo><mn>13</mn><mo>)</mo></mrow><mo>−</mo><mn>3</mn><mo>=</mo><mn>6967</mn></mrow></mmlinlinemath>
         </score>
       </lujvo-making>
     </example>
@@ -3973,7 +3973,7 @@
         <jbo>sairzbata'u</jbo>
         <rafsi>sai + r + zba + ta'u</rafsi>
         <score>
-          <dbinlinemath>(1000 * 11) - (500 * 1) + (100 * 1) - (10 * 21) - 5 = 10385</dbinlinemath>
+          <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1000</mn><mo>∗</mo><mn>11</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>500</mn><mo>∗</mo><mn>1</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>100</mn><mo>∗</mo><mn>1</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>10</mn><mo>∗</mo><mn>21</mn><mo>)</mo></mrow><mo>−</mo><mn>5</mn><mo>=</mo><mn>10385</mn></mrow></mmlinlinemath>
         </score>
       </lujvo-making>
     </example>
@@ -3984,7 +3984,7 @@
         <jbo>zbazbasysarji</jbo>
         <rafsi>zba + zbas + y + sarji</rafsi>
         <score>
-          <dbinlinemath>(1000 * 13) - (500 * 0) + (100 * 1) - (10 * 12) - 4 = 12976</dbinlinemath>
+          <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1000</mn><mo>∗</mo><mn>13</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>500</mn><mo>∗</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>100</mn><mo>∗</mo><mn>1</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>10</mn><mo>∗</mo><mn>12</mn><mo>)</mo></mrow><mo>−</mo><mn>4</mn><mo>=</mo><mn>12976</mn></mrow></mmlinlinemath>
         </score>
       </lujvo-making>
     </example>
@@ -4079,7 +4079,7 @@
       respectively.
     </para>
     <para><indexterm type="general"><primary>boat class</primary><secondary>example</secondary>
-      </indexterm>The scoring algorithm is heavily weighted in favor of short lujvo, so we might expect <valsi>gerzda</valsi> to win. Its <dbinlinemath>L</dbinlinemath> score is 6, its <dbinlinemath>A</dbinlinemath> score is 0, its <dbinlinemath>H</dbinlinemath> score is 0, its <dbinlinemath>R</dbinlinemath> score is 12, and its <dbinlinemath>V</dbinlinemath> score is 3, for a final score of 5878. The other forms have scores of 7917, 6367, 9506, 8008, and 10047 respectively. Consequently, this lujvo would probably appear in the dictionary in the form <valsi>gerzda</valsi>.</para>
+      </indexterm>The scoring algorithm is heavily weighted in favor of short lujvo, so we might expect <valsi>gerzda</valsi> to win. Its <mmlinlinemath><mi>L</mi></mmlinlinemath> score is 6, its <mmlinlinemath><mi>A</mi></mmlinlinemath> score is 0, its <mmlinlinemath><mi>H</mi></mmlinlinemath> score is 0, its <mmlinlinemath><mi>R</mi></mmlinlinemath> score is 12, and its <mmlinlinemath><mi>V</mi></mmlinlinemath> score is 3, for a final score of 5878. The other forms have scores of 7917, 6367, 9506, 8008, and 10047 respectively. Consequently, this lujvo would probably appear in the dictionary in the form <valsi>gerzda</valsi>.</para>
     <para>For the next example, we will use the tanru <jbophrase>bloti klesi</jbophrase> (<quote>boat class</quote>), presumably referring to the category (rowboat, motorboat, cruise liner) into which a boat falls. We will leave the long rafsi out of the process, since the scoring algorithm almost never prefers a lujvo containing long rafsi when short rafsi are available.</para>
     <para>The rafsi for <valsi>bloti</valsi> are <rafsi>-lot-</rafsi>, <rafsi>-blo-</rafsi>, and <rafsi>-lo'i-</rafsi>; for <valsi>klesi</valsi> they are <rafsi>-kle-</rafsi> and <rafsi>-lei-</rafsi>. Both these gismu are among the handful which have both CVV-form and CCV-form rafsi, so a two-part tanru gets an unusual number of possibilities:</para>
     <simplelist type="horiz" columns="3">
@@ -4907,10 +4907,7 @@
           <valsi>mikri</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>-6</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>6</mn></mrow></msup></mmlinlinemath>
         </td>
         <td>micro</td>
       </tr>
@@ -4919,10 +4916,7 @@
           <valsi>nanvi</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>-9</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>9</mn></mrow></msup></mmlinlinemath>
         </td>
         <td>nano</td>
       </tr>
@@ -4931,10 +4925,7 @@
           <valsi>picti</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>-12</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>12</mn></mrow></msup></mmlinlinemath>
         </td>
         <td>pico</td>
       </tr>
@@ -4943,10 +4934,7 @@
           <valsi>femti</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>-15</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>15</mn></mrow></msup></mmlinlinemath>
         </td>
         <td>femto</td>
       </tr>
@@ -4955,10 +4943,7 @@
           <valsi>xatsi</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>-18</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>18</mn></mrow></msup></mmlinlinemath>
         </td>
         <td>atto</td>
       </tr>
@@ -4967,10 +4952,7 @@
           <valsi>zepti</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>-21</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>21</mn></mrow></msup></mmlinlinemath>
         </td>
         <td>zepto</td>
       </tr>
@@ -4979,10 +4961,7 @@
           <valsi>gocti</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>-24</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>24</mn></mrow></msup></mmlinlinemath>
         </td>
         <td>yocto</td>
       </tr>
@@ -5015,10 +4994,7 @@
           <valsi>megdo</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>6</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mn>6</mn></msup></mmlinlinemath>
         </td>
         <td>mega</td>
       </tr>
@@ -5027,10 +5003,7 @@
           <valsi>gigdo</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>9</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mn>9</mn></msup></mmlinlinemath>
         </td>
         <td>giga</td>
       </tr>
@@ -5039,10 +5012,7 @@
           <valsi>terto</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>12</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mn>12</mn></msup></mmlinlinemath>
         </td>
         <td>tera</td>
       </tr>
@@ -5051,10 +5021,7 @@
           <valsi>petso</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>15</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mn>15</mn></msup></mmlinlinemath>
         </td>
         <td>peta</td>
       </tr>
@@ -5063,10 +5030,7 @@
           <valsi>xexso</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>18</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mn>18</mn></msup></mmlinlinemath>
         </td>
         <td>exa</td>
       </tr>
@@ -5075,10 +5039,7 @@
           <valsi>zetro</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>21</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mn>21</mn></msup></mmlinlinemath>
         </td>
         <td>zetta</td>
       </tr>
@@ -5087,10 +5048,7 @@
           <valsi>gotro</valsi>
         </td>
         <td>
-          <dbinlinemath>
-            10
-            <superscript>24</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mn>10</mn><mn>24</mn></msup></mmlinlinemath>
         </td>
         <td>yotta</td>
       </tr>

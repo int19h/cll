@@ -103,7 +103,7 @@
       <jbo>li ci bi'e pi'i vo su'i mu du li paze</jbo>
       <gloss>The-number 3 [priority] times 4 plus 5 equals the-number 17.</gloss>
       <natlang>
-        <dbmath>3 × 4 + 5 = 17</dbmath>
+        <mmlinlinemath><mrow><mn>3</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>5</mn><mo>=</mo><mn>17</mn></mrow></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -421,7 +421,7 @@
       <jbo>li fu'a reboi re[boi] su'i du li vo</jbo>
       <gloss>the-number [RP!] two, two, plus equals the-number four</gloss>
       <natlang>
-        <dbmath>2 + 2 = 4</dbmath>
+        <mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -636,7 +636,7 @@
       <jbo>li jo'i voboi xaboi</jbo>
       <gloss>the-number array( four, six).</gloss>
       <natlang>
-        <dbmath>(1,2) + (3,4) = (4,6)</dbmath>
+        <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>)</mo></mrow></mrow></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -850,7 +850,7 @@
       <jbo>li re vu'u re na du li vo su'i vo</jbo>
       <gloss>The-number 2 minus 2 not equals the-number 4 plus 4.</gloss>
       <natlang>
-        <dbmath>2 - 2 ≠ 4 + 4</dbmath>
+        <mmlinlinemath><mrow><mn>2</mn><mo>−</mo><mn>2</mn><mo>≠</mo><mn>4</mn><mo>+</mo><mn>4</mn></mrow></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -1392,7 +1392,7 @@
       <jbo>li jo'i voboi xaboi</jbo>
       <gloss>the-number array( four, six).</gloss>
       <natlang>
-        <dbmath>(1,2) + (3,4) = (4,6)</dbmath>
+        <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>)</mo></mrow></mrow></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -1523,11 +1523,7 @@
       <jbo>su'i re bi'e pi'i ny. su'i pa</jbo>
       <gloss>plus two [priority] times “n” plus 1.</gloss>
       <natlang>
-        <dbmath>
-          (n + 1)(n + 1) = n
-          <superscript>2</superscript>
-          + 2n + 1
-        </dbmath>
+        <mmlinlinemath><mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>&InvisibleTimes;</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -1561,11 +1557,7 @@
       <jbo>re bi'e pi'i ny. su'i pa</jbo>
       <gloss>two [priority] times “n” plus 1.</gloss>
       <natlang>
-        <dbmath>
-          (n + 1)(n + 1) = n
-          <superscript>2</superscript>
-          + 2n + 1
-        </dbmath>
+        <mmlinlinemath><mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>&InvisibleTimes;</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -1607,7 +1599,7 @@
       <jbo>li mu vu'u re du li ci</jbo>
       <gloss>The-number 5 minus 2 equals the-number 3.</gloss>
       <natlang>
-        <dbmath>5 − 2 = 3</dbmath>
+        <mmlinlinemath><mrow><mn>5</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>3</mn></mrow></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -1620,10 +1612,7 @@
       <jbo>xy. xi re</jbo>
       <gloss>x sub 2</gloss>
       <natlang>
-        <dbmath>
-          x
-          <subscript>2</subscript>
-        </dbmath>
+        <mmlinlinemath><msub><mi>x</mi><mn>2</mn></msub></mmlinlinemath>
       </natlang>
     </interlinear-gloss>
     <bridgehead>

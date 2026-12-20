@@ -195,29 +195,51 @@ class DocBookTypst
     plain(node.at_xpath('title') || node)
   end
 
+  KNOWN_MATH_IDENTIFIERS = %w[abc pi sum tan].freeze
+  SYMBOL_IDENTIFIERS = {'π' => 'pi', 'φ' => 'phi.alt', '∞' => 'oo', 'ℵ' => 'aleph'}.freeze
+
   def math(node)
     elements = node.element_children
     case node.name
     when 'math', 'mrow' then elements.map { |e| math(e) }.reject(&:empty?).join(' ')
     when 'mn'
       value = node.text.strip
-      raise "Unsupported MathML number: #{value.inspect}" unless value.match?(/\A[0-9]+(?:\.[0-9]+)?\z/)
-      value
+      if value.match?(/\A[0-9]+(?:\.[0-9]+)?\z/)
+        value
+      elsif value.match?(/\A(?=[0-9.,]*[0-9])[0-9.,]+\z/)
+        "upright(#{q(value)})"
+      else
+        raise "Unsupported MathML number: #{value.inspect}"
+      end
     when 'mi'
       value = node.text.strip
       # Quoted strings retain surrounding spaces in Typst math. Emit native
-      # letters. Reject unsupported identifiers rather than treating them as
-      # text or executable Typst syntax.
-      raise "Unsupported MathML identifier: #{value.inspect}" unless value.match?(/\A[A-Za-z]\z/)
-      value
+      # letters and symbols. Reject unsupported identifiers rather than
+      # treating them as text or executable Typst syntax.
+      if value.match?(/\A[A-Za-z]\z/)
+        value
+      elsif SYMBOL_IDENTIFIERS.key?(value)
+        SYMBOL_IDENTIFIERS.fetch(value)
+      elsif KNOWN_MATH_IDENTIFIERS.include?(value)
+        "upright(#{q(value)})"
+      else
+        raise "Unsupported MathML identifier: #{value.inspect}"
+      end
+    when 'mtext'
+      "upright(#{q(node.text)})"
     when 'mo'
       value = node.text.strip
-      return '' if value == "\u2062"
-      {'−' => '-', '-' => '-', '+' => '+', '=' => '=', '±' => 'plus.minus', '×' => 'times', '÷' => 'div'}.fetch(value) do
+      return '' if value.match?(/\A[\u2061-\u2064]\z/)
+      {'−' => '-', '-' => '-', '+' => '+', '=' => '=', '≠' => 'eq.not',
+       '±' => 'plus.minus', '×' => 'times', '∗' => 'ast.op', '÷' => 'div'}.fetch(value) do
         # The source uses mo for connecting words too. Keep them upright,
         # with a clause gap after a leading comma and no gap before it.
         if value.start_with?(',') && value[1..].strip.match?(/\A[[:alpha:]]/)
           "\\, quad upright(#{q(value[1..].strip)})"
+        elsif value == ':' && node['lspace'] == '0'
+          'class("normal", ":")'
+        elsif value == '?' && node['form'] == 'infix'
+          'class("binary", "?")'
         elsif value.empty?
           ''
         else

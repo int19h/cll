@@ -34,6 +34,32 @@ FAILURES = []
 VOID_TAGS = {"br", "img", "hr", "meta", "link", "input"}
 BLOCK_TAGS = {"p", "ul", "ol", "table", "pre", "blockquote", "div",
               "h1", "h2", "h3", "h4", "h5", "h6", "section"}
+INLINE_MATH_RE = re.compile(r"\$`([^`\n]+)`\$")
+# Exhaustive set of TeX control sequences emitted by docbook_to_gfm.rb and
+# verified against GitHub's client math renderer. Any other macro (such as
+# \operatorname, which GitHub blocks) fails the local build.
+ALLOWED_TEX_COMMANDS = frozenset({
+    r"\%",
+    r"\aleph",
+    r"\ast",
+    r"\char",
+    r"\frac",
+    r"\infty",
+    r"\mathbin",
+    r"\mathrm",
+    r"\neq",
+    r"\pi",
+    r"\pm",
+    r"\quad",
+    r"\sqrt",
+    r"\tan",
+    r"\text",
+    r"\times",
+    r"\varphi",
+    r"\vert",
+})
+TEXT_BOX_FORBIDDEN_RE = re.compile(r"\\(?:text|mathrm)\{([^{}]*)\}")
+TEXT_BOX_BAD_CHARS = set("^_$&#~%\\")
 
 
 def fail(message):
@@ -166,7 +192,8 @@ def unescaped_pipes(line):
 
 def strip_code_and_math(text, inline_math):
     text = re.sub(r"^(`{3,})[^\n]*\n.*?^\1\s*$", "", text, flags=re.M | re.S)
-    for snippet in sorted(set(inline_math), key=len, reverse=True):
+    valid_inline = [s for s in set(inline_math) if INLINE_MATH_RE.fullmatch(s)]
+    for snippet in sorted(valid_inline, key=len, reverse=True):
         text = text.replace(snippet, "")
     out, pos = [], 0
     while True:
@@ -183,6 +210,76 @@ def strip_code_and_math(text, inline_math):
         out.append(text[pos:start])
         pos = closing + len(run)
     return "".join(out)
+
+
+def check_tex_payload(location, tex):
+    if not tex or not tex.strip():
+        fail(f"{location}: empty TeX formula")
+        return
+    depth = 0
+    for ch in tex:
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth < 0:
+                fail(f"{location}: unbalanced '}}' in TeX {tex!r}")
+                return
+    if depth != 0:
+        fail(f"{location}: unbalanced '{{' in TeX {tex!r}")
+    for cmd in re.findall(r"\\[A-Za-z]+|\\[^A-Za-z\s]", tex):
+        if cmd not in ALLOWED_TEX_COMMANDS:
+            fail(f"{location}: TeX command {cmd!r} is not in ALLOWED_TEX_COMMANDS ({tex!r})")
+    for bad_char in re.finditer(r"\\char(?!94(?![0-9]))", tex):
+        fail(f"{location}: unsupported \\char code at {tex[bad_char.start():bad_char.start() + 12]!r}")
+    if re.search(r"(?<!\\)%", tex):
+        fail(f"{location}: unescaped '%' comment in TeX ({tex!r})")
+    for box in TEXT_BOX_FORBIDDEN_RE.finditer(tex):
+        bad = sorted(set(box.group(1)) & TEXT_BOX_BAD_CHARS)
+        if bad:
+            fail(f"{location}: TeX text box {box.group(0)!r} contains math-only or special character {bad}")
+
+
+def raw_inline_math_payloads(text):
+    """Extract raw $`...`$ payloads outside fenced blocks and non-math code spans."""
+    no_fenced = re.sub(r"^(`{3,})[^\n]*\n.*?^\1\s*$", "", text, flags=re.M | re.S)
+    payloads = []
+    pos = 0
+    while pos < len(no_fenced):
+        if no_fenced.startswith("$`", pos) and not no_fenced.startswith("$``", pos):
+            end = no_fenced.find("`$", pos + 2)
+            nl = no_fenced.find("\n", pos + 2)
+            if end != -1 and (nl == -1 or end < nl) and "`" not in no_fenced[pos + 2:end]:
+                payloads.append(no_fenced[pos + 2:end])
+                pos = end + 2
+                continue
+        opening = re.match(r"`+", no_fenced[pos:])
+        if opening:
+            run = opening.group(0)
+            closing = no_fenced.find(run, pos + len(run))
+            if closing != -1:
+                pos = closing + len(run)
+                continue
+        pos += 1
+    return payloads
+
+
+def html_inline_math_payloads(root):
+    """Extract $<code>...</code>$ payloads from cmarkgfm's parsed HTML tree."""
+    payloads = []
+
+    def walk(node):
+        children = node.children
+        for idx, child in enumerate(children):
+            if (isinstance(child, Node) and child.tag == "code"
+                    and idx > 0 and isinstance(children[idx - 1], str) and children[idx - 1].endswith("$")
+                    and idx + 1 < len(children) and isinstance(children[idx + 1], str) and children[idx + 1].startswith("$")):
+                payloads.append(text_of(child))
+            elif isinstance(child, Node) and child.tag != "pre":
+                walk(child)
+
+    walk(root)
+    return payloads
 
 
 def inline_chunks(node):
@@ -368,18 +465,42 @@ def main(argv):
         if headings != expected:
             fail(f"{stem}.md: {headings} sub-headings, expected {expected} sections and bridgeheads")
 
-    # Bare dollars and stray <br>.
+    # Inline/display math delimiters, TeX command allowlist, bare dollars, and stray <br>.
+    recorded_inline = manifest.get("inline_math", [])
+    bad_recorded = sorted({s for s in recorded_inline if not INLINE_MATH_RE.fullmatch(s)})
+    for snippet in bad_recorded[:10]:
+        fail(f"manifest.json: inline math {snippet!r} does not use GitHub $`...`$ delimiters")
+    raw_inline_total = 0
     for name, text in texts.items():
-        stripped = strip_code_and_math(text, manifest.get("inline_math", []))
+        for match in re.finditer(r"^```math\n(.*?)\n```\s*$", text, flags=re.M | re.S):
+            line_no = text.count("\n", 0, match.start()) + 1
+            check_tex_payload(f"{name}:{line_no} (display math)", match.group(1).strip())
+        # Detect legacy plain $...$ math before bare-$ stripping so failure messages name the formula.
+        no_fenced = re.sub(r"^(`{3,})[^\n]*\n.*?^\1\s*$", "", text, flags=re.M | re.S)
+        no_backticks = re.sub(r"\$`[^`\n]+`\$|`+[^`]*`+", "", no_fenced)
+        for plain_match in re.finditer(r"\$([^$\n]+)\$", no_backticks):
+            check_tex_payload(f"{name} (plain $...$ math)", plain_match.group(1))
+        raw_math = raw_inline_math_payloads(text)
+        raw_inline_total += len(raw_math)
+        for idx, tex in enumerate(raw_math, 1):
+            check_tex_payload(f"{name} (inline math #{idx})", tex)
+        parsed_math = html_inline_math_payloads(documents[name][0])
+        if raw_math != parsed_math:
+            fail(f"{name}: parsed $<code>...</code>$ inline math ({len(parsed_math)}) "
+                 f"disagrees with raw $`...`$ inline math ({len(raw_math)})")
+        stripped = strip_code_and_math(text, recorded_inline)
         if "$" in stripped:
             line = next(l for l in stripped.split("\n") if "$" in l)
-            fail(f"{name}: bare '$' outside code or math: {line.strip()[:80]!r}")
+            fail(f"{name}: bare '$' outside code or $`...`$ math: {line.strip()[:80]!r}")
         lines = text.split("\n")
         table_lines = {n for table in tables_in(lines) for n, _ in table}
         for index, line in enumerate(lines, 1):
             if "<br>" in line and index not in table_lines:
                 fail(f"{name}:{index}: <br> outside a table cell")
                 break
+    if not bad_recorded and raw_inline_total != len(recorded_inline):
+        fail(f"manifest.json: recorded {len(recorded_inline)} inline math spans, "
+             f"but raw files contain {raw_inline_total}")
 
     # Pipe tables: raw widths, and gloss alignment positions.
     file_tables = {name: tables_in(text.split("\n")) for name, text in texts.items()}

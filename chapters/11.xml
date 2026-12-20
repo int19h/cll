@@ -870,8 +870,8 @@
         <jbo>… lo pixra cu blanu [kei]</jbo>
         <gloss>… the picture -- being-blue )</gloss>
         <natlang>
-          <dbinlinemath>1 - B</dbinlinemath>, where
-          <dbinlinemath>B</dbinlinemath>
+          <mmlinlinemath><mrow><mn>1</mn><mo>−</mo><mi>B</mi></mrow></mmlinlinemath>, where
+          <mmlinlinemath><mi>B</mi></mmlinlinemath>
           = blueness of the picture
         </natlang>
       </interlinear-gloss>

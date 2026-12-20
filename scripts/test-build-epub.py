@@ -924,7 +924,9 @@ class EpubAssets(unittest.TestCase):
                                  ' .fixture { content: "/*embedded literal*/"; }')
                 self.assertEqual(chapter.find('.//{*}p[@{http://www.w3.org/XML/1998/namespace}lang="zh"]').get('class'),
                                  'fixture lang-zh')
-                self.assertIn('p.lang-zh,\nem.lang-zh,\nspan.lang-zh', archive.read('final.css').decode())
+                final_css = archive.read('final.css').decode()
+                self.assertIn('p.lang-zh,\nem.lang-zh,\nspan.lang-zh', final_css)
+                self.assertIn('div.equation,\ndiv.informalequation {\n  overflow-x: auto;\n}', final_css)
                 self.assertEqual(chapter.find('.//{*}table//{*}img').get('class').split(),
                                  ['in-table', 'epub-ink-diagram', 'epub-predication-diagram'])
                 self.assertIsNone(chapter.find('.//{*}img[@src="assets/media/logo.png"]').get('class'))

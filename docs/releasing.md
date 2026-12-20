@@ -140,11 +140,12 @@ The old draft commit leaves the branch.
 A published release never changes: its tag and its commit stay.
 Every version before the newest published version stays too, because the history is one line.
 
-A tool update on the runner can change the build output of an older published version.
+A tool update on the machine that runs the workflow can change the build output of an older published version.
 Every later run then logs `::error::[<version>] the build differs from markdown/v<version>` and `[<version>] differs, kept at <commit>`.
 The run keeps that tag, pushes any new draft commits, and exits with status 1 at the end.
 An error that names only older versions does not block a new release when [Check the draft](#check-the-draft) passes for the new version.
 If `edition/<version>` moved away from `v<version>`, put that branch back on `v<version>`.
+To compare them, run `git ls-remote origin refs/heads/edition/<version>` and `git rev-parse 'v<version>^{commit}'`.
 Otherwise, leave `markdown/v<version>` and its row in `pages/versions.tsv` unchanged, because that tag is the published edition.
 
 When you remove an unpublished draft or release candidate from `pages/versions.tsv`, or remove `markdown` from its row, the workflow does not delete `markdown/v<version>`.
@@ -156,7 +157,9 @@ git push origin --delete refs/tags/markdown/v<version>
 ```
 
 If no remaining row in `pages/versions.tsv` lists `markdown`, the workflow logs `No version lists markdown.` and leaves `markdown-edition` as it is.
-If you want no draft branch on GitHub before the next Markdown release, run `git push origin --delete refs/heads/markdown-edition`.
+The branch then still shows the abandoned draft, and `README.md` links that branch.
+In that case only, you can delete the branch: `git push origin --delete refs/heads/markdown-edition`.
+The next Markdown run makes the branch again.
 
 The build takes its date from the edition commit, so a rebuild of the same commit gives the same files.
 A rebuild that gives the same files makes no new commit.
@@ -198,6 +201,7 @@ Below, X.Y.Z is the version, and OWNER/REPO is the repository that you release.
    If an older published version logs `the build differs from markdown/v<other>`, the run still pushes any update for `X.Y.Z` before it exits with status 1.
    When every point above holds for `X.Y.Z`, that error for another version does not block the release.
    If `edition/<other>` moved away from `v<other>`, put that branch back on `v<other>`.
+   To compare them, run `git ls-remote origin refs/heads/edition/<other>` and `git rev-parse 'v<other>^{commit}'`.
    Otherwise, leave `markdown/v<other>` and its row in `pages/versions.tsv` unchanged.
 5. If you cannot establish any of these points, stop, and do not publish.
 
@@ -225,7 +229,7 @@ After publication, set `VERSION="colojban-<version>+dev"` in `.env` on `main`.
 Update the guidance that names the last release, in this guide and in the "Releases" section of `AGENTS.md`.
 After 1.3.7, for example, `main` moved to `colojban-1.3.7+dev`.
 
-The site builds prereleases but omits them from the top-level landing page.
+The site builds prereleases but omits them from the top-level start page.
 Readers reach prereleases through their GitHub release links.
 `/latest/` selects the newest final release.
 If no final release exists, the site provides no `/latest/` redirect.
@@ -234,7 +238,7 @@ If no final release exists, the site provides no `/latest/` redirect.
 
 Do not replace or change a published release's book files.
 The site serves those files directly from the release assets.
-Only comparison pages and the landing page use current tooling.
+Only comparison pages and the start page use current tooling.
 If a published release contains missing or extra files, stop the deployment.
 
 Keep its format column unchanged after publication.

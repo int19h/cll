@@ -149,7 +149,7 @@ jobs:
             # the table ePub keeps each printed line a box.
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200 --a11y
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub-tables/$reflow" --fonts=book --sizes=100,200 --a11y
-            # The ruby ePub for Kindle: the examples that stay boxes, and the
+            # The ruby ePub: the examples that stay boxes, and the
             # ruby paragraphs, each gloss over its word.
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub-ruby/$reflow" --fonts=book --sizes=100,200 --a11y
             node tests/browser-interlinear-reflow.cjs ruby "$browser" "build/epub-ruby/$reflow"

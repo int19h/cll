@@ -212,7 +212,7 @@ def table_rows(node):
 
 
 def ruby_rows(paragraph):
-    """The rows of a ruby paragraph of the ruby ePub for Kindle (p.exr), in
+    """The rows of a ruby paragraph of the ruby ePub (p.exr), in
     the form of a table: the words, with each ruby text (rt) removed, as the
     Lojban row, and the ruby texts as the cells of the gloss row."""
     tag = paragraph.tag[:-1]
@@ -435,7 +435,7 @@ def normalized_runs(node, inherited, attribute):
     for child in tuple(node):
         if {'title', 'example-title'}.intersection(classes(child)):
             node.remove(child)
-    # In the ruby ePub for Kindle, each gloss is the ruby text (rt) of its
+    # In the ruby ePub, each gloss is the ruby text (rt) of its
     # word. The test moves the ruby texts of a paragraph to its end: the
     # words, then the glosses, as in a table (the Lojban row, then the
     # gloss row), before the rows of full width after the paragraph.

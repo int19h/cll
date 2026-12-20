@@ -592,7 +592,7 @@ module InterlinearReflow
     css
   end
 
-  # The ruby paragraphs of the ruby ePub for Kindle, with the rules of the
+  # The ruby paragraphs of the ruby ePub, with the rules of the
   # probe books that Kindle showed as a normal book: the gloss over its word
   # at full size (Kindle shows ruby text at half size), and room for it in
   # the line height. They stand at the top level, for Kindle. A paragraph

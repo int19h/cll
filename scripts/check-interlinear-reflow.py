@@ -15,9 +15,9 @@ markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks, BUILD/epub,
 BUILD/epub-tables and BUILD/epub-ruby (the folders that exist). The ePub
 folders have the same box markup: epub joins split examples as the online
 HTML does, and epub-tables (the table ePub) keeps each printed line a box.
-epub-ruby (the ruby ePub) joins, and turns each box that it can into a
-paragraph of words with ruby (p.exr), each gloss in the ruby text over its
-word. It fails if none of them exists, if BASE lacks one of them, or if a
+epub-ruby (the ruby ePub) joins each example that ruby can hold and turns
+it into paragraphs of words with ruby (p.exr), each gloss in the ruby text
+over its word, and keeps each other example as in epub-tables. It fails if none of them exists, if BASE lacks one of them, or if a
 page does not parse. It fails if an XHTML element inside a
 box has a style attribute (MathML elements keep theirs), if a table with
 word rows has no layout (left plain), if a box does not have
@@ -43,15 +43,18 @@ every page with their counts (a link as its destination and its text).
 In epub-ruby, a box stays a box only for MathML in a word cell, more than
 one Lojban row, no Lojban row, a row before the Lojban row, a row of full
 width before a word row, or a ruby pair of more than 26 characters (a pair
-cannot break, and Kindle cuts it at the page edge). markup fails on a box
-that the ruby ePub can turn into ruby, on rb, rtc, a ruby inside a ruby,
-MathML inside a ruby or a br inside a ruby text (forms that Kindle turns
-into fixed pages or drops), on a ruby text that is not the last child of
-its ruby, has no lang="en" or does not hold exactly one span.g, on a ruby
-paragraph without lang="jbo", and on a class without a rule. It compares each example of epub-ruby with
-the same example of xhtml_section_chunks: the same words in order, each
-gloss (two gloss rows as "g1 / g2") over its word, and each row of full
-width as a block div.exx after the ruby paragraph.
+cannot break, and Kindle cuts it at the page edge). An example in which an
+online box has such a reason keeps the boxes of epub-tables for that
+example, one for each printed line, and markup fails if they differ. Any
+other example of epub-ruby must equal the online example: the same words in
+order, each gloss (two gloss rows as "g1 / g2") over its word, and each row
+of full width as a block div.exx after the ruby paragraph. markup fails on
+an example with both ruby and boxes, on a ruby text without one no-break
+space at each end, on rb, rtc, a ruby inside a ruby, MathML inside a ruby
+or a br inside a ruby text (forms that Kindle turns into fixed pages or
+drops), on a ruby text that is not the last child of its ruby, has no
+lang="en" or does not hold exactly one span.g, on a ruby paragraph without
+lang="jbo", and on a class without a rule.
 
 css checks the guard of the layout rules in a built stylesheet. In the
 ePub, outside the Kindle and KOReader blocks, which use plain lengths, each
@@ -1539,7 +1542,8 @@ EDITIONS = ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub', 'epub-tables', 'e
 # The ePub editions have the same markup for a box. The main ePub (epub)
 # joins the split examples, as the online HTML does. The table ePub
 # (epub-tables) keeps each printed line a box of its own. The ruby ePub
-# (epub-ruby) joins, and turns each box that it can into a ruby paragraph.
+# (epub-ruby) joins each example that ruby can hold and turns it into ruby
+# paragraphs, and keeps each other example as the table ePub does.
 EPUB_EDITIONS = ('epub', 'epub-tables', 'epub-ruby')
 RUBY_EDITION = 'epub-ruby'
 
@@ -1572,7 +1576,6 @@ def check_markup(build, base=None):
         rules = selector_classes(css)
         needs = {}
         count = plain = spanned = ruby_count = 0
-        reasons = Counter()
         for path, root in pages(folder):
             where = f'{name}/{path.relative_to(folder)}'
             parents = {child: parent for parent in root.iter() for child in parent}
@@ -1625,18 +1628,15 @@ def check_markup(build, base=None):
             if epub:
                 faults += [f'{where}: {fault}' for fault in check_caption_blocks(root, path.name, build, rules, name)]
             if name == RUBY_EDITION:
-                found, kept = ruby_faults(root, rules, parents)
-                faults += [f'{where}: {fault}' for fault in found]
+                faults += [f'{where}: {fault}' for fault in ruby_faults(root, rules, parents)]
                 ruby_count += sum(1 for node in root.iter() if 'exr' in classes(node))
-                reasons.update(kept)
         # The rules of the classes that the examples use, against the rule
         # families of the stylesheet.
         faults += [f'{name}/final.css: {fault}' for fault in family_faults(needs, rule_index(css))]
         print(f'{name}: {count} boxes with the layout, {plain} left plain, {spanned} cells td.kr, '
               f'{len(needs)} rules of the classes that they use')
         if name == RUBY_EDITION:
-            kept = ', '.join(f'{number} for {reason}' for reason, number in sorted(reasons.items())) or 'none'
-            print(f'{name}: {ruby_count} ruby paragraphs; boxes kept as tables: {kept}')
+            print(f'{name}: {ruby_count} ruby paragraphs, {count} boxes')
             if not ruby_count:
                 faults.append(f'{name}: no ruby paragraph')
         elif not count:
@@ -1651,12 +1651,14 @@ def check_markup(build, base=None):
                                       f'xhtml_section_chunks against {name}', same_pages=False)
     if (build / 'xhtml_section_chunks').is_dir() and (build / 'epub').is_dir():
         faults += compare_boxes(build / 'xhtml_section_chunks', build / 'epub', 'xhtml_section_chunks against epub')
-    # The ruby ePub joins as the online HTML does: each online box is a
-    # ruby paragraph with the same words and glosses, or a box with the same
-    # rows if it has a reason to stay a table.
-    if (build / 'xhtml_section_chunks').is_dir() and (build / RUBY_EDITION).is_dir():
-        faults += compare_ruby(build / 'xhtml_section_chunks', build / RUBY_EDITION,
-                               f'xhtml_section_chunks against {RUBY_EDITION}')
+    # The ruby ePub joins an example that becomes ruby, as the online HTML
+    # does, and keeps an example that stays a table as the table ePub does.
+    if (build / RUBY_EDITION).is_dir():
+        if (build / 'xhtml_section_chunks').is_dir() and (build / 'epub-tables').is_dir():
+            faults += compare_ruby(build / 'xhtml_section_chunks', build / RUBY_EDITION, build / 'epub-tables',
+                                   f'{RUBY_EDITION} against xhtml_section_chunks and epub-tables')
+        else:
+            faults.append(f'{RUBY_EDITION}: the comparison needs xhtml_section_chunks and epub-tables')
     if base is not None:
         # The table ePub has the plain tables of the base split into one box
         # for each printed line. The main ePub joins, so it compares by its
@@ -1721,13 +1723,15 @@ def ruby_pair_lengths(rows):
     return out
 
 
+# The space at each end of a ruby text (RUBY_SPACE in interlinear_reflow.rb).
+RUBY_SPACE = '\u00a0'
+
+
 def ruby_faults(root, rules, parents):
-    """The ruby markup of a page of the ruby ePub, and the reasons of the
-    boxes that stay tables. Kindle delivers the whole book as fixed pages
-    if it meets rb with rtc, nested ruby or MathML in ruby text, and it
-    drops a line break in ruby text."""
+    """The ruby markup of a page of the ruby ePub. Kindle delivers the whole
+    book as fixed pages if it meets rb with rtc, nested ruby or MathML in
+    ruby text, and it drops a line break in ruby text."""
     faults = []
-    kept = Counter()
     for node in root.iter():
         name = local(node)
         if name in ('rb', 'rtc'):
@@ -1755,6 +1759,12 @@ def ruby_faults(root, rules, parents):
                 faults.append('an rt without exactly one span.g')
             if not ''.join(annotation.itertext()).strip():
                 faults.append('an empty ruby text')
+            # A no-break space at each end keeps two glosses apart in Apple
+            # Books, where a gloss can reach over the space between pairs.
+            gloss = ''.join(annotation.itertext())
+            if not (gloss.startswith(RUBY_SPACE) and gloss.endswith(RUBY_SPACE)) or \
+                    gloss[1:-1].startswith(RUBY_SPACE) or gloss[1:-1].endswith(RUBY_SPACE):
+                faults.append('a ruby text without exactly one no-break space at each end')
     for node in root.iter():
         names = classes(node)
         if 'exr' in names:
@@ -1781,13 +1791,13 @@ def ruby_faults(root, rules, parents):
         # The classes of the layout of a box stay only where a box stands.
         if local(node) == 'div' and {'rfw', 'rfe'} & set(names) and not any('ix' in classes(child) for child in node.iter()):
             faults.append(f'a div of class {" ".join(names)} without a box')
-        if 'ix' in names:
-            reason = ruby_reason(node)
-            if reason is None:
-                faults.append('a box that the ruby ePub can turn into ruby')
-            else:
-                kept[reason] += 1
-    return faults, kept
+        # An example is ruby or tables, never both.
+        if 'example' in names and any('exr' in classes(child) for child in node.iter()) and \
+                any('ix' in classes(child) for child in node.iter()):
+            faults.append(f'{node.get("id") or "an example"}: an example with ruby paragraphs and boxes')
+        if 'rfk' in names:
+            faults.append('the class rfk of the step is left in the page')
+    return faults
 
 
 def nospace(value):
@@ -1840,41 +1850,97 @@ def ruby_found(paragraph, parents):
     return nospace(base_text(paragraph)), pairs, others
 
 
-def compare_ruby(online, ruby, name):
-    """Each online box against the example of the same place in the ruby
-    ePub: a ruby paragraph, or a box with the same rows if it has a reason
-    to stay a table."""
+def ruby_groups(root, parents):
+    """The boxes of a page in groups that decide together in the ruby ePub:
+    the boxes of one example (a div of class example), or a box outside an
+    example with the parts split off it (class rfs) after it. A joined
+    continuation outside an example is in the box that it joined."""
+    groups = []
+    for ix in boxes(root):
+        node, example = parents.get(ix), None
+        while node is not None and example is None:
+            if local(node) == 'div' and 'example' in classes(node):
+                example = node
+            node = parents.get(node)
+        last = groups[-1] if groups else None
+        if last is not None and ((example is not None and last[0] is example) or
+                                 (example is None and last[0] is None and 'rfs' in classes(ix))):
+            last[1].append(ix)
+        else:
+            groups.append([example, [ix]])
+    return groups
+
+
+def cell_bag(ix):
+    """The non-empty cell texts of a box, sorted: the same for a joined box
+    and the printed lines that it joins."""
+    return sorted(text for _, cells in box_texts(ix) for text in cells if text)
+
+
+def compare_ruby(online, ruby, tables, name):
+    """Each example of the ruby ePub against the online page and the table
+    ePub. An example in which an online box has a reason to stay a table is
+    the boxes of the table ePub for that example, one for each printed
+    line, with the same markup. Any other example is one ruby paragraph for
+    each online box, with the same words and glosses."""
     faults = []
     online_pages = {path.relative_to(online): root for path, root in pages(online)}
-    compared = converted = 0
+    table_pages = {path.relative_to(tables): root for path, root in pages(tables)}
+    compared = converted = kept_boxes = 0
+    reasons = Counter()
     for path, root in pages(ruby):
         relative = path.relative_to(ruby)
-        other = online_pages.get(relative)
-        if other is None:
+        other, table_root = online_pages.get(relative), table_pages.get(relative)
+        if other is None or table_root is None:
             continue
+        online_parents = {child: parent for parent in other.iter() for child in parent}
         parents = {child: parent for parent in root.iter() for child in parent}
         found = examples_of(root)
-        old = boxes(other)
-        compared += len(old)
-        if len(found) != len(old):
-            faults.append(f'{name}: {relative}: {len(found)} examples, the online page has {len(old)}')
-            continue
-        for index, (ix, node) in enumerate(zip(old, found)):
-            box = 'ix' in classes(node)
-            if (ruby_reason(ix) is not None) != box:
-                faults.append(f'{name}: {relative}: example {index + 1} is a {"box" if box else "ruby paragraph"}, '
-                              f'and the online box has {"no reason" if box else "a reason"} to stay a table')
-                break
-            if box:
-                if box_texts(node) != box_texts(ix):
-                    faults.append(f'{name}: {relative}: box {index + 1} differs from the online box')
-                    break
+        table_boxes = boxes(table_root)
+        at = taken = 0
+        for example, members in ruby_groups(other, online_parents):
+            label = example.get('id') if example is not None and example.get('id') else f'the example at box {taken + 1}'
+            compared += 1
+            # The boxes of the table ePub for each online box: the printed
+            # lines that it joins.
+            lines = []
+            for ix in members:
+                want, bag, part = cell_bag(ix), [], []
+                while taken < len(table_boxes) and len(bag) < len(want):
+                    part.append(table_boxes[taken])
+                    bag = sorted(bag + cell_bag(table_boxes[taken]))
+                    taken += 1
+                if bag != want:
+                    faults.append(f'{name}: {relative}: {label}: the table ePub has other cells than the online box')
+                    return faults
+                lines += part
+            reason = next((value for value in map(ruby_reason, members) if value), None)
+            if reason:
+                reasons[reason] += 1
+                kept_boxes += len(lines)
+                expected = [ElementTree.tostring(ix) for ix in lines]
+                got = [ElementTree.tostring(node) if 'ix' in classes(node) else b'' for node in found[at:at + len(lines)]]
+                if got != expected:
+                    faults.append(f'{name}: {relative}: {label} stays a table ({reason}), '
+                                  'and its boxes are not those of the table ePub')
+                at += len(lines)
                 continue
-            converted += 1
-            if ruby_found(node, parents) != ruby_expected(ix):
-                faults.append(f'{name}: {relative}: the ruby paragraph of example {index + 1} differs from the online box')
-                break
-    print(f'{name}: {compared} examples compared, {converted} of them as ruby paragraphs')
+            for ix in members:
+                node = found[at] if at < len(found) else None
+                at += 1
+                if node is None or local(node) != 'p' or 'exr' not in classes(node):
+                    faults.append(f'{name}: {relative}: {label} has no reason to stay a table, and it is not ruby')
+                    break
+                converted += 1
+                if ruby_found(node, parents) != ruby_expected(ix):
+                    faults.append(f'{name}: {relative}: {label}: a ruby paragraph differs from the online box')
+                    break
+        if at != len(found) or taken != len(table_boxes):
+            faults.append(f'{name}: {relative}: {len(found) - at} examples of the ruby page and '
+                          f'{len(table_boxes) - taken} boxes of the table ePub are left over')
+    kept = ', '.join(f'{number} for {reason}' for reason, number in sorted(reasons.items())) or 'none'
+    print(f'{name}: {compared} examples compared, {converted} ruby paragraphs; '
+          f'examples kept as tables: {kept}, in {kept_boxes} boxes equal to the table ePub')
     return faults
 
 
@@ -2771,6 +2837,21 @@ def ruby_self_test():
         (box,) = boxes(ElementTree.fromstring(sample_stylesheet('epub', 'page', gloss=short)))
         first(root, 'p').append(box)
 
+    def unspaced(root):
+        span = next(node for node in root.iter() if classes(node) == ['g'])
+        span.text = span.text.strip('\u00a0')
+        if len(span):
+            span[-1].tail = (span[-1].tail or '').rstrip('\u00a0')
+        else:
+            span.text = span.text.rstrip('\u00a0')
+
+    def doubled(root):
+        span = next(node for node in root.iter() if classes(node) == ['g'])
+        if len(span):
+            span[-1].tail = (span[-1].tail or '') + '\u00a0'
+        else:
+            span.text += '\u00a0'
+
     def stray_wrapper(root):
         first(root, 'p').append(element('div', None, 'informaltable rfw'))
 
@@ -2783,12 +2864,14 @@ def ruby_self_test():
         ('a line break in ruby text', lambda root: first(root, 'rt')[0].append(element('br'))),
         ('an rt without its language', lambda root: first(root, 'rt').attrib.pop('lang')),
         ('a ruby paragraph of class exw with ruby', other_paragraph),
-        ('a box that can be ruby', kept_box),
+        ('an example with ruby and a box', kept_box),
+        ('a ruby text without its spaces', unspaced),
+        ('a ruby text with two spaces at its end', doubled),
         ('a wrapper rfw without a box', stray_wrapper),
     ]
     root = ElementTree.fromstring(page)
     parents = {child: parent for parent in root.iter() for child in parent}
-    found, _ = ruby_faults(root, rules, parents)
+    found = ruby_faults(root, rules, parents)
     if found:
         failures.append(f'ruby: the correct page fails: {found[:3]}')
     (paragraph,) = [node for node in root.iter() if 'exr' in classes(node)]
@@ -2798,7 +2881,7 @@ def ruby_self_test():
         root = ElementTree.fromstring(page)
         mutate(root)
         parents = {child: parent for parent in root.iter() for child in parent}
-        found, _ = ruby_faults(root, rules, parents)
+        found = ruby_faults(root, rules, parents)
         if not found:
             failures.append(f'ruby: {name}: the check accepts it')
         else:
@@ -2815,8 +2898,8 @@ def ruby_self_test():
     root = ElementTree.fromstring(sample_stylesheet('epub_ruby', 'page'))
     parents = {child: parent for parent in root.iter() for child in parent}
     reasons = [ruby_reason(box) for box in boxes(root)]
-    if reasons != [f'a word or gloss longer than {RUBY_PAIR_LIMIT} characters'] or ruby_faults(root, rules, parents)[0]:
-        failures.append(f'ruby: a gloss over the limit: {reasons}, {ruby_faults(root, rules, parents)[0][:3]}')
+    if reasons != [f'a word or gloss longer than {RUBY_PAIR_LIMIT} characters'] or ruby_faults(root, rules, parents):
+        failures.append(f'ruby: a gloss over the limit: {reasons}, {ruby_faults(root, rules, parents)[:3]}')
     return failures
 
 

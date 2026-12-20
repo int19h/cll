@@ -38,9 +38,10 @@
 #     them, or, in a table with more than one Lojban row, the first word row
 #     starts with one td.kr that spans all word rows. A row of full width is
 #     tr.x > td with a colspan. Both ePub editions have the same markup.
-#   - The ruby ePub for Kindle (edition epub_ruby) joins as the main ePub
-#     does, and then turns each box that it can into a ruby paragraph
-#     (rubify!). The other boxes keep the ePub markup.
+#   - The ruby ePub (edition epub_ruby) is the table ePub in which each
+#     example that ruby can hold is joined as in the main ePub and turned
+#     into ruby paragraphs (join_for_ruby!, rubify!). The other examples
+#     keep the boxes of the table ePub, one for each printed line.
 # A word row has the class j (Lojban) or g (gloss), f on each word row but
 # the last, and its room classes. A cell keeps its width class, nN and bN. The
 # box keeps s, mM and the size classes. An empty cell holds span.z.
@@ -340,12 +341,14 @@ module InterlinearReflow
 
   # The editions of the step. :online is the online HTML. :epub is the main
   # ePub, and :epub_tables the table ePub: the same markup, with no join.
-  # :epub_ruby, the ruby ePub, has the markup of :epub, and then turns each
-  # box that it can into ruby paragraphs (rubify!). :plain (the comparison
-  # pages) only removes the markers.
+  # :epub_ruby, the ruby ePub, is :epub_tables in which each example that
+  # ruby can hold is joined and becomes ruby paragraphs (join_for_ruby!,
+  # rubify!). :plain (the comparison pages) only removes the markers.
   EDITIONS = %i[online epub epub_tables epub_ruby plain].freeze
   # The editions that join the continuation lines.
-  JOINED = %i[online epub epub_ruby].freeze
+  # The ruby ePub joins only the examples that become ruby
+  # (join_for_ruby!).
+  JOINED = %i[online epub].freeze
 
   def epub?(edition) = %i[epub epub_tables epub_ruby].include?(edition)
 
@@ -361,7 +364,9 @@ module InterlinearReflow
     # Plain mode (the comparison pages) only removes the markers. Its tables
     # can hold rows that the comparison duplicated, so it checks nothing.
     tables.each { |table| check_markers!(table) } unless edition == :plain
-    if JOINED.include?(edition)
+    if edition == :epub_ruby
+      tables = join_for_ruby!(tables)
+    elsif JOINED.include?(edition)
       tables = join!(tables)
     else
       tables.each { |table| rows(table).each { |row| remove_class(row, CONTINUATION) if marked?(row) } }
@@ -870,7 +875,7 @@ module InterlinearReflow
     list
   end
 
-  # The ruby ePub for Kindle. Kindle shows a box as a plain table, and it
+  # The ruby ePub. Kindle shows a box as a plain table, and it
   # shrinks a wide table. Ruby is the one form found that reflows in Kindle
   # and keeps each gloss with its word, so each box that can be turned into
   # ruby becomes one paragraph p.exr of its words. Each word with a gloss is
@@ -888,36 +893,132 @@ module InterlinearReflow
   #   - A column with neither word nor gloss goes.
   #   - A row of full width becomes a block div.exx after the paragraph. It
   #     is a div, because the cell can hold a block, such as an equation.
+  #   - Each ruby text has a no-break space at each end, inside span.g.
+  #     Where a gloss is wider than its word, Apple Books lets it reach over
+  #     the space between two pairs, and two glosses then touch.
   # A box with MathML in a word cell, with more than one Lojban row, with no
   # Lojban row, with a row of full width or a gloss row before its Lojban
-  # row, or with a ruby pair longer than RUBY_PAIR_LIMIT stays a table.
-  # Kindle delivers the whole book as fixed pages if it meets rb with rtc,
-  # nested ruby, or MathML in ruby text, so the step stops the build if the
-  # result has any of them.
+  # row, or with a ruby pair longer than RUBY_PAIR_LIMIT stays a table. The
+  # step decides this for each example in its joined form (join_for_ruby!),
+  # and an example that stays a table keeps one box for each printed line,
+  # as in the table ePub, with each of its boxes. Kindle and KOReader shrink
+  # or squeeze a wide table. Kindle delivers the whole book as fixed pages
+  # if it meets rb with rtc, nested ruby, or MathML in ruby text, so the
+  # step stops the build if the result has any of them.
   def rubify!(document)
+    kept = document.xpath("//*[contains(concat(' ', normalize-space(@class), ' '), ' #{RUBY_KEPT} ')]")
     document.xpath('//*[local-name()="table"]').select { |node| classes(node).include?('ix') }.each do |box|
-      next if ruby_reason(box)
+      next if box.ancestors.any? { |node| node.element? && classes(node).include?(RUBY_KEPT) }
 
       parts = ruby_paragraphs(box)
       box.add_next_sibling(parts.first)
       parts.each_cons(2) { |before, after| before.add_next_sibling(after) }
       box.remove
     end
+    kept.each { |node| remove_class(node, RUBY_KEPT) }
     unmark_wrappers!(document)
     check_ruby!(document)
   end
 
+  # The class that join_for_ruby! puts on an example that stays a table, so
+  # that rubify! keeps its boxes. rubify! removes it.
+  RUBY_KEPT = 'rfk'
+
+  # The space at each end of a ruby text (see rubify!).
+  RUBY_SPACE = "\u00a0"
+
+  # The ruby ePub joins an example that becomes ruby, and keeps an example
+  # that stays a table as the table ePub does: one table for each printed
+  # line, with no join. It decides on the joined form of the example, so
+  # that a reason in one printed line keeps the whole example a table, and
+  # an example never mixes ruby and tables. Returns the tables that remain.
+  def join_for_ruby!(tables)
+    ruby_groups(tables).flat_map do |example, members|
+      next join!(members) unless ruby_kept?(example, members)
+
+      (example ? [example] : members.map(&:parent)).each { |node| add_class(node, RUBY_KEPT) }
+      members.each { |table| rows(table).each { |row| remove_class(row, CONTINUATION) if marked?(row) } }
+      members
+    end
+  end
+
+  # The tables that can join each other, as [example, tables]: the tables of
+  # one example (a div of class example), or a table outside an example
+  # with the continuation tables that follow it directly (example nil).
+  def ruby_groups(tables)
+    groups = []
+    tables.each do |table|
+      example = table.ancestors.find { |node| node.element? && classes(node).include?('example') }
+      last = groups.last
+      if last && (example ? last[0] == example : last[0].nil? && continues?(table, last[1].last))
+        last[1] << table
+      else
+        groups << [example, [table]]
+      end
+    end
+    groups
+  end
+
+  # Whether a table joins the table before it (join_previous!).
+  def continues?(table, before)
+    first = rows(table).find { |row| row_kind(row) == 'jbo' }
+    first && marked?(first) && table.parent&.previous_element == before.parent
+  end
+
+  # Whether the joined form of a group has a box with a reason to stay a
+  # table. The join runs on a copy: of the example, or of the wrappers of
+  # the tables outside an example.
+  def ruby_kept?(example, members)
+    if example
+      copy = example.dup
+      all = example.xpath('.//*[local-name()="table"]').select { |table| interlinear_table?(table) }
+    else
+      copy = members.first.document.create_element('div')
+      node = members.first.parent
+      loop do
+        copy.add_child(node.dup)
+        break if node == members.last.parent
+
+        node = node.next_sibling
+      end
+      all = members
+    end
+    copies = copy.xpath('.//*[local-name()="table"]').select { |table| interlinear_table?(table) }
+    joined = join!(members.map { |table| copies[all.index(table)] })
+    joined.flat_map { |table| split!(table) }.any? do |table|
+      next false unless rows(table).any? { |row| word_row?(row) }
+
+      ruby_reason_of(rows(table).map do |row|
+        next [nil, [], false] unless word_row?(row)
+
+        [row_kind(row), cells(row).map { |cell| cell.text.split.join(' ') }, row.xpath('.//*[local-name()="math"]').any?]
+      end)
+    end
+  end
+
   # Why a box stays a table in the ruby ePub, or nil.
   def ruby_reason(box)
-    rows = box_rows(box).to_a
-    words = rows.select { |row| classes(row).include?('r') }
-    lojban = words.select { |row| classes(row).include?('j') }
-    return 'MathML in a word cell' if words.any? { |row| row.xpath('.//*[local-name()="math"]').any? }
+    ruby_reason_of(box_rows(box).map do |row|
+      names = classes(row)
+      next [nil, [], false] unless names.include?('r')
+
+      words = row.element_children.select { |cell| classes(cell).include?('k') }
+      [names.include?('j') ? 'jbo' : 'gloss', words.map { |cell| cell.text.split.join(' ') },
+       row.xpath('.//*[local-name()="math"]').any?]
+    end)
+  end
+
+  # The reason for rows given as [kind, cell texts, MathML?], where kind is
+  # jbo, gloss, or nil for a row of full width.
+  def ruby_reason_of(rows)
+    words = rows.select(&:first)
+    lojban = words.select { |kind, _, _| kind == 'jbo' }
+    return 'MathML in a word cell' if words.any? { |_, _, math| math }
     return 'more than one Lojban row' if lojban.length > 1
     return 'no Lojban row' if lojban.empty?
-    return 'a row before the Lojban row' unless rows.first == lojban.first
-    last_word = rows.rindex { |row| classes(row).include?('r') }
-    return 'a row of full width before a word row' if rows[0...last_word].any? { |row| !classes(row).include?('r') }
+    return 'a row before the Lojban row' unless rows.first.equal?(lojban.first)
+    last_word = rows.rindex(&:first)
+    return 'a row of full width before a word row' if rows[0...last_word].any? { |kind, _, _| kind.nil? }
     return "a word or gloss longer than #{RUBY_PAIR_LIMIT} characters" if ruby_pair_lengths(words).max.to_i > RUBY_PAIR_LIMIT
 
     nil
@@ -934,14 +1035,12 @@ module InterlinearReflow
   # ruby text (the glosses with " / " between). A column with no gloss has
   # no ruby and can break.
   def ruby_pair_lengths(words)
-    text = ->(cell) { cell.nil? ? '' : cell.text.split.join(' ') }
-    cells = words.map { |row| row.element_children.select { |cell| classes(cell).include?('k') } }
-    jbo = cells.first
-    glosses = cells.drop(1)
-    width = cells.map(&:length).max.to_i
+    texts = words.map { |_, cells, _| cells }
+    jbo = texts.first
+    width = texts.map(&:length).max.to_i
     (0...width).filter_map do |column|
-      gloss = glosses.map { |row| text.call(row[column]) }.reject(&:empty?).join(' / ')
-      [text.call(jbo[column]).length, gloss.length].max unless gloss.empty?
+      gloss = texts.drop(1).map { |row| row[column].to_s }.reject(&:empty?).join(' / ')
+      [jbo[column].to_s.length, gloss.length].max unless gloss.empty?
     end
   end
 
@@ -979,10 +1078,12 @@ module InterlinearReflow
       annotation['lang'] = 'en'
       annotation['xml:lang'] = 'en'
       span = annotation.add_child(make.call('span', 'g'))
+      span.add_child(text.call(RUBY_SPACE))
       gloss.each_with_index do |nodes, index|
         span.add_child(text.call(' / ')) if index.positive?
         nodes.each { |node| span.add_child(node) }
       end
+      span.add_child(text.call(RUBY_SPACE))
     end
     others = rows.reject { |row| classes(row).include?('r') }.map do |row|
       out = make.call('div', 'exx')

@@ -1451,11 +1451,13 @@ end
     # width to the nearest pixel, using the smaller of the natural
     # width, 528 px (60% of an assumed 880 px column) and the width at
     # 350 px tall. On narrower screens a picture can fill the column.
-    # The anchor sits inside the paragraph so GitHub renders no empty
-    # paragraphs around the picture.
+    # The anchor stays before the centered paragraph: inside it, the
+    # anchor would sit at the baseline-aligned image's bottom, so a
+    # caption link would scroll past most of the picture. The empty
+    # paragraphs GitHub makes around this form are invisible.
     width = picture_display_width(node, fileref)
     escaped_alt = alt.gsub('&', '&amp;').gsub('"', '&quot;').gsub('<', '&lt;').gsub('>', '&gt;')
-    ["<p align=\"center\">#{anchor}<img src=\"#{fileref}\" alt=\"#{escaped_alt}\" width=\"#{width}\"></p>"]
+    ["#{anchor}<p align=\"center\"><img src=\"#{fileref}\" alt=\"#{escaped_alt}\" width=\"#{width}\"></p>"]
   end
 
   def picture_display_width(node, fileref)
@@ -2182,7 +2184,7 @@ end
       ## Reading this edition
 
       - In the raw text, backquotes mark `Lojban` and underscores mark _other italics_. Double asterisks mark **bold**.
-      - Spaces align the columns of each gloss table in the raw file. Read down each column from the Lojban to its literal translation in plain text. The printed book uses bold for this translation, as described in [Section 1.3](01.md#section-conventions). A column can hold a whole phrase. Square brackets around a Lojban particle show that it can be left out. In chapter 2, bold marks the predicate. A translation follows in a block quote when the book gives one.
+      - Spaces align the columns of each gloss table in the raw file. Read down each column from the Lojban to its literal translation in plain text. The printed book uses italics for Lojban and bold for the literal translation, as described in [Section 1.3](01.md#section-conventions). In this edition, bold code marks an emphasized Lojban word or a chapter 2 predicate. A column can hold a whole phrase. Square brackets around a Lojban particle show that it can be left out. A translation follows in a block quote when the book gives one.
       - † means invalid in the use shown. ‡ marks a doubtful, unusual or experimental use. A whole line carries the label **[invalid here]** or **[iffy]**. The surrounding text explains the intended reading.
       - Follow a status label to the [guide to rule status](a03.md#status-legend).
       - Search the [glossary](glossary.md) for a headword in bold code at the start of a line, for example `` **`klama`** ``. The [word index](index-words.md) and [general index](index-general.md) link to sections.

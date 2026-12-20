@@ -491,7 +491,7 @@ class DocBookGfmTest < Minitest::Test
       <para>See <xref linkend="chapter-test-picture" />.</para>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, '<p align="center"><a name="chapter-test-picture"></a><img src="assets/media/chapter-tour.png" alt="The &quot;tour&quot; picture" width="331"></p>'
+    assert_includes text, '<a name="chapter-test-picture"></a><p align="center"><img src="assets/media/chapter-tour.png" alt="The &quot;tour&quot; picture" width="331"></p>'
     assert_includes text, '<p align="center"><img src="assets/media/chapter-letterals.png" alt="The letterals picture" width="528"></p>'
     assert_includes text, '<p align="center"><img src="assets/media/logo.png" alt="The logo" width="200"></p>'
     refute_includes text, '![The'

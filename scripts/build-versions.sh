@@ -14,7 +14,9 @@
 #
 # Each row of <versions.tsv> names a version, its git ref, and optionally
 # its formats (scripts/site-versions.sh). A row without formats has
-# html,epub,pdf. The release files of a version are exactly the files of
+# html,epub,pdf. This script ignores the format markdown, which the
+# markdown-edition workflow publishes (scripts/markdown-edition.sh).
+# The release files of a version are exactly the files of
 # its formats: cll-<version>-html.tar.gz for html, and cll.pdf, cll.epub,
 # cll-weasyprint.pdf, cll-typst.pdf, cll-context.pdf for the others.
 #
@@ -99,7 +101,8 @@ tsv="${1:?missing versions.tsv}"
 repo="${GITHUB_REPOSITORY:?}"
 # shellcheck source=site-versions.sh
 . scripts/site-versions.sh
-rows="$(site_rows "$tsv")"
+# The rows without formats that another workflow publishes (markdown).
+rows="$(site_pages_rows "$tsv")"
 dl="$(mktemp -d)"
 safe_rm="$PWD/scripts/safe-rm-tree.sh"
 trap '"$safe_rm" --root "$(dirname "$dl")" "$dl"' EXIT

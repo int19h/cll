@@ -33,9 +33,11 @@ end
 # the runners that produce the archives.
 toolchain = File.read(File.expand_path('../scripts/build-versions.sh', __dir__))[/^toolchain="(ubuntu-\d+\.\d+)"$/, 1]
 errors << 'build-versions.sh must pin a toolchain="ubuntu-NN.NN" cache field.' if toolchain.nil?
+markdown_path = File.expand_path('../.github/workflows/markdown-edition.yml', __dir__)
 {
   'pages.yml' => path,
-  'site-tools.yml' => File.expand_path('../.github/workflows/site-tools.yml', __dir__)
+  'site-tools.yml' => File.expand_path('../.github/workflows/site-tools.yml', __dir__),
+  'markdown-edition.yml' => markdown_path
 }.each do |name, workflow_path|
   YAML.safe_load(File.read(workflow_path)).fetch('jobs').each do |job, body|
     errors << "#{name} #{job} must run on #{toolchain}." unless body['runs-on'] == toolchain
@@ -197,5 +199,32 @@ if branch_errors.empty?
     end
   end
 end
+# The Markdown edition workflow (issue #569) may write contents only, and
+# one run at a time pushes. It runs when versions.tsv changes on pages,
+# or by hand.
+markdown = YAML.safe_load(File.read(markdown_path))
+errors << 'markdown-edition.yml: top-level permissions must be empty.' unless markdown['permissions'] == {}
+markdown_jobs = markdown.fetch('jobs')
+errors << 'markdown-edition.yml must have one job, publish.' unless markdown_jobs.keys == ['publish']
+publish = markdown_jobs.fetch('publish', {})
+errors << 'markdown-edition.yml publish may have contents: write only.' unless publish['permissions'] == { 'contents' => 'write' }
+publish.fetch('steps', []).each do |step|
+  reference = step['uses']
+  next if reference.nil? || reference.start_with?('./')
+  errors << "markdown-edition.yml uses an unpinned action: #{reference}" unless reference.match?(/\A[^@]+@[0-9a-f]{40}\z/)
+end
+unless markdown['concurrency'] == { 'group' => 'markdown-edition', 'cancel-in-progress' => false }
+  errors << 'markdown-edition.yml needs the concurrency group markdown-edition, without cancel-in-progress.'
+end
+# YAML 1.1 reads the key "on" as true.
+triggers = markdown[true] || markdown['on'] || {}
+unless triggers.key?('workflow_dispatch') &&
+       triggers.dig('push', 'branches') == ['pages'] && triggers.dig('push', 'paths') == ['pages/versions.tsv']
+  errors << 'markdown-edition.yml must run by hand and on pushes to pages that change pages/versions.tsv.'
+end
+unless publish.fetch('steps', []).any? { |step| step['run'].to_s.include?('bash scripts/markdown-edition.sh pages/versions.tsv') }
+  errors << 'markdown-edition.yml must run scripts/markdown-edition.sh.'
+end
+
 abort errors.join("\n") unless errors.empty?
-puts 'Pages workflow: direct actions are pinned, each job has its required permissions, runners match the cache toolchain, Prince is hash-checked, and the deploy runs only pages code, with the pages copy of the width checker.'
+puts 'Pages workflow: direct actions are pinned, each job has its required permissions, runners match the cache toolchain, Prince is hash-checked, and the deploy runs only pages code, with the pages copy of the width checker. Markdown edition workflow: pinned, contents: write only, one run at a time.'

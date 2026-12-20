@@ -14,6 +14,10 @@
 #   pdf-weasyprint  cll-weasyprint.pdf
 #   pdf-typst       cll-typst.pdf
 #   pdf-context     cll-context.pdf
+#   markdown        the Markdown edition. The Pages deploy builds nothing
+#                   for it. The markdown-edition workflow publishes it on
+#                   the branch markdown-edition, tagged markdown/v<version>
+#                   (scripts/markdown-edition.sh, issue #569).
 #
 # The visual diffs are HTML pages that load their images and CSS from the
 # version's xhtml_no_chunks/, so a version has them only with "html".
@@ -40,6 +44,10 @@ for site_entry in "${SITE_FORMAT_REGISTRY[@]}"; do
 done
 unset site_entry
 SITE_ALL_FORMATS="$(IFS=,; echo "${SITE_FORMATS[*]}")"
+# Formats that the format column accepts but the Pages deploy does not
+# build. Another workflow publishes them. They have no release file and
+# no link on the site, so they are not in the registry.
+SITE_OTHER_FORMATS=(markdown)
 SITE_DEFAULT_FORMATS="html,epub,pdf"
 # The address of the site's list of all versions. The landing page of a
 # version is also the start page of its release archive, which a reader
@@ -76,11 +84,12 @@ site_format_field() { # <format> <field-number, starting at 1>
 
 site_toolchains() { # <canonical formats>
   local f IFS=,
-  for f in $1; do site_format_field "$f" 5; done | sort -u
+  for f in $(site_pages_formats "$1"); do site_format_field "$f" 5; done | sort -u
 }
 
-# Print the formats of a list in the canonical order, comma-separated.
-# An empty list gives the default set. An unknown format is an error.
+# Print the formats of a list in the canonical order, comma-separated:
+# the registry formats, then the other formats. An empty list gives the
+# default set. An unknown format is an error.
 site_formats() { # <list>
   local list="${1:-$SITE_DEFAULT_FORMATS}" f known out=""
   list="${list// /}"
@@ -88,16 +97,27 @@ site_formats() { # <list>
   local IFS=,
   for f in $list; do
     [ -n "$f" ] || continue
-    for known in "${SITE_FORMATS[@]}"; do
+    for known in "${SITE_FORMATS[@]}" "${SITE_OTHER_FORMATS[@]}"; do
       [ "$f" = "$known" ] && continue 2
     done
-    echo "unknown format '$f' (known: ${SITE_FORMATS[*]})" >&2
+    echo "unknown format '$f' (known: ${SITE_FORMATS[*]} ${SITE_OTHER_FORMATS[*]})" >&2
     return 1
   done
-  for known in "${SITE_FORMATS[@]}"; do
+  for known in "${SITE_FORMATS[@]}" "${SITE_OTHER_FORMATS[@]}"; do
     case ",$list," in *",$known,"*) out="${out:+$out,}$known" ;; esac
   done
   [ -n "$out" ] || { echo "no formats in '$1'" >&2; return 1; }
+  echo "$out"
+}
+
+# The formats of a canonical list that the Pages deploy builds: the list
+# without the other formats. The result can be empty.
+site_pages_formats() { # <canonical formats>
+  local f out="" IFS=,
+  for f in $1; do
+    case " ${SITE_OTHER_FORMATS[*]} " in *" $f "*) continue ;; esac
+    out="${out:+$out,}$f"
+  done
   echo "$out"
 }
 
@@ -223,6 +243,9 @@ site_rows() { # <versions.tsv>
     fi
     [ -n "$ref" ] || { echo "versions.tsv: $ver has no git ref" >&2; return 1; }
     formats="$(site_formats "$formats")" || { echo "versions.tsv: bad formats for $ver" >&2; return 1; }
+    if [ -z "$(site_pages_formats "$formats")" ]; then
+      echo "versions.tsv: $ver lists only $formats; list the formats of the site as well" >&2; return 1
+    fi
     rows+="$ver"$'\t'"$ref"$'\t'"$formats"$'\n'
     n=$((n + 1))
   done < "$1"
@@ -234,4 +257,14 @@ site_rows() { # <versions.tsv>
   for v in $(printf '%s' "$rows" | cut -f1 | site_sort_versions); do
     printf '%s' "$rows" | awk -F'\t' -v v="$v" '("x" $1) == ("x" v)'
   done
+}
+
+# The rows of site_rows, with only the formats that the Pages deploy
+# builds. The Pages deploy reads its rows here.
+site_pages_rows() { # <versions.tsv>
+  local rows ver ref formats
+  rows="$(site_rows "$1")" || return 1
+  while IFS=$'\t' read -r ver ref formats; do
+    printf '%s\t%s\t%s\n' "$ver" "$ref" "$(site_pages_formats "$formats")"
+  done <<< "$rows"
 }

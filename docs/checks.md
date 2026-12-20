@@ -3,7 +3,7 @@
 The `checks` workflow (`.github/workflows/checks.yml`) runs on every pull request to `main` and on every push to `main`.
 This page lists each check that it runs, what the check tests, and the command that runs it locally.
 Run the commands from the repository root.
-None of them builds the book, except [whole-book-validation](#whole-book-validation), which merges and preprocesses the whole book and validates it, but renders nothing.
+None of them builds the book, except [whole-book-validation](#whole-book-validation), which merges and preprocesses the whole book, validates it, and renders the GFM edition from the validated pair.
 
 ## Tools
 
@@ -256,6 +256,16 @@ The check takes about two minutes, most of it generating the glossary.
 It needs Ruby with Nokogiri, Optimist, and HTMLEntities, and `xmllint`.
 The glossary generator uses Node.js and npm to install the pinned MathJax packages in the selected build directory.
 Its output stays in `build/whole-book-validation` (name another build folder as the argument).
+
+The same job then tests and builds the GitHub Flavored Markdown edition from the validated pair, and uploads it as the short-lived `cll-gfm` artifact:
+
+| Check | What it tests | Command |
+| --- | --- | --- |
+| GFM converter fixtures | Small DocBook inputs convert to the exact expected Markdown bytes | `ruby scripts/test_docbook_to_gfm.rb` |
+| GFM edition build | The whole book renders to `build/gfm/`, a repeat render is byte-identical, and `scripts/check-gfm.py` passes on links, anchors, counts, tables, gloss alignment, and the chapter 21 cross-reference | `bash scripts/build-gfm.sh --validated build/whole-book-validation` |
+| Zbalermorna fixtures | Three specimen strings render unclipped with the book font | `python3 scripts/test-gfm-zbalermorna.py` |
+
+See [gfm-edition.md](gfm-edition.md).
 
 ## typst-smoke
 

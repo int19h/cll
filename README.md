@@ -23,6 +23,13 @@ Each release on the [releases page](https://github.com/int19h/cll/releases) has 
 
 A release keeps the files that it had when it was published, so an older release can lack some of the features below.
 
+### Markdown (GFM) edition
+
+`bash scripts/build-gfm.sh` builds a GitHub Flavored Markdown edition into `build/gfm/`: one Markdown file per chapter and appendix, a `README.md` with the title page, a reading key, and the full contents, plus the glossary, both indexes, and the pictures they reference.
+Copying that folder's contents into any GitHub repository makes the book readable there directly, and the raw files also read well in a terminal.
+It is not part of a release yet.
+See [docs/gfm-edition.md](docs/gfm-edition.md) for the build, its prerequisites, and its tests.
+
 ### In every format
 
 - Many Lojban words in the text link to their entries in the glossary, but not all of them.

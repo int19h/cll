@@ -101,12 +101,12 @@ for word in $TITLE; do
     grep -qF ">$word " "$tmp/cover.svg" || bad "the cover does not show the word $word of the title"
 done
 
-# Pin the code points of the fixed Zbalermorna cover title.
-python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not show the expected Zbalermorna title in Vrude"
+# Pin the code points of the fixed Zbalermorna cover title (Untitled1 is Drakono).
+python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not show the expected Zbalermorna title in Drakono"
 import sys
 import xml.etree.ElementTree as ET
 
-title, = ET.parse(sys.argv[1]).findall('.//{*}text[@font-family="Vrude"]')
+title, = ET.parse(sys.argv[1]).findall('.//{*}text[@font-family="Untitled1"]')
 expected = (
     0xED84, 0xEDA1, 0x0020,
     0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
@@ -116,32 +116,60 @@ assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
 assert tuple(map(ord, title.text)) == expected
 PYTHON
 
-# 6. The social preview is well-formed square SVG and shows the Zbalermorna title.
-ruby scripts/epub_branding.rb social >"$tmp/social.svg"
-python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$tmp/social.svg" ||
-  bad "the generated social preview is not well-formed XML"
-python3 - "$tmp/social.svg" <<'PYTHON' || bad "the social preview is not a square SVG with the Zbalermorna title"
+# 6. Each social preview is well-formed SVG of the expected size and shows the Zbalermorna title.
+for spec in "social:1200:1200:1" "social-640:640:640:1" "social-wide:1280:640:2"; do
+  IFS=: read -r mode width height lines <<<"$spec"
+  svg="$tmp/$mode.svg"
+  ruby scripts/epub_branding.rb "$mode" >"$svg"
+  python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$svg" ||
+    bad "the generated $mode preview is not well-formed XML"
+  python3 - "$svg" "$mode" "$width" "$height" "$lines" <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
 import sys
 import xml.etree.ElementTree as ET
 
-root = ET.parse(sys.argv[1]).getroot()
+path, mode, expected_w, expected_h, expected_lines = sys.argv[1:]
+root = ET.parse(path).getroot()
 assert root.tag == '{http://www.w3.org/2000/svg}svg'
-width = root.get('width')
-height = root.get('height')
-assert width == '1200' and height == '1200'
-assert root.get('viewBox') == f'0 0 {width} {height}'
+assert root.get('width') == expected_w and root.get('height') == expected_h
+assert root.get('viewBox') == f'0 0 {expected_w} {expected_h}'
 ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
 assert len(ids) == len(set(ids)), ids
 texts = root.findall('.//{*}text')
-assert len(texts) == 1
-title, = root.findall('.//{*}text[@font-family="Vrude"]')
+assert len(texts) == int(expected_lines), len(texts)
+titles = root.findall('.//{*}text[@font-family="Untitled1"]')
+assert len(titles) == int(expected_lines)
+for node in titles:
+    assert node.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
+if mode == 'social-wide':
+    tspans = titles[0].findall('{*}tspan')
+    assert len(tspans) == 1 and float(tspans[0].get('dx')) == -22.05
 expected = (
     0xED84, 0xEDA1, 0x0020,
     0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
     0xED96, 0xED90, 0xEDA3, 0xED90, 0xEDA9,
 )
-assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
-assert tuple(map(ord, title.text)) == expected
+joined = ' '.join(''.join(node.itertext()) for node in titles)
+assert tuple(map(ord, joined)) == expected
+PYTHON
+done
+
+# 7. The committed README cover is well-formed outlined SVG with its transparent right strip.
+python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' assets/media/readme-cover.svg ||
+  bad "assets/media/readme-cover.svg is not well-formed XML"
+python3 - assets/media/readme-cover.svg <<'PYTHON' || bad "assets/media/readme-cover.svg is not an outlined 432x600 README cover"
+import pathlib
+import sys
+import xml.etree.ElementTree as ET
+
+path = pathlib.Path(sys.argv[1])
+text = path.read_text(encoding='utf-8')
+for forbidden in ('Linux Libertine', 'Untitled1', 'Drakono', 'font-family'):
+    assert forbidden not in text, forbidden
+root = ET.fromstring(text)
+assert root.tag == '{http://www.w3.org/2000/svg}svg'
+assert root.get('width') == '432' and root.get('height') == '600'
+assert root.get('viewBox') == '0 0 1800 2500'
+assert root.findall('.//{*}text') == []
 PYTHON
 
 if [ "$fail" = 0 ]; then

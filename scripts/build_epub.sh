@@ -66,7 +66,8 @@ then
   do
     need_cover_font "linux-libertine/LinLibertine_${face%%:*}.otf" "Linux Libertine O" "${face#*:}"
   done
-  need_cover_font "vrude/vrude-regular.otf" "Vrude" "Regular"
+  # Untitled1 is the internal family name of Drakono.
+  need_cover_font "drakono/unicode-drakono.otf" "Untitled1" "Regular"
   cover_tmp=$(mktemp "$builddir/epub-cover.XXXXXX")
   trap 'rm -f -- "$cover_tmp"' EXIT
   $brand cover | rsvg-convert --width 1920 --height 3000 --output "$cover_tmp"
@@ -84,8 +85,8 @@ cp -pr $builddir/epub-xhtml/* $epubbuilddir/
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/dtd"
 # Keep the ConTeXt renderer's source files out of the reader package.
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/context"
-# Vrude is used only to draw the cover PNG.
-"$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/fonts/vrude"
+# Drakono is used only to draw the cover PNG.
+"$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/fonts/drakono"
 
 # Each content page: drop scripts, rename lists, and write the ePub contract.
 html_pages=()

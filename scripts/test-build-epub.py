@@ -36,15 +36,30 @@ class CoverRendering(unittest.TestCase):
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
         return svg, env
 
-    def render_png(self, svg, env, width, height):
+    def render_png(self, svg, env, width, height, mode='RGB'):
         from PIL import Image
 
         png = subprocess.check_output(
             ['rsvg-convert', '--width', str(width), '--height', str(height)], input=svg, env=env)
-        return Image.open(BytesIO(png)).convert('RGB')
+        return Image.open(BytesIO(png)).convert(mode)
 
     def cover_png(self, svg, env):
         return self.render_png(svg, env, 1920, 3000)
+
+    def background_png(self, svg, env, width, height):
+        root = ET.fromstring(svg)
+        for child in list(root):
+            if child.tag.endswith('}g'):
+                root.remove(child)
+        return self.render_png(ET.tostring(root), env, width, height)
+
+    def foreground_diff(self, svg, env, width, height):
+        from PIL import ImageChops
+
+        return ImageChops.difference(
+            self.render_png(svg, env, width, height),
+            self.background_png(svg, env, width, height),
+        )
 
     def ink_bounds(self, image):
         from PIL import Image, ImageChops
@@ -52,9 +67,8 @@ class CoverRendering(unittest.TestCase):
         background = Image.new('RGB', image.size, image.getpixel((0, 0)))
         return ImageChops.difference(image, background)
 
-    def vertical_bands(self, image):
-        bounds = self.ink_bounds(image)
-        rows = [y for y in range(image.height) if bounds.crop((0, y, image.width, y+1)).getbbox()]
+    def vertical_bands(self, bounds):
+        rows = [y for y in range(bounds.height) if bounds.crop((0, y, bounds.width, y+1)).getbbox()]
         bands = []
         start = rows[0]
         for a, b in zip(rows, rows[1:]):
@@ -62,23 +76,47 @@ class CoverRendering(unittest.TestCase):
                 bands.append((start, a))
                 start = b
         bands.append((start, rows[-1]))
-        return bounds, bands
+        return bands
 
-    def gaps(self, image):
-        bounds = self.ink_bounds(image)
-        rows = [y for y in range(image.height) if bounds.crop((0, y, image.width, y+1)).getbbox()]
-        inside = sorted((b-a-1 for a, b in zip(rows, rows[1:]) if b > a+1), reverse=True)
-        return [rows[0], *inside[:3], image.height - 1 - rows[-1]]
+    def horizontal_bands(self, bounds, min_gap=20):
+        cols = [x for x in range(bounds.width) if bounds.crop((x, 0, x+1, bounds.height)).getbbox()]
+        bands = []
+        start = cols[0]
+        for a, b in zip(cols, cols[1:]):
+            if b - a - 1 >= min_gap:
+                bands.append((start, a))
+                start = b
+        bands.append((start, cols[-1]))
+        return bands
 
-    def test_cover_spaces_its_four_ink_blocks_evenly(self):
+    def block_boxes(self, svg, env, width, height):
+        from PIL import ImageChops
+
+        background = self.background_png(svg, env, width, height)
+        count = sum(1 for child in ET.fromstring(svg) if child.tag.endswith('}g'))
+        boxes = []
+        for index in range(count):
+            root = ET.fromstring(svg)
+            groups = [child for child in list(root) if child.tag.endswith('}g')]
+            for other, group in enumerate(groups):
+                if other != index:
+                    root.remove(group)
+            diff = ImageChops.difference(self.render_png(ET.tostring(root), env, width, height), background)
+            boxes.append(diff.getbbox())
+        return boxes
+
+    def test_cover_spaces_its_four_ink_blocks_by_rule(self):
+        weights = (0.5, 1.0, 4.0 / 3.0, 0.5, 0.5)
         for english in ('The Contemporary Lojban Language',
                         'The Contemporary Lojban Language in the Modern World'):
             with self.subTest(english=english):
                 svg, env = self.cover_svg(english)
-                gaps = self.gaps(self.cover_png(svg, env))
-                self.assertEqual(len(gaps), 5)
-                self.assertGreater(min(gaps), 180, gaps)
-                self.assertLessEqual(max(gaps)-min(gaps), 3, gaps)
+                boxes = self.block_boxes(svg, env, 1920, 3000)
+                self.assertEqual(len(boxes), 4, boxes)
+                gaps = [boxes[0][1], *(b[1] - a[3] for a, b in zip(boxes, boxes[1:])), 3000 - boxes[-1][3]]
+                units = [gap / weight for gap, weight in zip(gaps, weights)]
+                self.assertGreater(min(units), 180, (gaps, units))
+                self.assertLessEqual(max(units) - min(units), 4, (gaps, units))
 
     def test_cover_renders_dedicated_au_pixels(self):
         from PIL import ImageChops
@@ -87,28 +125,78 @@ class CoverRendering(unittest.TestCase):
         svg, env = self.cover_svg('The Contemporary Lojban Language')
         actual = self.cover_png(svg, env)
         tree = ET.fromstring(svg)
-        title, = tree.findall('.//{*}text[@font-family="Vrude"]')
+        # Untitled1 is the internal family name of Drakono.
+        title, = tree.findall('.//{*}text[@font-family="Untitled1"]')
         prefix, space, _ = title.text.rpartition(' ')
         title.text = prefix + space + '\uED96\uED90\uEDA3\uED90\uEDA9'
         reference = self.cover_png(ET.tostring(tree), env)
         self.assertIsNotNone(self.ink_bounds(reference.crop((0, 0, 1920, 510))).getbbox())
         self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
 
-    def test_social_preview_balances_widths_and_gaps(self):
+    def test_social_square_previews_balance_widths_and_four_gap_units(self):
+        weights = (1.0, 2.0, 1.0)
+        for mode, size in (('social', 1200), ('social-640', 640)):
+            with self.subTest(mode=mode):
+                env = self.branding_env()
+                svg = subprocess.check_output(
+                    ['ruby', SOURCE / 'scripts/epub_branding.rb', mode], env=env)
+                bounds = self.foreground_diff(svg, env, size, size)
+                bands = self.vertical_bands(bounds)
+                self.assertEqual(len(bands), 2, bands)
+                (title_top, title_bottom), (logo_top, logo_bottom) = bands
+                gaps = [title_top, logo_top - title_bottom - 1, size - 1 - logo_bottom]
+                units = [gap / weight for gap, weight in zip(gaps, weights)]
+                self.assertGreaterEqual(min(units), size * 0.075 - 2, (gaps, units))
+                self.assertLessEqual(max(units) - min(units), 2, (gaps, units))
+                expected_width = round(size * 0.8)
+                for top, bottom in bands:
+                    left, _, right, _ = bounds.crop((0, top, size, bottom + 1)).getbbox()
+                    self.assertLessEqual(abs((right - left) - expected_width), 2, (left, right))
+                    self.assertLessEqual(abs(left - (size - right)), 2, (left, right))
+
+    def test_social_wide_preview_stays_inside_safe_area(self):
+        width, height = 1280, 640
+        safe = height * 1.91
+        cut = (width - safe) / 2.0
+        gap = 0.075 * safe
+        expected_block_width = 0.35 * safe + gap / 4.0
         env = self.branding_env()
         svg = subprocess.check_output(
-            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social'], env=env)
-        image = self.render_png(svg, env, 1200, 1200)
-        bounds, bands = self.vertical_bands(image)
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social-wide'], env=env)
+        bounds = self.foreground_diff(svg, env, width, height)
+        bands = self.horizontal_bands(bounds, min_gap=50)
         self.assertEqual(len(bands), 2, bands)
-        (title_top, title_bottom), (logo_top, logo_bottom) = bands
-        gaps = [title_top, logo_top - title_bottom - 1, image.height - 1 - logo_bottom]
-        self.assertGreater(min(gaps), 100, gaps)
-        self.assertLessEqual(max(gaps) - min(gaps), 2, gaps)
-        for top, bottom in bands:
-            left, _, right, _ = bounds.crop((0, top, image.width, bottom + 1)).getbbox()
-            self.assertLessEqual(abs((right - left) - 960), 2, (left, right))
-            self.assertLessEqual(abs(left - (image.width - right)), 2, (left, right))
+        boxes = []
+        for left_band, right_band in bands:
+            bl, bt, br, bb = bounds.crop((left_band, 0, right_band + 1, height)).getbbox()
+            boxes.append((left_band + bl, bt, left_band + br, bb))
+        (logo_l, logo_t, logo_r, logo_b), (title_l, title_t, title_r, title_b) = boxes
+        self.assertGreaterEqual(logo_l, cut + gap / 2.0 - 2, boxes)
+        self.assertLessEqual(title_r, width - cut - gap + 2, boxes)
+        for left, top, right, bottom in boxes:
+            self.assertLessEqual(abs((right - left) - expected_block_width), 3, (left, right))
+            self.assertLessEqual(bottom - top, 0.8 * height + 2, (top, bottom))
+            self.assertLessEqual(abs(top - (height - bottom)), 2, (top, bottom))
+
+    def test_readme_cover_matches_fresh_render(self):
+        from PIL import ImageChops, ImageFilter, ImageStat
+
+        env = self.branding_env()
+        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        fresh_svg = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
+        committed = self.render_png(committed_svg, env, 432, 600, mode='RGBA')
+        fresh = self.render_png(fresh_svg, env, 432, 600, mode='RGBA')
+        # 1600 / 1800 * 432 = 384: the cover occupies x < 384, and the right strip is transparent.
+        alpha = committed.getchannel('A')
+        self.assertEqual(alpha.crop((0, 0, 383, 600)).getextrema(), (255, 255))
+        self.assertEqual(alpha.crop((385, 0, 432, 600)).getextrema(), (0, 0))
+        diff = ImageChops.difference(committed, fresh)
+        mean_diff = max(ImageStat.Stat(diff).mean)
+        interior_diff = max(channel.filter(ImageFilter.MinFilter(3)).getextrema()[1]
+                            for channel in diff.split())
+        self.assertLess(mean_diff, 1.0, mean_diff)
+        self.assertLessEqual(interior_diff, 4, interior_diff)
 
     def test_multiple_logos_use_unique_mask_ids(self):
         from PIL import ImageChops
@@ -116,8 +204,8 @@ class CoverRendering(unittest.TestCase):
         env = self.branding_env()
         svg = subprocess.check_output(
             ['ruby', '-r', str(SOURCE / 'scripts/epub_branding.rb'), '-e',
-             'body = %(<rect width="800" height="400" fill="#{BACKGROUND}"/>) + '
-             'logo(200, 200, 1) + logo(600, 200, 1); '
+             'body = %(<rect width="800" height="400" fill="#{LOWER_BACKGROUND}"/>) + '
+             'logo(200, 200, 1, LOWER_BACKGROUND) + logo(600, 200, 1, LOWER_BACKGROUND); '
              'puts svg_document(800, 400, "", body)'],
             env=env,
         )
@@ -424,7 +512,7 @@ class EpubAssets(unittest.TestCase):
         self.assertEqual(data[12:16], b'IHDR')
         self.assertEqual(struct.unpack('>II', data[16:24]), (1920, 3000))
         self.assertNotIn('assets/media/cover.svg', archive.namelist())
-        self.assertFalse(any(name.startswith('assets/fonts/vrude/') for name in archive.namelist()))
+        self.assertFalse(any(name.startswith('assets/fonts/drakono/') for name in archive.namelist()))
         identifier = package.find(f'{{*}}metadata/{{*}}identifier[@id="{package.get("unique-identifier")}"]')
         self.assertEqual(identifier.text, 'urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218')
 
@@ -459,7 +547,7 @@ class EpubAssets(unittest.TestCase):
             shutil.copytree(SOURCE / 'assets', xhtml / 'assets')
             shutil.copytree(SOURCE / 'assets/fonts', root / 'assets/fonts')
             bundled_fonts = root / 'assets/fonts/linux-libertine'
-            cover_font = root / 'assets/fonts/vrude/vrude-regular.otf'
+            cover_font = root / 'assets/fonts/drakono/unicode-drakono.otf'
             # Use the same producer exclusions as scripts/Makefile's ePub target.
             for excluded in ('css', 'scripts', 'media/examples', 'media/vreji'):
                 safe_rmtree(xhtml / 'assets' / excluded, root)
@@ -620,11 +708,11 @@ class EpubAssets(unittest.TestCase):
                 self.assertFalse((build / 'epub-cover.png').exists())
                 shutil.copy2(SOURCE / 'assets/fonts/linux-libertine' / font.name, font)
 
-            config.write_text(original_config.replace('../assets/fonts/vrude',
-                                                       '../build/epub-xhtml/assets/fonts/vrude'))
+            config.write_text(original_config.replace('../assets/fonts/drakono',
+                                                       '../build/epub-xhtml/assets/fonts/drakono'))
             result = package('--cover')
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn('The EPUB cover expected Vrude Regular', result.stdout)
+            self.assertIn('The EPUB cover expected Untitled1 Regular', result.stdout)
             self.assertFalse((build / 'epub-cover.png').exists())
             config.write_text(original_config)
 
@@ -633,7 +721,7 @@ class EpubAssets(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(f'The EPUB cover needs the bundled font {cover_font}.', result.stdout)
             self.assertFalse((build / 'epub-cover.png').exists())
-            shutil.copy2(SOURCE / 'assets/fonts/vrude/vrude-regular.otf', cover_font)
+            shutil.copy2(SOURCE / 'assets/fonts/drakono/unicode-drakono.otf', cover_font)
 
             result = package('--cover')
             self.assertEqual(result.returncode, 0, result.stdout)

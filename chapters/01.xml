@@ -1,6 +1,6 @@
 <chapter xmlns:xlink="http://www.w3.org/1999/xlink" xml:id="chapter-about">
   <title><anchor xml:id="c1" />Lojban as we mangle it in Lojbanistan: about this book</title>
-  <mediaobject xml:id="chapter-about-picture">    <textobject>      <phrase>Two people bow to each other in greeting: one on the left in a suit with hands behind the back, and one on the right in a conical hat and tunic with a long braid. Below them are the captions "coi lojban." on the left and "coi rodo" on the right.</phrase>    </textobject>
+  <mediaobject xml:id="chapter-about-picture">    <textobject>      <phrase>Two people bow to each other in greeting: one on the left in a suit with one hand behind the back, and one on the right in a conical hat and tunic with a long braid. Below them are the captions "coi lojban." on the left and "coi rodo" on the right.</phrase>    </textobject>
     <imageobject>
       <imagedata fileref="assets/media/chapter-about.png" />
     </imageobject>

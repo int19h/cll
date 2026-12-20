@@ -214,7 +214,7 @@ class DocBookGfmTest < Minitest::Test
   def test_text_diagram_role_selects_drawing_and_not_filename
     body = <<~XML
       <mediaobject>
-        <textobject><phrase>Prose description of the diagram.</phrase></textobject>
+        <textobject><phrase>Prose description first.</phrase></textobject>
         <textobject role="text-diagram"><phrase>
             bridi
             ┌─────┴─────┐
@@ -223,15 +223,40 @@ class DocBookGfmTest < Minitest::Test
         <imageobject><imagedata fileref="assets/media/logo.png" /></imageobject>
       </mediaobject>
       <mediaobject>
+        <textobject role="text-diagram"><phrase>
+            sumti ── selbri
+        </phrase></textobject>
+        <textobject><phrase>Prose description second.</phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject>
+      </mediaobject>
+      <mediaobject>
+        <textobject role="text-diagram"><phrase>
+            lone ── diagram
+        </phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-letterals.png" /></imageobject>
+      </mediaobject>
+      <mediaobject>
         <textobject><phrase>Plain prose for chapter-2-diagram without the role.</phrase></textobject>
         <imageobject><imagedata fileref="assets/media/chapter-2-diagram.svg.png" /></imageobject>
+      </mediaobject>
+      <mediaobject>
+        <textobject><phrase>First prose alt.</phrase></textobject>
+        <textobject><phrase>Second prose alt.</phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-about.png" /></imageobject>
       </mediaobject>
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, "```text\nbridi\n┌─────┴─────┐\nJohn       Sam\n```"
-    refute_includes text, 'Prose description of the diagram.'
+    assert_includes text, "```text\nsumti ── selbri\n```"
+    assert_includes text, "```text\nlone ── diagram\n```"
+    refute_includes text, 'Prose description first.'
+    refute_includes text, 'Prose description second.'
     refute_includes text, 'logo.png'
+    refute_includes text, 'chapter-tour.png'
+    refute_includes text, 'chapter-letterals.png'
     assert_includes text, '<p align="center"><img src="assets/media/chapter-2-diagram.svg.png" alt="Plain prose for chapter-2-diagram without the role." width="528"></p>'
+    assert_includes text, '<p align="center"><img src="assets/media/chapter-about.png" alt="First prose alt." width="404"></p>'
+    refute_includes text, 'Second prose alt.'
   end
 
   def test_peg_directive_ebnf_and_cross_reference

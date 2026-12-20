@@ -101,12 +101,16 @@ for word in $TITLE; do
     grep -qF ">$word " "$tmp/cover.svg" || bad "the cover does not show the word $word of the title"
 done
 
-# Pin the code points of the fixed Zbalermorna cover title (Untitled1 is Drakono).
-python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not show the expected Zbalermorna title in Drakono"
+# Pin the code points of the fixed Zbalermorna cover title (Untitled1 is Drakono),
+# and check the baselines and font sizes of the multi-line cover blocks.
+python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
 import sys
 import xml.etree.ElementTree as ET
 
-title, = ET.parse(sys.argv[1]).findall('.//{*}text[@font-family="Untitled1"]')
+root = ET.parse(sys.argv[1]).getroot()
+groups = [child for child in root if child.tag.endswith('}g')]
+assert len(groups) == 4, len(groups)
+title, = root.findall('.//{*}text[@font-family="Untitled1"]')
 expected = (
     0xED84, 0xEDA1, 0x0020,
     0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
@@ -114,6 +118,14 @@ expected = (
 )
 assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
 assert tuple(map(ord, title.text)) == expected
+english_lines = groups[1].findall('.//{*}text')
+assert len(english_lines) >= 1
+assert [float(node.get('font-size')) for node in english_lines] == [150.0] * len(english_lines)
+assert [float(node.get('y')) for node in english_lines] == [180.0 * i for i in range(len(english_lines))]
+credit_lines = groups[2].findall('.//{*}text')
+assert [(float(node.get('y')), float(node.get('font-size'))) for node in credit_lines] == [
+    (0.0, 80.0), (110.0, 90.0), (230.0, 70.0),
+]
 PYTHON
 
 # 6. Each social preview is well-formed SVG of the expected size and shows the Zbalermorna title.
@@ -140,9 +152,14 @@ titles = root.findall('.//{*}text[@font-family="Untitled1"]')
 assert len(titles) == int(expected_lines)
 for node in titles:
     assert node.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
+assert [float(node.get('font-size')) for node in titles] == [147.0] * int(expected_lines)
+assert [float(node.get('x')) for node in titles] == [float(expected_w) / 2.0] * int(expected_lines)
 if mode == 'social-wide':
+    assert [float(node.get('y')) for node in titles] == [0.0, 165.0]
     tspans = titles[0].findall('{*}tspan')
     assert len(tspans) == 1 and float(tspans[0].get('dx')) == -22.05
+else:
+    assert [float(node.get('y')) for node in titles] == [0.0]
 expected = (
     0xED84, 0xEDA1, 0x0020,
     0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,

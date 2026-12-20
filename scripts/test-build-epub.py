@@ -22,16 +22,37 @@ SOURCE = Path(__file__).resolve().parent.parent
 
 
 class CoverRendering(unittest.TestCase):
-    def branding_env(self, english='The Contemporary Lojban Language'):
-        key = 'ZBALERMORNA_TITLE='
-        title = next(line.removeprefix(key).strip('"') for line in
-                     (SOURCE / '.env').read_text().splitlines() if line.startswith(key))
-        return {**os.environ, 'TITLE': english, 'ZBALERMORNA_TITLE': title,
-                'AUTHOR': 'John Woldemar Cowan', 'REVISER': 'the Lojban community',
-                'FONTCONFIG_FILE': str(SOURCE / 'epub/cover-fonts.conf')}
+    def read_var(self, path, name):
+        prefix = f'{name}='
+        for line in path.read_text(encoding='utf-8').splitlines():
+            if line.startswith(prefix):
+                value = line.removeprefix(prefix)
+                if value.startswith('"'):
+                    value = value[1:]
+                if value.endswith('"'):
+                    value = value[:-1]
+                return value
+        return ''
+
+    def production_env(self, dotenv=None, **overrides):
+        dotenv = dotenv or (SOURCE / '.env')
+        author = self.read_var(SOURCE / 'scripts/build_epub.sh', 'export AUTHOR')
+        self.assertTrue(author, 'scripts/build_epub.sh defines no AUTHOR')
+        env = {
+            **os.environ,
+            'TITLE': self.read_var(dotenv, 'TITLE'),
+            'ZBALERMORNA_TITLE': self.read_var(dotenv, 'ZBALERMORNA_TITLE'),
+            'PUBLISHER': self.read_var(dotenv, 'PUBLISHER'),
+            'PUBLISHER_DISCLAIMER': self.read_var(dotenv, 'PUBLISHER_DISCLAIMER'),
+            'REVISER': self.read_var(dotenv, 'REVISER'),
+            'AUTHOR': author,
+            'FONTCONFIG_FILE': str(SOURCE / 'epub/cover-fonts.conf'),
+        }
+        env.update(overrides)
+        return env
 
     def cover_svg(self, english):
-        env = self.branding_env(english)
+        env = self.production_env(TITLE=english)
         svg = subprocess.check_output(
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
         return svg, env
@@ -53,46 +74,28 @@ class CoverRendering(unittest.TestCase):
                 root.remove(child)
         return self.render_png(ET.tostring(root), env, width, height)
 
-    def foreground_diff(self, svg, env, width, height):
-        from PIL import ImageChops
-
-        return ImageChops.difference(
-            self.render_png(svg, env, width, height),
-            self.background_png(svg, env, width, height),
-        )
-
     def ink_bounds(self, image):
         from PIL import Image, ImageChops
 
         background = Image.new('RGB', image.size, image.getpixel((0, 0)))
         return ImageChops.difference(image, background)
 
-    def vertical_bands(self, bounds):
-        rows = [y for y in range(bounds.height) if bounds.crop((0, y, bounds.width, y+1)).getbbox()]
-        bands = []
-        start = rows[0]
-        for a, b in zip(rows, rows[1:]):
-            if b > a + 1:
-                bands.append((start, a))
-                start = b
-        bands.append((start, rows[-1]))
-        return bands
+    def arc_y(self, background, x):
+        for y in range(background.height):
+            if background.getpixel((x, y))[1] < 52:
+                return y
+        self.fail(f'no green-to-black boundary at x={x}')
 
-    def horizontal_bands(self, bounds, min_gap=20):
-        cols = [x for x in range(bounds.width) if bounds.crop((x, 0, x+1, bounds.height)).getbbox()]
-        bands = []
-        start = cols[0]
-        for a, b in zip(cols, cols[1:]):
-            if b - a - 1 >= min_gap:
-                bands.append((start, a))
-                start = b
-        bands.append((start, cols[-1]))
-        return bands
+    def arc_x(self, background, y):
+        for x in range(background.width):
+            if background.getpixel((x, y))[1] >= 52:
+                return x
+        self.fail(f'no black-to-green boundary at y={y}')
 
-    def block_boxes(self, svg, env, width, height):
+    def block_boxes(self, svg, env, width, height, background=None):
         from PIL import ImageChops
 
-        background = self.background_png(svg, env, width, height)
+        background = background or self.background_png(svg, env, width, height)
         count = sum(1 for child in ET.fromstring(svg) if child.tag.endswith('}g'))
         boxes = []
         for index in range(count):
@@ -105,18 +108,104 @@ class CoverRendering(unittest.TestCase):
             boxes.append(diff.getbbox())
         return boxes
 
+    def unscaled_cover_dimensions(self, svg, env):
+        from PIL import Image, ImageChops
+
+        neutral = Image.new('RGB', (1920, 3000), (128, 128, 128))
+        count = sum(1 for child in ET.fromstring(svg) if child.tag.endswith('}g'))
+        dimensions = []
+        for index in range(count):
+            root = ET.fromstring(svg)
+            for child in list(root):
+                if child.tag.endswith(('}rect', '}path')):
+                    root.remove(child)
+            root.insert(0, ET.Element('{http://www.w3.org/2000/svg}rect',
+                                      width='1600', height='2500', fill='#808080'))
+            groups = [child for child in list(root) if child.tag.endswith('}g')]
+            for other, group in enumerate(groups):
+                if other != index:
+                    root.remove(group)
+                else:
+                    group.set('transform', 'translate(0 800)')
+            box = ImageChops.difference(self.render_png(ET.tostring(root), env, 1920, 3000), neutral).getbbox()
+            dimensions.append((box[2] - box[0], box[3] - box[1]))
+        return dimensions
+
+    def text_line_boxes(self, svg, env, width, height, group_index, background=None, override_text=None):
+        from PIL import ImageChops
+
+        background = background or self.background_png(svg, env, width, height)
+        probe = [child for child in ET.fromstring(svg) if child.tag.endswith('}g')][group_index]
+        line_count = len(probe.findall('.//{*}text'))
+        boxes = []
+        for line_index in range(line_count):
+            root = ET.fromstring(svg)
+            groups = [child for child in list(root) if child.tag.endswith('}g')]
+            for other, group in enumerate(groups):
+                if other != group_index:
+                    root.remove(group)
+                else:
+                    inner = group.find('{*}g')
+                    for k, node in enumerate(list(inner.findall('{*}text'))):
+                        if k != line_index:
+                            inner.remove(node)
+                        elif override_text is not None:
+                            for child in list(node):
+                                node.remove(child)
+                            node.text = override_text
+            diff = ImageChops.difference(self.render_png(ET.tostring(root), env, width, height), background)
+            boxes.append(diff.getbbox())
+        return boxes
+
     def test_cover_spaces_its_four_ink_blocks_by_rule(self):
         weights = (0.5, 1.0, 4.0 / 3.0, 0.5, 0.5)
+        initial_spacing_sum = 1.0 + 1.0 + 4.0 / 3.0 + 1.0 + 1.0
         for english in ('The Contemporary Lojban Language',
                         'The Contemporary Lojban Language in the Modern World'):
             with self.subTest(english=english):
                 svg, env = self.cover_svg(english)
-                boxes = self.block_boxes(svg, env, 1920, 3000)
+                background = self.background_png(svg, env, 1920, 3000)
+                boxes = self.block_boxes(svg, env, 1920, 3000, background)
                 self.assertEqual(len(boxes), 4, boxes)
+                for index, (left, _, right, _) in enumerate(boxes):
+                    limit = 2 if index == 3 else 5
+                    self.assertLessEqual(abs((left + right) / 2.0 - 960.0), limit, (index, left, right))
+
+                # Check unmerged individual lines of the English title and the credits.
+                for group_index in (1, 2):
+                    line_boxes = self.text_line_boxes(svg, env, 1920, 3000, group_index, background)
+                    self.assertGreaterEqual(len(line_boxes), 2)
+                    for left, _, right, _ in line_boxes:
+                        self.assertLessEqual(abs((left + right) / 2.0 - 960.0), 10, (group_index, left, right))
+                    for upper, lower in zip(line_boxes, line_boxes[1:]):
+                        self.assertGreater(lower[1], upper[3], (group_index, line_boxes))
+
+                # Check two-sided block heights and the U+ED84 == outlined "c" height rule.
+                unscaled = self.unscaled_cover_dimensions(svg, env)
+                uw = [dim[0] for dim in unscaled]
+                uh = [dim[1] for dim in unscaled]
+                scale0 = min(1.0, 1920 * 0.9 / max(uw), (3000 - initial_spacing_sum * (3000 * 0.075)) / sum(uh))
+                unit0 = (3000 - scale0 * sum(uh)) / initial_spacing_sum
+                expected_h1 = min(scale0 * uh[1] + unit0, uh[1] * (1920 * 0.9 / uw[1]))
+                actual_h = [box[3] - box[1] for box in boxes]
+                self.assertLessEqual(abs(actual_h[1] - expected_h1), 4, (actual_h[1], expected_h1))
+                self.assertLessEqual(abs(actual_h[2] - scale0 * uh[2]), 3, (actual_h[2], scale0 * uh[2]))
+                self.assertLessEqual(abs(actual_h[3] - scale0 * uh[3]), 3, (actual_h[3], scale0 * uh[3]))
+                z_box = self.text_line_boxes(svg, env, 1920, 3000, 0, background, override_text='\uED84')[0]
+                c_box = self.text_line_boxes(svg, env, 1920, 3000, 1, background, override_text='c')[0]
+                self.assertLessEqual(abs((z_box[3] - z_box[1]) - (c_box[3] - c_box[1])), 2, (z_box, c_box))
+
+                # Check two-sided vertical gaps and the circular arc position.
                 gaps = [boxes[0][1], *(b[1] - a[3] for a, b in zip(boxes, boxes[1:])), 3000 - boxes[-1][3]]
-                units = [gap / weight for gap, weight in zip(gaps, weights)]
-                self.assertGreater(min(units), 180, (gaps, units))
-                self.assertLessEqual(max(units) - min(units), 4, (gaps, units))
+                expected_unit = (3000 - sum(actual_h)) / sum(weights)
+                for gap, weight in zip(gaps, weights):
+                    self.assertLessEqual(abs(gap / weight - expected_unit), 4, (gaps, expected_unit))
+                peak_y = self.arc_y(background, 960)
+                self.assertLessEqual(abs((peak_y - boxes[1][3]) - expected_unit), 4, (peak_y, boxes[1][3]))
+                self.assertLessEqual(abs((boxes[2][1] - peak_y) - expected_unit / 3.0), 4, (peak_y, boxes[2][1]))
+                for edge_x in (0, 1919):
+                    side_y = self.arc_y(background, edge_x)
+                    self.assertLessEqual(abs((side_y - peak_y) - 0.12 * 1920), 3, (edge_x, side_y, peak_y))
 
     def test_cover_renders_dedicated_au_pixels(self):
         from PIL import ImageChops
@@ -135,24 +224,29 @@ class CoverRendering(unittest.TestCase):
 
     def test_social_square_previews_balance_widths_and_four_gap_units(self):
         weights = (1.0, 2.0, 1.0)
+        env = self.production_env()
         for mode, size in (('social', 1200), ('social-640', 640)):
             with self.subTest(mode=mode):
-                env = self.branding_env()
                 svg = subprocess.check_output(
                     ['ruby', SOURCE / 'scripts/epub_branding.rb', mode], env=env)
-                bounds = self.foreground_diff(svg, env, size, size)
-                bands = self.vertical_bands(bounds)
-                self.assertEqual(len(bands), 2, bands)
-                (title_top, title_bottom), (logo_top, logo_bottom) = bands
-                gaps = [title_top, logo_top - title_bottom - 1, size - 1 - logo_bottom]
-                units = [gap / weight for gap, weight in zip(gaps, weights)]
-                self.assertGreaterEqual(min(units), size * 0.075 - 2, (gaps, units))
-                self.assertLessEqual(max(units) - min(units), 2, (gaps, units))
-                expected_width = round(size * 0.8)
-                for top, bottom in bands:
-                    left, _, right, _ = bounds.crop((0, top, size, bottom + 1)).getbbox()
-                    self.assertLessEqual(abs((right - left) - expected_width), 2, (left, right))
-                    self.assertLessEqual(abs(left - (size - right)), 2, (left, right))
+                background = self.background_png(svg, env, size, size)
+                boxes = self.block_boxes(svg, env, size, size, background)
+                self.assertEqual(len(boxes), 2, boxes)
+                for left, _, right, _ in boxes:
+                    self.assertLessEqual(abs(left - size * 0.1), 2, (left, right))
+                    self.assertLessEqual(abs(right - size * 0.9), 2, (left, right))
+                ( _, title_top, _, title_bottom), (_, logo_top, _, logo_bottom) = boxes
+                gaps = [title_top, logo_top - title_bottom, size - logo_bottom]
+                expected_unit = (size - (title_bottom - title_top) - (logo_bottom - logo_top)) / sum(weights)
+                self.assertGreaterEqual(expected_unit, size * 0.075 - 2, expected_unit)
+                for gap, weight in zip(gaps, weights):
+                    self.assertLessEqual(abs(gap / weight - expected_unit), 2, (gaps, expected_unit))
+                peak_y = self.arc_y(background, size // 2)
+                self.assertLessEqual(abs((peak_y - title_bottom) - expected_unit), 2, (peak_y, title_bottom))
+                self.assertLessEqual(abs((logo_top - peak_y) - expected_unit), 2, (logo_top, peak_y))
+                for edge_x in (0, size - 1):
+                    side_y = self.arc_y(background, edge_x)
+                    self.assertLessEqual(abs((side_y - peak_y) - 0.12 * size), 2, (edge_x, side_y, peak_y))
 
     def test_social_wide_preview_stays_inside_safe_area(self):
         width, height = 1280, 640
@@ -160,32 +254,70 @@ class CoverRendering(unittest.TestCase):
         cut = (width - safe) / 2.0
         gap = 0.075 * safe
         expected_block_width = 0.35 * safe + gap / 4.0
-        env = self.branding_env()
+        expected_logo_left = cut + gap / 2.0
+        expected_logo_right = expected_logo_left + expected_block_width
+        expected_peak_x = expected_logo_right + gap
+        room_left = expected_peak_x + gap
+        room_right = width - cut - gap
+
+        env = self.production_env()
         svg = subprocess.check_output(
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social-wide'], env=env)
-        bounds = self.foreground_diff(svg, env, width, height)
-        bands = self.horizontal_bands(bounds, min_gap=50)
-        self.assertEqual(len(bands), 2, bands)
-        boxes = []
-        for left_band, right_band in bands:
-            bl, bt, br, bb = bounds.crop((left_band, 0, right_band + 1, height)).getbbox()
-            boxes.append((left_band + bl, bt, left_band + br, bb))
-        (logo_l, logo_t, logo_r, logo_b), (title_l, title_t, title_r, title_b) = boxes
-        self.assertGreaterEqual(logo_l, cut + gap / 2.0 - 2, boxes)
-        self.assertLessEqual(title_r, width - cut - gap + 2, boxes)
-        for left, top, right, bottom in boxes:
-            self.assertLessEqual(abs((right - left) - expected_block_width), 3, (left, right))
-            self.assertLessEqual(bottom - top, 0.8 * height + 2, (top, bottom))
-            self.assertLessEqual(abs(top - (height - bottom)), 2, (top, bottom))
+        root = ET.fromstring(svg)
+        titles = root.findall('.//{*}text[@font-family="Untitled1"]')
+        self.assertEqual(len(titles), 2)
+        font_sizes = [float(node.get('font-size')) for node in titles]
+        baselines = [float(node.get('y')) for node in titles]
+        self.assertEqual(font_sizes, [147.0, 147.0])
+        self.assertEqual(baselines, [0.0, 165.0])
+        self.assertAlmostEqual((baselines[1] - baselines[0]) / font_sizes[0], 165.0 / 147.0)
 
-    def test_readme_cover_matches_fresh_render(self):
+        background = self.background_png(svg, env, width, height)
+        boxes = self.block_boxes(svg, env, width, height, background)
+        self.assertEqual(len(boxes), 2, boxes)
+        (logo_l, logo_t, logo_r, logo_b), (title_l, title_t, title_r, title_b) = boxes
+        self.assertLessEqual(abs(logo_l - expected_logo_left), 2, (logo_l, expected_logo_left))
+        self.assertLessEqual(abs(logo_r - expected_logo_right), 2, (logo_r, expected_logo_right))
+        self.assertLessEqual(abs(logo_t - (height - logo_b)), 2, (logo_t, logo_b))
+        self.assertLessEqual(abs(title_l - room_left), 2, (title_l, room_left))
+        self.assertLessEqual(abs(title_r - room_right), 2, (title_r, room_right))
+        self.assertLessEqual(abs(title_t - (height - title_b)), 2, (title_t, title_b))
+        self.assertLessEqual(title_b - title_t, 0.8 * height + 2, (title_t, title_b))
+
+        # Check the vertical arc at mid-height and both top and bottom edges.
+        peak_x = self.arc_x(background, height // 2)
+        self.assertLessEqual(abs(peak_x - expected_peak_x), 2, (peak_x, expected_peak_x))
+        for edge_y in (0, height - 1):
+            side_x = self.arc_x(background, edge_y)
+            self.assertLessEqual(abs((peak_x - side_x) - 0.12 * height), 2, (edge_y, side_x, peak_x))
+
+        # Check both unmerged title lines and their rendered baseline step.
+        line_boxes = self.text_line_boxes(svg, env, width, height, 1, background)
+        self.assertEqual(len(line_boxes), 2, line_boxes)
+        room_center = (room_left + room_right) / 2.0
+        for left, _, right, _ in line_boxes:
+            self.assertLessEqual(abs((left + right) / 2.0 - room_center), 5, (left, right))
+        self.assertGreater(line_boxes[1][1], line_boxes[0][3], line_boxes)
+        ref_boxes = self.text_line_boxes(svg, env, width, height, 1, background, override_text='\uED84')
+        unscaled_title = ET.fromstring(svg)
+        for child in list(unscaled_title):
+            if child.tag.endswith('}g'):
+                unscaled_title.remove(child)
+        title_group = [child for child in ET.fromstring(svg) if child.tag.endswith('}g')][1]
+        title_group.set('transform', 'translate(0 250)')
+        unscaled_title.append(title_group)
+        unscaled_box = self.block_boxes(ET.tostring(unscaled_title), env, width, height)[0]
+        title_scale = (room_right - room_left) / (unscaled_box[2] - unscaled_box[0])
+        expected_step = title_scale * 147.0 * (165.0 / 147.0)
+        self.assertLessEqual(abs((ref_boxes[1][1] - ref_boxes[0][1]) - expected_step), 2,
+                             (ref_boxes, expected_step))
+
+    def assert_readme_cover_matches(self, svg_bytes, env):
         from PIL import ImageChops, ImageFilter, ImageStat
 
-        env = self.branding_env()
-        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
         fresh_svg = subprocess.check_output(
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
-        committed = self.render_png(committed_svg, env, 432, 600, mode='RGBA')
+        committed = self.render_png(svg_bytes, env, 432, 600, mode='RGBA')
         fresh = self.render_png(fresh_svg, env, 432, 600, mode='RGBA')
         # 1600 / 1800 * 432 = 384: the cover occupies x < 384, and the right strip is transparent.
         alpha = committed.getchannel('A')
@@ -198,10 +330,33 @@ class CoverRendering(unittest.TestCase):
         self.assertLess(mean_diff, 1.0, mean_diff)
         self.assertLessEqual(interior_diff, 4, interior_diff)
 
+    def test_readme_cover_matches_fresh_render(self):
+        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        self.assert_readme_cover_matches(committed_svg, self.production_env())
+
+    def test_readme_cover_rejects_stale_branding_and_accepts_refresh(self):
+        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        original_lines = (SOURCE / '.env').read_text(encoding='utf-8').splitlines()
+        with tempfile.TemporaryDirectory(prefix='cll-readme-branding-') as temporary:
+            for key, new_value in (('TITLE', 'The Modern Lojban Language'),
+                                   ('REVISER', 'the CLL editors')):
+                with self.subTest(key=key):
+                    dotenv = Path(temporary) / f'{key}.env'
+                    dotenv.write_text('\n'.join(
+                        f'{key}={new_value}' if line.startswith(f'{key}=') else line
+                        for line in original_lines
+                    ) + '\n', encoding='utf-8')
+                    env = self.production_env(dotenv=dotenv)
+                    with self.assertRaises(AssertionError):
+                        self.assert_readme_cover_matches(committed_svg, env)
+                    refreshed_svg = subprocess.check_output(
+                        ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
+                    self.assert_readme_cover_matches(refreshed_svg, env)
+
     def test_multiple_logos_use_unique_mask_ids(self):
         from PIL import ImageChops
 
-        env = self.branding_env()
+        env = self.production_env()
         svg = subprocess.check_output(
             ['ruby', '-r', str(SOURCE / 'scripts/epub_branding.rb'), '-e',
              'body = %(<rect width="800" height="400" fill="#{LOWER_BACKGROUND}"/>) + '

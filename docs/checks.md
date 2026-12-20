@@ -194,9 +194,18 @@ The status lint reports a `status-note` without `condition` as a warning, and th
 | Check | What it tests | Command |
 | --- | --- | --- |
 | Edition branding | The PDF running head, the ePub, the outlined README cover, and the square and 2:1 social previews name this edition from `.env`, and never the first edition | `scripts/check-edition-branding.sh` |
-| ePub packaging | The cover and the social previews render their diphthongs and space their blocks by the layout rules, and `assets/media/readme-cover.svg` matches a fresh render. The packager keeps referenced fonts and checks glyph coverage against the final content | See the ePub test commands above |
+| ePub packaging | The cover and the social previews render their diphthongs and space their blocks and lines by the layout rules, and `assets/media/readme-cover.svg` matches a fresh render from `.env` (`python3 scripts/test-build-epub.py CoverRendering`). The packager keeps referenced fonts and checks glyph coverage against the final content | See the ePub test commands above |
 | Interlinear layout guard self-test | The markup check and the guard of the interlinear layout rules reject each planted defect, in a sample page and in sample stylesheets of both editions from the real generator. The guard rejects, among others, a grid cell and a cell text off the baseline | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py self-test` |
 | EPUBCheck pin and status | The installer rejects a bad archive before extraction. A warning is printed and the build continues. An error stops the build. CI installs the pinned checker first. If `CI` is set and the jar is missing, the live check fails. A missing spine page fails the real checker | `./scripts/install-epubcheck.sh build/tools/epubcheck` and `python3 scripts/test-epubcheck.py` |
+
+To refresh `assets/media/readme-cover.svg` after a cover or `.env` branding change, run:
+
+```bash
+read_var() { grep "^$1=" .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
+TITLE="$(read_var TITLE)" ZBALERMORNA_TITLE="$(read_var ZBALERMORNA_TITLE)" REVISER="$(read_var REVISER)" AUTHOR="John Woldemar Cowan" ruby scripts/epub_branding.rb readme-cover > assets/media/readme-cover.svg
+```
+
+`scripts/check-edition-branding.sh` checks that `assets/media/readme-cover.svg` is well-formed `432x600` SVG with all text converted to outlines, and `python3 scripts/test-build-epub.py CoverRendering` (`test_readme_cover_matches_fresh_render`) compares its rendered pixels with a fresh render from `.env` and `AUTHOR`.
 
 ## epub-nav
 

@@ -335,20 +335,31 @@ class CoverRendering(unittest.TestCase):
         self.assert_readme_cover_matches(committed_svg, self.production_env())
 
     def test_readme_cover_rejects_stale_branding_and_accepts_refresh(self):
-        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
         original_lines = (SOURCE / '.env').read_text(encoding='utf-8').splitlines()
+
+        def write_dotenv(path, **updates):
+            path.write_text('\n'.join(
+                f'{name}={updates[name]}' if (name := line.partition('=')[0]) in updates else line
+                for line in original_lines
+            ) + '\n', encoding='utf-8')
+
         with tempfile.TemporaryDirectory(prefix='cll-readme-branding-') as temporary:
+            baseline_values = {'TITLE': 'The Baseline Lojban Language',
+                               'REVISER': 'the baseline editors'}
+            baseline_dotenv = Path(temporary) / 'baseline.env'
+            write_dotenv(baseline_dotenv, **baseline_values)
+            baseline_svg = subprocess.check_output(
+                ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'],
+                env=self.production_env(dotenv=baseline_dotenv),
+            )
             for key, new_value in (('TITLE', 'The Modern Lojban Language'),
                                    ('REVISER', 'the CLL editors')):
                 with self.subTest(key=key):
                     dotenv = Path(temporary) / f'{key}.env'
-                    dotenv.write_text('\n'.join(
-                        f'{key}={new_value}' if line.startswith(f'{key}=') else line
-                        for line in original_lines
-                    ) + '\n', encoding='utf-8')
+                    write_dotenv(dotenv, **{**baseline_values, key: new_value})
                     env = self.production_env(dotenv=dotenv)
                     with self.assertRaises(AssertionError):
-                        self.assert_readme_cover_matches(committed_svg, env)
+                        self.assert_readme_cover_matches(baseline_svg, env)
                     refreshed_svg = subprocess.check_output(
                         ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
                     self.assert_readme_cover_matches(refreshed_svg, env)

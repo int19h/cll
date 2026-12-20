@@ -30,7 +30,8 @@ So two builds of one commit give the same files.
 The release format `markdown` in `pages/versions.tsv` publishes this edition.
 The `markdown-edition` workflow on the `pages` branch runs `scripts/build-gfm.sh` from `edition/<version>`.
 It commits the result to the branch `markdown-edition`, one commit per version, with the edition at the root, and tags the commit `markdown/v<version>`.
-GitHub serves the zip of each tag, such as `https://github.com/int19h/cll/archive/refs/tags/markdown/v1.5.0.zip`.
+GitHub serves the zip of each tag, such as `https://github.com/int19h/cll/archive/refs/tags/markdown/v1.5.0.zip` in this repository.
+A fork that runs the workflow gets the same branch and tags in its own repository.
 While the release is a draft, its tag can move to a new build.
 After publication, the tag never moves.
 See [Releasing this edition](releasing.md#the-markdown-edition) for the rules and the order of steps.

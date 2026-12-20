@@ -46,6 +46,8 @@ Link the visual comparisons instead of repeating the appendix.
 
 If the release lists `markdown`, link the zip of its Markdown edition:
 `https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
+That is this repository's address.
+A fork uses its own, and the `markdown-edition` workflow prints the links of the repository that runs it.
 Say that this zip holds the book, not the source.
 GitHub attaches "Source code" archives to every release, and those hold the source.
 When the previous final release also has a Markdown edition, you can link the comparison of the two, such as `https://github.com/int19h/cll/compare/markdown/v1.5.0...markdown/v1.6.0`.
@@ -111,8 +113,11 @@ For such a version, the workflow fails with a message and changes nothing.
 
 The workflow commits each version to the branch `markdown-edition`, with the edition at the root.
 Each version is one commit, tagged `markdown/v<version>`.
-The zip of a version is `https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
+For this repository, the zip of a version is `https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
 GitHub shows the edition at `https://github.com/int19h/cll/tree/markdown/v<version>`.
+The workflow and its script name no repository.
+They push to the repository that runs them, and take its address from the Actions context (`github.server_url` and `github.repository`).
+So a fork that runs the workflow publishes its own Markdown edition.
 
 The commits form one line in version order, oldest first.
 A prerelease comes before its final release, as on the site.

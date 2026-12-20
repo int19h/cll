@@ -2907,7 +2907,7 @@
     </example>
     <para role="noindent">
       since
-      <mmlinlinemath><mrow><mi>t</mi><mn>2</mn></mrow></mmlinlinemath>
+      t2
       (the addressee) is already known to be
       <valsi>do</valsi>.
     </para>
@@ -2936,9 +2936,9 @@
 
     <para role="noindent">
       since both the
-      <mmlinlinemath><mrow><mi>c</mi><mn>2</mn></mrow></mmlinlinemath>
+      c2
       place (the grammatical class) and the
-      <mmlinlinemath><mrow><mi>c</mi><mn>3</mn></mrow></mmlinlinemath>
+      c3
       place (the meaning) are obvious from the context
       <valsi>do</valsi>.
     </para>

@@ -1012,7 +1012,7 @@
     <interlinear-gloss>
       <jbo>… cu du li mo'e vo danlu</jbo>
       <gloss>… -- equals the-number [operand] four animals.</gloss>
-      <natlang>2 rats + 2 rabbits = 4 animals.</natlang>
+      <natlang><mmlinlinemath><mrow><mn>2</mn><mtext>&#xA0;rats</mtext><mo>+</mo><mn>2</mn><mtext>&#xA0;rabbits</mtext><mo>=</mo><mn>4</mn><mtext>&#xA0;animals</mtext></mrow></mmlinlinemath>.</natlang>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="MOhI" xreflabel="MOhI" />
@@ -1082,7 +1082,7 @@
     <interlinear-gloss>
       <jbo>vei pai fe'i re [ve'o] du li ci'i</jbo>
       <gloss>( π / 2 ) = the-number infinity.</gloss>
-      <natlang>tan(π/2) = ∞</natlang>
+      <natlang><mmlinlinemath><mrow><mi>tan</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>π</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></mmlinlinemath></natlang>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NIhE" xreflabel="NIhE" />
@@ -1104,7 +1104,7 @@
     <interlinear-gloss>
       <jbo>… ni'e ni condi te'u du li ni'e ni canlu</jbo>
       <gloss>… -- quantity-of depth -- equals the-number -- quantity-of volume.</gloss>
-      <natlang>Length × Width × Depth = Volume</natlang>
+      <natlang><mmlinlinemath><mrow><mtext>Length</mtext><mo>×</mo><mtext>Width</mtext><mo>×</mo><mtext>Depth</mtext><mo>=</mo><mtext>Volume</mtext></mrow></mmlinlinemath></natlang>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="NIhO" xreflabel="NIhO" />

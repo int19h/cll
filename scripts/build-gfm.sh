@@ -26,6 +26,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# The title page carries a date. Without SOURCE_DATE_EPOCH, take it from
+# the source commit, so that two builds of one commit give the same bytes.
+# The release workflow relies on this (issue #569).
+if [ -z "${SOURCE_DATE_EPOCH:-}" ] && commit_time=$(git log -1 --format=%ct HEAD 2>/dev/null); then
+  export SOURCE_DATE_EPOCH=$commit_time
+fi
+
 mkdir -p build/gfm-check
 if [ -n "$validated" ]; then
   work=$validated
@@ -46,7 +53,8 @@ elif python3 -c 'import PIL, cmarkgfm; from PIL import features; raise SystemExi
   python=python3
 else
   python3 -m venv build/gfm-tools/venv
-  build/gfm-tools/venv/bin/pip install --quiet "Pillow>=10" "cmarkgfm==2025.10.22"
+  # Exact versions keep the pictures byte-identical from build to build.
+  build/gfm-tools/venv/bin/pip install --quiet "Pillow==13.0.0" "cmarkgfm==2025.10.22"
   python=build/gfm-tools/venv/bin/python
 fi
 "$python" -c 'import PIL, cmarkgfm; from PIL import features; raise SystemExit(0 if features.check("raqm") else "Pillow RAQM support is required")'

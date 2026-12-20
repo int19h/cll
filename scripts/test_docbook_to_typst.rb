@@ -24,6 +24,20 @@ class DocBookTypstTest < Minitest::Test
     end
   end
 
+  def test_mediaobject_uses_first_prose_textobject_and_omits_text_diagram
+    source = convert(<<~XML)
+      <chapter><title>Pictures</title>
+      <mediaobject>
+        <textobject><phrase>Prose description of the diagram.</phrase></textobject>
+        <textobject role="text-diagram"><phrase>┌── box ──┐</phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-2-diagram.svg.png" /></imageobject>
+      </mediaobject>
+      </chapter>
+    XML
+    assert_includes source, '#cll-image("assets/media/chapter-2-diagram.svg.png", "Prose description of the diagram.")'
+    refute_includes source, '┌── box ──┐'
+  end
+
   def test_title_page_keeps_notice_and_corner_labels_separate
     info = <<~XML
       <info><title>Title</title><subtitle>Subtitle</subtitle>

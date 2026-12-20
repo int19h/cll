@@ -404,3 +404,4 @@ The Typst and ConTeXt converters handle some of them too.
 | `informaltable class="noborder"` | Removes the vertical cell borders |
 | `informaltable class="rotated"` | Removes the padding of nested tables, for a table laid out by rows, as in chapter 17 |
 | `emphasis role="bold"` | Bold text |
+| `textobject role="text-diagram"` | Marks a preformatted text drawing inside a `mediaobject` (such as the box-drawing diagram in chapter 2). Order matters: put a plain `textobject` with a prose `phrase` first, because the DocBook XSL and Typst take the first `textobject`. HTML, the ePub, the Prince and WeasyPrint PDFs, and the Typst PDF use that prose as `alt`; the ConTeXt PDF carries no text alternative; and the GFM converter renders the `text-diagram` `phrase` as a `text` code block instead of the image. |

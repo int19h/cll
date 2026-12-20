@@ -366,6 +366,21 @@ class ContextBookTest < Minitest::Test
     assert_empty input.report['missing_references']
   end
 
+  def test_mediaobject_renders_figure_and_omits_all_textobjects
+    output = book(<<~XML).to_tex
+      <chapter><title>Pictures</title>
+      <mediaobject>
+        <textobject><phrase>Prose description of the diagram.</phrase></textobject>
+        <textobject role="text-diagram"><phrase>┌── box ──┐</phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-2-diagram.svg.png"/></imageobject>
+      </mediaobject>
+      </chapter>
+    XML
+    assert_includes output, '\\externalfigure[assets/media/chapter-2-diagram.svg.png]'
+    refute_includes output, 'Prose description'
+    refute_includes output, '┌── box ──┐'
+  end
+
   def test_unsupported_content_fails_instead_of_disappearing
     assert_raises(RuntimeError) { book('<new-semantic-element>Important</new-semantic-element>').to_tex }
     assert_raises(RuntimeError) { book('<mediaobject><imageobject><imagedata fileref="../../secret"/></imageobject></mediaobject>').to_tex }

@@ -235,17 +235,52 @@ class DocBookGfmTest < Minitest::Test
     refute_includes text, '\text{^}'
   end
 
-  def test_chapter_two_diagram_is_text
+  def test_text_diagram_role_selects_drawing_and_not_filename
     body = <<~XML
-      <mediaobject><textobject><phrase>
+      <mediaobject>
+        <textobject><phrase>Prose description first.</phrase></textobject>
+        <textobject role="text-diagram"><phrase>
             bridi
             ┌─────┴─────┐
             John       Sam
-      </phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-2-diagram.svg.png" /></imageobject></mediaobject>
+        </phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/logo.png" /></imageobject>
+      </mediaobject>
+      <mediaobject>
+        <textobject role="text-diagram"><phrase>
+            sumti ── selbri
+        </phrase></textobject>
+        <textobject><phrase>Prose description second.</phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject>
+      </mediaobject>
+      <mediaobject>
+        <textobject role="text-diagram"><phrase>
+            lone ── diagram
+        </phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-letterals.png" /></imageobject>
+      </mediaobject>
+      <mediaobject>
+        <textobject><phrase>Plain prose for chapter-2-diagram without the role.</phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-2-diagram.svg.png" /></imageobject>
+      </mediaobject>
+      <mediaobject>
+        <textobject><phrase>First prose alt.</phrase></textobject>
+        <textobject><phrase>Second prose alt.</phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-about.png" /></imageobject>
+      </mediaobject>
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, "```text\nbridi\n┌─────┴─────┐\nJohn       Sam\n```"
-    refute_includes text, 'chapter-2-diagram'
+    assert_includes text, "```text\nsumti ── selbri\n```"
+    assert_includes text, "```text\nlone ── diagram\n```"
+    refute_includes text, 'Prose description first.'
+    refute_includes text, 'Prose description second.'
+    refute_includes text, 'logo.png'
+    refute_includes text, 'chapter-tour.png'
+    refute_includes text, 'chapter-letterals.png'
+    assert_includes text, '<p align="center"><img src="assets/media/chapter-2-diagram.svg.png" alt="Plain prose for chapter-2-diagram without the role." width="528"></p>'
+    assert_includes text, '<p align="center"><img src="assets/media/chapter-about.png" alt="First prose alt." width="404"></p>'
+    refute_includes text, 'Second prose alt.'
   end
 
   def test_peg_directive_ebnf_and_cross_reference
@@ -524,13 +559,13 @@ class DocBookGfmTest < Minitest::Test
     body = <<~XML
       <mediaobject xml:id="chapter-test-picture"><textobject><phrase>The "tour" picture</phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject></mediaobject>
       <mediaobject><textobject><phrase>The letterals picture</phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-letterals.png" /></imageobject></mediaobject>
-      <mediaobject><textobject><phrase>The logo</phrase></textobject><imageobject><imagedata fileref="assets/media/logo.png" /></imageobject></mediaobject>
+      <mediaobject><textobject><phrase>The logo for $9.99</phrase></textobject><imageobject><imagedata fileref="assets/media/logo.png" /></imageobject></mediaobject>
       <para>See <xref linkend="chapter-test-picture" />.</para>
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, '<a name="chapter-test-picture"></a><p align="center"><img src="assets/media/chapter-tour.png" alt="The &quot;tour&quot; picture" width="331"></p>'
     assert_includes text, '<p align="center"><img src="assets/media/chapter-letterals.png" alt="The letterals picture" width="528"></p>'
-    assert_includes text, '<p align="center"><img src="assets/media/logo.png" alt="The logo" width="200"></p>'
+    assert_includes text, '<p align="center"><img src="assets/media/logo.png" alt="The logo for &#36;9.99" width="200"></p>'
     refute_includes text, '![The'
   end
 

@@ -53,7 +53,7 @@ class DocBookGfm
     IPA X-SAMPA bold bullets cited-form direction example-label hangul
     logical-vowel long math-compact math-keep math-nobreak mmlinlinemath
     movement parallel-text place-structure pronunciation status-mark
-    status-note ungrammatical zbalermorna
+    status-note text-diagram ungrammatical zbalermorna
   ].freeze
   ROLE_OMIT = %w[allowbreaks display-none indent noindent twocolumn].freeze
   ROLE_METADATA = %w[
@@ -1437,15 +1437,16 @@ end
     image = node.at_xpath('./imageobject/imagedata')
     fail_at(node, 'mediaobject without imagedata') unless image
     fileref = image['fileref']
-    alt = plain(node.at_xpath('./textobject'))
-    if fileref.end_with?('chapter-2-diagram.svg.png')
-      phrase = node.at_xpath('./textobject/phrase')
+    if (diagram = node.xpath('./textobject').find { |t| role?(t, 'text-diagram') })
+      phrase = diagram.at_xpath('./phrase')
+      fail_at(diagram, 'text-diagram textobject without phrase') unless phrase
       lines = phrase.text.lines.map { |l| l.chomp.gsub(/\s+\z/, '') }
       lines.shift while lines.first && lines.first.strip.empty?
       lines.pop while lines.last && lines.last.strip.empty?
       indent = lines.reject { |l| l.strip.empty? }.map { |l| l[/\A */].length }.min || 0
       return [fence('text', lines.map { |l| (l[indent..] || '').sub(/ +\z/, '') }.join("\n"))]
     end
+    alt = plain(node.xpath('./textobject').find { |t| !role?(t, 'text-diagram') })
     @media_files << fileref unless @media_files.include?(fileref)
     anchor = ''
     id = node['id']
@@ -1461,7 +1462,7 @@ end
     # caption link would scroll past most of the picture. The empty
     # paragraphs GitHub makes around this form are invisible.
     width = picture_display_width(node, fileref)
-    escaped_alt = alt.gsub('&', '&amp;').gsub('"', '&quot;').gsub('<', '&lt;').gsub('>', '&gt;')
+    escaped_alt = alt.gsub('&', '&amp;').gsub('"', '&quot;').gsub('<', '&lt;').gsub('>', '&gt;').gsub('$', '&#36;')
     ["#{anchor}<p align=\"center\"><img src=\"#{fileref}\" alt=\"#{escaped_alt}\" width=\"#{width}\"></p>"]
   end
 

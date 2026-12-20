@@ -24,10 +24,50 @@ class DocBookGfm
                       mediaobject dbmath mmlmath definition grammar-template blockquote
                       literallayout simplelist].freeze
 
+  # Coverage (spec §8 check 1): every element name and role token in the
+  # merged input has one explicit disposition. Anything else fails the
+  # build instead of being silently skipped or read as plain text.
+  ELEMENT_RENDER = %w[
+    appendix attitudinal-scale blockquote book bridgehead caption chapter
+    citetitle cmavo cmavo-entry cmavo-list cmavo-list-head cmevla comment
+    compound-cmavo content dbinlinemath dbmath definition description
+    diphthong elidable emphasis example filename foreignphrase gismu gloss
+    glossary glossdef glossdiv glossentry glossterm grammar-template
+    imagedata imageobject informaltable inlineequation interlinear-gloss
+    interlinear-gloss-itemized ipa itemizedlist jbo jbophrase letteral link
+    listitem literallayout lojbanization lujvo-making math mediaobject
+    member mfrac mi mmlinlinemath mmlmath mn mo modal-place morphology
+    mrow msqrt msub msup natlang orderedlist para phrase place
+    pronunciation pseudo-cmavo quote rafsi rafsi-group score section selbri
+    selmaho series simplelist subscript sumti superscript table tbody td
+    term textobject th thead title tr valsi variablelist varlistentry
+    veljvo xref
+  ].freeze
+  ELEMENT_OMIT = %w[colgroup guibutton].freeze
+  ELEMENT_METADATA = %w[
+    anchor author firstname index indexterm info orgname othercredit
+    othername personname primary releaseinfo secondary see subtitle
+    surname tertiary
+  ].freeze
+  ROLE_RENDER = %w[
+    IPA X-SAMPA bold bullets cited-form direction example-label hangul
+    logical-vowel long math-compact math-keep math-nobreak mmlinlinemath
+    movement parallel-text place-structure pronunciation status-mark
+    status-note ungrammatical zbalermorna
+  ].freeze
+  ROLE_OMIT = %w[allowbreaks display-none indent noindent twocolumn].freeze
+  ROLE_METADATA = %w[
+    compound-cmavo-example gloss-lint-labeled-terminators
+    interlinear-gloss-example lojbanization-example lujvo-example
+    lujvo-making-example pronunciation-example publication-notice
+    release-date release-separator release-version reviser-credit
+  ].freeze
+
   attr_reader :stats, :manifest, :zbalermorna_strings, :media_files
 
   def initialize(merged_path, processed_path)
     @document = load_doc(merged_path)
+    check_coverage(@document)
     @processed = load_doc(processed_path)
     @stats = Hash.new(0)
     @zbalermorna_strings = []
@@ -40,6 +80,17 @@ class DocBookGfm
     doc = Nokogiri::XML(File.open(path)) { |c| c.strict.dtdload.noent.nonet }
     doc.remove_namespaces!
     doc
+  end
+
+  def check_coverage(doc)
+    elements = ELEMENT_RENDER + ELEMENT_OMIT + ELEMENT_METADATA
+    roles = ROLE_RENDER + ROLE_OMIT + ROLE_METADATA
+    doc.xpath('//*').each do |node|
+      fail_at(node, "no disposition for element #{node.name}") unless elements.include?(node.name)
+      node['role'].to_s.split.each do |token|
+        fail_at(node, "no disposition for role #{token}") unless roles.include?(token)
+      end
+    end
   end
 
   # ---------- small helpers ----------
@@ -443,7 +494,7 @@ class DocBookGfm
       if simple_script?(text) && node.xpath('.//subscript | .//superscript').empty?
         sub_digits(text, sup: sup)
       else
-        inner = inline_children(node, ctx)
+        inner = inline_children(node, ctx).gsub(/\s+/, ' ').strip
         sup ? "<sup>#{inner}</sup>" : "<sub>#{inner}</sub>"
       end
     when 'emphasis'
@@ -454,7 +505,7 @@ class DocBookGfm
     when 'filename', 'ipa'
       code_span(inline_children(node, ctx.merge(code_text: true)).strip, in_cell: in_cell)
     when 'dbinlinemath', 'dbmath'
-      code_span(inline_children(node, ctx.merge(code_text: true)).gsub(/\s+/, ' ').strip, in_cell: in_cell)
+      textual_math(node, ctx)
     when 'mmlinlinemath', 'mmlmath', 'math'
       tex = mathml_tex(node)
       if name == 'math' && node.ancestors.any? { |a| a.name == 'glossary' }
@@ -469,13 +520,17 @@ class DocBookGfm
     when 'phrase'
       render_phrase(node, ctx)
     when *LOJBAN_INLINE
-      inner = inline_children(node, ctx)
-      return '' if inner.strip.empty?
-      "#{validity_prefix(node)}*#{inner.strip}*"
+      return inline_children(node, ctx) if ctx[:code_text] || ctx[:plain_text]
+      rendered = lojban_render(node, ctx)
+      return '' if rendered.empty?
+      "#{validity_prefix(node)}#{rendered}"
     when 'jbo', 'gloss'
       # Inline jbo/gloss outside an alignment (e.g. in a definition cell).
-      inner = inline_children(node, ctx)
-      name == 'jbo' && !inner.strip.empty? ? "*#{inner.strip}*" : inner
+      if name == 'jbo' && !ctx[:code_text]
+        lojban_render(node, ctx)
+      else
+        inline_children(node, ctx)
+      end
     when 'para', 'simpara', 'listitem'
       inline_children(node, ctx)
     when 'natlang', 'comment', 'sumti', 'selbri', 'elidable', 'content', 'term',
@@ -516,11 +571,12 @@ class DocBookGfm
       return zbalermorna_img(plain(node))
     end
     lang = node['lang'].to_s
+    if lang == 'jbo'
+      return lojban_render(node, ctx)
+    end
     inner = inline_children(node, ctx)
     return '' if inner.strip.empty?
-    if lang == 'jbo'
-      "*#{inner.strip}*"
-    elsif lang == 'ko' || lang.start_with?('zh') || role?(node, 'hangul') || plain(node).match?(/\A[^\x00-\x7F]+\z/)
+    if lang == 'ko' || lang.start_with?('zh') || role?(node, 'hangul') || plain(node).match?(/\A[^\x00-\x7F]+\z/)
       inner
     elsif lang.empty? || lang == 'en'
       inner
@@ -549,11 +605,101 @@ class DocBookGfm
     lang = node['lang'].to_s
     if lang == 'jbo' || roles.include?('cited-form') || roles.include?('rafsi') ||
        roles.include?('jbo') || roles.include?('jbophrase') || roles.include?('pronunciation-jbo') || roles.include?('compound-cmavo-jbo')
-      return inner.strip.empty? ? '' : "*#{inner.strip}*"
+      return lojban_render(node, ctx)
     end
     return "*#{inner.strip}*" if roles.include?('selbri') == false && roles.include?('gloss')
     return "**#{inner.strip}**" if roles.include?('selbri') || roles.include?('gloss')
+    if !lang.empty? && lang != 'en'
+      text = plain(node)
+      return inner if lang == 'ko' || lang.start_with?('zh') || role?(node, 'hangul') ||
+                      text.match?(/\A[^\x00-\x7F]+\z/) || text.strip.length <= 1
+      return underscore(inner.strip)
+    end
     inner
+  end
+
+  # --- Lojban runs: one pair of delimiters per contiguous Lojban run ---
+  #
+  # A Lojban element can contain nested Lojban words, English labels,
+  # quoted material in another language, and validity marks. Splitting
+  # its children into Lojban and other segments first, then delimiting
+  # each Lojban segment once, keeps labels and quotations outside the
+  # italics and never doubles a nested word's marks.
+
+  def lojban_element?(node)
+    return false unless node.element?
+    return true if LOJBAN_INLINE.include?(node.name) || node.name == 'jbo'
+    if %w[phrase foreignphrase].include?(node.name)
+      return false if role?(node, 'example-label', 'zbalermorna')
+      roles = node['role'].to_s.split
+      return true if node['lang'].to_s == 'jbo' ||
+                     (roles & %w[cited-form rafsi jbo jbophrase pronunciation-jbo compound-cmavo-jbo]).any?
+    end
+    false
+  end
+
+  def lojban_segments(node, ctx)
+    # Bare text takes the container's own language: an English-labelled
+    # container (a pseudo-cmavo like [N]roi) keeps its brackets roman
+    # while a nested cited form is still Lojban.
+    base = node['lang'] && node['lang'] != 'jbo' ? :other : :jbo
+    segments = []
+    node.children.each do |child|
+      if child.text? || child.type == Nokogiri::XML::Node::ENTITY_REF_NODE
+        text = child.text.gsub(/\s+/, ' ')
+        segments << [base, ctx[:code_text] ? text : escape_text(text, in_cell: ctx[:in_cell])]
+      elsif child.comment?
+        next
+      elsif child.element? && child.name == 'comment'
+        inner = clean_inline(inline_children(child, ctx))
+        segments << [:other, "_#{inner}_"] unless inner.empty?
+      elsif lojban_element?(child)
+        prefix = validity_prefix(child)
+        segments << [:other, prefix] unless prefix.empty?
+        segments.concat(lojban_segments(child, ctx))
+      elsif %w[subscript superscript].include?(child.name)
+        segments.last[1] = segments.last[1].sub(/ \z/, '') if segments.last && segments.last[0] == :jbo
+        rendered = inline_node(child, ctx)
+        segments << [(rendered.include?('<') ? :other : base), rendered]
+      else
+        rendered = inline_node(child, ctx)
+        segments << [:other, rendered] unless rendered.empty?
+      end
+    end
+    segments
+  end
+
+  def assemble_lojban(segments, delim = '*')
+    merged = []
+    segments.each do |type, text|
+      if type == :jbo && merged.last && merged.last[0] == :jbo
+        merged.last[1] = "#{merged.last[1]}#{text}"
+      else
+        merged << [type, text.dup]
+      end
+    end
+    out = +''
+    prev_trail = false
+    first = true
+    merged.each do |type, text|
+      lead = text.start_with?(' ')
+      trail = text.end_with?(' ')
+      content = text.strip
+      if content.empty?
+        prev_trail = true if lead || trail
+        next
+      end
+      out << ' ' if !first && (lead || prev_trail)
+      out << (type == :jbo ? "#{delim}#{content}#{delim}" : content)
+      first = false
+      prev_trail = trail
+    end
+    out
+  end
+
+  def lojban_render(node, ctx, delim = '*')
+    return inline_children(node, ctx) if ctx[:code_text] || ctx[:plain_text]
+    assemble_lojban(lojban_segments(node, ctx), delim)
   end
 
   def zbalermorna_img(text)
@@ -575,6 +721,25 @@ end
 
   def simplelist_inline(node, ctx)
     node.xpath('./member').map { |m| inline_children(m, ctx).strip }.join(', ')
+  end
+
+  # Textual math is a code span of ordinary notation. When a script
+  # needs HTML sub/superscripts, the whole expression becomes an HTML
+  # code element instead, so no tags ever show inside backticks.
+  def textual_math(node, ctx = {})
+    body = inline_children(node, ctx.merge(code_text: true)).gsub(/\s+/, ' ').strip
+    body = body.gsub(/ (<su[bp]>)/, '\\1')
+               .gsub(/<(sub|sup)> /, '<\\1>')
+               .gsub(%r{ </(sub|sup)>}, '</\\1>')
+    if body.include?('<sub>') || body.include?('<sup>')
+      escaped = body.gsub('&', '&amp;').gsub('<', '&lt;').gsub('>', '&gt;')
+      escaped = escaped.gsub('&lt;sub&gt;', '<sub>').gsub('&lt;/sub&gt;', '</sub>')
+                       .gsub('&lt;sup&gt;', '<sup>').gsub('&lt;/sup&gt;', '</sup>')
+      escaped = escaped.gsub('|', '\\|') if ctx[:in_cell]
+      "<code>#{escaped}</code>"
+    else
+      code_span(body, in_cell: ctx[:in_cell])
+    end
   end
 
   # ---------- MathML -> TeX ----------
@@ -616,6 +781,9 @@ end
       els = node.element_children
       fail_at(node, "#{node.name} needs two children") unless els.size == 2
       base = mathml_tex(els[0]).strip
+      # A compound base (an mrow of several letters) needs braces, or the
+      # script attaches to its last letter only: ${ci}_1$, not $ci_1$.
+      base = "{#{base}}" if els[0].name == 'mrow' && els[0].element_children.size > 1
       script = mathml_tex(els[1]).strip
       op = node.name == 'msup' ? '^' : '_'
       script.length == 1 && script.match?(/[0-9A-Za-z]/) ? "#{base}#{op}#{script}" : "#{base}#{op}{#{script}}"
@@ -647,17 +815,25 @@ end
   # Cells for one ordinary jbo/gloss row, using the shared helper.
   def gloss_cells(row_node, kind)
     copy = row_node.dup
+    # The shared helper decodes the `--` join marker inside a nested
+    # language span only when it can see xml:lang; this converter removed
+    # namespaces, so decode those nested text nodes on the detached copy
+    # first (top-level text is the helper's own job).
+    copy.xpath('.//*[@lang]').each do |span|
+      span.xpath('.//text()[contains(., "--")]').each do |text|
+        text.content = text.content.gsub('--', "\u00A0")
+      end
+    end
     holder = Nokogiri::XML::Node.new('holder', row_node.document)
     holder.add_child(copy)
     tr = table_row_by_words(copy)
     tr.element_children.map do |td|
-      cell_text = inline_children(td, {in_cell: true, gloss_kind: kind})
-      cell_text = cell_text.gsub("\u00A0", ' ').gsub(/\s+/, ' ').strip
-      if kind == 'jbo'
-        cell_text.empty? ? '' : "*#{cell_text}*"
-      else
-        cell_text
-      end
+      cell_text = if kind == 'jbo'
+                    lojban_render(td, {in_cell: true})
+                  else
+                    inline_children(td, {in_cell: true, gloss_kind: kind})
+                  end
+      cell_text.gsub("\u00A0", ' ').gsub(/\s+/, ' ').strip
     end
   end
 
@@ -671,20 +847,27 @@ end
     row_node.element_children.each do |child|
       case child.name
       when 'sumti', 'cmavo'
-        inner = inline_children(child, {in_cell: true}).strip
-        cells << (kind == 'jbo' ? (inner.empty? ? '' : "*#{inner}*") : inner)
+        cells << if kind == 'jbo'
+                   lojban_render(child, {in_cell: true})
+                 else
+                   inline_children(child, {in_cell: true}).strip
+                 end
       when 'selbri'
-        inner = inline_children(child, {in_cell: true}).strip
-        cells << (kind == 'jbo' ? (inner.empty? ? '' : "***#{inner}***") : inner)
+        cells << if kind == 'jbo'
+                   lojban_render(child, {in_cell: true}, '***')
+                 else
+                   inline_children(child, {in_cell: true}).strip
+                 end
       when 'elidable'
         inner = inline_children(child, {in_cell: true}).strip
         if kind == 'jbo'
-          cells << if inner.empty?
+          rendered = lojban_render(child, {in_cell: true})
+          cells << if rendered.empty?
                      '-'
                    elsif child['elidable'] == 'false'
-                     "*#{inner}*"
+                     rendered
                    else
-                     "*[#{inner}]*"
+                     rendered.sub(/\A\*/, '*[').sub(/\*\z/, ']*')
                    end
         else
           cells << (inner.empty? ? '-' : inner)
@@ -719,6 +902,7 @@ end
 
   def plain_table(header, body_rows)
     width = ([header] + body_rows).map(&:size).max || 0
+    return '' if width.zero?
     pad = ->(r) { r + [''] * (width - r.size) }
     fmt = ->(cells) { '|' + pad.call(cells).map { |c| " #{c} " }.join('|') + '|' }
     lines = [fmt.call(header), '|' + ([' --- '] * width).join('|') + '|']
@@ -737,8 +921,14 @@ end
           line = row.reject(&:empty?).join(' ')
           blocks << line unless line.strip.empty?
         else
-          inner = row.map { |c| c.sub(/\A\*/, '').sub(/\*\z/, '') }.reject(&:empty?).join(' ')
-          blocks << "*#{inner}*" unless inner.empty?
+          cells = row.reject(&:empty?)
+          if cells.all? { |c| c.match?(/\A\*[^*]*\*\z/) }
+            inner = cells.map { |c| c[1...-1] }.join(' ')
+            blocks << "*#{inner}*" unless inner.empty?
+          else
+            line = cells.join(' ')
+            blocks << line unless line.empty?
+          end
         end
       end
     else
@@ -824,8 +1014,8 @@ end
           # Unglossed jbophrase lines.
           flush_gloss(blocks)
           jbo_rows.each do |kind, rnode|
-            inner = inline_children(rnode, {}).strip
-            blocks << "#{validity_prefix(rnode)}*#{inner}*" unless inner.empty?
+            rendered = lojban_render(rnode, {})
+            blocks << "#{validity_prefix(rnode)}#{rendered}" unless rendered.empty?
           end
         else
           unless gloss_rows.empty?
@@ -866,7 +1056,7 @@ end
         i += 1
       when 'dbmath'
         flush_gloss(blocks)
-        blocks << code_span(inline_children(child, {code_text: true}).gsub(/\s+/, ' ').strip)
+        blocks << textual_math(child, {})
         i += 1
       when 'mmlmath'
         flush_gloss(blocks)
@@ -927,6 +1117,7 @@ end
         flush.call
         blocks.concat(render_block(child, ctx))
       else
+        buf.sub!(/ \z/, '') if child.element? && %w[subscript superscript].include?(child.name)
         buf << inline_node(child, ctx)
       end
     end
@@ -960,7 +1151,12 @@ end
   def render_block(node, ctx = {})
     return [] if node.comment? || node.text?
     @stats[node.name] += 1
-    blocks = render_block_inner(node, ctx)
+    # A pending gloss alignment belongs to its own position: every other
+    # block flushes it first, so it can never drift past a paragraph, a
+    # heading, or into the next catalogue entry.
+    prefix = []
+    flush_gloss(prefix) unless %w[interlinear-gloss interlinear-gloss-itemized].include?(node.name)
+    blocks = prefix + render_block_inner(node, ctx)
     maybe_block_anchor(node, blocks)
   end
 
@@ -1004,7 +1200,7 @@ end
     when 'grammar-template'
       render_template(node, ctx)
     when 'dbmath'
-      [code_span(inline_children(node, ctx.merge(code_text: true)).gsub(/\s+/, ' ').strip, in_cell: ctx[:in_cell])]
+      [textual_math(node, ctx)]
     when 'mmlmath'
       [fence('math', mathml_tex(node).strip)]
     when 'literallayout'
@@ -1015,11 +1211,11 @@ end
       indent = lines.reject { |l| l.strip.empty? }.map { |l| l[/\A */].length }.min || 0
       [fence('text', lines.map { |l| l[indent..] || '' }.join("\n"))]
     when 'jbophrase'
-      inner = clean_inline(inline_children(node, ctx))
-      inner.empty? ? [] : ["#{validity_prefix(node)}*#{inner}*"]
+      rendered = lojban_render(node, ctx)
+      rendered.empty? ? [] : ["#{validity_prefix(node)}#{rendered}"]
     when 'jbo'
-      inner = clean_inline(inline_children(node, ctx))
-      inner.empty? ? [] : ["*#{inner}*"]
+      rendered = lojban_render(node, ctx)
+      rendered.empty? ? [] : [rendered]
     when 'natlang'
       text = clean_inline(inline_children(node, ctx))
       text.empty? ? [] : ["> #{text}"]
@@ -1207,8 +1403,8 @@ end
       node.element_children.each do |child|
         case child.name
         when 'jbo'
-          inner = clean_inline(inline_children(child, ctx))
-          blocks << "*#{inner}*" unless inner.empty?
+          rendered = lojban_render(child, ctx)
+          blocks << rendered unless rendered.empty?
         when 'ipa'
           blocks << code_span(inline_children(child, ctx.merge(code_text: true)).strip)
         when 'comment'
@@ -1224,8 +1420,8 @@ end
     when 'compound-cmavo'
       node.element_children.each do |child|
         fail_at(child, "unsupported compound-cmavo child #{child.name}") unless child.name == 'jbo'
-        inner = clean_inline(inline_children(child, ctx))
-        blocks << "*#{inner}*" unless inner.empty?
+        rendered = lojban_render(child, ctx)
+        blocks << rendered unless rendered.empty?
       end
     when 'lojbanization'
       node.element_children.each do |child|
@@ -1244,11 +1440,11 @@ end
       node.element_children.each do |child|
         case child.name
         when 'jbo'
-          inner = clean_inline(inline_children(child, ctx))
-          blocks << "*#{inner}*" unless inner.empty?
+          rendered = lojban_render(child, ctx)
+          blocks << rendered unless rendered.empty?
         when 'veljvo'
-          inner = clean_inline(inline_children(child, ctx))
-          blocks << "from *#{inner}*" unless inner.empty?
+          rendered = lojban_render(child, ctx)
+          blocks << "from #{rendered}" unless rendered.empty?
         when 'gloss'
           inner = clean_inline(inline_children(child, ctx))
           blocks << "**#{inner}**" unless inner.empty?
@@ -1256,13 +1452,11 @@ end
           inner = clean_inline(inline_children(child, ctx))
           blocks << "> #{inner}" unless inner.empty?
         when 'rafsi'
-          inner = clean_inline(inline_children(child, ctx))
-          blocks << "*#{inner}*" unless inner.empty?
+          rendered = lojban_render(child, ctx)
+          blocks << rendered unless rendered.empty?
         when 'score'
-          inner = child.at_xpath('./dbinlinemath') ?
-            inline_children(child.at_xpath('./dbinlinemath'), ctx.merge(code_text: true)) :
-            inline_children(child, ctx.merge(code_text: true))
-          blocks << code_span(inner.gsub(/\s+/, ' ').strip)
+          math_node = child.at_xpath('./dbinlinemath') || child
+          blocks << textual_math(math_node, ctx)
         else
           blocks.concat(render_block(child, ctx))
         end
@@ -1296,29 +1490,41 @@ end
 
   # ---------- tables ----------
 
+  # Cell content renders in document order with the ordinary inline
+  # renderer, so text between inline elements survives. Only genuinely
+  # stacked content (separate paragraphs, simple-list members, other
+  # blocks) earns a <br>.
   def render_cell(cell)
     inner_ctx = {in_cell: true}
-    parts = []
-    lang = cell['lang']
-    cell.element_children.each do |child|
-      case child.name
-      when 'para', 'simpara'
-        parts << clean_inline(inline_children(child, inner_ctx))
-      when 'simplelist'
-        parts << child.xpath('./member').map { |m| clean_inline(inline_children(m, inner_ctx)) }.join('<br>')
-      when 'foreignphrase'
-        parts << render_language_span(child, inner_ctx)
+    segments = []
+    buffer = +''
+    flush_buffer = lambda do
+      text = clean_inline(buffer)
+      segments << text unless text.empty?
+      buffer = +''
+    end
+    cell.children.each do |child|
+      if child.element? && %w[para simpara].include?(child.name)
+        flush_buffer.call
+        text = clean_inline(inline_children(child, inner_ctx))
+        segments << text unless text.empty?
+      elsif child.element? && child.name == 'simplelist' && child['type'] != 'inline'
+        flush_buffer.call
+        segments << child.xpath('./member').map { |m| clean_inline(inline_children(m, inner_ctx)) }.reject(&:empty?).join('<br>')
+      elsif child.element? && BLOCK_CHILDREN.include?(child.name)
+        flush_buffer.call
+        rendered = render_block(child, inner_ctx).map { |b| b.gsub(/\n+/, '<br>') }.reject(&:empty?)
+        segments.concat(rendered)
       else
-        rendered = render_block(child, inner_ctx)
-        parts.concat(rendered.map { |b| b.gsub(/\n+/, '<br>') })
+        buffer << inline_node(child, inner_ctx)
       end
     end
-    if cell.element_children.empty? || (parts.empty? || parts.all?(&:empty?))
-      text = clean_inline(inline_children(cell, inner_ctx))
-      parts = [text]
+    flush_buffer.call
+    result = segments.reject { |s| s.nil? || s.empty? }.join('<br>')
+    lang = cell['lang']
+    if lang == 'jbo' && !result.empty? && !result.match?(/[*_`<\[]/)
+      result = "*#{result}*"
     end
-    result = parts.reject { |p| p.nil? }.join('<br>')
-    result = "*#{result}*" if lang == 'jbo' && !result.empty? && !result.start_with?('*', '<img')
     result
   end
 
@@ -1437,9 +1643,11 @@ end
 
   def cmavo_cell(child)
     case child.name
-    when 'cmavo', 'pseudo-cmavo', 'gismu', 'rafsi', 'rafsi-group'
-      inner = clean_inline(inline_children(child, {in_cell: true}))
-      inner.empty? ? '' : "*#{inner}*"
+    when 'rafsi-group'
+      # Members keep their own marks; the group's punctuation stays outside.
+      clean_inline(inline_children(child, {in_cell: true}))
+    when 'cmavo', 'pseudo-cmavo', 'gismu', 'rafsi'
+      lojban_render(child, {in_cell: true})
     when 'selmaho'
       plain(child)
     else
@@ -1524,7 +1732,9 @@ end
       blocks << label
     end
     header, rows, long_paras = cmavo_rows(node)
-    blocks << plain_table(header, rows)
+    # A description-only list has no table: emit just its paragraphs.
+    table = plain_table(header, rows)
+    blocks << table unless table.empty?
     long_paras.each { |p| blocks << p unless p.empty? }
     blocks
   end

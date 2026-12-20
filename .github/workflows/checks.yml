@@ -479,7 +479,8 @@ jobs:
   # glossary ID that nothing defines, and only a whole-book build with
   # the real glossary sees it (-t builds use a placeholder glossary).
   # This job merges and preprocesses the whole book and runs xmlto's
-  # validation step, but renders nothing.
+  # validation step, then builds the GFM edition (issue #560) from the
+  # validated pair; no other output format is rendered here.
   whole-book-validation:
     runs-on: ubuntu-26.04
     steps:
@@ -488,13 +489,27 @@ jobs:
         with:
           ruby-version: '3.3'
       - name: Install libxml2-utils
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils python3-venv
       - name: Install the production Nokogiri, Optimist, and HTMLEntities gems
         run: gem install --no-document nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4
       - name: Whole book validates with the real glossary
         run: |
           ruby -rnokogiri -e 'puts "Nokogiri #{Nokogiri::VERSION}"; abort "expected Nokogiri 1.18.8" unless Nokogiri::VERSION == "1.18.8"'
           scripts/check-whole-book-validation.sh
+      - name: GFM converter fixtures
+        run: ruby scripts/test_docbook_to_gfm.rb
+      - name: Build and check the GFM edition
+        run: bash scripts/build-gfm.sh --validated build/whole-book-validation
+      - name: Zbalermorna rendering fixtures
+        run: |
+          if [ -x build/gfm-tools/venv/bin/python ]; then PY=build/gfm-tools/venv/bin/python; else PY=python3; fi
+          "$PY" scripts/test-gfm-zbalermorna.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cll-gfm
+          path: build/gfm/
+          retention-days: 14
+          if-no-files-found: error
       - name: Check worktree wrote nothing outside build
         run: python3 scripts/test-single-output-folder.py --check-worktree
 

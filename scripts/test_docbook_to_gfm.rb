@@ -63,7 +63,7 @@ class DocBookGfmTest < Minitest::Test
     assert_includes text, '**Example 1.1** <a name="c1e1d1"></a>'
     assert_includes text, '**Example 1.2** <a name="c1e1d2"></a>'
     assert_includes text, 'See [Example 1.1](#c1e1d1) and [Example 1.2](#c1e1d2).'
-    assert_includes text, "| *lijda*  |\n| -------- |\n| religion |"
+    assert_includes text, "| `lijda`  |\n| -------- |\n| religion |"
   end
 
   def test_padded_gloss_and_plain_gloss_row
@@ -74,7 +74,7 @@ class DocBookGfmTest < Minitest::Test
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, <<~MD.chomp
-      | *mi* | *klama* | *lo* | *zarci* |
+      | `mi` | `klama` | `lo` | `zarci` |
       | ---- | ------- | ---- | ------- |
       | I    | go-to   | the  | market  |
 
@@ -94,7 +94,7 @@ class DocBookGfmTest < Minitest::Test
     assert_includes text, <<~MD.chomp
       |      |        |              |
       | ---- | ------ | ------------ |
-      | *mi* | *[cu]* | ***melbi***  |
+      | `mi` | `[cu]` | **`melbi`**  |
       | I    | -      | is-beautiful |
 
       _added weight_
@@ -110,7 +110,7 @@ class DocBookGfmTest < Minitest::Test
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, <<~MD.chomp
-      | *mi* | *klama* | *do* | *stali* |
+      | `mi` | `klama` | `do` | `stali` |
       | ---- | ------- | ---- | ------- |
       | I    | go      | you  | stay    |
 
@@ -125,9 +125,9 @@ class DocBookGfmTest < Minitest::Test
       <interlinear-gloss><jbo valid="false">ti .djan.</jbo><gloss>This is-a-John.</gloss></interlinear-gloss></example>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, '†*kismu*'
-    assert_includes text, '‡*ma\'oi ba*'
-    assert_includes text, "**[invalid here]**\n\n| *ti* | *.djan.*   |"
+    assert_includes text, '†`kismu`'
+    assert_includes text, '‡`ma\'oi ba`'
+    assert_includes text, "**[invalid here]**\n\n| `ti` | `.djan.`   |"
   end
 
   def test_example_families
@@ -144,10 +144,10 @@ class DocBookGfmTest < Minitest::Test
       <score><dbinlinemath>(1000 * 6) - 3 = 5997</dbinlinemath></score></lujvo-making></example>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, "*.i.ai*\n\n`[ʔi ʔaj]`\n\n> Ee! Eye!"
-    assert_includes text, "*.iseci'i*\n\n*.i se ci'i*"
-    assert_includes text, "*mamtypatfu*\n\nfrom *mamta patfu*\n\n**“mother father”**"
-    assert_includes text, "*zbasai*\n\n*zba + sai*\n\n`(1000 * 6) - 3 = 5997`"
+    assert_includes text, "`.i.ai`\n\n`[ʔi ʔaj]`\n\n> Ee! Eye!"
+    assert_includes text, "`.iseci'i`\n\n`.i se ci'i`"
+    assert_includes text, "`mamtypatfu`\n\nfrom `mamta patfu`\n\n**“mother father”**"
+    assert_includes text, "`zbasai`\n\n`zba + sai`\n\n`(1000 * 6) - 3 = 5997`"
   end
 
   def test_lojbanization
@@ -157,7 +157,7 @@ class DocBookGfmTest < Minitest::Test
       <jbo>spageti <comment xml:lang="en">(Lojbanize)</comment></jbo></lojbanization></example>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, "> spaghetti _(from English or Italian)_\n\n*spageti* _(Lojbanize)_"
+    assert_includes text, "> spaghetti _(from English or Italian)_\n\n`spageti` _(Lojbanize)_"
   end
 
   def test_status_note_definition_and_template
@@ -180,8 +180,8 @@ class DocBookGfmTest < Minitest::Test
       <tr><td><valsi>merko</valsi></td><td>American</td></tr></informaltable>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, "| cmavo | meaning 1 | gismu | rafsi | meaning 2 |\n| --- | --- | --- | --- | --- |\n| *nu* | event | *nun-* | *nun* | state |"
-    assert_includes text, "| English: |  |\n| --- | --- |\n| *merko* | American |"
+    assert_includes text, "| cmavo | meaning 1 | gismu | rafsi | meaning 2 |\n| --- | --- | --- | --- | --- |\n| `nu` | event | `nun-` | `nun` | state |"
+    assert_includes text, "| English: |  |\n| --- | --- |\n| `merko` | American |"
   end
 
   def test_nested_caption_gloss_and_parallel_text
@@ -194,8 +194,8 @@ class DocBookGfmTest < Minitest::Test
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, '**[Chapter 1](#chapter-test)**'
-    assert_includes text, "| *coi* | *rodo* |\n| ----- | ------ |\n| Hello | all    |"
-    assert_includes text, "| *ba carvi* | Rains |\n| --- | --- |\n| *.i ba carvi* | It will rain |"
+    assert_includes text, "| `coi` | `rodo` |\n| ----- | ------ |\n| Hello | all    |"
+    assert_includes text, "| `ba carvi` | Rains |\n| --- | --- |\n| `.i ba carvi` | It will rain |"
   end
 
   def test_math_paths_and_literal_dollar
@@ -249,12 +249,13 @@ class DocBookGfmTest < Minitest::Test
 
   def test_glossary_line_and_index_path
     body = <<~XML
-      <para><indexterm type="general"><primary>things</primary><secondary>small</secondary></indexterm>Text.</para>
+      <para><indexterm type="general"><primary>things</primary><secondary>small</secondary></indexterm><indexterm type="lojban-word"><primary xml:lang="jbo">klama</primary></indexterm>Text.</para>
       </section></chapter>
       <glossary><title>Lojban Words Glossary</title><para>Brief.</para>
       <glossdiv><title>K</title><glossentry xml:id="valsi-klama"><glossterm xml:lang="jbo">klama</glossterm>
       <glossdef><para>comes/goes.</para><para><foreignphrase xml:lang="jbo">mi klama</foreignphrase> — I come.</para></glossdef></glossentry></glossdiv></glossary>
       <index type="general"><title>General Index</title></index>
+      <index type="lojban-word"><title>Lojban Words Index</title></index>
       <chapter xml:id="unused"><title>Unused</title>
     XML
     body = body.sub('<chapter xml:id="unused"><title>Unused</title>', '')
@@ -262,8 +263,24 @@ class DocBookGfmTest < Minitest::Test
       '<section xml:id="section-one"><title><anchor xml:id="c1s1" />First section</title>' + body)
     glossary = out['glossary.md']
     assert_includes glossary, '## K'
-    assert_includes glossary, "**klama** comes/goes.\n\n*mi klama* — I come."
+    assert_includes glossary, "**`klama`** comes/goes.\n\n`mi klama` — I come."
     assert_includes out['index-general.md'], '- things › small — [1.1](01.md#section-one)'
+    assert_includes out['index-words.md'], '- `klama` — [1.1](01.md#section-one)'
+  end
+
+  def test_index_parts_follow_language_markup
+    body = <<~XML
+      <para><indexterm type="lojban-word"><primary xml:lang="en">NAhE+BO construct</primary><secondary>introduction</secondary></indexterm><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>referring to individual sumti of a bridi</secondary></indexterm><indexterm type="lojban-word"><primary xml:lang="jbo">fa</primary><secondary>contrasted with "<phrase xml:lang="jbo">fa'u</phrase>"</secondary></indexterm>Text.</para>
+    XML
+    out = convert("<chapter xml:id=\"chapter-test\"><title><anchor xml:id=\"c1\" />Testing</title>" \
+      '<section xml:id="section-one"><title><anchor xml:id="c1s1" />First section</title>' + body +
+      '</section></chapter><index type="lojban-word"><title>Lojban Words Index</title></index>')
+    words = out['index-words.md']
+    assert_includes words, '- NAhE+BO construct › introduction — [1.1](01.md#section-one)'
+    refute_includes words, '`NAhE+BO construct`'
+    assert_includes words, "- `go'i`-series › referring to individual sumti of a bridi — [1.1](01.md#section-one)"
+    refute_includes words, "`go'i-series`"
+    assert_includes words, %q{- `fa` › contrasted with "`fa'u`" — [1.1](01.md#section-one)}
   end
 
   def test_unknown_element_is_an_error
@@ -288,7 +305,7 @@ class DocBookGfmTest < Minitest::Test
 
       |  |  |
       | --- | --- |
-      | *vecnu* | x₁ (seller) sells x₂ (goods) to x₃ (buyer) for x₄ (price) |
+      | `vecnu` | x₁ (seller) sells x₂ (goods) to x₃ (buyer) for x₄ (price) |
 
       [Contents](README.md) · [Next](02.md)
     MD
@@ -308,10 +325,10 @@ class DocBookGfmTest < Minitest::Test
       <para>About BE.</para>
     XML
     text = convert(chapter(body))['01.md']
-    a_table = text.index('| *mi* | *a*')
+    a_table = text.index('| `mi` | `a`')
     more_a = text.index('More about A.')
     bai_head = text.index("selma'o BAI")
-    bai_table = text.index('| *mi* | *bau*')
+    bai_table = text.index('| `mi` | `bau`')
     be_head = text.index("selma'o BE")
     assert a_table && more_a && bai_head && bai_table && be_head
     assert a_table < more_a && more_a < bai_head && bai_head < bai_table && bai_table < be_head,
@@ -339,10 +356,10 @@ class DocBookGfmTest < Minitest::Test
       <para>In French, 87 is <quote><phrase xml:lang="fr">quatre-vingt-sept</phrase></quote>.</para>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, '| *roinai* | other times |'
-    assert_includes text, '| [N]*roi* | [N] times |'
-    assert_includes text, "| *so'i* | many | *sor*, *so'i* |"
-    assert_includes text, 'They expand *lo* PA *me* sumti here.'
+    assert_includes text, '| `roinai` | other times |'
+    assert_includes text, '| [N]`roi` | [N] times |'
+    assert_includes text, "| `so'i` | many | `sor`, `so'i` |"
+    assert_includes text, 'They expand `lo` PA `me` sumti here.'
     assert_includes text, '87 is “_quatre-vingt-sept_”.'
     refute_includes text, '**roi**'
   end
@@ -359,7 +376,7 @@ class DocBookGfmTest < Minitest::Test
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, "| I'm John |"
-    assert_includes text, '*mi du do*'
+    assert_includes text, '`mi du do`'
     assert_includes text, '> The city of New--York'
   end
 
@@ -382,7 +399,7 @@ class DocBookGfmTest < Minitest::Test
     assert_includes text, '<code>.1010₂ x 2<sup>110₂</sup></code>'
     refute_includes text, '`x<sub>'
     assert_includes text, 'name<sub>number</sub> = bnf-expression.'
-    assert_includes out['glossary.md'], '**cinctu** ${ci}_1$ teaches.'
+    assert_includes out['glossary.md'], '**`cinctu`** ${ci}_1$ teaches.'
   end
 
   # Round-3 regressions (review R2.1-R2.4).
@@ -395,18 +412,18 @@ class DocBookGfmTest < Minitest::Test
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, <<~MD.chomp
-      | *mi* |      | *klama* | *be* | *ta*  |         | *troci* |
+      | `mi` |      | `klama` | `be` | `ta`  |         | `troci` |
       | ---- | ---- | ------- | ---- | ----- | ------- | ------- |
       | I    | am-a | (goer   | to   | that) | type-of | trier.  |
     MD
-    refute_includes text, '* *'
+    refute_includes text, '` `'
   end
 
-  def test_r22_zoi_pattern_keeps_delimiter_dots_outside_stars
+  def test_r22_zoi_pattern_keeps_delimiter_dots_outside_code
     body = '<para>Its syntax is <jbophrase>zoi .<phrase role="example-label" xml:lang="en">X</phrase>. ' \
       '<phrase xml:lang="en">text</phrase> .<phrase role="example-label" xml:lang="en">X</phrase></jbophrase>, where X is a word.</para>'
     text = convert(chapter(body))['01.md']
-    assert_includes text, 'Its syntax is *zoi* .X. text .X, where X is a word.'
+    assert_includes text, 'Its syntax is `zoi` .X. text .X, where X is a word.'
   end
 
   def test_r23_plain_phrase_inherits_lojban
@@ -419,9 +436,9 @@ class DocBookGfmTest < Minitest::Test
     # The whole table, so the header cell itself is compared: the gloss
     # row already had the phrase in italics on the broken converter.
     assert_includes text, <<~MD.chomp
-      | *la* | *.tcarlis.* | *cusku* | *lo'u*  | *lo ninmu cu morsi* | *le'u*    |
+      | `la` | `.tcarlis.` | `cusku` | `lo'u`  | `lo ninmu cu morsi` | `le'u`    |
       | ---- | ----------- | ------- | ------- | ------------------- | --------- |
-      |      | Charlie     | says    | [quote] | *lo ninmu cu morsi* | [unquote] |
+      |      | Charlie     | says    | [quote] | `lo ninmu cu morsi` | [unquote] |
     MD
   end
 
@@ -456,10 +473,24 @@ class DocBookGfmTest < Minitest::Test
     assert_includes text, "\nx₁ talks to x₂\n"
     refute_includes text, '> x₁ talks'
     assert_includes text, "\nkarce: ka1 is a car carrying ka2 propelled by ka3\n"
-    assert_includes text, "\nfrom the cmavo *pa*, meaning “one”\n"
+    assert_includes text, "\nfrom the cmavo `pa`, meaning “one”\n"
     refute_includes text, '> from the cmavo'
-    assert_includes text, "*flalu*: f1 is a law specifying f2\n\nby lawgiver f5"
+    assert_includes text, "`flalu`: f1 is a law specifying f2\n\nby lawgiver f5"
     refute_includes text, '> by lawgiver'
+  end
+
+  def test_lojban_code_span_rules
+    body = <<~XML
+      <para>If no number follows <valsi>da'a</valsi>, then <valsi>pa</valsi> is assumed. The term <emphasis><phrase xml:lang="jbo">gadganzu</phrase></emphasis> is new, and French <phrase xml:lang="fr">bonjour</phrase> is not Lojban. A pipe in a cell and a backtick in a word:</para>
+      <informaltable><tr><td><valsi>a|b</valsi></td><td><valsi>x`y</valsi></td></tr></informaltable>
+      <para>See <link linkend="section-one">the word <valsi>pa</valsi></link>.</para>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, "If no number follows `da'a`, then `pa` is assumed."
+    assert_includes text, 'The term **`gadganzu`** is new, and French _bonjour_ is not Lojban.'
+    assert_includes text, '| `a\\|b` |'
+    assert_includes text, '| ``x`y`` |'
+    assert_includes text, 'See [the word `pa`](#section-one).'
   end
 
   def test_chapter_picture_is_centered_html_with_computed_width
@@ -472,9 +503,10 @@ class DocBookGfmTest < Minitest::Test
       <mediaobject xml:id="chapter-test-picture"><textobject><phrase>The "tour" picture</phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject></mediaobject>
       <mediaobject><textobject><phrase>The letterals picture</phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-letterals.png" /></imageobject></mediaobject>
       <mediaobject><textobject><phrase>The logo</phrase></textobject><imageobject><imagedata fileref="assets/media/logo.png" /></imageobject></mediaobject>
+      <para>See <xref linkend="chapter-test-picture" />.</para>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, '<p align="center"><img src="assets/media/chapter-tour.png" alt="The &quot;tour&quot; picture" width="331"></p>'
+    assert_includes text, '<a name="chapter-test-picture"></a><p align="center"><img src="assets/media/chapter-tour.png" alt="The &quot;tour&quot; picture" width="331"></p>'
     assert_includes text, '<p align="center"><img src="assets/media/chapter-letterals.png" alt="The letterals picture" width="528"></p>'
     assert_includes text, '<p align="center"><img src="assets/media/logo.png" alt="The logo" width="200"></p>'
     refute_includes text, '![The'

@@ -502,6 +502,10 @@ class DocBookGfm
       inner = inline_children(node, ctx)
       if role?(node, 'bold')
         "**#{inner}**"
+      elsif inner.strip.match?(/\A(`+)(.+)\1\z/m)
+        # An emphasized Lojban word: bold around its code span keeps
+        # the emphasis visible now that code carries no italics.
+        "**#{inner.strip}**"
       elsif inner.strip.match?(/\A_[^_]+_\z/) || inner.strip.match?(/\A<em>.+<\/em>\z/m)
         # Already one italic span (a foreign phrase): a second pair of
         # underscores would render as bold.
@@ -627,13 +631,13 @@ class DocBookGfm
     inner
   end
 
-  # --- Lojban runs: one pair of delimiters per contiguous Lojban run ---
+  # --- Lojban runs: one code span per contiguous Lojban run ---
   #
   # A Lojban element can contain nested Lojban words, English labels,
   # quoted material in another language, and validity marks. Splitting
-  # its children into Lojban and other segments first, then delimiting
-  # each Lojban segment once, keeps labels and quotations outside the
-  # italics and never doubles a nested word's marks.
+  # its children into Lojban and other segments first, then putting
+  # each Lojban segment in one code span, keeps labels and quotations
+  # outside the code and never doubles a nested word's marks.
 
   def lojban_element?(node)
     return false unless node.element?
@@ -672,7 +676,15 @@ class DocBookGfm
     node.children.each do |child|
       if child.text? || child.type == Nokogiri::XML::Node::ENTITY_REF_NODE
         text = child.text.gsub(/\s+/, ' ')
-        segments << [base, ctx[:code_text] ? text : escape_text(text, in_cell: ctx[:in_cell])]
+        # Lojban segments become code spans, where Markdown escapes do
+        # not work, so their text stays raw (pipes in table cells are
+        # escaped by code_span itself). Other bare text keeps escaping.
+        rendered_text = if base == :jbo || ctx[:code_text]
+                          text
+                        else
+                          escape_text(text, in_cell: ctx[:in_cell])
+                        end
+        segments << [base, rendered_text]
       elsif child.comment?
         next
       elsif child.element? && child.name == 'comment'
@@ -696,7 +708,7 @@ class DocBookGfm
     segments
   end
 
-  def assemble_lojban(segments, delim = '*')
+  def assemble_lojban(segments, bold: false, in_cell: false)
     merged = []
     segments.each do |type, text|
       if type == :jbo && merged.last && merged.last[0] == :jbo
@@ -734,8 +746,8 @@ class DocBookGfm
       prev_seg = idx > 0 ? effective[idx - 1] : nil
       next_seg = effective[idx + 1]
       # A standalone punctuation token touching a non-Lojban neighbour
-      # with no intervening space stays outside the stars: inside, its
-      # delimiters cannot flank correctly (the zoi .X. text .X pattern).
+      # with no intervening space stays outside the code span, so the
+      # label punctuation keeps its shape (the zoi .X. text .X pattern).
       if prev_seg && prev_seg[:type] != :jbo && !seg[:space_before] &&
          tokens.first && tokens.first.match?(/\A[^\p{L}\p{N}]+\z/)
         lead_punct = tokens.shift
@@ -746,16 +758,19 @@ class DocBookGfm
       end
       out << lead_punct if lead_punct
       out << ' ' if lead_punct && !tokens.empty?
-      out << "#{delim}#{tokens.join(' ')}#{delim}" unless tokens.empty?
+      unless tokens.empty?
+        span = code_span(tokens.join(' '), in_cell: in_cell)
+        out << (bold ? "**#{span}**" : span)
+      end
       out << ' ' if trail_punct && !tokens.empty?
       out << trail_punct if trail_punct
     end
     out
   end
 
-  def lojban_render(node, ctx, delim = '*')
+  def lojban_render(node, ctx, bold: false)
     return inline_children(node, ctx) if ctx[:code_text] || ctx[:plain_text]
-    assemble_lojban(lojban_segments(node, ctx), delim)
+    assemble_lojban(lojban_segments(node, ctx), bold: bold, in_cell: ctx[:in_cell])
   end
 
   def zbalermorna_img(text)
@@ -916,7 +931,7 @@ end
                  end
       when 'selbri'
         cells << if kind == 'jbo'
-                   lojban_render(child, {in_cell: true}, '***')
+                   lojban_render(child, {in_cell: true}, bold: true)
                  else
                    inline_children(child, {in_cell: true}).strip
                  end
@@ -928,8 +943,10 @@ end
                      '-'
                    elsif child['elidable'] == 'false'
                      rendered
+                   elsif (m = rendered.match(/\A(`+)(.*)\1\z/m))
+                     code_span("[#{m[2]}]", in_cell: true)
                    else
-                     rendered.sub(/\A\*/, '*[').sub(/\*\z/, ']*')
+                     "[#{rendered}]"
                    end
         else
           cells << (inner.empty? ? '-' : inner)
@@ -984,9 +1001,10 @@ end
           blocks << line unless line.strip.empty?
         else
           cells = row.reject(&:empty?)
-          if cells.all? { |c| c.match?(/\A\*[^*]*\*\z/) }
-            inner = cells.map { |c| c[1...-1] }.join(' ')
-            blocks << "*#{inner}*" unless inner.empty?
+          inners = cells.map { |c| c.match(/\A(`+)(.*)\1\z/m)&.[](2) }
+          if inners.all?
+            inner = inners.join(' ')
+            blocks << code_span(inner) unless inner.empty?
           else
             line = cells.join(' ')
             blocks << line unless line.empty?
@@ -1429,9 +1447,14 @@ end
     if id && emit_anchor?(@current_file, id.downcase)
       anchor = anchor_tag(id.downcase)
     end
-    # GitHub has no CSS, so each picture carries the HTML edition's
-    # limits (60% of GitHub's column = 528px, at most 350px tall) as an
-    # explicit centered width.
+    # Chapter pictures are centered. The converter rounds the display
+    # width to the nearest pixel, using the smaller of the natural
+    # width, 528 px (60% of an assumed 880 px column) and the width at
+    # 350 px tall. On narrower screens a picture can fill the column.
+    # The anchor stays before the centered paragraph: inside it, the
+    # anchor would sit at the baseline-aligned image's bottom, so a
+    # caption link would scroll past most of the picture. The empty
+    # paragraphs GitHub makes around this form are invisible.
     width = picture_display_width(node, fileref)
     escaped_alt = alt.gsub('&', '&amp;').gsub('"', '&quot;').gsub('<', '&lt;').gsub('>', '&gt;')
     ["#{anchor}<p align=\"center\"><img src=\"#{fileref}\" alt=\"#{escaped_alt}\" width=\"#{width}\"></p>"]
@@ -1578,16 +1601,8 @@ end
         parts << inline_node(child, ctx)
       end
     end
-    joined = parts.join.gsub(/\s+/, ' ').strip
-    return joined unless lojban
-    # Wrap the leading language run (up to the first comment) in italics.
-    if joined =~ /\A(\S.*?)( _(.*)\z)/
-      "*#{Regexp.last_match(1)}* _#{Regexp.last_match(3)}"
-    elsif joined.empty?
-      joined
-    else
-      "*#{joined}*"
-    end
+    return lojban_render(node, ctx) if lojban
+    parts.join.gsub(/\s+/, ' ').strip
   end
 
   # ---------- tables ----------
@@ -1625,7 +1640,7 @@ end
     result = segments.reject { |s| s.nil? || s.empty? }.join('<br>')
     lang = cell['lang']
     if lang == 'jbo' && !result.empty? && !result.match?(/[*_`<\[]/)
-      result = "*#{result}*"
+      result = code_span(result, in_cell: true)
     end
     result
   end
@@ -1980,15 +1995,24 @@ end
       letter = plain(div.at_xpath('./title'))
       blocks << "## #{letter}"
       div.xpath('./glossentry').each do |entry|
-        term = plain(entry.at_xpath('./glossterm'))
+        term_node = entry.at_xpath('./glossterm')
+        term = plain(term_node)
         glossdef = entry.at_xpath('./glossdef')
         paras = glossdef.xpath('./para').map do |p|
           clean_inline(inline_children(p, {}))
         end.reject(&:empty?)
+        # The headword is code when the source marks the term as
+        # Lojban, as every glossterm in the book does; a term marked
+        # with another language stays bold plain text.
+        headword = if term_node['lang'].to_s == 'jbo'
+                     "**#{code_span(term)}**"
+                   else
+                     "**#{escape_text(term)}**"
+                   end
         if paras.empty?
-          blocks << "**#{escape_text(term)}**"
+          blocks << headword
         else
-          blocks << "**#{escape_text(term)}** #{paras.first}"
+          blocks << "#{headword} #{paras.first}"
           paras[1..].each { |p| blocks << protect_line_start(p) }
         end
       end
@@ -2025,22 +2049,51 @@ end
     {label: label, file: dest[:file], name: dest[:name], order: order}
   end
 
+  # What is Lojban in an index part comes from the part's own markup,
+  # as in the chapters: a part the source marks as Lojban (its language
+  # or a valsi/jbophrase role) is one code span; inside any other part,
+  # only the runs the source marks as Lojban take code spans and the
+  # rest stays plain prose. The preprocessed DocBook marks every
+  # word-index primary one way or the other (a generated term carries
+  # role="valsi" with the language; a hand-written English primary
+  # carries xml:lang="en"), so the index type alone never decides.
+  def index_part_jbo?(node)
+    node['lang'].to_s == 'jbo' || role?(node, 'valsi', 'jbophrase') ||
+      lojban_element?(node)
+  end
+
+  def render_index_part(node)
+    return code_span(plain(node)) if index_part_jbo?(node)
+    rendered = node.children.map do |child|
+      if child.text? || child.type == Nokogiri::XML::Node::ENTITY_REF_NODE
+        escape_text(child.text.gsub(/\s+/, ' ')).gsub('[', '\\[').gsub(']', '\\]')
+      elsif child.element?
+        render_index_part(child)
+      else
+        ''
+      end
+    end
+    rendered.join.gsub(/\s+/, ' ').strip
+  end
+
   def render_index(type, stem, heading)
     entries = {} # path-array => {locations: [], see: nil}
+    rendered_by_parts = {} # path-array => rendered path parts
     order_seen = 0
     @processed.xpath('//indexterm').each do |node|
       next unless node['type'] == type
       next if node.ancestors.any? { |a| role?(a, 'display-none') || a.name == 'guibutton' }
-      parts = %w[primary secondary tertiary].filter_map do |nm|
-        child = node.at_xpath("./#{nm}")
-        child ? plain(child) : nil
+      part_nodes = %w[primary secondary tertiary].filter_map do |nm|
+        node.at_xpath("./#{nm}")
       end
+      parts = part_nodes.map { |child| plain(child) }
       next if parts.empty?
+      rendered_by_parts[parts] ||= part_nodes.map { |child| render_index_part(child) }
       entry = (entries[parts] ||= {locations: [], seen: {}, see: nil})
       see_node = node.at_xpath('./see')
-      entry[:see] = plain(see_node) if see_node
+      entry[:see] = render_index_part(see_node) if see_node
       seealso_node = node.at_xpath('./seealso')
-      entry[:seealso] = plain(seealso_node) if seealso_node
+      entry[:seealso] = render_index_part(seealso_node) if seealso_node
       loc = location_label(node)
       next unless loc
       key = "#{loc[:file]}##{loc[:name]}"
@@ -2053,9 +2106,9 @@ end
       [parts.map { |p| p.downcase }, parts]
     end
     lines = sorted.map do |parts, entry|
-      path = parts.map { |p| escape_text(p).gsub('[', '\\[').gsub(']', '\\]') }.join(' › ')
+      path = rendered_by_parts[parts].join(' › ')
       if entry[:see]
-        "- #{path} — see #{escape_text(entry[:see])}"
+        "- #{path} — see #{entry[:see]}"
       else
         locs = entry[:locations].sort_by { |l| l[:order] }
         loc_text = locs.map do |l|
@@ -2063,7 +2116,7 @@ end
           "[#{l[:label]}](#{href})"
         end.join(', ')
         line = "- #{path} — #{loc_text}"
-        line += "; see also #{escape_text(entry[:seealso])}" if entry[:seealso]
+        line += "; see also #{entry[:seealso]}" if entry[:seealso]
         line
       end
     end
@@ -2157,11 +2210,11 @@ end
     parts << <<~KEY.chomp
       ## Reading this edition
 
-      - In the raw text, asterisks mark *Lojban* and underscores mark _other italics_. Double asterisks mark **bold**.
-      - Spaces align the columns of each gloss table in the raw file. Read down each column from the Lojban to its literal translation in plain text. The printed book uses bold for this translation, as described in [Section 1.3](01.md#section-conventions). A column can hold a whole phrase. Square brackets around a Lojban particle show that it can be left out. In chapter 2, bold italics mark the predicate. A translation follows in a block quote when the book gives one.
+      - In the raw text, backquotes mark `Lojban` and underscores mark _italics_. Double asterisks mark **bold**. Backquotes also mark IPA in square brackets, grammar rules and formulas, as the printed book's own fonts do.
+      - Spaces align the columns of each gloss table in the raw file. Read down each column from the Lojban to its literal translation in plain text. The printed book uses italics for Lojban and bold for the literal translation, as described in [Section 1.3](01.md#section-conventions). In this edition, bold code marks an emphasized Lojban word or a chapter 2 predicate. A column can hold a whole phrase. Square brackets around a Lojban particle show that it can be left out. A translation follows in a block quote when the book gives one.
       - † means invalid in the use shown. ‡ marks a doubtful, unusual or experimental use. A whole line carries the label **[invalid here]** or **[iffy]**. The surrounding text explains the intended reading.
       - Follow a status label to the [guide to rule status](a03.md#status-legend).
-      - Search the [glossary](glossary.md) for a headword in bold at the start of a line, for example `**klama**`. The [word index](index-words.md) and [general index](index-general.md) link to sections.
+      - Search the [glossary](glossary.md) for a headword in bold code at the start of a line, for example `` **`klama`** ``. The [word index](index-words.md) and [general index](index-general.md) link to sections.
       - Image descriptions appear in the Markdown. The alternative text for Zbalermorna images lists the characters' Unicode numbers.
     KEY
     parts << '## Contents'

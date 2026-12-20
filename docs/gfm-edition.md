@@ -24,10 +24,16 @@ No browser, GitHub API, or network check of external sites is involved.
 
 `scripts/docbook_to_gfm.rb` converts the merged source (`cll.xml`), which still carries validity flags and the original example children, and reads index terms from the preprocessed DocBook, which carries the generated word terms.
 It resolves every source ID to one lowercase anchor per structural object before case folding, because some mixed-case example IDs differ only in case.
-Interlinear glosses become pipe tables padded so their columns line up in the raw file, with Lojban in asterisks and the literal gloss in plain text; other italics use underscores, so the raw text keeps the two apart.
-An example made only of natural-language paragraphs renders them as block quotes, like the translation of a Lojban example; place-structure lines stay plain.
+Interlinear glosses become pipe tables padded so their columns line up in the raw file, with Lojban in code spans and the literal gloss in plain text; italics use underscores, so the raw text keeps code, italics and plain text apart.
+Lojban is code everywhere the source marks it as Lojban: words and phrases in prose, headings and link text, example lines, and the Lojban rows of gloss and word-list tables.
+An emphasized Lojban word is bold around its code span, and so is the predicate in chapter 2's itemized examples.
+Glossary headwords are bold code at the start of a line.
+In both indexes, each part of a term follows the same rule from its own markup: a part the source marks as Lojban is code, a part it marks as English stays plain (such as UI selma'o), and a marked Lojban word inside a plain part is code inside the plain text (such as `go'i`-series).
+Contents entries stay plain text.
+Words in other languages keep underscores.
+An example made only of natural-language paragraphs renders them as block quotes, like the translation of a Lojban example; place-structure lines stay plain, and a paragraph with a literal place token such as `ka1` counts as a place-structure line.
 The §2.1 diagram prints its source text alternative (Unicode box drawing) in a `text` fence instead of the picture.
-Each chapter picture is a centered HTML `img` whose `width` the converter computes from the PNG size, so it fits the HTML edition's limits (60% of GitHub's column, at most 350 pixels tall) without CSS.
+Chapter pictures are centered. The converter rounds the display width to the nearest pixel, using the smaller of the natural width, 528 px (60% of an assumed 880 px column) and the width at 350 px tall. On narrower screens a picture can fill the column.
 `scripts/gfm-zbalermorna.py` renders each distinct Zbalermorna string to a white-backed PNG with the book's Crisa font, and `scripts/gfm-assets.py` copies the chapter pictures, giving transparent ones a white backing.
 Status notes use `scripts/status_labels.rb`, and gloss cells come from `table_row_by_words` in `scripts/gloss-cells.rb`, the same helpers the other formats use.
 

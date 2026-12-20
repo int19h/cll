@@ -1,0 +1,77 @@
+name: markdown-edition
+
+# Builds the Markdown edition of each version that lists "markdown" in
+# pages/versions.tsv, and publishes it on the branch markdown-edition:
+# one commit per version, with the edition at the root, tagged
+# markdown/v<version> (issue #569). GitHub serves the zip of each tag.
+#
+# Each version builds from edition/<version> with that branch's own
+# scripts/build-gfm.sh. A draft or missing release can get a new build.
+# A published release never changes; if its build differs, the run
+# reports it and leaves it as it is. See scripts/markdown-edition.sh.
+#
+# Runs when pages/versions.tsv changes on pages, or by hand
+# (workflow_dispatch) after a change to a draft's edition branch. It is
+# separate from the Pages deploy, so a failure here does not stop that.
+#
+# Nothing here names a repository. The run pushes to the repository that
+# runs it, and prints its links from github.server_url and
+# github.repository, so a fork publishes its own edition.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [pages]
+    paths: [pages/versions.tsv]
+
+# One run at a time, and a run never stops in the middle of a push.
+concurrency:
+  group: markdown-edition
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  publish:
+    permissions:
+      contents: write      # push the branch markdown-edition and its tags
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout pages branch (workflow + scripts)
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0            # the edition branches and markdown-edition
+
+      - name: Find the versions that list markdown
+        id: rows
+        run: |
+          . scripts/site-versions.sh
+          rows="$(site_rows pages/versions.tsv)"
+          if cut -f3 <<< "$rows" | grep -q -E '(^|,)markdown(,|$)'; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No version lists markdown."
+          fi
+
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1.321.0
+        if: steps.rows.outputs.any == 'true'
+        with:
+          ruby-version: '3.3'
+
+      - name: Install the build tools of the Markdown edition
+        if: steps.rows.outputs.any == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxml2-utils python3-venv
+          # the same versions as the whole-book-validation job on main
+          gem install --no-document nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4
+
+      - name: Build and publish the Markdown edition
+        if: steps.rows.outputs.any == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: bash scripts/markdown-edition.sh pages/versions.tsv "$RUNNER_TEMP/markdown-edition"

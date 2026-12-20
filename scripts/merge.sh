@@ -52,7 +52,14 @@ publisher_disclaimer=$(read_var PUBLISHER_DISCLAIMER .env) || exit 1
 title=$(read_var TITLE .env) || exit 1
 reviser=$(read_var REVISER .env) || exit 1
 subtitle=$(read_var SUBTITL .env) || exit 1
-datestamp=$(date +%Y-%m-%d)
+# The title page carries the build date. SOURCE_DATE_EPOCH, the usual
+# setting for reproducible builds, fixes it, so that two builds of one
+# commit give the same bytes (issue #569).
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    datestamp=$(ruby -e 'print Time.at(Integer(ARGV[0], 10)).utc.strftime("%Y-%m-%d")' "$SOURCE_DATE_EPOCH") || exit 1
+else
+    datestamp=$(date +%Y-%m-%d)
+fi
 
 subtitle_elem=""
 publisher_disclaimer_elem=""

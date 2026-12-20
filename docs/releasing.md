@@ -44,6 +44,14 @@ Do not claim changes that unCLL already contains, such as dotside or classical h
 The changes appendix compares with the first edition and serves a different purpose.
 Link the visual comparisons instead of repeating the appendix.
 
+If the release lists `markdown`, link the zip of its Markdown edition:
+`https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
+That is this repository's address.
+A fork uses its own, and the `markdown-edition` workflow prints the links of the repository that runs it.
+Say that this zip holds the book, not the source.
+GitHub attaches "Source code" archives to every release, and those hold the source.
+When the previous final release also has a Markdown edition, you can link the comparison of the two, such as `https://github.com/int19h/cll/compare/markdown/v1.5.0...markdown/v1.6.0`.
+
 The site provides three comparisons:
 
 - `diff_from_official/` compares with official CLL 1.1, tag `v1.1-2016-08-26-html`, commit `6c0556c7`.
@@ -74,26 +82,107 @@ The formats select these files:
 - `pdf-weasyprint` selects `cll-weasyprint.pdf`.
 - `pdf-typst` selects `cll-typst.pdf`.
 - `pdf-context` selects `cll-context.pdf`.
+- `markdown` selects the Markdown edition.
+  It adds no file to the release and nothing to the site.
+  See [The Markdown edition](#the-markdown-edition).
 
-Any combination works.
+Any combination works, but `markdown` needs at least one other format.
 Comparison pages require `html` because they use the online book's assets.
 Versions `1.3.6` and `1.3.7` use `html,epub,pdf,pdf-weasyprint`.
 Typst and ConTeXt need more work before publication.
 
-This example row contains tab characters between columns:
+These example rows contain tab characters between columns.
+The row of 1.3.7, which has no Markdown edition:
 
 ```text
 1.3.7	edition/1.3.7	html,epub,pdf,pdf-weasyprint
 ```
 
+A row that keeps those four formats and adds the Markdown edition, as for 1.5.0.
+The real row lists every format of that release, so it can list more:
+
+```text
+1.5.0	edition/1.5.0	html,epub,pdf,pdf-weasyprint,markdown
+```
+
 Commit the version entry on `pages`.
 Push that branch only when the current task authorizes a deployment.
 The push starts the Pages deployment, which attaches the selected files to the draft.
-Wait until the deployment finishes.
+If the row lists `markdown`, the push also starts the `markdown-edition` workflow.
+Wait until the deployment and that workflow finish.
+
+## The Markdown edition
+
+The format `markdown` publishes the Markdown edition of a version.
+The `markdown-edition` workflow on `pages` builds it with `scripts/build-gfm.sh` from `edition/<version>`.
+Only an edition branch that has `scripts/build-gfm.sh` can list `markdown`.
+The editions before 1.5.0 do not have it.
+For such a version, the workflow fails with a message and changes nothing.
+
+The workflow commits each version to the branch `markdown-edition`, with the edition at the root.
+Each version is one commit, tagged `markdown/v<version>`.
+For this repository, the zip of a version is `https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
+GitHub shows the edition at `https://github.com/int19h/cll/tree/markdown/v<version>`.
+The workflow and its script name no repository.
+They push to the repository that runs them, and take its address from the Actions context (`github.server_url` and `github.repository`).
+So a fork that runs the workflow publishes its own Markdown edition.
+
+The commits form one line in version order, oldest first.
+A prerelease comes before its final release, as on the site.
+The branch head is always the commit of the newest version.
+So GitHub can compare two versions, such as `markdown/v1.5.0...markdown/v1.6.0`.
+
+While a release is a draft, its tag can move to a new build.
+The workflow then makes a new commit on the commit of the version before it, and moves the branch head to the newest version.
+The old draft commit leaves the branch.
+A published release never changes: its tag and its commit stay.
+Every version before the newest published version stays too, because the history is one line.
+If the build of such a version differs, the workflow reports an error and leaves it as it is.
+
+The build takes its date from the edition commit, so a rebuild of the same commit gives the same files.
+A rebuild that gives the same files makes no new commit.
+
+The workflow runs when `pages/versions.tsv` changes on `pages`.
+After a change to a draft, start it by hand, as [Check the draft](#check-the-draft) says.
+It does not stop or change the Pages deployment.
+
+## Check the draft
+
+Check the draft before publication, and check it again after any change to it.
+A push to an edition branch starts no workflow.
+So without these checks, a stale Markdown tag can reach publication, and publication freezes it.
+Below, X.Y.Z is the version, and OWNER/REPO is the repository that you release.
+
+1. Keep `vX.Y.Z` and `edition/X.Y.Z` on the intended commit.
+   After a correction, move both to the corrected commit.
+   That commit is the source commit: `git rev-parse 'vX.Y.Z^{commit}'`.
+2. After a change to the draft, run both workflows on `pages` again:
+
+   ```sh
+   gh workflow run pages.yml --ref pages -R OWNER/REPO
+   gh workflow run markdown-edition.yml --ref pages -R OWNER/REPO
+   ```
+
+   The push of the version row starts both runs the first time.
+   Wait until both runs finish.
+   `gh run list --workflow markdown-edition.yml -R OWNER/REPO` finds the run, and `gh run view RUN-ID --log -R OWNER/REPO` shows its log.
+3. Make sure that the Pages run succeeded, and that the draft has the files of its format column again.
+4. If the row lists `markdown`, check the Markdown run for this version:
+   - The line `[X.Y.Z] build from edition/X.Y.Z at COMMIT` names the source commit.
+   - The summary line for the version reads `[X.Y.Z] unchanged at TAG-COMMIT`, or contains `to TAG-COMMIT`.
+   - No `::error::` line names `[X.Y.Z]`.
+   - `git ls-remote https://github.com/OWNER/REPO refs/tags/markdown/vX.Y.Z` gives TAG-COMMIT.
+   - A passage that the change corrected reads correctly in the tagged tree or in its zip.
+
+   Use the run log, not the commit message on `markdown-edition`.
+   A rebuild with the same files keeps the old commit, and its message can name an earlier source commit.
+5. If you cannot establish any of these points, stop, and do not publish.
 
 ## Review and publish
 
 Make sure that the draft contains exactly the files selected by its format column.
+If the row lists `markdown`, do every step of [Check the draft](#check-the-draft) for the final source commit.
+Read the edition on GitHub, and make sure that its title page names the version.
 Make sure that the HTML archive contains the complete site for that version.
 Read the attached books and the release notes.
 Make sure that the tag, edition branch, branding, and comparisons agree.
@@ -109,6 +198,10 @@ The pipeline reads the draft state before each group of release changes.
 That read does not lock the release.
 After the deployment finishes, publish only with explicit authorization for publication.
 
+After publication, set `VERSION="colojban-<version>+dev"` in `.env` on `main`.
+Update the guidance that names the last release, in this guide and in the "Releases" section of `AGENTS.md`.
+After 1.3.7, for example, `main` moved to `colojban-1.3.7+dev`.
+
 The site builds prereleases but omits them from the top-level landing page.
 Readers reach prereleases through their GitHub release links.
 `/latest/` selects the newest final release.
@@ -123,7 +216,10 @@ If a published release contains missing or extra files, stop the deployment.
 
 Keep its format column unchanged after publication.
 Do not move its edition branch or tag.
-The deployment uses the edition branch to compute comparisons.
+The Pages deployment computes the comparisons of a published version from the commit of its tag `v<version>`, and those of a draft from its edition branch.
+The `markdown-edition` workflow rebuilds a published version from its edition branch only to check the frozen edition.
+A moved branch makes that check report a difference.
+Do not move its tag `markdown/v<version>` either.
 Publish a new version for a correction.
 
 Keep build caches in the draft release `site-build-cache`.

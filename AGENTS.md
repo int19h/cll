@@ -143,8 +143,9 @@ The formats select these release files:
 - `pdf-weasyprint` selects `cll-weasyprint.pdf`.
 - `pdf-typst` selects `cll-typst.pdf`.
 - `pdf-context` selects `cll-context.pdf`.
+- `markdown` selects the Markdown edition. It adds no release file.
 
-Any combination works. Comparison pages require `html` because they use the online book's assets. Each release must contain exactly the files that its formats select. Versions 1.3.6 and 1.3.7 list `html,epub,pdf,pdf-weasyprint`. Among the additional PDF engines, only WeasyPrint is ready for publication. Typst and ConTeXt need more work before publication.
+Any combination works, but `markdown` needs at least one other format. Comparison pages require `html` because they use the online book's assets. Each release must contain exactly the files that its formats select. Versions 1.3.6 and 1.3.7 list `html,epub,pdf,pdf-weasyprint`. Among the additional PDF engines, only WeasyPrint is ready for publication. Typst and ConTeXt need more work before publication.
 
 A prerelease is a version before its final release. For example, version `1.3.6-rc1` uses tag `v1.3.6-rc1` and its own branch, `edition/1.3.6-rc1`. Mark its GitHub release as a prerelease. Keep its branding consistent with that version. Never reuse an edition branch for the final release.
 
@@ -156,15 +157,48 @@ Follow this release order:
 
 1. Create the release as a draft with its notes.
 2. Add the version entry to `pages/versions.tsv` on `pages`.
-3. Wait for the deployment to attach the files that the format column selects.
-4. Make sure that the draft contains the correct files and notes.
+3. Wait for the deployment to attach the files that the format column selects. If the row lists `markdown`, wait for the `markdown-edition` run too.
+4. Make sure that the draft contains the correct files and notes, and do the draft check below for the final source commit.
 5. Publish the release when the current task authorizes publication.
+6. After publication, set `VERSION="colojban-X.Y.Z+dev"` in `.env` on `main`, and update the guidance that names the last release, here and in `docs/releasing.md`, as for 1.3.7.
+
+Check the draft before publication, and check it again after any change to it.
+A push to an edition branch starts no workflow.
+So without these checks, a stale Markdown tag can reach publication, and publication freezes it.
+Below, X.Y.Z is the version, and OWNER/REPO is the repository that you release.
+
+1. Keep `vX.Y.Z` and `edition/X.Y.Z` on the intended commit.
+   After a correction, move both to the corrected commit.
+   That commit is the source commit: `git rev-parse 'vX.Y.Z^{commit}'`.
+2. After a change to the draft, run both workflows on `pages` again:
+
+   ```sh
+   gh workflow run pages.yml --ref pages -R OWNER/REPO
+   gh workflow run markdown-edition.yml --ref pages -R OWNER/REPO
+   ```
+
+   The push of the version row starts both runs the first time.
+   Wait until both runs finish.
+   `gh run list --workflow markdown-edition.yml -R OWNER/REPO` finds the run, and `gh run view RUN-ID --log -R OWNER/REPO` shows its log.
+3. Make sure that the Pages run succeeded, and that the draft has the files of its format column again.
+4. If the row lists `markdown`, check the Markdown run for this version:
+   - The line `[X.Y.Z] build from edition/X.Y.Z at COMMIT` names the source commit.
+   - The summary line for the version reads `[X.Y.Z] unchanged at TAG-COMMIT`, or contains `to TAG-COMMIT`.
+   - No `::error::` line names `[X.Y.Z]`.
+   - `git ls-remote https://github.com/OWNER/REPO refs/tags/markdown/vX.Y.Z` gives TAG-COMMIT.
+   - A passage that the change corrected reads correctly in the tagged tree or in its zip.
+
+   Use the run log, not the commit message on `markdown-edition`.
+   A rebuild with the same files keeps the old commit, and its message can name an earlier source commit.
+5. If you cannot establish any of these points, stop, and do not publish.
 
 While a Pages deploy runs, do not publish a release. Wait until that deploy finishes before publishing. The pipeline reads the draft state before each group of release changes. That read does not lock the release.
 
 Do not change a published release's book files. The site serves those files directly from its release assets. Only comparison pages and the landing page use current tooling. If a published release has missing or extra files, stop the deployment. Keep its format column unchanged after publication.
 
-Do not move an `edition/X.Y.Z` branch after publication. The deployment uses that branch to compute comparisons. Moving it makes the comparisons disagree with the published book. Publish a new version for a correction.
+Do not move an `edition/X.Y.Z` branch or its tag `vX.Y.Z` after publication. The Pages deployment computes the comparisons of a published version from the commit of its tag, and those of a draft from its branch. The `markdown-edition` workflow rebuilds a published version from its branch only to check the frozen edition, so a moved branch makes that check report a difference. Publish a new version for a correction.
+
+The `markdown-edition` workflow on `pages` builds the Markdown edition with `scripts/build-gfm.sh` from `edition/X.Y.Z`. Only an edition branch that has that script can list `markdown`. The workflow commits each version to the branch `markdown-edition`, with the edition at the root, and tags the commit `markdown/vX.Y.Z`. The commits form one line in version order, and the branch head is the newest version. Release notes link the zip `https://github.com/int19h/cll/archive/refs/tags/markdown/vX.Y.Z.zip`, this repository's address, and say that it holds the book, not the source. The workflow names no repository: it pushes to the repository that runs it and prints links from the Actions context, so a fork publishes its own edition. While the release is a draft, its tag can move to a new build. After publication, the tag and its commit never change. Before publication, do the draft check above. See `docs/releasing.md`.
 
 Keep build caches in the draft release `site-build-cache`. Do not publish that release. The workflow input `force_rebuild` bypasses the cache.
 

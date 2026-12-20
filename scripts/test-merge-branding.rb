@@ -11,13 +11,14 @@ repo = File.expand_path('..', __dir__)
 failures = []
 check = lambda { |ok, msg| failures << msg unless ok }
 
-def run_merge(root, title_line)
+def run_merge(root, title_line, extra_env = {})
   env_path = File.join(root, '.env')
   File.write(env_path, title_line)
   # A fresh empty build folder per merge, inside the caller's Dir.mktmpdir
   # root, so no recursive delete is needed to reset the previous one.
   build = Dir.mktmpdir('build-', root)
-  env = ENV.to_h.merge('CLL_BUILD_VERSION' => 'A & B')
+  env = ENV.to_h.reject { |key, _| key == 'SOURCE_DATE_EPOCH' }
+  env = env.merge('CLL_BUILD_VERSION' => 'A & B').merge(extra_env)
   stdout, stderr, status = Open3.capture3(
     env, 'bash', 'scripts/merge.sh', '-t', '-b', build, 'chapter.xml', chdir: root
   )
@@ -83,6 +84,25 @@ Dir.mktmpdir do |root|
 
   status, = run_merge(root, "this is not an assignment\n")
   check.(!status.success?, 'a line without an equals sign was accepted')
+
+  # Issue #569: SOURCE_DATE_EPOCH fixes the date on the title page, in UTC.
+  plain_env = "TITLE=Book\nVERSION=audit\nREVISER=Auditor\nPUBLISHER=Example\n"
+  status, _stdout, stderr, cll = run_merge(root, plain_env, 'SOURCE_DATE_EPOCH' => '1766188799')
+  check.(status.success?, "SOURCE_DATE_EPOCH: merge exited #{status.exitstatus}\n#{stderr}")
+  if status.success? && File.file?(cll)
+    got = info_text(File.read(cll), '//phrase[@role="release-date"]')
+    check.(got == '2025-12-19', "SOURCE_DATE_EPOCH: release date #{got.inspect}, expected \"2025-12-19\"")
+  end
+  status, _stdout, stderr, cll = run_merge(root, plain_env)
+  if status.success? && File.file?(cll)
+    got = info_text(File.read(cll), '//phrase[@role="release-date"]')
+    check.(got.to_s.match?(/\A\d{4}-\d\d-\d\d\z/) && got != '2025-12-19',
+           "no SOURCE_DATE_EPOCH: release date #{got.inspect}, expected the date of the build")
+  else
+    check.(false, "no SOURCE_DATE_EPOCH: merge exited #{status.exitstatus}\n#{stderr}")
+  end
+  status, = run_merge(root, plain_env, 'SOURCE_DATE_EPOCH' => 'yesterday')
+  check.(!status.success?, 'a SOURCE_DATE_EPOCH that is not a number was accepted')
 end
 
 {

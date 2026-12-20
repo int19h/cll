@@ -170,6 +170,7 @@ Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs`
 - `fallback`: an EPUB page as Kindle, KOReader, Google Play Books, and Google Play Books on iOS read it.
 - `htmlparse`: each EPUB page parsed as XHTML and as HTML gives the same layout.
 - `overlay`: each word card that opens from a cell paints above every cell, on an online page.
+- `krwidth`: on an EPUB page in the Kindle emulation, each table shows at least as much cell text in its first view as with the base form of the cell `td.kr` (one no-break space, no padding class).
 
 The test exits with status 1 and lists the faults if a check fails. The `word-cards-browser` CI job builds the fixture chapter `tests/fixtures/interlinear-reflow-chapter.xml` and runs these commands in Chromium and WebKit. `build/epub` is the main ePub, which joins split examples as the online HTML does. `build/epub-tables` is the ePub for Kindle, which keeps each printed line a table of its own. With `--a11y`, the layout test checks that the joined example of the fixture lists the whole Lojban row first, on each page outside an `epub-tables` folder.
 
@@ -187,6 +188,7 @@ for browser in chromium webkit; do
   node tests/browser-interlinear-reflow.cjs find "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow" '--phrases=ckule|cmalu nixli ckule'
   node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
   node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow" "build/epub-tables/$reflow"
+  node tests/browser-interlinear-reflow.cjs krwidth "$browser" "build/epub-tables/$reflow"
   node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow" "build/epub-tables/$reflow"
   node tests/browser-interlinear-reflow.cjs moves "$browser" "build/epub/$reflow" --against=nolh
 done

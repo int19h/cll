@@ -160,6 +160,9 @@ jobs:
             # The ePub page as Kindle, KOReader, Play Books and Play Books on
             # iOS read it, and parsed as HTML.
             node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow" "build/epub-tables/$reflow"
+            # As Kindle shows it, the cell td.kr takes no more width than its
+            # base form, so a wide table shows no less of its last words.
+            node tests/browser-interlinear-reflow.cjs krwidth "$browser" "build/epub-tables/$reflow"
             node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow" "build/epub-tables/$reflow"
             # The lh forms of the room move no cell in a browser.
             node tests/browser-interlinear-reflow.cjs moves "$browser" "build/epub/$reflow" --against=nolh

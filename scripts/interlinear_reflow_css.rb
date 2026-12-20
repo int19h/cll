@@ -617,7 +617,12 @@ module InterlinearReflow
   # boxes around it as they are without the layout. The cell td.kr is a
   # real cell there: Kindle does not cut a table between the rows of a cell.
   # A td.kr of class ptN gets its top padding (Config::KR_ROW), with the
-  # priority of the probe books that tested it.
+  # priority of the probe books that tested it. It has no padding on the
+  # left and the right: its em space is wider than the no-break space of a
+  # td.kr with no class, and with no side padding the cell is still no
+  # wider than that one, so the table shows no less of its last word.
+  # Kindle stops a cut by the line height and the top padding of the cell,
+  # which this does not change.
   def kindle_rules(usage)
     [
       'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; ' \
@@ -636,7 +641,8 @@ module InterlinearReflow
       'table.ix.ix.ix tr.r > td .math-nobreak { display: inline; }',
       'table.ix.ix tr.r > td.kr { display: table-cell; }'
     ] + usage.kr_paddings.sort.map do |padding|
-      "table.ix tr.r > td.kr.pt#{padding} { padding-top: #{em(padding / 100.0)} !important; }"
+      "table.ix tr.r > td.kr.pt#{padding} { padding-top: #{em(padding / 100.0)} !important; " \
+        'padding-left: 0 !important; padding-right: 0 !important; }'
     end
   end
 

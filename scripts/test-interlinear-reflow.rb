@@ -652,7 +652,7 @@ class StylesheetTest < Minitest::Test
     # The gloss row of LONG has four lines, so td.kr has a top padding of
     # 1.357 * 2 + 1.023 * 3 - 1.4 = 4.383em.
     assert_includes css, "  table.ix.ix tr.r > td.kr { display: table-cell; }\n" \
-                         "  table.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; }\n}\n" \
+                         "  table.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; padding-left: 0 !important; padding-right: 0 !important; }\n}\n" \
                          "@media (-cr-max-cre-dom-version: 99999999) {\n"
     assert_includes css, "  table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }\n"
     assert_includes css, "@media (-cr-max-cre-dom-version: 99999999) {\n  table.ix.ix { display: table; border-collapse: collapse; margin: 0.3em 0; padding: 0; }\n" \
@@ -800,7 +800,7 @@ class RestructureTest < Minitest::Test
       usage.add_document(document, 'sample')
       kindle = R.stylesheet(usage, :epub)[/@media amzn-kf8 \{.*?\n\}\n/m]
       padding = names[1]&.delete_prefix('pt')&.to_i
-      want = padding ? ["  table.ix tr.r > td.kr.pt#{padding} { padding-top: #{R.em(padding / 100.0)} !important; }\n"] : []
+      want = padding ? ["  table.ix tr.r > td.kr.pt#{padding} { padding-top: #{R.em(padding / 100.0)} !important; padding-left: 0 !important; padding-right: 0 !important; }\n"] : []
       assert_equal want, kindle.scan(/^  table\.ix tr\.r > td\.kr\.pt.*\n/), rows.inspect
     end
   end

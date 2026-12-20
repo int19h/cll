@@ -48,7 +48,7 @@ generated content stands directly in "@media not amzn-kf8", except the forced
 break, which stands at the top level once. The rules of a column width
 (wN), a row room (dI-A, eJ-B, nN), a width group (mN) and a size group
 (gW-H, hW-H, kW-H) and the top padding of a td.kr (ptN, directly in the
-Kindle block) have the exact values that the generator writes for their
+Kindle block, with no padding on the sides) have the exact values that the generator writes for their
 class names, also as members of a selector list. A rule of empty
 lines (a selector that ends in .bN::after, with no content) must have a
 single selector, and the exact margins and priority of its classes. Each
@@ -400,10 +400,13 @@ def class_declarations(selector, edition):
     or None for another selector."""
     epub = edition == 'epub'
     # The top padding of a td.kr: a plain length, because only Kindle reads
-    # it, with the priority of the probe books that tested it.
+    # it, with the priority of the probe books that tested it. No padding on
+    # the sides, so that the cell with its em space is no wider than a td.kr
+    # with a no-break space.
     found = re.fullmatch(r'table\.ix tr\.r > td\.kr\.pt(\d+)', selector)
     if found:
-        return [('padding-top', css_number(int(found[1]) / 100) + 'em', True)] if epub else None
+        return [('padding-top', css_number(int(found[1]) / 100) + 'em', True),
+                ('padding-left', '0', True), ('padding-right', '0', True)] if epub else None
     padding = css_number(2 * CELL_PADDING_EM) + 'em'
     room_text = lambda rows, lines: css_number(lines * LINE_HEIGHT_EM + rows * 2 * TEXT_PADDING_EM) + 'em'
     room_lh = lambda rows, lines: f'calc({lines} * 1lh + {css_number(rows * 2 * TEXT_PADDING_EM)}em)'
@@ -1858,10 +1861,15 @@ MUTATIONS = [
     # The top padding of td.kr: in the Kindle block, with the value of its
     # class.
     ('the padding of td.kr with another value', lambda c: c.replace(
-        'td.kr.pt438 { padding-top: 4.38em !important; }', 'td.kr.pt438 { padding-top: 4em !important; }', 1)),
+        'td.kr.pt438 { padding-top: 4.38em !important;', 'td.kr.pt438 { padding-top: 4em !important;', 1)),
+    # Its em space is wider than a no-break space, so it has no side padding
+    # (a wider cell shows less of the last word of a table in Kindle).
+    ('a padded td.kr with side padding', lambda c: c.replace(
+        'td.kr.pt438 { padding-top: 4.38em !important; padding-left: 0 !important; padding-right: 0 !important; }',
+        'td.kr.pt438 { padding-top: 4.38em !important; }', 1)),
     ('the padding of td.kr outside the Kindle block', lambda c: c.replace(
-        '  table.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; }\n', '', 1).replace(
-        '.ix .kr { display: none; }\n', '.ix .kr { display: none; }\ntable.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; }\n', 1)),
+        '  table.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; padding-left: 0 !important; padding-right: 0 !important; }\n', '', 1).replace(
+        '.ix .kr { display: none; }\n', '.ix .kr { display: none; }\ntable.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; padding-left: 0 !important; padding-right: 0 !important; }\n', 1)),
     # The three ePub guards.
     ('a length outside max()', lambda c: re.sub(r'width: max\((calc\([^;]*?\)), 0px\);', r'width: \1;', c, count=1)),
     ('a padding without !important', first_padding_without_important),
@@ -2391,7 +2399,7 @@ FAMILY_MUTATIONS = {
         ('no padding rule of td.kr.pt438', drop_rules(r'table\.ix tr\.r > td\.kr\.pt438')),
         ('a padding rule of a td.kr that no cell uses', lambda c: c.replace(
             '  table.ix.ix tr.r > td.kr { display: table-cell; }\n',
-            '  table.ix.ix tr.r > td.kr { display: table-cell; }\n  table.ix tr.r > td.kr.pt999 { padding-top: 9.99em !important; }\n', 1)),
+            '  table.ix.ix tr.r > td.kr { display: table-cell; }\n  table.ix tr.r > td.kr.pt999 { padding-top: 9.99em !important; padding-left: 0 !important; padding-right: 0 !important; }\n', 1)),
     ],
     'online': [
         ('no online width rule w175', drop_rules(r'\.ix \.k\.w175')),

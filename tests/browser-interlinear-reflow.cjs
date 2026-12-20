@@ -121,6 +121,13 @@
 //             relative to its box, in both parses, and so does the box, and no cell text has more lines than its forced
 //             breaks plus one. Options: --widths=390,600 --sizes=100
 //             --css=RULES.
+//   krwidth   An ePub page with the Kindle emulation, as Kindle shows the
+//             cell td.kr. Each table must show at least as much of its cell
+//             text in its first view (its wrapper scrolled to the left) as
+//             the same table with the base form of td.kr: one no-break space
+//             and no class ptN. A wider td.kr pushes the last words of a wide
+//             table out of view. A page without a padded td.kr is a fault.
+//             Options: --widths=320,390,768 --sizes=100,125 --css=RULES.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page. Options:
 //             --widths=390,1000.
@@ -1609,6 +1616,45 @@ async function fallback(browser, engine, files, options, report) {
 // ePub page is parsed as XHTML and as HTML. A cell text has one line for
 // each part between its forced breaks: a cell with a width class has room
 // for its widest part, and a cell of a box of one row has no set width.
+async function krwidth(browser, engine, files, options, report) {
+  const widths = list(options.widths, '320,390,768').map(Number);
+  const sizes = list(options.sizes, '100,125').map(Number);
+  for (const file of files) for (const size of sizes) for (const width of widths) {
+    const height = width < 500 ? 844 : 1024;
+    const {context, page} = await openPage(browser, file, {width, height, screen: {width, height},
+      extraCss: sizeCss(size) + (options.css || ''), cssText: css => EMULATIONS.kindle(css)});
+    const where = `${engine} ${file.split('/').pop()} ${width}px ${size}%`;
+    // The width of the cell texts of each table inside the view of its
+    // wrapper, scrolled to the left.
+    const measure = () => page.evaluate(() => [...document.querySelectorAll('table.ix')].map(table => {
+      const wrapper = table.parentElement;
+      wrapper.scrollLeft = 0;
+      const view = wrapper.getBoundingClientRect();
+      const right = Math.min(view.left + wrapper.clientWidth, document.documentElement.clientWidth);
+      let shown = 0;
+      for (const text of table.querySelectorAll('td.k .c')) {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        for (const r of range.getClientRects()) shown += Math.max(0, Math.min(r.right, right) - Math.max(r.left, view.left));
+      }
+      return {label: (table.closest('[id]') || {}).id || 'a table', padded: !!table.querySelector('td.kr[class*="pt"]'), shown};
+    }));
+    const built = await measure();
+    await page.evaluate(() => {
+      for (const cell of document.querySelectorAll('td.kr')) { cell.className = 'kr'; cell.textContent = '\u00a0'; }
+    });
+    const base = await measure();
+    const faults = [];
+    if (!built.some(table => table.padded)) faults.push('no table with a padded td.kr');
+    built.forEach((table, i) => {
+      if (table.shown < base[i].shown - 0.5)
+        faults.push(`${table.label}: the table shows ${(base[i].shown - table.shown).toFixed(1)}px less cell text than with the base form of td.kr`);
+    });
+    report.add(where, faults);
+    await context.close();
+  }
+}
+
 async function htmlparse(browser, engine, files, options, report) {
   const widths = list(options.widths, '390,600').map(Number);
   const sizes = list(options.sizes, '100').map(Number);
@@ -1687,13 +1733,14 @@ const MODE_OPTIONS = {
   overlay: ['widths'],
   captions: ['widths', 'sizes', 'css', 'any', 'reader'],
   htmlparse: ['widths', 'sizes', 'css', 'reader'],
+  krwidth: ['widths', 'sizes', 'css', 'reader'],
   fallback: ['emulations', 'widths', 'sizes', 'mutate', 'lines-base', 'lines', 'css', 'reader'],
 };
 
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
   const [mode, engine, ...paths] = positional;
-  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback};
+  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback, krwidth};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
   const allowed = MODE_OPTIONS[mode];

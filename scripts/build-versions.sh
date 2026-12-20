@@ -171,6 +171,11 @@ asset_digest() { # <tag> <name>
     'map(select(.tag_name == $t)) | .[0].assets // [] | map(select(.name == $n)) | if length > 0 then (.[0].digest // "") else "" end' "$releases"
 }
 
+asset_size() { # <tag> <name>
+  jq -r --arg t "$1" --arg n "$2" \
+    'map(select(.tag_name == $t)) | .[0].assets // [] | map(select(.name == $n)) | if length > 0 then (.[0].size // "" | tostring) else "" end' "$releases"
+}
+
 # Download one asset. A failure is an API error and ends the run. (The
 # callers run inside if conditions, where set -e does not apply.)
 fetch() { # <tag> <name> <dir>
@@ -347,6 +352,16 @@ while IFS=$'\t' read -r ver ref formats; do
 
   if [ -n "$store_cache" ]; then
     tar -C "$outdir" -czf "$dl/$archive" "$ver"
+  fi
+  if site_has_format "$formats" html && [ -f "$outdir/$ver/BUILD-INFO" ]; then
+    archive_bytes="$(asset_size "$tag" "$archive")"
+    if [ -z "$archive_bytes" ] && [ -f "$dl/$archive" ]; then
+      archive_bytes="$(stat -c %s "$dl/$archive")"
+    fi
+    if [ -n "$archive_bytes" ]; then
+      sed -i '/^archive_bytes=/d' "$outdir/$ver/BUILD-INFO"
+      echo "archive_bytes=$archive_bytes" >> "$outdir/$ver/BUILD-INFO"
+    fi
   fi
 
   # Attach the requested files to a draft. Clean up only known format

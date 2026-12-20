@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Past versions of {{TITLE}}</title>
+<meta name="description" content="{{VERSIONS_DESCRIPTION}}">
+<meta property="og:title" content="Past versions of {{TITLE}}">
+<meta property="og:description" content="{{VERSIONS_DESCRIPTION}}">
+<meta property="og:site_name" content="{{TITLE}}">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b2a27" media="(prefers-color-scheme: dark)">
+<script>
+// Keep the theme that the reader chose in the online book.
+try {
+  var theme = localStorage.getItem('cll-theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+} catch (e) {}
+</script>
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+
+<header class="band small">
+  <nav class="bar" aria-label="Site">
+    <a href="../">Newest version</a>
+    <a href="https://github.com/int19h/cll" title="Source on GitHub" aria-label="Source on GitHub"><svg xmlns="http://www.w3.org/2000/svg" class="i-github" viewBox="0 0 16 16" aria-hidden="true"><path class="fill" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button type="button" id="theme-toggle" popovertarget="theme-menu" title="Colour theme" aria-label="Colour theme" hidden>
+      <span data-theme-icon="automatic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path class="fill" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></svg></span>
+      <span data-theme-icon="light" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg></span>
+      <span data-theme-icon="dark" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 12.4A6.6 6.6 0 0 1 7.6 4.2a6.6 6.6 0 1 0 8.2 8.2z"/></svg></span>
+    </button>
+  </nav>
+  <div id="theme-menu" class="menu" popover role="group" aria-label="Colour theme">
+    <button type="button" data-theme-choice="automatic" aria-pressed="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path class="fill" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></svg><span>Automatic</span></button>
+    <button type="button" data-theme-choice="light" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/></svg><span>Light</span></button>
+    <button type="button" data-theme-choice="dark" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 12.4A6.6 6.6 0 0 1 7.6 4.2a6.6 6.6 0 1 0 8.2 8.2z"/></svg><span>Dark</span></button>
+  </div>
+
+  <div class="wrap">
+    <a class="back" href="../">{{TITLE}}</a>
+    <h1>Past versions</h1>
+{{VERSIONS_ABOUT}}
+  </div>
+
+  <svg class="arc" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10Q50 -10 100 10Z"/></svg>
+</header>
+
+<main class="wrap">
+{{VERSIONS_BODY}}
+
+  <footer class="foot">
+    <nav aria-label="More">
+      <a href="../">Newest version</a>
+      <a href="https://github.com/int19h/cll/releases">All releases on GitHub</a>
+      <a href="https://github.com/int19h/cll">Source on GitHub</a>
+      <a href="https://github.com/int19h/cll/issues">Report an error</a>
+    </nav>
+    <p>Versions before a release, such as release candidates, are not in this list. The releases page on GitHub has them.</p>
+    <p><i>{{TITLE}}</i> is an independent edition. It is not a publication of the Logical Language Group.</p>
+  </footer>
+</main>
+
+<script src="../theme.js"></script>
+</body>
+</html>

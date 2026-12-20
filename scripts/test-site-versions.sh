@@ -56,6 +56,76 @@ RUBY
   fi
 }
 
+expect_landing_preview() { # <page> <expected-title> <expected-description>
+  if ruby -rnokogiri - "$1" "$2" "$3" <<'RUBY'
+page, title, description = ARGV
+document = Nokogiri::HTML5(File.read(page))
+expected = [
+  [['name', 'description', nil], description],
+  [['property', 'og:title', nil], title],
+  [['property', 'og:description', nil], description],
+  [['property', 'og:site_name', nil], 'The Contemporary Lojban Language'],
+  [['property', 'og:type', nil], 'website'],
+  [['name', 'twitter:card', nil], 'summary'],
+  [['name', 'theme-color', '(prefers-color-scheme: light)'], '#ffffff'],
+  [['name', 'theme-color', '(prefers-color-scheme: dark)'], '#2b2a27']
+]
+
+tags = document.css('meta').flat_map do |meta|
+  %w[name property].filter_map do |attribute|
+    key = meta[attribute]
+    next unless key&.match?(/\A(?:description|og:.*|twitter:.*|theme-color)\z/)
+
+    abort "Preview tag outside the parsed head: #{key}" unless meta.parent == document.at_css('head')
+    [[attribute, key, meta['media']], meta['content']]
+  end
+end
+abort "Incorrect landing preview tags: #{tags.inspect}" unless tags == expected
+abort 'Description must contain 1 to 300 characters' unless description.length.between?(1, 300)
+RUBY
+  then
+    echo "ok   $1 has the expected landing preview tags in its head"
+  else
+    echo "FAIL $1 landing preview tags"
+    fails=$((fails + 1))
+  fi
+}
+
+html_check_files=()
+check_html() { # <what> <file...>
+  local what="$1"; shift
+  if ruby -rnokogiri - "$@" <<'RUBY'
+ARGV.each do |path|
+  doc = Nokogiri::HTML5(File.read(path), max_errors: 100)
+  unless doc.errors.empty?
+    abort "#{path}: HTML5 parse errors:\n#{doc.errors.map(&:to_s).join("\n")}"
+  end
+  doc.css('b, strong, h1, h2, h3, .name, .what a, .v a').each do |bold|
+    unless bold.css('i, em, .lojban, .credits').empty?
+      abort "#{path}: bold element contains italic child: #{bold.to_html}"
+    end
+  end
+  doc.css('i, em, .lojban, .credits').each do |italic|
+    unless italic.css('b, strong').empty?
+      abort "#{path}: italic element contains bold child: #{italic.to_html}"
+    end
+  end
+end
+RUBY
+  then
+    echo "ok   $what (HTML5 parse and typography check)"
+  else
+    echo "FAIL $what (HTML5 parse and typography check)"
+    fails=$((fails + 1))
+  fi
+  local p copy
+  for p in "$@"; do
+    copy="$t/vnu-check-$(( ${#html_check_files[@]} + 1 )).html"
+    cp "$p" "$copy"
+    html_check_files+=("$copy")
+  done
+}
+
 # --- formats
 eq "default formats" "html,epub,pdf" "$(site_formats "")"
 eq "canonical order and duplicates" "html,pdf,pdf-weasyprint" "$(site_formats "pdf-weasyprint,html,pdf,html")"
@@ -653,13 +723,18 @@ eq "a missing tag writes no release" "" "$(cat "$w/log/gh" 2>/dev/null || true)"
 w=$main_w
 
 # --- gen-site-index.sh
+landing_desc='A new edition of The Complete Lojban Language, the reference grammar of Lojban, brought up to date with the language as people speak and write it today. Read it online, or download it as a PDF or an ePub.'
+versions_desc='Every release of The Contemporary Lojban Language, with its files and its comparison pages.'
+
 s="$t/site"; mkdir -p "$s"/{1.3.5,1.3.6-rc1,1.3.6-rc2,1.3.6,notaversion}
 bash "$here/gen-site-index.sh" "$s" >/dev/null
-expect_preview "$s/index.html" 'The Contemporary Lojban Language' \
-  'Browse editions of The Contemporary Lojban Language, a community reference for current Lojban. Read online or find downloads.'
-eq "landing page lists only final releases" \
-  '1.3.6</a> <span class="muted">(latest)</span>|1.3.5</a>' \
-  "$(grep -o '[0-9][0-9.rc-]*</a>.*'  "$s/index.html" | sed 's|<div>$||' | paste -sd'|')"
+expect_landing_preview "$s/index.html" 'The Contemporary Lojban Language' "$landing_desc"
+expect_landing_preview "$s/versions/index.html" 'Past versions of The Contemporary Lojban Language' "$versions_desc"
+check_html "initial stub site pages" "$s/index.html" "$s/versions/index.html" "$s/latest/index.html"
+eq "start page shows only the newest final release" "Version 1.3.6" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).at_css(".release b")&.text' "$s/index.html")"
+eq "past-versions page lists only earlier final releases" "1.3.5" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$s/versions/index.html")"
 expect_preview "$s/latest/index.html" 'The Contemporary Lojban Language, latest release' \
   'Read or download the latest release (1.3.6).'
 eq "latest refresh points to the final release" 1 \
@@ -673,10 +748,15 @@ bash "$here/gen-site-index.sh" "$s" >/dev/null
 eq "latest skips prereleases" 'url=../1.3.5/' "$(grep -o 'url=[^"]*' "$s/latest/index.html")"
 expect_preview "$s/latest/index.html" 'The Contemporary Lojban Language, latest release' \
   'Read or download the latest release (1.3.5).'
+eq "single final release leaves no rows in past versions" 1 \
+  "$(grep -Fc 'There are no earlier releases yet.' "$s/versions/index.html")"
+check_html "single-final site pages" "$s/index.html" "$s/versions/index.html" "$s/latest/index.html"
 "$here/safe-rm-tree.sh" --root "$s" "$s/1.3.5"
 bash "$here/gen-site-index.sh" "$s" >/dev/null
 eq "no latest redirect when no final exists" no "$([ -e "$s/latest" ] && echo yes || echo no)"
 eq "only prereleases gives an empty final index" 1 "$(grep -c 'No final releases are available' "$s/index.html")"
+eq "only prereleases gives an empty past-versions page" 1 "$(grep -c 'No final releases are available' "$s/versions/index.html")"
+check_html "prerelease-only site pages" "$s/index.html" "$s/versions/index.html"
 fails_with "explicit latest rejects RC without a final" bash "$here/gen-site-index.sh" "$s" 1.3.6-rc2
 
 # Empty fields must not shift later columns. The final row can omit LF.
@@ -699,15 +779,149 @@ rm "$w/rel/v1.3.6-rc1/extra.txt"
 mkdir -p "$s/1.3.5"
 fails_with "explicit latest cannot select RC when final exists" bash "$here/gen-site-index.sh" "$s" 1.3.6-rc2
 fails_with "explicit latest must exist" bash "$here/gen-site-index.sh" "$s" 9.9
-mkdir -p "$s/1.3.5/xhtml_no_chunks"
-echo html > "$s/1.3.5/xhtml_no_chunks/index.html"
-echo pdf > "$s/1.3.6-rc1/cll-weasyprint.pdf"
-echo pdf > "$s/1.3.5/cll-weasyprint.pdf"
-bash "$here/gen-site-index.sh" "$s" >/dev/null
-eq "top page links available HTML" 1 "$(grep -c 'href="1.3.5/xhtml_no_chunks/index.html"' "$s/index.html")"
-eq "top page links available WeasyPrint" 1 "$(grep -c 'href="1.3.5/cll-weasyprint.pdf"' "$s/index.html")"
-eq "top page omits prerelease links" 0 "$(grep -c 'href="1.3.6-rc' "$s/index.html" || true)"
-eq "top page omits unavailable Prince" 0 "$(grep -c 'href="[^"]*/cll.pdf"' "$s/index.html" || true)"
+
+# --- Full fixture tests for gen-site-index.sh:
+# 1. Partial-format newest release (1.3.7: html,epub,pdf,pdf-weasyprint;
+#    no Markdown and no extra ePubs, before those formats are registered).
+# 2. All-formats newest release (1.5.0: html,epub,epub-ruby,epub-tables,
+#    pdf,pdf-weasyprint,markdown) with prereleases (1.5.0-rc1) excluded
+#    and past versions (1.3.7, 1.3.6, 1.3.5) in versions/index.html.
+fx="$t/landing-fx"
+bash "$here/../tests/site-index-fixtures.sh" "$fx"
+partial="$fx/partial/site"
+full="$fx/full/site"
+
+check_html "partial-formats fixture pages" \
+  "$partial/index.html" "$partial/versions/index.html" "$partial/latest/index.html" \
+  "$partial/1.3.7/index.html" "$partial/1.3.6-rc1/index.html" "$partial/1.3.5/index.html"
+check_html "all-formats fixture pages" \
+  "$full/index.html" "$full/versions/index.html" "$full/latest/index.html" \
+  "$full/1.5.0/index.html" "$full/1.5.0-rc1/index.html" "$full/1.3.7/index.html" "$full/1.3.2/index.html"
+
+# Cover PNG dimensions (800 x 1250) and shared theme assets.
+eq "cover.png is 800x1250 PNG" "800x1250" \
+  "$(python3 -c 'import struct,sys; d=open(sys.argv[1],"rb").read(24); assert d[:8]==b"\x89PNG\r\n\x1a\n"; w,h=struct.unpack(">II",d[16:24]); print(f"{w}x{h}")' "$full/cover.png")"
+eq "site.css reuses the newest version book fonts without copying fonts/" "yes no" \
+  "$(grep -Fq '1.5.0/xhtml_section_chunks/assets/fonts/linux-libertine/LinLibertine_R.otf' "$full/site.css" && echo yes || echo no) $([ -e "$full/fonts" ] && echo yes || echo no)"
+eq "theme.js uses the book cll-theme key" 1 "$(grep -Fc "'cll-theme'" "$full/theme.js")"
+
+# Partial-formats fixture checks (1.3.7 newest, no markdown, no extra ePubs).
+ruby -rnokogiri - "$partial" <<'RUBY'
+site = ARGV[0]
+idx = Nokogiri::HTML5(File.read("#{site}/index.html"))
+ver = Nokogiri::HTML5(File.read("#{site}/versions/index.html"))
+
+raise "wrong version heading" unless idx.at_css('.release b')&.text == 'Version 1.3.7'
+read_tiles = idx.css('#read + .tiles a.tile')
+raise "expected 1 read tile, got #{read_tiles.length}" unless read_tiles.length == 1
+raise "single read row should have class 'tiles one'" unless idx.at_css('#read + .tiles')['class'] == 'tiles one'
+raise "unexpected markdown link" unless idx.css('a[href*="markdown"]').empty?
+
+dl_tiles = idx.css('#download + .tiles a.tile')
+raise "expected 2 download tiles, got #{dl_tiles.length}" unless dl_tiles.length == 2
+raise "two-button download row should have class 'tiles two'" unless idx.at_css('#download + .tiles')['class'] == 'tiles two'
+raise "expected PDF and ePub download tiles" unless dl_tiles.map { |a| a['href'] } == ['1.3.7/cll.pdf', '1.3.7/cll.epub']
+raise "unexpected extra epub link" unless idx.css('a[href*="cll-ruby.epub"], a[href*="cll-tables.epub"]').empty?
+
+epub_lead = idx.css('section.format').find { |s| s.at_css('h3')&.text&.include?('ePub') }.at_css('.body > p').text
+raise "single-epub lead must not say 'The files differ'" if epub_lead.include?('The files differ')
+
+headings = idx.css('section.format h3').map { |h| h.text.gsub(/\s+/, ' ').strip }
+raise "unexpected format sections: #{headings.inspect}" unless headings == ['In the browser Online book', 'E-book ePub', 'Print PDF']
+
+rows = ver.css('table.versions tbody tr')
+listed = rows.map { |r| r.at_css('td.v a').text }
+raise "unexpected past versions in partial fixture: #{listed.inspect}" unless listed == ['1.3.6', '1.3.5']
+raise "prerelease leaked into start or versions page" if File.read("#{site}/index.html").include?('1.3.6-rc1') || File.read("#{site}/versions/index.html").include?('1.3.6-rc1')
+
+# 1.3.5 has an unlisted cll-weasyprint.pdf file on disk and a mirrored
+# diff_from_previous on disk, neither of which may appear in its row.
+oldest_row = rows.last
+oldest_hrefs = oldest_row.css('a').map { |a| a['href'] }
+raise "unlisted WeasyPrint leaked into 1.3.5 row" if oldest_hrefs.any? { |h| h.include?('weasyprint') }
+raise "oldest version must not show diff_from_previous" if oldest_hrefs.any? { |h| h.include?('diff_from_previous') }
+RUBY
+echo "ok   partial-formats fixture omits absent and unlisted formats"
+
+# All-formats fixture checks (1.5.0 newest with markdown, epub-ruby, epub-tables).
+ruby -rnokogiri - "$full" <<'RUBY'
+site = ARGV[0]
+idx = Nokogiri::HTML5(File.read("#{site}/index.html"))
+ver = Nokogiri::HTML5(File.read("#{site}/versions/index.html"))
+
+raise "wrong version heading" unless idx.at_css('.release b')&.text == 'Version 1.5.0'
+raise "wrong credits" unless idx.at_css('.credits')&.text == 'by John Woldemar Cowan, revised by the Lojban community'
+raise "wrong notice" unless idx.at_css('.notice')&.text == '(not a Logical Language Group publication)'
+
+read_tiles = idx.css('#read + .tiles a.tile')
+raise "expected 2 read tiles" unless read_tiles.map { |a| a['href'] } == [
+  '1.5.0/xhtml_section_chunks/index.html',
+  'https://github.com/int19h/cll/tree/markdown/v1.5.0'
+]
+raise "two-button read row must keep 4+2 'tiles' class" unless idx.at_css('#read + .tiles')['class'] == 'tiles'
+raise "first read tile must have class 'tile first'" unless read_tiles.first['class'] == 'tile first'
+
+dl_tiles = idx.css('#download + .tiles a.tile')
+raise "expected 3 download tiles" unless dl_tiles.map { |a| [a['href'], a.at_css('.size')&.text] } == [
+  ['1.5.0/cll.pdf', "6.3\u00a0MB"],
+  ['1.5.0/cll.epub', "6.2\u00a0MB"],
+  ['1.5.0/cll-ruby.epub', "6.2\u00a0MB"]
+]
+raise "three-button download row must have class 'tiles'" unless idx.at_css('#download + .tiles')['class'] == 'tiles'
+
+headings = idx.css('section.format h3').map { |h| h.text.gsub(/\s+/, ' ').strip }
+raise "unexpected format sections: #{headings.inspect}" unless headings == [
+  'In the browser Online book', 'E-book ePub', 'Print PDF', 'On GitHub Markdown'
+]
+file_hrefs = idx.css('section.format ul.files a').map { |a| a['href'] }
+expected_hrefs = [
+  '1.5.0/xhtml_section_chunks/index.html',
+  '1.5.0/xhtml_no_chunks/index.html',
+  'https://github.com/int19h/cll/releases/download/v1.5.0/cll-1.5.0-html.tar.gz',
+  '1.5.0/cll.epub',
+  '1.5.0/cll-ruby.epub',
+  '1.5.0/cll-tables.epub',
+  '1.5.0/cll.pdf',
+  '1.5.0/cll-weasyprint.pdf',
+  'https://github.com/int19h/cll/tree/markdown/v1.5.0',
+  'https://github.com/int19h/cll/archive/refs/tags/markdown/v1.5.0.zip'
+]
+raise "unexpected detail links: #{file_hrefs.inspect}" unless file_hrefs == expected_hrefs
+
+arch_li = idx.css('section.format ul.files li').find { |li| li.text.include?('cll-1.5.0-html.tar.gz') }
+raise "expected 170 MB archive size, got #{arch_li.at_css('.size')&.text.inspect}" unless arch_li.at_css('.size')&.text == "170\u00a0MB"
+
+changes = idx.css('#changes ~ ul.plain li').map { |li| li.text.gsub(/\s+/, ' ').strip }
+raise "unexpected changes list: #{changes.inspect}" unless changes == [
+  'Compared with version 1.3.7, the previous release (with text markers)',
+  'Compared with CLL 1.1, the official book (with text markers)',
+  'Compared with unCLL 1.2.16, an earlier community version (with text markers)',
+  'Release notes for version 1.5.0 on GitHub'
+]
+
+# Past versions page: lists 1.3.7..1.3.2 with tag dates, excludes 1.5.0 and 1.5.0-rc1.
+rows = ver.css('table.versions tbody tr')
+listed = rows.map { |r| [r.at_css('td.v a').text, r.at_css('td.v .date')&.text] }
+expected_rows = [
+  ['1.3.7', 'November 8, 2026'],
+  ['1.3.6', 'October 30, 2026'],
+  ['1.3.5', 'September 26, 2026'],
+  ['1.3.4', 'August 31, 2026'],
+  ['1.3.3', 'August 30, 2026'],
+  ['1.3.2', 'July 17, 2026']
+]
+raise "unexpected past version rows: #{listed.inspect}" unless listed == expected_rows
+raise "newest link missing on versions page" unless ver.at_css('.band .about a')&.text == '1.5.0'
+raise "prerelease 1.5.0-rc1 leaked" if File.read("#{site}/index.html").include?('1.5.0-rc1') || File.read("#{site}/versions/index.html").include?('1.5.0-rc1')
+raise "oldest 1.3.2 row must omit diff_from_previous" if rows.last.css('a').any? { |a| a['href'].include?('diff_from_previous') }
+RUBY
+echo "ok   all-formats fixture renders every button, detail file, size, comparison and past version"
+expect_preview "$full/latest/index.html" 'The Contemporary Lojban Language, latest release' \
+  'Read or download the latest release (1.5.0).'
+expect_preview "$full/1.5.0/index.html" 'The Contemporary Lojban Language, version 1.5.0' \
+  'Read or download version 1.5.0.'
+expect_preview "$full/1.5.0-rc1/index.html" 'The Contemporary Lojban Language, version 1.5.0-rc1' \
+  'Read or download version 1.5.0-rc1.'
 
 # Run the real build-site script with stub renderers. This tests dispatch,
 # removal of old output, native installers, fresh Prince markers, and links.
@@ -914,6 +1128,15 @@ eq "an xhtml5 comparison uses the xhtml5 driver" yes \
 eq "an xhtml5 comparison does not use the xhtml driver" no \
   "$(grep -F -q 'comparison driver for diff_from_official: docbook-diff.xsl' "$b/run.log" && echo yes || echo no)"
 echo 'xhtml_nochunks: xsl_file = original' > "$b/src/scripts/Makefile"
+
+if [ -n "${VNU_JAR:-}" ]; then
+  if java -jar "$VNU_JAR" --errors-only "${html_check_files[@]}"; then
+    echo "ok   Nu Html Checker accepted ${#html_check_files[@]} generated HTML pages"
+  else
+    echo "FAIL Nu Html Checker rejected generated HTML pages"
+    fails=$((fails + 1))
+  fi
+fi
 
 if [ "$fails" -gt 0 ]; then echo "test-site-versions: $fails failures"; exit 1; fi
 echo "test-site-versions: all tests pass"

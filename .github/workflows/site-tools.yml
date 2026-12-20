@@ -32,7 +32,7 @@ jobs:
       - name: build.sh build-folder guard
         run: python3 scripts/test-build-sh.py
       - name: Check script syntax
-        run: bash -n scripts/site-versions.sh scripts/build-versions.sh scripts/build-site.sh scripts/gen-site-index.sh scripts/test-site-versions.sh scripts/safe-rm-tree.sh scripts/build_epub.sh scripts/diff_official
+        run: bash -n scripts/site-versions.sh scripts/build-versions.sh scripts/build-site.sh scripts/gen-site-index.sh scripts/test-site-versions.sh scripts/safe-rm-tree.sh scripts/build_epub.sh scripts/diff_official scripts/install-vnu.sh tests/site-index-fixtures.sh
       - name: Pages action pins and job permissions
         run: ruby scripts/test-pages-workflow.rb
       - name: Link destinations in DocBook comparisons
@@ -45,13 +45,16 @@ jobs:
           sparse-checkout: scripts/gloss-cells.rb
           sparse-checkout-cone-mode: false
           persist-credentials: false
-      - name: Install xsltproc, xmllint and Nokogiri
+      - name: Install xsltproc, xmllint, Nokogiri, cover tools and Nu Html Checker
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xsltproc libxml2-utils ruby-nokogiri
+          sudo apt-get install -y --no-install-recommends xsltproc libxml2-utils ruby-nokogiri librsvg2-bin fontconfig default-jre-headless
           xsltproc --version
           xmllint --version
+          bash scripts/install-vnu.sh "$RUNNER_TEMP/vnu"
       - name: Formats, version order, releases and landing pages
+        env:
+          VNU_JAR: ${{ runner.temp }}/vnu/vnu.jar
         run: bash scripts/test-site-versions.sh
       - name: MathML, SVG and restricted content in DocBook comparisons
         env:
@@ -86,4 +89,12 @@ jobs:
           for browser in chromium webkit; do
             PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" CLL_WIDTH_BROWSER="$browser" \
               node tests/browser-page-width.cjs 320,390 "$RUNNER_TEMP"/diff-width/*/difference*.html
+          done
+      - name: Start page and past-versions page theme, fonts and widths in browsers
+        run: |
+          bash tests/site-index-fixtures.sh "$RUNNER_TEMP/site-index"
+          for browser in chromium webkit; do
+            PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+              node tests/browser-site-index.cjs "$browser" \
+                "$RUNNER_TEMP/site-index/partial/site" "$RUNNER_TEMP/site-index/full/site"
           done

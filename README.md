@@ -11,8 +11,8 @@ Report errors and suggest changes in the [issues](https://github.com/int19h/cll/
 
 ## Reading formats
 
-The book comes as an HTML book for browsers, an ePub for e-book readers, and two PDFs for print and for PDF viewers.
-Each release on the [releases page](https://github.com/int19h/cll/releases) has these files:
+The book comes as an HTML book for browsers, an ePub for e-book readers, two PDFs for print and for PDF viewers, and a Markdown edition.
+Each release on the [releases page](https://github.com/int19h/cll/releases) has these files and links:
 
 | Format | File or link | Releases |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Each release on the [releases page](https://github.com/int19h/cll/releases) has 
 | ePub | `cll.epub` | All |
 | PDF made by Prince | `cll.pdf` | All |
 | PDF made by WeasyPrint | `cll-weasyprint.pdf` | 1.3.6 and later |
+| Markdown edition | Tag `markdown/v<version>` on the branch [`markdown-edition`](https://github.com/int19h/cll/tree/markdown-edition), and its zip | 1.5.0 and later |
 
 A release keeps the files that it had when it was published, so an older release can lack some of the features below.
 
@@ -27,7 +28,8 @@ A release keeps the files that it had when it was published, so an older release
 
 `bash scripts/build-gfm.sh` builds a GitHub Flavored Markdown edition into `build/gfm/`: one Markdown file per chapter and appendix, a `README.md` with the title page, a reading key, and the full contents, plus the glossary, both indexes, and the pictures they reference.
 Copying that folder's contents into any GitHub repository makes the book readable there directly, and the raw files also read well in a terminal.
-It is not part of a release yet.
+From version 1.5.0, each release has it on the branch `markdown-edition`, tagged `markdown/v<version>`.
+GitHub shows it there, and the zip of a version is `https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
 See [docs/gfm-edition.md](docs/gfm-edition.md) for the build, its prerequisites, and its tests.
 
 ### In every format

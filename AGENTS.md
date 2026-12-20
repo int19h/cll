@@ -143,8 +143,9 @@ The formats select these release files:
 - `pdf-weasyprint` selects `cll-weasyprint.pdf`.
 - `pdf-typst` selects `cll-typst.pdf`.
 - `pdf-context` selects `cll-context.pdf`.
+- `markdown` selects the Markdown edition. It adds no release file.
 
-Any combination works. Comparison pages require `html` because they use the online book's assets. Each release must contain exactly the files that its formats select. Versions 1.3.6 and 1.3.7 list `html,epub,pdf,pdf-weasyprint`. Among the additional PDF engines, only WeasyPrint is ready for publication. Typst and ConTeXt need more work before publication.
+Any combination works, but `markdown` needs at least one other format. Comparison pages require `html` because they use the online book's assets. Each release must contain exactly the files that its formats select. Versions 1.3.6 and 1.3.7 list `html,epub,pdf,pdf-weasyprint`. Among the additional PDF engines, only WeasyPrint is ready for publication. Typst and ConTeXt need more work before publication.
 
 A prerelease is a version before its final release. For example, version `1.3.6-rc1` uses tag `v1.3.6-rc1` and its own branch, `edition/1.3.6-rc1`. Mark its GitHub release as a prerelease. Keep its branding consistent with that version. Never reuse an edition branch for the final release.
 
@@ -165,6 +166,8 @@ While a Pages deploy runs, do not publish a release. Wait until that deploy fini
 Do not change a published release's book files. The site serves those files directly from its release assets. Only comparison pages and the landing page use current tooling. If a published release has missing or extra files, stop the deployment. Keep its format column unchanged after publication.
 
 Do not move an `edition/X.Y.Z` branch after publication. The deployment uses that branch to compute comparisons. Moving it makes the comparisons disagree with the published book. Publish a new version for a correction.
+
+The `markdown-edition` workflow on `pages` builds the Markdown edition with `scripts/build-gfm.sh` from `edition/X.Y.Z`. Only an edition branch that has that script can list `markdown`. The workflow commits each version to the branch `markdown-edition`, with the edition at the root, and tags the commit `markdown/vX.Y.Z`. The commits form one line in version order, and the branch head is the newest version. Release notes link the zip `https://github.com/int19h/cll/archive/refs/tags/markdown/vX.Y.Z.zip` and say that it holds the book, not the source. While the release is a draft, its tag can move to a new build. After publication, the tag and its commit never change. Before publication, make sure that the tag exists and that its edition names the version. See `docs/releasing.md`.
 
 Keep build caches in the draft release `site-build-cache`. Do not publish that release. The workflow input `force_rebuild` bypasses the cache.
 

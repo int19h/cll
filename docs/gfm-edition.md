@@ -17,8 +17,23 @@ In CI, `bash scripts/build-gfm.sh --validated build/whole-book-validation` consu
 `--out DIR` chooses a different output folder.
 
 Prerequisites are Ruby 3.3 with Nokogiri (as for the other converters), `xmllint`, Node.js and npm for the glossary step of the merge, and Python 3 with Pillow (with RAQM shaping) and `cmarkgfm==2025.10.22`.
-When the system Python lacks the two packages, the build creates `build/gfm-tools/venv` and installs them there.
+When the system Python lacks the two packages, the build creates `build/gfm-tools/venv` and installs `Pillow==13.0.0` and `cmarkgfm==2025.10.22` there.
 No browser, GitHub API, or network check of external sites is involved.
+
+The title page carries a date.
+If `SOURCE_DATE_EPOCH` is set, `scripts/merge.sh` uses it.
+Otherwise `scripts/build-gfm.sh` sets it from the date of the source commit.
+So two builds of one commit give the same files.
+
+## Releases
+
+The release format `markdown` in `pages/versions.tsv` publishes this edition.
+The `markdown-edition` workflow on the `pages` branch runs `scripts/build-gfm.sh` from `edition/<version>`.
+It commits the result to the branch `markdown-edition`, one commit per version, with the edition at the root, and tags the commit `markdown/v<version>`.
+GitHub serves the zip of each tag, such as `https://github.com/int19h/cll/archive/refs/tags/markdown/v1.5.0.zip`.
+While the release is a draft, its tag can move to a new build.
+After publication, the tag never moves.
+See [Releasing this edition](releasing.md#the-markdown-edition) for the rules and the order of steps.
 
 ## How it works
 

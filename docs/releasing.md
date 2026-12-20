@@ -44,6 +44,12 @@ Do not claim changes that unCLL already contains, such as dotside or classical h
 The changes appendix compares with the first edition and serves a different purpose.
 Link the visual comparisons instead of repeating the appendix.
 
+If the release lists `markdown`, link the zip of its Markdown edition:
+`https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
+Say that this zip holds the book, not the source.
+GitHub attaches "Source code" archives to every release, and those hold the source.
+When the previous final release also has a Markdown edition, you can link the comparison of the two, such as `https://github.com/int19h/cll/compare/markdown/v1.5.0...markdown/v1.6.0`.
+
 The site provides three comparisons:
 
 - `diff_from_official/` compares with official CLL 1.1, tag `v1.1-2016-08-26-html`, commit `6c0556c7`.
@@ -74,8 +80,11 @@ The formats select these files:
 - `pdf-weasyprint` selects `cll-weasyprint.pdf`.
 - `pdf-typst` selects `cll-typst.pdf`.
 - `pdf-context` selects `cll-context.pdf`.
+- `markdown` selects the Markdown edition.
+  It adds no file to the release and nothing to the site.
+  See [The Markdown edition](#the-markdown-edition).
 
-Any combination works.
+Any combination works, but `markdown` needs at least one other format.
 Comparison pages require `html` because they use the online book's assets.
 Versions `1.3.6` and `1.3.7` use `html,epub,pdf,pdf-weasyprint`.
 Typst and ConTeXt need more work before publication.
@@ -89,11 +98,46 @@ This example row contains tab characters between columns:
 Commit the version entry on `pages`.
 Push that branch only when the current task authorizes a deployment.
 The push starts the Pages deployment, which attaches the selected files to the draft.
-Wait until the deployment finishes.
+If the row lists `markdown`, the push also starts the `markdown-edition` workflow.
+Wait until the deployment and that workflow finish.
+
+## The Markdown edition
+
+The format `markdown` publishes the Markdown edition of a version.
+The `markdown-edition` workflow on `pages` builds it with `scripts/build-gfm.sh` from `edition/<version>`.
+Only an edition branch that has `scripts/build-gfm.sh` can list `markdown`.
+The editions before 1.5.0 do not have it.
+For such a version, the workflow fails with a message and changes nothing.
+
+The workflow commits each version to the branch `markdown-edition`, with the edition at the root.
+Each version is one commit, tagged `markdown/v<version>`.
+The zip of a version is `https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
+GitHub shows the edition at `https://github.com/int19h/cll/tree/markdown/v<version>`.
+
+The commits form one line in version order, oldest first.
+A prerelease comes before its final release, as on the site.
+The branch head is always the commit of the newest version.
+So GitHub can compare two versions, such as `markdown/v1.5.0...markdown/v1.6.0`.
+
+While a release is a draft, its tag can move to a new build.
+The workflow then makes a new commit on the commit of the version before it, and moves the branch head to the newest version.
+The old draft commit leaves the branch.
+A published release never changes: its tag and its commit stay.
+Every version before the newest published version stays too, because the history is one line.
+If the build of such a version differs, the workflow reports an error and leaves it as it is.
+
+The build takes its date from the edition commit, so a rebuild of the same commit gives the same files.
+A rebuild that gives the same files makes no new commit.
+
+The workflow runs when `pages/versions.tsv` changes on `pages`.
+After a change to a draft's edition branch, start it by hand (`workflow_dispatch`).
+It does not stop or change the Pages deployment.
 
 ## Review and publish
 
 Make sure that the draft contains exactly the files selected by its format column.
+If the row lists `markdown`, make sure that the tag `markdown/v<version>` exists.
+Read the edition on GitHub, and make sure that its title page names the version.
 Make sure that the HTML archive contains the complete site for that version.
 Read the attached books and the release notes.
 Make sure that the tag, edition branch, branding, and comparisons agree.
@@ -124,6 +168,7 @@ If a published release contains missing or extra files, stop the deployment.
 Keep its format column unchanged after publication.
 Do not move its edition branch or tag.
 The deployment uses the edition branch to compute comparisons.
+Do not move its tag `markdown/v<version>` either.
 Publish a new version for a correction.
 
 Keep build caches in the draft release `site-build-cache`.

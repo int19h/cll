@@ -143,7 +143,7 @@ The formats select these release files:
 - `pdf-weasyprint` selects `cll-weasyprint.pdf`.
 - `pdf-typst` selects `cll-typst.pdf`.
 - `pdf-context` selects `cll-context.pdf`.
-- `markdown` selects the Markdown edition. It adds no release file.
+- `markdown` selects the Markdown edition. It adds no release file. The site's start page links the edition for the newest final release, and the page of past versions links it for earlier final releases. Nothing else on the site changes.
 
 Any combination works, but `markdown` needs at least one other format. Comparison pages require `html` because they use the online book's assets. Each release must contain exactly the files that its formats select. Versions 1.3.6 and 1.3.7 list `html,epub,pdf,pdf-weasyprint`. Among the additional PDF engines, only WeasyPrint is ready for publication. Typst and ConTeXt need more work before publication.
 
@@ -190,6 +190,10 @@ Below, X.Y.Z is the version, and OWNER/REPO is the repository that you release.
 
    Use the run log, not the commit message on `markdown-edition`.
    A rebuild with the same files keeps the old commit, and its message can name an earlier source commit.
+   If an older published version logs `the build differs from markdown/v<other>`, the run still pushes any update for `X.Y.Z` before it exits with status 1.
+   When every point above holds for `X.Y.Z`, that error for another version does not block the release.
+   If `edition/<other>` moved away from `v<other>`, put that branch back on `v<other>`.
+   Otherwise, leave `markdown/v<other>` and its row in `pages/versions.tsv` unchanged.
 5. If you cannot establish any of these points, stop, and do not publish.
 
 While a Pages deploy runs, do not publish a release. Wait until that deploy finishes before publishing. The pipeline reads the draft state before each group of release changes. That read does not lock the release.
@@ -198,7 +202,7 @@ Do not change a published release's book files. The site serves those files dire
 
 Do not move an `edition/X.Y.Z` branch or its tag `vX.Y.Z` after publication. The Pages deployment computes the comparisons of a published version from the commit of its tag, and those of a draft from its branch. The `markdown-edition` workflow rebuilds a published version from its branch only to check the frozen edition, so a moved branch makes that check report a difference. Publish a new version for a correction.
 
-The `markdown-edition` workflow on `pages` builds the Markdown edition with `scripts/build-gfm.sh` from `edition/X.Y.Z`. Only an edition branch that has that script can list `markdown`. The workflow commits each version to the branch `markdown-edition`, with the edition at the root, and tags the commit `markdown/vX.Y.Z`. The commits form one line in version order, and the branch head is the newest version. Release notes link the zip `https://github.com/int19h/cll/archive/refs/tags/markdown/vX.Y.Z.zip`, this repository's address, and say that it holds the book, not the source. The workflow names no repository: it pushes to the repository that runs it and prints links from the Actions context, so a fork publishes its own edition. While the release is a draft, its tag can move to a new build. After publication, the tag and its commit never change. Before publication, do the draft check above. See `docs/releasing.md`.
+The `markdown-edition` workflow on `pages` builds the Markdown edition with `scripts/build-gfm.sh` from `edition/X.Y.Z`. Only an edition branch that has that script can list `markdown`. The workflow commits each version to the branch `markdown-edition`, with the edition at the root, and tags the commit `markdown/vX.Y.Z`. The commits form one line in version order, and the branch head is the newest version. Release notes link the zip `https://github.com/int19h/cll/archive/refs/tags/markdown/vX.Y.Z.zip`, this repository's address, and say that it holds the book, not the source. The workflow names no repository: it pushes to the repository that runs it and prints links from the Actions context, so a fork publishes its own edition. While the release is a draft, its tag can move to a new build. After publication, the tag and its commit never change. Before publication, do the draft check above. The workflow never deletes a `markdown/vX.Y.Z` tag when a row leaves `pages/versions.tsv` or stops listing `markdown`. If you abandon a draft or release candidate before publication, run `git push origin --delete refs/tags/markdown/vX.Y.Z`. If no remaining row lists `markdown`, the workflow logs `No version lists markdown.` and leaves `markdown-edition` as it is. If you want no draft branch on GitHub before the next Markdown release, run `git push origin --delete refs/heads/markdown-edition`. See `docs/releasing.md`.
 
 Keep build caches in the draft release `site-build-cache`. Do not publish that release. The workflow input `force_rebuild` bypasses the cache.
 

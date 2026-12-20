@@ -2582,14 +2582,14 @@
       <indexterm type="general"><primary>gismu</primary><secondary>place order</secondary>
         <tertiary>rationale</tertiary>
       </indexterm>
-      Less can be said about gismu place structure ordering, but some tendencies (not really rules) can be observed. When there is an agent place, it tends to be the first place. Similarly, when a destination and an origin point are mentioned, the destination is always placed just before the origin point. In the place structure of
+      Less can be said about gismu place structure ordering, but some tendencies (not really rules) can be observed. When there is an agent place, it tends to be the first place. Another pattern is to put the destination just before the origin point. In the place structure of
       <valsi>klama</valsi>, for example,
       <jbophrase>lo klama</jbophrase>
       (the one going) comes first,
       <jbophrase>lo se klama</jbophrase>
       (the destination) second, and
-      <jbophrase>lo xe klama</jbophrase>
-      (the means of transport) last. Places such as
+      <jbophrase>lo te klama</jbophrase>
+      (the origin) third. Places such as
       <quote>under conditions</quote>
       and
       <quote>by standard</quote>, which can be left unfilled whenever the conditions or the standard go without saying, are moved to near the end of the place structure.

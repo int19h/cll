@@ -30,6 +30,8 @@ A release keeps the files that it had when it was published, so an older release
 Copying that folder's contents into any GitHub repository makes the book readable there directly, and the raw files also read well in a terminal.
 From version 1.5.0, each release has it on the branch `markdown-edition`, tagged `markdown/v<version>`.
 GitHub shows it there, and the zip of a version is `https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
+The head of the branch can hold a newer draft or prerelease.
+For one version, use the tag `markdown/v<version>` or the link in the notes of that release.
 See [docs/gfm-edition.md](docs/gfm-edition.md) for the build, its prerequisites, and its tests.
 
 ### In every format

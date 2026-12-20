@@ -41,13 +41,14 @@ same rows and cells, apart from the classes, the cell wrapper and the
 forced breaks), the word columns of each output, and the IDs and links of
 every page with their counts (a link as its destination and its text).
 In epub-ruby, a box stays a box only for MathML in a word cell, more than
-one Lojban row, no Lojban row, a row before the Lojban row, or a row of
-full width before a word row. markup fails on a box that the ruby ePub can
-turn into ruby, on rb, rtc, a ruby inside a ruby, MathML inside a ruby or a
-br inside a ruby text (forms that Kindle turns into fixed pages or drops),
-on a ruby text that is not the last child of its ruby, has no lang="en" or
-does not hold exactly one span.g, on a ruby paragraph without lang="jbo",
-and on a class without a rule. It compares each example of epub-ruby with
+one Lojban row, no Lojban row, a row before the Lojban row, a row of full
+width before a word row, or a ruby pair of more than 26 characters (a pair
+cannot break, and Kindle cuts it at the page edge). markup fails on a box
+that the ruby ePub can turn into ruby, on rb, rtc, a ruby inside a ruby,
+MathML inside a ruby or a br inside a ruby text (forms that Kindle turns
+into fixed pages or drops), on a ruby text that is not the last child of
+its ruby, has no lang="en" or does not hold exactly one span.g, on a ruby
+paragraph without lang="jbo", and on a class without a rule. It compares each example of epub-ruby with
 the same example of xhtml_section_chunks: the same words in order, each
 gloss (two gloss rows as "g1 / g2") over its word, and each row of full
 width as a block div.exx after the ruby paragraph.
@@ -1696,7 +1697,28 @@ def ruby_reason(ix):
     last = max(index for index, kind in enumerate(kinds) if kind != 'other')
     if 'other' in kinds[:last]:
         return 'a row of full width before a word row'
+    if max(ruby_pair_lengths(rows), default=0) > RUBY_PAIR_LIMIT:
+        return f'a word or gloss longer than {RUBY_PAIR_LIMIT} characters'
     return None
+
+
+# A ruby pair cannot break across lines, and Kindle cuts a pair that runs
+# past the page. The same limit as RUBY_PAIR_LIMIT in interlinear_reflow.rb.
+RUBY_PAIR_LIMIT = 26
+
+
+def ruby_pair_lengths(rows):
+    """The length of each ruby pair of a box: the longer of its word and
+    its glosses with " / " between. A column with no gloss has no ruby."""
+    def text(cells, column):
+        return cell_text(cells[column]) if column < len(cells) else ''
+    words = [cells for kind, cells, _ in rows if kind != 'other']
+    out = []
+    for column in range(max((len(cells) for cells in words), default=0)):
+        gloss = ' / '.join(t for t in (text(cells, column) for cells in words[1:]) if t)
+        if gloss:
+            out.append(max(len(text(words[0], column)), len(gloss)))
+    return out
 
 
 def ruby_faults(root, rules, parents):
@@ -2705,7 +2727,9 @@ def ruby_self_test():
     kept = ('<div class="example" id="k"><div class="example-contents"><div class="informaltable">'
             '<table class="interlinear-gloss"><tr class="jbo"><td>mi</td></tr><tr class="jbo"><td>do</td></tr>'
             '<tr class="gloss"><td>I</td></tr></table></div></div></div>')
-    css = sample_stylesheet('epub_ruby', extra=kept)
+    # The gloss of the sample page is too long for a ruby pair, so a short one.
+    short = 'specific-things-described'
+    css = sample_stylesheet('epub_ruby', extra=kept, gloss=short)
     if check_css(css, 'epub'):
         failures.append(f'ruby: the correct stylesheet fails: {check_css(css, "epub")[:3]}')
     rule = '.exr { line-height: 3;'
@@ -2719,8 +2743,8 @@ def ruby_self_test():
         else:
             print(f'rejects (ruby css): {name}: {check_css(broken, "epub")[0]}')
     rules = selector_classes(css)
-    page = sample_stylesheet('epub_ruby', 'page', kept)
-    (online,) = boxes(ElementTree.fromstring(sample_stylesheet('online', 'page')))
+    page = sample_stylesheet('epub_ruby', 'page', kept, short)
+    (online,) = boxes(ElementTree.fromstring(sample_stylesheet('online', 'page', gloss=short)))
 
     def element(name, value=None, cls=None):
         node = ElementTree.Element(XHTML + name)
@@ -2744,7 +2768,7 @@ def ruby_self_test():
         spans[0].text, spans[1].text = spans[1].text, spans[0].text
 
     def kept_box(root):
-        (box,) = boxes(ElementTree.fromstring(sample_stylesheet('epub', 'page')))
+        (box,) = boxes(ElementTree.fromstring(sample_stylesheet('epub', 'page', gloss=short)))
         first(root, 'p').append(box)
 
     def stray_wrapper(root):
@@ -2787,20 +2811,30 @@ def ruby_self_test():
         failures.append('ruby: two glosses on each other\'s word: the comparison accepts it')
     else:
         print('rejects (ruby): two glosses on each other\'s word')
+    # With the long gloss, the example stays a box, and the page passes.
+    root = ElementTree.fromstring(sample_stylesheet('epub_ruby', 'page'))
+    parents = {child: parent for parent in root.iter() for child in parent}
+    reasons = [ruby_reason(box) for box in boxes(root)]
+    if reasons != [f'a word or gloss longer than {RUBY_PAIR_LIMIT} characters'] or ruby_faults(root, rules, parents)[0]:
+        failures.append(f'ruby: a gloss over the limit: {reasons}, {ruby_faults(root, rules, parents)[0][:3]}')
     return failures
 
 
-def sample_stylesheet(edition='epub', part='css', extra=''):
+# The second gloss of the sample page. It is long, so it wraps over lines.
+SAMPLE_GLOSS = 'one-or-more-specific-things-each-of-which-I-describe-as'
+
+
+def sample_stylesheet(edition='epub', part='css', extra='', gloss=SAMPLE_GLOSS):
     """The rules of an edition for a small page, from the real generator.
     With part 'page', the page itself after the step. EXTRA is more markup
-    for the body of the page."""
+    for the body of the page. GLOSS is the second gloss of the example."""
     import subprocess
     root = Path(__file__).resolve().parent
     script = r'''
       require_relative 'interlinear_reflow_css'
       doc = Nokogiri::XML(%Q{<html xmlns="http://www.w3.org/1999/xhtml"><body><div class="example" id="e"><div class="example-contents">
         <div class="informaltable"><table class="interlinear-gloss"><tr class="jbo"><td>mi</td><td>le</td><td>gerku</td></tr>
-        <tr class="gloss"><td>I</td><td>one-or-more-specific-things-each-of-which-I-describe-as</td><td>dog.</td></tr>
+        <tr class="gloss"><td>I</td><td>#{ARGV[3]}</td><td>dog.</td></tr>
         <tr class="informalequation"><td colspan="3">x</td></tr></table></div></div></div>#{ARGV[2]}</body></html>})
       edition = ARGV[0].to_sym
       InterlinearReflow.transform!(doc, edition)
@@ -2813,7 +2847,7 @@ def sample_stylesheet(edition='epub', part='css', extra=''):
         print "table td { border-left: 1px dotted grey; }\n" + InterlinearReflow.stylesheet(usage, edition)
       end
     '''
-    return subprocess.run(['ruby', '-I', str(root), '-e', script, edition, part, extra], cwd=root, check=True,
+    return subprocess.run(['ruby', '-I', str(root), '-e', script, edition, part, extra, gloss], cwd=root, check=True,
                           capture_output=True, text=True).stdout
 
 

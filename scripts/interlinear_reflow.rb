@@ -889,10 +889,11 @@ module InterlinearReflow
   #   - A row of full width becomes a block div.exx after the paragraph. It
   #     is a div, because the cell can hold a block, such as an equation.
   # A box with MathML in a word cell, with more than one Lojban row, with no
-  # Lojban row, or with a row of full width or a gloss row before its
-  # Lojban row stays a table. Kindle delivers the whole book as fixed pages
-  # if it meets rb with rtc, nested ruby, or MathML in ruby text, so the
-  # step stops the build if the result has any of them.
+  # Lojban row, with a row of full width or a gloss row before its Lojban
+  # row, or with a ruby pair longer than RUBY_PAIR_LIMIT stays a table.
+  # Kindle delivers the whole book as fixed pages if it meets rb with rtc,
+  # nested ruby, or MathML in ruby text, so the step stops the build if the
+  # result has any of them.
   def rubify!(document)
     document.xpath('//*[local-name()="table"]').select { |node| classes(node).include?('ix') }.each do |box|
       next if ruby_reason(box)
@@ -917,8 +918,31 @@ module InterlinearReflow
     return 'a row before the Lojban row' unless rows.first == lojban.first
     last_word = rows.rindex { |row| classes(row).include?('r') }
     return 'a row of full width before a word row' if rows[0...last_word].any? { |row| !classes(row).include?('r') }
+    return "a word or gloss longer than #{RUBY_PAIR_LIMIT} characters" if ruby_pair_lengths(words).max.to_i > RUBY_PAIR_LIMIT
 
     nil
+  end
+
+  # A ruby pair cannot break across lines. A pair wider than the page runs
+  # past its right edge, where Kindle cuts it. A pair of at most this many
+  # characters fits a phone 320 px wide with text at 125%. A box with a
+  # longer pair stays a table, which Kindle shrinks and can show at full
+  # size.
+  RUBY_PAIR_LIMIT = 26
+
+  # The length of each ruby pair of a box: the longer of its word and its
+  # ruby text (the glosses with " / " between). A column with no gloss has
+  # no ruby and can break.
+  def ruby_pair_lengths(words)
+    text = ->(cell) { cell.nil? ? '' : cell.text.split.join(' ') }
+    cells = words.map { |row| row.element_children.select { |cell| classes(cell).include?('k') } }
+    jbo = cells.first
+    glosses = cells.drop(1)
+    width = cells.map(&:length).max.to_i
+    (0...width).filter_map do |column|
+      gloss = glosses.map { |row| text.call(row[column]) }.reject(&:empty?).join(' / ')
+      [text.call(jbo[column]).length, gloss.length].max unless gloss.empty?
+    end
   end
 
   def ruby_paragraphs(box)

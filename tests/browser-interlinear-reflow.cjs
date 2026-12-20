@@ -137,13 +137,16 @@
 //             A page without a ruby paragraph is a fault. A ruby pair
 //             cannot break across lines, and Kindle drops a line break in
 //             ruby text, so a pair wider than the text column runs past it.
-//             The default sizes are those of the bar for a full screen
-//             (text up to 125%). Above them, a long word or gloss can run
-//             past a narrow column. The search of a browser (window.find)
-//             does not find a phrase across two words with ruby, and Kindle
-//             search is a test on the device, so this mode does not test
-//             search. Options: --widths=320,390,1000 --sizes=100,125
-//             --css=RULES.
+//             The build keeps an example a table if a pair has more than 26
+//             characters. The default sizes are those of the bar for a full
+//             screen (text up to 125%). Above them, a long word or gloss can
+//             run past a narrow column. The search of a browser
+//             (window.find) does not find a phrase across two words with
+//             ruby, and Kindle search is a test on the device, so this mode
+//             does not test search. Run it in Chromium or WebKit: in
+//             Firefox, the box of a ruby word is as tall as its line, so the
+//             gloss never ends above it. Options: --widths=320,390,1000
+//             --sizes=100,125 --css=RULES.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page. Options:
 //             --widths=390,1000.

@@ -950,7 +950,7 @@ class RubyTest < Minitest::Test
 
   # A forced break goes, and the hyphen before it stays.
   def test_a_long_gloss_loses_its_forced_breaks
-    long = 'one-or-more-specific-things-each-of-which-I-describe-as'
+    long = 'specific-things-described'
     document = ruby_page(example(table([['jbo', %w[le]], ['gloss', [long]]])))
     (paragraph,) = paragraphs(document)
     assert_equal [long], paragraph.css('rt').map(&:text)
@@ -985,6 +985,18 @@ class RubyTest < Minitest::Test
     end
     refute_includes classes_of(document.at_xpath('//*[@id="r"]')), 'rfe'
     assert_equal ['MathML in a word cell', 'more than one Lojban row'], boxes(document).map { |box| R.ruby_reason(box) }
+  end
+
+  # A ruby pair cannot break, and Kindle cuts a pair that runs past the page.
+  def test_a_box_with_a_ruby_pair_over_the_limit_stays_a_table
+    limit = R::RUBY_PAIR_LIMIT
+    document = ruby_page(example(table([['jbo', %w[le nanmu]], ['gloss', ['a' * (limit + 1), 'man']]]), id: 'g') +
+                         example(table([['jbo', %w[le nanmu]], ['gloss', ['a' * 10, 'man']],
+                                        ['gloss', ['b' * (limit - 12), 'x']]]), id: 's') +
+                         example(table([['jbo', %w[le nanmu]], ['gloss', ['a' * limit, 'man']]]), id: 'f') +
+                         example(table([['jbo', ['l' * (limit + 5), 'mi']], ['gloss', ['', 'I']]]), id: 'w'))
+    assert_equal ["a word or gloss longer than #{limit} characters"] * 2, boxes(document).map { |box| R.ruby_reason(box) }
+    assert_equal 2, paragraphs(document).length
   end
 
   def test_the_step_stops_at_ruby_that_kindle_does_not_take

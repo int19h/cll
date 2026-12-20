@@ -24,7 +24,7 @@ module PunctuationSpacingLint
   # Mathematical elements: whitespace separates tokens or MathML nodes.
   # Prose titles/captions inside equations are checked normally.
   MATH_ELEMENTS = %w[
-    dbmath dbinlinemath mmlmath mmlinlinemath math
+    mmlmath mmlinlinemath math
     equation informalequation inlineequation mathphrase
   ].freeze
   PROSE_IN_EQUATIONS = %w[title caption].freeze

@@ -106,8 +106,8 @@ A failed compilation leaves the previous successful `build/cll-typst.pdf` intact
 Unsupported XML elements or mathematical structures cause an error instead of silent content loss.
 The converter targets the current CLL vocabulary, rather than all possible DocBook constructs.
 For example, it rejects table row spans and CALS tables until they receive explicit support.
-MathML numbers currently support unsigned integers and decimals.
-MathML identifiers currently support single Latin letters.
+MathML numbers support unsigned integers, decimals, and dot- or comma-punctuated numerals.
+MathML identifiers support single Latin letters, the book's Greek and transfinite symbols (`π`, `φ`, `∞`, `ℵ`), and explicitly listed multi-letter identifiers (`abc`, `pi`, `sum`, `tan`), while `mtext` renders upright text spans inside formulas.
 Other number and identifier forms cause an error until they receive explicit support.
 
 ## Tests

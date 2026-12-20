@@ -294,7 +294,7 @@
       <interlinear-gloss>
         <jbo>ci'i no</jbo>
         <natlang>infinity zero</natlang>
-        <natlang><dbinlinemath>&#x2135;<subscript>0</subscript></dbinlinemath> <comment>(a transfinite cardinal)</comment> </natlang>
+        <natlang><mmlinlinemath><msub><mi>&#x2135;</mi><mn>0</mn></msub></mmlinlinemath> <comment>(a transfinite cardinal)</comment> </natlang>
       </interlinear-gloss>
 
     </example>
@@ -423,7 +423,7 @@
       <lujvo-making>
         <jbo>zbasai</jbo>
         <rafsi>zba + sai</rafsi>
-        <score><dbinlinemath>(1000 * 6) - (500 * 0) + (100 * 0) - (10 * 15) - 3 = 5847</dbinlinemath></score>
+        <score><mmlinlinemath><mrow><mrow><mo>(</mo><mn>1000</mn><mo>∗</mo><mn>6</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>500</mn><mo>∗</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>100</mn><mo>∗</mo><mn>0</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>10</mn><mo>∗</mo><mn>15</mn><mo>)</mo></mrow><mo>−</mo><mn>3</mn><mo>=</mo><mn>5847</mn></mrow></mmlinlinemath></score>
       </lujvo-making>
     </example>
     <simplelist type="horiz" columns="4">
@@ -601,7 +601,7 @@
       <title>
         <anchor xml:id="c18e1d1"/>
       </title>
-      <dbmath>3x + 2y</dbmath>
+      <mmlmath><mrow><mn>3</mn><mo>&InvisibleTimes;</mo><mi>x</mi><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>y</mi></mrow></mmlmath>
     </example>
     <para> <indexterm type="general"><primary>mathematical notation</primary><secondary>and omitted operators</secondary></indexterm> contains omitted multiplication operators, but there are other possible interpretations for the strings 
     
@@ -630,7 +630,7 @@
       <interlinear-gloss>
         <jbo>pa re ci vo mu xa ze bi so no</jbo>
         <gloss>one two three four five six seven eight nine zero</gloss>
-        <dbmath>1234567890</dbmath>
+        <natlang><mmlinlinemath><mn>1234567890</mn></mmlinlinemath></natlang>
         <natlang>one billion, two hundred and thirty-four million, five hundred and sixty-seven thousand, eight hundred and ninety.</natlang>
         
       </interlinear-gloss>

@@ -21,7 +21,7 @@ class DocBookGfm
   SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
   BLOCK_CHILDREN = %w[example informaltable table cmavo-list itemizedlist orderedlist
                       variablelist interlinear-gloss interlinear-gloss-itemized
-                      mediaobject dbmath mmlmath definition grammar-template blockquote
+                      mediaobject mmlmath definition grammar-template blockquote
                       literallayout simplelist].freeze
 
   # Coverage (spec §8 check 1): every element name and role token in the
@@ -30,14 +30,14 @@ class DocBookGfm
   ELEMENT_RENDER = %w[
     appendix attitudinal-scale blockquote book bridgehead caption chapter
     citetitle cmavo cmavo-entry cmavo-list cmavo-list-head cmevla comment
-    compound-cmavo content dbinlinemath dbmath definition description
+    compound-cmavo content definition description
     diphthong elidable emphasis example filename foreignphrase gismu gloss
     glossary glossdef glossdiv glossentry glossterm grammar-template
     imagedata imageobject informaltable inlineequation interlinear-gloss
     interlinear-gloss-itemized ipa itemizedlist jbo jbophrase letteral link
     listitem literallayout lojbanization lujvo-making math mediaobject
     member mfrac mi mmlinlinemath mmlmath mn mo modal-place morphology
-    mrow msqrt msub msup natlang orderedlist para phrase place
+    mrow msqrt msub msup mtext natlang orderedlist para phrase place
     pronunciation pseudo-cmavo quote rafsi rafsi-group score section selbri
     selmaho series simplelist subscript sumti superscript table tbody td
     term textobject th thead title tr valsi variablelist varlistentry
@@ -517,10 +517,8 @@ class DocBookGfm
       underscore(inline_children(node, ctx))
     when 'filename', 'ipa'
       code_span(inline_children(node, ctx.merge(code_text: true)).strip, in_cell: in_cell)
-    when 'dbinlinemath', 'dbmath'
-      textual_math(node, ctx)
     when 'mmlinlinemath', 'mmlmath', 'math'
-      tex = mathml_tex(node)
+      tex = mathml_tex(node).strip
       if name == 'math' && node.ancestors.any? { |a| a.name == 'glossary' }
         glossary_math(node, tex)
       else
@@ -794,45 +792,54 @@ end
     node.xpath('./member').map { |m| inline_children(m, ctx).strip }.join(', ')
   end
 
-  # Textual math is a code span of ordinary notation. When a script
-  # needs HTML sub/superscripts, the whole expression becomes an HTML
-  # code element instead, so no tags ever show inside backticks.
-  def textual_math(node, ctx = {})
-    body = inline_children(node, ctx.merge(code_text: true)).gsub(/\s+/, ' ').strip
-    body = body.gsub(/ (<su[bp]>)/, '\\1')
-               .gsub(/<(sub|sup)> /, '<\\1>')
-               .gsub(%r{ </(sub|sup)>}, '</\\1>')
-    if body.include?('<sub>') || body.include?('<sup>')
-      escaped = body.gsub('&', '&amp;').gsub('<', '&lt;').gsub('>', '&gt;')
-      escaped = escaped.gsub('&lt;sub&gt;', '<sub>').gsub('&lt;/sub&gt;', '</sub>')
-                       .gsub('&lt;sup&gt;', '<sup>').gsub('&lt;/sup&gt;', '</sup>')
-      escaped = escaped.gsub('|', '\\|') if ctx[:in_cell]
-      "<code>#{escaped}</code>"
-    else
-      code_span(body, in_cell: ctx[:in_cell])
-    end
-  end
-
   # ---------- MathML -> TeX ----------
 
   def mathml_tex(node)
     case node.name
     when 'mmlmath', 'mmlinlinemath', 'math', 'mrow'
-      node.element_children.map { |e| mathml_tex(e) }.join
-    when 'mn', 'mi'
-      node.text.strip
+      out = +''
+      node.element_children.each do |e|
+        part = mathml_tex(e)
+        out << ' ' if out.match?(/\\[A-Za-z]+\z/) && part.match?(/\A[A-Za-z]/)
+        out << part
+      end
+      out
+    when 'mn'
+      node.text.strip.gsub(',', '{,}')
+    when 'mi'
+      v = node.text.strip
+      case v
+      when 'π' then '\\pi'
+      when 'φ' then '\\varphi'
+      when '∞' then '\\infty'
+      when 'ℵ' then '\\aleph'
+      when 'tan' then '\\tan'
+      when 'sum' then '\\operatorname{sum}'
+      else
+        v.length > 1 && v.match?(/\A[A-Za-z]+\z/) ? "\\mathrm{#{v}}" : v
+      end
+    when 'mtext'
+      "\\text{#{node.text.tr("\u00A0", ' ')}}"
     when 'mo'
       value = node.text
-      return '' if value.strip == "\u2062" || value == '&InvisibleTimes;'
       v = value.strip
+      return '' if v.empty? || v.match?(/\A[\u2061-\u2064]\z/) || value == '&InvisibleTimes;'
+      prefix = node['form'] == 'prefix'
       case v
-      when '−', '-' then ' - '
-      when '+' then ' + '
+      when '−', '-' then prefix ? '-' : ' - '
+      when '+' then prefix ? '+' : ' + '
+      when '±' then prefix ? '\\pm ' : ' \\pm '
       when '=' then ' = '
-      when '±' then ' \pm '
-      when '×' then ' \times '
+      when '≠' then ' \\neq '
+      when '×' then ' \\times '
+      when '∗', '*' then ' \\ast '
+      when 'x' then ' \\mathbin{\\mathrm{x}} '
+      when '?' then ' \\mathbin{?} '
+      when '^' then ' \\mathbin{\\text{^}} '
+      when ':' then node['lspace'] == '0' ? '{:}' : ' : '
+      when '%' then '\\%'
+      when '|' then '{\\vert}'
       when ',' then ','
-      when '' then ''
       else
         if v =~ /\A,\s*(.+)\z/
           ",\\quad \\text{#{Regexp.last_match(1)} }"
@@ -1134,10 +1141,6 @@ end
         text = inline_children(child, {}).strip
         blocks << "> #{text}" unless text.empty?
         i += 1
-      when 'dbmath'
-        flush_gloss(blocks)
-        blocks << textual_math(child, {})
-        i += 1
       when 'mmlmath'
         flush_gloss(blocks)
         blocks << fence('math', mathml_tex(child).strip)
@@ -1279,8 +1282,6 @@ end
       ctx[:in_cell] ? [body] : ["> **Definition** #{body}"]
     when 'grammar-template'
       render_template(node, ctx)
-    when 'dbmath'
-      [textual_math(node, ctx)]
     when 'mmlmath'
       [fence('math', mathml_tex(node).strip)]
     when 'literallayout'
@@ -1300,7 +1301,7 @@ end
       text = clean_inline(inline_children(node, ctx))
       text.empty? ? [] : ["> #{text}"]
     when *LOJBAN_INLINE, 'phrase', 'foreignphrase', 'emphasis', 'quote', 'xref', 'link',
-         'glossterm', 'filename', 'citetitle', 'place', 'dbinlinemath', 'mmlinlinemath', 'math'
+         'glossterm', 'filename', 'citetitle', 'place', 'mmlinlinemath', 'math'
       text = clean_inline(inline_node(node, ctx))
       text.empty? ? [] : [protect_line_start(text)]
     else
@@ -1484,7 +1485,7 @@ end
     descendants = para.xpath('.//*').map(&:name)
     return false if (descendants & %w[place definition grammar-template]).any?
     return false if (descendants & BLOCK_CHILDREN).any?
-    return false if (descendants & %w[dbinlinemath mmlinlinemath math]).any?
+    return false if (descendants & %w[mmlinlinemath math]).any?
     plain(para).scan(/\b[a-z]{1,3}\d+\b/).empty?
   end
 
@@ -1580,8 +1581,8 @@ end
           rendered = lojban_render(child, ctx)
           blocks << rendered unless rendered.empty?
         when 'score'
-          math_node = child.at_xpath('./dbinlinemath') || child
-          blocks << textual_math(math_node, ctx)
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << inner unless inner.empty?
         else
           blocks.concat(render_block(child, ctx))
         end

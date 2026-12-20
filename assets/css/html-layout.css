@@ -1,4 +1,6 @@
 @media screen {
+  div.equation,
+  div.informalequation,
   .simplelist-scroll,
   .literallayout > p,
   pre {
@@ -17,6 +19,7 @@
   /* Adjacent comparison edits can form a single unbroken run in prose.
      Keep the usual minimum content width inside tables and scroll boxes. */
   span:is(.added, .deleted):not(:is(table, div.example, div.informaltable, div.table,
+                                  div.equation, div.informalequation,
                                   .simplelist-scroll, .literallayout > p, pre, .word-card) *) {
     overflow-wrap: anywhere;
   }
@@ -62,8 +65,8 @@
     overflow-wrap: break-word;
   }
 
-  :is(table, div.example, div.informaltable, div.table, .simplelist-scroll,
-      .literallayout > p, pre, .word-card) {
+  :is(table, div.example, div.informaltable, div.table, div.equation, div.informalequation,
+      .simplelist-scroll, .literallayout > p, pre, .word-card) {
     overflow-wrap: normal;
   }
 
@@ -83,6 +86,8 @@
   div.example .math-keep,
   div.informaltable .math-keep,
   div.table .math-keep,
+  div.equation .math-keep,
+  div.informalequation .math-keep,
   .simplelist-scroll .math-keep,
   .literallayout > p .math-keep,
   pre .math-keep,

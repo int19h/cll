@@ -111,14 +111,15 @@ class InlineMathTest < Minitest::Test
     assert_equal once, doc.to_xml
   end
 
-  def test_preprocessor_groups_both_spellings
+  def test_preprocessor_groups_mathml_spellings
     input = <<~XML
       <book xmlns:xlink="http://www.w3.org/1999/xlink">
         <chapter><title>Math</title>
           <para><emphasis>(#{MATH}</emphasis>), <mmlinlinemath><mi>y</mi><mo>=</mo><mn>2</mn></mmlinlinemath>.</para>
           <para>(<place>x1</place>), <place>x2</place>-less.</para>
           <mmlmath><mi>y</mi><mo>=</mo><mn>2</mn></mmlmath>
-          <para><dbinlinemath>2 + 2 = 4</dbinlinemath>.</para>
+          <lujvo-making><jbo>zbasai</jbo><rafsi>zba + sai</rafsi><score><mmlinlinemath><mn>5847</mn></mmlinlinemath></score></lujvo-making>
+          <interlinear-gloss><jbo>me'o vo</jbo><natlang><quote><mmlinlinemath><mn>4</mn></mmlinlinemath></quote></natlang></interlinear-gloss>
         </chapter>
       </book>
     XML
@@ -128,10 +129,11 @@ class InlineMathTest < Minitest::Test
       xml, diagnostics, status = Open3.capture3('ruby', File.join(__dir__, 'xml_preprocess.rb'), file.path)
       assert status.success?, diagnostics
       doc = Nokogiri::XML(xml) { |config| config.strict }
-      assert_equal ['(x),', 'y=2.', '(x1),', 'x2-less.'], doc.xpath(GROUP).map(&:text)
-      assert_equal %w[x y=2], doc.xpath(BOX).map(&:text)
+      assert_equal ['(x),', 'y=2.', '(x1),', 'x2-less.', '5847', '4'], doc.xpath(GROUP).map(&:text)
+      assert_equal %w[x y=2 5847 4], doc.xpath(BOX).map(&:text)
+      assert_equal '4', doc.at_xpath('//quote').text
       assert_equal 2, doc.xpath('//math/mrow[mi = "y" and mo = "=" and mn = "2"]').size
-      assert_equal 1, doc.xpath('//para/inlineequation[@role="dbinlinemath"]').size
+      assert_equal 3, doc.xpath('//inlineequation[@role="mmlinlinemath"]').size
     end
   end
 end

@@ -291,10 +291,15 @@ class ContextBook
     parts = node.element_children
     case node.name
     when 'math', 'mrow' then node.children.map { |child| math(child) }.join
-    when 'mn', 'mi' then esc(node.text.strip)
+    when 'mn' then esc(node.text.strip).gsub(',', '{,}')
+    when 'mi'
+      value = node.text.strip
+      value.length > 1 && value.match?(/\A[A-Za-z]+\z/) ? "\\mathupright{#{esc(value)}}" : esc(value)
+    when 'mtext'
+      "\\mathtext{#{esc(node.text.tr("\u00A0", ' '))}}"
     when 'mo'
       value = node.text.strip
-      return '' if value == "\u2062"
+      return '' if value.match?(/\A[\u2061-\u2064]\z/)
       if (connective = value.match(/\A([,;:]?)\s*(iff|then)\z/i))
         punctuation, word = connective.captures
         # These words connect formulas. Keep punctuation on the preceding formula,
@@ -302,6 +307,10 @@ class ContextBook
         before = punctuation.empty? ? (node.previous_element ? '\\quad ' : '') : "#{esc(punctuation)}\\quad "
         return "#{before}\\mathupright{#{esc(word)}}\\quad "
       end
+      return '{:}' if value == ':' && node['lspace'] == '0'
+      return '\\mathbin{?}' if value == '?' && node['form'] == 'infix'
+      return "\\mathbin{\\mathtext{#{esc(value)}}}" if value == '^'
+      return '\\mathbin{\\mathupright{x}}' if value == 'x'
       return "\\mathtext{#{esc(value)}}" if value.match?(/[A-Za-z]/)
       esc(value)
     when 'mfrac'

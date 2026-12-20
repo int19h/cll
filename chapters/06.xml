@@ -2268,7 +2268,7 @@
       <interlinear-gloss>
         <jbo>li vo</jbo>
         <gloss>the-number four</gloss>
-        <dbmath>4</dbmath>
+        <natlang><mmlinlinemath><mn>4</mn></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qLis" role="interlinear-gloss-example">
@@ -2277,7 +2277,7 @@
       <interlinear-gloss>
         <jbo>li re su'i re</jbo>
         <gloss>the-number two plus two</gloss>
-        <dbmath>2 + 2</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qLiX" role="interlinear-gloss-example">
@@ -2286,11 +2286,7 @@
       <interlinear-gloss>
         <jbo>li .abu bi'epi'i xy. bi'ete'a re su'i by. bi'epi'i xy. su'i cy.</jbo>
         <gloss>the-number a times x to-power 2 plus b times x plus c</gloss>
-        <dbmath>
-          ax
-          <superscript>2</superscript>
-          + bx + c
-        </dbmath>
+        <natlang><mmlinlinemath><mrow><mi>a</mi><mo>&InvisibleTimes;</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>b</mi><mo>&InvisibleTimes;</mo><mi>x</mi><mo>+</mo><mi>c</mi></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -2320,7 +2316,7 @@
         <jbo>me'o vo</jbo>
         <gloss>the-expression four</gloss>
         <natlang>
-          <quote><dbinlinemath>4</dbinlinemath></quote>
+          <quote><mmlinlinemath><mn>4</mn></mmlinlinemath></quote>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -2332,7 +2328,7 @@
         <jbo>me'o re su'i re</jbo>
         <gloss>the-expression two plus two</gloss>
         <natlang>
-          <quote><dbinlinemath>2+2</dbinlinemath></quote>
+          <quote><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn></mrow></mmlinlinemath></quote>
         </natlang>
       </interlinear-gloss>
     </example>

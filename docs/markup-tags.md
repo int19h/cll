@@ -132,10 +132,10 @@ An interlinear gloss shows a Lojban line with a word-by-word translation under i
 | `jbo` or `jbophrase` | The Lojban line. At least one is required. |
 | `gloss` | The word-by-word English line |
 | `natlang` | A free translation |
-| `dbmath`, `mmlmath` | A formula (see [Mathematics](#mathematics)) |
+| `mmlmath` | A formula (see [Mathematics](#mathematics)) |
 | `para` | A full-width line of other text |
 
-The element needs at least one `gloss`, `natlang`, `dbmath`, or `mmlmath`.
+The element needs at least one `gloss`, `natlang`, or `mmlmath`.
 Any other child stops the build.
 An `interlinear-gloss` can also stand outside an `example`, directly in a `section` or a table cell.
 
@@ -258,7 +258,7 @@ For the scoring examples in chapter 4, use `rafsi` and `score`:
 <lujvo-making>
   <jbo>zbasai</jbo>
   <rafsi>zba + sai</rafsi>
-  <score><dbinlinemath>(1000 * 6) - (500 * 0) + (100 * 0) - (10 * 15) - 3 = 5847</dbinlinemath></score>
+  <score><mmlinlinemath><mrow><mrow><mo>(</mo><mn>1000</mn><mo>∗</mo><mn>6</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>500</mn><mo>∗</mo><mn>0</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>100</mn><mo>∗</mo><mn>0</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mn>10</mn><mo>∗</mo><mn>15</mn><mo>)</mo></mrow><mo>−</mo><mn>3</mn><mo>=</mo><mn>5847</mn></mrow></mmlinlinemath></score>
 </lujvo-making>
 ```
 
@@ -365,13 +365,11 @@ The build adds a `lojban-word` term for each `valsi` by itself, so most hand-wri
 
 | Element | Content | Build result |
 | --- | --- | --- |
-| `dbinlinemath` | Plain-text math inside a line | `inlineequation` with `mathphrase` |
-| `dbmath` | Plain-text math as its own block | `informalequation` with `mathphrase` |
 | `mmlinlinemath` | MathML content inside a line | `inlineequation` with MathML `math` |
 | `mmlmath` | MathML content as its own block | `informalequation` with MathML `math display="block"` |
 
 ```xml
-<dbmath>3:22:40 + 0:3:33 = 3:26:13</dbmath>
+<mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath>
 
 <mmlmath>
   <mrow>

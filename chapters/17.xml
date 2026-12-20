@@ -1699,7 +1699,7 @@
         <!-- gloss-lint: Retain the English function reading, f of x. -->
         <gloss role="gloss-lint-labeled-terminators">the-number y equals the-number the-function f of x</gloss>
 
-        <dbmath>y = f(x)</dbmath>
+        <natlang><mmlinlinemath><mrow><mi>y</mi><mo>=</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -1827,13 +1827,13 @@
       All the examples above have exhibited single lerfu words rather than lerfu strings, in accordance with the conventions of ordinary mathematics. A longer lerfu string would still be treated as a single variable or function name: in Lojban,
       <jbophrase>.abu by. cy.</jbophrase>
       is not the multiplication
-      <quote><dbinlinemath>a × b × c</dbinlinemath></quote>
+      <quote><mmlinlinemath><mrow><mi>a</mi><mo>×</mo><mi>b</mi><mo>×</mo><mi>c</mi></mrow></mmlinlinemath></quote>
       but is the variable
-      <dbinlinemath>abc</dbinlinemath>. (Of course, a local convention could be employed that made the value of a variable like
-      <dbinlinemath>abc</dbinlinemath>, with a multi-lerfu-word name, equal to the values of the variables
-      <dbinlinemath>a</dbinlinemath>,
-      <dbinlinemath>b</dbinlinemath>, and
-      <dbinlinemath>c</dbinlinemath>
+      <mmlinlinemath><mi>abc</mi></mmlinlinemath>. (Of course, a local convention could be employed that made the value of a variable like
+      <mmlinlinemath><mi>abc</mi></mmlinlinemath>, with a multi-lerfu-word name, equal to the values of the variables
+      <mmlinlinemath><mi>a</mi></mmlinlinemath>,
+      <mmlinlinemath><mi>b</mi></mmlinlinemath>, and
+      <mmlinlinemath><mi>c</mi></mmlinlinemath>
       multiplied together.)
     </para>
     <para>

@@ -193,7 +193,7 @@
       <interlinear-gloss>
         <jbo>pa re ci</jbo>
         <gloss>one two three</gloss>
-        <dbmath>123</dbmath>
+        <natlang><mmlinlinemath><mn>123</mn></mmlinlinemath></natlang>
         <natlang>one hundred and twenty three</natlang>
 
       </interlinear-gloss>
@@ -204,7 +204,7 @@
       <interlinear-gloss>
         <jbo>pa no</jbo>
         <gloss>one zero</gloss>
-        <dbmath>10</dbmath>
+        <natlang><mmlinlinemath><mn>10</mn></mmlinlinemath></natlang>
         <natlang>ten</natlang>
       </interlinear-gloss>
     </example>
@@ -214,7 +214,7 @@
       <interlinear-gloss>
         <jbo>pa re ci vo mu xa ze bi so no</jbo>
         <gloss>one two three four five six seven eight nine zero</gloss>
-        <dbmath>1234567890</dbmath>
+        <natlang><mmlinlinemath><mn>1234567890</mn></mmlinlinemath></natlang>
         <natlang>one billion, two hundred and thirty-four million, five hundred and sixty-seven thousand, eight hundred and ninety.</natlang>
 
       </interlinear-gloss>
@@ -313,7 +313,7 @@
       <interlinear-gloss>
         <jbo>ni'u pa</jbo>
         <gloss>negative-sign 1</gloss>
-        <dbmath>-1</dbmath>
+        <natlang><mmlinlinemath><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -343,7 +343,7 @@
       <interlinear-gloss>
         <jbo>ci pi pa vo pa mu</jbo>
         <gloss>three point one four one five</gloss>
-        <dbmath>3.1415</dbmath>
+        <natlang><mmlinlinemath><mn>3.1415</mn></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -413,7 +413,7 @@
         <jbo>pi ci mu ra'e pa vo re bi mu ze</jbo>
 
         <gloss>point three five repeating one four two eight five seven</gloss>
-        <dbmath>.35142857142857...</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>.35142857142857</mn><mo lspace="0" rspace="0">...</mo></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -435,7 +435,7 @@
 
         <gloss>three five percent</gloss>
 
-        <dbmath>35%</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>35</mn><mo>%</mo></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qhwM" role="interlinear-gloss-example">
@@ -445,7 +445,7 @@
         <jbo>pa ki'o re ci vo ki'o mu xa ze</jbo>
 
         <gloss>one comma two three four comma five six seven</gloss>
-        <dbmath>1,234,567</dbmath>
+        <natlang><mmlinlinemath><mn>1,234,567</mn></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -475,7 +475,7 @@
         <jbo>pa ki'o re ci ki'o vo</jbo>
 
         <gloss>one comma two three comma four</gloss>
-        <dbmath>1,023,004</dbmath>
+        <natlang><mmlinlinemath><mn>1,023,004</mn></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="status-note" condition="status:de-facto">
@@ -493,7 +493,7 @@
         <jbo>pi ki'o re re</jbo>
 
         <gloss>point comma two two</gloss>
-        <dbmath>.022</dbmath>
+        <natlang><mmlinlinemath><mn>.022</mn></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qhxp" role="interlinear-gloss-example">
@@ -503,13 +503,13 @@
         <jbo>pi pa ki'o pa re ki'o pa</jbo>
 
         <gloss>point one comma one two comma one</gloss>
-        <dbmath>.001012001</dbmath>
+        <natlang><mmlinlinemath><mn>.001012001</mn></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
   </section>
   <section xml:id="section-constants">
     <title><anchor xml:id="c18s4" />Special numbers</title>
-    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ci'i</cmavo>        <selmaho>PA</selmaho>        <description>infinity, <dbinlinemath>∞</dbinlinemath></description>
+    <para>The following cmavo are discussed in this section:</para>    <cmavo-list>      <cmavo-entry>        <cmavo>ci'i</cmavo>        <selmaho>PA</selmaho>        <description>infinity, <mmlinlinemath><mi>∞</mi></mmlinlinemath></description>
       </cmavo-entry>
 
 
@@ -518,8 +518,8 @@
         <selmaho>PA</selmaho>
         <description>
           imaginary
-          <dbinlinemath>i</dbinlinemath>, 
-          <dbinlinemath>√-1</dbinlinemath>
+          <mmlinlinemath><mi>i</mi></mmlinlinemath>, 
+          <mmlinlinemath><msqrt><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1</mn></mrow></msqrt></mmlinlinemath>
         </description>
       </cmavo-entry>
 
@@ -527,8 +527,8 @@
         <cmavo>pai</cmavo>
         <selmaho>PA</selmaho>
         <description>
-          <dbinlinemath>π</dbinlinemath>,
-          <dbinlinemath>pi</dbinlinemath>
+          <mmlinlinemath><mi>π</mi></mmlinlinemath>,
+          <mmlinlinemath><mi>pi</mi></mmlinlinemath>
           (approx 3.14159...)
         </description>
       </cmavo-entry>
@@ -537,7 +537,7 @@
         <selmaho>PA</selmaho>
         <description>
           exponential
-          <dbinlinemath>e</dbinlinemath>
+          <mmlinlinemath><mi>e</mi></mmlinlinemath>
           (approx 2.71828...)
         </description>
       </cmavo-entry>
@@ -546,8 +546,8 @@
         <selmaho>PA</selmaho>
         <description>
           golden ratio,
-          <dbinlinemath>φ</dbinlinemath>, phi,
-          <dbinlinemath>(1 + √5) / 2</dbinlinemath>
+          <mmlinlinemath><mi>φ</mi></mmlinlinemath>, phi,
+          <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msqrt><mn>5</mn></msqrt><mo>)</mo></mrow><mo>/</mo><mn>2</mn></mrow></mmlinlinemath>
           (approx. 1.61803...)
         </description>
       </cmavo-entry>
@@ -565,7 +565,7 @@
 
       <interlinear-gloss>
         <jbo>ma'u ci'i</jbo>
-        <dbmath>+∞</dbmath>
+        <natlang><mmlinlinemath><mrow><mo form="prefix" lspace="0" rspace="0">+</mo><mi>∞</mi></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example role="interlinear-gloss-example" xml:id="example-random-id-k2VC">
@@ -575,7 +575,7 @@
         <jbo>ci ka'o re</jbo>
         <natlang>
           3i2 (a complex number equivalent to
-          <dbinlinemath>3 + 2i</dbinlinemath>)
+          <mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>i</mi></mrow></mmlinlinemath>)
         </natlang>
       </interlinear-gloss>
     </example>
@@ -602,10 +602,7 @@
         <jbo>ci'i no</jbo>
         <natlang>infinity zero</natlang>
         <natlang>
-          <dbinlinemath>
-            &#x2135;
-            <subscript>0</subscript>
-          </dbinlinemath>
+          <mmlinlinemath><msub><mi>&#x2135;</mi><mn>0</mn></msub></mmlinlinemath>
           <comment>(a transfinite cardinal)</comment>
         </natlang>
       </interlinear-gloss>
@@ -625,7 +622,7 @@
         <jbo>pai</jbo>
         <natlang>
           pi,
-          <dbinlinemath>π</dbinlinemath>
+          <mmlinlinemath><mi>π</mi></mmlinlinemath>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -635,7 +632,7 @@
       <interlinear-gloss>
         <jbo>te'o</jbo>
         <natlang>
-          <dbinlinemath>e</dbinlinemath>
+          <mmlinlinemath><mi>e</mi></mmlinlinemath>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -650,7 +647,7 @@
       <interlinear-gloss>
         <jbo>pa pi re pi ci</jbo>
         <natlang>
-          <dbinlinemath>1.2.3</dbinlinemath>
+          <mmlinlinemath><mn>1.2.3</mn></mmlinlinemath>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -741,7 +738,7 @@
       <interlinear-gloss>
         <jbo>li pa su'i pa du li re</jbo>
         <gloss>The-number one plus one equals the-number two.</gloss>
-        <dbmath>1 + 1 = 2</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>2</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -855,7 +852,7 @@
       <interlinear-gloss>
         <jbo>… ni'u pa du li no</jbo>
         <gloss>… negative-sign one equals the-number zero.</gloss>
-        <dbmath>+1 + -1 = 0</dbmath>
+        <natlang><mmlinlinemath><mrow><mo form="prefix" lspace="0" rspace="0">+</mo><mn>1</mn><mo>+</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -868,7 +865,7 @@
       <interlinear-gloss>
         <jbo>li mu su'i pa du li ci su'i ci</jbo>
         <gloss>The-number five plus one equals the-number three plus three.</gloss>
-        <dbmath>5 + 1 = 3 + 3</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>5</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>3</mn><mo>+</mo><mn>3</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -917,7 +914,7 @@
       <interlinear-gloss>
         <jbo>li ci su'i vo pi'i mu du li reci</jbo>
         <gloss>The-number three plus four times five equals the-number two-three.</gloss>
-        <dbmath>3 + 4 × 5 = 23</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>5</mn><mo>=</mo><mn>23</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -936,7 +933,7 @@
       <interlinear-gloss>
         <jbo>li ci su'i vo pi'i mu du li cimu</jbo>
         <gloss>The-number three plus four times five equals the-number three-five.</gloss>
-        <dbmath>3 + 4 × 5 = 35</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>5</mn><mo>=</mo><mn>35</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -985,7 +982,7 @@
         <jbo>li ci su'i vo bi'e pi'i mu du li reci</jbo>
 
         <gloss>The-number three plus four - times five equals the-number two-three.</gloss>
-        <dbmath>3 + 4 × 5 = 23</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>5</mn><mo>=</mo><mn>23</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -1017,9 +1014,9 @@
         <jbo>li vei ny. su'i pa ve'o pi'i vei ny. su'i pa [ve'o]</jbo>
         <gloss>
           The-number (
-          <dbinlinemath>n</dbinlinemath>
+          <mmlinlinemath><mi>n</mi></mmlinlinemath>
           plus one ) times (
-          <dbinlinemath>n</dbinlinemath>
+          <mmlinlinemath><mi>n</mi></mmlinlinemath>
           plus one )
         </gloss>
       </interlinear-gloss>
@@ -1031,14 +1028,10 @@
         <jbo>… su'i re bi'e pi'i ny. su'i pa</jbo>
         <gloss>
           … plus two - times
-          <dbinlinemath>n</dbinlinemath>
+          <mmlinlinemath><mi>n</mi></mmlinlinemath>
           plus 1.
         </gloss>
-        <dbmath>
-          (n+1)(n+1) = n
-          <superscript>2</superscript>
-          + 2n + 1
-        </dbmath>
+        <natlang><mmlinlinemath><mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>&InvisibleTimes;</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -1147,7 +1140,7 @@
       <interlinear-gloss>
         <jbo>li su'i paboi reboi ci[boi] du li xa</jbo>
         <gloss>The-number the-sum-of one two three equals the-number six.</gloss>
-        <dbmath>sum(1,2,3) = 6</dbmath>
+        <natlang><mmlinlinemath><mrow><mi>sum</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>)</mo></mrow><mo>=</mo><mn>6</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -1191,7 +1184,7 @@
           … the-number
           <quote>x</quote>.
         </gloss>
-        <dbmath>p + -n + z = x</dbmath>
+        <natlang><mmlinlinemath><mrow><mi>p</mi><mo>+</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mi>n</mi><mo>+</mo><mi>z</mi><mo>=</mo><mi>x</mi></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -1241,7 +1234,7 @@
       <interlinear-gloss>
         <jbo>li zy du li ma'o fy.boi xy.</jbo>
         <gloss>The-number z equals the-number the-operator f x.</gloss>
-        <dbmath>z = f(x)</dbmath>
+        <natlang><mmlinlinemath><mrow><mi>z</mi><mo>=</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow></mmlinlinemath></natlang>
 
       </interlinear-gloss>
     </example>
@@ -1483,7 +1476,7 @@
           <quote>x</quote>
           <quote>z</quote>
         </gloss>
-        <dbmath>p = x = z</dbmath>
+        <natlang><mmlinlinemath><mrow><mi>p</mi><mo>=</mo><mi>x</mi><mo>=</mo><mi>z</mi></mrow></mmlinlinemath></natlang>
 
       </interlinear-gloss>
     </example>
@@ -1503,7 +1496,7 @@
       <interlinear-gloss>
         <jbo>li re su'i re na du li mu</jbo>
         <gloss>the-number 2 + 2 is-not equal-to the-number 5.</gloss>
-        <dbmath>2 + 2 ≠ 5</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>≠</mo><mn>5</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">As usual in Lojban, negated bridi say what is false, and do not say anything about what might be true.</para>
@@ -2393,7 +2386,7 @@
 
       <interlinear-gloss>
         <jbo>ci pi'e rere pi'e vono</jbo>
-        <dbmath>3:22:40</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>3</mn><mo lspace="0" rspace="0">:</mo><mn>22</mn><mo lspace="0" rspace="0">:</mo><mn>40</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -2413,7 +2406,7 @@
       <interlinear-gloss>
         <jbo>… du li ci pi'e rexa pi'e paci</jbo>
         <gloss>… equals the-number 3 : 26 : 13.</gloss>
-        <dbmath>3:22:40 + 0:3:33 = 3:26:13</dbmath>
+        <natlang><mmlinlinemath><mrow><mrow><mn>3</mn><mo lspace="0" rspace="0">:</mo><mn>22</mn><mo lspace="0" rspace="0">:</mo><mn>40</mn></mrow><mo>+</mo><mrow><mn>0</mn><mo lspace="0" rspace="0">:</mo><mn>3</mn><mo lspace="0" rspace="0">:</mo><mn>33</mn></mrow><mo>=</mo><mrow><mn>3</mn><mo lspace="0" rspace="0">:</mo><mn>26</mn><mo lspace="0" rspace="0">:</mo><mn>13</mn></mrow></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3112,14 +3105,7 @@
         <jbo>li xy.boixici du li xy.boixipa su'i xy.boixire</jbo>
         <gloss>The-number x-sub-3 equals the-number x-sub-1 plus x-sub-2.</gloss>
 
-        <dbmath>
-          x
-          <subscript>3</subscript>
-          = x
-          <subscript>1</subscript>
-          + x
-          <subscript>2</subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3138,10 +3124,7 @@
 
       <interlinear-gloss>
         <jbo>xy.boixino</jbo>
-        <dbmath>
-          x
-          <subscript>0</subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><msub><mi>x</mi><mn>0</mn></msub></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qIJ6" role="interlinear-gloss-example">
@@ -3149,10 +3132,7 @@
 
       <interlinear-gloss>
         <jbo>xy.boixiny.</jbo>
-        <dbmath>
-          x
-          <subscript>n</subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><msub><mi>x</mi><mi>n</mi></msub></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qIjf" role="interlinear-gloss-example">
@@ -3160,10 +3140,7 @@
 
       <interlinear-gloss>
         <jbo>xy.boixi vei ny. su'i pa [ve'o]</jbo>
-        <dbmath>
-          x
-          <subscript>(n+1)</subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><msub><mi>x</mi><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msub></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3198,13 +3175,7 @@
 
       <interlinear-gloss>
         <jbo>xy.boi xi by.boi xi vo</jbo>
-        <dbmath>
-          x
-          <subscript>
-            b
-            <subscript>4</subscript>
-          </subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><msub><mi>x</mi><msub><mi>b</mi><mn>4</mn></msub></msub></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3243,7 +3214,7 @@
       <interlinear-gloss>
         <jbo>li tu'o va'a ny. du li no vu'u ny.</jbo>
         <gloss>The-number (null) additive-inverse n equals the-number zero minus n.</gloss>
-        <dbmath>-n = 0 − n</dbmath>
+        <natlang><mmlinlinemath><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mi>n</mi><mo>=</mo><mn>0</mn><mo>−</mo><mi>n</mi></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3285,10 +3256,7 @@
       <interlinear-gloss>
         <jbo>… li bi gei ci</jbo>
         <gloss>… the-number eight scientific three.</gloss>
-        <dbmath>
-          300,000,000 = 3 × 10
-          <superscript>8</superscript>
-        </dbmath>
+        <natlang><mmlinlinemath><mrow><mn>300,000,000</mn><mo>=</mo><mn>3</mn><mo>×</mo><msup><mn>10</mn><mn>8</mn></msup></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3310,10 +3278,7 @@
       <interlinear-gloss>
         <jbo>gei reno</jbo>
         <gloss>(scientific) two-zero</gloss>
-        <dbmath>
-          10
-          <superscript>20</superscript>
-        </dbmath>
+        <natlang><mmlinlinemath><msup><mn>10</mn><mn>20</mn></msup></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3347,14 +3312,7 @@
       <interlinear-gloss>
         <jbo>… pipanopano bi'eju'u re ge'a re</jbo>
         <gloss>… (point-one-zero-one-zero base 2) with-base 2</gloss>
-        <dbmath>.1010
-          <subscript>2</subscript>
-          x 2
-          <superscript>
-            110
-            <subscript>2</subscript>
-          </superscript>
-        </dbmath>
+        <natlang><mmlinlinemath><mrow><msub><mn>.1010</mn><mn>2</mn></msub><mo>x</mo><msup><mn>2</mn><msub><mn>110</mn><mn>2</mn></msub></msup></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
   </section>
@@ -3409,7 +3367,7 @@
       <interlinear-gloss>
         <jbo>… du li jo'i voboi xaboi -</jbo>
         <gloss>… equals the-number array( four, six ).</gloss>
-        <dbmath>(1,2) + (3,4) = (4,6)</dbmath>
+        <natlang><mmlinlinemath><mrow><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>)</mo></mrow></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3626,7 +3584,7 @@
       <interlinear-gloss>
         <jbo>… du li fu'a reboi tu'o va'a</jbo>
         <gloss>… equals the-number (RP!) two, null, negative-of.</gloss>
-        <dbmath>3 − 5 = -2</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>3</mn><mo>−</mo><mn>5</mn><mo>=</mo><mo form="prefix" lspace="0" rspace="0">−</mo><mn>2</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qijY" role="interlinear-gloss-example">
@@ -3639,7 +3597,7 @@
       <interlinear-gloss>
         <jbo>… li fu'a biboi ciboi panoboi ge'a gei</jbo>
         <gloss>… the-number (RP!) 8, (3, 10, null-op), exponential-notation.</gloss>
-        <dbmath>300,000,000 = 3 × 10 ^ 8</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>300,000,000</mn><mo>=</mo><mn>3</mn><mo>×</mo><mn>10</mn><mo form="infix">^</mo><mn>8</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
   </section>
@@ -3793,7 +3751,7 @@
       <interlinear-gloss>
         <jbo>li re su'i je pi'i re du li vo</jbo>
         <gloss>The-number two plus and times two equals the-number four.</gloss>
-        <dbmath>2 + 2 = 4 and 2 × 2 = 4.</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath> and <mmlinlinemath><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath>.</natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3807,7 +3765,7 @@
       <interlinear-gloss>
         <jbo>li re gu'e su'i gi pi'i re du li vo</jbo>
         <gloss>the-number two both plus and times two equals the-number four.</gloss>
-        <dbmath>Both 2 + 2 = 4 and 2 × 2 = 4.</dbmath>
+        <natlang>Both <mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath> and <mmlinlinemath><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath>.</natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">Here is a classic example of operator logical connection:</para>
@@ -3954,7 +3912,7 @@
       <interlinear-gloss>
         <jbo>li no ga'o bi'o ke'i pa</jbo>
         <gloss>the-number zero (inclusive) from-to (exclusive) one</gloss>
-        <dbmath>[0,1)</dbmath>
+        <natlang><mmlinlinemath><mrow><mo>[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>)</mo></mrow></mmlinlinemath></natlang>
         <natlang>the numbers from zero to one, including zero but not including one</natlang>
 
       </interlinear-gloss>
@@ -4022,10 +3980,7 @@
           sequence
           <quote>d</quote>)
         </gloss>
-        <dbmath>
-          x
-          <subscript>b,d</subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><msub><mi>x</mi><mrow><mi>b</mi><mo>,</mo><mi>d</mi></mrow></msub></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
   </section>
@@ -4079,7 +4034,7 @@
       <interlinear-gloss>
         <jbo>… vei pai fe'i re [ve'o] du li ci'i</jbo>
         <gloss>… ( π / 2 ) = the-number infinity.</gloss>
-        <dbmath>tan(π/2) = ∞</dbmath>
+        <natlang><mmlinlinemath><mrow><mi>tan</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>π</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -4114,7 +4069,7 @@
       <interlinear-gloss>
         <jbo>… du li ni'e ni canlu</jbo>
         <gloss>… equals the-number - quantity-of volume.</gloss>
-        <dbmath>Length × Width × Depth = Volume</dbmath>
+        <natlang><mmlinlinemath><mrow><mtext>Length</mtext><mo>×</mo><mtext>Width</mtext><mo>×</mo><mtext>Depth</mtext><mo>=</mo><mtext>Volume</mtext></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent"><indexterm type="general"><primary>dimensioned numbers</primary><secondary>expressing</secondary>
@@ -4133,7 +4088,7 @@
       <interlinear-gloss>
         <jbo>… cu du li mo'e vo danlu</jbo>
         <gloss>… - equals the-number - four animals.</gloss>
-        <dbmath>2 rats + 2 rabbits = 4 animals.</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>2</mn><mtext>&#xA0;rats</mtext><mo>+</mo><mn>2</mn><mtext>&#xA0;rabbits</mtext><mo>=</mo><mn>4</mn><mtext>&#xA0;animals</mtext></mrow></mmlinlinemath>.</natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -4217,7 +4172,7 @@
       <interlinear-gloss>
         <jbo>li re su'i re du li vo</jbo>
         <gloss>The-number two plus two equals the-number four.</gloss>
-        <dbmath>2 + 2 = 4</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="noindent">but false that:</para>
@@ -4312,7 +4267,7 @@
       <interlinear-gloss>
         <jbo>mo re du li vo</jbo>
         <gloss>which-selbri? two equals the-number four.</gloss>
-        <dbmath>2 ? 2 = 4</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>2</mn><mo form="infix" lspace="0.2222em" rspace="0.2222em">?</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qILi" role="interlinear-gloss-example">
@@ -4692,7 +4647,7 @@
       <valsi>fy.</valsi>
       is already in use as a variable: it comes to mean
       <quote>the function whose value is always
-        <dbinlinemath>f</dbinlinemath></quote>. However, mathematicians do not normally use the same lerfu words or strings as both functions and variables, so this case should not arise in practice.
+        <mmlinlinemath><mi>f</mi></mmlinlinemath></quote>. However, mathematicians do not normally use the same lerfu words or strings as both functions and variables, so this case should not arise in practice.
     </para>
   </section>
   <section xml:id="section-four-score-and-seven">
@@ -4711,7 +4666,7 @@
       <interlinear-gloss>
         <jbo>li bize</jbo>
         <gloss>the-number eighty-seven</gloss>
-        <dbmath>87</dbmath>
+        <natlang><mmlinlinemath><mn>87</mn></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -4724,7 +4679,7 @@
       <interlinear-gloss>
         <jbo>li vo pi'i reno su'i ze</jbo>
         <gloss>the-number four times twenty plus seven</gloss>
-        <dbmath>4 × 20 + 7</dbmath>
+        <natlang><mmlinlinemath><mrow><mn>4</mn><mo>×</mo><mn>20</mn><mo>+</mo><mn>7</mn></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -4784,10 +4739,7 @@
       <interlinear-gloss>
         <jbo>li vo pi'e ze ju'u reno</jbo>
         <gloss>the-number four ; seven base 20</gloss>
-        <dbmath>
-          47
-          <subscript>20</subscript>
-        </dbmath>
+        <natlang><mmlinlinemath><msub><mn>47</mn><mn>20</mn></msub></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -4923,28 +4875,28 @@
         <cmavo>su'i</cmavo>
         <description>plus</description>
         <description>
-          <dbinlinemath>(((a + b) + c) + ...)</dbinlinemath>
+          <mmlinlinemath><mrow><mo>(</mo><mrow><mo>(</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mo>)</mo><mo>+</mo><mi>c</mi></mrow><mo>)</mo><mo>+</mo><mo lspace="0" rspace="0">...</mo></mrow><mo>)</mo></mrow></mmlinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>pi'i</cmavo>
         <description>times</description>
         <description>
-          <dbinlinemath>(((a × b) × c) × ...)</dbinlinemath>
+          <mmlinlinemath><mrow><mo>(</mo><mrow><mo>(</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>×</mo><mi>b</mi></mrow><mo>)</mo><mo>×</mo><mi>c</mi></mrow><mo>)</mo><mo>×</mo><mo lspace="0" rspace="0">...</mo></mrow><mo>)</mo></mrow></mmlinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>vu'u</cmavo>
         <description>minus</description>
         <description>
-          <dbinlinemath>(((a − b) − c) − ...)</dbinlinemath>
+          <mmlinlinemath><mrow><mo>(</mo><mrow><mo>(</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>−</mo><mi>b</mi></mrow><mo>)</mo><mo>−</mo><mi>c</mi></mrow><mo>)</mo><mo>−</mo><mo lspace="0" rspace="0">...</mo></mrow><mo>)</mo></mrow></mmlinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fe'i</cmavo>
         <description>divided by</description>
         <description>
-          <dbinlinemath>(((a / b) / c) / ...)</dbinlinemath>
+          <mmlinlinemath><mrow><mo>(</mo><mrow><mo>(</mo><mrow><mo>(</mo><mrow><mi>a</mi><mo>/</mo><mi>b</mi></mrow><mo>)</mo><mo>/</mo><mi>c</mi></mrow><mo>)</mo><mo>/</mo><mo lspace="0" rspace="0">...</mo></mrow><mo>)</mo></mrow></mmlinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
@@ -4952,9 +4904,9 @@
         <description>number base</description>
         <description>
           numeral string
-          <dbinlinemath>a</dbinlinemath>
+          <mmlinlinemath><mi>a</mi></mmlinlinemath>
           interpreted in the base
-          <dbinlinemath>b</dbinlinemath>
+          <mmlinlinemath><mi>b</mi></mmlinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
@@ -4962,9 +4914,9 @@
         <description>ratio</description>
         <description>
           the ratio of
-          <dbinlinemath>a</dbinlinemath>
+          <mmlinlinemath><mi>a</mi></mmlinlinemath>
           to
-          <dbinlinemath>b</dbinlinemath>
+          <mmlinlinemath><mi>b</mi></mmlinlinemath>
           a:b
         </description>
       </cmavo-entry>
@@ -4972,7 +4924,7 @@
         <cmavo>fa'i</cmavo>
         <description>reciprocal of/multiplicative inverse</description>
         <description>
-          <dbinlinemath>1 / a</dbinlinemath>
+          <mmlinlinemath><mrow><mn>1</mn><mo>/</mo><mi>a</mi></mrow></mmlinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
@@ -4980,7 +4932,7 @@
         <description>scientific notation</description>
         <description>
           b × (c [default 10] to the
-          <dbinlinemath>a</dbinlinemath>
+          <mmlinlinemath><mi>a</mi></mmlinlinemath>
           power)
         </description>
       </cmavo-entry>
@@ -4995,11 +4947,11 @@
         <description>logarithm</description>
         <description>
           log
-          <dbinlinemath>a</dbinlinemath>
+          <mmlinlinemath><mi>a</mi></mmlinlinemath>
           to base
-          <dbinlinemath>b</dbinlinemath>
+          <mmlinlinemath><mi>b</mi></mmlinlinemath>
           (default 10 or
-          <dbinlinemath>e</dbinlinemath>
+          <mmlinlinemath><mi>e</mi></mmlinlinemath>
           as appropriate)
         </description>
       </cmavo-entry>
@@ -5007,9 +4959,9 @@
         <cmavo>te'a</cmavo>
         <description>to the power/exponential</description>
         <description>
-          <dbinlinemath>a</dbinlinemath>
+          <mmlinlinemath><mi>a</mi></mmlinlinemath>
           to the
-          <dbinlinemath>b</dbinlinemath>
+          <mmlinlinemath><mi>b</mi></mmlinlinemath>
           power
         </description>
       </cmavo-entry>
@@ -5026,7 +4978,7 @@
         <cmavo>cu'a</cmavo>
         <description>absolute value/norm</description>
         <description>
-          <dbinlinemath>| a |</dbinlinemath>
+          <mmlinlinemath><mrow><mo>|</mo><mi>a</mi><mo>|</mo></mrow></mmlinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
@@ -5076,10 +5028,7 @@
         <cmavo>re'a</cmavo>
         <description>matrix transpose/dual</description>
         <description>
-          <dbinlinemath>
-            a
-            <superscript>T</superscript>
-          </dbinlinemath>
+          <mmlinlinemath><msup><mi>a</mi><mi>T</mi></msup></mmlinlinemath>
         </description>
       </cmavo-entry>
     </cmavo-list>

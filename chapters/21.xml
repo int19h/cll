@@ -1,6 +1,6 @@
 <chapter xml:id="chapter-grammars">
   <title><anchor xml:id="c21" />Formal grammars</title>
-  <mediaobject xml:id="chapter-grammars-picture">    <textobject>      <phrase>The picture for chapter 21</phrase>    </textobject>
+  <mediaobject xml:id="chapter-grammars-picture">    <textobject>      <phrase>A man in a top hat, bow tie, and formal jacket with a pocket handkerchief holds a short black-and-white wand.</phrase>    </textobject>
     <imageobject>
       <imagedata fileref="assets/media/chapter-grammars.png" />
     </imageobject>

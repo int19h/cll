@@ -180,6 +180,21 @@ class LintEnglishSpellingTests(unittest.TestCase):
         self.assertIn('allowlist out of sorted order', joined)
         self.assertIn("duplicate allowlist entry 'bridi'", joined)
 
+    def test_textobject_checks_prose_and_skips_quoted_captions_and_text_diagram(self):
+        xml = """\
+<chapter xml:id="chapter-test">
+  <title>Test</title>
+  <mediaobject>
+    <textobject><phrase>Two men stand oustide above the caption "coi lojban.".</phrase></textobject>
+    <textobject role="text-diagram"><phrase>┌── xyzzy ──┐</phrase></textobject>
+    <imageobject><imagedata fileref="assets/media/chapter-about.png" /></imageobject>
+  </mediaobject>
+</chapter>
+"""
+        errors, _ = self.check_xml(xml)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("unknown word 'oustide'", errors[0])
+
     def test_cli_exit_code_on_bad_and_good_input(self):
         with tempfile.TemporaryDirectory() as tmp:
             good = Path(tmp) / 'good.xml'

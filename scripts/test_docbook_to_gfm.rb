@@ -211,17 +211,27 @@ class DocBookGfmTest < Minitest::Test
     assert_includes text, "```math\n3x + 2y\n```"
   end
 
-  def test_chapter_two_diagram_is_text
+  def test_text_diagram_role_selects_drawing_and_not_filename
     body = <<~XML
-      <mediaobject><textobject><phrase>
+      <mediaobject>
+        <textobject><phrase>Prose description of the diagram.</phrase></textobject>
+        <textobject role="text-diagram"><phrase>
             bridi
             ┌─────┴─────┐
             John       Sam
-      </phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-2-diagram.svg.png" /></imageobject></mediaobject>
+        </phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/logo.png" /></imageobject>
+      </mediaobject>
+      <mediaobject>
+        <textobject><phrase>Plain prose for chapter-2-diagram without the role.</phrase></textobject>
+        <imageobject><imagedata fileref="assets/media/chapter-2-diagram.svg.png" /></imageobject>
+      </mediaobject>
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, "```text\nbridi\n┌─────┴─────┐\nJohn       Sam\n```"
-    refute_includes text, 'chapter-2-diagram'
+    refute_includes text, 'Prose description of the diagram.'
+    refute_includes text, 'logo.png'
+    assert_includes text, '<p align="center"><img src="assets/media/chapter-2-diagram.svg.png" alt="Plain prose for chapter-2-diagram without the role." width="528"></p>'
   end
 
   def test_peg_directive_ebnf_and_cross_reference
@@ -502,13 +512,13 @@ class DocBookGfmTest < Minitest::Test
     body = <<~XML
       <mediaobject xml:id="chapter-test-picture"><textobject><phrase>The "tour" picture</phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-tour.png" /></imageobject></mediaobject>
       <mediaobject><textobject><phrase>The letterals picture</phrase></textobject><imageobject><imagedata fileref="assets/media/chapter-letterals.png" /></imageobject></mediaobject>
-      <mediaobject><textobject><phrase>The logo</phrase></textobject><imageobject><imagedata fileref="assets/media/logo.png" /></imageobject></mediaobject>
+      <mediaobject><textobject><phrase>The logo for $9.99</phrase></textobject><imageobject><imagedata fileref="assets/media/logo.png" /></imageobject></mediaobject>
       <para>See <xref linkend="chapter-test-picture" />.</para>
     XML
     text = convert(chapter(body))['01.md']
     assert_includes text, '<a name="chapter-test-picture"></a><p align="center"><img src="assets/media/chapter-tour.png" alt="The &quot;tour&quot; picture" width="331"></p>'
     assert_includes text, '<p align="center"><img src="assets/media/chapter-letterals.png" alt="The letterals picture" width="528"></p>'
-    assert_includes text, '<p align="center"><img src="assets/media/logo.png" alt="The logo" width="200"></p>'
+    assert_includes text, '<p align="center"><img src="assets/media/logo.png" alt="The logo for &#36;9.99" width="200"></p>'
     refute_includes text, '![The'
   end
 

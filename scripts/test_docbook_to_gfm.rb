@@ -249,7 +249,7 @@ class DocBookGfmTest < Minitest::Test
 
   def test_glossary_line_and_index_path
     body = <<~XML
-      <para><indexterm type="general"><primary>things</primary><secondary>small</secondary></indexterm><indexterm type="lojban-word"><primary>klama</primary></indexterm>Text.</para>
+      <para><indexterm type="general"><primary>things</primary><secondary>small</secondary></indexterm><indexterm type="lojban-word"><primary xml:lang="jbo">klama</primary></indexterm>Text.</para>
       </section></chapter>
       <glossary><title>Lojban Words Glossary</title><para>Brief.</para>
       <glossdiv><title>K</title><glossentry xml:id="valsi-klama"><glossterm xml:lang="jbo">klama</glossterm>
@@ -266,6 +266,21 @@ class DocBookGfmTest < Minitest::Test
     assert_includes glossary, "**`klama`** comes/goes.\n\n`mi klama` — I come."
     assert_includes out['index-general.md'], '- things › small — [1.1](01.md#section-one)'
     assert_includes out['index-words.md'], '- `klama` — [1.1](01.md#section-one)'
+  end
+
+  def test_index_parts_follow_language_markup
+    body = <<~XML
+      <para><indexterm type="lojban-word"><primary xml:lang="en">NAhE+BO construct</primary><secondary>introduction</secondary></indexterm><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">go'i</phrase>-series</primary><secondary>referring to individual sumti of a bridi</secondary></indexterm><indexterm type="lojban-word"><primary xml:lang="jbo">fa</primary><secondary>contrasted with "<phrase xml:lang="jbo">fa'u</phrase>"</secondary></indexterm>Text.</para>
+    XML
+    out = convert("<chapter xml:id=\"chapter-test\"><title><anchor xml:id=\"c1\" />Testing</title>" \
+      '<section xml:id="section-one"><title><anchor xml:id="c1s1" />First section</title>' + body +
+      '</section></chapter><index type="lojban-word"><title>Lojban Words Index</title></index>')
+    words = out['index-words.md']
+    assert_includes words, '- NAhE+BO construct › introduction — [1.1](01.md#section-one)'
+    refute_includes words, '`NAhE+BO construct`'
+    assert_includes words, "- `go'i`-series › referring to individual sumti of a bridi — [1.1](01.md#section-one)"
+    refute_includes words, "`go'i-series`"
+    assert_includes words, %q{- `fa` › contrasted with "`fa'u`" — [1.1](01.md#section-one)}
   end
 
   def test_unknown_element_is_an_error

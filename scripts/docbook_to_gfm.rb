@@ -1995,12 +1995,20 @@ end
       letter = plain(div.at_xpath('./title'))
       blocks << "## #{letter}"
       div.xpath('./glossentry').each do |entry|
-        term = plain(entry.at_xpath('./glossterm'))
+        term_node = entry.at_xpath('./glossterm')
+        term = plain(term_node)
         glossdef = entry.at_xpath('./glossdef')
         paras = glossdef.xpath('./para').map do |p|
           clean_inline(inline_children(p, {}))
         end.reject(&:empty?)
-        headword = "**#{code_span(term)}**"
+        # The headword is code when the source marks the term as
+        # Lojban, as every glossterm in the book does; a term marked
+        # with another language stays bold plain text.
+        headword = if term_node['lang'].to_s == 'jbo'
+                     "**#{code_span(term)}**"
+                   else
+                     "**#{escape_text(term)}**"
+                   end
         if paras.empty?
           blocks << headword
         else
@@ -2041,22 +2049,51 @@ end
     {label: label, file: dest[:file], name: dest[:name], order: order}
   end
 
+  # What is Lojban in an index part comes from the part's own markup,
+  # as in the chapters: a part the source marks as Lojban (its language
+  # or a valsi/jbophrase role) is one code span; inside any other part,
+  # only the runs the source marks as Lojban take code spans and the
+  # rest stays plain prose. The preprocessed DocBook marks every
+  # word-index primary one way or the other (a generated term carries
+  # role="valsi" with the language; a hand-written English primary
+  # carries xml:lang="en"), so the index type alone never decides.
+  def index_part_jbo?(node)
+    node['lang'].to_s == 'jbo' || role?(node, 'valsi', 'jbophrase') ||
+      lojban_element?(node)
+  end
+
+  def render_index_part(node)
+    return code_span(plain(node)) if index_part_jbo?(node)
+    rendered = node.children.map do |child|
+      if child.text? || child.type == Nokogiri::XML::Node::ENTITY_REF_NODE
+        escape_text(child.text.gsub(/\s+/, ' ')).gsub('[', '\\[').gsub(']', '\\]')
+      elsif child.element?
+        render_index_part(child)
+      else
+        ''
+      end
+    end
+    rendered.join.gsub(/\s+/, ' ').strip
+  end
+
   def render_index(type, stem, heading)
     entries = {} # path-array => {locations: [], see: nil}
+    rendered_by_parts = {} # path-array => rendered path parts
     order_seen = 0
     @processed.xpath('//indexterm').each do |node|
       next unless node['type'] == type
       next if node.ancestors.any? { |a| role?(a, 'display-none') || a.name == 'guibutton' }
-      parts = %w[primary secondary tertiary].filter_map do |nm|
-        child = node.at_xpath("./#{nm}")
-        child ? plain(child) : nil
+      part_nodes = %w[primary secondary tertiary].filter_map do |nm|
+        node.at_xpath("./#{nm}")
       end
+      parts = part_nodes.map { |child| plain(child) }
       next if parts.empty?
+      rendered_by_parts[parts] ||= part_nodes.map { |child| render_index_part(child) }
       entry = (entries[parts] ||= {locations: [], seen: {}, see: nil})
       see_node = node.at_xpath('./see')
-      entry[:see] = plain(see_node) if see_node
+      entry[:see] = render_index_part(see_node) if see_node
       seealso_node = node.at_xpath('./seealso')
-      entry[:seealso] = plain(seealso_node) if seealso_node
+      entry[:seealso] = render_index_part(seealso_node) if seealso_node
       loc = location_label(node)
       next unless loc
       key = "#{loc[:file]}##{loc[:name]}"
@@ -2069,19 +2106,9 @@ end
       [parts.map { |p| p.downcase }, parts]
     end
     lines = sorted.map do |parts, entry|
-      # In the word index the primary (and any see target) is a Lojban
-      # word, so it takes a code span; the rest of the path is prose.
-      rendered_parts = parts.each_with_index.map do |p, idx|
-        if type == 'lojban-word' && idx.zero?
-          code_span(p)
-        else
-          escape_text(p).gsub('[', '\\[').gsub(']', '\\]')
-        end
-      end
-      path = rendered_parts.join(' › ')
+      path = rendered_by_parts[parts].join(' › ')
       if entry[:see]
-        see_target = type == 'lojban-word' ? code_span(entry[:see]) : escape_text(entry[:see])
-        "- #{path} — see #{see_target}"
+        "- #{path} — see #{entry[:see]}"
       else
         locs = entry[:locations].sort_by { |l| l[:order] }
         loc_text = locs.map do |l|
@@ -2089,7 +2116,7 @@ end
           "[#{l[:label]}](#{href})"
         end.join(', ')
         line = "- #{path} — #{loc_text}"
-        line += "; see also #{escape_text(entry[:seealso])}" if entry[:seealso]
+        line += "; see also #{entry[:seealso]}" if entry[:seealso]
         line
       end
     end
@@ -2183,7 +2210,7 @@ end
     parts << <<~KEY.chomp
       ## Reading this edition
 
-      - In the raw text, backquotes mark `Lojban` and underscores mark _other italics_. Double asterisks mark **bold**.
+      - In the raw text, backquotes mark `Lojban` and underscores mark _italics_. Double asterisks mark **bold**. Backquotes also mark IPA in square brackets, grammar rules and formulas, as the printed book's own fonts do.
       - Spaces align the columns of each gloss table in the raw file. Read down each column from the Lojban to its literal translation in plain text. The printed book uses italics for Lojban and bold for the literal translation, as described in [Section 1.3](01.md#section-conventions). In this edition, bold code marks an emphasized Lojban word or a chapter 2 predicate. A column can hold a whole phrase. Square brackets around a Lojban particle show that it can be left out. A translation follows in a block quote when the book gives one.
       - † means invalid in the use shown. ‡ marks a doubtful, unusual or experimental use. A whole line carries the label **[invalid here]** or **[iffy]**. The surrounding text explains the intended reading.
       - Follow a status label to the [guide to rule status](a03.md#status-legend).

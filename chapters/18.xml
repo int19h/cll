@@ -111,7 +111,7 @@
       </indexterm>
       <indexterm type="general"><primary>mekso chapter</primary><secondary>table notation convention</secondary>
       </indexterm>
-      The remainder of this chapter explains (in as much detail as is currently possible) the mekso system. This chapter is by intention complete as regards mekso components, but only suggestive about uses of those components &ndash; the first edition of this book reported that no really comprehensive use had yet been made of mekso facilities, and it left many matters to the test of usage.
+      The remainder of this chapter explains (in as much detail as is currently possible) the mekso system. This chapter is by intention complete as regards mekso components, but only suggestive about uses of those components.
     </para>
   </section>
   <section xml:id="section-mekso-numbers">
@@ -2298,7 +2298,7 @@
       </indexterm>
       Here, the final
       <jbophrase>pa no</jbophrase>
-      is assumed to be base 10, as usual; so is the base specification. (The base may also be changed permanently by a metalinguistic specification; the first edition of this book reported that no standard way of doing so had been worked out.)
+      is assumed to be base 10, as usual; so is the base specification. (The base may also be changed permanently by a metalinguistic specification; no standard way of doing so has been worked out.)
     </para>
     <para>
       <indexterm type="general"><primary>hexadecimal system</primary><secondary>specifying numbers in (see also base)</secondary>

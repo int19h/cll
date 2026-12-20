@@ -71,7 +71,7 @@ It runs beside the Prince pipeline and writes `build/cll-context.pdf`.
   See [build-pins.md](build-pins.md).
 
   `./cll_build -n -T epub` writes `build/cll.epub`.
-  `./cll_build -n -T epub_tables` writes `build/cll-tables.epub`, the ePub for Kindle.
+  `./cll_build -n -T epub_tables` writes `build/cll-tables.epub`, the table ePub: each printed line of an example is a table of its own.
   In that file, each printed line of a split example stays a table of its own.
   Readers with pop-up support show the glossary definition and examples when you select a word link.
   Other readers follow the link to the definition in the glossary.

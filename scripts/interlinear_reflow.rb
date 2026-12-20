@@ -11,9 +11,10 @@
 # transform! does these things to each interlinear table with word rows
 # (rows of class jbo or gloss):
 #   - In the online HTML and in the main ePub, it joins the rows that
-#     xml_preprocess.rb marked as continuation lines. In the table ePub for
-#     Kindle (edition epub_tables), it only removes the marker: Kindle
-#     scales a wide table down, so each printed line stays its own table.
+#     xml_preprocess.rb marked as continuation lines. In the table ePub
+#     (edition epub_tables), it only removes the marker: a reader such as
+#     Kindle scales a wide table down, so each printed line stays its own
+#     table.
 #   - It splits a table in which a jbo row follows a gloss row into one
 #     table for each printed line (class rfs on each later part).
 #   - It wraps the content of each word cell in span.c (div.c if the cell
@@ -335,8 +336,8 @@ module InterlinearReflow
   def cells(row) = row.element_children.select { |cell| cell.name == 'td' || cell.name == 'th' }
 
   # The editions of the step. :online is the online HTML. :epub is the main
-  # ePub, and :epub_tables the table ePub for Kindle: the same markup, with
-  # no join. :plain (the comparison pages) only removes the markers.
+  # ePub, and :epub_tables the table ePub: the same markup, with no
+  # join. :plain (the comparison pages) only removes the markers.
   EDITIONS = %i[online epub epub_tables plain].freeze
   # The editions that join the continuation lines.
   JOINED = %i[online epub].freeze

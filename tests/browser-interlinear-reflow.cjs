@@ -820,7 +820,7 @@ async function layout(browser, engine, files, options, report) {
           // cells. In the ePub, the rows are in one row group (the tbody).
           // In the online HTML and in the main ePub, the example of the
           // fixture with a joined line (reflow-uneven-inside) lists the whole
-          // Lojban row first. The table ePub for Kindle (a page in a folder
+          // Lojban row first. The table ePub (a page in a folder
           // epub-tables) does not join.
           const where = `${engine} ${file.split('/').slice(-2).join('/')} accessibility tree`;
           const faults = [];

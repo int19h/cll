@@ -1043,9 +1043,9 @@ class EpubAssets(unittest.TestCase):
             self.assertEqual(tool_stamp.stat().st_mtime_ns, prepared_at)
             self.assertEqual(list(build.glob('*.epub')), [build / 'cll.epub'])
 
-            # The table ePub for Kindle (issue #443) packs its own pages into
-            # its own folder and file, with its own identifier and a title
-            # that names it. The main file keeps its identifier and title.
+            # The table ePub (issue #443) packs its own pages into its own
+            # folder and file, with its own identifier and the title of the
+            # main file.
             shutil.copytree(xhtml, build / 'epub-tables-xhtml')
             (build / 'epub-tables-xhtml/chapter.html').write_text(
                 (xhtml / 'chapter.html').read_text().replace('Reader text.', 'Table text.'))
@@ -1063,8 +1063,8 @@ class EpubAssets(unittest.TestCase):
                     chapter = archive.read('chapter.html').decode()
                     self.assertIn('Table text.' if name == 'cll-tables.epub' else 'Reader text.', chapter)
                     self.assertNotIn('Reader text.' if name == 'cll-tables.epub' else 'Table text.', chapter)
-            self.assertEqual(titles['cll-tables.epub'], titles['cll.epub'] + ' (tables for Kindle)')
-            self.assertNotIn('Kindle', titles['cll.epub'])
+            self.assertTrue(titles['cll.epub'])
+            self.assertEqual(titles['cll-tables.epub'], titles['cll.epub'])
             self.assertTrue((build / 'epub-tables/content.opf').is_file())
             (build / 'cll-tables.epub').unlink()
             safe_rmtree(build / 'epub-tables-xhtml', root)

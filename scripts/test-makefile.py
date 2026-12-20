@@ -558,7 +558,7 @@ print('xmlto fixture')
                     self.assertNotIn('is up to date', output)
 
     # Issue #443: two ePub files from one xmlto run. cll.epub joins the
-    # split examples, and cll-tables.epub (for Kindle) does not.
+    # split examples, and cll-tables.epub (the table ePub) does not.
     def test_two_epub_files_share_one_xmlto_run(self):
         both = self.make('-n', 'epub', 'epub_tables')
         self.assertEqual(both.count('xmlto -m xml/docbook2html_config_epub.xsl'), 1, both)

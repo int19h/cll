@@ -14,8 +14,9 @@ td elements. Each box, row and cell has the ARIA role table, row or cell.
 markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks, BUILD/epub
 and BUILD/epub-tables (the folders that exist). The two ePub folders have
 the same markup: epub joins split examples as the online HTML does, and
-epub-tables (the ePub for Kindle) keeps each printed line a box. It fails if none of them exists, if BASE lacks one
-of them, or if a page does not parse. It fails if an XHTML element inside a
+epub-tables (the table ePub) keeps each printed line a box. It fails if
+none of them exists, if BASE lacks one of them, or if a page does not
+parse. It fails if an XHTML element inside a
 box has a style attribute (MathML elements keep theirs), if a table with
 word rows has no layout (left plain), if a box does not have
 the exact markup of its edition, or if a class of a box has no rule in the
@@ -1491,8 +1492,8 @@ def check_caption_blocks(root, page, build, rules, edition='epub'):
 
 EDITIONS = ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub', 'epub-tables')
 # The two ePub editions have the same markup. The main ePub (epub) joins the
-# split examples, as the online HTML does. The table ePub for Kindle
-# (epub-tables) keeps each printed line a box of its own.
+# split examples, as the online HTML does. The table ePub (epub-tables)
+# keeps each printed line a box of its own.
 EPUB_EDITIONS = ('epub', 'epub-tables')
 
 

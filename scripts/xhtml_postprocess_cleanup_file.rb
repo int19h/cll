@@ -60,7 +60,7 @@ rescue HtmlTableSpans::Error => error
 end
 
 # Interlinear examples that wrap (issue #443): online, epub, epub-tables
-# (the table ePub for Kindle) or plain. The PDF recipes leave the variable
+# (the table ePub) or plain. The PDF recipes leave the variable
 # empty, so their HTML keeps the continuation marker and has no layout
 # classes.
 interlinear = ENV.fetch('CLL_INTERLINEAR', '')

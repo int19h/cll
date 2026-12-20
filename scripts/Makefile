@@ -387,9 +387,10 @@ $(builddir)/cll-typst.pdf: $(builddir)/cll_processed_xhtml.xml scripts/docbook_t
 # EPUB
 #*******
 # Two ePub files (issue #443). cll.epub, the default, joins the printed
-# lines of a split example, as the online HTML does. cll-tables.epub, for
-# Kindle, keeps each printed line a table of its own, because Kindle scales
-# a wide table down.
+# lines of a split example, as the online HTML does. cll-tables.epub, the
+# table ePub, keeps each printed line of an example a table of its own, so
+# that a reader that scales a wide table down, such as Kindle, keeps the
+# text larger.
 .PHONY: epub epub_tables
 epub: $(builddir)/cll.epub
 ifdef copydir

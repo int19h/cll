@@ -145,7 +145,7 @@ jobs:
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100 --widths=600,1000 --media=print
             # The main ePub joins split examples as the online HTML does, and
-            # the table ePub for Kindle keeps each printed line a box.
+            # the table ePub keeps each printed line a box.
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200 --a11y
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub-tables/$reflow" --fonts=book --sizes=100,200 --a11y
             # Pages in columns, with and without the @supports block.

@@ -16,19 +16,18 @@ basedir="$1"
 builddir="${CLL_EPUB_BUILD_DIR:-$basedir/build}"
 # The book has two ePub files (issue #443). cll.epub, the default, joins
 # the printed lines of a split example, as the online HTML does.
-# cll-tables.epub, for Kindle, keeps each printed line a table of its own
-# (--tables). Each file has its own identifier, because a reader app treats
-# two files with one identifier as one book, and its own title. This
-# edition has no ISBN. The ISBN of the first edition belongs to that
-# edition, so fixed UUIDs identify the files of this edition instead.
+# cll-tables.epub, the table ePub, keeps each printed line of an example a
+# table of its own (--tables). Both files have the same title. Each file
+# has its own identifier, because a reader app treats two files with one
+# identifier as one book. This edition has no ISBN. The ISBN of the first
+# edition belongs to that edition, so fixed UUIDs identify the files of
+# this edition instead.
 suffix=""
 identifier="urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218"
-title_suffix=""
 if [ "${2-}" = "--tables" ]
 then
   suffix="-tables"
   identifier="urn:uuid:c5f46350-8be8-433e-91df-7251ad631160"
-  title_suffix=" (tables for Kindle)"
 fi
 xhtmldir="$builddir/epub$suffix-xhtml"
 epubbuilddir="$builddir/epub$suffix"
@@ -147,7 +146,7 @@ then
   nav_properties="nav mathml"
 fi
 version="$(xmllint --nonet --loaddtd --xpath 'normalize-space(/*[local-name()="book"]/*[local-name()="info"]/*[local-name()="releaseinfo"])' "$builddir/cll.xml")"
-TITLE="$TITLE$title_suffix" RELEASEINFO="$version" $brand fill <$srcdir/content.opf.s1 | \
+RELEASEINFO="$version" $brand fill <$srcdir/content.opf.s1 | \
   sed -e "s/REPLACEDATE/$(date -u +%Y-%m-%dT%H:%M:%SZ)/" \
       -e "s/REPLACEIDENTIFIER/$identifier/" \
       -e "s/properties=\"nav\"/properties=\"$nav_properties\"/" >$epubbuilddir/content.opf

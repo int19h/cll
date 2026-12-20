@@ -83,7 +83,9 @@ The formats select these files:
 - `pdf-typst` selects `cll-typst.pdf`.
 - `pdf-context` selects `cll-context.pdf`.
 - `markdown` selects the Markdown edition.
-  It adds no file to the release and nothing to the site.
+  It adds no file to the release.
+  The site's start page links the edition for the newest final release, and the page of past versions links it for earlier final releases.
+  Nothing else on the site changes.
   See [The Markdown edition](#the-markdown-edition).
 
 Any combination works, but `markdown` needs at least one other format.
@@ -137,7 +139,24 @@ The workflow then makes a new commit on the commit of the version before it, and
 The old draft commit leaves the branch.
 A published release never changes: its tag and its commit stay.
 Every version before the newest published version stays too, because the history is one line.
-If the build of such a version differs, the workflow reports an error and leaves it as it is.
+
+A tool update on the runner can change the build output of an older published version.
+Every later run then logs `::error::[<version>] the build differs from markdown/v<version>` and `[<version>] differs, kept at <commit>`.
+The run keeps that tag, pushes any new draft commits, and exits with status 1 at the end.
+An error that names only older versions does not block a new release when [Check the draft](#check-the-draft) passes for the new version.
+If `edition/<version>` moved away from `v<version>`, put that branch back on `v<version>`.
+Otherwise, leave `markdown/v<version>` and its row in `pages/versions.tsv` unchanged, because that tag is the published edition.
+
+When you remove an unpublished draft or release candidate from `pages/versions.tsv`, or remove `markdown` from its row, the workflow does not delete `markdown/v<version>`.
+GitHub continues to serve that tag and its zip archive.
+If you abandon a draft or release candidate before publication, remove its row and delete that tag by hand:
+
+```sh
+git push origin --delete refs/tags/markdown/v<version>
+```
+
+If no remaining row in `pages/versions.tsv` lists `markdown`, the workflow logs `No version lists markdown.` and leaves `markdown-edition` as it is.
+If you want no draft branch on GitHub before the next Markdown release, run `git push origin --delete refs/heads/markdown-edition`.
 
 The build takes its date from the edition commit, so a rebuild of the same commit gives the same files.
 A rebuild that gives the same files makes no new commit.
@@ -176,6 +195,10 @@ Below, X.Y.Z is the version, and OWNER/REPO is the repository that you release.
 
    Use the run log, not the commit message on `markdown-edition`.
    A rebuild with the same files keeps the old commit, and its message can name an earlier source commit.
+   If an older published version logs `the build differs from markdown/v<other>`, the run still pushes any update for `X.Y.Z` before it exits with status 1.
+   When every point above holds for `X.Y.Z`, that error for another version does not block the release.
+   If `edition/<other>` moved away from `v<other>`, put that branch back on `v<other>`.
+   Otherwise, leave `markdown/v<other>` and its row in `pages/versions.tsv` unchanged.
 5. If you cannot establish any of these points, stop, and do not publish.
 
 ## Review and publish

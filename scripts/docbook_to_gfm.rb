@@ -1,0 +1,1925 @@
+#!/usr/bin/env ruby
+# Convert the merged DocBook book (scripts/merge.sh output) to the GitHub
+# Flavored Markdown edition (issue #560). Body structure, validity flags and
+# original example children come from the merged source; index terms come
+# from the preprocessed DocBook (cll_processed_xhtml.xml), which carries the
+# generated word terms. See docs/gfm-edition.md.
+#
+# Usage: docbook_to_gfm.rb MERGED.xml PROCESSED.xml OUTDIR MANIFEST.json ZBALE.txt
+require 'json'
+require 'nokogiri'
+require 'fileutils'
+require_relative 'status_labels'
+require_relative 'gloss-cells'
+
+class GfmError < StandardError; end
+
+class DocBookGfm
+  STEMS = (1..22).map { |i| format('%02d', i) } + %w[a01 a03]
+  READING_ORDER = STEMS + %w[glossary index-words index-general]
+  SUB_DIGITS = '₀₁₂₃₄₅₆₇₈₉'
+  SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+  BLOCK_CHILDREN = %w[example informaltable table cmavo-list itemizedlist orderedlist
+                      variablelist interlinear-gloss interlinear-gloss-itemized
+                      mediaobject dbmath mmlmath definition grammar-template blockquote
+                      literallayout simplelist].freeze
+
+  attr_reader :stats, :manifest, :zbalermorna_strings, :media_files
+
+  def initialize(merged_path, processed_path)
+    @document = load_doc(merged_path)
+    @processed = load_doc(processed_path)
+    @stats = Hash.new(0)
+    @zbalermorna_strings = []
+    @media_files = []
+    @manifest = {'alignments' => [], 'counts' => {}, 'inline_math' => [], 'files' => []}
+    build_registry
+  end
+
+  def load_doc(path)
+    doc = Nokogiri::XML(File.open(path)) { |c| c.strict.dtdload.noent.nonet }
+    doc.remove_namespaces!
+    doc
+  end
+
+  # ---------- small helpers ----------
+
+  def role?(node, *tokens)
+    return false unless node&.element?
+    roles = node['role'].to_s.split
+    tokens.any? { |t| roles.include?(t) }
+  end
+
+  def plain(node)
+    return '' unless node
+    copy = node.dup
+    copy.xpath('.//indexterm | .//anchor | .//guibutton').remove
+    copy.text.gsub(/\s+/, ' ').strip
+  end
+
+  def fail_at(node, msg)
+    enc = node.ancestors.find { |a| a['id'] } if node.respond_to?(:ancestors)
+    raise GfmError, "#{msg} (element=#{node.name} role=#{node['role'].inspect} " \
+      "enclosing=#{enc&.[]('id').inspect} file=#{@current_file} line=#{node.line})"
+  end
+
+  def display_width(str)
+    str.each_char.sum do |ch|
+      o = ch.ord
+      if ch.match?(/\p{Mn}|\p{Me}/) || o.zero?
+        0
+      elsif (0x1100..0x115F).cover?(o) || (0x2E80..0x9FFF).cover?(o) ||
+            (0xA000..0xA4CF).cover?(o) || (0xAC00..0xD7A3).cover?(o) ||
+            (0xF900..0xFAFF).cover?(o) || (0xFE30..0xFE6F).cover?(o) ||
+            (0xFF00..0xFF60).cover?(o) || (0xFFE0..0xFFE6).cover?(o) ||
+            (0x1F300..0x1FAFF).cover?(o) || (0x20000..0x2FFFD).cover?(o)
+        2
+      else
+        1
+      end
+    end
+  end
+
+  def escape_text(text, in_cell: false)
+    t = text.gsub('\\', '\\\\').gsub('`', '\\`').gsub('*', '\\*')
+    t = t.gsub('<', '\\<')
+    t = t.gsub('|', '\\|') if in_cell
+    t.gsub('$', '`$`')
+  end
+
+  def code_span(content, in_cell: false)
+    c = content.to_s
+    c = c.gsub('|', '\\|') if in_cell
+    longest = c.scan(/`+/).map(&:length).max || 0
+    delim = '`' * (longest + 1)
+    pad = (c.start_with?('`', ' ') || c.end_with?('`', ' ')) ? ' ' : ''
+    "#{delim}#{pad}#{c}#{pad}#{delim}"
+  end
+
+  def fence(lang, body)
+    longest = body.scan(/`+/).map(&:length).max || 0
+    delim = '`' * [longest + 1, 3].max
+    "#{delim}#{lang}\n#{body.sub(/\n+\z/, '')}\n#{delim}"
+  end
+
+  def protect_line_start(line)
+    return line if line.empty?
+    case line
+    when /\A#/ then "\\#{line}"
+    when /\A([-*+>])( )/, /\A([-*+])( \[)/ then "\\#{line}"
+    when /\A(\d+)([.)] )/ then line.sub(/([.)])/, '\\\1')
+    when /\A\|/ then "\\#{line}"
+    else line
+    end
+  end
+
+  def sub_digits(text, sup: false)
+    table = sup ? SUP_DIGITS : SUB_DIGITS
+    text.each_char.map do |ch|
+      case ch
+      when '0'..'9' then table[ch.to_i]
+      when '+' then sup ? '⁺' : '₊'
+      when '-' then sup ? '⁻' : '₋'
+      when '=' then sup ? '⁼' : '₌'
+      when '(' then sup ? '⁽' : '₍'
+      when ')' then sup ? '⁾' : '₎'
+      end
+    end.join
+  end
+
+  def simple_script?(text)
+    text.match?(/\A[0-9+\-=()]+\z/)
+  end
+
+  # ---------- registry: files, numbers, destinations ----------
+
+  def build_registry
+    @components = [] # [{node:, stem:, label:}]
+    @numbers = {}    # node.path => "6.1" etc
+    @file_of_path = {}
+    @order_of = {}   # node.path => sequence index for sections/components
+    root = @document.root
+    chapters = root.element_children.select { |n| %w[chapter appendix].include?(n.name) }
+    raise GfmError, 'the book has no chapters or appendices' if chapters.empty?
+    sequence = 0
+    chapter_count = 0
+    appendix_count = 0
+    chapters.each do |comp|
+      stem = if comp.name == 'chapter'
+               chapter_count += 1
+               format('%02d', chapter_count)
+             else
+               appendix_count += 1
+               # The second appendix source file is a03.xml.
+               appendix_count == 2 ? 'a03' : format('a%02d', appendix_count)
+             end
+      label = comp.name == 'chapter' ? chapter_count.to_s : appendix_letter(appendix_count)
+      @components << {node: comp, stem: stem, label: label}
+      @numbers[comp.path] = label
+      @order_of[comp.path] = (sequence += 1)
+      comp.xpath('.//*').each { |n| @file_of_path[n.path] = "#{stem}.md" }
+      @file_of_path[comp.path] = "#{stem}.md"
+      number_sections(comp, label, sequence_ref = [sequence])
+      sequence = sequence_ref[0]
+      comp.xpath('.//example').each_with_index { |n, j| @numbers[n.path] = "#{label}.#{j + 1}" }
+      table_number = 0
+      comp.xpath('.//table').each do |n|
+        table_number += 1
+        @numbers[n.path] = "#{label}.#{table_number}"
+        (@table_seq ||= {})[n.path] = table_number
+      end
+      comp.xpath('.//cmavo-list[title]').each do |n|
+        table_number += 1
+        @numbers[n.path] = "#{label}.#{table_number}"
+        (@table_seq ||= {})[n.path] = table_number
+      end
+      @manifest['counts'][stem] = {
+        'sections' => comp.xpath('.//section').size,
+        'bridgeheads' => comp.xpath('.//bridgehead').size,
+        'examples' => comp.xpath('.//example').size,
+        'tables' => table_number
+      }
+    end
+    glossary = @document.at_xpath('/book/glossary')
+    glossary&.xpath('.//*')&.each { |n| @file_of_path[n.path] = 'glossary.md' }
+    @file_of_path[glossary.path] = 'glossary.md' if glossary
+
+    build_destinations
+  end
+
+  def appendix_letter(number)
+    letters = +''
+    n = number
+    while n > 0
+      n, rem = (n - 1).divmod(26)
+      letters.prepend((65 + rem).chr)
+    end
+    letters
+  end
+
+  def number_sections(parent, prefix, sequence_ref)
+    parent.xpath('./section').each_with_index do |sec, i|
+      @numbers[sec.path] = "#{prefix}.#{i + 1}"
+      @order_of[sec.path] = (sequence_ref[0] += 1)
+      number_sections(sec, @numbers[sec.path], sequence_ref)
+    end
+  end
+
+  def component_of(node)
+    @components.find { |c| c[:node].path == node.path || node.ancestors.any? { |a| a.path == c[:node].path } }
+  end
+
+  # @dest_by_id: exact source id => {file:, name:, label:, emit: bool set later}
+  # @dest_emitted: set of "file#name" that get an explicit <a name>
+  def build_destinations
+    @by_id = {}
+    @document.xpath('//*[@id]').each do |n|
+      raise GfmError, "duplicate id #{n['id']}" if @by_id.key?(n['id'])
+      @by_id[n['id']] = n
+    end
+    @dest_by_id = {}
+    @always_emit = {} # "file#name" => true
+
+    register = lambda do |id, file, name, label, always: false|
+      @dest_by_id[id] = {file: file, name: name, label: label}
+      @always_emit["#{file}##{name}"] = true if always && name
+    end
+
+    @components.each do |c|
+      comp = c[:node]
+      file = "#{c[:stem]}.md"
+      kind = comp.name == 'chapter' ? 'Chapter' : 'Appendix'
+      register.call(comp['id'], file, comp['id'].downcase, "#{kind} #{c[:label]}", always: true) if comp['id']
+      comp.at_xpath('./title')&.xpath('.//anchor')&.each do |a|
+        register.call(a['id'], file, comp['id'].downcase, "#{kind} #{c[:label]}")
+      end
+      comp.xpath('.//section').each do |sec|
+        next unless sec['id']
+        register.call(sec['id'], file, sec['id'].downcase, "Section #{@numbers[sec.path]}", always: true)
+        sec.at_xpath('./title')&.xpath('.//anchor')&.each do |a|
+          register.call(a['id'], file, sec['id'].downcase, "Section #{@numbers[sec.path]}")
+        end
+      end
+      comp.xpath('.//example').each do |ex|
+        anchor = ex.at_xpath('./title/anchor') || ex.at_xpath('./title//anchor')
+        fail_at(ex, 'example has no title anchor') unless anchor && anchor['id']
+        name = anchor['id'].downcase
+        label = "Example #{@numbers[ex.path]}"
+        register.call(anchor['id'], file, name, label, always: true)
+        register.call(ex['id'], file, name, label) if ex['id']
+      end
+      comp.xpath('.//table | .//cmavo-list[title]').each do |t|
+        seq = @table_seq[t.path]
+        name = "table-#{c[:label].downcase}-#{seq}"
+        (@table_anchor ||= {})[t.path] = name
+        @always_emit["#{file}##{name}"] = true
+        register.call(t['id'], file, name, "Table #{@numbers[t.path]}") if t['id']
+      end
+    end
+
+    # EBNF rule anchor pairs.
+    @document.xpath('//anchor').each do |a|
+      id = a['id']
+      next unless id
+      if id =~ /\Acll_bnf-(\d+)\z/ || id =~ /\Ab(\d+)\z/
+        n = Regexp.last_match(1)
+        file = file_of(a)
+        pair = a.parent.at_xpath("anchor[@id='cll_bnf-#{n}']")
+        label = pair&.[]('xreflabel') || a['xreflabel'] || "BNF rule ##{n}"
+        register.call(id, file, "cll_bnf-#{n}", label, always: true)
+      end
+    end
+
+    # All remaining ids: lowercase own name in their file.
+    @by_id.each do |id, node|
+      next if @dest_by_id.key?(id)
+      if node.name == 'glossentry' || node.ancestors.any? { |a| a.name == 'glossary' }
+        @dest_by_id[id] = {file: 'glossary.md', name: nil, label: plain(node.at_xpath('glossterm') || node)}
+      else
+        @dest_by_id[id] = {file: file_of(node), name: id.downcase,
+                           label: node['xreflabel'] || structural_label(node)}
+      end
+    end
+
+    # Which lowercase names are actually targeted by an emitted link?
+    targeted = {}
+    @document.xpath('//*[@linkend]').each do |n|
+      dest = @dest_by_id[n['linkend']]
+      targeted["#{dest[:file]}##{dest[:name]}"] = true if dest && dest[:name]
+    end
+    @emit_anchor = @always_emit.merge(targeted)
+    @emit_anchor['a03.md#status-legend'] = true
+    @emit_anchor['README.md#reading-key'] = true
+  end
+
+  def file_of(node)
+    return @file_of_path[node.path] if @file_of_path[node.path]
+    anc = node.ancestors.find { |a| @file_of_path[a.path] }
+    anc ? @file_of_path[anc.path] : 'README.md'
+  end
+
+  def structural_label(node)
+    owner = node
+    if node.name == 'anchor'
+      owner = node.ancestors.find { |a| %w[example section chapter appendix table bridgehead mediaobject].include?(a.name) } || node.parent
+    end
+    num = @numbers[owner.path]
+    prefix = {'chapter' => 'Chapter', 'section' => 'Section', 'example' => 'Example',
+              'table' => 'Table', 'appendix' => 'Appendix'}[owner.name]
+    return "#{prefix} #{num}" if prefix && num
+    return node['xreflabel'] if node['xreflabel']
+    plain(owner.at_xpath('title') || owner)
+  end
+
+  def dest_for_id(id, from_node)
+    dest = @dest_by_id[id]
+    fail_at(from_node, "unresolved linkend #{id.inspect}") unless dest
+    dest
+  end
+
+  def href_for(dest)
+    return dest[:file] unless dest[:name]
+    dest[:file] == @current_file ? "##{dest[:name]}" : "#{dest[:file]}##{dest[:name]}"
+  end
+
+  def anchor_tag(name)
+    %(<a name="#{name}"></a>)
+  end
+
+  def emit_anchor?(file, name)
+    @emit_anchor["#{file}##{name}"]
+  end
+
+  def info_field(xpath)
+    plain(@document.at_xpath("/book/info/#{xpath}"))
+  end
+
+  def book_title
+    info_field('title')
+  end
+
+  def book_version
+    info_field("releaseinfo/phrase[contains(concat(' ', normalize-space(@role), ' '), ' release-version ')]")
+  end
+
+  def running_head
+    "#{book_title} · #{book_version} · [Contents](README.md) · [Reading key](README.md#reading-key)"
+  end
+
+  def status_href
+    @current_file == 'a03.md' ? '#status-legend' : 'a03.md#status-legend'
+  end
+
+  # ---------- inline rendering ----------
+
+  LOJBAN_INLINE = %w[valsi jbophrase cmevla letteral diphthong rafsi morphology
+                     cmavo gismu pseudo-cmavo veljvo].freeze
+
+  def lang_of(node)
+    n = node
+    while n&.element?
+      return n['lang'] if n['lang']
+      n = n.parent
+    end
+    nil
+  end
+
+  def validity_prefix(node)
+    return '†' if node['valid'] == 'false' || role?(node, 'ungrammatical')
+    return '‡' if node['valid'] == 'iffy'
+    ''
+  end
+
+  # Render children as one inline string. ctx keys: in_cell, quote_depth,
+  # code_text (plain text for db math), no_wrap (inside lojban span).
+  def inline_children(node, ctx = {})
+    out = +''
+    node.children.each do |child|
+      if child.element? && %w[subscript superscript].include?(child.name)
+        out.sub!(/ \z/, '')
+      end
+      out << inline_node(child, ctx)
+    end
+    out
+  end
+
+  def inline_node(node, ctx = {})
+    in_cell = ctx[:in_cell]
+    if node.text? || node.type == Nokogiri::XML::Node::ENTITY_REF_NODE
+      text = node.text.gsub(/\s+/, ' ')
+      return text if ctx[:code_text] || ctx[:plain_text]
+      return escape_text(text, in_cell: in_cell)
+    end
+    return '' if node.comment?
+    fail_at(node, "unsupported node type in inline context") unless node.element?
+    @stats[node.name] += 1
+    name = node.name
+    return '' if name == 'indexterm' || name == 'guibutton'
+    return '' if role?(node, 'display-none')
+
+    case name
+    when 'anchor'
+      id = node['id']
+      return '' unless id
+      dest = @dest_by_id[id]
+      return '' unless dest && dest[:name]
+      # Title anchors and rule anchors are emitted with their owner.
+      owner = node.ancestors.find { |a| %w[title term bridgehead].include?(a.name) }
+      return '' if owner
+      return '' unless dest[:file] == @current_file && dest[:name] == id.downcase && emit_anchor?(dest[:file], dest[:name])
+      anchor_tag(dest[:name])
+    when 'xref'
+      dest = dest_for_id(node['linkend'], node)
+      target = @by_id[node['linkend']]
+      label = target&.[]('xreflabel') || dest[:label]
+      "[#{escape_label(label)}](#{href_for(dest)})"
+    when 'link', 'ulink'
+      label = inline_children(node, ctx).strip
+      if node['href']
+        "[#{label}](#{node['href']})"
+      else
+        dest = dest_for_id(node['linkend'], node)
+        "[#{label}](#{href_for(dest)})"
+      end
+    when 'glossterm'
+      # Authored glossterm in running text: keep text, no automatic link.
+      inline_children(node, ctx)
+    when 'quote'
+      depth = (ctx[:quote_depth] || 0) + 1
+      inner = inline_children(node, ctx.merge(quote_depth: depth))
+      depth.odd? ? "“#{inner}”" : "‘#{inner}’"
+    when 'place'
+      text = plain(node)
+      if text =~ /\A([A-Za-z])([0-9]+)\z/
+        "#{Regexp.last_match(1)}#{sub_digits(Regexp.last_match(2))}"
+      elsif node.element_children.empty?
+        ctx[:code_text] || ctx[:plain_text] ? text : escape_text(text, in_cell: in_cell)
+      else
+        inline_children(node, ctx)
+      end
+    when 'subscript', 'superscript'
+      sup = name == 'superscript'
+      text = plain(node)
+      if simple_script?(text) && node.xpath('.//subscript | .//superscript').empty?
+        sub_digits(text, sup: sup)
+      else
+        inner = inline_children(node, ctx)
+        sup ? "<sup>#{inner}</sup>" : "<sub>#{inner}</sub>"
+      end
+    when 'emphasis'
+      inner = inline_children(node, ctx)
+      role?(node, 'bold') ? "**#{inner}**" : underscore(inner)
+    when 'citetitle'
+      underscore(inline_children(node, ctx))
+    when 'filename', 'ipa'
+      code_span(inline_children(node, ctx.merge(code_text: true)).strip, in_cell: in_cell)
+    when 'dbinlinemath', 'dbmath'
+      code_span(inline_children(node, ctx.merge(code_text: true)).gsub(/\s+/, ' ').strip, in_cell: in_cell)
+    when 'mmlinlinemath', 'mmlmath', 'math'
+      tex = mathml_tex(node)
+      if name == 'math' && node.ancestors.any? { |a| a.name == 'glossary' }
+        glossary_math(node, tex)
+      else
+        recorded = "$#{tex}$"
+        @manifest['inline_math'] << recorded
+        recorded
+      end
+    when 'foreignphrase'
+      render_language_span(node, ctx)
+    when 'phrase'
+      render_phrase(node, ctx)
+    when *LOJBAN_INLINE
+      inner = inline_children(node, ctx)
+      return '' if inner.strip.empty?
+      "#{validity_prefix(node)}*#{inner.strip}*"
+    when 'jbo', 'gloss'
+      # Inline jbo/gloss outside an alignment (e.g. in a definition cell).
+      inner = inline_children(node, ctx)
+      name == 'jbo' && !inner.strip.empty? ? "*#{inner.strip}*" : inner
+    when 'para', 'simpara', 'listitem'
+      inline_children(node, ctx)
+    when 'natlang', 'comment', 'sumti', 'selbri', 'elidable', 'content', 'term',
+         'title', 'caption', 'member', 'selmaho', 'series', 'description',
+         'attitudinal-scale', 'modal-place', 'rafsi-group', 'score'
+      inline_children(node, ctx)
+    when 'inlineequation', 'informalequation', 'mathphrase'
+      inline_children(node, ctx)
+    when 'simplelist'
+      simplelist_inline(node, ctx)
+    when 'inlinemediaobject'
+      fail_at(node, 'inlinemediaobject is not used in this book')
+    when 'grammar-template', 'definition'
+      template_inline(node, ctx)
+    else
+      fail_at(node, "unsupported inline element #{name}")
+    end
+  end
+
+  def escape_label(label)
+    escape_text(label.to_s.gsub(/\s+/, ' ').strip).gsub('[', '\\[').gsub(']', '\\]')
+  end
+
+  def underscore(inner)
+    return '' if inner.empty?
+    stripped = inner.strip
+    return inner if stripped.empty?
+    # Underscore emphasis fails inside words; use HTML there.
+    if inner.match?(/[A-Za-z0-9]\z/) && inner.include?('_')
+      "<em>#{inner}</em>"
+    else
+      "_#{inner}_"
+    end
+  end
+
+  def render_language_span(node, ctx)
+    if role?(node, 'zbalermorna')
+      return zbalermorna_img(plain(node))
+    end
+    lang = node['lang'].to_s
+    inner = inline_children(node, ctx)
+    return '' if inner.strip.empty?
+    if lang == 'jbo'
+      "*#{inner.strip}*"
+    elsif lang == 'ko' || lang.start_with?('zh') || role?(node, 'hangul') || plain(node).match?(/\A[^\x00-\x7F]+\z/)
+      inner
+    elsif lang.empty? || lang == 'en'
+      inner
+    else
+      underscore(inner.strip)
+    end
+  end
+
+  def render_phrase(node, ctx)
+    roles = node['role'].to_s.split
+    inner = inline_children(node, ctx)
+    if roles.include?('zbalermorna')
+      return zbalermorna_img(plain(node))
+    end
+    if roles.include?('status-mark')
+      note = StatusLabels.describe(node['condition'], inline: true)
+      return inner unless note
+      suffix = note.also_line.empty? ? "([#{note.label_text}](#{status_href}))" :
+        "([#{note.label_text}](#{status_href}), #{note.also_line})"
+      return "#{inner.rstrip} #{suffix}"
+    end
+    return inner if roles.include?('example-label')
+    return "**#{inner.strip}**" if roles.include?('logical-vowel') || roles.include?('bold')
+    return code_span(inline_children(node, ctx.merge(code_text: true)).strip, in_cell: ctx[:in_cell]) if roles.include?('IPA') || roles.include?('X-SAMPA') || roles.include?('monospace')
+    return inner if roles.include?('math-keep') || roles.include?('math-nobreak') || roles.include?('math-compact')
+    lang = node['lang'].to_s
+    if lang == 'jbo' || roles.include?('cited-form') || roles.include?('rafsi') ||
+       roles.include?('jbo') || roles.include?('jbophrase') || roles.include?('pronunciation-jbo') || roles.include?('compound-cmavo-jbo')
+      return inner.strip.empty? ? '' : "*#{inner.strip}*"
+    end
+    return "*#{inner.strip}*" if roles.include?('selbri') == false && roles.include?('gloss')
+    return "**#{inner.strip}**" if roles.include?('selbri') || roles.include?('gloss')
+    inner
+  end
+
+  def zbalermorna_img(text)
+    str = text.to_s
+    @zbalermorna_strings << str unless @zbalermorna_strings.include?(str)
+    codes = str.each_codepoint.map { |cp| format('%04X', cp) }
+    fname = codes.join('-')
+    alt = 'Zbalermorna ' + codes.map { |c| "U+#{c}" }.join(' ')
+    %(<img src="assets/zbalermorna/#{fname}.png" height="28" alt="#{alt}">)
+  end
+
+def template_inline(node, ctx)
+  if node.at_xpath('.//link | .//xref')
+    inline_children(node, ctx)
+  else
+    code_span(plain(node), in_cell: ctx[:in_cell])
+  end
+end
+
+  def simplelist_inline(node, ctx)
+    node.xpath('./member').map { |m| inline_children(m, ctx).strip }.join(', ')
+  end
+
+  # ---------- MathML -> TeX ----------
+
+  def mathml_tex(node)
+    case node.name
+    when 'mmlmath', 'mmlinlinemath', 'math', 'mrow'
+      node.element_children.map { |e| mathml_tex(e) }.join
+    when 'mn', 'mi'
+      node.text.strip
+    when 'mo'
+      value = node.text
+      return '' if value.strip == "\u2062" || value == '&InvisibleTimes;'
+      v = value.strip
+      case v
+      when '−', '-' then ' - '
+      when '+' then ' + '
+      when '=' then ' = '
+      when '±' then ' \pm '
+      when '×' then ' \times '
+      when ',' then ','
+      when '' then ''
+      else
+        if v =~ /\A,\s*(.+)\z/
+          ",\\quad \\text{#{Regexp.last_match(1)} }"
+        elsif v.match?(/\A[A-Za-z]/)
+          "\\text{#{v} }"
+        else
+          v
+        end
+      end
+    when 'mfrac'
+      els = node.element_children
+      fail_at(node, 'mfrac needs two children') unless els.size == 2
+      "\\frac{#{mathml_tex(els[0]).strip}}{#{mathml_tex(els[1]).strip}}"
+    when 'msqrt'
+      "\\sqrt{#{node.element_children.map { |e| mathml_tex(e) }.join.strip}}"
+    when 'msup', 'msub'
+      els = node.element_children
+      fail_at(node, "#{node.name} needs two children") unless els.size == 2
+      base = mathml_tex(els[0]).strip
+      script = mathml_tex(els[1]).strip
+      op = node.name == 'msup' ? '^' : '_'
+      script.length == 1 && script.match?(/[0-9A-Za-z]/) ? "#{base}#{op}#{script}" : "#{base}#{op}{#{script}}"
+    else
+      if node.text? then node.text
+      else fail_at(node, "unsupported MathML element #{node.name}")
+      end
+    end
+  end
+
+  def glossary_math(node, _tex)
+    # Simple x<sub>1</sub>-shaped slots become Unicode; anything needing
+    # grouping stays TeX.
+    msub = node.name == 'math' ? node.at_xpath('./msub') : nil
+    if msub && node.element_children.size == 1
+      base, script = msub.element_children
+      b = plain(base)
+      s = plain(script)
+      return "#{b}#{sub_digits(s)}" if b.length == 1 && simple_script?(s)
+    end
+    tex = mathml_tex(node)
+    recorded = "$#{tex.strip}$"
+    @manifest['inline_math'] << recorded
+    recorded
+  end
+
+  # ---------- gloss tables ----------
+
+  # Cells for one ordinary jbo/gloss row, using the shared helper.
+  def gloss_cells(row_node, kind)
+    copy = row_node.dup
+    holder = Nokogiri::XML::Node.new('holder', row_node.document)
+    holder.add_child(copy)
+    tr = table_row_by_words(copy)
+    tr.element_children.map do |td|
+      cell_text = inline_children(td, {in_cell: true, gloss_kind: kind})
+      cell_text = cell_text.gsub("\u00A0", ' ').gsub(/\s+/, ' ').strip
+      if kind == 'jbo'
+        cell_text.empty? ? '' : "*#{cell_text}*"
+      else
+        cell_text
+      end
+    end
+  end
+
+  def continuation?(row_node)
+    row_node.text.gsub(/\s+/, ' ').strip.start_with?('…')
+  end
+
+  def itemized_cells(row_node, kind)
+    cells = []
+    surplus_comments = []
+    row_node.element_children.each do |child|
+      case child.name
+      when 'sumti', 'cmavo'
+        inner = inline_children(child, {in_cell: true}).strip
+        cells << (kind == 'jbo' ? (inner.empty? ? '' : "*#{inner}*") : inner)
+      when 'selbri'
+        inner = inline_children(child, {in_cell: true}).strip
+        cells << (kind == 'jbo' ? (inner.empty? ? '' : "***#{inner}***") : inner)
+      when 'elidable'
+        inner = inline_children(child, {in_cell: true}).strip
+        if kind == 'jbo'
+          cells << if inner.empty?
+                     '-'
+                   elsif child['elidable'] == 'false'
+                     "*#{inner}*"
+                   else
+                     "*[#{inner}]*"
+                   end
+        else
+          cells << (inner.empty? ? '-' : inner)
+        end
+      when 'comment'
+        inner = inline_children(child, {in_cell: true}).strip
+        cells << (inner.empty? ? '' : "_#{inner}_")
+      else
+        fail_at(child, "unsupported itemized gloss child #{child.name}")
+      end
+    end
+    # Bare text between itemized children is formatting whitespace.
+    [cells, surplus_comments]
+  end
+
+  def padded_table(rows, empty_header: false)
+    width = rows.map(&:size).max || 0
+    rows = rows.map { |r| r + [''] * (width - r.size) }
+    header = empty_header ? ([''] * width) : rows.first
+    body = empty_header ? rows : rows[1..]
+    all = [header] + body
+    widths = (0...width).map do |i|
+      [3, *all.map { |r| display_width(r[i].to_s) }].max
+    end
+    fmt = lambda do |cells|
+      '|' + cells.each_with_index.map { |c, i| " #{c}#{' ' * (widths[i] - display_width(c.to_s))} " }.join('|') + '|'
+    end
+    lines = [fmt.call(header), '|' + widths.map { |w| " #{'-' * w} " }.join('|') + '|']
+    body.each { |r| lines << fmt.call(r) }
+    lines.join("\n")
+  end
+
+  def plain_table(header, body_rows)
+    width = ([header] + body_rows).map(&:size).max || 0
+    pad = ->(r) { r + [''] * (width - r.size) }
+    fmt = ->(cells) { '|' + pad.call(cells).map { |c| " #{c} " }.join('|') + '|' }
+    lines = [fmt.call(header), '|' + ([' --- '] * width).join('|') + '|']
+    body_rows.each { |r| lines << fmt.call(r) }
+    lines.join("\n")
+  end
+
+  # One alignment: {jbo: [rows], gloss: [rows], itemized:, validity:,
+  #                 surplus: [remarks]}
+  def render_alignment(al)
+    blocks = []
+    blocks << (al[:validity] == 'false' ? '**[invalid here]**' : '**[iffy]**') if al[:validity]
+    if al[:gloss].empty?
+      al[:jbo].each do |row|
+        if al[:itemized]
+          line = row.reject(&:empty?).join(' ')
+          blocks << line unless line.strip.empty?
+        else
+          inner = row.map { |c| c.sub(/\A\*/, '').sub(/\*\z/, '') }.reject(&:empty?).join(' ')
+          blocks << "*#{inner}*" unless inner.empty?
+        end
+      end
+    else
+      rows = al[:jbo] + al[:gloss]
+      table = padded_table(rows, empty_header: al[:itemized])
+      blocks << table
+      @manifest['alignments'] << {
+        'file' => @current_file,
+        'first_row' => table.lines.first.chomp,
+        'width' => rows.map(&:size).max
+      }
+    end
+    al[:surplus].each { |s| blocks << "_#{s}_" }
+    blocks
+  end
+
+  # Render an interlinear-gloss(-itemized) element into blocks. Continuation
+  # joins are resolved against @pending_alignment; call flush_gloss before
+  # any intervening side material.
+  def flush_gloss(blocks)
+    return unless @pending_alignment
+    blocks.concat(render_alignment(@pending_alignment))
+    @pending_alignment = nil
+  end
+
+  def render_gloss_group(node, blocks)
+    itemized = node.name == 'interlinear-gloss-itemized'
+    children = node.element_children
+    i = 0
+    while i < children.size
+      child = children[i]
+      case child.name
+      when 'jbo', 'jbophrase'
+        jbo_rows = []
+        validity = nil
+        cont = false
+        while i < children.size && %w[jbo jbophrase].include?(children[i].name)
+          r = children[i]
+          cont ||= continuation?(r)
+          validity ||= (r['valid'] if %w[false iffy].include?(r['valid']))
+          validity ||= 'false' if role?(r, 'ungrammatical')
+          if itemized
+            cells, = itemized_cells(r, 'jbo')
+            jbo_rows << cells
+          elsif r.name == 'jbophrase'
+            jbo_rows << [:phrase, r]
+          else
+            jbo_rows << gloss_cells(r, 'jbo')
+          end
+          i += 1
+        end
+        gloss_rows = []
+        surplus = []
+        while i < children.size && children[i].name == 'gloss'
+          g = children[i]
+          cont ||= continuation?(g)
+          if itemized
+            if g.element_children.any?
+              cells, = itemized_cells(g, 'gloss')
+            else
+              cells = gloss_cells(g, 'gloss')
+            end
+            width = jbo_rows.map { |r| r[0].is_a?(Symbol) ? 0 : r.size }.max || 0
+            if cells.size > width
+              extra = cells[width..]
+              extra_cells = g.element_children[width..] || []
+              if extra_cells.all? { |c| c.name == 'comment' }
+                surplus.concat(extra.map { |c| c.gsub(/\A_|_\z/, '') }.reject(&:empty?))
+                cells = cells[0, width]
+              else
+                fail_at(g, "itemized gloss row has #{cells.size} cells for #{width} Lojban cells")
+              end
+            elsif cells.size < width
+              fail_at(g, "itemized gloss row has #{cells.size} cells for #{width} Lojban cells")
+            end
+            gloss_rows << cells
+          else
+            gloss_rows << gloss_cells(g, 'gloss')
+          end
+          i += 1
+        end
+        if jbo_rows.any? { |r| r[0].is_a?(Symbol) }
+          # Unglossed jbophrase lines.
+          flush_gloss(blocks)
+          jbo_rows.each do |kind, rnode|
+            inner = inline_children(rnode, {}).strip
+            blocks << "#{validity_prefix(rnode)}*#{inner}*" unless inner.empty?
+          end
+        else
+          unless gloss_rows.empty?
+            jbo_rows.each do |jr|
+              gloss_rows.each do |gr|
+                fail_at(node, "gloss width mismatch: #{gr.size} gloss cells for #{jr.size} Lojban cells") if gr.size != jr.size
+              end
+            end
+          end
+          alignment = {jbo: jbo_rows, gloss: gloss_rows, itemized: itemized,
+                       validity: validity, surplus: surplus}
+          if cont && @pending_alignment && @pending_alignment[:itemized] == itemized
+            jbo_rows.each_with_index do |row, k|
+              if @pending_alignment[:jbo][k]
+                @pending_alignment[:jbo][k] += row
+              else
+                @pending_alignment[:jbo] << row
+              end
+            end
+            gloss_rows.each_with_index do |row, k|
+              if @pending_alignment[:gloss][k]
+                @pending_alignment[:gloss][k] += row
+              else
+                @pending_alignment[:gloss] << row
+              end
+            end
+            @pending_alignment[:surplus].concat(surplus)
+            @pending_alignment[:validity] ||= validity
+          else
+            flush_gloss(blocks)
+            @pending_alignment = alignment
+          end
+        end
+      when 'natlang'
+        flush_gloss(blocks)
+        text = inline_children(child, {}).strip
+        blocks << "> #{text}" unless text.empty?
+        i += 1
+      when 'dbmath'
+        flush_gloss(blocks)
+        blocks << code_span(inline_children(child, {code_text: true}).gsub(/\s+/, ' ').strip)
+        i += 1
+      when 'mmlmath'
+        flush_gloss(blocks)
+        blocks << fence('math', mathml_tex(child).strip)
+        i += 1
+      when 'para'
+        flush_gloss(blocks)
+        blocks.concat(render_para(child))
+        i += 1
+      when 'comment'
+        flush_gloss(blocks)
+        text = inline_children(child, {}).strip
+        blocks << "_#{text}_" unless text.empty?
+        i += 1
+      else
+        fail_at(child, "unsupported interlinear gloss child #{child.name}")
+      end
+    end
+  end
+
+  # ---------- block rendering ----------
+
+  def clean_inline(str)
+    str.gsub(/[ \t]+/, ' ').strip
+  end
+
+  def render_para(node, ctx = {})
+    return [] if role?(node, 'display-none')
+    roles = node['role'].to_s.split
+    if roles.include?('status-note')
+      body = clean_inline(inline_children(node, ctx))
+      note = StatusLabels.describe(node['condition'])
+      line = if note
+               prefix = "**[#{note.label_text}](#{status_href})**"
+               prefix += note.also_line.empty? ? ' ' : " (#{note.also_line}) "
+               "> #{prefix}#{body}"
+             else
+               warn "bare status note without a status condition (#{@current_file} line #{node.line})"
+               "> **Rule status** #{body}"
+             end
+      return body.empty? ? [] : [line]
+    end
+    # Split around embedded blocks.
+    blocks = []
+    buf = +''
+    flush = lambda do
+      text = clean_inline(buf)
+      blocks << protect_line_start(text) unless text.empty?
+      buf = +''
+    end
+    node.children.each do |child|
+      if child.element? && BLOCK_CHILDREN.include?(child.name) &&
+         !(child.name == 'simplelist' && child['type'] == 'inline') &&
+         !(child.name == 'grammar-template' || child.name == 'definition')
+        flush.call
+        blocks.concat(render_block(child, ctx))
+      elsif child.element? && %w[grammar-template definition].include?(child.name)
+        flush.call
+        blocks.concat(render_block(child, ctx))
+      else
+        buf << inline_node(child, ctx)
+      end
+    end
+    flush.call
+    if blocks.empty? && (roles & %w[allowbreaks twocolumn indent noindent]).any?
+      return []
+    end
+    blocks
+  end
+
+  def render_blocks(node, ctx = {}, except: [])
+    blocks = []
+    node.element_children.each do |child|
+      next if except.include?(child.name)
+      blocks.concat(render_block(child, ctx))
+    end
+    flush_gloss(blocks)
+    blocks
+  end
+
+  def maybe_block_anchor(node, blocks)
+    id = node['id']
+    return blocks unless id && !@structural_anchor_done&.include?(node.path)
+    dest = @dest_by_id[id]
+    return blocks unless dest && dest[:name] && dest[:name] == id.downcase
+    return blocks unless emit_anchor?(dest[:file], dest[:name])
+    return blocks if %w[chapter appendix section example mediaobject].include?(node.name)
+    [anchor_tag(dest[:name])] + blocks
+  end
+
+  def render_block(node, ctx = {})
+    return [] if node.comment? || node.text?
+    @stats[node.name] += 1
+    blocks = render_block_inner(node, ctx)
+    maybe_block_anchor(node, blocks)
+  end
+
+  def render_block_inner(node, ctx = {})
+    case node.name
+    when 'para', 'simpara'
+      render_para(node, ctx)
+    when 'title', 'indexterm', 'anchor', 'guibutton', 'colgroup'
+      []
+    when 'section'
+      render_section(node, ctx)
+    when 'bridgehead'
+      render_bridgehead(node, ctx)
+    when 'example'
+      render_example(node, ctx)
+    when 'interlinear-gloss', 'interlinear-gloss-itemized'
+      blocks = []
+      render_gloss_group(node, blocks)
+      blocks
+    when 'pronunciation', 'compound-cmavo', 'lojbanization', 'lujvo-making'
+      render_example_family(node, ctx)
+    when 'mediaobject'
+      render_media(node)
+    when 'itemizedlist', 'orderedlist'
+      [render_list(node, ctx)]
+    when 'variablelist'
+      render_variablelist(node, ctx)
+    when 'simplelist'
+      render_simplelist(node, ctx)
+    when 'informaltable', 'table'
+      render_table(node, ctx)
+    when 'cmavo-list'
+      render_cmavo_list(node, ctx)
+    when 'blockquote'
+      inner = render_blocks(node, ctx)
+      inner.map { |b| b.lines.map { |l| l.chomp.empty? ? '>' : "> #{l.chomp}" }.join("\n") }
+    when 'definition'
+      body = clean_inline(inline_children(node, ctx))
+      return [] if body.empty?
+      ctx[:in_cell] ? [body] : ["> **Definition** #{body}"]
+    when 'grammar-template'
+      render_template(node, ctx)
+    when 'dbmath'
+      [code_span(inline_children(node, ctx.merge(code_text: true)).gsub(/\s+/, ' ').strip, in_cell: ctx[:in_cell])]
+    when 'mmlmath'
+      [fence('math', mathml_tex(node).strip)]
+    when 'literallayout'
+      text = node.text
+      lines = text.lines.map(&:chomp)
+      lines.shift while lines.first && lines.first.strip.empty?
+      lines.pop while lines.last && lines.last.strip.empty?
+      indent = lines.reject { |l| l.strip.empty? }.map { |l| l[/\A */].length }.min || 0
+      [fence('text', lines.map { |l| l[indent..] || '' }.join("\n"))]
+    when 'jbophrase'
+      inner = clean_inline(inline_children(node, ctx))
+      inner.empty? ? [] : ["#{validity_prefix(node)}*#{inner}*"]
+    when 'jbo'
+      inner = clean_inline(inline_children(node, ctx))
+      inner.empty? ? [] : ["*#{inner}*"]
+    when 'natlang'
+      text = clean_inline(inline_children(node, ctx))
+      text.empty? ? [] : ["> #{text}"]
+    when *LOJBAN_INLINE, 'phrase', 'foreignphrase', 'emphasis', 'quote', 'xref', 'link',
+         'glossterm', 'filename', 'citetitle', 'place', 'dbinlinemath', 'mmlinlinemath', 'math'
+      text = clean_inline(inline_node(node, ctx))
+      text.empty? ? [] : [protect_line_start(text)]
+    else
+      fail_at(node, "unsupported block element #{node.name}")
+    end
+  end
+
+  def render_template(node, ctx)
+    # A template with links keeps its inline markup; a literal template
+    # becomes a code span. In cells and members there is no added label.
+    list = node.at_xpath('./itemizedlist | ./orderedlist')
+    if list && !ctx[:in_cell]
+      lines = ['> **Pattern**']
+      list.xpath('./listitem').each do |li|
+        lines << "> - #{code_span(plain(li))}"
+      end
+      return [lines.join("\n")]
+    end
+    has_link = !node.at_xpath('.//link | .//xref').nil?
+    if has_link
+      body = clean_inline(inline_children(node, ctx))
+      return [] if body.empty?
+      return [body] if ctx[:in_cell]
+      ["> **Pattern** #{body}"]
+    else
+      raw = plain(node)
+      return [] if raw.empty?
+      if ctx[:in_cell]
+        [code_span(raw, in_cell: true)]
+      else
+        ["> **Pattern** #{code_span(raw)}"]
+      end
+    end
+  end
+
+  def heading_level_for_section(node)
+    depth = node.ancestors.count { |a| a.name == 'section' }
+    depth + 2
+  end
+
+  def visible_title(node)
+    title = node.at_xpath('./title')
+    return '' unless title
+    copy = title.dup
+    copy.xpath('.//anchor | .//indexterm').remove
+    clean_inline(inline_children(copy, {}))
+  end
+
+  def render_section(node, ctx)
+    blocks = []
+    level = heading_level_for_section(node)
+    name = node['id']&.downcase
+    blocks << anchor_tag(name) if name
+    blocks << "#{'#' * level} #{@numbers[node.path]}. #{visible_title(node)}"
+    node.element_children.each do |child|
+      next if child.name == 'title'
+      blocks.concat(render_block(child, ctx))
+    end
+    flush_gloss(blocks)
+    blocks
+  end
+
+  def render_bridgehead(node, ctx)
+    blocks = []
+    level = heading_level_for_section(node.parent) + 1
+    level = 3 if node.parent.nil? || node.parent.name != 'section'
+    anchor = node.at_xpath('./anchor')
+    name = node['id']&.downcase || anchor&.[]('id')&.downcase
+    blocks << anchor_tag(name) if name && emit_anchor?(@current_file, name)
+    copy = node.dup
+    copy.xpath('./anchor').remove
+    text = clean_inline(inline_children(copy, ctx))
+    blocks << "#{'#' * level} #{text}"
+    blocks
+  end
+
+  def render_list(node, ctx)
+    ordered = node.name == 'orderedlist'
+    items = node.xpath('./listitem')
+    lines = []
+    items.each_with_index do |li, idx|
+      marker = ordered ? "#{idx + 1}. " : '- '
+      item_blocks = []
+      li.element_children.each { |c| item_blocks.concat(render_block(c, ctx)) }
+      if li.element_children.empty?
+        text = clean_inline(inline_children(li, ctx))
+        item_blocks = [text] unless text.empty?
+      end
+      indent = ' ' * marker.length
+      if item_blocks.empty?
+        lines << marker.rstrip
+      else
+        first = item_blocks.first
+        first_lines = first.lines.map(&:chomp)
+        lines << "#{marker}#{first_lines.first}"
+        first_lines[1..].each { |l| lines << "#{indent}#{l}" }
+        item_blocks[1..].each do |b|
+          lines << ''
+          b.lines.each { |l| lines << "#{indent}#{l.chomp}" }
+        end
+      end
+    end
+    lines.join("\n")
+  end
+
+  def render_simplelist(node, ctx)
+    members = node.xpath('./member')
+    if node['type'] == 'inline'
+      text = members.map { |m| clean_inline(inline_children(m, ctx)) }.join(', ')
+      return text.empty? ? [] : [text]
+    end
+    if ctx[:in_cell]
+      return [members.map { |m| clean_inline(inline_children(m, ctx.merge(in_cell: true))) }.join('<br>')]
+    end
+    columns = [node['columns'].to_i, 1].max
+    if columns == 1
+      return [members.map { |m| "- #{clean_inline(inline_children(m, ctx))}" }.join("\n")]
+    end
+    rows_count = (members.size.to_f / columns).ceil
+    grid = Array.new(rows_count) { Array.new(columns, '') }
+    members.each_with_index do |m, i|
+      x, y = node['type'] == 'horiz' ? [i % columns, i / columns] : [i / rows_count, i % rows_count]
+      grid[y][x] = clean_inline(inline_children(m, ctx.merge(in_cell: true)))
+    end
+    [plain_table(Array.new(columns, ''), grid)]
+  end
+
+  def render_media(node)
+    image = node.at_xpath('./imageobject/imagedata')
+    fail_at(node, 'mediaobject without imagedata') unless image
+    fileref = image['fileref']
+    alt = plain(node.at_xpath('./textobject'))
+    if fileref.end_with?('chapter-2-diagram.svg.png')
+      phrase = node.at_xpath('./textobject/phrase')
+      lines = phrase.text.lines.map { |l| l.chomp.gsub(/\s+\z/, '') }
+      lines.shift while lines.first && lines.first.strip.empty?
+      lines.pop while lines.last && lines.last.strip.empty?
+      indent = lines.reject { |l| l.strip.empty? }.map { |l| l[/\A */].length }.min || 0
+      return [fence('text', lines.map { |l| (l[indent..] || '').sub(/ +\z/, '') }.join("\n"))]
+    end
+    @media_files << fileref unless @media_files.include?(fileref)
+    anchor = ''
+    id = node['id']
+    if id && emit_anchor?(@current_file, id.downcase)
+      anchor = anchor_tag(id.downcase)
+    end
+    ["#{anchor}![#{escape_label(alt)}](#{fileref})"]
+  end
+
+  # ---------- examples ----------
+
+  def render_example(node, ctx)
+    flush = []
+    blocks = []
+    anchor = node.at_xpath('./title/anchor') || node.at_xpath('./title//anchor')
+    name = anchor['id'].downcase
+    blocks << "**Example #{@numbers[node.path]}** #{anchor_tag(name)}"
+    title = node.at_xpath('./title')
+    if title
+      copy = title.dup
+      copy.xpath('.//anchor | .//indexterm').remove
+      visible = clean_inline(inline_children(copy, ctx))
+      blocks << visible unless visible.empty?
+    end
+    saved = @pending_alignment
+    @pending_alignment = nil
+    node.element_children.each do |child|
+      next if child.name == 'title'
+      blocks.concat(render_block(child, ctx))
+    end
+    flush_gloss(blocks)
+    @pending_alignment = saved
+    blocks
+  end
+
+  def render_example_family(node, ctx)
+    blocks = []
+    case node.name
+    when 'pronunciation'
+      node.element_children.each do |child|
+        case child.name
+        when 'jbo'
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << "*#{inner}*" unless inner.empty?
+        when 'ipa'
+          blocks << code_span(inline_children(child, ctx.merge(code_text: true)).strip)
+        when 'comment'
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << "_#{inner}_" unless inner.empty?
+        when 'natlang'
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << "> #{inner}" unless inner.empty?
+        else
+          blocks.concat(render_block(child, ctx))
+        end
+      end
+    when 'compound-cmavo'
+      node.element_children.each do |child|
+        fail_at(child, "unsupported compound-cmavo child #{child.name}") unless child.name == 'jbo'
+        inner = clean_inline(inline_children(child, ctx))
+        blocks << "*#{inner}*" unless inner.empty?
+      end
+    when 'lojbanization'
+      node.element_children.each do |child|
+        case child.name
+        when 'natlang'
+          inner = lojbanization_line(child, ctx)
+          blocks << "> #{inner}" unless inner.strip.empty?
+        when 'jbo'
+          inner = lojbanization_line(child, ctx, lojban: true)
+          blocks << inner unless inner.strip.empty?
+        else
+          blocks.concat(render_block(child, ctx))
+        end
+      end
+    when 'lujvo-making'
+      node.element_children.each do |child|
+        case child.name
+        when 'jbo'
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << "*#{inner}*" unless inner.empty?
+        when 'veljvo'
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << "from *#{inner}*" unless inner.empty?
+        when 'gloss'
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << "**#{inner}**" unless inner.empty?
+        when 'natlang'
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << "> #{inner}" unless inner.empty?
+        when 'rafsi'
+          inner = clean_inline(inline_children(child, ctx))
+          blocks << "*#{inner}*" unless inner.empty?
+        when 'score'
+          inner = child.at_xpath('./dbinlinemath') ?
+            inline_children(child.at_xpath('./dbinlinemath'), ctx.merge(code_text: true)) :
+            inline_children(child, ctx.merge(code_text: true))
+          blocks << code_span(inner.gsub(/\s+/, ' ').strip)
+        else
+          blocks.concat(render_block(child, ctx))
+        end
+      end
+    end
+    blocks
+  end
+
+  # Lojbanization lines keep embedded comments outside the language span.
+  def lojbanization_line(node, ctx, lojban: false)
+    parts = []
+    node.children.each do |child|
+      if child.element? && child.name == 'comment'
+        inner = clean_inline(inline_children(child, ctx))
+        parts << "_#{inner}_" unless inner.empty?
+      else
+        parts << inline_node(child, ctx)
+      end
+    end
+    joined = parts.join.gsub(/\s+/, ' ').strip
+    return joined unless lojban
+    # Wrap the leading language run (up to the first comment) in italics.
+    if joined =~ /\A(\S.*?)( _(.*)\z)/
+      "*#{Regexp.last_match(1)}* _#{Regexp.last_match(3)}"
+    elsif joined.empty?
+      joined
+    else
+      "*#{joined}*"
+    end
+  end
+
+  # ---------- tables ----------
+
+  def render_cell(cell)
+    inner_ctx = {in_cell: true}
+    parts = []
+    lang = cell['lang']
+    cell.element_children.each do |child|
+      case child.name
+      when 'para', 'simpara'
+        parts << clean_inline(inline_children(child, inner_ctx))
+      when 'simplelist'
+        parts << child.xpath('./member').map { |m| clean_inline(inline_children(m, inner_ctx)) }.join('<br>')
+      when 'foreignphrase'
+        parts << render_language_span(child, inner_ctx)
+      else
+        rendered = render_block(child, inner_ctx)
+        parts.concat(rendered.map { |b| b.gsub(/\n+/, '<br>') })
+      end
+    end
+    if cell.element_children.empty? || (parts.empty? || parts.all?(&:empty?))
+      text = clean_inline(inline_children(cell, inner_ctx))
+      parts = [text]
+    end
+    result = parts.reject { |p| p.nil? }.join('<br>')
+    result = "*#{result}*" if lang == 'jbo' && !result.empty? && !result.start_with?('*', '<img')
+    result
+  end
+
+  def table_rows(node)
+    rows = []
+    header = nil
+    add = lambda do |tr, is_header|
+      cells = []
+      x = 0
+      width_hint = tr.element_children.sum { |c| c['colspan'].to_s == '0' ? 1 : [c['colspan'].to_i, 1].max }
+      tr.element_children.each do |cell|
+        fail_at(cell, 'rowspan is not used in this book') if cell['rowspan'].to_i > 1
+        span = cell['colspan'].to_s == '0' ? 0 : [cell['colspan'].to_i, 1].max
+        content = render_cell(cell)
+        if span.zero?
+          cells << content
+          cells << '' # at least one following covered position; width fixup below
+          x += 2
+        else
+          cells << content
+          (span - 1).times { cells << '' }
+          x += span
+        end
+      end
+      is_header ? (header = cells) : (rows << cells)
+    end
+    node.xpath('./thead/tr').each { |tr| add.call(tr, true) }
+    body_rows = node.xpath('./tr | ./tbody/tr | ./tfoot/tr')
+    # A leading row holding one colspan="0" language label is the header.
+    first = body_rows.first
+    if header.nil? && first && first.element_children.size == 1 &&
+       first.element_children.first['colspan'].to_s == '0'
+      add.call(first, true)
+      body_rows = body_rows[1..]
+    end
+    body_rows.each { |tr| add.call(tr, false) }
+    width = ([header].compact + rows).map(&:size).max || 0
+    # colspan="0" spans to the table edge: covered cells are already empty
+    # and short rows are padded to the common width by plain_table.
+    header ||= Array.new(width, '')
+    [header, rows]
+  end
+
+  def render_table(node, ctx)
+    # Section 1.7 picture captions: flatten the outer table.
+    section = node.ancestors.find { |a| a.name == 'section' }
+    if section && section['id'] == 'section-captions'
+      blocks = []
+      node.xpath('./tr | ./tbody/tr').each do |tr|
+        cells = tr.element_children
+        next if cells.size < 2
+        label = clean_inline(inline_children(cells[0], ctx))
+        blocks << "**#{label}**"
+        cells[1].element_children.each do |child|
+          if child.name == 'para'
+            blocks.concat(render_para(child, ctx))
+          else
+            blocks.concat(render_block(child, ctx))
+          end
+        end
+        flush_gloss(blocks)
+      end
+      return blocks
+    end
+    # A table whose cells hold cmavo lists (section 18.2): one combined list.
+    if !node.at_xpath('.//cmavo-list').nil?
+      lists = node.xpath('.//cmavo-list')
+      if lists.size >= 1 && node.xpath('.//example').empty?
+        combined_rows = []
+        header = nil
+        lists.each do |list|
+          h, r = cmavo_rows(list)
+          header ||= h
+          fail_at(list, 'nested cmavo lists have different columns') unless h == header
+          combined_rows.concat(r)
+        end
+        return [plain_table(header, combined_rows)]
+      end
+    end
+    blocks = []
+    if node.name == 'table'
+      caption = node.at_xpath('./caption')
+      title = node.at_xpath('./title')
+      caption_text = clean_inline(inline_children(caption || title, ctx)) if caption || title
+      num = @numbers[node.path]
+      anchor = @table_anchor[node.path]
+      label = +"**Table #{num}.**"
+      label << " #{caption_text}" if caption_text && !caption_text.empty?
+      label << " #{anchor_tag(anchor)}"
+      blocks << label
+    end
+    header, rows = table_rows(node)
+    blocks << plain_table(header, rows)
+    blocks
+  end
+
+  CMAVO_HEADINGS = {
+    'cmavo' => 'cmavo', 'pseudo-cmavo' => 'cmavo', 'selmaho' => "selma'o",
+    'series' => 'series', 'gismu' => 'gismu', 'rafsi' => 'rafsi', 'rafsi-group' => 'rafsi'
+  }.freeze
+
+  def cmavo_heading(child)
+    case child.name
+    when 'description'
+      role = child['role'].to_s.split.first
+      {'direction' => 'direction', 'movement' => 'movement',
+       'place-structure' => 'place structure'}[role] || 'meaning'
+    when 'attitudinal-scale'
+      child['point'].to_s
+    when 'modal-place'
+      child['se'] ? child['se'].to_s : 'plain'
+    else
+      CMAVO_HEADINGS.fetch(child.name) { fail_at(child, "unsupported cmavo entry child #{child.name}") }
+    end
+  end
+
+  def cmavo_cell(child)
+    case child.name
+    when 'cmavo', 'pseudo-cmavo', 'gismu', 'rafsi', 'rafsi-group'
+      inner = clean_inline(inline_children(child, {in_cell: true}))
+      inner.empty? ? '' : "*#{inner}*"
+    when 'selmaho'
+      plain(child)
+    else
+      clean_inline(inline_children(child, {in_cell: true}))
+    end
+  end
+
+  # Returns [header, rows, long_paragraphs].
+  def cmavo_rows(node)
+    head = node.at_xpath('./cmavo-list-head')
+    entries = node.xpath('./cmavo-entry')
+    long_paras = []
+    data_entries = []
+    entries.each do |entry|
+      kids = entry.element_children
+      if kids.size == 1 && kids[0].name == 'description' && role?(kids[0], 'long')
+        long_paras << clean_inline(inline_children(kids[0], {}))
+      else
+        data_entries << entry
+      end
+    end
+    if head
+      header = head.element_children.map { |td| clean_inline(inline_children(td, {in_cell: true})) }
+      rows = data_entries.map do |entry|
+        entry.element_children.map { |c| cmavo_cell(c) }
+      end
+      return [header, rows, long_paras]
+    end
+    # Column identity = heading + occurrence within the row.
+    per_entry = data_entries.map do |entry|
+      counts = Hash.new(0)
+      entry.element_children.map do |child|
+        h = cmavo_heading(child)
+        counts[h] += 1
+        {heading: h, occ: counts[h], value: cmavo_cell(child)}
+      end
+    end
+    max_occ = Hash.new(0)
+    per_entry.each { |row| row.each { |c| max_occ[c[:heading]] = [max_occ[c[:heading]], c[:occ]].max } }
+    columns = [] # [{heading:, occ:, label:}]
+    scale_order = %w[sai cu'i nai]
+    per_entry.each do |row|
+      row.each do |c|
+        key = [c[:heading], c[:occ]]
+        next if columns.any? { |col| [col[:heading], col[:occ]] == key }
+        col = {heading: c[:heading], occ: c[:occ]}
+        # Insert missing scale points in sai, cu'i, nai order.
+        if scale_order.include?(c[:heading])
+          pos = columns.rindex { |col2| scale_order.include?(col2[:heading]) }
+          ins = columns.index { |col2| scale_order.include?(col2[:heading]) && scale_order.index(col2[:heading]) > scale_order.index(c[:heading]) }
+          if ins then columns.insert(ins, col)
+          elsif pos then columns.insert(pos + 1, col)
+          else columns << col
+          end
+        else
+          columns << col
+        end
+      end
+    end
+    columns.each do |col|
+      col[:label] = max_occ[col[:heading]] > 1 ? "#{col[:heading]} #{col[:occ]}" : col[:heading]
+    end
+    header = columns.map { |c| c[:label] }
+    rows = per_entry.map do |row|
+      values = {}
+      row.each { |c| values[[c[:heading], c[:occ]]] = c[:value] }
+      columns.map { |col| values[[col[:heading], col[:occ]]] || '' }
+    end
+    [header, rows, long_paras]
+  end
+
+  def render_cmavo_list(node, ctx)
+    blocks = []
+    title = node.at_xpath('./title')
+    if title
+      num = @numbers[node.path]
+      anchor = @table_anchor[node.path]
+      caption_text = clean_inline(inline_children(title, ctx))
+      label = +"**Table #{num}.**"
+      label << " #{caption_text}" unless caption_text.empty?
+      label << " #{anchor_tag(anchor)}"
+      blocks << label
+    end
+    header, rows, long_paras = cmavo_rows(node)
+    blocks << plain_table(header, rows)
+    long_paras.each { |p| blocks << p unless p.empty? }
+    blocks
+  end
+
+  # ---------- variable lists, PEG, EBNF, cross-reference ----------
+
+  def under_section?(node, id)
+    node.ancestors.any? { |a| a.name == 'section' && a['id'] == id }
+  end
+
+  def render_variablelist(node, ctx)
+    return render_cross_reference(node) if under_section?(node, 'section-cross-reference')
+    return render_peg_list(node) if under_section?(node, 'section-peg-grammar')
+    return render_ebnf_list(node) if under_section?(node, 'section-EBNF')
+    blocks = []
+    node.xpath('./varlistentry').each do |entry|
+      term = entry.at_xpath('./term')
+      term_text = clean_inline(inline_children(term, ctx)) if term
+      blocks << "**#{term_text}**" if term_text && !term_text.empty?
+      listitem = entry.at_xpath('./listitem')
+      if listitem
+        listitem.element_children.each { |c| blocks.concat(render_block(c, ctx)) }
+        if listitem.element_children.empty?
+          text = clean_inline(inline_children(listitem, ctx))
+          blocks << protect_line_start(text) unless text.empty?
+        end
+      end
+    end
+    blocks
+  end
+
+  def render_peg_list(node)
+    rules = node.xpath('./varlistentry').map do |entry|
+      term = plain(entry.at_xpath('./term'))
+      para = entry.at_xpath('./listitem/para') || entry.at_xpath('./listitem')
+      directive = nil
+      body_parts = []
+      para.children.each do |child|
+        if child.element? && child.name == 'emphasis' && plain(child).start_with?('#:')
+          directive = plain(child)
+        elsif child.text?
+          body_parts << child.text.gsub(/\s+/, ' ')
+        elsif child.element?
+          body_parts << plain(child)
+        end
+      end
+      body = body_parts.join.gsub(/\s+/, ' ').strip
+      {rule: "#{term} #{body}".strip, directive: directive}
+    end
+    blocks = []
+    run = []
+    flush = lambda do
+      blocks << fence('text', run.join("\n")) unless run.empty?
+      run = []
+    end
+    rules.each do |r|
+      if r[:directive]
+        flush.call
+        blocks << "#{code_span(r[:rule])} _#{r[:directive]}_"
+      else
+        run << r[:rule]
+      end
+    end
+    flush.call
+    blocks
+  end
+
+  def parse_ebnf_rules
+    return @ebnf_rules if @ebnf_rules
+    section = @document.at_xpath("//section[@id='section-EBNF']")
+    fail_at(section, 'EBNF section missing') unless section
+    @ebnf_rules = section.xpath('.//varlistentry').map do |entry|
+      term = entry.at_xpath('./term')
+      body_node = entry.at_xpath('./listitem')
+      sub = term.at_xpath('./subscript')
+      num = sub ? plain(sub) : nil
+      term_copy = term.dup
+      term_copy.xpath('.//anchor | .//subscript').remove
+      name = plain(term_copy).sub(/\s*=\z/, '').strip
+      body = plain(body_node)
+      {name: name, num: num, body: body, entry: entry}
+    end
+  end
+
+  def render_ebnf_list(node)
+    blocks = []
+    node.xpath('./varlistentry').each do |entry|
+      rule = parse_ebnf_rules.find { |r| r[:entry].path == entry.path }
+      fail_at(entry, 'unparsed EBNF entry') unless rule
+      if rule[:num]
+        blocks << "**Rule #{rule[:num]}** #{anchor_tag("cll_bnf-#{rule[:num]}")} #{code_span("#{rule[:name]} = #{rule[:body]}")}"
+      else
+        blocks << "#{code_span("#{rule[:name]} =")} “#{rule[:body]}”"
+      end
+    end
+    blocks
+  end
+
+  def render_cross_reference(node)
+    rules = parse_ebnf_rules
+    numbered = rules.select { |r| r[:num] }
+    fail_at(node, 'no numbered EBNF rules') if numbered.empty?
+    refs = Hash.new { |h, k| h[k] = [] }
+    numbered.each do |rule|
+      tokens = rule[:body].scan(/[A-Za-z][A-Za-z0-9'-]*/).uniq
+      tokens.each { |tok| refs[tok] << rule }
+    end
+    keys = refs.keys.sort
+    generated = keys.map do |key|
+      referring = refs[key].sort_by { |r| "#{r[:name]}=" }
+      [key, referring.map { |r| r[:num].to_i }]
+    end
+    # Verify against the printed source list.
+    source = node.xpath('./varlistentry').map do |entry|
+      key = plain(entry.at_xpath('./term'))
+      nums = entry.xpath('.//xref').map { |x| x['linkend'].sub('cll_bnf-', '').to_i }
+      [key, nums]
+    end
+    if source != generated
+      diff = (0...[source.size, generated.size].max).find { |i| source[i] != generated[i] }
+      raise GfmError, "generated cross-reference differs from the printed list at entry #{diff}: " \
+        "source=#{source[diff].inspect} generated=#{generated[diff].inspect} " \
+        "(counts source=#{source.size} generated=#{generated.size})"
+    end
+    rows = generated.map do |key, nums|
+      links = nums.map { |n| "[#{n}](#cll_bnf-#{n})" }.join(', ')
+      [code_span(key, in_cell: true), links]
+    end
+    [plain_table(['Name', 'Rules that refer to it'], rows)]
+  end
+
+  # ---------- glossary and indexes ----------
+
+  def render_glossary(head_lines)
+    blocks = []
+    glossary = @document.at_xpath('/book/glossary')
+    fail_at(@document.root, 'glossary missing') unless glossary
+    glossary.xpath('./para').each { |p| blocks.concat(render_para(p)) }
+    @current_file = 'glossary.md'
+    glossary.xpath('./glossdiv').each do |div|
+      letter = plain(div.at_xpath('./title'))
+      blocks << "## #{letter}"
+      div.xpath('./glossentry').each do |entry|
+        term = plain(entry.at_xpath('./glossterm'))
+        glossdef = entry.at_xpath('./glossdef')
+        paras = glossdef.xpath('./para').map do |p|
+          clean_inline(inline_children(p, {}))
+        end.reject(&:empty?)
+        if paras.empty?
+          blocks << "**#{escape_text(term)}**"
+        else
+          blocks << "**#{escape_text(term)}** #{paras.first}"
+          paras[1..].each { |p| blocks << protect_line_start(p) }
+        end
+      end
+    end
+    assemble_file('glossary.md', '# Lojban Words Glossary', nil, blocks)
+  end
+
+  def location_label(processed_node)
+    owner = processed_node.ancestors.find { |a| %w[section chapter appendix].include?(a.name) && a['id'] } ||
+            processed_node.at_xpath('ancestor::*[@id][1]')
+    return nil unless owner
+    dest = @dest_by_id[owner['id']]
+    return nil unless dest
+    # Map owner id to the merged node for its number.
+    merged = @by_id[owner['id']]
+    return nil unless merged
+    merged_owner = if %w[section chapter appendix].include?(merged.name)
+                     merged
+                   else
+                     merged.ancestors.find { |a| %w[section chapter appendix].include?(a.name) } || merged
+                   end
+    dest = @dest_by_id[merged_owner['id']] if merged_owner['id']
+    return nil unless dest
+    num = @numbers[merged_owner.path]
+    label = if merged_owner.name == 'section'
+              num
+            elsif merged_owner.name == 'chapter'
+              "Chapter #{num}"
+            elsif merged_owner.name == 'appendix'
+              "Appendix #{num}"
+            end
+    return nil unless label
+    order = @order_of[merged_owner.path] || 0
+    {label: label, file: dest[:file], name: dest[:name], order: order}
+  end
+
+  def render_index(type, stem, heading)
+    entries = {} # path-array => {locations: [], see: nil}
+    order_seen = 0
+    @processed.xpath('//indexterm').each do |node|
+      next unless node['type'] == type
+      next if node.ancestors.any? { |a| role?(a, 'display-none') || a.name == 'guibutton' }
+      parts = %w[primary secondary tertiary].filter_map do |nm|
+        child = node.at_xpath("./#{nm}")
+        child ? plain(child) : nil
+      end
+      next if parts.empty?
+      entry = (entries[parts] ||= {locations: [], seen: {}, see: nil})
+      see_node = node.at_xpath('./see')
+      entry[:see] = plain(see_node) if see_node
+      seealso_node = node.at_xpath('./seealso')
+      entry[:seealso] = plain(seealso_node) if seealso_node
+      loc = location_label(node)
+      next unless loc
+      key = "#{loc[:file]}##{loc[:name]}"
+      unless entry[:seen][key]
+        entry[:seen][key] = true
+        entry[:locations] << loc
+      end
+    end
+    sorted = entries.sort_by do |parts, _|
+      [parts.map { |p| p.downcase }, parts]
+    end
+    lines = sorted.map do |parts, entry|
+      path = parts.map { |p| escape_text(p).gsub('[', '\\[').gsub(']', '\\]') }.join(' › ')
+      if entry[:see]
+        "- #{path} — see #{escape_text(entry[:see])}"
+      else
+        locs = entry[:locations].sort_by { |l| l[:order] }
+        loc_text = locs.map do |l|
+          href = l[:name] ? "#{l[:file]}##{l[:name]}" : l[:file]
+          "[#{l[:label]}](#{href})"
+        end.join(', ')
+        line = "- #{path} — #{loc_text}"
+        line += "; see also #{escape_text(entry[:seealso])}" if entry[:seealso]
+        line
+      end
+    end
+    @current_file = "#{stem}.md"
+    assemble_file("#{stem}.md", "# #{heading}", nil, [lines.join("\n")])
+  end
+
+  # ---------- file assembly ----------
+
+  def assemble_file(filename, h1, anchor_name, blocks)
+    parts = []
+    parts << anchor_tag(anchor_name) if anchor_name
+    parts << h1
+    parts << running_head
+    parts.concat(blocks.reject { |b| b.nil? || b.strip.empty? })
+    stem = filename.sub(/\.md\z/, '')
+    idx = READING_ORDER.index(stem)
+    if idx
+      nav = []
+      nav << "[Previous](#{READING_ORDER[idx - 1]}.md)" if idx > 0
+      nav << '[Contents](README.md)'
+      nav << "[Next](#{READING_ORDER[idx + 1]}.md)" if idx < READING_ORDER.size - 1
+      parts << nav.join(' · ')
+    end
+    text = parts.join("\n\n")
+    # Padded table rows end with a pipe, never with spaces, so stripping
+    # trailing whitespace cannot disturb their alignment.
+    text = text.gsub(/[ \t]+$/, '')
+    "#{text}\n"
+  end
+
+  def render_component(comp)
+    node = comp[:node]
+    stem = comp[:stem]
+    @current_file = "#{stem}.md"
+    @pending_alignment = nil
+    kind = node.name == 'chapter' ? "Chapter #{comp[:label]}" : "Appendix #{comp[:label]}"
+    h1 = "# #{kind}. #{visible_title(node)}"
+    blocks = []
+    node.element_children.each do |child|
+      next if child.name == 'title'
+      blocks.concat(render_block(child))
+    end
+    flush_gloss(blocks)
+    assemble_file(@current_file, h1, node['id']&.downcase, blocks)
+  end
+
+  def section_by_number(number)
+    @document.xpath('//section').find { |s| @numbers[s.path] == number }
+  end
+
+  def render_readme(files_toc)
+    parts = []
+    parts << "# #{book_title}"
+    subtitle = info_field('subtitle')
+    parts << escape_text(subtitle) unless subtitle.empty?
+    author = @document.xpath('/book/info/author/personname/*').map { |n| plain(n) }.join(' ').strip
+    parts << escape_text(author) unless author.empty?
+    @document.xpath('/book/info/othercredit/orgname').each do |org|
+      next if role?(org, 'publication-notice')
+      text = plain(org)
+      parts << escape_text(text) unless text.empty?
+    end
+    release = @document.at_xpath('/book/info/releaseinfo')
+    release_text = +''
+    release&.children&.each do |child|
+      if child.text?
+        release_text << child.text.gsub(/\s+/, '')
+      elsif child.element?
+        release_text << plain(child) unless role?(child, 'release-separator')
+        release_text << child.text if role?(child, 'release-separator')
+      end
+    end
+    parts << escape_text(release_text.strip) unless release_text.strip.empty?
+    notice = @document.at_xpath("/book/info/othercredit/orgname[contains(concat(' ', normalize-space(@role), ' '), ' publication-notice ')]")
+    if notice
+      copy = notice.dup
+      disclaimer_node = copy.at_xpath("./phrase[contains(concat(' ', normalize-space(@role), ' '), ' publication-disclaimer ')]")
+      disclaimer = disclaimer_node ? plain(disclaimer_node) : ''
+      disclaimer_node&.remove
+      notice_text = plain(copy)
+      parts << escape_text(notice_text) unless notice_text.empty?
+      parts << escape_text(disclaimer) unless disclaimer.empty?
+    end
+    credits = section_by_number('1.5')
+    copyright = section_by_number('1.8')
+    credits_href = credits ? "01.md##{credits['id'].downcase}" : '01.md'
+    copyright_href = copyright ? "01.md##{copyright['id'].downcase}" : '01.md'
+    parts << "[Credits](#{credits_href}) · [Copyright and licenses](#{copyright_href})"
+    parts << anchor_tag('reading-key')
+    parts << <<~KEY.chomp
+      ## Reading this edition
+
+      - In the raw text, asterisks mark *Lojban* and underscores mark _other italics_. Double asterisks mark **bold**.
+      - Spaces align the columns of each gloss table in the raw file. Read down each column from the Lojban to its literal translation in plain text. The printed book uses bold for this translation, as described in [Section 1.3](01.md#section-conventions). A column can hold a whole phrase. Square brackets around a Lojban particle show that it can be left out. In chapter 2, bold italics mark the predicate. A translation follows in a block quote when the book gives one.
+      - † means invalid in the use shown. ‡ marks a doubtful, unusual or experimental use. A whole line carries the label **[invalid here]** or **[iffy]**. The surrounding text explains the intended reading.
+      - Follow a status label to the [guide to rule status](a03.md#status-legend).
+      - Search the [glossary](glossary.md) for a headword in bold at the start of a line, for example `**klama**`. The [word index](index-words.md) and [general index](index-general.md) link to sections.
+      - Image descriptions appear in the Markdown. The alternative text for Zbalermorna images lists the characters' Unicode numbers.
+    KEY
+    parts << '## Contents'
+    parts << files_toc.join("\n")
+    text = parts.join("\n\n")
+    "#{text.gsub(/[ \t]+$/, '')}\n"
+  end
+
+  def toc_entries
+    lines = []
+    @components.each do |comp|
+      node = comp[:node]
+      kind = node.name == 'chapter' ? "Chapter #{comp[:label]}" : "Appendix #{comp[:label]}"
+      title = plain(node.at_xpath('./title')).gsub('[', '\\[').gsub(']', '\\]')
+      lines << "- [#{kind}. #{title}](#{comp[:stem]}.md##{node['id'].downcase})"
+      append_toc_sections(node, comp[:stem], 1, lines)
+    end
+    lines << '- [Lojban Words Glossary](glossary.md)'
+    lines << '- [Lojban Words Index](index-words.md)'
+    lines << '- [General Index](index-general.md)'
+    lines
+  end
+
+  def append_toc_sections(parent, stem, depth, lines)
+    parent.xpath('./section').each do |sec|
+      title = plain(sec.at_xpath('./title')).gsub('[', '\\[').gsub(']', '\\]')
+      lines << "#{'  ' * depth}- [#{@numbers[sec.path]}. #{title}](#{stem}.md##{sec['id'].downcase})"
+      append_toc_sections(sec, stem, depth + 1, lines)
+    end
+  end
+
+  def convert(outdir)
+    FileUtils.mkdir_p(outdir)
+    outputs = {}
+    @components.each do |comp|
+      text = render_component(comp)
+      outputs["#{comp[:stem]}.md"] = text
+    end
+    outputs['glossary.md'] = render_glossary(nil) if @document.at_xpath('/book/glossary')
+    index_types = @document.xpath('/book/index').map { |n| [n['type'], plain(n.at_xpath('./title'))] }
+    stem_for = {'lojban-word' => 'index-words', 'general' => 'index-general'}
+    index_types.each do |type, title|
+      stem = stem_for[type]
+      raise GfmError, "unexpected index type #{type.inspect}" unless stem
+      outputs["#{stem}.md"] = render_index(type, stem, title)
+    end
+    @current_file = 'README.md'
+    outputs['README.md'] = render_readme(toc_entries)
+
+    outputs.each do |name, text|
+      File.write(File.join(outdir, name), text)
+      @manifest['files'] << {'name' => name, 'bytes' => text.bytesize}
+    end
+    @manifest['media'] = @media_files.sort
+    outputs
+  end
+end
+
+if $PROGRAM_NAME == __FILE__
+  abort "Usage: #{$PROGRAM_NAME} MERGED.xml PROCESSED.xml OUTDIR MANIFEST.json ZBALE.txt" unless ARGV.size == 5
+  merged, processed, outdir, manifest_path, zbale_path = ARGV
+  begin
+    converter = DocBookGfm.new(merged, processed)
+    converter.convert(outdir)
+    File.write(manifest_path, JSON.pretty_generate(converter.manifest))
+    File.write(zbale_path, converter.zbalermorna_strings.join("\n") + "\n")
+    converter.manifest['files'].each { |f| puts "gfm: #{f['name']} #{f['bytes']} bytes" }
+    warn "GFM conversion stats: #{converter.stats.to_h.sort.to_h.to_json}"
+  rescue GfmError => e
+    warn "GFM conversion failed: #{e.message}"
+    exit 1
+  end
+end

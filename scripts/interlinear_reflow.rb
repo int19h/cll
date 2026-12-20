@@ -38,6 +38,9 @@
 #     them, or, in a table with more than one Lojban row, the first word row
 #     starts with one td.kr that spans all word rows. A row of full width is
 #     tr.x > td with a colspan. Both ePub editions have the same markup.
+#   - The ruby ePub for Kindle (edition epub_ruby) joins as the main ePub
+#     does, and then turns each box that it can into a ruby paragraph
+#     (rubify!). The other boxes keep the ePub markup.
 # A word row has the class j (Lojban) or g (gloss), f on each word row but
 # the last, and its room classes. A cell keeps its width class, nN and bN. The
 # box keeps s, mM and the size classes. An empty cell holds span.z.
@@ -336,13 +339,15 @@ module InterlinearReflow
   def cells(row) = row.element_children.select { |cell| cell.name == 'td' || cell.name == 'th' }
 
   # The editions of the step. :online is the online HTML. :epub is the main
-  # ePub, and :epub_tables the table ePub: the same markup, with no
-  # join. :plain (the comparison pages) only removes the markers.
-  EDITIONS = %i[online epub epub_tables plain].freeze
+  # ePub, and :epub_tables the table ePub: the same markup, with no join.
+  # :epub_ruby, the ruby ePub, has the markup of :epub, and then turns each
+  # box that it can into ruby paragraphs (rubify!). :plain (the comparison
+  # pages) only removes the markers.
+  EDITIONS = %i[online epub epub_tables epub_ruby plain].freeze
   # The editions that join the continuation lines.
-  JOINED = %i[online epub].freeze
+  JOINED = %i[online epub epub_ruby].freeze
 
-  def epub?(edition) = %i[epub epub_tables].include?(edition)
+  def epub?(edition) = %i[epub epub_tables epub_ruby].include?(edition)
 
   def check_edition!(edition)
     raise Error, "unknown edition #{edition}" unless EDITIONS.include?(edition)
@@ -802,6 +807,7 @@ module InterlinearReflow
     end
     tables.each { |table| restructure_table!(table, edition) }
     unnest_boxes!(document) if epub?(edition)
+    rubify!(document) if edition == :epub_ruby
     tables.length
   end
 
@@ -862,6 +868,152 @@ module InterlinearReflow
     end
     holder.replace(list)
     list
+  end
+
+  # The ruby ePub for Kindle. Kindle shows a box as a plain table, and it
+  # shrinks a wide table. Ruby is the one form found that reflows in Kindle
+  # and keeps each gloss with its word, so each box that can be turned into
+  # ruby becomes one paragraph p.exr of its words. Each word with a gloss is
+  # a ruby element: the word is the base and the gloss the ruby text, in a
+  # span.g (Kindle shows ruby text at half size, and its rule doubles it).
+  # Kindle indexes the bases as running text and not the ruby text, so a
+  # search finds a Lojban phrase, and the glosses are not searched or
+  # spoken.
+  #   - A forced break (span.fb) goes. The hyphen, slash or space before it
+  #     stays.
+  #   - Two gloss rows give one ruby text: the glosses with " / " between.
+  #   - A word with no gloss stands with no ruby element. A paragraph of a
+  #     box with no gloss row has the class exw too.
+  #   - A gloss with an empty word gets a no-break space as its base.
+  #   - A column with neither word nor gloss goes.
+  #   - A row of full width becomes a paragraph p.exx after the paragraph.
+  # A box with MathML in a word cell, with more than one Lojban row, with no
+  # Lojban row, or with a row of full width or a gloss row before its
+  # Lojban row stays a table. Kindle delivers the whole book as fixed pages
+  # if it meets rb with rtc, nested ruby, or MathML in ruby text, so the
+  # step stops the build if the result has any of them.
+  def rubify!(document)
+    document.xpath('//*[local-name()="table"]').select { |node| classes(node).include?('ix') }.each do |box|
+      next if ruby_reason(box)
+
+      parts = ruby_paragraphs(box)
+      box.add_next_sibling(parts.first)
+      parts.each_cons(2) { |before, after| before.add_next_sibling(after) }
+      box.remove
+    end
+    unmark_wrappers!(document)
+    check_ruby!(document)
+  end
+
+  # Why a box stays a table in the ruby ePub, or nil.
+  def ruby_reason(box)
+    rows = box_rows(box).to_a
+    words = rows.select { |row| classes(row).include?('r') }
+    lojban = words.select { |row| classes(row).include?('j') }
+    return 'MathML in a word cell' if words.any? { |row| row.xpath('.//*[local-name()="math"]').any? }
+    return 'more than one Lojban row' if lojban.length > 1
+    return 'no Lojban row' if lojban.empty?
+    return 'a row before the Lojban row' unless rows.first == lojban.first
+    last_word = rows.rindex { |row| classes(row).include?('r') }
+    return 'a row of full width before a word row' if rows[0...last_word].any? { |row| !classes(row).include?('r') }
+
+    nil
+  end
+
+  def ruby_paragraphs(box)
+    rows = box_rows(box).to_a
+    lojban = rows.first
+    glosses = rows.select { |row| classes(row).include?('g') }
+    make = lambda do |name, names = nil|
+      node = box.document.create_element(name)
+      node.namespace = box.namespace
+      node['class'] = names if names
+      node
+    end
+    text = ->(content) { box.document.create_text_node(content) }
+    word_cells = ->(row) { row.element_children.select { |cell| classes(cell).include?('k') } }
+    jbo = word_cells.call(lojban)
+    gloss_rows = glosses.map { |row| word_cells.call(row) }
+    paragraph = make.call('p', glosses.empty? ? 'exr exw' : 'exr')
+    paragraph['lang'] = 'jbo'
+    paragraph['xml:lang'] = 'jbo'
+    width = ([jbo.length] + gloss_rows.map(&:length)).max
+    width.times do |column|
+      base = ruby_cell_nodes(jbo[column])
+      gloss = gloss_rows.map { |cells| ruby_cell_nodes(cells[column]) }.reject(&:empty?)
+      next if base.empty? && gloss.empty?
+
+      paragraph.add_child(text.call(' ')) unless paragraph.children.empty?
+      if gloss.empty?
+        base.each { |node| paragraph.add_child(node) }
+        next
+      end
+      ruby = paragraph.add_child(make.call('ruby'))
+      base.empty? ? ruby.add_child(text.call("\u00a0")) : base.each { |node| ruby.add_child(node) }
+      annotation = ruby.add_child(make.call('rt'))
+      annotation['lang'] = 'en'
+      annotation['xml:lang'] = 'en'
+      span = annotation.add_child(make.call('span', 'g'))
+      gloss.each_with_index do |nodes, index|
+        span.add_child(text.call(' / ')) if index.positive?
+        nodes.each { |node| span.add_child(node) }
+      end
+    end
+    others = rows.reject { |row| classes(row).include?('r') }.map do |row|
+      out = make.call('p', 'exx')
+      %w[lang xml:lang].each { |name| out[name] = row[name] if row[name] }
+      row.element_children.first.children.each { |child| out.add_child(child) }
+      out
+    end
+    [paragraph] + others
+  end
+
+  # The content of a word cell of a box for a ruby paragraph: the children
+  # of its span.c without the forced breaks and the space at the end, or
+  # nothing for an empty cell (span.z) or a column that the row lacks.
+  def ruby_cell_nodes(cell)
+    return [] if cell.nil?
+
+    content = cell.element_children.first
+    return [] if content.nil? || classes(content).include?('z')
+
+    content.xpath('.//*[local-name()="span"][contains(concat(" ", @class, " "), " fb ")]').each(&:remove)
+    last = content.children.last
+    last.content = last.content.rstrip if last&.text?
+    content.children.each { |child| child.remove if child.text? && child.content.empty? }
+    return [] if content.children.empty? || content.text.strip.empty? && content.element_children.empty?
+
+    content.children.to_a
+  end
+
+  # A wrapper div.rfw, and a div.example of class rfe, keep their class only
+  # while a box stands in them: its rules are for the layout of a box.
+  def unmark_wrappers!(document)
+    %w[rfw rfe].each do |name|
+      document.xpath("//*[contains(concat(' ', normalize-space(@class), ' '), ' #{name} ')]").each do |node|
+        next if node.xpath('.//*[local-name()="table"][contains(concat(" ", @class, " "), " ix ")]').any?
+
+        remove_class(node, name)
+      end
+    end
+  end
+
+  def check_ruby!(document)
+    found = lambda do |path|
+      node = document.at_xpath(path)
+      node && "#{table_label(node)}: #{node.name}"
+    end
+    {
+      'rb or rtc, which makes Kindle deliver the book as fixed pages' => '//*[local-name()="rb" or local-name()="rtc"]',
+      'ruby inside ruby, which makes Kindle deliver the book as fixed pages' =>
+        '//*[local-name()="ruby"]//*[local-name()="ruby"]',
+      'MathML in ruby, which makes Kindle deliver the book as fixed pages' =>
+        '//*[local-name()="ruby"]//*[local-name()="math"]',
+      'a line break in ruby text, which Kindle drops' => '//*[local-name()="rt"]//*[local-name()="br"]'
+    }.each do |what, path|
+      where = found.call(path)
+      raise Error, "#{where}: #{what}" if where
+    end
   end
 
   BOX_CLASS = /\A(s|m\d+|[ghk]\d+-\d+)\z/

@@ -26,7 +26,7 @@ module InterlinearReflow
 
   # The layout classes that the pages use.
   class Usage
-    attr_reader :widths, :rooms, :groups, :plain, :tables, :blanks, :kr_paddings
+    attr_reader :widths, :rooms, :groups, :plain, :tables, :blanks, :kr_paddings, :ruby
 
     def initialize
       @widths = Set.new
@@ -41,6 +41,9 @@ module InterlinearReflow
       @blanks = Set.new
       # The top paddings of the cells td.kr, in hundredths of 1em (ptN).
       @kr_paddings = Set.new
+      # The ruby paragraphs of the ruby ePub (p.exr), and the paragraphs of
+      # their rows of full width (p.exx).
+      @ruby = 0
     end
 
     def add_document(document, name)
@@ -53,6 +56,13 @@ module InterlinearReflow
       document.xpath('//*[contains(concat(" ", normalize-space(@class), " "), " ix ")]').each do |box|
         @tables += 1
         add_box(box, name)
+      end
+      document.xpath('//*[contains(concat(" ", normalize-space(@class), " "), " exr ")]').each do |paragraph|
+        names = InterlinearReflow.classes(paragraph)
+        unless paragraph.name == 'p' && [%w[exr], %w[exr exw]].include?(names)
+          raise Error, "#{name}: a ruby paragraph #{paragraph.name} of class #{names.join(' ')}"
+        end
+        @ruby += 1
       end
     end
 
@@ -578,8 +588,23 @@ module InterlinearReflow
     css << block('not amzn-kf8', generated)
     css << block('amzn-kf8', kindle_rules(usage))
     css << block(KOREADER_MEDIA, koreader_rules)
+    RUBY_RULES.each { |rule| css << "#{rule}\n" } if usage.ruby.positive?
     css
   end
+
+  # The ruby paragraphs of the ruby ePub for Kindle, with the rules of the
+  # probe books that Kindle showed as a normal book: the gloss over its word
+  # at full size (Kindle shows ruby text at half size), and room for it in
+  # the line height. They stand at the top level, for Kindle. A paragraph
+  # with no ruby (exw) needs no room. A row of full width (exx) stands at
+  # the left, as in a box.
+  RUBY_RULES = [
+    '.exr { line-height: 3; font-style: italic; margin: 0.6em 0; text-align: left; }',
+    '.exr rt { font-style: normal; }',
+    '.exr rt .g { font-size: 200%; font-weight: bold; }',
+    '.exr.exw { line-height: normal; }',
+    '.exx { margin: 0.6em 0; text-align: left; }'
+  ].freeze
 
   ONLINE_MEDIA = 'screen, print'
 
@@ -683,7 +708,7 @@ if $PROGRAM_NAME == __FILE__
     raise InterlinearReflow::Error, "#{final} already holds the rules" if css.include?(InterlinearReflow::HEADER)
 
     File.write(final, "#{css.chomp}\n#{InterlinearReflow.stylesheet(usage, edition.to_sym)}")
-    warn "interlinear: #{usage.tables} examples, #{usage.widths.length} width classes, " \
+    warn "interlinear: #{usage.tables} examples, #{usage.ruby} ruby paragraphs, #{usage.widths.length} width classes, " \
          "#{usage.groups.length} switch groups"
   rescue InterlinearReflow::Error, Nokogiri::XML::SyntaxError => error
     warn "interlinear: #{error.message}"

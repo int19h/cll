@@ -262,6 +262,7 @@ The default target, `all`, builds the three HTML versions, the Prince PDF, and t
 | `pdf` | `build/cll.pdf`, made by Prince |
 | `epub` | `build/cll.epub` |
 | `epub_tables` | `build/cll-tables.epub`, the table ePub: each printed line of an example is a table of its own. It is not in `all`. |
+| `epub_ruby` | `build/cll-ruby.epub`, the ruby ePub: each gloss stands over its word as ruby, where ruby can hold the example. It is not in `all`. |
 | `clean`, `realclean` | Remove build output |
 
 Open `index.html` in an HTML folder to read that version.

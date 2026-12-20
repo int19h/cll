@@ -128,6 +128,17 @@
 //             and no class ptN. A wider td.kr pushes the last words of a wide
 //             table out of view. A page without a padded td.kr is a fault.
 //             Options: --widths=320,390,768 --sizes=100,125 --css=RULES.
+//   ruby      A page of the ruby ePub for Kindle (cll-ruby.epub), where an
+//             example is a paragraph of words with ruby (p.exr), each gloss
+//             in the ruby text over its word. Each ruby paragraph stays
+//             inside the text column, and no word of it runs past the
+//             column. Each ruby text stands over its word: its box ends
+//             above the box of the word, and the two boxes overlap across.
+//             A page without a ruby paragraph is a fault. The search of a
+//             browser (window.find) does not find a phrase across two words
+//             with ruby, and Kindle search is a test on the device, so this
+//             mode does not test search. Options: --widths=320,390,1000
+//             --sizes=100,200 --css=RULES.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page. Options:
 //             --widths=390,1000.
@@ -1655,6 +1666,43 @@ async function krwidth(browser, engine, files, options, report) {
   }
 }
 
+async function ruby(browser, engine, files, options, report) {
+  const widths = list(options.widths, '320,390,1000').map(Number);
+  const sizes = list(options.sizes, '100,200').map(Number);
+  for (const file of files) for (const size of sizes) for (const width of widths) {
+    const {context, page} = await openPage(browser, file, {width, height: 800, extraCss: sizeCss(size) + (options.css || '')});
+    const where = `${engine} ${file.split('/').pop()} ${width}px ${size}%`;
+    const result = await page.evaluate(() => {
+      const faults = [];
+      const paragraphs = [...document.querySelectorAll('p.exr')];
+      const label = p => (p.closest('[id]') || {}).id || 'a ruby paragraph';
+      for (const p of paragraphs) {
+        const column = p.parentElement.getBoundingClientRect();
+        const box = p.getBoundingClientRect();
+        if (box.left < column.left - 1 || box.right > column.right + 1 || p.scrollWidth > p.clientWidth + 1)
+          faults.push(`${label(p)}: the paragraph runs past its column`);
+        for (const r of p.querySelectorAll('ruby')) {
+          const rt = r.querySelector('rt');
+          const range = document.createRange();
+          range.setStart(r, 0);
+          range.setEndBefore(rt);
+          const base = range.getBoundingClientRect(), gloss = rt.getBoundingClientRect();
+          const word = range.toString().trim() || '(empty)';
+          if (Math.max(base.right, gloss.right) > column.right + 1 || Math.min(base.left, gloss.left) < column.left - 1)
+            faults.push(`${label(p)}: "${word}" runs past the column`);
+          if (gloss.bottom > base.top + 1) faults.push(`${label(p)}: the gloss of "${word}" does not stand over the word`);
+          if (gloss.right <= base.left || gloss.left >= base.right) faults.push(`${label(p)}: the gloss of "${word}" is not across from the word`);
+        }
+      }
+      return {count: paragraphs.length, faults};
+    });
+    if (!result.count) result.faults.push('no ruby paragraph');
+    if (size === sizes[0] && width === widths[0]) report.note(`${engine} ${file.split('/').pop()}: ${result.count} ruby paragraphs`);
+    report.add(where, result.faults);
+    await context.close();
+  }
+}
+
 async function htmlparse(browser, engine, files, options, report) {
   const widths = list(options.widths, '390,600').map(Number);
   const sizes = list(options.sizes, '100').map(Number);
@@ -1734,13 +1782,14 @@ const MODE_OPTIONS = {
   captions: ['widths', 'sizes', 'css', 'any', 'reader'],
   htmlparse: ['widths', 'sizes', 'css', 'reader'],
   krwidth: ['widths', 'sizes', 'css', 'reader'],
+  ruby: ['widths', 'sizes', 'css', 'reader'],
   fallback: ['emulations', 'widths', 'sizes', 'mutate', 'lines-base', 'lines', 'css', 'reader'],
 };
 
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
   const [mode, engine, ...paths] = positional;
-  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback, krwidth};
+  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback, krwidth, ruby};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
   const allowed = MODE_OPTIONS[mode];

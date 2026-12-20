@@ -136,6 +136,16 @@ eq "first run: the message names the edition commit" 1 \
   "$(git -C "$origin" log -1 --format=%b "$final" | grep -c "from edition/1.5.0 at $(ref refs/heads/edition/1.5.0)")"
 eq "no tag for a version without markdown" "" "$(ref refs/tags/markdown/v1.3.7)"
 
+# --- The links come from the Actions context, not from a fixed address.
+( cd "$t/pages" && SITE_RELEASES_JSON="$t/releases.json" MD_LOG=/dev/null \
+    GITHUB_SERVER_URL=https://git.example.invalid GITHUB_REPOSITORY=someone/fork GITHUB_STEP_SUMMARY="$t/summary" \
+    bash "$here/markdown-edition.sh" "$t/versions.tsv" "$t/work-links" ) > "$t/out" 2>&1 || true
+eq "links: the zip address is the running repository's" 1 \
+  "$(grep -c '^- 1.5.0: https://git.example.invalid/someone/fork/tree/markdown/v1.5.0, zip https://git.example.invalid/someone/fork/archive/refs/tags/markdown/v1.5.0.zip$' "$t/summary")"
+eq "links: one line per tagged version" 2 "$(grep -c '^- ' "$t/summary")"
+eq "links: no fixed repository name in the scripts" "" \
+  "$(grep -n -i -E 'int19h|github\.io' "$here/markdown-edition.sh" "$here/../.github/workflows/markdown-edition.yml" || true)"
+
 # --- A rerun with the same edition commits makes no new commit.
 before="$(refs)"
 run_md "$(row 1.5.0 html,epub,markdown)" "$(row 1.5.0-rc1 html,markdown)" "$(row 1.3.7 html)"

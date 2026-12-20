@@ -13,6 +13,10 @@ name: markdown-edition
 # Runs when pages/versions.tsv changes on pages, or by hand
 # (workflow_dispatch) after a change to a draft's edition branch. It is
 # separate from the Pages deploy, so a failure here does not stop that.
+#
+# Nothing here names a repository. The run pushes to the repository that
+# runs it, and prints its links from github.server_url and
+# github.repository, so a fork publishes its own edition.
 
 on:
   workflow_dispatch:

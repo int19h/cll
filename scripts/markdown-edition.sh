@@ -56,6 +56,11 @@
 #   SITE_RELEASES_JSON  optional: a saved list of the releases, as
 #                       scripts/build-versions.sh reads it. Tests use it.
 #   MARKDOWN_REMOTE     the remote to read and push, by default origin
+#   GITHUB_SERVER_URL   with GITHUB_REPOSITORY, the address of the
+#                       repository, for the links that the run prints. The
+#                       Actions context sets both, so a fork prints its own
+#                       links. Nothing in this script names a repository.
+#   GITHUB_STEP_SUMMARY optional: a file that receives the same links
 set -euo pipefail
 
 tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -207,6 +212,22 @@ if [ "${#refspecs[@]}" -gt 0 ]; then
   echo "Pushed: ${refspecs[*]}"
 else
   echo "The branch $branch and its tags are up to date."
+fi
+
+# The links for the release notes, from the repository that runs this.
+if [ -n "${GITHUB_REPOSITORY:-}" ]; then
+  site="${GITHUB_SERVER_URL:-https://github.com}/$GITHUB_REPOSITORY"
+  links=""
+  while IFS=$'\t' read -r ver ref formats; do
+    [ -n "$(remote_sha "refs/tags/markdown/v$ver")" ] || [[ " ${refspecs[*]-} " == *":refs/tags/markdown/v$ver "* ]] || continue
+    links+="- $ver: $site/tree/markdown/v$ver, zip $site/archive/refs/tags/markdown/v$ver.zip"$'\n'
+  done <<< "$rows"
+  if [ -n "$links" ]; then
+    printf 'The Markdown edition:\n%s' "$links"
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+      printf '## The Markdown edition\n\n%s' "$links" >> "$GITHUB_STEP_SUMMARY"
+    fi
+  fi
 fi
 if [ "$errors" -gt 0 ]; then
   echo "::error::$errors version(s) differ from their tags or have none, and a published release keeps them as they are. Nothing changed for them." >&2

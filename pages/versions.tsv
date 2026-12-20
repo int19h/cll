@@ -17,7 +17,9 @@
 # markdown-edition workflow builds it from the edition branch, which must
 # have scripts/build-gfm.sh. It commits the edition to the branch
 # markdown-edition and tags it markdown/v<version>. Its zip is
-# https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip.
+# <repository>/archive/refs/tags/markdown/v<version>.zip. For this
+# repository, <repository> is https://github.com/int19h/cll; a fork uses
+# its own. The workflow prints the links of its own repository.
 # A draft's tag can move to a new build; a published one never moves.
 # Among the added PDF engines, only WeasyPrint is ready for publication.
 # Typst and ConTeXt are wired in but need more work before publication.

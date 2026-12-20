@@ -385,6 +385,49 @@ class DocBookGfmTest < Minitest::Test
     assert_includes out['glossary.md'], '**cinctu** ${ci}_1$ teaches.'
   end
 
+  # Round-3 regressions (review R2.1-R2.4).
+
+  def test_r21_join_only_gloss_cell_stays_empty
+    body = <<~XML
+      <example xml:id="e1"><title><anchor xml:id="c1e1d1" /></title>
+      <interlinear-gloss><jbo>mi - klama be ta -- troci</jbo>
+      <gloss>I am-a (goer to that) type-of trier.</gloss></interlinear-gloss></example>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, <<~MD.chomp
+      | *mi* |      | *klama* | *be* | *ta*  |         | *troci* |
+      | ---- | ---- | ------- | ---- | ----- | ------- | ------- |
+      | I    | am-a | (goer   | to   | that) | type-of | trier.  |
+    MD
+    refute_includes text, '* *'
+  end
+
+  def test_r22_zoi_pattern_keeps_delimiter_dots_outside_stars
+    body = '<para>Its syntax is <jbophrase>zoi .<phrase role="example-label" xml:lang="en">X</phrase>. ' \
+      '<phrase xml:lang="en">text</phrase> .<phrase role="example-label" xml:lang="en">X</phrase></jbophrase>, where X is a word.</para>'
+    text = convert(chapter(body))['01.md']
+    assert_includes text, 'Its syntax is *zoi* .X. text .X, where X is a word.'
+  end
+
+  def test_r23_plain_phrase_inherits_lojban
+    body = <<~XML
+      <example xml:id="e1"><title><anchor xml:id="c1e1d1" /></title>
+      <interlinear-gloss><jbo>la .tcarlis. cusku lo'u <phrase>lo ninmu cu morsi</phrase> le'u</jbo>
+      <gloss>- Charlie says [quote] <phrase xml:lang="jbo">lo ninmu cu morsi</phrase> [unquote]</gloss></interlinear-gloss></example>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, '| *lo ninmu cu morsi* |'
+  end
+
+  def test_r24_emphasis_around_foreign_phrase_is_one_italic_span
+    body = <<~XML
+      <para>The era of <emphasis><phrase xml:lang="la">Homo sapiens</phrase></emphasis> is short, and <emphasis><phrase xml:lang="ja-Latn">kanji</phrase></emphasis> is a script.</para>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, 'The era of _Homo sapiens_ is short, and _kanji_ is a script.'
+    refute_includes text, '__'
+  end
+
   def test_coverage_rejects_unknown_role_and_table_child
     assert_raises(GfmError) { convert(chapter('<para role="new-role">word</para>')) }
     assert_raises(GfmError) { convert(chapter('<para><phrase role="new-role">word</phrase></para>')) }

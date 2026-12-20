@@ -66,6 +66,7 @@ class DocBookGfm
   attr_reader :stats, :manifest, :zbalermorna_strings, :media_files
 
   def initialize(merged_path, processed_path)
+    @current_file = merged_path
     @document = load_doc(merged_path)
     check_coverage(@document)
     @processed = load_doc(processed_path)
@@ -499,7 +500,15 @@ class DocBookGfm
       end
     when 'emphasis'
       inner = inline_children(node, ctx)
-      role?(node, 'bold') ? "**#{inner}**" : underscore(inner)
+      if role?(node, 'bold')
+        "**#{inner}**"
+      elsif inner.strip.match?(/\A_[^_]+_\z/) || inner.strip.match?(/\A<em>.+<\/em>\z/m)
+        # Already one italic span (a foreign phrase): a second pair of
+        # underscores would render as bold.
+        inner
+      else
+        underscore(inner)
+      end
     when 'citetitle'
       underscore(inline_children(node, ctx))
     when 'filename', 'ipa'
@@ -638,11 +647,27 @@ class DocBookGfm
     false
   end
 
-  def lojban_segments(node, ctx)
+  # A plain phrase with no language of its own (or only a transparent
+  # math wrapper role) groups its content without overriding the
+  # language already in force.
+  def transparent_phrase?(node)
+    return false unless node.element? && node.name == 'phrase'
+    return false unless node['lang'].to_s.empty?
+    roles = node['role'].to_s.split
+    roles.empty? || (roles - %w[math-keep math-nobreak math-compact]).empty?
+  end
+
+  def lojban_segments(node, ctx, inherited_base = nil)
     # Bare text takes the container's own language: an English-labelled
     # container (a pseudo-cmavo like [N]roi) keeps its brackets roman
     # while a nested cited form is still Lojban.
-    base = node['lang'] && node['lang'] != 'jbo' ? :other : :jbo
+    base = if node['lang'] && node['lang'] != 'jbo'
+             :other
+           elsif node['lang'] == 'jbo'
+             :jbo
+           else
+             inherited_base || :jbo
+           end
     segments = []
     node.children.each do |child|
       if child.text? || child.type == Nokogiri::XML::Node::ENTITY_REF_NODE
@@ -653,6 +678,8 @@ class DocBookGfm
       elsif child.element? && child.name == 'comment'
         inner = clean_inline(inline_children(child, ctx))
         segments << [:other, "_#{inner}_"] unless inner.empty?
+      elsif transparent_phrase?(child)
+        segments.concat(lojban_segments(child, ctx, base))
       elsif lojban_element?(child)
         prefix = validity_prefix(child)
         segments << [:other, prefix] unless prefix.empty?
@@ -678,21 +705,50 @@ class DocBookGfm
         merged << [type, text.dup]
       end
     end
-    out = +''
-    prev_trail = false
-    first = true
+    # Effective segments with the space that precedes each, so the
+    # boundary rules below can look at both neighbours.
+    effective = []
+    pending_space = false
     merged.each do |type, text|
       lead = text.start_with?(' ')
       trail = text.end_with?(' ')
       content = text.strip
       if content.empty?
-        prev_trail = true if lead || trail
+        pending_space = true if lead || trail
         next
       end
-      out << ' ' if !first && (lead || prev_trail)
-      out << (type == :jbo ? "#{delim}#{content}#{delim}" : content)
-      first = false
-      prev_trail = trail
+      effective << {type: type, content: content, space_before: lead || pending_space}
+      pending_space = trail
+    end
+    out = +''
+    effective.each_with_index do |seg, idx|
+      out << ' ' if idx > 0 && seg[:space_before]
+      if seg[:type] != :jbo
+        out << seg[:content]
+        next
+      end
+      content = seg[:content]
+      tokens = content.split(' ')
+      lead_punct = nil
+      trail_punct = nil
+      prev_seg = idx > 0 ? effective[idx - 1] : nil
+      next_seg = effective[idx + 1]
+      # A standalone punctuation token touching a non-Lojban neighbour
+      # with no intervening space stays outside the stars: inside, its
+      # delimiters cannot flank correctly (the zoi .X. text .X pattern).
+      if prev_seg && prev_seg[:type] != :jbo && !seg[:space_before] &&
+         tokens.first && tokens.first.match?(/\A[^\p{L}\p{N}]+\z/)
+        lead_punct = tokens.shift
+      end
+      if next_seg && next_seg[:type] != :jbo && !next_seg[:space_before] &&
+         tokens.last && tokens.last.match?(/\A[^\p{L}\p{N}]+\z/)
+        trail_punct = tokens.pop
+      end
+      out << lead_punct if lead_punct
+      out << ' ' if lead_punct && !tokens.empty?
+      out << "#{delim}#{tokens.join(' ')}#{delim}" unless tokens.empty?
+      out << ' ' if trail_punct && !tokens.empty?
+      out << trail_punct if trail_punct
     end
     out
   end
@@ -827,6 +883,12 @@ end
     holder = Nokogiri::XML::Node.new('holder', row_node.document)
     holder.add_child(copy)
     tr = table_row_by_words(copy)
+    # Normalize the decoded join (a nonbreaking space) right after
+    # splitting, before rendering decides whether a cell has content:
+    # a join-only cell is an empty position, not a starred space.
+    tr.xpath('.//text()').each do |text|
+      text.content = text.content.gsub("\u00A0", ' ')
+    end
     tr.element_children.map do |td|
       cell_text = if kind == 'jbo'
                     lojban_render(td, {in_cell: true})

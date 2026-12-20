@@ -886,7 +886,8 @@ module InterlinearReflow
   #     box with no gloss row has the class exw too.
   #   - A gloss with an empty word gets a no-break space as its base.
   #   - A column with neither word nor gloss goes.
-  #   - A row of full width becomes a paragraph p.exx after the paragraph.
+  #   - A row of full width becomes a block div.exx after the paragraph. It
+  #     is a div, because the cell can hold a block, such as an equation.
   # A box with MathML in a word cell, with more than one Lojban row, with no
   # Lojban row, or with a row of full width or a gloss row before its
   # Lojban row stays a table. Kindle delivers the whole book as fixed pages
@@ -960,7 +961,7 @@ module InterlinearReflow
       end
     end
     others = rows.reject { |row| classes(row).include?('r') }.map do |row|
-      out = make.call('p', 'exx')
+      out = make.call('div', 'exx')
       %w[lang xml:lang].each { |name| out[name] = row[name] if row[name] }
       row.element_children.first.children.each { |child| out.add_child(child) }
       out

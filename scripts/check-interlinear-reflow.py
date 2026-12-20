@@ -50,7 +50,7 @@ does not hold exactly one span.g, on a ruby paragraph without lang="jbo",
 and on a class without a rule. It compares each example of epub-ruby with
 the same example of xhtml_section_chunks: the same words in order, each
 gloss (two gloss rows as "g1 / g2") over its word, and each row of full
-width as a paragraph p.exx after the ruby paragraph.
+width as a block div.exx after the ruby paragraph.
 
 css checks the guard of the layout rules in a built stylesheet. In the
 ePub, outside the Kindle and KOReader blocks, which use plain lengths, each
@@ -1750,9 +1750,10 @@ def ruby_faults(root, rules, parents):
             parent = parents.get(node)
             siblings = list(parent) if parent is not None else []
             before = siblings[siblings.index(node) - 1] if siblings.index(node) > 0 else None
-            if local(node) != 'p' or names != ['exx'] or before is None or local(before) != 'p' or \
-                    not {'exr', 'exx'} & set(classes(before)):
-                faults.append('a paragraph p.exx that does not follow a ruby paragraph')
+            if local(node) != 'div' or names != ['exx'] or before is None or \
+                    not ((local(before) == 'p' and 'exr' in classes(before)) or
+                         (local(before) == 'div' and classes(before) == ['exx'])):
+                faults.append('a block div.exx that does not follow a ruby paragraph')
             if 'exx' not in rules:
                 faults.append('the class exx has no rule')
         # The classes of the layout of a box stay only where a box stands.
@@ -1811,7 +1812,7 @@ def ruby_found(paragraph, parents):
     siblings = list(parents[paragraph])
     others = []
     for node in siblings[siblings.index(paragraph) + 1:]:
-        if local(node) != 'p' or classes(node) != ['exx']:
+        if local(node) != 'div' or classes(node) != ['exx']:
             break
         others.append(nospace(''.join(node.itertext())))
     return nospace(base_text(paragraph)), pairs, others

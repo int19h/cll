@@ -957,11 +957,11 @@ class RubyTest < Minitest::Test
     assert_empty document.css('.fb')
   end
 
-  def test_a_row_of_full_width_becomes_a_paragraph_after_the_ruby_paragraph
+  def test_a_row_of_full_width_becomes_a_block_after_the_ruby_paragraph
     document = ruby_page(example(table(FIRST + [['informalequation', 3]])))
     (paragraph,) = paragraphs(document)
     after = paragraph.next_element
-    assert_equal ['p', 'exx', 'informalequation'], [after.name, after['class'], after.text]
+    assert_equal ['div', 'exx', 'informalequation'], [after.name, after['class'], after.text]
   end
 
   def test_a_box_without_gloss_rows_becomes_words_with_no_ruby

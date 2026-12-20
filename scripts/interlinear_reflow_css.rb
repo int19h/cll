@@ -42,7 +42,7 @@ module InterlinearReflow
       # The top paddings of the cells td.kr, in hundredths of 1em (ptN).
       @kr_paddings = Set.new
       # The ruby paragraphs of the ruby ePub (p.exr), and the paragraphs of
-      # their rows of full width (p.exx).
+      # their rows of full width (div.exx).
       @ruby = 0
     end
 

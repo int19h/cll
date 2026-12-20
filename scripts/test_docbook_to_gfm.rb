@@ -416,7 +416,13 @@ class DocBookGfmTest < Minitest::Test
       <gloss>- Charlie says [quote] <phrase xml:lang="jbo">lo ninmu cu morsi</phrase> [unquote]</gloss></interlinear-gloss></example>
     XML
     text = convert(chapter(body))['01.md']
-    assert_includes text, '| *lo ninmu cu morsi* |'
+    # The whole table, so the header cell itself is compared: the gloss
+    # row already had the phrase in italics on the broken converter.
+    assert_includes text, <<~MD.chomp
+      | *la* | *.tcarlis.* | *cusku* | *lo'u*  | *lo ninmu cu morsi* | *le'u*    |
+      | ---- | ----------- | ------- | ------- | ------------------- | --------- |
+      |      | Charlie     | says    | [quote] | *lo ninmu cu morsi* | [unquote] |
+    MD
   end
 
   def test_r24_emphasis_around_foreign_phrase_is_one_italic_span

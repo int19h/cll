@@ -386,11 +386,21 @@ $(builddir)/cll-typst.pdf: $(builddir)/cll_processed_xhtml.xml scripts/docbook_t
 #*******
 # EPUB
 #*******
-.PHONY: epub
+# Two ePub files (issue #443). cll.epub, the default, joins the printed
+# lines of a split example, as the online HTML does. cll-tables.epub, for
+# Kindle, keeps each printed line a table of its own, because Kindle scales
+# a wide table down.
+.PHONY: epub epub_tables
 epub: $(builddir)/cll.epub
 ifdef copydir
 	mkdir -p $(copydir)
 	cp $(builddir)/cll.epub $(copydir)/cll.epub
+endif
+
+epub_tables: $(builddir)/cll-tables.epub
+ifdef copydir
+	mkdir -p $(copydir)
+	cp $(builddir)/cll-tables.epub $(copydir)/cll-tables.epub
 endif
 
 # Both packages copy this PNG, even when Make builds the formats in parallel.
@@ -409,6 +419,15 @@ $(builddir)/cll.epub: $(epub_package_inputs)
 # Warnings stay in the log. An error stops the build before this move.
 	mv $(builddir)/cll.tmp.epub $(builddir)/cll.epub
 
+$(builddir)/cll-tables.epub: $(patsubst $(builddir)/epub-xhtml/%,$(builddir)/epub-tables-xhtml/%,$(epub_package_inputs))
+	CLL_EPUB_BUILD_DIR="$(abspath $(builddir))" scripts/build_epub.sh "$(PWD)" --tables
+	mv $(builddir)/cll-tables.epub $(builddir)/cll-tables.tmp.epub
+	ruby scripts/check_epub_nav.rb $(builddir)/epub-tables $(builddir)/epub-nav/spine.txt "$$(grep '^TITLE=' .env | head -n 1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$$//')"
+	$(if $(mathml_checker),python3 $(mathml_checker) --epub-source "$(builddir)/epub-tables-xhtml" --expect-glossary "$(builddir)/cll-tables.tmp.epub")
+	scripts/run-epubcheck.sh $(builddir)/cll-tables.tmp.epub
+# Warnings stay in the log. An error stops the build before this move.
+	mv $(builddir)/cll-tables.tmp.epub $(builddir)/cll-tables.epub
+
 # Note that the epub doesn't rely on the PDF, but rather on the HTML
 # that is used to build the PDF, but it amounts to the same thing
 # for requirements here.
@@ -416,21 +435,37 @@ $(builddir)/cll.epub: $(epub_package_inputs)
 # xmlto copies only *.*htm* out of its temporary directory, and a relative
 # path would be resolved against that directory (issue #208).
 # epubnavdir is defined and checked at the top of this file.
+# One xmlto run of the DocBook stylesheets writes the pages of both ePub
+# files to epub-source.
+# Each file then gets its own copy, which the HTML cleanup finishes:
+# epub-xhtml joins the split examples, and epub-tables-xhtml does not.
 
-$(builddir)/epub-xhtml/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl xml/docbook2html_config_epub.xsl assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb xml/iso-pub.ent $(dtd_files) $(epub_copied_files) $(interlinear_inputs) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
-	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/epub-xhtml" "$(epubnavdir)"
-	mkdir -p $(builddir)/epub-xhtml/ $(epubnavdir)/
-	xmlto -m xml/docbook2html_config_epub.xsl --stringparam cll.epub.nav.file=$(epubnavdir)/toc.xhtml --stringparam generate.manifest=1 --stringparam manifest=$(epubnavdir)/spine.txt -o $(builddir)/epub-xhtml/ -x $(xsl_base)/xhtml5/chunk.xsl xhtml $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
+$(builddir)/epub-source/index.html: $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl xml/docbook2html_config_epub.xsl assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css xml/iso-pub.ent $(dtd_files) $(epub_copied_files) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
+	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/epub-source" "$(epubnavdir)"
+	mkdir -p $(builddir)/epub-source/ $(epubnavdir)/
+	xmlto -m xml/docbook2html_config_epub.xsl --stringparam cll.epub.nav.file=$(epubnavdir)/toc.xhtml --stringparam generate.manifest=1 --stringparam manifest=$(epubnavdir)/spine.txt -o $(builddir)/epub-source/ -x $(xsl_base)/xhtml5/chunk.xsl xhtml $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 	test -s $(epubnavdir)/toc.xhtml
 	test -s $(epubnavdir)/spine.txt
-	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css > $(builddir)/epub-xhtml/final.css
-	cp -pr $(PWD)/assets $(builddir)/epub-xhtml/
-	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/css"
-	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/scripts"
-	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/media/examples"
-	$(SAFE_RM_TREE) --root "$(builddir)/epub-xhtml" "$(builddir)/epub-xhtml/assets/media/vreji"
+	cat assets/css/master.css assets/css/reading.css assets/css/print-epub-math-font.css > $(builddir)/epub-source/final.css
+	cp -pr $(PWD)/assets $(builddir)/epub-source/
+	$(SAFE_RM_TREE) --root "$(builddir)/epub-source" "$(builddir)/epub-source/assets/css"
+	$(SAFE_RM_TREE) --root "$(builddir)/epub-source" "$(builddir)/epub-source/assets/scripts"
+	$(SAFE_RM_TREE) --root "$(builddir)/epub-source" "$(builddir)/epub-source/assets/media/examples"
+	$(SAFE_RM_TREE) --root "$(builddir)/epub-source" "$(builddir)/epub-source/assets/media/vreji"
+
+epub_cleanup_inputs := $(builddir)/epub-source/index.html scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/util.rb $(interlinear_inputs)
+
+$(builddir)/epub-xhtml/index.html: $(epub_cleanup_inputs)
+	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/epub-xhtml"
+	cp -pr $(builddir)/epub-source $(builddir)/epub-xhtml
 	CLL_INTERLINEAR=epub scripts/xhtml_postprocess_cleanup.sh $(builddir)/epub-xhtml/
 	ruby scripts/interlinear_reflow_css.rb epub $(builddir)/epub-xhtml
+
+$(builddir)/epub-tables-xhtml/index.html: $(epub_cleanup_inputs)
+	$(SAFE_RM_TREE) --root "$(builddir)" "$(builddir)/epub-tables-xhtml"
+	cp -pr $(builddir)/epub-source $(builddir)/epub-tables-xhtml
+	CLL_INTERLINEAR=epub-tables scripts/xhtml_postprocess_cleanup.sh $(builddir)/epub-tables-xhtml/
+	ruby scripts/interlinear_reflow_css.rb epub $(builddir)/epub-tables-xhtml
 
 #*******
 # HTML5 contract and the Nu Html Checker. Not part of the chunk recipe:

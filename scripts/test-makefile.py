@@ -375,8 +375,9 @@ html_check:
         processed = self.build / 'cll_processed_xhtml.xml'
         pdf_done = self.build / 'pdf.done'
         xhtml_done = self.build / 'xhtml_chapter_chunks.done'
+        epub_source = self.build / 'epub-source/index.html'
         epub_html = self.build / 'epub-xhtml/index.html'
-        for path in (cll_xml, processed, pdf_done, xhtml_done, epub_html):
+        for path in (cll_xml, processed, pdf_done, xhtml_done, epub_source, epub_html):
             self.touch_output(path)
         mp3 = next((SOURCE / 'assets/media/vreji').glob('*.mp3'))
         mp3_rel = mp3.relative_to(SOURCE).as_posix()
@@ -541,19 +542,36 @@ print('xmlto fixture')
                               output)
 
     def test_epub_depends_on_the_epubcheck_scripts(self):
-        epub = self.build / 'cll.epub'
-        html = self.build / 'epub-xhtml/index.html'
-        self.touch_output(html)
-        self.touch_output(self.build / 'epub-cover.png')
-        self.touch_output(epub)
-        current = self.make('-n', epub)
-        self.assertTrue(
-            'Nothing to be done' in current or 'is up to date' in current, current)
-        for script in ('scripts/run-epubcheck.sh', 'scripts/install-epubcheck.sh'):
-            with self.subTest(script=script):
-                output = self.make('-n', f'-W{script}', epub)
-                self.assertIn('scripts/run-epubcheck.sh', output)
-                self.assertNotIn('is up to date', output)
+        self.touch_output(self.build / 'epub-source/index.html')
+        for name, folder in (('cll.epub', 'epub-xhtml'), ('cll-tables.epub', 'epub-tables-xhtml')):
+            epub = self.build / name
+            self.touch_output(self.build / folder / 'index.html')
+            self.touch_output(self.build / 'epub-cover.png')
+            self.touch_output(epub)
+            current = self.make('-n', epub)
+            self.assertTrue(
+                'Nothing to be done' in current or 'is up to date' in current, current)
+            for script in ('scripts/run-epubcheck.sh', 'scripts/install-epubcheck.sh'):
+                with self.subTest(epub=name, script=script):
+                    output = self.make('-n', f'-W{script}', epub)
+                    self.assertIn('scripts/run-epubcheck.sh', output)
+                    self.assertNotIn('is up to date', output)
+
+    # Issue #443: two ePub files from one xmlto run. cll.epub joins the
+    # split examples, and cll-tables.epub (for Kindle) does not.
+    def test_two_epub_files_share_one_xmlto_run(self):
+        both = self.make('-n', 'epub', 'epub_tables')
+        self.assertEqual(both.count('xmlto -m xml/docbook2html_config_epub.xsl'), 1, both)
+        self.assertIn('CLL_INTERLINEAR=epub scripts/xhtml_postprocess_cleanup.sh', both)
+        self.assertIn('CLL_INTERLINEAR=epub-tables scripts/xhtml_postprocess_cleanup.sh', both)
+        self.assertIn('scripts/build_epub.sh "' + str(SOURCE) + '" --tables', both)
+        self.assertIn(f'scripts/run-epubcheck.sh {self.build}/cll-tables.tmp.epub', both)
+        # The MathML check runs where its checker is in use, on each file.
+        self.assertEqual(f'--epub-source "{self.build}/epub-xhtml"' in both,
+                         f'--epub-source "{self.build}/epub-tables-xhtml"' in both)
+        tables = self.make('-n', 'epub_tables')
+        self.assertNotIn('CLL_INTERLINEAR=epub scripts/', tables)
+        self.assertNotIn(f'{self.build}/cll.tmp.epub', tables)
 
     def test_only_one_epub_target_remains(self):
         output = self.make('-n', 'epub')
@@ -629,10 +647,12 @@ print('xmlto fixture')
             (self.build / 'pdf.done', True),
             (self.build / 'weasyprint/cll_processed_xhtml_pdf.html', True),
             (self.build / 'epub-xhtml/index.html', False),
+            (self.build / 'epub-tables-xhtml/index.html', False),
         ]
         self.touch_output(self.build / 'cll.xml')
         self.touch_output(self.build / 'words-data.js')
         self.touch_output(processed)
+        self.touch_output(self.build / 'epub-source/index.html')
         for path, _none in targets:
             self.touch_output(path)
         for helper in ('scripts/html_format.rb', 'scripts/html_whitespace_guard.rb', 'scripts/html_stylesheet_scan.rb', 'scripts/html_table_spans.rb'):

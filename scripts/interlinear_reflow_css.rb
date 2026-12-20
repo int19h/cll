@@ -26,7 +26,7 @@ module InterlinearReflow
 
   # The layout classes that the pages use.
   class Usage
-    attr_reader :widths, :rooms, :groups, :plain, :tables, :blanks
+    attr_reader :widths, :rooms, :groups, :plain, :tables, :blanks, :kr_paddings
 
     def initialize
       @widths = Set.new
@@ -39,6 +39,8 @@ module InterlinearReflow
       # The empty lines of the cells: [W, N] for a cell of width class W
       # with N lines fewer than its row, and [nil, N] in a box of one row.
       @blanks = Set.new
+      # The top paddings of the cells td.kr, in hundredths of 1em (ptN).
+      @kr_paddings = Set.new
     end
 
     def add_document(document, name)
@@ -71,7 +73,14 @@ module InterlinearReflow
         end
         row.element_children.each do |cell|
           cell_classes = InterlinearReflow.classes(cell)
-          next if cell_classes == ['kr'] && cell.name == 'td'
+          if cell_classes.first == 'kr' && cell.name == 'td'
+            rest = cell_classes.drop(1)
+            raise Error, "#{name}: a cell td.kr of class #{cell_classes.join(' ')}" unless rest.length <= 1 &&
+                                                                                       rest.all? { |cls| cls.match?(/\Apt\d+\z/) }
+
+            @kr_paddings.merge(rest.map { |cls| cls.delete_prefix('pt').to_i })
+            next
+          end
           raise Error, "#{name}: a cell of class #{cell_classes.join(' ')} in an example" unless cell_classes.include?('k')
 
           width = cell_classes.grep(/\Aw\d+\z/).first&.delete_prefix('w')&.to_i
@@ -567,7 +576,7 @@ module InterlinearReflow
            "section > div.informaltable > table.interlinear-gloss { margin-left: 0; margin-right: 0; }\n"
     forced_break.each { |rule| css << "#{rule}\n" }
     css << block('not amzn-kf8', generated)
-    css << block('amzn-kf8', kindle_rules)
+    css << block('amzn-kf8', kindle_rules(usage))
     css << block(KOREADER_MEDIA, koreader_rules)
     css
   end
@@ -607,7 +616,9 @@ module InterlinearReflow
   # structure stands inside max(). It shows a plain table, and keeps the
   # boxes around it as they are without the layout. The cell td.kr is a
   # real cell there: Kindle does not cut a table between the rows of a cell.
-  def kindle_rules
+  # A td.kr of class ptN gets its top padding (Config::KR_ROW), with the
+  # priority of the probe books that tested it.
+  def kindle_rules(usage)
     [
       'div.rfw.rfw.rfw { overflow: visible; overflow-x: auto; min-width: 0; margin-bottom: 0; ' \
       'break-inside: avoid; page-break-inside: avoid; }',
@@ -624,7 +635,9 @@ module InterlinearReflow
       # Kindle shows the inline block around a formula in a cell as a block.
       'table.ix.ix.ix tr.r > td .math-nobreak { display: inline; }',
       'table.ix.ix tr.r > td.kr { display: table-cell; }'
-    ]
+    ] + usage.kr_paddings.sort.map do |padding|
+      "table.ix tr.r > td.kr.pt#{padding} { padding-top: #{em(padding / 100.0)} !important; }"
+    end
   end
 
   def pages(dir)

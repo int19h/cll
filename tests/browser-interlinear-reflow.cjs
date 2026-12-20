@@ -811,8 +811,10 @@ async function layout(browser, engine, files, options, report) {
         if (options.a11y && size === sizes[0] && font === fonts[0]) {
           // The accessibility tree of the first example: a table of rows of
           // cells. In the ePub, the rows are in one row group (the tbody).
-          // In the online HTML, the example of the fixture with a joined
-          // line lists the whole Lojban row first.
+          // In the online HTML and in the main ePub, the example of the
+          // fixture with a joined line lists the whole Lojban row first. The
+          // table ePub for Kindle (a page in a folder epub-tables) does not
+          // join.
           const where = `${engine} ${file.split('/').slice(-2).join('/')} accessibility tree`;
           const faults = [];
           const first = page.locator('.ix').first();
@@ -824,7 +826,7 @@ async function layout(browser, engine, files, options, report) {
               faults.push('the first example is not a table of rows of cells:\n' + tree);
           }
           const joined = page.locator('.ix', {hasText: '[within]'}).first();
-          if (!epub && await joined.count()) {
+          if (!file.split('/').includes('epub-tables') && await joined.count()) {
             const tree = await joined.ariaSnapshot();
             const lojban = tree.lastIndexOf('gerku'), gloss = tree.indexOf('The');
             const words = ['lo', 'nanmu', "ca'u", "ne'i", 'batci', 'gerku', 'The', 'man', '[front]', '[within]', 'bites', 'dog'];

@@ -880,7 +880,7 @@
     <interlinear-gloss>
       <jbo>li vo lo'o li ci lo'o cu zmadu</jbo>
       <gloss>The-number 4 [end-number], the-number 3 [end-number], -- is-greater.</gloss>
-      <natlang>4 &gt; 3</natlang>
+      <natlang><mmlinlinemath><mrow><mn>4</mn><mo>&gt;</mo><mn>3</mn></mrow></mmlinlinemath></natlang>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="LOhU" xreflabel="LOhU" />
@@ -952,9 +952,7 @@
     <interlinear-gloss>
       <jbo>ma'o fy. boi xy.</jbo>
       <gloss>[operator] f -- x</gloss>
-      <natlang>
-        <emphasis>f(x)</emphasis>
-      </natlang>
+      <natlang><mmlinlinemath><mrow><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow></mmlinlinemath></natlang>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="ME" xreflabel="ME" />

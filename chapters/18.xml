@@ -1014,21 +1014,21 @@
         <jbo>li vei ny. su'i pa ve'o pi'i vei ny. su'i pa [ve'o]</jbo>
         <gloss>
           The-number (
-          <mmlinlinemath><mi>n</mi></mmlinlinemath>
+          n
           plus one ) times (
-          <mmlinlinemath><mi>n</mi></mmlinlinemath>
+          n
           plus one )
         </gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… du li ny. [bi'e] te'a re</jbo>
-        <gloss>… equals the-number <mmlinlinemath><mi>n</mi></mmlinlinemath> -  to-the-power two</gloss>
+        <gloss>… equals the-number n -  to-the-power two</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… su'i re bi'e pi'i ny. su'i pa</jbo>
         <gloss>
           … plus two - times
-          <mmlinlinemath><mi>n</mi></mmlinlinemath>
+          n
           plus 1.
         </gloss>
         <natlang><mmlinlinemath><mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>&InvisibleTimes;</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mmlinlinemath></natlang>
@@ -1049,13 +1049,13 @@
       <valsi>ny.</valsi>, representing the letter
       <quote>n</quote>. In mekso, letters stand for just what they do in ordinary mathematics: variables. The parser will accept a string of lerfu words (called a
       <quote>lerfu string</quote>) as the equivalent of a single lerfu word, in agreement with computer-science conventions;
-      <quote>abc</quote>
+      <mmlinlinemath><mi>abc</mi></mmlinlinemath>
       is a single variable, not the equivalent of
-      <quote>a × b × c</quote>. (Of course, a local convention could state that the value of a variable like
-      <quote>abc</quote>, with a multi-lerfu name, was equal to the values of the variables
-      <quote>a</quote>,
-      <quote>b</quote>, and
-      <quote>c</quote>
+      <quote><mmlinlinemath><mrow><mi>a</mi><mo>×</mo><mi>b</mi><mo>×</mo><mi>c</mi></mrow></mmlinlinemath></quote>. (Of course, a local convention could state that the value of a variable like
+      <mmlinlinemath><mi>abc</mi></mmlinlinemath>, with a multi-lerfu name, was equal to the values of the variables
+      <mmlinlinemath><mi>a</mi></mmlinlinemath>,
+      <mmlinlinemath><mi>b</mi></mmlinlinemath>, and
+      <mmlinlinemath><mi>c</mi></mmlinlinemath>
       multiplied together.)
     </para>
     <para>
@@ -4865,7 +4865,7 @@
     <title><anchor xml:id="c18s24" />Complete table of VUhU cmavo, with operand structures</title>
 
     <para>
-      The operand structures specify what various operands (labeled a, b, c, ...) mean. The implied context is forethought, since only forethought operators can have a variable number of operands; however, the same rules apply to infix and RP uses of VUhU.
+      The operand structures specify what various operands (labeled <mmlinlinemath><mi>a</mi></mmlinlinemath>, <mmlinlinemath><mi>b</mi></mmlinlinemath>, <mmlinlinemath><mi>c</mi></mmlinlinemath>, ...) mean. The implied context is forethought, since only forethought operators can have a variable number of operands; however, the same rules apply to infix and RP uses of VUhU.
       <indexterm type="general"><primary>operators</primary><secondary>list of simple</secondary>
       </indexterm>
     </para>

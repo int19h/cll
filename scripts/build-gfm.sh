@@ -62,6 +62,13 @@ render() {
 }
 render "$stage" build/gfm-check/manifest.json build/gfm-check/zbalermorna.txt
 render "$stage2" build/gfm-check/manifest2.json build/gfm-check/zbalermorna2.txt
+list1=$(cd "$stage" && find . -name '*.md' -type f | LC_ALL=C sort)
+list2=$(cd "$stage2" && find . -name '*.md' -type f | LC_ALL=C sort)
+if [ "$list1" != "$list2" ]; then
+  echo "build-gfm: repeat render produced a different set of Markdown files" >&2
+  diff <(printf '%s\n' "$list1") <(printf '%s\n' "$list2") >&2 || true
+  exit 1
+fi
 for f in "$stage"/*.md; do
   base=$(basename "$f")
   cmp --silent "$f" "$stage2/$base" || { echo "build-gfm: repeat render differs in $base" >&2; exit 1; }

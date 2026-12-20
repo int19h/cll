@@ -269,4 +269,127 @@ class DocBookGfmTest < Minitest::Test
   def test_unknown_element_is_an_error
     assert_raises(GfmError) { convert(chapter('<para><frobnicate>x</frobnicate></para>')) }
   end
+
+  # Round-2 regressions (review F1-F6).
+
+  def test_f1_mixed_cell_keeps_text_between_inline_elements
+    body = '<informaltable><tr><td><valsi>vecnu</valsi></td>' \
+      '<td><place>x1</place> (seller) sells <place>x2</place> (goods) to <place>x3</place> (buyer) for <place>x4</place> (price)</td></tr></informaltable>'
+    expected = <<~'MD'
+      <a name="chapter-test"></a>
+
+      # Chapter 1. Testing
+
+      Test Book · test-1.0+abc1234 · [Contents](README.md) · [Reading key](README.md#reading-key)
+
+      <a name="section-one"></a>
+
+      ## 1.1. First section
+
+      |  |  |
+      | --- | --- |
+      | *vecnu* | x₁ (seller) sells x₂ (goods) to x₃ (buyer) for x₄ (price) |
+
+      [Contents](README.md) · [Next](02.md)
+    MD
+    assert_equal expected, convert(chapter(body))['01.md']
+  end
+
+  def test_f2_gloss_stays_with_its_catalogue_entry
+    body = <<~XML
+      <bridgehead><anchor xml:id="A" xreflabel="A" />selma'o A</bridgehead>
+      <para>About A.</para>
+      <interlinear-gloss><jbo>mi a do</jbo><gloss>I or you</gloss></interlinear-gloss>
+      <para>More about A.</para>
+      <bridgehead><anchor xml:id="BAI" xreflabel="BAI" />selma'o BAI</bridgehead>
+      <para>About BAI.</para>
+      <interlinear-gloss><jbo>mi bau do</jbo><gloss>I in-language you</gloss></interlinear-gloss>
+      <bridgehead><anchor xml:id="BE" xreflabel="BE" />selma'o BE</bridgehead>
+      <para>About BE.</para>
+    XML
+    text = convert(chapter(body))['01.md']
+    a_table = text.index('| *mi* | *a*')
+    more_a = text.index('More about A.')
+    bai_head = text.index("selma'o BAI")
+    bai_table = text.index('| *mi* | *bau*')
+    be_head = text.index("selma'o BE")
+    assert a_table && more_a && bai_head && bai_table && be_head
+    assert a_table < more_a && more_a < bai_head && bai_head < bai_table && bai_table < be_head,
+           "gloss tables drifted from their entries:\n#{text}"
+  end
+
+  def test_f3_description_only_cmavo_list_has_no_empty_table
+    body = <<~XML
+      <cmavo-list><cmavo-entry><description role="long"><quote>Hello, X</quote>; a greeting.</description></cmavo-entry></cmavo-list>
+      <cmavo-list><cmavo-entry><description role="long"><quote>Good-bye, X</quote>; a parting.</description></cmavo-entry></cmavo-list>
+    XML
+    text = convert(chapter(body))['01.md']
+    refute_includes text, '||'
+    assert_includes text, "“Hello, X”; a greeting.\n\n“Good-bye, X”; a parting."
+  end
+
+  def test_f4_language_runs_and_foreign_phrases
+    body = <<~XML
+      <cmavo-list>
+      <cmavo-entry><cmavo><valsi>roi</valsi><valsi>nai</valsi></cmavo><description>other times</description></cmavo-entry>
+      <cmavo-entry><pseudo-cmavo xml:lang="en">[<phrase role="example-label" xml:lang="en">N</phrase>]<phrase role="cited-form" xml:lang="jbo">roi</phrase></pseudo-cmavo><description>[N] times</description></cmavo-entry>
+      <cmavo-entry><cmavo>so'i</cmavo><rafsi-group><rafsi>sor</rafsi>, <rafsi>so'i</rafsi></rafsi-group><description>many</description></cmavo-entry>
+      </cmavo-list>
+      <para>They expand <jbophrase>lo <phrase role="example-label" xml:lang="en">PA</phrase> me <phrase role="example-label" xml:lang="en">sumti</phrase></jbophrase> here.</para>
+      <para>In French, 87 is <quote><phrase xml:lang="fr">quatre-vingt-sept</phrase></quote>.</para>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, '| *roinai* | other times |'
+    assert_includes text, '| [N]*roi* | [N] times |'
+    assert_includes text, "| *so'i* | many | *sor*, *so'i* |"
+    assert_includes text, 'They expand *lo* PA *me* sumti here.'
+    assert_includes text, '87 is “_quatre-vingt-sept_”.'
+    refute_includes text, '**roi**'
+  end
+
+  def test_f5_join_marker_decoded_inside_quoted_cells
+    body = <<~XML
+      <example xml:id="e1"><title><anchor xml:id="c1e1d1" /></title>
+      <interlinear-gloss><jbo>mi cusku zoi .ku'ot. <phrase xml:lang="en">I'm--John</phrase> .ku'ot.</jbo>
+      <gloss>I express [non-Lojban] &lt; I'm--John &gt;</gloss></interlinear-gloss>
+      <interlinear-gloss><jbo>lu mi--du--do li'u</jbo>
+      <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">mi--du--do</phrase> [unquote]</gloss></interlinear-gloss></example>
+      <example xml:id="e2"><title><anchor xml:id="c1e1d2" /></title>
+      <interlinear-gloss><jbo>mi klama</jbo><natlang>The city of New--York</natlang></interlinear-gloss></example>
+    XML
+    text = convert(chapter(body))['01.md']
+    assert_includes text, "| I'm John |"
+    assert_includes text, '*mi du do*'
+    assert_includes text, '> The city of New--York'
+  end
+
+  def test_f6_textual_math_html_and_compound_mathml_base
+    body = <<~XML
+      <para>Text <dbinlinemath>x<subscript>n</subscript></dbinlinemath> and <dbinlinemath>.1010<subscript>2</subscript> x 2<superscript>110<subscript>2</subscript></superscript></dbinlinemath> here.</para>
+      <para>The form is name
+      <subscript>number</subscript> = bnf-expression.</para>
+      </section></chapter>
+      <glossary><title>Lojban Words Glossary</title>
+      <glossdiv><title>C</title><glossentry xml:id="valsi-cinctu"><glossterm xml:lang="jbo">cinctu</glossterm>
+      <glossdef><para><inlineequation><math><msub><mrow><mi>c</mi><mi>i</mi></mrow><mrow><mn>1</mn></mrow></msub></math></inlineequation> teaches.</para></glossdef></glossentry></glossdiv></glossary>
+      <chapter xml:id="unused"><title>Unused</title>
+    XML
+    body = body.sub('<chapter xml:id="unused"><title>Unused</title>', '')
+    out = convert("<chapter xml:id=\"chapter-test\"><title><anchor xml:id=\"c1\" />Testing</title>" \
+      '<section xml:id="section-one"><title><anchor xml:id="c1s1" />First section</title>' + body)
+    text = out['01.md']
+    assert_includes text, '<code>x<sub>n</sub></code>'
+    assert_includes text, '<code>.1010₂ x 2<sup>110₂</sup></code>'
+    refute_includes text, '`x<sub>'
+    assert_includes text, 'name<sub>number</sub> = bnf-expression.'
+    assert_includes out['glossary.md'], '**cinctu** ${ci}_1$ teaches.'
+  end
+
+  def test_coverage_rejects_unknown_role_and_table_child
+    assert_raises(GfmError) { convert(chapter('<para role="new-role">word</para>')) }
+    assert_raises(GfmError) { convert(chapter('<para><phrase role="new-role">word</phrase></para>')) }
+    assert_raises(GfmError) do
+      convert(chapter('<informaltable><tr><td>x</td></tr><unexpected>lost</unexpected></informaltable>'))
+    end
+  end
 end

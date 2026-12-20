@@ -3,30 +3,37 @@
 
 Usage: check-gfm.py OUTDIR MANIFEST.json
 
-Checks links and fragments against explicit anchors, duplicate or
-mixed-case anchor names, heading-slug collisions, one H1 per file,
-example/table label counts from the manifest, UTF-8/LF/final newline,
-no trailing whitespace, no bare dollar signs outside code and recorded
-inline math, no <br> outside table cells, consistent raw pipe-table
-widths, the converter's recorded gloss-table widths with pipes at the
-same display columns, and the generated cross-reference table's order
-and link targets. When the cmarkgfm package is importable it also
-parses every file and checks that no pipe table loses or gains rows.
-Exit 1 with one line per failure.
+The cmarkgfm parser is required. Each file is parsed once with raw HTML
+enabled (CMARK_OPT_UNSAFE), and the parsed document drives the anchor,
+link, image, heading, and line-discipline checks, so markup inside a
+code span never counts as a rendered anchor or link. Raw checks cover
+UTF-8/LF/final newline, trailing whitespace, bare dollar signs outside
+code and recorded inline math, pipe-table widths, the converter's
+recorded gloss-table widths with pipes at the same display columns,
+label counts from the manifest, and the generated cross-reference
+table's order and link targets. A newline or hard break inside a
+rendered paragraph, list item, or block quotation fails: the edition
+never hard-wraps prose. Exit 1 with one line per failure.
 """
 import json
 import re
 import sys
 import unicodedata
+from html.parser import HTMLParser
 from pathlib import Path
 
 try:
     import cmarkgfm
     from cmarkgfm import Options
+
+    PARSE_OPTIONS = int(Options.CMARK_OPT_UNSAFE)
 except ImportError:
     cmarkgfm = None
 
 FAILURES = []
+VOID_TAGS = {"br", "img", "hr", "meta", "link", "input"}
+BLOCK_TAGS = {"p", "ul", "ol", "table", "pre", "blockquote", "div",
+              "h1", "h2", "h3", "h4", "h5", "h6", "section"}
 
 
 def fail(message):
@@ -54,15 +61,75 @@ def slugify(text, seen):
     return slug
 
 
-def heading_text(line):
-    text = re.sub(r"^#{1,6}\s+", "", line)
-    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-    text = re.sub(r"<[^>]+>", "", text)
-    return text.replace("*", "").replace("_", "").replace("`", "").strip()
+class Node:
+    __slots__ = ("tag", "attrs", "children")
+
+    def __init__(self, tag, attrs):
+        self.tag = tag
+        self.attrs = attrs
+        self.children = []
+
+
+class TreeParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("[document]", {})
+        self.stack = [self.root]
+
+    def handle_starttag(self, tag, attrs):
+        node = Node(tag, dict(attrs))
+        self.stack[-1].children.append(node)
+        if tag not in VOID_TAGS:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        self.stack[-1].children.append(Node(tag, dict(attrs)))
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, 0, -1):
+            if self.stack[i].tag == tag:
+                del self.stack[i:]
+                break
+
+    def handle_data(self, data):
+        self.stack[-1].children.append(data)
+
+
+def parse_html(html):
+    parser = TreeParser()
+    parser.feed(html)
+    return parser.root
+
+
+def find_all(node, tag):
+    found = []
+
+    def walk(current):
+        for child in current.children:
+            if isinstance(child, Node):
+                if child.tag == tag:
+                    found.append(child)
+                walk(child)
+
+    walk(node)
+    return found
+
+
+def text_of(node):
+    parts = []
+
+    def walk(current):
+        for child in current.children:
+            if isinstance(child, str):
+                parts.append(child)
+            else:
+                walk(child)
+
+    walk(node)
+    return "".join(parts)
 
 
 def split_fences(lines):
-    """Yield (index, line, in_fence)."""
     state = None
     for index, line in enumerate(lines):
         match = re.match(r"^(`{3,})", line)
@@ -80,7 +147,6 @@ def split_fences(lines):
 
 
 def tables_in(lines):
-    """Raw pipe tables outside fences: lists of (lineno, line)."""
     tables, current = [], []
     for index, line, in_fence in split_fences(lines):
         if not in_fence and line.lstrip(" ").startswith("|") and len(line) - len(line.lstrip(" ")) <= 3:
@@ -99,11 +165,9 @@ def unescaped_pipes(line):
 
 
 def strip_code_and_math(text, inline_math):
-    # Fenced blocks first.
     text = re.sub(r"^(`{3,})[^\n]*\n.*?^\1\s*$", "", text, flags=re.M | re.S)
     for snippet in sorted(set(inline_math), key=len, reverse=True):
         text = text.replace(snippet, "")
-    # Code spans: a run of backticks, content, the same run.
     out, pos = [], 0
     while True:
         opening = re.search(r"`+", text[pos:])
@@ -121,9 +185,59 @@ def strip_code_and_math(text, inline_math):
     return "".join(out)
 
 
+def inline_chunks(node):
+    """Rendered prose of a node, split at block children."""
+    chunks = [""]
+
+    def walk(current):
+        for child in current.children:
+            if isinstance(child, str):
+                chunks[-1] += child
+            elif child.tag in BLOCK_TAGS or child.tag == "li":
+                chunks.append("")
+            elif child.tag == "br":
+                chunks[-1] += "\x01"
+            else:
+                walk(child)
+
+    walk(node)
+    return chunks
+
+
+def check_line_discipline(name, root):
+    reported = set()
+    for para in find_all(root, "p"):
+        if find_all(para, "br"):
+            fail(f"{name}: hard break (<br>) inside a paragraph")
+            reported.add("p-br")
+        if "\n" in text_of(para):
+            fail(f"{name}: newline inside a rendered paragraph")
+            reported.add("p-nl")
+    for item in find_all(root, "li"):
+        for chunk in inline_chunks(item):
+            if "\x01" in chunk:
+                fail(f"{name}: hard break (<br>) inside a list item")
+                reported.add("li-br")
+            stripped = chunk.strip()
+            if "\n" in stripped:
+                fail(f"{name}: newline inside a rendered list item")
+                reported.add("li-nl")
+    for quote in find_all(root, "blockquote"):
+        if quote in reported:
+            continue
+        for chunk in inline_chunks(quote):
+            stripped = chunk.strip()
+            if "\n" in stripped:
+                fail(f"{name}: newline inside a rendered block quotation")
+                break
+
+
 def main(argv):
     if len(argv) != 3:
         raise SystemExit("Usage: check-gfm.py OUTDIR MANIFEST.json")
+    if cmarkgfm is None:
+        print("FAIL check-gfm: the cmarkgfm package is required")
+        return 1
     outdir = Path(argv[1])
     manifest = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
     expected_files = [entry["name"] for entry in manifest["files"]]
@@ -149,64 +263,90 @@ def main(argv):
                 fail(f"{name}:{number}: trailing whitespace")
                 break
 
+    # One parse per file, raw HTML enabled.
+    documents = {}
     anchors = {}
+    parsed_links = {}
+    parsed_images = {}
     for name, text in texts.items():
-        names = re.findall(r'<a name="([^"]+)"></a>', text)
+        html = cmarkgfm.github_flavored_markdown_to_html(text, options=PARSE_OPTIONS)
+        root = parse_html(html)
+        documents[name] = (root, html)
+        names = [n.attrs["name"] for n in find_all(root, "a") if n.attrs.get("name")]
         anchors[name] = names
+        raw_names = re.findall(r'<a name="([^"]+)"></a>', text)
+        if sorted(raw_names) != sorted(names):
+            fail(f"{name}: raw anchors do not all render as anchors "
+                 f"(raw {len(raw_names)}, parsed {len(names)})")
         for anchor in names:
             if anchor != anchor.lower() or anchor.startswith("user-content-"):
                 fail(f"{name}: anchor {anchor!r} is not a bare lowercase name")
         dupes = sorted({a for a in names if names.count(a) > 1})
         if dupes:
             fail(f"{name}: duplicate anchors {dupes}")
-        lines = text.split("\n")
-        prose = [(i + 1, l) for i, l, fenced in split_fences(lines) if not fenced]
-        h1s = [l for _, l in prose if re.match(r"^# ", l)]
-        if len(h1s) != 1:
-            fail(f"{name}: has {len(h1s)} H1 headings, expected 1")
+        parsed_links[name] = [n.attrs["href"] for n in find_all(root, "a") if n.attrs.get("href")]
+        parsed_images[name] = find_all(root, "img")
+        headings = [n for tag in ("h1", "h2", "h3", "h4", "h5", "h6") for n in find_all(root, tag)]
+        if len(find_all(root, "h1")) != 1:
+            fail(f"{name}: has {len(find_all(root, 'h1'))} H1 headings, expected 1")
+        # Heading order matters for slug suffixes: walk in document order.
+        ordered = []
+
+        def collect(current):
+            for child in current.children:
+                if isinstance(child, Node):
+                    if child.tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+                        ordered.append(child)
+                    collect(child)
+
+        collect(root)
         seen = set()
-        for _, line in prose:
-            if re.match(r"^#{1,6} ", line):
-                slug = slugify(heading_text(line), seen)
-                if slug in names:
-                    fail(f"{name}: heading slug {slug!r} collides with an explicit anchor")
+        for heading in ordered:
+            slug = slugify(text_of(heading), seen)
+            if slug in names:
+                fail(f"{name}: heading slug {slug!r} collides with an explicit anchor")
+        check_line_discipline(name, root)
 
     if "reading-key" not in anchors.get("README.md", []):
         fail("README.md: missing the reading-key anchor")
-    for name, text in texts.items():
+    for name in texts:
         if name == "README.md":
             continue
-        if "[Reading key](README.md#reading-key)" not in "\n".join(text.split("\n")[:8]):
+        if "README.md#reading-key" not in parsed_links.get(name, []):
             fail(f"{name}: header does not link to the reading key")
 
-    # Links and images.
-    link_re = re.compile(r"!?\[([^\]]*)\]\(([^)\s]+)\)")
-    img_re = re.compile(r'<img src="([^"]+)" height="28" alt="([^"]*)">')
-    for name, text in texts.items():
-        targets = [(m.group(2), m.group(1), m.group(0).startswith("!")) for m in link_re.finditer(text)]
-        targets += [(m.group(1), m.group(2), True) for m in img_re.finditer(text)]
-        for target, label, is_image in targets:
-            if target.startswith(("http://", "https://", "mailto:")):
+    # Links and images from the parsed documents.
+    for name in texts:
+        for href in parsed_links[name]:
+            if href.startswith(("http://", "https://", "mailto:")):
                 continue
-            if is_image and not label.strip():
-                fail(f"{name}: image {target} has empty alternative text")
-            file_part, _, fragment = target.partition("#")
+            file_part, _, fragment = href.partition("#")
             dest_file = file_part or name
             if not (outdir / dest_file).is_file():
                 fail(f"{name}: link target file {dest_file!r} does not exist")
                 continue
-            if is_image and dest_file.endswith(".png"):
-                from PIL import Image
-                try:
-                    with Image.open(outdir / dest_file) as image:
-                        image.verify()
-                except Exception as exc:  # a broken PNG is a check failure
-                    fail(f"{name}: image {dest_file} does not decode ({exc})")
             if fragment:
                 if fragment != fragment.lower() or fragment.startswith("user-content-"):
                     fail(f"{name}: fragment {fragment!r} is not a bare lowercase name")
                 if dest_file.endswith(".md") and anchors.get(dest_file, []).count(fragment) != 1:
                     fail(f"{name}: fragment #{fragment} has no matching anchor in {dest_file}")
+        for image in parsed_images[name]:
+            src = image.attrs.get("src", "")
+            alt = image.attrs.get("alt", "")
+            if not alt.strip():
+                fail(f"{name}: image {src} has empty alternative text")
+            if src.startswith(("http://", "https://")):
+                continue
+            if not (outdir / src).is_file():
+                fail(f"{name}: image target {src!r} does not exist")
+                continue
+            if src.endswith(".png"):
+                from PIL import Image
+                try:
+                    with Image.open(outdir / src) as handle:
+                        handle.verify()
+                except Exception as exc:  # a broken PNG is a check failure
+                    fail(f"{name}: image {src} does not decode ({exc})")
 
     # Counts from the manifest.
     for stem, counts in manifest["counts"].items():
@@ -245,7 +385,7 @@ def main(argv):
     file_tables = {name: tables_in(text.split("\n")) for name, text in texts.items()}
     for name, tables in file_tables.items():
         for table in tables:
-            widths = {len(unescaped_pipes(line)) - 1 for _, line in table}
+            widths = {len(unescaped_pipes(line.strip())) - 1 for _, line in table}
             if len(widths) != 1:
                 fail(f"{name}:{table[0][0]}: pipe table rows disagree on width {sorted(widths)}")
     alignment_cursor = {}
@@ -286,28 +426,24 @@ def main(argv):
 
     # Parsed tables keep their rows and widths (GFM can silently drop
     # or add cells, so the raw count alone is not enough).
-    if cmarkgfm is not None:
-        for name, text in texts.items():
-            html = cmarkgfm.github_flavored_markdown_to_html(
-                text, options=Options.UNSAFE.value if hasattr(Options, "UNSAFE") else 0)
-            parsed = re.findall(r"<table>(.*?)</table>", html, re.S)
-            if len(parsed) != len(file_tables[name]):
-                fail(f"{name}: parsed {len(parsed)} tables but the raw file has {len(file_tables[name])}")
+    for name, text in texts.items():
+        html = documents[name][1]
+        parsed = re.findall(r"<table>(.*?)</table>", html, re.S)
+        if len(parsed) != len(file_tables[name]):
+            fail(f"{name}: parsed {len(parsed)} tables but the raw file has {len(file_tables[name])}")
+            continue
+        for raw_table, parsed_table in zip(file_tables[name], parsed):
+            parsed_rows = re.findall(r"<tr>(.*?)</tr>", parsed_table, re.S)
+            if len(parsed_rows) != len(raw_table) - 1:
+                fail(f"{name}:{raw_table[0][0]}: parsed table has {len(parsed_rows)} rows, "
+                     f"raw table has {len(raw_table) - 1}")
                 continue
-            for raw_table, parsed_table in zip(file_tables[name], parsed):
-                parsed_rows = re.findall(r"<tr>(.*?)</tr>", parsed_table, re.S)
-                if len(parsed_rows) != len(raw_table) - 1:
-                    fail(f"{name}:{raw_table[0][0]}: parsed table has {len(parsed_rows)} rows, "
-                         f"raw table has {len(raw_table) - 1}")
-                    continue
-                width = len(unescaped_pipes(raw_table[0][1].strip())) - 1
-                for row in parsed_rows:
-                    cells = len(re.findall(r"<t[hd][ />]", row))
-                    if cells != width:
-                        fail(f"{name}:{raw_table[0][0]}: parsed row has {cells} cells, raw width is {width}")
-                        break
-    else:
-        print("check-gfm: cmarkgfm is not importable; parsed-table checks skipped", file=sys.stderr)
+            width = len(unescaped_pipes(raw_table[0][1].strip())) - 1
+            for row in parsed_rows:
+                cells = len(re.findall(r"<t[hd][ />]", row))
+                if cells != width:
+                    fail(f"{name}:{raw_table[0][0]}: parsed row has {cells} cells, raw width is {width}")
+                    break
 
     for message in FAILURES:
         print(f"FAIL {message}")

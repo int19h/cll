@@ -22,29 +22,47 @@ SOURCE = Path(__file__).resolve().parent.parent
 
 
 class CoverRendering(unittest.TestCase):
-    def cover_svg(self, english):
+    def branding_env(self, english='The Contemporary Lojban Language'):
         key = 'ZBALERMORNA_TITLE='
         title = next(line.removeprefix(key).strip('"') for line in
                      (SOURCE / '.env').read_text().splitlines() if line.startswith(key))
-        env = {**os.environ, 'TITLE': english, 'ZBALERMORNA_TITLE': title,
-               'AUTHOR': 'John Woldemar Cowan', 'REVISER': 'the Lojban community',
-               'FONTCONFIG_FILE': str(SOURCE / 'epub/cover-fonts.conf')}
+        return {**os.environ, 'TITLE': english, 'ZBALERMORNA_TITLE': title,
+                'AUTHOR': 'John Woldemar Cowan', 'REVISER': 'the Lojban community',
+                'FONTCONFIG_FILE': str(SOURCE / 'epub/cover-fonts.conf')}
+
+    def cover_svg(self, english):
+        env = self.branding_env(english)
         svg = subprocess.check_output(
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
         return svg, env
 
-    def cover_png(self, svg, env):
+    def render_png(self, svg, env, width, height):
         from PIL import Image
 
         png = subprocess.check_output(
-            ['rsvg-convert', '--width', '1920', '--height', '3000'], input=svg, env=env)
+            ['rsvg-convert', '--width', str(width), '--height', str(height)], input=svg, env=env)
         return Image.open(BytesIO(png)).convert('RGB')
+
+    def cover_png(self, svg, env):
+        return self.render_png(svg, env, 1920, 3000)
 
     def ink_bounds(self, image):
         from PIL import Image, ImageChops
 
         background = Image.new('RGB', image.size, image.getpixel((0, 0)))
         return ImageChops.difference(image, background)
+
+    def vertical_bands(self, image):
+        bounds = self.ink_bounds(image)
+        rows = [y for y in range(image.height) if bounds.crop((0, y, image.width, y+1)).getbbox()]
+        bands = []
+        start = rows[0]
+        for a, b in zip(rows, rows[1:]):
+            if b > a + 1:
+                bands.append((start, a))
+                start = b
+        bands.append((start, rows[-1]))
+        return bounds, bands
 
     def gaps(self, image):
         bounds = self.ink_bounds(image)
@@ -75,6 +93,43 @@ class CoverRendering(unittest.TestCase):
         reference = self.cover_png(ET.tostring(tree), env)
         self.assertIsNotNone(self.ink_bounds(reference.crop((0, 0, 1920, 510))).getbbox())
         self.assertIsNone(ImageChops.difference(actual, reference).getbbox())
+
+    def test_social_preview_balances_widths_and_gaps(self):
+        env = self.branding_env()
+        svg = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social'], env=env)
+        image = self.render_png(svg, env, 1200, 1200)
+        bounds, bands = self.vertical_bands(image)
+        self.assertEqual(len(bands), 2, bands)
+        (title_top, title_bottom), (logo_top, logo_bottom) = bands
+        gaps = [title_top, logo_top - title_bottom - 1, image.height - 1 - logo_bottom]
+        self.assertGreater(min(gaps), 100, gaps)
+        self.assertLessEqual(max(gaps) - min(gaps), 2, gaps)
+        for top, bottom in bands:
+            left, _, right, _ = bounds.crop((0, top, image.width, bottom + 1)).getbbox()
+            self.assertLessEqual(abs((right - left) - 960), 2, (left, right))
+            self.assertLessEqual(abs(left - (image.width - right)), 2, (left, right))
+
+    def test_multiple_logos_use_unique_mask_ids(self):
+        from PIL import ImageChops
+
+        env = self.branding_env()
+        svg = subprocess.check_output(
+            ['ruby', '-r', str(SOURCE / 'scripts/epub_branding.rb'), '-e',
+             'body = %(<rect width="800" height="400" fill="#{BACKGROUND}"/>) + '
+             'logo(200, 200, 1) + logo(600, 200, 1); '
+             'puts svg_document(800, 400, "", body)'],
+            env=env,
+        )
+        root = ET.fromstring(svg)
+        ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
+        self.assertEqual(len(ids), 6, ids)
+        self.assertEqual(len(ids), len(set(ids)), ids)
+        image = self.render_png(svg, env, 800, 400)
+        left_half = image.crop((0, 0, 400, 400))
+        right_half = image.crop((400, 0, 800, 400))
+        self.assertIsNotNone(self.ink_bounds(left_half).getbbox())
+        self.assertIsNone(ImageChops.difference(left_half, right_half).getbbox())
 
 
 class FontToolInstaller(unittest.TestCase):

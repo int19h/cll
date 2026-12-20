@@ -116,6 +116,34 @@ assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
 assert tuple(map(ord, title.text)) == expected
 PYTHON
 
+# 6. The social preview is well-formed square SVG and shows the Zbalermorna title.
+ruby scripts/epub_branding.rb social >"$tmp/social.svg"
+python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$tmp/social.svg" ||
+  bad "the generated social preview is not well-formed XML"
+python3 - "$tmp/social.svg" <<'PYTHON' || bad "the social preview is not a square SVG with the Zbalermorna title"
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.argv[1]).getroot()
+assert root.tag == '{http://www.w3.org/2000/svg}svg'
+width = root.get('width')
+height = root.get('height')
+assert width == '1200' and height == '1200'
+assert root.get('viewBox') == f'0 0 {width} {height}'
+ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
+assert len(ids) == len(set(ids)), ids
+texts = root.findall('.//{*}text')
+assert len(texts) == 1
+title, = root.findall('.//{*}text[@font-family="Vrude"]')
+expected = (
+    0xED84, 0xEDA1, 0x0020,
+    0xED86, 0xEDA0, 0xED90, 0xED97, 0xEDA0, 0x0020,
+    0xED96, 0xED90, 0xEDA3, 0xED90, 0xEDA9,
+)
+assert title.get('{http://www.w3.org/XML/1998/namespace}lang') == 'jbo'
+assert tuple(map(ord, title.text)) == expected
+PYTHON
+
 if [ "$fail" = 0 ]; then
   echo "check-edition-branding: the running head and the ePub name \"$TITLE\""
 fi

@@ -193,8 +193,8 @@ The status lint reports a `status-note` without `condition` as a warning, and th
 
 | Check | What it tests | Command |
 | --- | --- | --- |
-| Edition branding | The PDF running head and the ePub name this edition from `.env`, and never the first edition | `scripts/check-edition-branding.sh` |
-| ePub packaging | The cover renders its diphthongs and spaces its blocks evenly. The packager keeps referenced fonts and checks glyph coverage against the final content | See the ePub test commands above |
+| Edition branding | The PDF running head, the ePub, and the square social preview name this edition from `.env`, and never the first edition | `scripts/check-edition-branding.sh` |
+| ePub packaging | The cover and the social preview render their diphthongs and space their blocks evenly. The packager keeps referenced fonts and checks glyph coverage against the final content | See the ePub test commands above |
 | Interlinear layout guard self-test | The markup check and the guard of the interlinear layout rules reject each planted defect, in a sample page and in sample stylesheets of both editions from the real generator. The guard rejects, among others, a grid cell and a cell text off the baseline | `build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py self-test` |
 | EPUBCheck pin and status | The installer rejects a bad archive before extraction. A warning is printed and the build continues. An error stops the build. CI installs the pinned checker first. If `CI` is set and the jar is missing, the live check fails. A missing spine page fails the real checker | `./scripts/install-epubcheck.sh build/tools/epubcheck` and `python3 scripts/test-epubcheck.py` |
 

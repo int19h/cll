@@ -464,43 +464,54 @@ class CoverRendering(unittest.TestCase):
         def circles(root):
             return [node for node in root.iter() if node.tag.endswith('}circle')]
 
-        def ring_pairs(scope):
-            """The two rings in a scope, by structure: circles grouped by
-            center, each pair ordered outer (wider) then inner. Strokes
-            and widths are read from the file, never named here."""
-            by_center = {}
+        def ring_drawings(scope):
+            """The ring pairs of a scope, one pair set per drawing, by
+            structure: circles grouped by their parent (the base logo and
+            each masked redraw are separate drawings), within each parent
+            grouped by center and ordered outer (wider) then inner.
+            Strokes and widths are read from the file, never named here."""
+            parent = {child: node for node in scope.iter() for child in node}
+            by_parent = {}
             for circle in scope.iter():
                 if circle.tag.endswith('}circle'):
+                    by_parent.setdefault(parent[circle], []).append(circle)
+            drawings = []
+            for pair_circles in by_parent.values():
+                by_center = {}
+                for circle in pair_circles:
                     by_center.setdefault(circle.get('cx'), []).append(circle)
-            assert len(by_center) == 2, by_center.keys()
-            pairs = {}
-            for center, pair in by_center.items():
-                pair.sort(key=lambda c: float(c.get('stroke-width')),
-                          reverse=True)
-                assert len(pair) == 2, (center, pair)
-                pairs[center] = pair
-            return pairs
+                assert len(by_center) == 2, by_center.keys()
+                pairs = {}
+                for center, pair in by_center.items():
+                    pair.sort(key=lambda c: float(c.get('stroke-width')),
+                              reverse=True)
+                    assert len(pair) == 2, (center, pair)
+                    pairs[center] = pair
+                drawings.append(pairs)
+            assert drawings
+            return drawings
 
         def swap_ring_outlines(root):
-            pairs = ring_pairs(root)
-            centers = sorted(pairs, key=float)
-            outer = [pairs[center][0].get('stroke') for center in centers]
-            for center, stroke in zip(centers, reversed(outer)):
-                pairs[center][0].set('stroke', stroke)
+            for pairs in ring_drawings(root):
+                centers = sorted(pairs, key=float)
+                outer = [pairs[center][0].get('stroke') for center in centers]
+                for center, stroke in zip(centers, reversed(outer)):
+                    pairs[center][0].set('stroke', stroke)
 
         def swap_rings(root):
-            pairs = ring_pairs(root)
-            centers = sorted(pairs, key=float)
-            strokes = {center: [c.get('stroke') for c in pairs[center]]
-                       for center in centers}
-            for center, other in zip(centers, reversed(centers)):
-                for circle, stroke in zip(pairs[center], strokes[other]):
-                    circle.set('stroke', stroke)
+            for pairs in ring_drawings(root):
+                centers = sorted(pairs, key=float)
+                strokes = {center: [c.get('stroke') for c in pairs[center]]
+                           for center in centers}
+                for center, other in zip(centers, reversed(centers)):
+                    for circle, stroke in zip(pairs[center], strokes[other]):
+                        circle.set('stroke', stroke)
 
         def recolor_title_outline(root):
-            # The replacement is the current outer ring stroke of the file.
-            new_color = ring_pairs(root)[sorted(
-                ring_pairs(root), key=float)[0]][0].get('stroke')
+            # The replacement is the current outer ring stroke, taken
+            # from the first pair of the first drawing.
+            pairs = ring_drawings(root)[0]
+            new_color = pairs[sorted(pairs, key=float)[0]][0].get('stroke')
             for group in root.iter():
                 if group.tag.endswith('}g') and group.get('stroke') is not None:
                     group.set('stroke', new_color)
@@ -512,8 +523,8 @@ class CoverRendering(unittest.TestCase):
                 'fill', field.get('fill'))
 
         def stroke_english_text(root):
-            new_color = ring_pairs(root)[sorted(
-                ring_pairs(root), key=float)[0]][0].get('stroke')
+            pairs = ring_drawings(root)[0]
+            new_color = pairs[sorted(pairs, key=float)[0]][0].get('stroke')
             groups = [child for child in root if child.tag.endswith('}g')]
             groups[1].find('.//{*}text').set('stroke', new_color)
 
@@ -530,7 +541,7 @@ class CoverRendering(unittest.TestCase):
         def blue_plus_blue(root):
             region = next(node for node in root.iter()
                           if node.tag.endswith('}g') and node.get('mask'))
-            pairs = ring_pairs(region)
+            pairs = ring_drawings(region)[0]
             centers = sorted(pairs, key=float)
             strokes = [c.get('stroke') for c in pairs[centers[1]]]
             for circle, stroke in zip(pairs[centers[0]], strokes):
@@ -553,7 +564,7 @@ class CoverRendering(unittest.TestCase):
                 'text-decoration', 'line-through')
 
         def widen_square_title_group(root):
-            pairs = ring_pairs(root)
+            pairs = ring_drawings(root)[0]
             width = pairs[sorted(pairs, key=float)[0]][0].get('stroke-width')
             for group in root.iter():
                 if group.tag.endswith('}g') and any(
@@ -561,6 +572,7 @@ class CoverRendering(unittest.TestCase):
                     group.set('stroke-width', width)
                     return
 
+        built = []
         for name, svg, mode, change in (
                 ('cover ring outlines', cover, 'cover', swap_ring_outlines),
                 ('wide ring outlines', wide, 'social-wide', swap_ring_outlines),
@@ -577,9 +589,15 @@ class CoverRendering(unittest.TestCase):
                 ('square title text filter', square, 'social', filter_square_title_text),
                 ('square title text decoration', square, 'social', decorate_square_title_text),
                 ('square title group stroke-width', square, 'social', widen_square_title_group)):
+            # Build and verify every mutated SVG first: a failing selector
+            # or an unchanged input must fail this test here, not count as
+            # a rejection inside assertRaises below.
+            built.append((name, mutated(svg, change), mode))
+        self.assertEqual(len(built), 15)
+        for name, changed_svg, mode in built:
             with self.subTest(name=name):
                 with self.assertRaises(AssertionError):
-                    self.assert_generated_paint_snapshot(mutated(svg, change), mode)
+                    self.assert_generated_paint_snapshot(changed_svg, mode)
 
     def test_shell_check_accepts_other_branding(self):
         # A different TITLE and an empty SUBTITL are legitimate branding:

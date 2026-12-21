@@ -10,6 +10,12 @@
   version="1.0">
 
   <xsl:import href="docbook2html_config_common.xsl"/>
+  <!-- An example's title holds only index terms and anchors, never
+       visible text, so the whitespace between them in the source is
+       formatting only. Drop it, so the title heading ends at the
+       period of its label (docbook2html_config_common.xsl). The print
+       stylesheet does not import this file and keeps the whitespace. -->
+  <xsl:template match="example/title/text()[normalize-space(.) = '']"/>
   <!-- We only actually have 2 levels, but if we're going to chunk, let's chunk. -->
   <xsl:param name="chunk.section.depth" select="8"></xsl:param>
 

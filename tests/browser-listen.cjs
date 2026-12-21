@@ -336,11 +336,11 @@ async function examples(browser, root, output) {
     // inset. Drawn bounds come from the SVG path box run through its
     // screen transform, less half the stroke width. Past the trailing
     // whitespace, which the fixture and the book set differently, the
-    // blank is 0.66 times the root size: the 0.28125rem margin, the
+    // blank is 1.22 times the root size: the 0.84375rem margin, the
     // button's 0.3125rem around the icon, and the drawing's inset in
     // its box. On main's 1.5rem margin the same sum was 1.88 times,
     // and counting blank pixels in screenshots of the book halves
-    // with this margin (38-40px to 19-20px, and 49px to 25px at
+    // with this margin (38-40px to 20-21px, and 49px to 24-25px at
     // 125%). The icon's centre also sits on the middle of the
     // title's capitals and digits, within 1px, at the default text
     // size and at 125%. The old vertical-align: middle centred it on
@@ -394,8 +394,8 @@ async function examples(browser, root, output) {
       };
     });
     const checkButtonPlace = (place, label) => {
-      assert(Math.abs(place.gap - (place.trailing + 0.66 * place.root)) <= 2,
-        `${label}: the visible gap is ${place.gap}px, not half the old gap (${place.trailing + 0.66 * place.root}px past the last glyph)`);
+      assert(Math.abs(place.gap - (place.trailing + 1.22 * place.root)) <= 2,
+        `${label}: the visible gap is ${place.gap}px, not half the old gap (${place.trailing + 1.22 * place.root}px past the last glyph)`);
       assert(Math.abs(place.offset) <= 1,
         `${label}: the icon centre is ${place.offset}px from the middle of the capitals and digits`);
     };

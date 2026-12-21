@@ -142,22 +142,23 @@
    theme tokens in theme.css, with the light colours as the fallback. */
 @media screen {
   /* Count the gap as a reader sees it, from the last glyph of the
-     title to the first stroke of the icon. The title ends in a
-     no-break space, and the drawn icon sits inside its SVG box and
-     its button, so the blank a reader sees is that space plus this
-     margin plus those insets. At 0.28125rem here, that blank halves:
-     19px in Chromium and 20px in Firefox and WebKit against 38-40px
-     with the old 1.5rem margin, and 25px against 49px at a 125%
-     root size, counting blank pixel columns in screenshots. The
-     button size and tap target do not change. The -0.185em alignment
-     centres the icon on the middle of the title's capitals and
-     digits. The old "middle" centred it on the middle of the
-     lowercase letters instead, about 2.2px lower at the title size
-     in Chromium, Firefox and WebKit alike. */
+     title to the first stroke of the icon. The title now ends at
+     its period (xml/docbook2html_config_common.xsl), so that blank
+     is this margin plus the 0.3125rem of button around the 1.125rem
+     icon and the drawing's inset in its SVG box. At 0.84375rem
+     here, it halves the blank on main, whose title still ended in
+     a no-break space: 20-21px against 38-40px at the default root
+     size and 24-25px against 49px at 125%, counting blank pixel
+     columns in screenshots in Chromium, Firefox and WebKit. The
+     button size and tap target do not change. The -0.185em
+     alignment centres the icon on the middle of the title's
+     capitals and digits. The old "middle" centred it on the middle
+     of the lowercase letters instead, about 2.2px lower at the
+     title size in Chromium, Firefox and WebKit alike. */
   .example-tools {
     display: inline-flex;
     gap: 0.125rem;
-    margin-left: 0.28125rem;
+    margin-left: 0.84375rem;
     vertical-align: -0.185em;
   }
 

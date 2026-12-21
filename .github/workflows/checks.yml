@@ -67,6 +67,11 @@ jobs:
           # undefined entities and duplicate IDs surface only as warnings; treat them as failures
           if echo "$err" | grep -q 'not defined\|parser error\|already defined'; then echo "$err"; exit 1; fi
           echo "book well-formed ($(ls chapters/*.xml | wc -l) chapters)"
+          # Example titles hold only index terms and anchors, and the
+          # HTML example label ends at its period (see
+          # xml/docbook2html_config_common.xsl), so visible title text
+          # would run into the label: fail on any.
+          if [ "$(xmllint --loaddtd --noent --xpath 'count(//*[local-name()="example"]/*[local-name()="title"][text()[normalize-space()] or *[not(local-name()="indexterm" or local-name()="anchor")]])' build/book-assembled.xml)" != "0" ]; then echo "an example title has visible text"; exit 1; fi
       - name: Single build output folder and gitignore guard
         run: |
           python3 scripts/test-single-output-folder.py

@@ -11,7 +11,9 @@
       printed number.
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-ULHn">
-      <title />
+      <title>
+        <indexterm type="general"><primary>listening</primary></indexterm>
+      </title>
       <interlinear-gloss>
         <jbo>doi .djan.</jbo>
         <gloss>O John.</gloss>

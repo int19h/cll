@@ -98,6 +98,35 @@ html_check:
                 self.assertEqual(times, previous, 'Archiving must not rerender current output')
             previous = times
 
+    def test_book_source_url_contexts(self):
+        # The reading-bar source (issue #576): local default (no Actions
+        # variables, so the XSL default applies), the Actions repository,
+        # and a separate display override.
+        def effective(env):
+            clean = {k: v for k, v in os.environ.items()
+                     if k not in ('GITHUB_REPOSITORY', 'GITHUB_SERVER_URL',
+                                  'CLL_BOOK_SOURCE_URL', 'book_source_url')}
+            clean.update(env)
+            clean['PWD'] = str(SOURCE)
+            result = subprocess.run(
+                ['make', '-f', 'scripts/Makefile', '--no-print-directory', '-s',
+                 '--eval', 'print-source: ; @echo $(effective_book_source_url)',
+                 'print-source'],
+                cwd=SOURCE, text=True, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, env=clean)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            return result.stdout.strip()
+
+        self.assertEqual(effective({}), '')
+        self.assertEqual(
+            effective({'GITHUB_REPOSITORY': 'acme/reader',
+                       'GITHUB_SERVER_URL': 'https://github.com'}),
+            'https://github.com/acme/reader')
+        self.assertEqual(
+            effective({'GITHUB_REPOSITORY': 'acme/reader',
+                       'CLL_BOOK_SOURCE_URL': 'https://git.example.org/Other/Edition'}),
+            'https://git.example.org/Other/Edition')
+
     def test_html_check_names_stylesheets_from_a_fresh_folder(self):
         # A fresh output folder has no chunk files. The check target must
         # still expand the xhtml5 stylesheets. An empty -x is the failure.

@@ -257,11 +257,12 @@ $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glo
 # Link-preview image for the online book (issue #576). og_image_url, or
 # CLL_OG_IMAGE_URL in the environment, gives the absolute address of the
 # square preview PNG. Empty (the default) writes no og:image tag, so the
-# HTML archive cll-<version>-html.tar.gz stays relocatable with no link
-# to any website. The Pages deploy sets its own address when it assembles
-# the site; it never rebuilds the archive. book_source_url, or
-# CLL_BOOK_SOURCE_URL, overrides the repository that the reading bar
-# links to as the book source.
+# HTML archive cll-<version>-html.tar.gz stays relocatable with no
+# deployment (Pages) address; the reading bar's source-repository link
+# is part of the book and stays. The Pages deploy sets its own address
+# when it assembles the site; it never rebuilds the archive.
+# book_source_url, or CLL_BOOK_SOURCE_URL, overrides the repository
+# that the reading bar links to as the book source.
 og_image_url ?=
 book_source_url ?=
 effective_og_image_url = $(if $(strip $(og_image_url)),$(strip $(og_image_url)),$(strip $(CLL_OG_IMAGE_URL)))

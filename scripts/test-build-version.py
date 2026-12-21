@@ -53,6 +53,12 @@ class VersionTests(unittest.TestCase):
             run('git', 'commit', '--allow-empty', '-qm', 'Next')
             self.assertEqual(run('scripts/build-version.sh'),
                              'colojban-1.3.5+' + run('git', 'rev-parse', '--short=7', 'HEAD'))
+            # The new prefix from 1.5.0 passes through the same way.
+            (repo / '.env').write_text('VERSION="cabjbo-1.5.0+dev"\n')
+            self.assertEqual(run('scripts/build-version.sh'),
+                             'cabjbo-1.5.0+' + run('git', 'rev-parse', '--short=7', 'HEAD'))
+            run('git', 'tag', 'v1.5.0')
+            self.assertEqual(run('scripts/build-version.sh'), 'cabjbo-1.5.0')
             # Stop Git from falling back to the enclosing worktree after export.
             safe_rmtree(repo / '.git', scratch)
             env['GIT_CEILING_DIRECTORIES'] = str(repo.parent)

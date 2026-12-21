@@ -529,6 +529,9 @@ class LocalDiffUnitTests(unittest.TestCase):
             ('colojban-1.3.6', '1.3.2\tedition/1.3.2'),
             ('colojban-1.3.6-rc1', '1.3.2\tedition/1.3.2'),
             ('colojban-1.3.2', ''),
+            ('cabjbo-1.5.0+dev', '1.3.7\tedition/1.3.7'),
+            ('cabjbo-1.5.0', '1.3.7\tedition/1.3.7'),
+            ('cabjbo-1.3.7+dev', '1.3.7\tedition/1.3.7'),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)

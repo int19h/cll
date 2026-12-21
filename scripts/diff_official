@@ -97,6 +97,16 @@ usage() {
   exit "${1:-1}"
 }
 
+# Strip the edition version prefix (colojban- before 1.5.0, cabjbo- from
+# 1.5.0 on), leaving the bare version.
+strip_edition_prefix() { # <version-string>
+  case "$1" in
+    colojban-*) printf '%s\n' "${1#colojban-}" ;;
+    cabjbo-*) printf '%s\n' "${1#cabjbo-}" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
 read_env_version_raw() { # <out-var> <env-file>
   local out_var="$1" env_file="$2" line trimmed raw_val quote inner val="" count=0 first_lineno=0 lineno=0
   [ -f "$env_file" ] && [ -r "$env_file" ] \
@@ -111,7 +121,7 @@ read_env_version_raw() { # <out-var> <env-file>
     esac
     if [[ "$trimmed" =~ ^(export[[:space:]]+)?VERSION([[:space:]]*=(.*))?$ ]]; then
       if [ -n "${BASH_REMATCH[1]:-}" ] || [ -z "${BASH_REMATCH[2]:-}" ]; then
-        echo "scripts/diff_official: malformed VERSION line at $env_file:$lineno; expected VERSION=\"colojban-<version>[+dev]\"" >&2
+        echo "scripts/diff_official: malformed VERSION line at $env_file:$lineno; expected VERSION=\"cabjbo-<version>[+dev]\"" >&2
         return 1
       fi
       count=$((count + 1))
@@ -148,7 +158,7 @@ read_env_version_raw() { # <out-var> <env-file>
     fi
   done < "$env_file"
   if [ "$count" -eq 0 ] || [ -z "$val" ]; then
-    echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+    echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to cabjbo-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
     return 1
   fi
   printf -v "$out_var" '%s' "$val"
@@ -209,9 +219,9 @@ select_previous_release() { # [--tagged] <env-file> <versions-tsv> <site-version
       is_dev=yes
       clean_ver="${clean_ver%+dev}"
     fi
-    clean_ver="${clean_ver#colojban-}"
+    clean_ver="$(strip_edition_prefix "$clean_ver")"
     if ! site_is_version "$clean_ver"; then
-      echo "scripts/diff_official: cannot order VERSION='$env_ver' from $env_file against pages/versions.tsv; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+      echo "scripts/diff_official: cannot order VERSION='$env_ver' from $env_file against pages/versions.tsv; set VERSION to cabjbo-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
       exit 1
     fi
 
@@ -524,7 +534,7 @@ if [ -z "${CLL_BUILD_VERSION:-}" ]; then
   [ -n "$CLL_BUILD_VERSION" ] || die "could not determine CLL_BUILD_VERSION"
   export CLL_BUILD_VERSION
 fi
-newlabel="${CLL_NEW_LABEL:-${CLL_BUILD_VERSION#colojban-}}"
+newlabel="${CLL_NEW_LABEL:-$(strip_edition_prefix "$CLL_BUILD_VERSION")}"
 
 # Map every --chapters selector to chapters/<name>.xml inside the staged new
 # tree so inner cll_build renders the annotated copy written by docbook-diff.py
@@ -838,7 +848,7 @@ check_pages_freshness() { # <env-file> <versions-tsv> <site-versions-sh>
     read_env_version_raw env_ver "$env_file" || exit 1
     if [[ "$env_ver" == *+dev ]]; then
       base_ver="${env_ver%+dev}"
-      base_ver="${base_ver#colojban-}"
+      base_ver="$(strip_edition_prefix "$base_ver")"
       if site_is_version "$base_ver"; then
         match_rc=0
         grep -qxF -- "$base_ver" <<< "$known" || match_rc=$?

@@ -846,6 +846,51 @@ mkdir -p "$s/1.3.5"
 fails_with "explicit latest cannot select RC when final exists" gen_index "$s" 1.3.6-rc2
 fails_with "explicit latest must exist" gen_index "$s" 9.9
 
+# A newest final release that is still a draft is not offered: the start
+# page, the page of past versions and /latest/ use the previous published
+# final release, while the draft keeps its own version path. After the
+# release is published, all three move to it.
+d="$t/draft-site"; mkdir -p "$d"/{1.3.5,1.3.6,1.3.7}
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$d/1.3.7/index.html"
+printf '%s\n' '[{"tag_name":"v1.3.7","draft":true},{"tag_name":"v1.3.6","draft":false},{"tag_name":"v1.3.5","draft":false},{"tag_name":"site-build-cache","draft":true}]' \
+  > "$t/releases-draft.json"
+SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" >/dev/null
+eq "draft newest: start page shows previous published final" "Version 1.3.6" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).at_css(".release b")&.text' "$d/index.html")"
+eq "draft newest: past versions omit the draft" "1.3.5" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$d/versions/index.html")"
+eq "draft newest: latest points at previous published final" 'url=../1.3.6/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+eq "draft newest: draft keeps its own version path" yes \
+  "$([ -f "$d/1.3.7/index.html" ] && echo yes || echo no)"
+# An explicit draft latest is rejected with its message, before any page
+# changes: the redirect still points at the previous published release.
+explicit_log="$t/explicit-draft.log"
+if SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.7 >"$explicit_log" 2>&1; then
+  explicit_result=accepted
+else
+  explicit_result=rejected
+fi
+eq "explicit latest cannot be a draft" "rejected latest is not a published final release: 1.3.7 url=../1.3.6/" \
+  "$explicit_result $(grep -F 'latest is not a published final release: 1.3.7' "$explicit_log" || echo missing) $(grep -o 'url=[^"]*' "$d/latest/index.html")"
+SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.6 >/dev/null
+eq "explicit latest accepts the published version" 'url=../1.3.6/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+jq '.[0].draft = false' "$t/releases-draft.json" > "$t/releases-published.json"
+SITE_RELEASES_JSON="$t/releases-published.json" gen_index "$d" >/dev/null
+eq "published newest: start page shows it" "Version 1.3.7" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).at_css(".release b")&.text' "$d/index.html")"
+eq "published newest: past versions list the older finals" "1.3.6|1.3.5" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$d/versions/index.html")"
+eq "published newest: latest points at it" 'url=../1.3.7/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+jq '.[1].draft = true | .[2].draft = true' "$t/releases-draft.json" > "$t/releases-none.json"
+SITE_RELEASES_JSON="$t/releases-none.json" gen_index "$d" >/dev/null
+eq "no published final: no latest redirect" no "$([ -e "$d/latest" ] && echo yes || echo no)"
+eq "no published final: start page offers none" 1 \
+  "$(grep -c 'No final releases are available' "$d/index.html")"
+
 # --- Full fixture tests for gen-site-index.sh:
 # 1. Partial-format newest release (1.3.7: html,epub,pdf,pdf-weasyprint;
 #    no Markdown and no extra ePubs, because its row lists neither).
@@ -870,6 +915,18 @@ eq "cover.png is 800x1250 PNG" "800x1250" \
 eq "site.css reuses the newest version book fonts without copying fonts/" "yes no" \
   "$(grep -Fq '1.5.0/xhtml_section_chunks/assets/fonts/linux-libertine/LinLibertine_R.otf' "$full/site.css" && echo yes || echo no) $([ -e "$full/fonts" ] && echo yes || echo no)"
 eq "theme.js uses the book cll-theme key" 1 "$(grep -Fc "'cll-theme'" "$full/theme.js")"
+# The online-book and ePub features arrived in 1.5.0. Check every promise
+# on the start page for each version: the read tile, the online-book
+# paragraph (theme selector, glossary card, offline copy) and the ePub
+# file note and format paragraph (pop-ups, wrapping examples).
+eq "1.3.7 start page promises no 1.5.0 features" "0 0 0 0 0 0" \
+  "$(grep -Fc 'night mode and word pop-ups' "$partial/index.html" || true) $(grep -Fc 'sets the theme' "$partial/index.html" || true) $(grep -Fc 'shows a card with its glossary definition' "$partial/index.html" || true) $(grep -Fc 'opens with no network' "$partial/index.html" || true) $(grep -Fc 'opens its glossary definition, in a pop-up' "$partial/index.html" || true) $(grep -Fc 'A long example wraps onto more lines' "$partial/index.html" || true)"
+eq "1.3.7 start page describes its own features" "1 1 1" \
+  "$(grep -Fc 'The book as web pages.' "$partial/index.html" || true) $(grep -Fc 'ordinary link to its glossary definition' "$partial/index.html" || true) $(grep -Fc 'tables that do not wrap' "$partial/index.html" || true)"
+eq "1.5.0 start page promises its features" "1 1 1 1 1 1" \
+  "$(grep -Fc 'night mode and word pop-ups' "$full/index.html" || true) $(grep -Fc 'sets the theme' "$full/index.html" || true) $(grep -Fc 'shows a card with its glossary definition' "$full/index.html" || true) $(grep -Fc 'with data saver off' "$full/index.html" || true) $(grep -Fc 'opens its glossary definition, in a pop-up' "$full/index.html" || true) $(grep -Fc 'A long example wraps onto more lines' "$full/index.html" || true)"
+eq "1.5.0 start page has no 1.3.7 ePub description" "0 0" \
+  "$(grep -Fc 'ordinary link to its glossary definition' "$full/index.html" || true) $(grep -Fc 'tables that do not wrap' "$full/index.html" || true)"
 
 # Partial-formats fixture checks (1.3.7 newest, no markdown, no extra ePubs, fork repo someone/fork).
 ruby -rnokogiri - "$partial" <<'RUBY'

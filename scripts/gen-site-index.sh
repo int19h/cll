@@ -10,6 +10,13 @@
 # final release exists, the generator writes the pages without a /latest/
 # redirect.
 #
+# When the deploy passes its release snapshot (SITE_RELEASES_JSON), only
+# final releases whose GitHub release is published count for the start
+# page, the page of past versions and /latest/. A draft keeps its own
+# /X.Y.Z/ directory for the check before publication but is not offered
+# as the current release. Without a snapshot, every final release counts,
+# as before.
+#
 # The start page's text describes the newest release, and a release that
 # changes what a format offers must update pages/index.html in the same
 # change.
@@ -71,6 +78,32 @@ versions=()
 for v in "${all_versions[@]}"; do
   if ! site_is_prerelease "$v"; then versions+=("$v"); fi
 done
+# With a release snapshot, keep only published final releases. A version
+# whose release is a draft, or that has no release, is not published.
+if [ -n "${SITE_RELEASES_JSON:-}" ] && [ -f "$SITE_RELEASES_JSON" ]; then
+  declare -A published_of
+  while IFS= read -r pub_ver; do
+    [ -n "$pub_ver" ] && published_of["$pub_ver"]=1
+  done < <(python3 - "$SITE_RELEASES_JSON" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+if not isinstance(data, list):
+    sys.exit("SITE_RELEASES_JSON must contain a list of releases")
+for rel in data:
+    tag = rel.get("tag_name") or ""
+    if tag.startswith("v") and rel.get("draft") is not True:
+        print(tag[1:])
+PY
+  )
+  published_versions=()
+  for v in "${versions[@]}"; do
+    if [ -n "${published_of[$v]+x}" ]; then published_versions+=("$v"); fi
+  done
+  versions=("${published_versions[@]}")
+fi
 if [ -z "$latest" ] && [ "${#versions[@]}" -gt 0 ]; then latest="${versions[0]}"; fi
 if [ -n "$latest" ]; then
   if ! site_is_version "$latest" || [ ! -d "$site/$latest" ]; then
@@ -78,6 +111,13 @@ if [ -n "$latest" ]; then
   fi
   if site_is_prerelease "$latest"; then
     echo "latest must be a final release" >&2; exit 1
+  fi
+  if [ -n "${SITE_RELEASES_JSON:-}" ] && [ -f "$SITE_RELEASES_JSON" ]; then
+    is_listed=false
+    for v in "${versions[@]}"; do [ "$v" = "$latest" ] && is_listed=true; done
+    if [ "$is_listed" != true ]; then
+      echo "latest is not a published final release: $latest" >&2; exit 1
+    fi
   fi
 fi
 
@@ -464,13 +504,49 @@ def build_start_page():
             f'<a href="{REPO_URL}/releases/tag/v{esc(latest)}">What is new in this version</a></p>'
         ]
 
+        # The theme selector, word cards and offline reading of the online
+        # book arrived in 1.5.0; earlier versions do not promise them.
+        def version_number(ver: str):
+            return tuple(int(p) for p in ver.split("-")[0].split(".") if p.isdigit())
+
+        has_web_features = version_number(latest) >= (1, 5, 0)
+        read_for = (
+            "in your browser, with a night mode and word pop-ups"
+            if has_web_features else "in your browser"
+        )
+        online_desc = (
+            "The book as web pages. A bar at the top opens the contents and sets the theme: "
+            "Automatic, Light or Dark. A linked Lojban word shows a card with its glossary definition. "
+            "After the first visit, with data saver off, the browser keeps a copy of the form that you opened, "
+            "so that form also opens with no network."
+            if has_web_features else "The book as web pages."
+        )
+        # The ePub pop-up glossary and wrapping examples also arrived in
+        # 1.5.0; the 1.3.7 ePub has ordinary glossary links and fixed tables.
+        epub_note = (
+            "For Apple Books, Google Play Books and most other apps. "
+            "A long example wraps onto more lines, and most examples keep each gloss under its word."
+            if has_web_features else
+            "For Apple Books, Google Play Books and most other apps. "
+            "Most examples keep each gloss under its word in tables that do not wrap, "
+            "so a long example can be wider than the page."
+        )
+        epub_para = (
+            "An EPUB 3 book for e-book apps and e-readers. The settings of the app control the "
+            "text size and the theme. A linked Lojban word opens its glossary definition, in a pop-up in "
+            "Apple Books, Google Play Books and Kindle."
+            if has_web_features else
+            "An EPUB 3 book for e-book apps and e-readers. The settings of the app control the "
+            "text size and the theme. A linked Lojban word is an ordinary link to its glossary definition."
+        )
+
         read_tiles = []
         if online_href:
             read_tiles.append(
                 f'        <a class="tile first" href="{esc(online_href)}">\n'
                 f'          <span class="name">Read online</span>\n'
                 f"          {ARROW_RIGHT}\n"
-                f'          <span class="for">in your browser, with a night mode and word pop-ups</span>\n'
+                f'          <span class="for">{read_for}</span>\n'
                 f"        </a>"
             )
         if has_markdown:
@@ -554,10 +630,7 @@ def build_start_page():
                 '    <section class="format">\n'
                 '      <h3><span class="kind">In the browser</span> Online book</h3>\n'
                 '      <div class="body">\n'
-                '        <p>The book as web pages. A bar at the top opens the contents and sets the theme: '
-                'Automatic, Light or Dark. A linked Lojban word shows a card with its glossary definition. '
-                'After the first visit, the browser keeps a copy of the form that you opened, '
-                'so that form also opens with no network.</p>\n'
+                f'        <p>{online_desc}</p>\n'
                 '        <ul class="files">\n'
                 + "\n".join(items) + "\n"
                 '        </ul>\n'
@@ -571,8 +644,7 @@ def build_start_page():
             sz = format_size((vdir / epub_file).stat().st_size)
             epub_items.append(
                 f'          <li><span class="what"><a href="{esc(latest)}/{esc(epub_file)}"><code>{esc(epub_file)}</code></a> '
-                f'<span class="note">For Apple Books, Google Play Books and most other apps. '
-                f'A long example wraps onto more lines, and most examples keep each gloss under its word.</span></span> '
+                f'<span class="note">{epub_note}</span></span> '
                 f'<span class="size">{sz}</span></li>'
             )
         if has_epub_ruby:
@@ -604,9 +676,7 @@ def build_start_page():
                 '    <section class="format">\n'
                 '      <h3><span class="kind">E-book</span> ePub</h3>\n'
                 '      <div class="body">\n'
-                '        <p>An EPUB 3 book for e-book apps and e-readers. The settings of the app control the '
-                'text size and the theme. A linked Lojban word opens its glossary definition, in a pop-up in '
-                f'Apple Books, Google Play Books and Kindle.{differ}</p>\n'
+                f'        <p>{epub_para}{differ}</p>\n'
                 '        <ul class="files">\n'
                 + "\n".join(epub_items) + "\n"
                 '        </ul>\n'

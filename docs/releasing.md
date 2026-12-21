@@ -21,11 +21,11 @@ An empty `SUBTITL` produces no subtitle element.
 Make sure that the title and subtitle contain no stale upstream branding.
 
 Create `edition/<version>` at the intended release commit.
-Set its `.env` value for `VERSION` to the edition version for that release: `colojban-<version>` before 1.5.0, `cabjbo-<version>` from 1.5.0 on (a release candidate follows its base version).
+Set its `.env` value for `VERSION` to the edition version for that release: `colojban-<version>` before 1.5.0, `cabjbo-<version>` from 1.5.0 on (a release candidate follows its base version, so a published 1.5.0 release candidate is `cabjbo-1.5.0-rcN`).
 Commit that change on the edition branch.
-Keep `main` at `<prefix>-<last release>+dev` with the same prefix rule.
+Keep `main` at `<prefix>-<last release>+dev` with the same prefix rule (the prefix, without a hyphen, is `colojban` or `cabjbo`).
 The last release includes prereleases.
-After `1.3.7`, use `colojban-1.3.7+dev` on `main` until 1.5.0 is published, then `cabjbo-1.5.0+dev`.
+After `1.3.7`, use `colojban-1.3.7+dev` on `main` until the final 1.5.0 is published, then `cabjbo-1.5.0+dev`; a published 1.5.0 release candidate does not move `main`.
 
 For example, `1.3.6-rc1` uses branch `edition/1.3.6-rc1` and tag `v1.3.6-rc1`.
 The final `1.3.6` release uses its own `edition/1.3.6` branch and `v1.3.6` tag.
@@ -237,9 +237,9 @@ gh workflow run pages.yml --ref pages -R OWNER/REPO
 
 Publication itself starts no deployment. This deploy is what updates the site: the start page, the page of past versions and `/latest/` offer the newly published release only after it, so make sure that they show it. While the release was a draft, they offered the previous published final release, and the draft stayed reachable at its own `/X.Y.Z/` path for the checks above. A published release candidate is not the newest final release and stays off those pages, so this deploy is not needed for one.
 
-After publication, set `VERSION="<prefix>-<version>+dev"` in `.env` on `main`, with `colojban-` before 1.5.0 and `cabjbo-` from 1.5.0 on.
+After publication, set `VERSION="<prefix>-<version>+dev"` in `.env` on `main`, with prefix `colojban` before 1.5.0 and `cabjbo` from 1.5.0 on (prefix without a hyphen).
 Update the guidance that names the last release, in this guide and in the "Releases" section of `AGENTS.md`.
-After 1.3.7, for example, `main` moved to `colojban-1.3.7+dev`; after 1.5.0 it moves to `cabjbo-1.5.0+dev`. Published versions before 1.5.0 keep the `colojban-` prefix.
+After 1.3.7, for example, `main` moved to `colojban-1.3.7+dev`; after the final 1.5.0 it moves to `cabjbo-1.5.0+dev`, while a published 1.5.0 release candidate leaves it at `colojban-1.3.7+dev`. Published versions before 1.5.0 keep the `colojban` prefix.
 
 The site builds prereleases but omits them from the top-level start page.
 Readers reach prereleases through their GitHub release links.

@@ -515,6 +515,7 @@ class LocalDiffUnitTests(unittest.TestCase):
     def test_previous_release_selection_skips_prereleases_and_handles_dev(self):
         site_sh_text = self._site_versions_sh()
         tsv_text = '\n'.join([
+            '1.5.0\tedition/1.5.0\thtml,epub,pdf,pdf-weasyprint',
             '1.3.8-rc1\tedition/1.3.8-rc1\thtml,epub,pdf,pdf-weasyprint',
             '1.3.7\tedition/1.3.7\thtml,epub,pdf,pdf-weasyprint',
             '1.3.6\tedition/1.3.6\thtml,epub,pdf,pdf-weasyprint',
@@ -529,9 +530,16 @@ class LocalDiffUnitTests(unittest.TestCase):
             ('colojban-1.3.6', '1.3.2\tedition/1.3.2'),
             ('colojban-1.3.6-rc1', '1.3.2\tedition/1.3.2'),
             ('colojban-1.3.2', ''),
-            ('cabjbo-1.5.0+dev', '1.3.7\tedition/1.3.7'),
             ('cabjbo-1.5.0', '1.3.7\tedition/1.3.7'),
-            ('cabjbo-1.3.7+dev', '1.3.7\tedition/1.3.7'),
+            ('cabjbo-1.5.0+dev', '1.5.0\tedition/1.5.0'),
+            ('cabjbo-1.5.0-rc1', '1.3.7\tedition/1.3.7'),
+        ]
+        wrong_cases = [
+            ('colojban-1.5.0', 'expected cabjbo-1.5.0'),
+            ('colojban-1.5.0+dev', 'expected cabjbo-1.5.0+dev'),
+            ('colojban-1.5.0-rc1', 'expected cabjbo-1.5.0-rc1'),
+            ('cabjbo-1.3.7', 'expected colojban-1.3.7'),
+            ('cabjbo-1.3.7+dev', 'expected colojban-1.3.7+dev'),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
@@ -550,6 +558,15 @@ class LocalDiffUnitTests(unittest.TestCase):
                 )
                 self.assertEqual(res.returncode, 0, f'{env_version}: {res.stderr}')
                 self.assertEqual(res.stdout.strip(), expected, env_version)
+            for env_version, expected_msg in wrong_cases:
+                (tree / '.env').write_text(f'VERSION="{env_version}"\n', encoding='utf-8')
+                res = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL), '--new-tree', str(tree),
+                     '--resolve-previous', str(tsv), str(site_sh)],
+                    capture_output=True, text=True,
+                )
+                self.assertNotEqual(res.returncode, 0, env_version)
+                self.assertIn(expected_msg, res.stderr, env_version)
 
     def test_missing_built_html_and_bad_pages_ref_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:

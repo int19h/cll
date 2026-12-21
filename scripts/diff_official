@@ -107,6 +107,29 @@ strip_edition_prefix() { # <version-string>
   esac
 }
 
+# Print the bare version of an .env VERSION value, after checking that its
+# prefix is the one for that version. The cutoff comes from
+# site_edition_prefix in the pages scripts/site-versions.sh, which the
+# caller sources before calling this; a sourced file without it is stale.
+bare_edition_version() { # <env-version>
+  local value="$1" no_dev="$1" bare expected
+  if ! declare -F site_edition_prefix >/dev/null; then
+    echo "scripts/diff_official: the sourced site-versions.sh does not define site_edition_prefix; run 'git fetch origin pages' and retry" >&2
+    return 1
+  fi
+  if [[ "$no_dev" == *+dev ]]; then no_dev="${no_dev%+dev}"; fi
+  bare="$(strip_edition_prefix "$no_dev")"
+  if site_is_version "$bare"; then
+    expected="$(site_edition_prefix "$bare")-$bare"
+    if [ "$no_dev" != "$expected" ]; then
+      if [[ "$value" == *+dev ]]; then expected="$expected+dev"; fi
+      echo "scripts/diff_official: VERSION='$value' has the wrong edition prefix; expected $expected" >&2
+      return 1
+    fi
+  fi
+  printf '%s\n' "$bare"
+}
+
 read_env_version_raw() { # <out-var> <env-file>
   local out_var="$1" env_file="$2" line trimmed raw_val quote inner val="" count=0 first_lineno=0 lineno=0
   [ -f "$env_file" ] && [ -r "$env_file" ] \
@@ -121,7 +144,7 @@ read_env_version_raw() { # <out-var> <env-file>
     esac
     if [[ "$trimmed" =~ ^(export[[:space:]]+)?VERSION([[:space:]]*=(.*))?$ ]]; then
       if [ -n "${BASH_REMATCH[1]:-}" ] || [ -z "${BASH_REMATCH[2]:-}" ]; then
-        echo "scripts/diff_official: malformed VERSION line at $env_file:$lineno; expected VERSION=\"cabjbo-<version>[+dev]\"" >&2
+        echo "scripts/diff_official: malformed VERSION line at $env_file:$lineno; expected VERSION=\"colojban-<version>[+dev]\" (before 1.5.0) or \"cabjbo-<version>[+dev]\" (from 1.5.0 on)" >&2
         return 1
       fi
       count=$((count + 1))
@@ -158,7 +181,7 @@ read_env_version_raw() { # <out-var> <env-file>
     fi
   done < "$env_file"
   if [ "$count" -eq 0 ] || [ -z "$val" ]; then
-    echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to cabjbo-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+    echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to colojban-<version>[+dev] (before 1.5.0) or cabjbo-<version>[+dev] (from 1.5.0 on) or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
     return 1
   fi
   printf -v "$out_var" '%s' "$val"
@@ -219,9 +242,9 @@ select_previous_release() { # [--tagged] <env-file> <versions-tsv> <site-version
       is_dev=yes
       clean_ver="${clean_ver%+dev}"
     fi
-    clean_ver="$(strip_edition_prefix "$clean_ver")"
+    clean_ver="$(bare_edition_version "$env_ver")" || exit 1
     if ! site_is_version "$clean_ver"; then
-      echo "scripts/diff_official: cannot order VERSION='$env_ver' from $env_file against pages/versions.tsv; set VERSION to cabjbo-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+      echo "scripts/diff_official: cannot order VERSION='$env_ver' from $env_file against pages/versions.tsv; set VERSION to colojban-<version>[+dev] (before 1.5.0) or cabjbo-<version>[+dev] (from 1.5.0 on) or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
       exit 1
     fi
 
@@ -847,8 +870,7 @@ check_pages_freshness() { # <env-file> <versions-tsv> <site-versions-sh>
     env_ver=""
     read_env_version_raw env_ver "$env_file" || exit 1
     if [[ "$env_ver" == *+dev ]]; then
-      base_ver="${env_ver%+dev}"
-      base_ver="$(strip_edition_prefix "$base_ver")"
+      base_ver="$(bare_edition_version "$env_ver")" || exit 1
       if site_is_version "$base_ver"; then
         match_rc=0
         grep -qxF -- "$base_ver" <<< "$known" || match_rc=$?

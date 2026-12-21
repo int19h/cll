@@ -1,6 +1,13 @@
 <?xml version='1.0'?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:docbook="http://docbook.org/ns/docbook" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:exsl="http://exslt.org/common" exclude-result-prefixes="fo docbook h exsl" version="1.0">
 
+  <!-- An example's title holds only index terms and anchors, never
+       visible text, so the whitespace between them in the source is
+       formatting only. Drop it, so the title heading ends at the
+       period of its label (docbook2html_config_common.xsl). The print
+       stylesheet does not import this file and keeps the whitespace. -->
+  <xsl:template match="example/title/text()[normalize-space(.) = '']"/>
+
   <!-- Examples and formal or informal tables already have scroll boxes. -->
   <xsl:template match="simplelist[not(@type = 'inline' or ancestor::example
                           or ancestor::table or ancestor::informaltable or ancestor::simplelist)]">

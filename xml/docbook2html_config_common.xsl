@@ -150,6 +150,18 @@
 
   <l:i18n xmlns:l="http://docbook.sourceforge.net/xmlns/l10n/1.0">
     <l:l10n language="en">
+      <l:context name="title">
+        <!-- An example's title holds only index terms and anchors,
+             never visible text, and the %t keeps those in the heading.
+             End the label at the period. The stock template puts a
+             no-break space before the %t, which left a blank after the
+             period before anything that follows the title, such as the
+             listen button that the script adds. The xml-wellformed
+             check in CI fails if an example title ever gains visible
+             text. The print stylesheet overrides the example template
+             itself and does not change. -->
+        <l:template name="example" text="Example&#160;%n.%t"/>
+      </l:context>
       <l:context name="index">
         <!-- In indexes do "foo: 1, 7" for "see foo on pages 1 and
              7", instead of the default which is a comma (??)

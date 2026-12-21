@@ -327,6 +327,164 @@ async function examples(browser, root, output) {
     });
     assert(line.inside, 'the button is not on the title line');
 
+    // The visible gap runs from the title's last visible glyph to the
+    // first drawn stroke of the frame's first icon, so it covers the
+    // whitespace after the title's period, the frame's margin and
+    // the insets inside the button and the SVG. Measuring the whole
+    // text range instead would start the count after that whitespace,
+    // and the SVG box instead of its drawing would keep the SVG's
+    // inset. Drawn bounds come from the SVG path box run through its
+    // screen transform, less half the stroke width. The title must
+    // leave no width after its last glyph: the stock label's
+    // no-break space and the whitespace around the title's empty
+    // index anchors both used to sit there, and an expectation that
+    // added the measured trailing width back would accept either
+    // one's return. So the trailing width is asserted near zero on
+    // its own, and the glyph-to-stroke blank is asserted against a
+    // fixed 1.22 times the root size: the 0.84375rem margin, the
+    // button's 0.3125rem around the icon, and the drawing's inset in
+    // its box. On main's 1.5rem margin the same sum was 1.88 times,
+    // and counting blank pixels in screenshots of the book halves
+    // with this margin (38-40px to 20-21px, and 49px to 24-25px at
+    // 125%). The icon's centre also sits on the middle of the
+    // title's capitals and digits, within 1px, at the default text
+    // size and at 125%. The old vertical-align: middle centred it on
+    // the lowercase letters instead, about 2.2px low. The middle is
+    // the baseline less half the cap height, from the canvas glyphs
+    // E, 4 and H in the title's font, with the baseline from a
+    // height-0 probe on it.
+    const measureButton = btn => btn.evaluate(node => {
+      const title = node.closest('.example-title');
+      const tools = node.parentElement;
+      const icon = node.querySelector('svg').getBoundingClientRect();
+      // The last visible glyph of the title, ignoring the whitespace
+      // (including its no-break space) that follows it.
+      let lastNode = null;
+      let lastIndex = -1;
+      const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      for (let textNode = walker.nextNode(); textNode; textNode = walker.nextNode()) {
+        if (tools.contains(textNode)) continue;
+        for (let i = textNode.data.length - 1; i >= 0; i--) {
+          if (/\S/.test(textNode.data[i])) { lastNode = textNode; lastIndex = i; break; }
+        }
+      }
+      const glyph = document.createRange();
+      glyph.setStart(lastNode, lastIndex);
+      glyph.setEnd(lastNode, lastIndex + 1);
+      const glyphRight = glyph.getBoundingClientRect().right;
+      // The whitespace run after that glyph, up to the frame.
+      const range = document.createRange();
+      range.setStart(title, 0);
+      range.setEndBefore(tools);
+      const trailing = range.getBoundingClientRect().right - glyphRight;
+      const firstSvg = tools.querySelector('button svg');
+      const box = firstSvg.getBBox();
+      const matrix = firstSvg.getScreenCTM();
+      const stroke = parseFloat(getComputedStyle(firstSvg).strokeWidth) || 0;
+      const drawnLeft = matrix.a * (box.x - stroke / 2) + matrix.e;
+      const probe = document.createElement('span');
+      probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      title.insertBefore(probe, tools);
+      const baseline = probe.getBoundingClientRect().top;
+      probe.remove();
+      const style = getComputedStyle(title);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const cap = ['E', '4', 'H'].reduce((sum, ch) => sum + ctx.measureText(ch).actualBoundingBoxAscent, 0) / 3;
+      return {
+        gap: drawnLeft - glyphRight,
+        trailing,
+        root: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        offset: (icon.top + icon.height / 2) - (baseline - cap / 2),
+      };
+    });
+    const checkButtonPlace = (place, label) => {
+      assert(place.trailing <= 1,
+        `${label}: the title leaves ${place.trailing}px after its last glyph`);
+      assert(Math.abs(place.gap - 1.22 * place.root) <= 2,
+        `${label}: the visible gap is ${place.gap}px, not half the old gap (${1.22 * place.root}px)`);
+      assert(Math.abs(place.offset) <= 1,
+        `${label}: the icon centre is ${place.offset}px from the middle of the capitals and digits`);
+    };
+    const checkPlaceAtBothSizes = async (pg, btn, label) => {
+      checkButtonPlace(await measureButton(btn), label);
+      await pg.evaluate(() => { document.documentElement.style.fontSize = '125%'; });
+      await pg.evaluate(() => document.fonts.ready);
+      try {
+        checkButtonPlace(await measureButton(btn), `${label} at 125%`);
+      } finally {
+        await pg.evaluate(() => { document.documentElement.style.fontSize = ''; });
+        await pg.evaluate(() => document.fonts.ready);
+      }
+    };
+    await checkPlaceAtBothSizes(page, button, `Example ${first} button`);
+    console.log(`Example ${first}: the visible gap halves, and the icon centres on the capitals and digits`);
+
+    // Both title shapes get the same checks: the bare label above, and
+    // a recorded example whose title carries empty index anchors, as
+    // the book's titles do. The whitespace that used to surround the
+    // anchors must be gone as well. Search the section form, starting
+    // on this page, for the first example of each shape with a button.
+    const shapePage = await browser.newPage({serviceWorkers: 'block'});
+    try {
+      const findShape = async (pg, anchored) => pg.evaluate(wantAnchors => {
+        for (const example of document.querySelectorAll('div.example[data-audio]')) {
+          const title = example.querySelector(':scope > .example-title');
+          const btn = title?.querySelector(':scope > .example-tools > button');
+          if (btn && Boolean(title.querySelector('a.indexterm')) === wantAnchors) {
+            return btn.getAttribute('aria-label');
+          }
+        }
+        return null;
+      }, anchored);
+      // Walk the section form's own links from this page (the root
+      // index page, when a build has one, only seeds the walk: some
+      // builds have none). Fetch each page's HTML first and render
+      // only pages that can hold a shape still missing.
+      const found = {};
+      const seen = new Set();
+      const queue = [url];
+      const seed = await (await fetch(new URL('index.html', root)).catch(() => null))?.text().catch(() => '');
+      for (const [, href] of (seed || '').matchAll(/href="((?:chapter|section)-[^"#]+\.html)/g)) {
+        queue.push(new URL(href, root).href);
+      }
+      queue.push(new URL('go01.html', root).href, new URL('chapter-word-card-test.html', root).href);
+      while (queue.length && Object.keys(found).length < 2 && seen.size < 400) {
+        const href = queue.shift();
+        if (seen.has(href)) continue;
+        seen.add(href);
+        const html = await (await fetch(href)).text().catch(() => '');
+        for (const [, link] of html.matchAll(/href="((?:chapter|section)-[^"#]+\.html)/g)) {
+          const abs = new URL(link, href).href;
+          if (!seen.has(abs)) queue.push(abs);
+        }
+        const wantsBare = !found['bare label'] && html.includes('data-audio');
+        const wantsAnchored = !found['index anchors'] && html.includes('data-audio') && html.includes('indexterm');
+        if (!wantsBare && !wantsAnchored) continue;
+        await shapePage.goto(href, {waitUntil: 'load'});
+        await frames(shapePage);
+        if (wantsBare) {
+          const label = await findShape(shapePage, false);
+          if (label) found['bare label'] = {label, href};
+        }
+        if (wantsAnchored) {
+          const label = await findShape(shapePage, true);
+          if (label) found['index anchors'] = {label, href};
+        }
+      }
+      assert(found['bare label'], 'no recorded example has a bare title label');
+      assert(found['index anchors'], 'no recorded example has empty index anchors in its title');
+      for (const [shape, {label, href}] of Object.entries(found)) {
+        await shapePage.goto(href, {waitUntil: 'load'});
+        const shapeButton = shapePage.getByRole('button', {name: label, exact: true});
+        assert.equal(await shapeButton.count(), 1, `${label}: not found for the ${shape} check`);
+        await checkPlaceAtBothSizes(shapePage, shapeButton, label);
+        console.log(`${label} (${shape}): no trailing width, and the visible gap halves`);
+      }
+    } finally {
+      await shapePage.close();
+    }
+
     // Mouse hover still gives the button its link colour and tint.
     await page.mouse.move(2, 2);
     await checkHover(page, button, `Example ${first} button`);

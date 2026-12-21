@@ -35,6 +35,8 @@
 #   diff_from_uncll/        same, since UnCLL 1.2.16          (html)
 #   diff_from_previous/     same, since the previous release  (html)
 #   cll.epub                                                  (epub)
+#   cll-ruby.epub           most glosses over their words     (epub-ruby)
+#   cll-tables.epub         one table per printed line        (epub-tables)
 #   cll.pdf                 made by Prince                    (pdf)
 #   cll-weasyprint.pdf      made by WeasyPrint                (pdf-weasyprint)
 #   cll-typst.pdf           made by Typst                     (pdf-typst)

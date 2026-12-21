@@ -9,7 +9,14 @@
 #   html            the book online (xhtml_section_chunks/, xhtml_no_chunks/),
 #                   the visual diffs, and the release archive
 #                   cll-<version>-html.tar.gz
-#   epub            cll.epub
+#   epub            cll.epub, the default ePub. Most examples with
+#                   word-by-word glosses are one table that wraps.
+#   epub-ruby       cll-ruby.epub. In most examples, each gloss stands
+#                   over its word as ruby, and the line of words wraps
+#                   like text. Some examples keep one table for each
+#                   printed line, as in cll-tables.epub.
+#   epub-tables     cll-tables.epub. Each printed line of an example is
+#                   a plain table of its own.
 #   pdf             cll.pdf, made by Prince
 #   pdf-weasyprint  cll-weasyprint.pdf
 #   pdf-typst       cll-typst.pdf
@@ -33,6 +40,8 @@
 SITE_FORMAT_REGISTRY=(
   'html|cll-{version}-html.tar.gz|Read online|xhtml_sections xhtml_nochunks|base'
   'epub|cll.epub|Download ePub|epub|java'
+  'epub-ruby|cll-ruby.epub|Download ePub (glosses over words)|epub_ruby|java'
+  'epub-tables|cll-tables.epub|Download ePub (plain tables)|epub_tables|java'
   'pdf|cll.pdf|Download PDF|pdf|prince'
   'pdf-weasyprint|cll-weasyprint.pdf|Download PDF (WeasyPrint)|pdf_weasyprint|weasyprint'
   'pdf-typst|cll-typst.pdf|Download PDF (Typst)|pdf_typst|typst'

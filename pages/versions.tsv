@@ -7,7 +7,8 @@
 #   formats   optional: the formats to build and publish, comma-separated.
 #             Empty means html,epub,pdf. Formats: html (the book online,
 #             the visual diffs, and cll-<version>-html.tar.gz), epub
-#             (cll.epub), pdf (Prince, cll.pdf), pdf-weasyprint
+#             (cll.epub), epub-ruby (cll-ruby.epub), epub-tables
+#             (cll-tables.epub), pdf (Prince, cll.pdf), pdf-weasyprint
 #             (cll-weasyprint.pdf), pdf-typst (cll-typst.pdf), pdf-context
 #             (cll-context.pdf), markdown (the Markdown edition). Any
 #             combination works, but markdown needs at least one other

@@ -442,7 +442,7 @@ def build_start_page():
                 f'        <a class="tile" href="{esc(latest)}/{esc(epub_ruby_file)}">\n'
                 f'          <span class="name">ePub</span>\n'
                 f"          {ARROW_DOWN}\n"
-                f'          <span class="for">for Kindle apps and Kindle devices</span>\n'
+                f'          <span class="for">glosses over words in most examples, preferred on Kindle and in KOReader</span>\n'
                 f'          <span class="size">{sz}</span>\n'
                 f"        </a>"
             )
@@ -508,21 +508,23 @@ def build_start_page():
             sz = format_size((vdir / epub_ruby_file).stat().st_size)
             epub_items.append(
                 f'          <li><span class="what"><a href="{esc(latest)}/{esc(epub_ruby_file)}"><code>{esc(epub_ruby_file)}</code></a> '
-                f'<span class="note">For Kindle, which does not wrap those examples. '
-                f'Each word carries its gloss as a small note, so the two stay together.</span></span> '
+                f'<span class="note">In most examples, each gloss stands over its word, and the words wrap like text. '
+                f'Some examples keep one table for each printed line. '
+                f'Preferred on Kindle and in KOReader.</span></span> '
                 f'<span class="size">{sz}</span></li>'
             )
         if has_epub_tables:
             sz = format_size((vdir / epub_tables_file).stat().st_size)
-            others = (
-                "the other two files do not" if epub_count == 3 else
-                "the other file does not" if epub_count == 2 else
-                "other apps do not"
+            # With no other ePub in the release, there is nothing to compare.
+            try_it = (
+                " Try it if the other two files do not show the examples well in your app." if epub_count == 3 else
+                " Try it if the other file does not show the examples well in your app." if epub_count == 2 else
+                ""
             )
             epub_items.append(
                 f'          <li><span class="what"><a href="{esc(latest)}/{esc(epub_tables_file)}"><code>{esc(epub_tables_file)}</code></a> '
-                f'<span class="note">Each example is a plain table. '
-                f'Try it if {others} show the examples well in your app.</span></span> '
+                f'<span class="note">Each printed line of an example is a plain table of its own. '
+                f'Preferred on Kindle, which shrinks a wide table and can show it at full size.{try_it}</span></span> '
                 f'<span class="size">{sz}</span></li>'
             )
         if epub_items:
@@ -722,7 +724,7 @@ def build_versions_page():
                 if "epub" in fmts and non_empty(vdir / epub_file):
                     dl_items.append(f'          <li><a href="../{esc(ver)}/{esc(epub_file)}">ePub</a></li>')
                 if "epub-ruby" in fmts and non_empty(vdir / epub_ruby_file):
-                    dl_items.append(f'          <li><a href="../{esc(ver)}/{esc(epub_ruby_file)}">ePub for Kindle</a></li>')
+                    dl_items.append(f'          <li><a href="../{esc(ver)}/{esc(epub_ruby_file)}">ePub with glosses over words</a></li>')
                 if "epub-tables" in fmts and non_empty(vdir / epub_tables_file):
                     dl_items.append(f'          <li><a href="../{esc(ver)}/{esc(epub_tables_file)}">ePub with plain tables</a></li>')
                 if has_html:

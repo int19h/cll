@@ -103,7 +103,7 @@ run_gen_index() { # <script> <tsv> <site-dir>
 run_gen_index "$root/scripts/gen-site-index.sh" "$out/partial/versions.tsv" "$out/partial/site"
 
 # --- 2. All-formats fixture (with a sandboxed site-versions.sh that registers
-#        epub-ruby, epub-tables, and markdown as issues #443 and #569 do).
+#        markdown as issue #569 does).
 mkdir -p "$out/full/site" "$out/full/repo/scripts"
 ln -s "$root/assets" "$out/full/repo/assets"
 ln -s "$root/epub" "$out/full/repo/epub"
@@ -118,13 +118,6 @@ import sys
 
 p = Path(sys.argv[1])
 text = p.read_text(encoding="utf-8")
-if "epub-ruby|" not in text:
-    text = text.replace(
-        "  'epub|cll.epub|Download ePub|epub|java'\n",
-        "  'epub|cll.epub|Download ePub|epub|java'\n"
-        "  'epub-ruby|cll-ruby.epub|Download ePub (Kindle)|epub_ruby|java'\n"
-        "  'epub-tables|cll-tables.epub|Download ePub (tables)|epub_tables|java'\n",
-    )
 if "markdown" not in text:
     text = text.replace(
         "SITE_FORMATS=()\n",

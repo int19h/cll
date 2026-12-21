@@ -35,6 +35,8 @@
 #   diff_from_uncll/        same, since UnCLL 1.2.16          (html)
 #   diff_from_previous/     same, since the previous release  (html)
 #   cll.epub                                                  (epub)
+#   cll-ruby.epub           most glosses over their words     (epub-ruby)
+#   cll-tables.epub         one table per printed line        (epub-tables)
 #   cll.pdf                 made by Prince                    (pdf)
 #   cll-weasyprint.pdf      made by WeasyPrint                (pdf-weasyprint)
 #   cll-typst.pdf           made by Typst                     (pdf-typst)
@@ -88,6 +90,24 @@ tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$tools/site-versions.sh"
 formats="$(site_formats "${FORMATS:-}")"
 has() { site_has_format "$formats" "$1"; }
+# The HTML archive is built with an empty preview address, so it has no
+# og:image and no deployment address (issue #576). The deploy adds the
+# tag to the served pages when it assembles the site. The reading bar
+# links to the display repository (DISPLAY_REPO_URL from the deploy,
+# else the workflow repository) when the caller has not set a source
+# address explicitly. That source link is part of the book, not a
+# deployment address.
+export CLL_OG_IMAGE_URL=""
+if [ -z "${CLL_BOOK_SOURCE_URL:-}" ]; then
+  if [ -n "${DISPLAY_REPO_URL:-}" ]; then
+    CLL_BOOK_SOURCE_URL="$DISPLAY_REPO_URL"
+    export CLL_BOOK_SOURCE_URL
+  elif [ -n "${GITHUB_REPOSITORY:-}" ]; then
+    CLL_BOOK_SOURCE_URL="${GITHUB_SERVER_URL:-https://github.com}"
+    CLL_BOOK_SOURCE_URL="${CLL_BOOK_SOURCE_URL%/}/$GITHUB_REPOSITORY"
+    export CLL_BOOK_SOURCE_URL
+  fi
+fi
 
 # The previous-release arguments come as a pair: both empty (the oldest
 # version, whose predecessor is the UnCLL baseline) or both set — and a
@@ -304,7 +324,6 @@ if [ -n "$prevlabel" ] && [ -s "$dest/diff_from_previous/difference.html" ]; the
 fi
 cat <<HTML
 </ul>
-<p class="muted"><a href="$SITE_URL">All versions</a></p>
 </body></html>
 HTML
 } > "$dest/index.html"

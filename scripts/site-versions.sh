@@ -9,7 +9,14 @@
 #   html            the book online (xhtml_section_chunks/, xhtml_no_chunks/),
 #                   the visual diffs, and the release archive
 #                   cll-<version>-html.tar.gz
-#   epub            cll.epub
+#   epub            cll.epub, the default ePub. Most examples with
+#                   word-by-word glosses are one table that wraps.
+#   epub-ruby       cll-ruby.epub. In most examples, each gloss stands
+#                   over its word as ruby, and the line of words wraps
+#                   like text. Some examples keep one table for each
+#                   printed line, as in cll-tables.epub.
+#   epub-tables     cll-tables.epub. Each printed line of an example is
+#                   a plain table of its own.
 #   pdf             cll.pdf, made by Prince
 #   pdf-weasyprint  cll-weasyprint.pdf
 #   pdf-typst       cll-typst.pdf
@@ -33,6 +40,8 @@
 SITE_FORMAT_REGISTRY=(
   'html|cll-{version}-html.tar.gz|Read online|xhtml_sections xhtml_nochunks|base'
   'epub|cll.epub|Download ePub|epub|java'
+  'epub-ruby|cll-ruby.epub|Download ePub (glosses over words)|epub_ruby|java'
+  'epub-tables|cll-tables.epub|Download ePub (plain tables)|epub_tables|java'
   'pdf|cll.pdf|Download PDF|pdf|prince'
   'pdf-weasyprint|cll-weasyprint.pdf|Download PDF (WeasyPrint)|pdf_weasyprint|weasyprint'
   'pdf-typst|cll-typst.pdf|Download PDF (Typst)|pdf_typst|typst'
@@ -46,14 +55,38 @@ unset site_entry
 SITE_ALL_FORMATS="$(IFS=,; echo "${SITE_FORMATS[*]}")"
 # Formats that the format column accepts but the Pages deploy does not
 # build. Another workflow publishes them. They have no release file and
-# no link on the site, so they are not in the registry.
+# no per-version download link, so they are not in the registry. The
+# start page and the page of past versions link the Markdown edition.
 SITE_OTHER_FORMATS=(markdown)
 SITE_DEFAULT_FORMATS="html,epub,pdf"
-# The address of the site's list of all versions. The landing page of a
-# version is also the start page of its release archive, which a reader
-# opens from disk, so it links to the list by this absolute address
-# (issue #489).
-SITE_URL="https://int19h.github.io/cll/"
+# The address of the deployed site. The version index in the release
+# archive links only to files beside it (issue #489); assembly adds
+# site navigation to the served copy, so no deployment address is
+# packed. No address is hardcoded (issue #576): SITE_URL in the
+# environment (the Pages deploy sets it from the repository's Pages
+# configuration, with a repository-variable override) wins. Without it,
+# the address is derived from GITHUB_REPOSITORY as the project Pages
+# address https://<owner>.github.io/<repo>/. With neither, it is empty.
+if [ -n "${SITE_URL:-}" ]; then
+  case "$SITE_URL" in */) ;; *) SITE_URL="$SITE_URL/" ;; esac
+elif [ -n "${GITHUB_REPOSITORY:-}" ]; then
+  SITE_URL="https://$(printf '%s' "${GITHUB_REPOSITORY%%/*}" | tr 'A-Z' 'a-z').github.io/${GITHUB_REPOSITORY#*/}/"
+else
+  SITE_URL=""
+fi
+
+# The absolute address of the square link-preview PNG at the site root.
+# OG_IMAGE_URL in the environment overrides it; an explicitly empty
+# value turns the preview tag off. Without either, it is the PNG that
+# the deploy renders to the site root. An empty result writes no
+# og:image tag.
+site_preview_url() {
+  if [ "${OG_IMAGE_URL+x}" = x ]; then
+    printf '%s' "$OG_IMAGE_URL"
+  elif [ -n "$SITE_URL" ]; then
+    printf '%s' "${SITE_URL}social.png"
+  fi
+}
 
 site_edition_version() { # <version> <ref> <commit>
   local version="$1" ref="$2" commit="$3" value

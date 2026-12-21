@@ -22,9 +22,9 @@ fails_with() { # <what> <command...>
   if "$@" >/dev/null 2>&1; then echo "FAIL $what: no error"; fails=$((fails + 1)); else echo "ok   $what"; fi
 }
 
-expect_preview() { # <page> <expected-title> <expected-description>
-  if ruby -rnokogiri - "$1" "$2" "$3" <<'RUBY'
-page, title, description = ARGV
+expect_preview() { # <page> <expected-title> <expected-description> [expected-og-image]
+  if ruby -rnokogiri - "$1" "$2" "$3" "${4-https://someone.github.io/fork/social.png}" <<'RUBY'
+page, title, description, image = ARGV
 document = Nokogiri::HTML5(File.read(page))
 expected = {
   ['name', 'description'] => description,
@@ -35,6 +35,7 @@ expected = {
   ['name', 'twitter:card'] => 'summary',
   ['name', 'theme-color'] => '#1f5f5b'
 }
+expected[['property', 'og:image']] = image unless image.empty?
 
 tags = document.css('meta').flat_map do |meta|
   %w[name property].filter_map do |attribute|
@@ -56,6 +57,79 @@ RUBY
   fi
 }
 
+expect_landing_preview() { # <page> <expected-title> <expected-description> [expected-og-image]
+  if ruby -rnokogiri - "$1" "$2" "$3" "${4-https://someone.github.io/fork/social.png}" <<'RUBY'
+page, title, description, image = ARGV
+document = Nokogiri::HTML5(File.read(page))
+expected = [
+  [['name', 'description', nil], description],
+  [['property', 'og:title', nil], title],
+  [['property', 'og:description', nil], description],
+  [['property', 'og:site_name', nil], 'The Contemporary Lojban Language'],
+  [['property', 'og:type', nil], 'website']
+]
+expected << [['property', 'og:image', nil], image] unless image.empty?
+expected += [
+  [['name', 'twitter:card', nil], 'summary'],
+  [['name', 'theme-color', '(prefers-color-scheme: light)'], '#ffffff'],
+  [['name', 'theme-color', '(prefers-color-scheme: dark)'], '#2b2a27']
+]
+
+tags = document.css('meta').flat_map do |meta|
+  %w[name property].filter_map do |attribute|
+    key = meta[attribute]
+    next unless key&.match?(/\A(?:description|og:.*|twitter:.*|theme-color)\z/)
+
+    abort "Preview tag outside the parsed head: #{key}" unless meta.parent == document.at_css('head')
+    [[attribute, key, meta['media']], meta['content']]
+  end
+end
+abort "Incorrect landing preview tags: #{tags.inspect}" unless tags == expected
+abort 'Description must contain 1 to 300 characters' unless description.length.between?(1, 300)
+RUBY
+  then
+    echo "ok   $1 has the expected landing preview tags in its head"
+  else
+    echo "FAIL $1 landing preview tags"
+    fails=$((fails + 1))
+  fi
+}
+
+html_check_files=()
+check_html() { # <what> <file...>
+  local what="$1"; shift
+  if ruby -rnokogiri - "$@" <<'RUBY'
+ARGV.each do |path|
+  doc = Nokogiri::HTML5(File.read(path), max_errors: 100)
+  unless doc.errors.empty?
+    abort "#{path}: HTML5 parse errors:\n#{doc.errors.map(&:to_s).join("\n")}"
+  end
+  doc.css('b, strong, h1, h2, h3, .name, .what a, .v a').each do |bold|
+    unless bold.css('i, em, .lojban, .credits').empty?
+      abort "#{path}: bold element contains italic child: #{bold.to_html}"
+    end
+  end
+  doc.css('i, em, .lojban, .credits').each do |italic|
+    unless italic.css('b, strong').empty?
+      abort "#{path}: italic element contains bold child: #{italic.to_html}"
+    end
+  end
+end
+RUBY
+  then
+    echo "ok   $what (HTML5 parse and typography check)"
+  else
+    echo "FAIL $what (HTML5 parse and typography check)"
+    fails=$((fails + 1))
+  fi
+  local p copy
+  for p in "$@"; do
+    copy="$t/vnu-check-$(( ${#html_check_files[@]} + 1 )).html"
+    cp "$p" "$copy"
+    html_check_files+=("$copy")
+  done
+}
+
 # --- formats
 eq "default formats" "html,epub,pdf" "$(site_formats "")"
 eq "canonical order and duplicates" "html,pdf,pdf-weasyprint" "$(site_formats "pdf-weasyprint,html,pdf,html")"
@@ -67,6 +141,19 @@ eq "release files" "cll-1.3.6-html.tar.gz cll.epub cll.pdf cll-weasyprint.pdf" \
   "$(site_release_files "html,epub,pdf,pdf-weasyprint" 1.3.6 | paste -sd' ')"
 eq "download files" "cll-typst.pdf cll-context.pdf" \
   "$(site_download_files "html,pdf-typst,pdf-context" 1.3.6 | paste -sd' ')"
+# The two extra ePubs (issue #443) follow epub, and only a row that lists
+# them selects their files.
+eq "extra ePubs sort after epub" "html,epub,epub-ruby,epub-tables,pdf" \
+  "$(site_formats "pdf,epub-tables,epub-ruby,epub,html")"
+eq "extra ePub release files" "cll.epub cll-ruby.epub cll-tables.epub" \
+  "$(site_release_files "$(site_formats "epub,epub-tables,epub-ruby")" 1.5.0 | paste -sd' ')"
+eq "epub alone selects only cll.epub" "cll-1.5.0-html.tar.gz cll.epub cll.pdf" \
+  "$(site_release_files "html,epub,pdf" 1.5.0 | paste -sd' ')"
+eq "each extra ePub selects only its file" "cll-tables.epub|cll-ruby.epub" \
+  "$(site_release_files epub-tables 1.5.0)|$(site_release_files epub-ruby 1.5.0)"
+eq "extra ePubs need the java toolchain" "java" "$(site_toolchains "epub-ruby,epub-tables" | paste -sd' ')"
+eq "extra ePub files are release format files" "yes yes" \
+  "$(site_is_format_file cll-ruby.epub && echo yes || echo no) $(site_is_format_file cll-tables.epub && echo yes || echo no)"
 
 # markdown is accepted, sorted after the registry formats, and ignored by
 # the Pages deploy (issue #569).
@@ -136,7 +223,7 @@ echo "$ver formats=$formats prev=$prev label=$label diffs_only=${DIFFS_ONLY:-}" 
 echo "$ver=${CLL_BUILD_VERSION:-}" >> "$LOG/build-version"
 d="$out/$ver"; mkdir -p "$d"
 if [ -z "${DIFFS_ONLY:-}" ]; then
-  if site_has_format "$formats" html; then mkdir -p "$d/xhtml_no_chunks" "$d/xhtml_section_chunks"; echo "built $CLL_BUILD_VERSION" > "$d/xhtml_no_chunks/index.html"; echo "built $CLL_BUILD_VERSION" > "$d/xhtml_section_chunks/index.html"; fi
+  if site_has_format "$formats" html; then mkdir -p "$d/xhtml_no_chunks" "$d/xhtml_section_chunks"; printf 'built %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > "$d/xhtml_no_chunks/index.html"; printf 'built %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > "$d/xhtml_section_chunks/index.html"; fi
   for f in $(site_download_files "$formats" "$ver"); do echo "built $ver $CLL_BUILD_VERSION" > "$d/$f"; done
 fi
 if site_has_format "$formats" html; then
@@ -317,7 +404,7 @@ eq "published 1.3.5 serves its released ePub" 'released cll.epub' "$(cat "$w/out
 for file in xhtml_no_chunks/index.html xhtml_section_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub; do
   eq "draft final uses its declared version in $file" 1 "$(grep -c 'colojban-1.3.6$' "$w/out/1.3.6/$file")"
 done
-eq "HTML archive carries the declared version" 'built colojban-1.3.6' \
+eq "HTML archive carries the declared version" $'built colojban-1.3.6\nog=unset src=unset' \
   "$(tar -xOzf "$w/rel/v1.3.6/cll-1.3.6-html.tar.gz" 1.3.6/xhtml_no_chunks/index.html)"
 # Seed the published version's cache before assembly. A fresh build
 # cannot recreate this comparison body.
@@ -341,20 +428,24 @@ eq "checks the published comparison pages on cache hits" \
 assembled="$t/assembled"
 mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"
-bash "$here/gen-site-index.sh" "$assembled" >/dev/null
+GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
-  'Read or download version 1.3.5.'
+  'Read or download version 1.3.5.' 'https://o.github.io/r/social.png'
 expect_preview "$assembled/1.3.6-rc1/index.html" 'The Contemporary Lojban Language, version 1.3.6-rc1' \
-  'Read or download version 1.3.6-rc1.'
-eq "assembly preserves the cached comparison bytes" yes \
-  "$(cmp -s "$warm/1.3.5/$comparison" "$assembled/1.3.5/$comparison" && echo yes || echo no)"
+  'Read or download version 1.3.6-rc1.' 'https://o.github.io/r/social.png'
+# Assembly adds only the link-preview tag to a served comparison page
+# (issue #576); the release archive keeps the cached bytes.
+eq "assembly adds only the preview tag to the cached comparison" yes \
+  "$(python3 -c 'import sys; a=open(sys.argv[1],"rb").read(); w=open(sys.argv[2],"rb").read(); t=b"\n<meta property=\"og:image\" content=\"https://o.github.io/r/social.png\">\n"; print("yes" if a.count(b"og:image")==1 and a.replace(t,b"",1)==w else "no")' "$assembled/1.3.5/$comparison" "$warm/1.3.5/$comparison")"
 eq "assembly preserves the unassembled version page" yes \
   "$(cmp -s "$warm/1.3.5/index.html" "$w/out/1.3.5/index.html" && echo yes || echo no)"
-eq "assembly changes only the version page head" yes \
-  "$(sed '/^<meta /d' "$assembled/1.3.5/index.html" | cmp -s "$warm/1.3.5/index.html" - && echo yes || echo no)"
-bash "$here/gen-site-index.sh" "$assembled" >/dev/null
+eq "assembly changes only the version page head and served navigation" yes \
+  "$(python3 -c 'import sys; a=open(sys.argv[1],"rb").read(); w=open(sys.argv[2],"rb").read(); a=b"\n".join(l for l in a.split(b"\n") if not l.startswith(b"<meta ")); a=a.replace(b"<p class=\"muted\"><a href=\"../\">All versions</a></p>\n", b"", 1); print("yes" if a==w else "no")' "$assembled/1.3.5/index.html" "$warm/1.3.5/index.html")"
+eq "served version page links to all versions relatively" 1 \
+  "$(grep -Fc '<a href="../">All versions</a>' "$assembled/1.3.5/index.html" || true)"
+GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
-  'Read or download version 1.3.5.'
+  'Read or download version 1.3.5.' 'https://o.github.io/r/social.png'
 # Edition labels do not depend on publication tags. Reject bad metadata
 # even when a cache entry exists, before any release or cache write.
 eq "edition rows pass their exact versions to every build" \
@@ -403,8 +494,10 @@ run_bv
 sed -i 's/^1.3.7\tedition\/1.3.7\thtml$/1.3.7\tedition\/1.3.7\thtml,pdf-typst/' "$w/versions.tsv"
 run_bv
 eq "a changed format list rebuilds that version" "1.3.7 formats=html,pdf-typst prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" "$(cat "$w/log/build-site")"
-# markdown in a row changes nothing in the Pages deploy: no rebuild, and
-# no file is expected on the published release (issue #569).
+# markdown in a row changes nothing in the per-version build and assets
+# that this test checks: no rebuild, and no file is expected on the
+# published release (issue #569). The start-page links are checked by
+# the landing tests below.
 cp "$w/versions.tsv" "$w/versions.saved"
 sed -i -e 's/^1.3.5\tedition\/1.3.5$/1.3.5\tedition\/1.3.5\thtml,epub,pdf,markdown/' \
   -e 's/^1.3.7\tedition\/1.3.7\thtml,pdf-typst$/1.3.7\tedition\/1.3.7\thtml,pdf-typst,markdown/' "$w/versions.tsv"
@@ -683,13 +776,29 @@ eq "a missing tag writes no release" "" "$(cat "$w/log/gh" 2>/dev/null || true)"
 w=$main_w
 
 # --- gen-site-index.sh
+eq "landing generator and templates contain no hardcoded int19h" "0 0 0" \
+  "$(grep -c 'int19h' "$here/gen-site-index.sh" || true) $(grep -c 'int19h' "$here/../pages/index.html" || true) $(grep -c 'int19h' "$here/../pages/versions.html" || true)"
+
+landing_desc='A new edition of The Complete Lojban Language, the reference grammar of Lojban, brought up to date with the language as people speak and write it today. Read it online, or download it as a PDF or an ePub.'
+versions_desc='Every release of The Contemporary Lojban Language, with its files and its comparison pages.'
+
+gen_index() {
+  env -u GITHUB_SERVER_URL GITHUB_REPOSITORY=someone/fork bash "$here/gen-site-index.sh" "$@"
+}
+
 s="$t/site"; mkdir -p "$s"/{1.3.5,1.3.6-rc1,1.3.6-rc2,1.3.6,notaversion}
-bash "$here/gen-site-index.sh" "$s" >/dev/null
-expect_preview "$s/index.html" 'The Contemporary Lojban Language' \
-  'Browse editions of The Contemporary Lojban Language, a community reference for current Lojban. Read online or find downloads.'
-eq "landing page lists only final releases" \
-  '1.3.6</a> <span class="muted">(latest)</span>|1.3.5</a>' \
-  "$(grep -o '[0-9][0-9.rc-]*</a>.*'  "$s/index.html" | sed 's|<div>$||' | paste -sd'|')"
+fails_with "gen-site-index.sh requires GITHUB_REPOSITORY" env -u GITHUB_REPOSITORY bash "$here/gen-site-index.sh" "$s"
+GITHUB_SERVER_URL="https://git.example.test/" GITHUB_REPOSITORY=someone/fork bash "$here/gen-site-index.sh" "$s" >/dev/null
+eq "custom GITHUB_SERVER_URL reaches both pages without double slash" "yes yes 0" \
+  "$(grep -Fq 'href="https://git.example.test/someone/fork/issues"' "$s/index.html" && echo yes || echo no) $(grep -Fq 'href="https://git.example.test/someone/fork/releases"' "$s/versions/index.html" && echo yes || echo no) $(grep -c 'github\.com\|int19h' "$s/index.html" "$s/versions/index.html" | awk -F: '{sum+=$2} END{print sum+0}')"
+gen_index "$s" >/dev/null
+expect_landing_preview "$s/index.html" 'The Contemporary Lojban Language' "$landing_desc"
+expect_landing_preview "$s/versions/index.html" 'Past versions of The Contemporary Lojban Language' "$versions_desc"
+check_html "initial stub site pages" "$s/index.html" "$s/versions/index.html" "$s/latest/index.html"
+eq "start page shows only the newest final release" "Version 1.3.6" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).at_css(".release b")&.text' "$s/index.html")"
+eq "past-versions page lists only earlier final releases" "1.3.5" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$s/versions/index.html")"
 expect_preview "$s/latest/index.html" 'The Contemporary Lojban Language, latest release' \
   'Read or download the latest release (1.3.6).'
 eq "latest refresh points to the final release" 1 \
@@ -699,15 +808,22 @@ eq "latest canonical link points to the final release" 1 \
 eq "latest fallback link points to the final release" 1 \
   "$(grep -Fc '<a href="../1.3.6/">version 1.3.6</a>' "$s/latest/index.html" || true)"
 "$here/safe-rm-tree.sh" --root "$s" "$s/1.3.6"
-bash "$here/gen-site-index.sh" "$s" >/dev/null
+gen_index "$s" >/dev/null
 eq "latest skips prereleases" 'url=../1.3.5/' "$(grep -o 'url=[^"]*' "$s/latest/index.html")"
 expect_preview "$s/latest/index.html" 'The Contemporary Lojban Language, latest release' \
   'Read or download the latest release (1.3.5).'
+eq "single final release leaves no rows in past versions" 1 \
+  "$(grep -Fc 'There are no earlier releases yet.' "$s/versions/index.html")"
+check_html "single-final site pages" "$s/index.html" "$s/versions/index.html" "$s/latest/index.html"
 "$here/safe-rm-tree.sh" --root "$s" "$s/1.3.5"
-bash "$here/gen-site-index.sh" "$s" >/dev/null
+gen_index "$s" >/dev/null
 eq "no latest redirect when no final exists" no "$([ -e "$s/latest" ] && echo yes || echo no)"
 eq "only prereleases gives an empty final index" 1 "$(grep -c 'No final releases are available' "$s/index.html")"
-fails_with "explicit latest rejects RC without a final" bash "$here/gen-site-index.sh" "$s" 1.3.6-rc2
+eq "only prereleases gives an empty past-versions page" 1 "$(grep -c 'No final releases are available' "$s/versions/index.html")"
+eq "unlinked cover keeps descriptive alt text without link wrapper" "div yes" \
+  "$(ruby -rnokogiri -e 'd=Nokogiri::HTML5(File.read(ARGV[0])); c=d.at_css(".cover"); puts "#{c&.name} #{c&.at_css("img")&.[]("alt")&.start_with?("The cover of the book:") ? "yes" : "no"}"' "$s/index.html")"
+check_html "prerelease-only site pages" "$s/index.html" "$s/versions/index.html"
+fails_with "explicit latest rejects RC without a final" gen_index "$s" 1.3.6-rc2
 
 # Empty fields must not shift later columns. The final row can omit LF.
 printf '1.4\tedition/1.4\t\n1.5\tedition/1.5' > "$t/empty.tsv"
@@ -727,17 +843,499 @@ eq "published mismatch writes nothing, including cache" "" "$(cat "$w/log/gh")"
 rm "$w/rel/v1.3.6-rc1/extra.txt"
 
 mkdir -p "$s/1.3.5"
-fails_with "explicit latest cannot select RC when final exists" bash "$here/gen-site-index.sh" "$s" 1.3.6-rc2
-fails_with "explicit latest must exist" bash "$here/gen-site-index.sh" "$s" 9.9
-mkdir -p "$s/1.3.5/xhtml_no_chunks"
-echo html > "$s/1.3.5/xhtml_no_chunks/index.html"
-echo pdf > "$s/1.3.6-rc1/cll-weasyprint.pdf"
-echo pdf > "$s/1.3.5/cll-weasyprint.pdf"
-bash "$here/gen-site-index.sh" "$s" >/dev/null
-eq "top page links available HTML" 1 "$(grep -c 'href="1.3.5/xhtml_no_chunks/index.html"' "$s/index.html")"
-eq "top page links available WeasyPrint" 1 "$(grep -c 'href="1.3.5/cll-weasyprint.pdf"' "$s/index.html")"
-eq "top page omits prerelease links" 0 "$(grep -c 'href="1.3.6-rc' "$s/index.html" || true)"
-eq "top page omits unavailable Prince" 0 "$(grep -c 'href="[^"]*/cll.pdf"' "$s/index.html" || true)"
+fails_with "explicit latest cannot select RC when final exists" gen_index "$s" 1.3.6-rc2
+fails_with "explicit latest must exist" gen_index "$s" 9.9
+
+# A newest final release that is still a draft is not offered: the start
+# page, the page of past versions and /latest/ use the previous published
+# final release, while the draft keeps its own version path. After the
+# release is published, all three move to it.
+d="$t/draft-site"; mkdir -p "$d"/{1.3.5,1.3.6,1.3.7}
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$d/1.3.7/index.html"
+printf '%s\n' '[{"tag_name":"v1.3.7","draft":true},{"tag_name":"v1.3.6","draft":false},{"tag_name":"v1.3.5","draft":false},{"tag_name":"site-build-cache","draft":true}]' \
+  > "$t/releases-draft.json"
+SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" >/dev/null
+eq "draft newest: start page shows previous published final" "Version 1.3.6" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).at_css(".release b")&.text' "$d/index.html")"
+eq "draft newest: past versions omit the draft" "1.3.5" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$d/versions/index.html")"
+eq "draft newest: latest points at previous published final" 'url=../1.3.6/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+eq "draft newest: draft keeps its own version path" yes \
+  "$([ -f "$d/1.3.7/index.html" ] && echo yes || echo no)"
+# An explicit draft latest is rejected with its message, before any page
+# changes: the redirect still points at the previous published release.
+explicit_log="$t/explicit-draft.log"
+if SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.7 >"$explicit_log" 2>&1; then
+  explicit_result=accepted
+else
+  explicit_result=rejected
+fi
+eq "explicit latest cannot be a draft" "rejected latest is not a published final release: 1.3.7 url=../1.3.6/" \
+  "$explicit_result $(grep -F 'latest is not a published final release: 1.3.7' "$explicit_log" || echo missing) $(grep -o 'url=[^"]*' "$d/latest/index.html")"
+SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.6 >/dev/null
+eq "explicit latest accepts the published version" 'url=../1.3.6/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+jq '.[0].draft = false' "$t/releases-draft.json" > "$t/releases-published.json"
+SITE_RELEASES_JSON="$t/releases-published.json" gen_index "$d" >/dev/null
+eq "published newest: start page shows it" "Version 1.3.7" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).at_css(".release b")&.text' "$d/index.html")"
+eq "published newest: past versions list the older finals" "1.3.6|1.3.5" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$d/versions/index.html")"
+eq "published newest: latest points at it" 'url=../1.3.7/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+jq '.[1].draft = true | .[2].draft = true' "$t/releases-draft.json" > "$t/releases-none.json"
+SITE_RELEASES_JSON="$t/releases-none.json" gen_index "$d" >/dev/null
+eq "no published final: no latest redirect" no "$([ -e "$d/latest" ] && echo yes || echo no)"
+eq "no published final: start page offers none" 1 \
+  "$(grep -c 'No final releases are available' "$d/index.html")"
+
+# --- Full fixture tests for gen-site-index.sh:
+# 1. Partial-format newest release (1.3.7: html,epub,pdf,pdf-weasyprint;
+#    no Markdown and no extra ePubs, because its row lists neither).
+# 2. All-formats newest release (1.5.0: html,epub,epub-ruby,epub-tables,
+#    pdf,pdf-weasyprint,markdown) with prereleases (1.5.0-rc1) excluded
+#    and past versions (1.3.7, 1.3.6, 1.3.5) in versions/index.html.
+fx="$t/landing-fx"
+bash "$here/../tests/site-index-fixtures.sh" "$fx"
+partial="$fx/partial/site"
+full="$fx/full/site"
+
+check_html "partial-formats fixture pages" \
+  "$partial/index.html" "$partial/versions/index.html" "$partial/latest/index.html" \
+  "$partial/1.3.7/index.html" "$partial/1.3.6-rc1/index.html" "$partial/1.3.5/index.html"
+check_html "all-formats fixture pages" \
+  "$full/index.html" "$full/versions/index.html" "$full/latest/index.html" \
+  "$full/1.5.0/index.html" "$full/1.5.0-rc1/index.html" "$full/1.3.7/index.html" "$full/1.3.2/index.html"
+
+# Cover PNG dimensions (800 x 1250) and shared theme assets.
+eq "cover.png is 800x1250 PNG" "800x1250" \
+  "$(python3 -c 'import struct,sys; d=open(sys.argv[1],"rb").read(24); assert d[:8]==b"\x89PNG\r\n\x1a\n"; w,h=struct.unpack(">II",d[16:24]); print(f"{w}x{h}")' "$full/cover.png")"
+eq "site.css reuses the newest version book fonts without copying fonts/" "yes no" \
+  "$(grep -Fq '1.5.0/xhtml_section_chunks/assets/fonts/linux-libertine/LinLibertine_R.otf' "$full/site.css" && echo yes || echo no) $([ -e "$full/fonts" ] && echo yes || echo no)"
+eq "theme.js uses the book cll-theme key" 1 "$(grep -Fc "'cll-theme'" "$full/theme.js")"
+# The online-book and ePub features arrived in 1.5.0. Check every promise
+# on the start page for each version: the read tile, the online-book
+# paragraph (theme selector, glossary card, offline copy) and the ePub
+# file note and format paragraph (pop-ups, wrapping examples).
+eq "1.3.7 start page promises no 1.5.0 features" "0 0 0 0 0 0" \
+  "$(grep -Fc 'night mode and word pop-ups' "$partial/index.html" || true) $(grep -Fc 'sets the theme' "$partial/index.html" || true) $(grep -Fc 'shows a card with its glossary definition' "$partial/index.html" || true) $(grep -Fc 'opens with no network' "$partial/index.html" || true) $(grep -Fc 'opens its glossary definition, in a pop-up' "$partial/index.html" || true) $(grep -Fc 'A long example wraps onto more lines' "$partial/index.html" || true)"
+eq "1.3.7 start page describes its own features" "1 1 1" \
+  "$(grep -Fc 'The book as web pages.' "$partial/index.html" || true) $(grep -Fc 'ordinary link to its glossary definition' "$partial/index.html" || true) $(grep -Fc 'tables that do not wrap' "$partial/index.html" || true)"
+eq "1.5.0 start page promises its features" "1 1 1 1 1 1" \
+  "$(grep -Fc 'night mode and word pop-ups' "$full/index.html" || true) $(grep -Fc 'sets the theme' "$full/index.html" || true) $(grep -Fc 'shows a card with its glossary definition' "$full/index.html" || true) $(grep -Fc 'with data saver off' "$full/index.html" || true) $(grep -Fc 'opens its glossary definition, in a pop-up' "$full/index.html" || true) $(grep -Fc 'A long example wraps onto more lines' "$full/index.html" || true)"
+eq "1.5.0 start page has no 1.3.7 ePub description" "0 0" \
+  "$(grep -Fc 'ordinary link to its glossary definition' "$full/index.html" || true) $(grep -Fc 'tables that do not wrap' "$full/index.html" || true)"
+
+# Partial-formats fixture checks (1.3.7 newest, no markdown, no extra ePubs, fork repo someone/fork).
+ruby -rnokogiri - "$partial" <<'RUBY'
+site = ARGV[0]
+idx_raw = File.read("#{site}/index.html")
+ver_raw = File.read("#{site}/versions/index.html")
+raise "int19h leaked into partial fixture pages" if idx_raw.include?('int19h') || ver_raw.include?('int19h')
+idx = Nokogiri::HTML5(idx_raw)
+ver = Nokogiri::HTML5(ver_raw)
+
+[idx, ver].each do |doc|
+  ext = doc.css('a[href^="http"]').map { |a| a['href'] }
+  raise "expected external links on partial page" if ext.empty?
+  bad = ext.reject { |h| h.start_with?('https://github.com/someone/fork') }
+  raise "unexpected external links on partial page: #{bad.inspect}" unless bad.empty?
+end
+
+raise "wrong version heading" unless idx.at_css('.release b')&.text == 'Version 1.3.7'
+read_tiles = idx.css('#read + .tiles a.tile')
+raise "expected 1 read tile, got #{read_tiles.length}" unless read_tiles.length == 1
+raise "single read row should have class 'tiles one'" unless idx.at_css('#read + .tiles')['class'] == 'tiles one'
+raise "unexpected markdown link" unless idx.css('a[href*="markdown"]').empty?
+
+dl_tiles = idx.css('#download + .tiles a.tile')
+raise "expected 2 download tiles, got #{dl_tiles.length}" unless dl_tiles.length == 2
+raise "two-button download row should have class 'tiles two'" unless idx.at_css('#download + .tiles')['class'] == 'tiles two'
+raise "expected PDF and ePub download tiles" unless dl_tiles.map { |a| a['href'] } == ['1.3.7/cll.pdf', '1.3.7/cll.epub']
+raise "unexpected extra epub link" unless idx.css('a[href*="cll-ruby.epub"], a[href*="cll-tables.epub"]').empty?
+
+epub_lead = idx.css('section.format').find { |s| s.at_css('h3')&.text&.include?('ePub') }.at_css('.body > p').text
+raise "single-epub lead must not say 'The files differ'" if epub_lead.include?('The files differ')
+
+headings = idx.css('section.format h3').map { |h| h.text.gsub(/\s+/, ' ').strip }
+raise "unexpected format sections: #{headings.inspect}" unless headings == ['In the browser Online book', 'E-book ePub', 'Print PDF']
+
+rows = ver.css('table.versions tbody tr')
+listed = rows.map { |r| r.at_css('td.v a').text }
+raise "unexpected past versions in partial fixture: #{listed.inspect}" unless listed == ['1.3.6', '1.3.5']
+raise "prerelease leaked into start or versions page" if File.read("#{site}/index.html").include?('1.3.6-rc1') || File.read("#{site}/versions/index.html").include?('1.3.6-rc1')
+
+# 1.3.5 has an unlisted cll-weasyprint.pdf file on disk and a mirrored
+# diff_from_previous on disk, neither of which may appear in its row.
+oldest_row = rows.last
+oldest_hrefs = oldest_row.css('a').map { |a| a['href'] }
+raise "unlisted WeasyPrint leaked into 1.3.5 row" if oldest_hrefs.any? { |h| h.include?('weasyprint') }
+raise "oldest version must not show diff_from_previous" if oldest_hrefs.any? { |h| h.include?('diff_from_previous') }
+RUBY
+echo "ok   partial-formats fixture omits absent and unlisted formats"
+
+# All-formats fixture checks (1.5.0 newest with markdown, epub-ruby, epub-tables, fork repo someone/fork).
+ruby -rnokogiri - "$full" <<'RUBY'
+site = ARGV[0]
+idx_raw = File.read("#{site}/index.html")
+ver_raw = File.read("#{site}/versions/index.html")
+raise "int19h leaked into full fixture pages" if idx_raw.include?('int19h') || ver_raw.include?('int19h')
+idx = Nokogiri::HTML5(idx_raw)
+ver = Nokogiri::HTML5(ver_raw)
+
+[idx, ver].each do |doc|
+  ext = doc.css('a[href^="http"]').map { |a| a['href'] }
+  raise "expected external links on full page" if ext.empty?
+  bad = ext.reject { |h| h.start_with?('https://github.com/someone/fork') }
+  raise "unexpected external links on full page: #{bad.inspect}" unless bad.empty?
+end
+
+raise "wrong version heading" unless idx.at_css('.release b')&.text == 'Version 1.5.0'
+cover_link = idx.at_css('a.cover')
+raise "linked cover needs short aria-label" unless cover_link&.[]('aria-label') == 'Read version 1.5.0 online'
+raise "linked cover img must keep cover description" unless cover_link.at_css('img')&.[]('alt')&.start_with?('The cover of the book:')
+raise "wrong credits" unless idx.at_css('.credits')&.text == 'by John Woldemar Cowan, revised by the Lojban community'
+raise "wrong notice" unless idx.at_css('.notice')&.text == '(not a Logical Language Group publication)'
+raise "wrong release notes link" unless idx.at_css('.release a')&.[]('href') == 'https://github.com/someone/fork/releases/tag/v1.5.0'
+raise "wrong top-bar repo link" unless idx.at_css('nav.bar a[title="Source on GitHub"]')&.[]('href') == 'https://github.com/someone/fork'
+raise "wrong footer links" unless idx.css('footer.foot nav a').map { |a| a['href'] } == [
+  'versions/',
+  'https://github.com/someone/fork',
+  'https://github.com/someone/fork/issues'
+]
+raise "wrong versions top-bar repo link" unless ver.at_css('nav.bar a[title="Source on GitHub"]')&.[]('href') == 'https://github.com/someone/fork'
+raise "wrong versions footer links" unless ver.css('footer.foot nav a').map { |a| a['href'] } == [
+  '../',
+  'https://github.com/someone/fork/releases',
+  'https://github.com/someone/fork',
+  'https://github.com/someone/fork/issues'
+]
+
+read_tiles = idx.css('#read + .tiles a.tile')
+raise "expected 2 read tiles" unless read_tiles.map { |a| a['href'] } == [
+  '1.5.0/xhtml_section_chunks/index.html',
+  'https://github.com/someone/fork/tree/markdown/v1.5.0'
+]
+raise "two-button read row must keep 4+2 'tiles' class" unless idx.at_css('#read + .tiles')['class'] == 'tiles'
+raise "first read tile must have class 'tile first'" unless read_tiles.first['class'] == 'tile first'
+
+dl_tiles = idx.css('#download + .tiles a.tile')
+raise "expected 3 download tiles" unless dl_tiles.map { |a| [a['href'], a.at_css('.size')&.text] } == [
+  ['1.5.0/cll.pdf', "6.3\u00a0MB"],
+  ['1.5.0/cll.epub', "6.2\u00a0MB"],
+  ['1.5.0/cll-ruby.epub', "6.2\u00a0MB"]
+]
+raise "three-button download row must have class 'tiles'" unless idx.at_css('#download + .tiles')['class'] == 'tiles'
+# The page describes each ePub by its form, not by one reader (issue #443).
+raise "ruby tile must describe its form" unless dl_tiles[2].at_css('.for')&.text == 'glosses over words in most examples, preferred on Kindle and in KOReader'
+epub_notes = idx.css('section.format ul.files li').select { |li| li.at_css('code')&.text&.end_with?('.epub') }.map { |li| li.at_css('.note').text }
+raise "expected three ePub notes, got #{epub_notes.length}" unless epub_notes.length == 3
+raise "ruby note must describe its form" unless epub_notes[1].start_with?('In most examples, each gloss stands over its word') && epub_notes[1].include?('Some examples keep one table for each printed line.')
+raise "tables note must describe its form" unless epub_notes[2].start_with?('Each printed line of an example is a plain table')
+raise "tables note must compare with the other two files" unless epub_notes[2].end_with?('Try it if the other two files do not show the examples well in your app.')
+raise "an ePub note names a file for one reader: #{epub_notes.inspect}" if epub_notes.any? { |n| n.start_with?('For Kindle') }
+
+headings = idx.css('section.format h3').map { |h| h.text.gsub(/\s+/, ' ').strip }
+raise "unexpected format sections: #{headings.inspect}" unless headings == [
+  'In the browser Online book', 'E-book ePub', 'Print PDF', 'On GitHub Markdown'
+]
+file_hrefs = idx.css('section.format ul.files a').map { |a| a['href'] }
+expected_hrefs = [
+  '1.5.0/xhtml_section_chunks/index.html',
+  '1.5.0/xhtml_no_chunks/index.html',
+  'https://github.com/someone/fork/releases/download/v1.5.0/cll-1.5.0-html.tar.gz',
+  '1.5.0/cll.epub',
+  '1.5.0/cll-ruby.epub',
+  '1.5.0/cll-tables.epub',
+  '1.5.0/cll.pdf',
+  '1.5.0/cll-weasyprint.pdf',
+  'https://github.com/someone/fork/tree/markdown/v1.5.0',
+  'https://github.com/someone/fork/archive/refs/tags/markdown/v1.5.0.zip'
+]
+raise "unexpected detail links: #{file_hrefs.inspect}" unless file_hrefs == expected_hrefs
+
+arch_li = idx.css('section.format ul.files li').find { |li| li.text.include?('cll-1.5.0-html.tar.gz') }
+raise "expected 170 MB archive size, got #{arch_li.at_css('.size')&.text.inspect}" unless arch_li.at_css('.size')&.text == "170\u00a0MB"
+
+changes = idx.css('#changes ~ ul.plain li').map { |li| li.text.gsub(/\s+/, ' ').strip }
+raise "unexpected changes list: #{changes.inspect}" unless changes == [
+  'Compared with version 1.3.7, the previous release (with text markers)',
+  'Compared with CLL 1.1, the official book (with text markers)',
+  'Compared with unCLL 1.2.16, an earlier community version (with text markers)',
+  'Release notes for version 1.5.0 on GitHub'
+]
+
+# Past versions page: lists 1.3.7..1.3.2 with tag dates, excludes 1.5.0 and 1.5.0-rc1.
+rows = ver.css('table.versions tbody tr')
+listed = rows.map { |r| [r.at_css('td.v a').text, r.at_css('td.v .date')&.text] }
+expected_rows = [
+  ['1.3.7', 'November 8, 2026'],
+  ['1.3.6', 'October 30, 2026'],
+  ['1.3.5', 'September 26, 2026'],
+  ['1.3.4', 'August 31, 2026'],
+  ['1.3.3', 'August 30, 2026'],
+  ['1.3.2', 'July 17, 2026']
+]
+raise "unexpected past version rows: #{listed.inspect}" unless listed == expected_rows
+raise "newest link missing on versions page" unless ver.at_css('.band .about a')&.text == '1.5.0'
+raise "prerelease 1.5.0-rc1 leaked" if File.read("#{site}/index.html").include?('1.5.0-rc1') || File.read("#{site}/versions/index.html").include?('1.5.0-rc1')
+raise "oldest 1.3.2 row must omit diff_from_previous" if rows.last.css('a').any? { |a| a['href'].include?('diff_from_previous') }
+RUBY
+echo "ok   all-formats fixture renders every button, detail file, size, comparison and past version"
+
+# Two variants of the all-formats fixture (issue #443): 1.5.0 with
+# epub-tables as its only ePub, and a newer 1.5.1 that moves 1.5.0, with
+# all three ePubs, onto the page of past versions.
+for variant in tables past; do
+  vx="$fx/$variant"
+  mkdir -p "$vx"
+  cp -a "$full" "$vx/site"
+  case "$variant" in
+    tables) sed '1s/^\(1\.5\.0\t[^\t]*\t\).*/\1html,epub-tables,pdf/' "$fx/full/versions.tsv" > "$vx/versions.tsv" ;;
+    past) cp -a "$vx/site/1.5.0" "$vx/site/1.5.1"
+          { printf '1.5.1\tedition/1.5.1\thtml,epub,pdf\n'; cat "$fx/full/versions.tsv"; } > "$vx/versions.tsv" ;;
+  esac
+  env -u GITHUB_SERVER_URL GITHUB_REPOSITORY=someone/fork SITE_VERSIONS_TSV="$vx/versions.tsv" \
+    SITE_GIT_DIR="$fx/tags.git" bash "$fx/full/repo/scripts/gen-site-index.sh" "$vx/site" >/dev/null
+done
+ruby -rnokogiri - "$fx/tables/site" "$fx/past/site" <<'RUBY'
+tables, past = ARGV
+idx = Nokogiri::HTML5(File.read("#{tables}/index.html"))
+notes = idx.css('section.format ul.files li').select { |li| li.at_css('code')&.text&.end_with?('.epub') }.map { |li| li.at_css('.note').text }
+raise "expected only the tables ePub, got #{notes.length} notes" unless notes.length == 1
+raise "a lone tables ePub must not compare with other files: #{notes[0]}" if notes[0].include?('Try it')
+raise "the lone tables note lost its form" unless notes[0].start_with?('Each printed line of an example is a plain table')
+ver = Nokogiri::HTML5(File.read("#{past}/versions/index.html"))
+row = ver.css('table.versions tbody tr').find { |r| r.at_css('td.v a')&.text == '1.5.0' }
+raise "1.5.0 is not on the page of past versions" unless row
+links = row.css('a').map { |a| [a.text, a['href']] }
+raise "past 1.5.0 lacks the ruby ePub link: #{links.inspect}" unless links.include?(['ePub with glosses over words', '../1.5.0/cll-ruby.epub'])
+raise "past 1.5.0 lacks the tables ePub link: #{links.inspect}" unless links.include?(['ePub with plain tables', '../1.5.0/cll-tables.epub'])
+RUBY
+echo "ok   a lone tables ePub has no comparison, and past versions link the extra ePubs"
+expect_preview "$full/latest/index.html" 'The Contemporary Lojban Language, latest release' \
+  'Read or download the latest release (1.5.0).'
+expect_preview "$full/1.5.0/index.html" 'The Contemporary Lojban Language, version 1.5.0' \
+  'Read or download version 1.5.0.'
+expect_preview "$full/1.5.0-rc1/index.html" 'The Contemporary Lojban Language, version 1.5.0-rc1' \
+  'Read or download version 1.5.0-rc1.'
+
+# --- Square link preview (issue #576)
+# Every online book page of every version in the fixture has exactly one
+# og:image with the fork's own address, the PNG exists at that address,
+# and no page names another repository or site.
+for og_site in "$partial" "$full"; do
+  if ruby -rnokogiri - "$og_site" 'https://someone.github.io/fork/social.png' <<'RUBY'
+site, expected = ARGV
+require 'find'
+pages = []
+Find.find(site) do |path|
+  next unless File.file?(path) && path.end_with?('.html')
+  rel = path.delete_prefix("#{site}/")
+  next if rel == 'index.html' || rel == 'versions/index.html' || rel.start_with?('latest/')
+  pages << path
+end
+raise 'no book pages in fixture' if pages.empty?
+pages.each do |path|
+  doc = Nokogiri::HTML5(File.read(path))
+  images = doc.css('meta[property="og:image"]')
+  raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: og:image is not in the head" unless images.first.parent == doc.at_css('head')
+  raise "#{path}: wrong og:image #{images.first['content'].inspect}" unless images.first['content'] == expected
+end
+raise 'int19h leaked into a fixture book page' if pages.any? { |f| File.read(f).include?('int19h') }
+RUBY
+  then echo "ok   every book page in $og_site has exactly one fork og:image"; else
+    echo "FAIL every book page in $og_site has exactly one fork og:image"; fails=$((fails + 1)); fi
+done
+eq "social.png is a 1200x1200 PNG at the site root" "1200x1200" \
+  "$(python3 -c 'import struct,sys; d=open(sys.argv[1],"rb").read(24); assert d[:8]==b"\x89PNG\r\n\x1a\n"; w,h=struct.unpack(">II",d[16:24]); print(f"{w}x{h}")' "$full/social.png")"
+eq "start and past-versions pages use the same picture" "yes yes" \
+  "$(grep -Fq 'content="https://someone.github.io/fork/social.png"' "$full/index.html" && echo yes || echo no) $(grep -Fq 'content="https://someone.github.io/fork/social.png"' "$full/versions/index.html" && echo yes || echo no)"
+eq "twitter:card stays summary on the start page" 1 \
+  "$(grep -Fc 'name="twitter:card" content="summary"' "$full/index.html" || true)"
+
+# With a fork's own Pages address, the generated site names only that fork.
+bash "$here/../tests/site-index-fixtures.sh" "$t/fork-fx" >/dev/null
+# The fixture script derives the address from someone/fork; run the
+# generator once more with an explicit fork site address instead.
+fork_full="$t/fork-fx/full/site"
+SITE_URL="https://fork.example.invalid/book/" GITHUB_REPOSITORY=someone/fork \
+  SITE_VERSIONS_TSV="$t/fork-fx/full/versions.tsv" SITE_GIT_DIR="$t/fork-fx/tags.git" \
+  bash "$here/gen-site-index.sh" "$fork_full" >/dev/null
+if ruby -rnokogiri - "$fork_full" 'https://fork.example.invalid/book/social.png' <<'RUBY'
+site, expected = ARGV
+require 'find'
+count = 0
+Find.find(site) do |path|
+  next unless File.file?(path) && path.end_with?('.html')
+  rel = path.delete_prefix("#{site}/")
+  next if rel == 'index.html' || rel == 'versions/index.html' || rel.start_with?('latest/')
+  count += 1
+  doc = Nokogiri::HTML5(File.read(path))
+  images = doc.css('meta[property="og:image"]')
+  raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: og:image is not in the head" unless images.first.parent == doc.at_css('head')
+  raise "#{path}: wrong og:image #{images.first['content'].inspect}" unless images.first['content'] == expected
+end
+raise 'no book pages checked' if count.zero?
+RUBY
+then echo "ok   fork site address reaches every book page head"; else
+  echo "FAIL fork site address reaches every book page head"; fails=$((fails + 1)); fi
+eq "fork site names no other site" 0 \
+  "$(grep -r -l 'someone.github.io\|int19h' "$fork_full" --include='*.html' | wc -l)"
+eq "fork preview PNG exists at its address" yes "$([ -s "$fork_full/social.png" ] && echo yes || echo no)"
+
+# An empty preview URL turns the tag off everywhere.
+empty_site="$t/empty-fx"
+OG_IMAGE_URL="" bash "$here/../tests/site-index-fixtures.sh" "$empty_site" >/dev/null
+# The fixture forwards OG_IMAGE_URL only through run_gen_index for its
+# own runs; regenerate the full site explicitly with the empty value.
+OG_IMAGE_URL="" GITHUB_REPOSITORY=someone/fork \
+  SITE_VERSIONS_TSV="$empty_site/full/versions.tsv" SITE_GIT_DIR="$empty_site/tags.git" \
+  bash "$here/gen-site-index.sh" "$empty_site/full/site" >/dev/null
+if ruby -rnokogiri - "$empty_site/full/site" <<'RUBY'
+site = ARGV[0]
+require 'find'
+count = 0
+Find.find(site) do |path|
+  next unless File.file?(path) && path.end_with?('.html')
+  count += 1
+  doc = Nokogiri::HTML5(File.read(path))
+  raise "#{path}: empty preview must write no og:image" unless doc.css('meta[property="og:image"]').empty?
+end
+raise 'no pages checked' if count.zero?
+RUBY
+then echo "ok   empty preview URL writes no og:image in any head"; else
+  echo "FAIL empty preview URL writes no og:image in any head"; fails=$((fails + 1)); fi
+expect_landing_preview "$empty_site/full/site/index.html" 'The Contemporary Lojban Language' "$landing_desc" ''
+
+# --- Workflow address derivation (issue #576, round 2)
+# The derive step and its consumer together: the workflow repository
+# stays in charge of the Pages lookup, the display repository only
+# names links, and "none" passes an explicitly empty OG_IMAGE_URL.
+derive_bin="$t/derive-bin"; mkdir -p "$derive_bin"
+cat > "$derive_bin/gh" <<'EOF'
+#!/bin/bash
+# Stub Pages API: repos/<workflow-repo>/pages -> its html_url.
+case "$2" in
+  repos/Wf/Book/pages) printf 'https://wf.example.org/book/\n' ;;
+  *) echo "unexpected gh $*" >&2; exit 1 ;;
+esac
+EOF
+chmod +x "$derive_bin/gh"
+derive() { # <name> <site-var> <repo-var> <og-var>
+  local env_file="$t/derive-$1.env"
+  : > "$env_file"
+  PATH="$derive_bin:$PATH" GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
+    SITE_URL_VAR="$2" SITE_REPOSITORY_VAR="$3" OG_IMAGE_URL_VAR="$4" GITHUB_ENV="$env_file" \
+    bash "$here/derive-site-addresses.sh" >/dev/null
+  cat "$env_file"
+}
+eq "derive default uses the workflow Pages and repository" \
+  $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Wf/Book' \
+  "$(derive default '' '' '')"
+eq "derive display override alone keeps the workflow Pages address" \
+  $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Other/Edition' \
+  "$(derive display '' 'Other/Edition' '')"
+eq "derive site override alone keeps the workflow display repository" \
+  $'SITE_URL=https://cdn.example.org/reader/\nDISPLAY_REPO_URL=https://github.example/Wf/Book' \
+  "$(derive site 'https://cdn.example.org/reader' '' '')"
+eq "derive both overrides together" \
+  $'SITE_URL=https://cdn.example.org/reader/\nDISPLAY_REPO_URL=https://github.example/Other/Edition' \
+  "$(derive both 'https://cdn.example.org/reader' 'Other/Edition' '')"
+eq "derive og none writes an explicitly empty preview address" \
+  $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Wf/Book\nOG_IMAGE_URL=' \
+  "$(derive ognone '' '' 'none')"
+eq "derive og override writes its address" \
+  $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Wf/Book\nOG_IMAGE_URL=https://img.example.org/p.png' \
+  "$(derive ogcustom '' '' 'https://img.example.org/p.png')"
+mkdir -p "$t/derive-fail-bin"
+cat > "$t/derive-fail-bin/gh" <<'GHSTUB'
+#!/bin/bash
+printf '%s\n' '{"message":"Not Found","status":"404"}'
+exit 1
+GHSTUB
+chmod +x "$t/derive-fail-bin/gh"
+: > "$t/derive-fail.env"
+if PATH="$t/derive-fail-bin:$PATH" GITHUB_REPOSITORY=Wf/Book SITE_URL_VAR= SITE_REPOSITORY_VAR= OG_IMAGE_URL_VAR= GITHUB_ENV="$t/derive-fail.env" \
+    bash "$here/derive-site-addresses.sh" >/dev/null 2>"$t/derive-fail.log"; then
+  echo "FAIL derive failure is an error"; fails=$((fails + 1))
+else
+  echo "ok   derive failure is an error"
+fi
+grep -q 'could not read the Pages configuration' "$t/derive-fail.log" \
+  && echo "ok   derive failure names the Pages configuration" \
+  || { echo "FAIL derive failure names the Pages configuration"; fails=$((fails + 1)); }
+eq "derive failure exports no address" "" "$(cat "$t/derive-fail.env")"
+# The consumer reads the derived environment: display links and the
+# preview address come from it, never from GITHUB_REPOSITORY alone.
+consumer_site="$t/consumer-site"
+mkdir -p "$consumer_site/1.0/xhtml_section_chunks" "$consumer_site/1.0/xhtml_no_chunks"
+for f in index.html xhtml_section_chunks/index.html xhtml_no_chunks/index.html; do
+  printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+    > "$consumer_site/1.0/$f"
+done
+derive both 'https://cdn.example.org/reader' 'Other/Edition' '' > "$t/consumer.env"
+( set -a; . "$t/consumer.env"; set +a; GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
+  SITE_VERSIONS_TSV="$fx/full/versions.tsv" SITE_GIT_DIR="$fx/tags.git" \
+  bash "$here/gen-site-index.sh" "$consumer_site" 1.0 >/dev/null )
+eq "consumer names only the display repository" "yes 0" \
+  "$(grep -Fq 'https://github.example/Other/Edition' "$consumer_site/index.html" && echo yes || echo no) $(grep -c 'Wf/Book' "$consumer_site/index.html" || true)"
+if ruby -rnokogiri - "$consumer_site/1.0" 'https://cdn.example.org/reader/social.png' <<'RUBY'
+dir, expected = ARGV
+%w[index.html xhtml_section_chunks/index.html xhtml_no_chunks/index.html].each do |rel|
+  path = File.join(dir, rel)
+  doc = Nokogiri::HTML5(File.read(path))
+  images = doc.css('meta[property="og:image"]')
+  raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: og:image is not in the head" unless images.first.parent == doc.at_css('head')
+  raise "#{path}: wrong og:image" unless images.first['content'] == expected
+end
+RUBY
+then echo "ok   consumer preview is in every head in both forms"; else
+  echo "FAIL consumer preview is in every head in both forms"; fails=$((fails + 1)); fi
+# An explicit image URL takes the override branch of site_preview_url:
+# feed that derivation through generation on a fresh fixture too.
+derive ogcustom '' '' 'https://img.example.org/p.png' > "$t/consumer-img.env"
+consumer_img="$t/consumer-img-site"
+mkdir -p "$consumer_img/1.0/xhtml_section_chunks" "$consumer_img/1.0/xhtml_no_chunks"
+for f in index.html xhtml_section_chunks/index.html xhtml_no_chunks/index.html; do
+  printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+    > "$consumer_img/1.0/$f"
+done
+( set -a; . "$t/consumer-img.env"; set +a; GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
+  SITE_VERSIONS_TSV="$fx/full/versions.tsv" SITE_GIT_DIR="$fx/tags.git" \
+  bash "$here/gen-site-index.sh" "$consumer_img" 1.0 >/dev/null )
+if ruby -rnokogiri - "$consumer_img/1.0" 'https://img.example.org/p.png' <<'RUBY'
+dir, expected = ARGV
+%w[index.html xhtml_section_chunks/index.html xhtml_no_chunks/index.html].each do |rel|
+  path = File.join(dir, rel)
+  doc = Nokogiri::HTML5(File.read(path))
+  images = doc.css('meta[property="og:image"]')
+  raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: og:image is not in the head" unless images.first.parent == doc.at_css('head')
+  raise "#{path}: wrong og:image" unless images.first['content'] == expected
+end
+RUBY
+then echo "ok   consumer explicit image is in every head in both forms"; else
+  echo "FAIL consumer explicit image is in every head in both forms"; fails=$((fails + 1)); fi
+derive ognone '' '' 'none' > "$t/consumer-off.env"
+consumer_off="$t/consumer-off-site"
+mkdir -p "$consumer_off/1.0/xhtml_no_chunks" "$consumer_off/1.0/xhtml_section_chunks"
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$consumer_off/1.0/xhtml_no_chunks/index.html"
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$consumer_off/1.0/xhtml_section_chunks/index.html"
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$consumer_off/1.0/index.html"
+( set -a; . "$t/consumer-off.env"; set +a; GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
+  SITE_VERSIONS_TSV="$fx/full/versions.tsv" SITE_GIT_DIR="$fx/tags.git" \
+  bash "$here/gen-site-index.sh" "$consumer_off" 1.0 >/dev/null )
+eq "consumer with og none writes no preview tag" 0 \
+  "$(grep -r -c 'og:image' "$consumer_off" | awk -F: '{sum+=$2} END{print sum+0}')"
 
 # Run the real build-site script with stub renderers. This tests dispatch,
 # removal of old output, native installers, fresh Prince markers, and links.
@@ -763,10 +1361,12 @@ echo "$3" >> "$BS_LOG"
 echo "$3 offline=${offline-}" >> "$BS_LOG.offline"
 mkdir -p build
 case "$3" in
-  xhtml_sections) mkdir -p build/xhtml_section_chunks; echo "html $CLL_BUILD_VERSION" > build/xhtml_section_chunks/index.html ;;
-  xhtml_nochunks) mkdir -p build/xhtml_no_chunks; echo "html $CLL_BUILD_VERSION" > build/xhtml_no_chunks/index.html ;;
+  xhtml_sections) mkdir -p build/xhtml_section_chunks; printf 'html %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > build/xhtml_section_chunks/index.html ;;
+  xhtml_nochunks) mkdir -p build/xhtml_no_chunks; printf 'html %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > build/xhtml_no_chunks/index.html ;;
   pdf) [ ! -e build/pdf.done ]; echo "prince $CLL_BUILD_VERSION" > build/cll.pdf; touch build/pdf.done ;;
   epub) echo "epub $CLL_BUILD_VERSION" > build/cll.epub ;;
+  epub_ruby) echo "epub-ruby $CLL_BUILD_VERSION" > build/cll-ruby.epub ;;
+  epub_tables) echo "epub-tables $CLL_BUILD_VERSION" > build/cll-tables.epub ;;
   pdf_weasyprint) echo "weasy $CLL_BUILD_VERSION" > build/cll-weasyprint.pdf ;;
   pdf_typst) echo "typst $CLL_BUILD_VERSION" > build/cll-typst.pdf ;;
   *) exit 1 ;;
@@ -803,8 +1403,10 @@ echo html5 > "$b/tools/docbook-diff-html5.xsl"
 echo style > "$b/tools/docbook-diff-style.xsl"
 echo 'xhtml_nochunks: xsl_file = original' > "$b/src/scripts/Makefile"
 chmod +x "$b/bin/"* "$b/src/cll_build" "$b/src/scripts/"*.sh "$b/src/run_context_container.sh"
+# Explicit repository inputs: the runner's Actions variables are set
+# here, never inherited, so the expectations below name their source.
 bs() {
-  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" bash "$b/tools/build-site.sh" "$b/src" "${2:-1.4-rc1}" '' "$b/out" > "$b/run.log" 2>&1
+  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" GITHUB_REPOSITORY=someone/fork GITHUB_SERVER_URL=https://github.com bash "$b/tools/build-site.sh" "$b/src" "${2:-1.4-rc1}" '' "$b/out" > "$b/run.log" 2>&1
 }
 cat > "$b/hide-tool.sh" <<'EOF'
 command() {
@@ -819,7 +1421,7 @@ for tool in java rsvg-convert fc-match; do
     "$(grep -Fq "build-site.sh: epub needs $tool, which is missing" "$b/run.log" && echo yes || echo no)"
   eq "missing $tool stops before the edition build" "" "$(cat "$b/log")"
 done
-for selection in html epub pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_FORMATS" ''; do
+for selection in html epub epub-ruby epub-tables pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_FORMATS" ''; do
   : > "$b/log"
   if bs "$selection"; then echo "ok   build-site dispatch '$selection'"; else
     echo "FAIL build-site dispatch '$selection'"; cat "$b/run.log"; fails=$((fails + 1))
@@ -854,15 +1456,15 @@ eq "the version's one-page HTML keeps its worker" yes "$(grep -qx 'xhtml_nochunk
 # One override reaches every native target, the container launcher, and
 # annotated source copies that lack Git metadata.
 CLL_BUILD_VERSION=colojban-1.4-rc1 BS_EXPECT_VERSION=colojban-1.4-rc1 bs "$SITE_ALL_FORMATS"
-for file in xhtml_section_chunks/index.html xhtml_no_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub cll-typst.pdf cll-context.pdf; do
+for file in xhtml_section_chunks/index.html xhtml_no_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub cll-ruby.epub cll-tables.epub cll-typst.pdf cll-context.pdf; do
   eq "plain release version reaches $file" 1 "$(grep -c 'colojban-1.4-rc1$' "$b/out/1.4-rc1/$file")"
 done
 # The start page of the release archive opens the book from disk (issue
 # #489). Pack the version as build-versions.sh does, unpack it elsewhere,
 # and resolve each local link of <version>/index.html there. A link must
 # name a file, because a browser shows a folder from disk as a listing.
-# The one link out of the archive is the site's list of all versions, by
-# its absolute address.
+# No link leaves the archive: site navigation is added only to the
+# served copy at assembly.
 archive_links() { # <out-dir> <version>
   local x
   x="$(mktemp -d "$t/archive.XXXXXX")"
@@ -894,12 +1496,32 @@ RUBY
 links="$(archive_links "$b/out" 1.4-rc1)"
 eq "archive start page links name files in the archive" \
   "$(printf '%s\n' 'file xhtml_section_chunks/index.html' 'file xhtml_no_chunks/index.html' \
-    'file cll.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
-    'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html' \
-    "external $SITE_URL")" \
+    'file cll.epub' 'file cll-ruby.epub' 'file cll-tables.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
+    'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html')" \
   "$links"
-eq "the site address is absolute" yes "$([[ "$SITE_URL" == https://*/ ]] && echo yes || echo no)"
-eq "archive start page has no folder or missing links" "" "$(grep -vFx "external $SITE_URL" <<< "$links" | grep -v '^file ' || true)"
+eq "archive start page has no folder, missing or external links" "" "$(grep -v '^file ' <<< "$links" || true)"
+# Inspect the unpacked archive itself: both book forms record the real
+# build settings, with an empty preview address and no deployment URL.
+arch_x="$(mktemp -d "$t/archx.XXXXXX")"
+mkdir "$arch_x/unpacked"
+tar -C "$b/out" -czf "$arch_x/a.tar.gz" 1.4-rc1
+tar -xzf "$arch_x/a.tar.gz" -C "$arch_x/unpacked"
+eq "unpacked archive book forms record an empty preview setting" "og= src=https://github.com/someone/fork/og= src=https://github.com/someone/fork" \
+  "$(sed -n '2p' "$arch_x/unpacked/1.4-rc1/xhtml_section_chunks/index.html")/$(sed -n '2p' "$arch_x/unpacked/1.4-rc1/xhtml_no_chunks/index.html")"
+eq "unpacked HTML archive has no og:image" 0 "$(grep -r -c 'og:image' "$arch_x/unpacked" | awk -F: '{sum+=$2} END{print sum+0}')"
+eq "unpacked HTML archive has no deployment address" 0 "$(grep -r -c 'someone.github.io' "$arch_x/unpacked" | awk -F: '{sum+=$2} END{print sum+0}')"
+# The same build with the Actions variables removed selects the local
+# default (no derived source), and a display override wins over the
+# workflow repository. Both forms record the result.
+env -u GITHUB_REPOSITORY -u GITHUB_SERVER_URL -u DISPLAY_REPO_URL -u CLL_BOOK_SOURCE_URL \
+  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS=html bash "$b/tools/build-site.sh" "$b/src" 1.4-rc1 '' "$b/out" > "$b/run.log" 2>&1
+eq "local default records no derived source in either form" "og= src=unset/og= src=unset" \
+  "$(sed -n '2p' "$b/out/1.4-rc1/xhtml_section_chunks/index.html")/$(sed -n '2p' "$b/out/1.4-rc1/xhtml_no_chunks/index.html")"
+DISPLAY_REPO_URL=https://git.example.org/Other/Edition \
+  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS=html GITHUB_REPOSITORY=someone/fork GITHUB_SERVER_URL=https://github.com bash "$b/tools/build-site.sh" "$b/src" 1.4-rc1 '' "$b/out" > "$b/run.log" 2>&1
+eq "display override records its source in either form" "og= src=https://git.example.org/Other/Edition/og= src=https://git.example.org/Other/Edition" \
+  "$(sed -n '2p' "$b/out/1.4-rc1/xhtml_section_chunks/index.html")/$(sed -n '2p' "$b/out/1.4-rc1/xhtml_no_chunks/index.html")"
+bs html
 # Without an override, the source resolver still controls development builds.
 bs pdf
 eq "source resolver still controls builds without an override" 'prince source-version' "$(cat "$b/out/1.4-rc1/cll.pdf")"
@@ -944,6 +1566,15 @@ eq "an xhtml5 comparison uses the xhtml5 driver" yes \
 eq "an xhtml5 comparison does not use the xhtml driver" no \
   "$(grep -F -q 'comparison driver for diff_from_official: docbook-diff.xsl' "$b/run.log" && echo yes || echo no)"
 echo 'xhtml_nochunks: xsl_file = original' > "$b/src/scripts/Makefile"
+
+if [ -n "${VNU_JAR:-}" ]; then
+  if java -jar "$VNU_JAR" --errors-only "${html_check_files[@]}"; then
+    echo "ok   Nu Html Checker accepted ${#html_check_files[@]} generated HTML pages"
+  else
+    echo "FAIL Nu Html Checker rejected generated HTML pages"
+    fails=$((fails + 1))
+  fi
+fi
 
 if [ "$fails" -gt 0 ]; then echo "test-site-versions: $fails failures"; exit 1; fi
 echo "test-site-versions: all tests pass"

@@ -18,7 +18,8 @@
 # markdown-edition workflow publishes (scripts/markdown-edition.sh).
 # The release files of a version are exactly the files of
 # its formats: cll-<version>-html.tar.gz for html, and cll.pdf, cll.epub,
-# cll-weasyprint.pdf, cll-typst.pdf, cll-context.pdf for the others.
+# cll-ruby.epub, cll-tables.epub, cll-weasyprint.pdf, cll-typst.pdf,
+# cll-context.pdf for the others.
 #
 # The policy (maintainer decision, issue #128):
 #
@@ -72,6 +73,7 @@
 #                      checks that (issue #312).
 #   previous_commit    the content commit of the version before it
 #                      (diff_from_previous)
+#   source_url         the reading-bar source address of a source build
 #   baseline_commit    the UnCLL baseline commit (diff_from_uncll)
 #   release_files      for a published version, the names and sha256
 #                      digests of the release files it serves; empty
@@ -143,6 +145,19 @@ baseline_commit="${BASELINE_COMMIT:?}"
 bs_sha="$(cat scripts/build-site.sh scripts/site-versions.sh scripts/docbook-diff.py scripts/docbook-diff-gloss.rb scripts/docbook-diff.xsl scripts/docbook-diff-html5.xsl scripts/docbook-diff-style.xsl | sha256sum | cut -c1-64)"
 # Must match runs-on in .github/workflows/pages.yml (issue #312).
 toolchain="ubuntu-26.04"
+# The reading-bar source address baked into a source-built edition is a
+# build input: a cached copy built for another display repository must
+# not be reused (issue #576). The value follows build-site.sh.
+if [ -n "${CLL_BOOK_SOURCE_URL:-}" ]; then
+  source_url="$CLL_BOOK_SOURCE_URL"
+elif [ -n "${DISPLAY_REPO_URL:-}" ]; then
+  source_url="$DISPLAY_REPO_URL"
+elif [ -n "${GITHUB_REPOSITORY:-}" ]; then
+  source_url="${GITHUB_SERVER_URL:-https://github.com}"
+  source_url="${source_url%/}/$GITHUB_REPOSITORY"
+else
+  source_url=""
+fi
 cache_tag="site-build-cache"
 
 has_asset() { # <tag> <name>
@@ -174,6 +189,11 @@ asset_digest() { # <tag> <name>
     'map(select(.tag_name == $t)) | .[0].assets // [] | map(select(.name == $n)) | if length > 0 then (.[0].digest // "") else "" end' "$releases"
 }
 
+asset_size() { # <tag> <name>
+  jq -r --arg t "$1" --arg n "$2" \
+    'map(select(.tag_name == $t)) | .[0].assets // [] | map(select(.name == $n)) | if length > 0 then (.[0].size // "" | tostring) else "" end' "$releases"
+}
+
 # Download one asset. A failure is an API error and ends the run. (The
 # callers run inside if conditions, where set -e does not apply.)
 fetch() { # <tag> <name> <dir>
@@ -198,8 +218,8 @@ unpack() { # <file> <ver>
 # include the digests of its release files, so the entry proves that its
 # book files are the release's.
 expect() { # <ver> <commit> <prev-commit> <released-digests> <formats>
-  printf 'commit=%s\nformats=%s\ntools_sha256=%s\ntoolchain=%s\nprevious_commit=%s\nbaseline_commit=%s\nrelease_files=%s\n' \
-    "$2" "$5" "$bs_sha" "$toolchain" "$3" "$baseline_commit" "$4"
+  printf 'commit=%s\nformats=%s\ntools_sha256=%s\ntoolchain=%s\nprevious_commit=%s\nbaseline_commit=%s\nrelease_files=%s\nsource_url=%s\n' \
+    "$2" "$5" "$bs_sha" "$toolchain" "$3" "$baseline_commit" "$4" "$source_url"
 }
 matches() { # <ver> <expected-fields> <formats>
   local bi="$outdir/$1/BUILD-INFO" key val f
@@ -350,6 +370,16 @@ while IFS=$'\t' read -r ver ref formats; do
 
   if [ -n "$store_cache" ]; then
     tar -C "$outdir" -czf "$dl/$archive" "$ver"
+  fi
+  if site_has_format "$formats" html && [ -f "$outdir/$ver/BUILD-INFO" ]; then
+    archive_bytes="$(asset_size "$tag" "$archive")"
+    if [ -z "$archive_bytes" ] && [ -f "$dl/$archive" ]; then
+      archive_bytes="$(stat -c %s "$dl/$archive")"
+    fi
+    if [ -n "$archive_bytes" ]; then
+      sed -i '/^archive_bytes=/d' "$outdir/$ver/BUILD-INFO"
+      echo "archive_bytes=$archive_bytes" >> "$outdir/$ver/BUILD-INFO"
+    fi
   fi
 
   # Attach the requested files to a draft. Clean up only known format

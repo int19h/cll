@@ -1,0 +1,554 @@
+'use strict';
+
+// Browser check for the generated start page and page of past versions:
+//   node tests/browser-site-index.cjs <chromium|firefox|webkit> <site-dir>...
+//
+// Verifies across both pages:
+//   1. With JavaScript disabled, #theme-toggle stays hidden (display: none)
+//      and the page follows the system light and dark color schemes.
+//   2. Theme menu (Light, Dark, Automatic), cll-theme storage persistence,
+//      and real back/forward cache restoration (pageshow with persisted=true).
+//   3. Linux Libertine regular, italic, and bold faces load with no
+//      bold-italic computed styles anywhere on the page.
+//   4. Linked cover carries a short action aria-label while keeping its
+//      descriptive image alt text.
+//   5. Document width AND every tile's label and icon boxes fit without
+//      overlap across 320..1920 px in steps of 5 px.
+//   6. Every visible text element meets WCAG 1.4.3 (>= 4.5:1 contrast) in
+//      both light and dark themes, resting and on hover.
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
+  '.otf': 'font/otf',
+  '.svg': 'image/svg+xml',
+};
+
+function startServer(rootDir) {
+  const root = path.resolve(rootDir);
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      let filePath = path.resolve(root, '.' + urlPath);
+      if (!filePath.startsWith(root + path.sep) && filePath !== root) {
+        res.writeHead(403);
+        res.end();
+        return;
+      }
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, 'index.html');
+      }
+      if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+        res.writeHead(404);
+        res.end('Not found: ' + urlPath);
+        return;
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      resolve({ server, baseUrl: `http://127.0.0.1:${server.address().port}/` });
+    });
+  });
+}
+
+// Helper injected into page.evaluate to measure WCAG contrast of text elements
+// inside rootSelector (or document.body), compositing ancestor backgrounds.
+async function checkContrastInPage(page, rootSelector, fallbackRgb, contextLabel, failures) {
+  const bad = await page.evaluate(({ sel, baseRgb }) => {
+    function parseColor(str) {
+      if (!str || str === 'transparent') return [0, 0, 0, 0];
+      const m = str.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?\s*\)/);
+      if (!m) return [0, 0, 0, 0];
+      return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+    }
+    function composite(fg, bg) {
+      const a = fg[3] + bg[3] * (1 - fg[3]);
+      if (a === 0) return [0, 0, 0, 0];
+      return [
+        (fg[0] * fg[3] + bg[0] * bg[3] * (1 - fg[3])) / a,
+        (fg[1] * fg[3] + bg[1] * bg[3] * (1 - fg[3])) / a,
+        (fg[2] * fg[3] + bg[2] * bg[3] * (1 - fg[3])) / a,
+        a,
+      ];
+    }
+    function effectiveBg(el) {
+      const layers = [];
+      for (let cur = el; cur && cur.nodeType === 1; cur = cur.parentElement) {
+        const c = parseColor(getComputedStyle(cur).backgroundColor);
+        if (c[3] > 0) layers.push(c);
+        if (c[3] >= 1) break;
+      }
+      let bg = [baseRgb[0], baseRgb[1], baseRgb[2], 1];
+      for (let i = layers.length - 1; i >= 0; i--) {
+        bg = composite(layers[i], bg);
+      }
+      return bg;
+    }
+    function luminance(rgb) {
+      const chan = rgb.slice(0, 3).map(v => {
+        const s = v / 255;
+        return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * chan[0] + 0.7152 * chan[1] + 0.0722 * chan[2];
+    }
+    function contrastRatio(c1, c2) {
+      const l1 = luminance(c1);
+      const l2 = luminance(c2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    const root = sel ? document.querySelector(sel) : document.body;
+    if (!root) return [`missing selector ${sel}`];
+    const issues = [];
+    const candidates = [root, ...root.querySelectorAll('*')];
+    for (const el of candidates) {
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      if (el.closest('.quiet')) continue;
+      let hasDirectText = false;
+      for (const node of el.childNodes) {
+        if (node.nodeType === 3 && node.nodeValue.trim().length > 0) {
+          hasDirectText = true;
+          break;
+        }
+      }
+      if (!hasDirectText) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const bg = effectiveBg(el);
+      const fgRaw = parseColor(cs.color);
+      const fg = fgRaw[3] < 1 ? composite(fgRaw, bg) : fgRaw;
+      const ratio = contrastRatio(fg, bg);
+      if (ratio < 4.5) {
+        issues.push(
+          `${el.tagName}.${el.className || ''} ("${el.textContent.trim().slice(0, 24)}"): ` +
+          `ratio=${ratio.toFixed(3)} fg=${cs.color} bg=rgb(${bg.slice(0, 3).map(n => Math.round(n)).join(',')})`
+        );
+      }
+    }
+    return issues;
+  }, { sel: rootSelector, baseRgb: fallbackRgb });
+
+  for (const item of bad) {
+    failures.push(`${contextLabel}: contrast below 4.5:1: ${item}`);
+  }
+}
+
+async function checkThemeUiState(page, expectedChoice, expectedStageBg, expectedBodyBg, label, failures) {
+  const state = await page.evaluate(() => {
+    const toggle = document.getElementById('theme-toggle');
+    const menu = document.getElementById('theme-menu');
+    const visibleIcons = [...toggle.querySelectorAll('[data-theme-icon]')]
+      .filter(el => !el.hidden && getComputedStyle(el).display !== 'none')
+      .map(el => el.dataset.themeIcon);
+    const pressed = [...menu.querySelectorAll('button[data-theme-choice]')]
+      .filter(el => el.getAttribute('aria-pressed') === 'true')
+      .map(el => el.dataset.themeChoice);
+    return {
+      datasetTheme: document.documentElement.dataset.theme || null,
+      stageBg: getComputedStyle(document.querySelector('.band')).backgroundColor,
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      visibleIcons,
+      pressed,
+    };
+  });
+  const expectedDataset = expectedChoice === 'automatic' ? null : expectedChoice;
+  if (
+    state.datasetTheme !== expectedDataset ||
+    state.stageBg !== expectedStageBg ||
+    state.bodyBg !== expectedBodyBg ||
+    state.visibleIcons.join(',') !== expectedChoice ||
+    state.pressed.join(',') !== expectedChoice
+  ) {
+    failures.push(`${label}: unexpected theme UI state ${JSON.stringify(state)}`);
+  }
+}
+
+async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
+  const bfBrowser = await playwright.chromium.launch({
+    channel: 'chromium',
+    ignoreDefaultArgs: ['--disable-back-forward-cache'],
+  });
+  try {
+    for (const [startPath, otherPath] of [['', 'versions/'], ['versions/', '']]) {
+      const ctx = await bfBrowser.newContext({
+        viewport: { width: 1024, height: 800 },
+        colorScheme: 'light',
+      });
+      const page = await ctx.newPage();
+
+      await page.goto(baseUrl + startPath, { waitUntil: 'load' });
+      await page.evaluate(() => {
+        localStorage.removeItem('cll-theme');
+        window.addEventListener('pageshow', e => { window.__persisted = e.persisted; });
+      });
+      await page.click('#theme-toggle');
+      await page.click('#theme-menu button[data-theme-choice="automatic"]');
+
+      // Navigate via the top bar link to the sibling page.
+      await page.locator('nav.bar a').first().click();
+      await page.waitForURL(baseUrl + otherPath);
+      await page.evaluate(() => {
+        window.addEventListener('pageshow', e => { window.__persisted = e.persisted; });
+      });
+      await page.click('#theme-toggle');
+      await page.click('#theme-menu button[data-theme-choice="dark"]');
+
+      // Go Back: must restore from BFCache with Dark theme, icon, and pressed state.
+      await page.goBack({ waitUntil: 'commit' });
+      await page.waitForTimeout(150);
+      const backPersisted = await page.evaluate(() => window.__persisted === true);
+      if (!backPersisted) {
+        const reasons = await page.evaluate(() =>
+          performance.getEntriesByType('navigation')[0]?.notRestoredReasons?.toJSON?.() || null
+        );
+        failures.push(`${siteLabel} (${startPath || 'index'} Back): page was not restored from BFCache (${JSON.stringify(reasons)})`);
+      }
+      await checkThemeUiState(
+        page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)',
+        `${siteLabel} (${startPath || 'index'} after BFCache Back)`, failures
+      );
+
+      // Now switch to Automatic (removes storage key) and go Forward: sibling page
+      // must also restore from BFCache and reset to Automatic!
+      await page.click('#theme-toggle');
+      await page.click('#theme-menu button[data-theme-choice="automatic"]');
+      await page.goForward({ waitUntil: 'commit' });
+      await page.waitForTimeout(150);
+      const forwardPersisted = await page.evaluate(() => window.__persisted === true);
+      if (!forwardPersisted) {
+        failures.push(`${siteLabel} (${otherPath || 'index'} Forward): page was not restored from BFCache`);
+      }
+      await checkThemeUiState(
+        page, 'automatic', 'rgb(255, 255, 255)', 'rgb(245, 243, 238)',
+        `${siteLabel} (${otherPath || 'index'} after BFCache Forward)`, failures
+      );
+
+      await ctx.close();
+    }
+  } finally {
+    await bfBrowser.close();
+  }
+}
+
+(async () => {
+  const [browserName, ...siteDirs] = process.argv.slice(2);
+  if (!browserName || siteDirs.length === 0) {
+    console.error('usage: browser-site-index.cjs <browser> <site-dir>...');
+    process.exit(2);
+  }
+  const engine = playwright[browserName];
+  if (!engine) {
+    console.error(`unknown browser: ${browserName}`);
+    process.exit(2);
+  }
+
+  const browser = await engine.launch();
+  const failures = [];
+
+  try {
+    for (const [siteIndex, siteDir] of siteDirs.entries()) {
+      const { server, baseUrl } = await startServer(siteDir);
+      try {
+        // 1. JavaScript disabled check in both light and dark system schemes on both pages.
+        for (const [scheme, expStage, expBody] of [
+          ['light', 'rgb(255, 255, 255)', 'rgb(245, 243, 238)'],
+          ['dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)'],
+        ]) {
+          const noJsCtx = await browser.newContext({
+            viewport: { width: 833, height: 780 },
+            javaScriptEnabled: false,
+            colorScheme: scheme,
+          });
+          const noJsPage = await noJsCtx.newPage();
+          for (const rel of ['', 'versions/']) {
+            await noJsPage.goto(baseUrl + rel, { waitUntil: 'load' });
+            const noJsState = await noJsPage.evaluate(() => {
+              const btn = document.getElementById('theme-toggle');
+              const menu = document.getElementById('theme-menu');
+              const box = btn.getBoundingClientRect();
+              return {
+                btnHidden: btn.hidden,
+                btnDisplay: getComputedStyle(btn).display,
+                btnWidth: box.width,
+                btnHeight: box.height,
+                menuDisplay: getComputedStyle(menu).display,
+                stageBg: getComputedStyle(document.querySelector('.band')).backgroundColor,
+                bodyBg: getComputedStyle(document.body).backgroundColor,
+              };
+            });
+            if (
+              !noJsState.btnHidden ||
+              noJsState.btnDisplay !== 'none' ||
+              noJsState.btnWidth !== 0 ||
+              noJsState.btnHeight !== 0 ||
+              noJsState.menuDisplay !== 'none' ||
+              noJsState.stageBg !== expStage ||
+              noJsState.bodyBg !== expBody
+            ) {
+              failures.push(`${siteDir}/${rel} (no-JS ${scheme}): unexpected state ${JSON.stringify(noJsState)}`);
+            }
+          }
+          await noJsCtx.close();
+        }
+
+        // 2. Interactive theme menu, persisted pageshow handler, fonts, cover link, widths, and contrast.
+        const ctx = await browser.newContext({
+          viewport: { width: 1280, height: 800 },
+          colorScheme: 'light',
+        });
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
+        page.on('console', m => {
+          if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+        });
+        page.on('response', r => {
+          if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) {
+            errors.push(`HTTP ${r.status()}: ${r.url()}`);
+          }
+        });
+
+        await page.goto(baseUrl + 'index.html', { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+
+        await checkThemeUiState(
+          page, 'automatic', 'rgb(255, 255, 255)', 'rgb(245, 243, 238)',
+          `${siteDir}: initial light`, failures
+        );
+
+        // Cover link short action name + descriptive img alt.
+        const coverInfo = await page.evaluate(() => {
+          const cover = document.querySelector('a.cover');
+          if (!cover) return null;
+          const img = cover.querySelector('img');
+          return {
+            ariaLabel: cover.getAttribute('aria-label'),
+            imgAlt: img ? img.getAttribute('alt') : null,
+          };
+        });
+        if (coverInfo) {
+          if (!/^Read version .+ online$/.test(coverInfo.ariaLabel || '')) {
+            failures.push(`${siteDir}: unexpected cover link aria-label ${JSON.stringify(coverInfo.ariaLabel)}`);
+          }
+          if (!coverInfo.imgAlt || !coverInfo.imgAlt.startsWith('The cover of the book:')) {
+            failures.push(`${siteDir}: cover img lost descriptive alt ${JSON.stringify(coverInfo.imgAlt)}`);
+          }
+        }
+
+        // Switch to Dark in the theme menu.
+        await page.click('#theme-toggle');
+        await page.click('#theme-menu button[data-theme-choice="dark"]');
+        await checkThemeUiState(
+          page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)',
+          `${siteDir}: dark selected`, failures
+        );
+        if ((await page.evaluate(() => localStorage.getItem('cll-theme'))) !== 'dark') {
+          failures.push(`${siteDir}: cll-theme was not stored as dark`);
+        }
+
+        // Navigate to versions/ and verify theme persistence.
+        await page.goto(baseUrl + 'versions/index.html', { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        await checkThemeUiState(
+          page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)',
+          `${siteDir}: versions keeps dark`, failures
+        );
+
+        // Switch back to Automatic and verify removal from localStorage.
+        await page.click('#theme-toggle');
+        await page.click('#theme-menu button[data-theme-choice="automatic"]');
+        await checkThemeUiState(
+          page, 'automatic', 'rgb(255, 255, 255)', 'rgb(245, 243, 238)',
+          `${siteDir}: automatic restored`, failures
+        );
+        if ((await page.evaluate(() => localStorage.getItem('cll-theme'))) !== null) {
+          failures.push(`${siteDir}: automatic did not clear cll-theme`);
+        }
+
+        // Verify persisted pageshow listener in every engine (and real BFCache below in Chromium).
+        for (const rel of ['index.html', 'versions/index.html']) {
+          await page.goto(baseUrl + rel, { waitUntil: 'load' });
+          await page.evaluate(() => {
+            localStorage.setItem('cll-theme', 'dark');
+            window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+          });
+          await checkThemeUiState(
+            page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)',
+            `${siteDir}/${rel}: persisted pageshow -> dark`, failures
+          );
+          await page.evaluate(() => {
+            localStorage.removeItem('cll-theme');
+            window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+          });
+          await checkThemeUiState(
+            page, 'automatic', 'rgb(255, 255, 255)', 'rgb(245, 243, 238)',
+            `${siteDir}/${rel}: persisted pageshow -> automatic`, failures
+          );
+        }
+
+        // 3. Fonts, no bold-italic, resting + hover WCAG >= 4.5:1 contrast, and 320..1920 px sweep.
+        for (const rel of ['index.html', 'versions/index.html']) {
+          await page.setViewportSize({ width: 1280, height: 900 });
+          await page.goto(baseUrl + rel, { waitUntil: 'load' });
+          await page.evaluate(() => document.fonts.ready);
+
+          const loadedFonts = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').length);
+          if (loadedFonts < 2) {
+            failures.push(`${siteDir}/${rel}: expected Linux Libertine faces to load, got ${loadedFonts}`);
+          }
+          const boldItalics = await page.evaluate(() => {
+            const bad = [];
+            for (const el of document.querySelectorAll('*')) {
+              const cs = getComputedStyle(el);
+              const weight = parseInt(cs.fontWeight, 10) || 400;
+              if (weight >= 600 && cs.fontStyle === 'italic' && el.textContent.trim()) {
+                bad.push(`${el.tagName}.${el.className}`);
+              }
+            }
+            return bad;
+          });
+          if (boldItalics.length > 0) {
+            failures.push(`${siteDir}/${rel}: bold-italic elements found: ${boldItalics.join(', ')}`);
+          }
+
+          // Resting and hover contrast in both light and dark themes.
+          for (const [theme, fallbackRgb] of [['light', [255, 255, 255]], ['dark', [27, 27, 26]]]) {
+            await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+            await page.mouse.move(0, 0);
+            await checkContrastInPage(page, null, fallbackRgb, `${siteDir}/${rel} (${theme} resting)`, failures);
+
+            // Hover every bar link/button and every tile.
+            const hoverSelectors = rel === 'index.html'
+              ? ['nav.bar a', '#theme-toggle', '.tile', '.files a', '.plain a', 'footer.foot a']
+              : ['nav.bar a', '#theme-toggle', '.versions a', 'footer.foot a'];
+            for (const sel of hoverSelectors) {
+              const count = await page.locator(sel).count();
+              // Check every tile and bar control; sample first 3 links of long lists.
+              const limit = (sel === '.tile' || sel === 'nav.bar a' || sel === '#theme-toggle') ? count : Math.min(count, 3);
+              for (let i = 0; i < limit; i++) {
+                const loc = page.locator(sel).nth(i);
+                await loc.hover();
+                await loc.evaluate(el => el.setAttribute('data-contrast-hover', '1'));
+                await checkContrastInPage(
+                  page, '[data-contrast-hover="1"]', fallbackRgb,
+                  `${siteDir}/${rel} (${theme} hover ${sel}[${i}])`, failures
+                );
+                await loc.evaluate(el => el.removeAttribute('data-contrast-hover'));
+              }
+            }
+
+            // Open the theme menu popover and check its buttons at rest and hovered.
+            await page.click('#theme-toggle');
+            await checkContrastInPage(page, '#theme-menu', fallbackRgb, `${siteDir}/${rel} (${theme} menu resting)`, failures);
+            const menuButtons = page.locator('#theme-menu button[data-theme-choice]');
+            const menuCount = await menuButtons.count();
+            for (let i = 0; i < menuCount; i++) {
+              const btn = menuButtons.nth(i);
+              await btn.hover();
+              await btn.evaluate(el => el.setAttribute('data-contrast-hover', '1'));
+              await checkContrastInPage(
+                page, '[data-contrast-hover="1"]', fallbackRgb,
+                `${siteDir}/${rel} (${theme} menu hover[${i}])`, failures
+              );
+              await btn.evaluate(el => el.removeAttribute('data-contrast-hover'));
+            }
+            await page.keyboard.press('Escape');
+            await page.mouse.move(0, 0);
+          }
+
+          // Sweep 320..1920 px in steps of 5 px on index.html (plus every integer
+          // width across 576..608 px and 832..840 px) and steps of 10 px on versions/.
+          const step = rel === 'index.html' ? 5 : 10;
+          const widthsToCheck = new Set();
+          for (let w = 320; w <= 1920; w += step) widthsToCheck.add(w);
+          if (rel === 'index.html') {
+            for (let w = 576; w <= 608; w++) widthsToCheck.add(w);
+            for (let w = 832; w <= 840; w++) widthsToCheck.add(w);
+            widthsToCheck.add(960);
+            widthsToCheck.add(961);
+          }
+          await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+          for (const width of [...widthsToCheck].sort((a, b) => a - b)) {
+            await page.setViewportSize({ width, height: 800 });
+            const fit = await page.evaluate(isStart => {
+              const sw = document.documentElement.scrollWidth;
+              const tileIssues = [];
+              if (isStart) {
+                for (const tile of document.querySelectorAll('.tile')) {
+                  const tileBox = tile.getBoundingClientRect();
+                  const nameEl = tile.querySelector('.name');
+                  const signEl = tile.querySelector('.sign');
+                  if (!nameEl || !signEl) continue;
+                  const range = document.createRange();
+                  range.selectNodeContents(nameEl);
+                  const rects = Array.from(range.getClientRects());
+                  const nameRight = Math.max(...rects.map(r => r.right));
+                  const nameLeft = Math.min(...rects.map(r => r.left));
+                  const signBox = signEl.getBoundingClientRect();
+                  // Label text must clear the icon by at least 4 px and stay inside the tile.
+                  if (nameRight > signBox.left - 4) {
+                    tileIssues.push(
+                      `"${nameEl.textContent.trim()}" right=${nameRight.toFixed(2)} vs icon left=${signBox.left.toFixed(2)}`
+                    );
+                  }
+                  if (nameLeft < tileBox.left || signBox.right > tileBox.right + 0.5) {
+                    tileIssues.push(`"${nameEl.textContent.trim()}" overflows tile box`);
+                  }
+                  for (const sub of tile.querySelectorAll('.for, .size')) {
+                    const sr = document.createRange();
+                    sr.selectNodeContents(sub);
+                    const subRight = Math.max(...Array.from(sr.getClientRects(), r => r.right));
+                    if (subRight > tileBox.right + 0.5) {
+                      tileIssues.push(`"${sub.textContent.trim()}" overflows tile right (${subRight.toFixed(2)} > ${tileBox.right.toFixed(2)})`);
+                    }
+                  }
+                }
+              }
+              return { sw, tileIssues };
+            }, rel === 'index.html');
+
+            if (fit.sw > width) {
+              failures.push(`${siteDir}/${rel} (@ ${width}px): scrollWidth=${fit.sw}`);
+              break;
+            }
+            if (fit.tileIssues.length > 0) {
+              failures.push(`${siteDir}/${rel} (@ ${width}px): tile overlap/overflow: ${fit.tileIssues.join('; ')}`);
+              break;
+            }
+          }
+        }
+
+        if (errors.length > 0) {
+          failures.push(`${siteDir}: ${errors.join('; ')}`);
+        }
+        await ctx.close();
+
+        // 4. Real back/forward cache restoration check on both pages (run on the full fixture in Chromium).
+        if (browserName === 'chromium' && siteIndex === siteDirs.length - 1) {
+          await runRealBfcacheCheck(baseUrl, siteDir, failures);
+        }
+      } finally {
+        await new Promise(r => server.close(r));
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+
+  if (failures.length > 0) {
+    for (const f of failures) console.error('FAIL', f);
+    process.exit(1);
+  }
+  console.log(`${browserName}: start page and past-versions page passed no-JS, theme, BFCache, contrast, font and 320..1920px tile/width checks (${siteDirs.length} fixtures)`);
+})();

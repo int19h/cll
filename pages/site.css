@@ -1,0 +1,536 @@
+/* The start page and the list of past versions.
+   The page follows the theme of the online book: the same text and link
+   colors, and the same three choices (Automatic, Light, Dark). The top part
+   of the page, the stage, is white by day and a warm grey by night, so that
+   the green and black cover stands out on it. The cover gives the green of
+   the main button and of the small labels, and the arc under the stage. */
+
+@font-face {
+  font-family: "Linux Libertine";
+  src: url("{{FONT_DIR}}/LinLibertine_R.otf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Linux Libertine";
+  src: url("{{FONT_DIR}}/LinLibertine_RI.otf");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Linux Libertine";
+  src: url("{{FONT_DIR}}/LinLibertine_RB.otf");
+  font-weight: bold;
+  font-display: swap;
+}
+
+:root {
+  /* The green of the cover. */
+  --cover-green: #2b6907;
+  --cover-green-lit: #347d09;
+
+  /* The page: light values first, for browsers without light-dark(). */
+  --stage: #ffffff;
+  --paper: #f5f3ee;
+  --text: #000000;
+  --muted: #555555;
+  --link: #0b486b;
+  --rule: #d9d7d2;
+  --panel: #ffffff;
+  --panel-edge: #8c8c8c;
+  --tint: rgba(11, 72, 107, 0.08);
+  --leaf: #2b6907;
+  --cover-edge: transparent;
+  --cover-shade: rgba(0, 0, 0, 0.3);
+
+  --sag: clamp(1.25rem, 4.5vw, 4rem);
+  --gutter-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  --gutter-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    color-scheme: light dark;
+    --stage: light-dark(#ffffff, #2b2a27);
+    --paper: light-dark(#f5f3ee, #1b1b1a);
+    --text: light-dark(#000000, #e4e1da);
+    --muted: light-dark(#555555, #aaa69e);
+    --link: light-dark(#0b486b, #88bddc);
+    --rule: light-dark(#d9d7d2, #3d3c39);
+    --panel: light-dark(#ffffff, #262624);
+    --panel-edge: light-dark(#8c8c8c, #6a6864);
+    --tint: light-dark(rgba(11, 72, 107, 0.08), rgba(136, 189, 220, 0.10));
+    --leaf: light-dark(#2b6907, #8fcf68);
+    --cover-edge: light-dark(transparent, rgba(255, 255, 255, 0.16));
+    --cover-shade: light-dark(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55));
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: "Linux Libertine", Libertine, Constantia, "Lucida Bright", Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+  border-bottom: 1px dashed currentColor;
+}
+a:hover { border-bottom-style: solid; }
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.wrap {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding-left: var(--gutter-left);
+  padding-right: var(--gutter-right);
+}
+
+/* ---- The band --------------------------------------------------- */
+
+.band {
+  position: relative;
+  background: var(--stage);
+  padding-bottom: calc(var(--sag) + 2.75rem);
+}
+
+/* The lower edge of the stage is the arc of the cover: the paper below
+   rises into the stage in the middle. */
+.band .arc {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: var(--sag);
+  display: block;
+  fill: var(--paper);
+}
+
+.bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0.125rem 0.25rem;
+  font-size: 1rem;
+}
+
+.bar a, .bar button {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+.bar a:hover, .bar button:hover, .bar button[data-open] { background: var(--tint); }
+
+.bar svg, .menu svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bar svg .fill, .menu svg .fill { fill: currentColor; stroke: none; }
+.bar .i-github { width: 18px; height: 18px; }
+
+.quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The theme menu, as in the bar of the online book. */
+.menu {
+  position: fixed;
+  inset: auto;
+  top: 3rem;
+  right: max(0.25rem, env(safe-area-inset-right, 0px));
+  margin: 0;
+  padding: 0.25rem;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2), 0 10px 28px rgba(0, 0, 0, 0.25);
+  font-size: 1rem;
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 0.9rem 0 0.6rem;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.menu button:hover { background: var(--tint); }
+.menu button[aria-pressed="true"] { color: var(--text); font-weight: bold; }
+
+/* ---- The book and its buttons ------------------------------------ */
+
+.book {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  grid-template-areas: "cover titles" "cover actions";
+  grid-template-rows: auto 1fr;
+  gap: 0 3rem;
+  align-items: start;
+  padding-top: 1.25rem;
+}
+.cover { grid-area: cover; }
+.titles { grid-area: titles; min-width: 0; }
+.actions { grid-area: actions; min-width: 0; }
+
+.cover {
+  display: block;
+  border: 0;
+  line-height: 0;
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 25;
+  outline: 1px solid var(--cover-edge);
+  outline-offset: -1px;
+  box-shadow: 0 2px 5px var(--cover-shade), 0 18px 44px var(--cover-shade);
+}
+
+.lojban {
+  margin: 0 0 0.3rem;
+  color: var(--leaf);
+  font-size: 1.35rem;
+  font-style: italic;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.1rem + 3.6vw, 3.75rem);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.credits {
+  margin: 0.9rem 0 0;
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+.notice {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.about {
+  max-width: 34rem;
+  margin: 1.1rem 0 0;
+}
+
+.release {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  margin: 1.1rem 0 0;
+  font-size: 1.05rem;
+}
+.release b { font-size: 1.2rem; }
+
+.kicker {
+  margin: 1.25rem 0 0.4rem;
+  color: var(--leaf);
+  font-size: 1.05rem;
+  font-weight: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+/* A row has one, two or three buttons. The first button of the first row is
+   twice as wide as its neighbour when two are shown. */
+.tile { grid-column: span 2; }
+.tiles.two .tile { grid-column: span 3; }
+.tiles .tile.first { grid-column: span 4; }
+.tiles.one .tile, .tiles.one .tile.first { grid-column: 1 / -1; }
+
+.tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 0.15rem 0.5rem;
+  min-width: 0;
+  padding: 0.7rem 0.85rem 0.8rem 1rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  line-height: 1.25;
+}
+.tile:hover {
+  border-style: solid;
+  border-color: var(--leaf);
+  background: var(--tint);
+}
+.tile:hover .size { color: var(--text); }
+.tile .name {
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+.tile .sign {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.15rem;
+  color: var(--leaf);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tile .for {
+  grid-column: 1 / -1;
+  font-size: 1.05rem;
+}
+.tile .size {
+  grid-column: 1 / -1;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.tile.first {
+  background: var(--cover-green);
+  border-color: var(--cover-green);
+  color: #ffffff;
+}
+.tile.first:hover {
+  background: var(--cover-green-lit);
+  border-color: var(--cover-green-lit);
+}
+.tile.first .name { font-size: 1.6rem; }
+.tile.first .sign { color: #ffffff; }
+
+/* ---- The page under the band -------------------------------------- */
+
+main { padding: 1rem 0 3rem; }
+
+main h2 {
+  margin: 2.75rem 0 0.2rem;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+main h2:first-child { margin-top: 1.25rem; }
+
+.lead {
+  max-width: 40rem;
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+}
+
+.formats { border-top: 1px solid var(--rule); }
+
+.format {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  gap: 0.4rem 2.5rem;
+  padding: 1.4rem 0 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.format h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.format .kind {
+  display: block;
+  color: var(--leaf);
+  font-size: 1rem;
+  font-weight: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+}
+.format .body { min-width: 0; max-width: 42rem; }
+.format p { margin: 0 0 0.6rem; }
+
+.files {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.files li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px dotted var(--rule);
+}
+.files .what a { font-weight: bold; }
+.files .note { display: block; color: var(--muted); font-size: 1.02rem; }
+.files .size { color: var(--muted); font-size: 1rem; white-space: nowrap; }
+
+code {
+  font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  font-size: 0.8em;
+}
+
+.plain {
+  max-width: 42rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plain li { padding: 0.3rem 0; }
+.plain .note { color: var(--muted); }
+
+.foot {
+  margin-top: 3rem;
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 1.02rem;
+}
+.foot p { max-width: 44rem; margin: 0 0 0.6rem; }
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 1.1rem;
+}
+
+/* ---- The list of past versions ------------------------------------ */
+
+.band.small { padding-bottom: calc(var(--sag) + 1.25rem); }
+.band.small h1 { font-size: clamp(1.9rem, 1.2rem + 2.4vw, 2.75rem); }
+.band.small .back {
+  display: inline-block;
+  margin: 0.5rem 0 0.9rem;
+  font-size: 1.05rem;
+}
+.band.small .about { margin-top: 0.6rem; }
+
+.versions {
+  width: 100%;
+  margin-top: 1.5rem;
+  border-collapse: collapse;
+}
+.versions th {
+  padding: 0 1rem 0.4rem 0;
+  border-bottom: 1px solid var(--text);
+  color: var(--leaf);
+  font-size: 1rem;
+  font-weight: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+  text-align: left;
+}
+.versions td {
+  padding: 0.9rem 1rem 1rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.versions td:last-child, .versions th:last-child { padding-right: 0; }
+.versions .v { white-space: nowrap; }
+.versions .v a { font-size: 1.35rem; font-weight: bold; }
+.versions .v .date { display: block; color: var(--muted); font-size: 1rem; }
+.versions .v .now {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--leaf);
+  border-radius: 3px;
+  color: var(--leaf);
+  font-size: 0.95rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+.versions ul { margin: 0; padding: 0; list-style: none; }
+.versions li { padding: 0.1rem 0; }
+
+/* ---- Narrow windows ------------------------------------------------ */
+
+@media (max-width: 60rem) {
+  /* The cover stands beside the title, so that the buttons come early and
+     every tile label fits clear of its icon. */
+  .book {
+    grid-template-columns: minmax(5.5rem, 30%) minmax(0, 1fr);
+    grid-template-areas: "cover titles" "actions actions";
+    gap: 0 1.1rem;
+    align-items: center;
+    padding-top: 0.5rem;
+  }
+  .lojban { font-size: 1.15rem; }
+  h1 { font-size: clamp(1.6rem, 0.6rem + 5vw, 2.6rem); }
+  .credits { margin-top: 0.6rem; font-size: 1.05rem; }
+  .notice { font-size: 0.95rem; }
+}
+
+@media (max-width: 52rem) {
+  .format { grid-template-columns: minmax(0, 1fr); }
+
+  .versions, .versions tbody, .versions tr, .versions td { display: block; }
+  .versions thead { display: none; }
+  .versions tr { padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+  .versions td { padding: 0.15rem 0; border: 0; }
+  .versions td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--leaf);
+    font-size: 1rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.09em;
+  }
+}
+
+@media (max-width: 36rem) {
+  .tiles .tile, .tiles.one .tile, .tiles.two .tile, .tiles .tile.first { grid-column: 1 / -1; }
+}
+
+@media print {
+  .bar, .menu { display: none; }
+}

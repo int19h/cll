@@ -7,19 +7,23 @@
 #   formats   optional: the formats to build and publish, comma-separated.
 #             Empty means html,epub,pdf. Formats: html (the book online,
 #             the visual diffs, and cll-<version>-html.tar.gz), epub
-#             (cll.epub), pdf (Prince, cll.pdf), pdf-weasyprint
+#             (cll.epub), epub-ruby (cll-ruby.epub), epub-tables
+#             (cll-tables.epub), pdf (Prince, cll.pdf), pdf-weasyprint
 #             (cll-weasyprint.pdf), pdf-typst (cll-typst.pdf), pdf-context
 #             (cll-context.pdf), markdown (the Markdown edition). Any
 #             combination works, but markdown needs at least one other
 #             format. The visual diffs need html. Versions 1.3.6 and
 #             later list html,epub,pdf,pdf-weasyprint.
-# markdown adds no file to the release and nothing to the site. The
-# markdown-edition workflow builds it from the edition branch, which must
-# have scripts/build-gfm.sh. It commits the edition to the branch
-# markdown-edition and tags it markdown/v<version>. Its zip is
-# <repository>/archive/refs/tags/markdown/v<version>.zip. For this
-# repository, <repository> is https://github.com/int19h/cll; a fork uses
-# its own. The workflow prints the links of its own repository.
+# markdown adds no file to the release. The start page links the
+# Markdown edition of the newest final release, and the page of past
+# versions links it for each earlier final release whose row lists
+# markdown. The markdown-edition workflow builds it from the edition
+# branch, which must have scripts/build-gfm.sh. It commits the edition
+# to the branch markdown-edition and tags it markdown/v<version>. Its
+# zip is <repository>/archive/refs/tags/markdown/v<version>.zip, where
+# <repository> is the address of the repository that runs the workflow;
+# a fork uses its own. The workflow prints the links of its own
+# repository.
 # A draft's tag can move to a new build; a published one never moves.
 # Among the added PDF engines, only WeasyPrint is ready for publication.
 # Typst and ConTeXt are wired in but need more work before publication.

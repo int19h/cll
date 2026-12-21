@@ -4183,9 +4183,9 @@
         <jbo>me'o re su'i re du me'o vo</jbo>
         <gloss>The-mekso two plus two equals the-mekso four.</gloss>
         <natlang>
-          <quote>2 + 2</quote>
+          <quote><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn></mrow></mmlinlinemath></quote>
           =
-          <quote>4</quote>
+          <quote><mmlinlinemath><mn>4</mn></mmlinlinemath></quote>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -4195,9 +4195,9 @@
       <indexterm type="lojban-word"><primary>li</primary><secondary>relation to &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; compared with &quot;<phrase xml:lang="jbo">la</phrase>&quot;/&quot;<phrase xml:lang="jbo">zo</phrase>&quot; relation</secondary>
       </indexterm>
       since the expressions
-      <quote>2 + 2</quote>
+      <quote><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn></mrow></mmlinlinemath></quote>
       and
-      <quote>4</quote>
+      <quote><mmlinlinemath><mn>4</mn></mmlinlinemath></quote>
       are not the same. The relationship between
       <valsi>li</valsi>
       and

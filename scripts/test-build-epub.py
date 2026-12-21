@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Exercise the real ePub packager with a small book and print-only assets."""
+from collections import Counter
 from hashlib import sha256
 from io import BytesIO
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -73,6 +75,31 @@ class CoverRendering(unittest.TestCase):
             if child.tag.endswith('}g'):
                 root.remove(child)
         return self.render_png(ET.tostring(root), env, width, height)
+
+    @staticmethod
+    def normalize_paint(value):
+        if value is None:
+            return None
+        match = re.fullmatch(r'rgb\(\s*([\d.]+)%,\s*([\d.]+)%,\s*([\d.]+)%\s*\)', value.strip())
+        if match:
+            return '#%02x%02x%02x' % tuple(round(float(part) * 255 / 100) for part in match.groups())
+        return value.lower()
+
+    @classmethod
+    def paint_inventory(cls, svg_bytes):
+        root = ET.fromstring(svg_bytes)
+        return Counter(
+            (cls.normalize_paint(node.get('fill')), cls.normalize_paint(node.get('stroke')),
+             node.get('stroke-width'))
+            for node in root.iter()
+            if node.get('fill') is not None or node.get('stroke') is not None)
+
+    @staticmethod
+    def green_pixels(image, box):
+        green = (0x2B, 0x69, 0x07)
+        return sum(1 for pixel in image.crop(box).getdata()
+                   if all(abs(channel - expected) < 12
+                          for channel, expected in zip(pixel[:3], green)))
 
     def ink_bounds(self, image):
         from PIL import Image, ImageChops
@@ -312,11 +339,58 @@ class CoverRendering(unittest.TestCase):
         self.assertLessEqual(abs((ref_boxes[1][1] - ref_boxes[0][1]) - expected_step), 2,
                              (ref_boxes, expected_step))
 
+    def test_cover_and_previews_sample_their_backdrop_colors(self):
+        green, black = (0x2B, 0x69, 0x07), (0, 0, 0)
+        env = self.production_env()
+        # (mode, width, height, logo block index, corner colors in TL, TR, BL, BR order)
+        cases = (
+            ('cover', 800, 1250, 3, (green, green, black, black)),
+            ('social', 1200, 1200, 1, (green, green, black, black)),
+            ('social-640', 640, 640, 1, (green, green, black, black)),
+            ('social-wide', 1280, 640, 0, (black, green, black, green)),
+        )
+        for mode, width, height, logo_index, corners in cases:
+            with self.subTest(mode=mode):
+                svg = subprocess.check_output(
+                    ['ruby', SOURCE / 'scripts/epub_branding.rb', mode], env=env)
+                background = self.background_png(svg, env, width, height)
+                sampled = (background.getpixel((4, 4)), background.getpixel((width - 5, 4)),
+                           background.getpixel((4, height - 5)),
+                           background.getpixel((width - 5, height - 5)))
+                self.assertEqual(sampled, corners)
+                # The logo sits on black, so no cover green may show inside
+                # its box. A logo backdrop in the cover green (the default
+                # that no caller wants) paints green patches there.
+                boxes = self.block_boxes(svg, env, width, height, background)
+                image = self.render_png(svg, env, width, height)
+                self.assertEqual(self.green_pixels(image, boxes[logo_index]), 0)
+
+        # The sampling above is not vacuous: painting the square preview's
+        # logo backdrop in the cover green puts green inside the logo box.
+        svg = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social'], env=env)
+        root = ET.fromstring(svg)
+        for group in root.iter():
+            if group.tag.endswith('}g') and group.get('mask'):
+                for rect in group.findall('{*}rect'):
+                    if rect.get('fill') == '#000000':
+                        rect.set('fill', '#2b6907')
+        mutated = ET.tostring(root)
+        background = self.background_png(mutated, env, 1200, 1200)
+        boxes = self.block_boxes(mutated, env, 1200, 1200, background)
+        image = self.render_png(mutated, env, 1200, 1200)
+        self.assertGreater(self.green_pixels(image, boxes[1]), 0)
+
     def assert_readme_cover_matches(self, svg_bytes, env):
         from PIL import ImageChops, ImageFilter, ImageStat
 
         fresh_svg = subprocess.check_output(
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
+        # Compare the SVG paint values directly. The pixel comparison below
+        # cannot see the three thin logo borders at 432x600 (recoloring the
+        # red ring outline to its fill passed it), so a paint-only change
+        # must fail here however thin the stroke is.
+        self.assertEqual(self.paint_inventory(svg_bytes), self.paint_inventory(fresh_svg))
         committed = self.render_png(svg_bytes, env, 432, 600, mode='RGBA')
         fresh = self.render_png(fresh_svg, env, 432, 600, mode='RGBA')
         # 1600 / 1800 * 432 = 384: the cover occupies x < 384, and the right strip is transparent.
@@ -333,6 +407,19 @@ class CoverRendering(unittest.TestCase):
     def test_readme_cover_matches_fresh_render(self):
         committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
         self.assert_readme_cover_matches(committed_svg, self.production_env())
+
+    def test_readme_cover_rejects_thin_border_recolor(self):
+        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        # The red ring outline (#971134) in its outlined rgb() form, recolored
+        # to the red fill (#fc6c92). The 432x600 pixel comparison alone
+        # passes this; the paint comparison in assert_readme_cover_matches
+        # must reject it.
+        recolored = committed_svg.replace(
+            b'rgb(59.215686%, 6.666667%, 20.392157%)',
+            b'rgb(98.823529%, 42.352941%, 57.254902%)')
+        self.assertNotEqual(recolored, committed_svg)
+        with self.assertRaises(AssertionError):
+            self.assert_readme_cover_matches(recolored, self.production_env())
 
     def test_readme_cover_rejects_stale_branding_and_accepts_refresh(self):
         original_lines = (SOURCE / '.env').read_text(encoding='utf-8').splitlines()

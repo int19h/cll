@@ -103,11 +103,35 @@ done
 
 # Pin the code points of the fixed Zbalermorna cover title (Untitled1 is Drakono),
 # and check the baselines and font sizes of the multi-line cover blocks.
-python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
+python3 - "$tmp/cover.svg" "$TITLE" <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 
 root = ET.parse(sys.argv[1]).getroot()
+# The cover names this edition from .env in its <title> element.
+title_element = root.find('{*}title')
+assert title_element is not None and title_element.text == sys.argv[2], (
+    None if title_element is None else title_element.text)
+# Pin the cover paints: the green field, the black lower part and logo
+# backdrop, and the logo ring and arrow paints. Any paint change in the
+# cover drawing fails here, however thin the changed stroke is.
+children = list(root)
+assert children[1].get('fill') == '#2b6907', children[1].get('fill')
+assert children[2].get('fill') == '#000000', children[2].get('fill')
+backdrop = [rect.get('fill') for group in root.iter()
+            if group.tag.endswith('}g') and group.get('mask')
+            for rect in group.findall('{*}rect')]
+assert backdrop == ['#000000'] * 4, backdrop
+fills = Counter(node.get('fill') for node in root.iter() if node.get('fill') is not None)
+assert fills == Counter({'#2b6907': 1, '#000000': 5, '#fff382': 2,
+                         '#ffffff': 12, 'none': 16}), fills
+ring_paints = Counter((node.get('stroke'), node.get('stroke-width'))
+                      for node in root.iter()
+                      if node.tag.endswith(('}circle', '}polygon')))
+assert ring_paints == Counter({('#0939ca', '20'): 4, ('#3b84fd', '13'): 4,
+                                ('#971134', '20'): 4, ('#fc6c92', '13'): 4,
+                                ('#4c4c4c', '4'): 6}), ring_paints
 groups = [child for child in root if child.tag.endswith('}g')]
 assert len(groups) == 4, len(groups)
 title, = root.findall('.//{*}text[@font-family="Untitled1"]')
@@ -135,15 +159,39 @@ for spec in "social:1200:1200:1" "social-640:640:640:1" "social-wide:1280:640:2"
   ruby scripts/epub_branding.rb "$mode" >"$svg"
   python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$svg" ||
     bad "the generated $mode preview is not well-formed XML"
-  python3 - "$svg" "$mode" "$width" "$height" "$lines" <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
+  python3 - "$svg" "$mode" "$width" "$height" "$lines" "$TITLE" <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 
-path, mode, expected_w, expected_h, expected_lines = sys.argv[1:]
+path, mode, expected_w, expected_h, expected_lines, expected_title = sys.argv[1:]
 root = ET.parse(path).getroot()
 assert root.tag == '{http://www.w3.org/2000/svg}svg'
 assert root.get('width') == expected_w and root.get('height') == expected_h
 assert root.get('viewBox') == f'0 0 {expected_w} {expected_h}'
+# The preview names this edition from .env in its <title> element.
+title_element = root.find('{*}title')
+assert title_element is not None and title_element.text == expected_title, (
+    None if title_element is None else title_element.text)
+# Pin every paint of the preview: the green field, the black lower or left
+# part, the black logo backdrop, and the title, ring and arrow paints. Any
+# change of paint only inside the preview drawing fails here, even one
+# thinner than a rendered pixel.
+children = list(root)
+assert children[1].get('fill') == '#2b6907', children[1].get('fill')
+assert children[2].get('fill') == '#000000', children[2].get('fill')
+backdrop = [rect.get('fill') for group in root.iter()
+            if group.tag.endswith('}g') and group.get('mask')
+            for rect in group.findall('{*}rect')]
+assert backdrop == ['#000000'] * 4, backdrop
+fills = Counter(node.get('fill') for node in root.iter() if node.get('fill') is not None)
+assert fills == Counter({'#2b6907': 1, '#000000': 5, '#fff382': 1,
+                         '#ffffff': 10, 'none': 16}), fills
+strokes = Counter((node.get('stroke'), node.get('stroke-width'))
+                  for node in root.iter() if node.get('stroke') is not None)
+assert strokes == Counter({('#0939ca', '20'): 4, ('#3b84fd', '13'): 4,
+                           ('#971134', '20'): 4, ('#fc6c92', '13'): 4,
+                           ('#4c4c4c', '4'): 6}), strokes
 ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
 assert len(ids) == len(set(ids)), ids
 texts = root.findall('.//{*}text')
@@ -187,6 +235,31 @@ assert root.tag == '{http://www.w3.org/2000/svg}svg'
 assert root.get('width') == '432' and root.get('height') == '600'
 assert root.get('viewBox') == '0 0 1800 2500'
 assert root.findall('.//{*}text') == []
+# Pin the outlined paints, including the three thin logo borders (the red
+# and blue ring outlines and the arrow outline). At 432x600 those borders
+# are thinner than the pixel comparison can see, so compare the paint
+# values themselves.
+import re
+from collections import Counter
+
+def paint(value):
+    if value is None:
+        return None
+    match = re.fullmatch(r'rgb\(\s*([\d.]+)%,\s*([\d.]+)%,\s*([\d.]+)%\s*\)', value.strip())
+    if match:
+        return '#%02x%02x%02x' % tuple(round(float(part) * 255 / 100) for part in match.groups())
+    return value.lower()
+
+paints = Counter((paint(node.get('fill')), paint(node.get('stroke')), node.get('stroke-width'))
+                 for node in root.iter()
+                 if node.get('fill') is not None or node.get('stroke') is not None)
+assert paints == Counter({
+    ('#000000', None, None): 5, ('#2b6907', None, None): 1,
+    ('#fff382', None, None): 3, ('#ffffff', '#4c4c4c', '4'): 6,
+    ('#ffffff', None, None): 5, ('none', '#000000', '6.236517'): 4,
+    ('none', '#0939ca', '20'): 4, ('none', '#3b84fd', '13'): 4,
+    ('none', '#971134', '20'): 4, ('none', '#fc6c92', '13'): 4,
+}), paints
 PYTHON
 
 if [ "$fail" = 0 ]; then

@@ -73,6 +73,7 @@
 #                      checks that (issue #312).
 #   previous_commit    the content commit of the version before it
 #                      (diff_from_previous)
+#   source_url         the reading-bar source address of a source build
 #   baseline_commit    the UnCLL baseline commit (diff_from_uncll)
 #   release_files      for a published version, the names and sha256
 #                      digests of the release files it serves; empty
@@ -144,6 +145,19 @@ baseline_commit="${BASELINE_COMMIT:?}"
 bs_sha="$(cat scripts/build-site.sh scripts/site-versions.sh scripts/docbook-diff.py scripts/docbook-diff-gloss.rb scripts/docbook-diff.xsl scripts/docbook-diff-html5.xsl scripts/docbook-diff-style.xsl | sha256sum | cut -c1-64)"
 # Must match runs-on in .github/workflows/pages.yml (issue #312).
 toolchain="ubuntu-26.04"
+# The reading-bar source address baked into a source-built edition is a
+# build input: a cached copy built for another display repository must
+# not be reused (issue #576). The value follows build-site.sh.
+if [ -n "${CLL_BOOK_SOURCE_URL:-}" ]; then
+  source_url="$CLL_BOOK_SOURCE_URL"
+elif [ -n "${DISPLAY_REPO_URL:-}" ]; then
+  source_url="$DISPLAY_REPO_URL"
+elif [ -n "${GITHUB_REPOSITORY:-}" ]; then
+  source_url="${GITHUB_SERVER_URL:-https://github.com}"
+  source_url="${source_url%/}/$GITHUB_REPOSITORY"
+else
+  source_url=""
+fi
 cache_tag="site-build-cache"
 
 has_asset() { # <tag> <name>
@@ -204,8 +218,8 @@ unpack() { # <file> <ver>
 # include the digests of its release files, so the entry proves that its
 # book files are the release's.
 expect() { # <ver> <commit> <prev-commit> <released-digests> <formats>
-  printf 'commit=%s\nformats=%s\ntools_sha256=%s\ntoolchain=%s\nprevious_commit=%s\nbaseline_commit=%s\nrelease_files=%s\n' \
-    "$2" "$5" "$bs_sha" "$toolchain" "$3" "$baseline_commit" "$4"
+  printf 'commit=%s\nformats=%s\ntools_sha256=%s\ntoolchain=%s\nprevious_commit=%s\nbaseline_commit=%s\nrelease_files=%s\nsource_url=%s\n' \
+    "$2" "$5" "$bs_sha" "$toolchain" "$3" "$baseline_commit" "$4" "$source_url"
 }
 matches() { # <ver> <expected-fields> <formats>
   local bi="$outdir/$1/BUILD-INFO" key val f

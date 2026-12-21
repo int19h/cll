@@ -23,7 +23,17 @@ site="${1:?usage: gen-site-index.sh <site-dir> [latest-version]}"
 latest="${2-}"
 repo="${GITHUB_REPOSITORY:?}"
 server_url="${GITHUB_SERVER_URL:-https://github.com}"
-export REPO_URL="${server_url%/}/$repo"
+# The display repository (links in pages) is separate from the workflow
+# repository in GITHUB_REPOSITORY (releases, cache, Pages). The deploy
+# passes it as DISPLAY_REPO_URL; direct callers fall back to the
+# workflow repository.
+export REPO_URL="${DISPLAY_REPO_URL:-${server_url%/}/$repo}"
+# The square preview PNG at the site root, and its absolute address.
+# OG_IMAGE_URL overrides the address; an explicitly empty value turns
+# the tag off. SITE_URL comes from site-versions.sh (the deploy sets it
+# from the Pages configuration). twitter:card stays summary everywhere.
+export OG_IMAGE_URL="$(site_preview_url)"
+og_image_url="$OG_IMAGE_URL"
 
 env_file="${SITE_ENV_FILE:-$root/.env}"
 read_var() {
@@ -47,6 +57,9 @@ preview_tags() { # <title> <description>
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#1f5f5b">
 HTML
+  if [ -n "$og_image_url" ]; then
+    printf '<meta property="og:image" content="%s">\n' "$og_image_url"
+  fi
 }
 
 # Collect valid directories, then keep final releases for the index.
@@ -88,6 +101,9 @@ done
 
 # The workflow runs this on the site copy after it restores the release
 # cache. Insert into the generated head without rewriting the rest of the page.
+# Site navigation lives only in this served copy: the version index in
+# the archive and the cache carries no deployment address, so assembly
+# adds a relative link to the site's start page (issue #576).
 for v in "${all_versions[@]}"; do
   page="$site/$v/index.html"
   [ -f "$page" ] || continue
@@ -97,13 +113,53 @@ import sys
 
 page = Path(sys.argv[1])
 tags = (sys.argv[2] + "\n").encode("utf-8")
-head, end, rest = page.read_bytes().partition(b"</head>")
+data = page.read_bytes()
+head, end, rest = data.partition(b"</head>")
 if not end:
     sys.exit(f"{page}: missing closing head tag")
 if not head.endswith(tags):
-    page.write_bytes(head + tags + end + rest)
+    data = head + tags + end + rest
+if b"All versions" not in data and b"</body>" in data:
+    link = b'<p class="muted"><a href="../">All versions</a></p>\n'
+    data = data.replace(b"</body>", link + b"</body>", 1)
+page.write_bytes(data)
 PY
 done
+
+# Add the preview image to every online book page of every version, as
+# current tooling (issue #576). The served pages get the tag; a published
+# release's book files and its HTML archive never change. Each page with
+# a head ends with exactly one og:image: an existing tag (for example
+# from a book build that set its own preview address) is corrected, and
+# duplicates are removed. With an empty preview URL, no page gets one.
+if [ -n "$og_image_url" ]; then
+  python3 - "$site" "$og_image_url" "${all_versions[@]}" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+site = Path(sys.argv[1])
+url = sys.argv[2]
+versions = sys.argv[3:]
+tag = f'<meta property="og:image" content="{url}">'.encode("utf-8")
+pattern = re.compile(rb'<meta[^>]*property="og:image"[^>]*>')
+for version in versions:
+    vdir = site / version
+    if not vdir.is_dir():
+        continue
+    for page in sorted(vdir.rglob("*.html")):
+        data = page.read_bytes()
+        head, end, rest = data.partition(b"</head>")
+        if not end:
+            continue
+        found = pattern.findall(head)
+        if len(found) == 1 and found[0] == tag and head.endswith(tag + b"\n"):
+            continue
+        head = pattern.sub(b"", head)
+        head = head.rstrip(b"\n") + b"\n" + tag + b"\n"
+        page.write_bytes(head + end + rest)
+PY
+fi
 
 # Remove an earlier redirect when the site contains only prereleases.
 "$here/safe-rm-tree.sh" --root "$site" "$site/latest"
@@ -157,6 +213,12 @@ ruby "$root/scripts/epub_branding.rb" cover \
   | rsvg-convert --width 800 --height 1250 --output "$tmp/cover.png"
 chmod 644 "$tmp/cover.png"
 cp -p "$tmp/cover.png" "$site/cover.png"
+# The square link preview (1200 by 1200) at the site root. Every og:image
+# that the deploy writes names this one PNG.
+ruby "$root/scripts/epub_branding.rb" social \
+  | rsvg-convert --output "$tmp/social.png"
+chmod 644 "$tmp/social.png"
+cp -p "$tmp/social.png" "$site/social.png"
 
 # Serve Linux Libertine from the newest version's online book so the browser
 # reuses the font files when the reader opens the book. When the newest
@@ -235,6 +297,15 @@ title = os.environ["TITLE"]
 author = os.environ["AUTHOR"]
 reviser = os.environ["REVISER"]
 publisher = os.environ["PUBLISHER"]
+OG_IMAGE_URL = os.environ.get("OG_IMAGE_URL", "")
+
+def with_og_image(template_text: str) -> str:
+    # The templates carry one og:image line with a placeholder. An empty
+    # preview URL removes the line; twitter:card stays summary either way.
+    line = '<meta property="og:image" content="{{OG_IMAGE_URL}}">\n'
+    if OG_IMAGE_URL:
+        return template_text.replace("{{OG_IMAGE_URL}}", esc(OG_IMAGE_URL))
+    return template_text.replace(line, "")
 
 format_templates = {}
 for line in files_path.read_text(encoding="utf-8").splitlines():
@@ -668,7 +739,7 @@ def build_start_page():
         ("{{LICENSE_LINE}}", license_line),
     ):
         out = out.replace(key, val)
-    (site / "index.html").write_text(out, encoding="utf-8")
+    (site / "index.html").write_text(with_og_image(out), encoding="utf-8")
 
 
 def build_versions_page():
@@ -791,7 +862,7 @@ def build_versions_page():
         ("{{VERSIONS_BODY}}", versions_body),
     ):
         out = out.replace(key, val)
-    (site / "versions" / "index.html").write_text(out, encoding="utf-8")
+    (site / "versions" / "index.html").write_text(with_og_image(out), encoding="utf-8")
 
 
 build_start_page()

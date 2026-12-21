@@ -50,9 +50,12 @@ populate_version() { # <site-dir> <ver> <with-fonts> <files: name=bytes ...>
   mkdir -p "$vdir/xhtml_section_chunks" "$vdir/xhtml_no_chunks"
   printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The Contemporary Lojban Language &mdash; %s</title></head><body><h1>Version %s</h1></body></html>\n' \
     "$ver" "$ver" > "$vdir/index.html"
-  echo "<p>Section chunks $ver</p>" > "$vdir/xhtml_section_chunks/index.html"
-  echo "<p>Copyright $ver</p>" > "$vdir/xhtml_section_chunks/section-copyright.html"
-  echo "<p>Single page $ver</p>" > "$vdir/xhtml_no_chunks/index.html"
+  printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Section chunks %s</title></head><body><p>Section chunks %s</p></body></html>\n' \
+    "$ver" "$ver" > "$vdir/xhtml_section_chunks/index.html"
+  printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Copyright %s</title></head><body><p>Copyright %s</p></body></html>\n' \
+    "$ver" "$ver" > "$vdir/xhtml_section_chunks/section-copyright.html"
+  printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Single page %s</title></head><body><p>Single page %s</p></body></html>\n' \
+    "$ver" "$ver" > "$vdir/xhtml_no_chunks/index.html"
   if [ "$with_fonts" = yes ]; then
     mkdir -p "$vdir/xhtml_section_chunks/assets/fonts/linux-libertine"
     for face in LinLibertine_R.otf LinLibertine_RI.otf LinLibertine_RB.otf; do
@@ -61,8 +64,10 @@ populate_version() { # <site-dir> <ver> <with-fonts> <files: name=bytes ...>
   fi
   for diff in diff_from_official diff_from_uncll diff_from_previous; do
     mkdir -p "$vdir/$diff"
-    echo "<p>$diff $ver</p>" > "$vdir/$diff/difference.html"
-    echo "<p>$diff prefixed $ver</p>" > "$vdir/$diff/difference_prefixed.html"
+    printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>%s %s</title></head><body><p>%s %s</p></body></html>\n' \
+      "$diff" "$ver" "$diff" "$ver" > "$vdir/$diff/difference.html"
+    printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>%s prefixed %s</title></head><body><p>%s prefixed %s</p></body></html>\n' \
+      "$diff" "$ver" "$diff" "$ver" > "$vdir/$diff/difference_prefixed.html"
   done
   local spec name bytes
   for spec in "$@"; do
@@ -91,12 +96,19 @@ populate_version "$out/partial/site" 1.3.5 no \
 
 fixture_repo="${SITE_FIXTURE_REPOSITORY:-someone/fork}"
 run_gen_index() { # <script> <tsv> <site-dir>
+  # SITE_FIXTURE_SITE_URL, when set, is the fork's own Pages address;
+  # without it the generator derives the address from the fixture
+  # repository. OG_IMAGE_URL is forwarded only when the caller set it,
+  # so an explicitly empty value turns the preview tag off.
+  local extra=(SITE_VERSIONS_TSV="$2" SITE_GIT_DIR="$git_repo")
+  if [ "${OG_IMAGE_URL+x}" = x ]; then extra+=("OG_IMAGE_URL=$OG_IMAGE_URL"); fi
+  if [ -n "${SITE_FIXTURE_SITE_URL:-}" ]; then extra+=("SITE_URL=$SITE_FIXTURE_SITE_URL"); fi
   if [ -n "${SITE_FIXTURE_SERVER_URL:-}" ]; then
-    GITHUB_SERVER_URL="$SITE_FIXTURE_SERVER_URL" GITHUB_REPOSITORY="$fixture_repo" \
-      SITE_VERSIONS_TSV="$2" SITE_GIT_DIR="$git_repo" bash "$1" "$3" >/dev/null
+    env GITHUB_SERVER_URL="$SITE_FIXTURE_SERVER_URL" GITHUB_REPOSITORY="$fixture_repo" \
+      "${extra[@]}" bash "$1" "$3" >/dev/null
   else
     env -u GITHUB_SERVER_URL GITHUB_REPOSITORY="$fixture_repo" \
-      SITE_VERSIONS_TSV="$2" SITE_GIT_DIR="$git_repo" bash "$1" "$3" >/dev/null
+      "${extra[@]}" bash "$1" "$3" >/dev/null
   fi
 }
 

@@ -34,7 +34,7 @@ jobs:
         run: python3 scripts/test-build-sh.py
       - name: Check script syntax
         run: |
-          for script in scripts/site-versions.sh scripts/build-versions.sh scripts/build-site.sh scripts/gen-site-index.sh scripts/test-site-versions.sh scripts/safe-rm-tree.sh scripts/build_epub.sh scripts/diff_official scripts/install-vnu.sh scripts/markdown-edition.sh scripts/test-markdown-edition.sh tests/site-index-fixtures.sh; do
+          for script in scripts/derive-site-addresses.sh scripts/site-versions.sh scripts/build-versions.sh scripts/build-site.sh scripts/gen-site-index.sh scripts/test-site-versions.sh scripts/safe-rm-tree.sh scripts/build_epub.sh scripts/diff_official scripts/install-vnu.sh scripts/markdown-edition.sh scripts/test-markdown-edition.sh tests/site-index-fixtures.sh; do
             bash -n "$script" || exit 1
           done
       - name: Markdown edition branch, tags and release rules

@@ -8,7 +8,7 @@ require_relative 'html_link_previews'
 class HtmlLinkPreviewsTest < Minitest::Test
   BOOK_TITLE = 'A Book of "Lojban" & English'
 
-  def preview(body, title: '1.1. Where x1 Meets &lt;Text&gt;')
+  def preview(body, title: '1.1. Where x1 Meets &lt;Text&gt;', og_image_url: nil)
     document = Nokogiri::XML(<<~HTML) { |config| config.strict.nonet }
       <html xmlns="http://www.w3.org/1999/xhtml">
         <head><title>#{title}</title></head>
@@ -16,9 +16,23 @@ class HtmlLinkPreviewsTest < Minitest::Test
       </html>
     HTML
     before = document.at_css('body').to_xml
-    HtmlLinkPreviews.add!(document, BOOK_TITLE)
+    HtmlLinkPreviews.add!(document, BOOK_TITLE, og_image_url: og_image_url)
     result = Nokogiri::XML(HtmlFormat.write(document)) { |config| config.strict.nonet }
     assert_equal before, result.at_css('body').to_xml
+    # Count the serialized nodes before reducing them to values, so a
+    # duplicated tag cannot hide inside the hash below.
+    images = result.css('head > meta[property="og:image"]')
+    expected_images = og_image_url.to_s.strip.empty? ? 0 : 1
+    assert_equal expected_images, images.length, 'og:image node count in the head'
+    assert_equal expected_images, result.css('meta[property="og:image"]').length, 'og:image node count in the document'
+    if expected_images == 1
+      assert_equal 'og:image', images.first['property']
+      assert_equal result.at_css('head'), images.first.parent
+      assert_equal og_image_url.to_s.strip, images.first['content']
+    end
+    cards = result.css('head > meta[name="twitter:card"]')
+    assert_equal 1, cards.length, 'twitter:card node count'
+    assert_equal 'summary', cards.first['content']
     result.css('head > meta').reject { |meta| meta['http-equiv'] }.to_h do |meta|
       [meta['name'] || meta['property'], meta['content']]
     end
@@ -123,6 +137,22 @@ class HtmlLinkPreviewsTest < Minitest::Test
     assert_equal "Look up Lojban words and their definitions in the glossary of #{BOOK_TITLE}.", glossary['description']
     index = preview('<main id="text"><section class="index"><p>An entry.</p></section></main>', title: 'General Index')
     assert_equal "Use the General Index to find words and topics in #{BOOK_TITLE}.", index['description']
+  end
+
+  def test_empty_preview_image_url_writes_no_og_image
+    body = '<section class="section"><p>Lojban has six vowels.</p></section>'
+    [nil, '', '  '].each do |url|
+      metadata = preview(body, og_image_url: url)
+      assert_nil metadata['og:image'], "expected no og:image for #{url.inspect}"
+      assert_equal 'summary', metadata['twitter:card']
+    end
+  end
+
+  def test_preview_image_url_writes_one_og_image_and_keeps_summary_card
+    body = '<section class="section"><p>Lojban has six vowels.</p></section>'
+    metadata = preview(body, og_image_url: 'https://example.invalid/cll/social.png')
+    assert_equal 'https://example.invalid/cll/social.png', metadata['og:image']
+    assert_equal 'summary', metadata['twitter:card']
   end
 
   def test_section_with_only_table_labels_uses_its_title

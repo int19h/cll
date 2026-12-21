@@ -786,7 +786,7 @@ stage_tools() { # <dest-dir>
     fi
   fi
 
-  [ -n "$pages_ref" ] || die "the comparison builder on the pages branch is not available in $repo. Fetch it with 'git fetch origin pages' (or in a main-only fork: 'git fetch https://github.com/int19h/cll.git pages:pages'), or pass -n to cll_build to skip comparisons."
+  [ -n "$pages_ref" ] || die "the comparison builder on the pages branch is not available in $repo. Fetch it with 'git fetch origin pages' (or, in a fork that copied only main, fetch the pages branch from a remote that has it: 'git fetch upstream pages:pages'), or pass -n to cll_build to skip comparisons."
 
   pages_full_sha="$(pages_git_cmd rev-parse "${pages_ref}^{commit}")" \
     || die "cannot resolve commit of $pages_display_ref"

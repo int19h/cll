@@ -6,6 +6,14 @@ const {themeControls, chooseTheme} = require('./reading-theme-controls.cjs');
 const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 const [engine, ...urls] = process.argv.slice(2);
+// The fixture build derives the reading-bar source from the Actions
+// context (scripts/Makefile), so the expectation follows the same
+// inputs: an explicit CLL_BOOK_SOURCE_URL, else the workflow
+// repository, else the local default (issue #576).
+const expectedSource = process.env.CLL_BOOK_SOURCE_URL
+  || (process.env.GITHUB_REPOSITORY
+    ? `${(process.env.GITHUB_SERVER_URL || 'https://github.com').replace(/\/$/, '')}/${process.env.GITHUB_REPOSITORY}`
+    : 'https://github.com/int19h/cll');
 const screenshots = process.env.READING_BAR_SCREENSHOTS;
 const tocToggle = page => page.getByRole('button', {name: 'Table of contents', exact: true});
 const contents = page => page.locator('#reading-contents');
@@ -603,7 +611,7 @@ async function readingPage(browser, url, {single, narrow, flags, colorScheme}) {
       await more.click();
       const panel = page.locator('#reading-more');
       assert.equal(await panel.getByRole('link', {name: 'About this book'}).getAttribute('href'), 'http://www.lojban.org/cll');
-      assert.equal(await panel.getByRole('link', {name: 'Source on GitHub'}).getAttribute('href'), 'https://github.com/int19h/cll');
+      assert.equal(await panel.getByRole('link', {name: 'Source on GitHub'}).getAttribute('href'), expectedSource);
       assert.equal(await panel.getByRole('button', {name: 'Automatic'}).isVisible(), !flags.noScript);
       if (!flags.noScript) {
         const buttons = panel.getByRole('button');

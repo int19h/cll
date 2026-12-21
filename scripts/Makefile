@@ -254,6 +254,21 @@ $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glo
 # The Pages comparison build substitutes its own driver for docbook.xsl.
 # Only the book's normal drivers enable preview tags. With them, the chapter
 # and section forms, which load sance.js, also mark the recorded examples.
+# Link-preview image for the online book (issue #576). og_image_url, or
+# CLL_OG_IMAGE_URL in the environment, gives the absolute address of the
+# square preview PNG. Empty (the default) writes no og:image tag, so the
+# HTML archive cll-<version>-html.tar.gz stays relocatable with no
+# deployment (Pages) address; the reading bar's source-repository link
+# is part of the book and stays. The Pages deploy sets its own address
+# when it assembles the site; it never rebuilds the archive.
+# book_source_url, or CLL_BOOK_SOURCE_URL, overrides the repository
+# that the reading bar links to as the book source.
+og_image_url ?=
+book_source_url ?=
+effective_og_image_url = $(if $(strip $(og_image_url)),$(strip $(og_image_url)),$(strip $(CLL_OG_IMAGE_URL)))
+# With no explicit setting, GitHub Actions builds link to the repository
+# that runs the workflow, whichever entry point builds the HTML.
+effective_book_source_url = $(if $(strip $(book_source_url)),$(strip $(book_source_url)),$(if $(strip $(CLL_BOOK_SOURCE_URL)),$(strip $(CLL_BOOK_SOURCE_URL)),$(if $(strip $(GITHUB_REPOSITORY)),$(if $(strip $(GITHUB_SERVER_URL)),$(strip $(GITHUB_SERVER_URL)),https://github.com)/$(strip $(GITHUB_REPOSITORY)))))
 book_xhtml_drivers = $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml5/docbook.xsl
 comparison_xhtml_drivers = xml/docbook2html_diff.xsl $(builddir)/xml/docbook2html_diff.xsl
 xhtml_driver = $(call resolved_paths,$(xsl_file))
@@ -264,7 +279,7 @@ xhtml_checker = $(if $(filter $(call resolved_paths,$(comparison_xhtml_drivers))
 interlinear_edition = $(if $(filter $(call resolved_paths,$(comparison_xhtml_drivers)),$(xhtml_driver)),plain,online)
 interlinear_inputs := scripts/interlinear_reflow.rb scripts/interlinear_reflow_css.rb $(addprefix assets/fonts/linux-libertine/,LinLibertine_R.otf LinLibertine_RI.otf LinLibertine_RB.otf LinLibertine_RBI.otf) assets/fonts/libertinus-math/LibertinusMath-Regular.otf
 $(addprefix $(builddir)/xhtml_,$(addsuffix _chunks.driver,chapter section no)): build_inputs_force
-	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)" "owned-dir-v2")
+	$(call record_build_inputs,printf '%s\n' "$(xhtml_driver)" "$(xhtml_checker)" "owned-dir-v2" "$(effective_og_image_url)" "$(effective_book_source_url)")
 
 $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js scripts/sync-build-xml.sh xml/docbook2html_config_%_chunks.xsl xml/docbook2html_config_common.xsl xml/docbook2html_config_headings.xsl $(builddir)/cll_processed_xhtml.xml xml/docbook2html_config_xhtml.xsl xml/docbook2html_reading_bar.xsl assets/css/master.css scripts/xhtml_postprocess_offline.rb scripts/sw.template.js assets/scripts/offline.js scripts/xhtml_postprocess_cleanup.sh scripts/xhtml_postprocess_cleanup_file.rb scripts/html_large_text_breaks.rb scripts/html_table_spans.rb scripts/html_format.rb scripts/html_whitespace_guard.rb scripts/html_stylesheet_scan.rb scripts/html_link_previews.rb scripts/html_example_audio.rb scripts/example-recordings.tsv scripts/util.rb xml/iso-pub.ent $(html_copied_files) $(mathml_checker) $(builddir)/xhtml_%_chunks.driver $(interlinear_inputs) $(docbook_xsl_stamp) | $(docbook_xsl_drivers)
 	rm -f "$@"
@@ -272,7 +287,7 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js scripts/sync-build-xm
 	# Unchecked clear of fixed Makefile HTML output folder predates ownership checks (issue #532).
 	scripts/cll-owned-dir.sh remove-unchecked --root "$(builddir)" "$(builddir)/xhtml_$*_chunks"
 	scripts/cll-owned-dir.sh create --root "$(builddir)" --label "HTML build folder" --write-owner scripts/Makefile "$(builddir)/xhtml_$*_chunks"
-	xmlto -m xml/docbook2html_config_$*_chunks.xsl -x $(xmlto_xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
+	xmlto -m xml/docbook2html_config_$*_chunks.xsl $(if $(effective_book_source_url),--stringparam book.source.url=$(effective_book_source_url)) -x $(xmlto_xsl_file) -o $(builddir)/xhtml_$*_chunks/ xhtml$(nochunks) $(builddir)/cll_processed_xhtml.xml 2>&1 | grep -v 'No localization exists'
 # Handle the no-chunk case; can't figure out how to set the
 # name of the output file, so move it to index.html
 	test -f $(builddir)/xhtml_$*_chunks/index.html || mv $(builddir)/xhtml_$*_chunks/cll_processed_xhtml.html $(builddir)/xhtml_$*_chunks/index.html
@@ -284,6 +299,7 @@ $(builddir)/xhtml_%_chunks.done: $(builddir)/words-data.js scripts/sync-build-xm
 	cp $(builddir)/words-data.js $(builddir)/xhtml_$*_chunks/assets/scripts/words-data.js
 	CLL_INTERLINEAR=$(interlinear_edition) \
 	CLL_LARGE_TEXT_BREAKS=yes \
+	CLL_OG_IMAGE_URL='$(effective_og_image_url)' \
 	CLL_EXAMPLE_AUDIO=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),$(if $(filter no,$*),no,yes),no) \
 	CLL_LINK_PREVIEWS=$(if $(filter $(call resolved_paths,$(book_xhtml_drivers)),$(xhtml_driver)),yes,no) scripts/xhtml_postprocess_cleanup.sh $(builddir)/xhtml_$*_chunks/
 	$(if $(filter online,$(interlinear_edition)),ruby scripts/interlinear_reflow_css.rb online $(builddir)/xhtml_$*_chunks)

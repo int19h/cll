@@ -21,7 +21,7 @@ module HtmlLinkPreviews
   SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉'
   PROSE_PAGES = '.section, .chapter, .appendix, .part, .preface'
 
-  def self.add!(document, book_title)
+  def self.add!(document, book_title, og_image_url: nil)
     head = document.at_css('head')
     title = plain_text(head.at_css('title'))
     book_title = compact(book_title)
@@ -30,8 +30,9 @@ module HtmlLinkPreviews
     is_book = page&.matches?('.book')
     preview_title = is_book ? book_title : "#{title} | #{book_title}"
     description = truncate(prose(page).to_s) || truncate(fallback(page, title, book_title))
+    image_url = og_image_url.to_s.strip
 
-    {
+    tags = {
       'description' => description,
       'og:title' => preview_title,
       'og:description' => description,
@@ -39,7 +40,11 @@ module HtmlLinkPreviews
       'og:type' => is_book ? 'website' : 'article',
       'twitter:card' => 'summary',
       'theme-color' => THEME_COLOR
-    }.each do |key, content|
+    }
+    # An empty preview image URL leaves the tag out, so the HTML archive
+    # stays relocatable with no link to any website (issue #576).
+    tags['og:image'] = image_url unless image_url.empty?
+    tags.each do |key, content|
       meta = document.create_element('meta', 'content' => content)
       meta[key.start_with?('og:') ? 'property' : 'name'] = key
       head.add_child(meta)

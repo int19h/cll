@@ -45,12 +45,12 @@ The changes appendix compares with the first edition and serves a different purp
 Link the visual comparisons instead of repeating the appendix.
 
 If the release lists `markdown`, link the zip of its Markdown edition:
-`https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
-That is this repository's address.
+`https://github.com/OWNER/REPO/archive/refs/tags/markdown/v<version>.zip`.
+OWNER/REPO is the repository that you release; for this repository, `int19h/cll`.
 A fork uses its own, and the `markdown-edition` workflow prints the links of the repository that runs it.
 Say that this zip holds the book, not the source.
 GitHub attaches "Source code" archives to every release, and those hold the source.
-When the previous final release also has a Markdown edition, you can link the comparison of the two, such as `https://github.com/int19h/cll/compare/markdown/v1.5.0...markdown/v1.6.0`.
+When the previous final release also has a Markdown edition, you can link the comparison of the two, such as `https://github.com/OWNER/REPO/compare/markdown/v1.5.0...markdown/v1.6.0`.
 
 The site provides three comparisons:
 
@@ -128,8 +128,7 @@ For such a version, the workflow fails with a message and changes nothing.
 
 The workflow commits each version to the branch `markdown-edition`, with the edition at the root.
 Each version is one commit, tagged `markdown/v<version>`.
-For this repository, the zip of a version is `https://github.com/int19h/cll/archive/refs/tags/markdown/v<version>.zip`.
-GitHub shows the edition at `https://github.com/int19h/cll/tree/markdown/v<version>`.
+For the repository that runs the workflow, the zip of a version is `https://github.com/OWNER/REPO/archive/refs/tags/markdown/v<version>.zip` and GitHub shows the edition at `https://github.com/OWNER/REPO/tree/markdown/v<version>`, where OWNER/REPO is that repository (for this repository, `int19h/cll`).
 The workflow and its script name no repository.
 They push to the repository that runs them, and take its address from the Actions context (`github.server_url` and `github.repository`).
 So a fork that runs the workflow publishes its own Markdown edition.
@@ -243,7 +242,12 @@ If no final release exists, the site provides no `/latest/` redirect.
 
 Do not replace or change a published release's book files.
 The site serves those files directly from the release assets.
-Only comparison pages and the start page use current tooling.
+Only comparison pages, each version's index page, the start page, the page of past versions, and the link-preview tags that the deploy adds to the served pages use current tooling.
+The deploy renders the square preview (`social` in `scripts/epub_branding.rb`) to one PNG at the site root and adds an `og:image` tag with that PNG's address to the `<head>` of every online book page of every version, including published versions.
+A `twitter:card` that a page already has stays `summary`, so link cards stay small; older book pages without one do not gain one.
+The release archive never changes: the HTML build setting for the preview image URL (`og_image_url`, or `CLL_OG_IMAGE_URL` in the environment) is empty by default, and the archive `cll-<version>-html.tar.gz` is built with the empty value, so it has no `og:image` and no deployment (Pages) address and stays fully relocatable.
+The reading bar's link to the source repository is part of the book, not a deployment address, and stays in the archive.
+At the script level, an explicitly empty preview URL turns the preview tag off; in the Pages workflow the off value is `none` (see [Set up a fork's own site](#set-up-a-forks-own-site)).
 If a published release contains missing or extra files, stop the deployment.
 
 Keep its format column unchanged after publication.
@@ -258,3 +262,33 @@ Keep build caches in the draft release `site-build-cache`.
 Do not publish that release.
 The workflow input `force_rebuild` bypasses the cache.
 It does not permit changes to published book files.
+
+## Set up a fork's own site
+
+A fork can serve its own copy of the book from its own GitHub Pages.
+The site tooling names no repository and no Pages address of its own.
+Two different repositories matter: the workflow repository (the fork itself, which hosts the deploy, the releases, the build cache and the Pages lookup) and the display repository (the one that links in pages name).
+The deploy always uses the workflow repository for releases, cache and the Pages lookup.
+It derives the site address from that repository's Pages configuration, and the display address from the workflow's own repository (`github.repository` and `github.server_url`).
+A repository variable can override the site address and the display repository, each on its own.
+
+To set up the site, in this order:
+
+1. Enable Actions in the fork (Settings, Actions). Workflows in a fork do not run until the fork's owner enables them.
+2. In the fork's Settings, open Pages and set the source to GitHub Actions. If the fork uses a deployment policy for the `github-pages` environment, allow the `pages` branch in it.
+3. Copy the branches and tags that the site needs to the fork: `main`, `pages`, the `edition/<version>` branches and their tags `v<version>` that `pages/versions.tsv` lists, and `baseline/uncll-1.2.16`.
+   Copying branches and tags brings no GitHub releases or assets, so at first the fork has no releases of its own (step 5).
+4. Optional: set repository variables.
+   `SITE_URL` overrides the site address; give the full address with its trailing slash, such as the address of a custom domain.
+   `SITE_REPOSITORY` overrides the display repository as `owner/repo`; the deploy combines it with the workflow's server address, and uses the workflow repository for everything else.
+   `OG_IMAGE_URL` overrides the preview image address; a custom external address must serve an image that you supply there, because the deploy renders only its own root PNG. Leave it unset for the default (the PNG at the site address). Set it to `none` to turn the preview off: no page then has `og:image`, and the deploy still serves the book. An empty value cannot mean off, because an unset variable reads as empty too.
+   Leave `SITE_URL` and `SITE_REPOSITORY` unset to use the fork's own Pages address and repository.
+5. Create the fork's own draft releases, but do not publish them yet. For each version in `pages/versions.tsv`, create a draft release at tag `v<version>` with your own notes in the fork, as [Create the draft](#create-the-draft) describes. Copied tags bring no notes, so write the fork's own. Until a version has a published release in the fork, its read-online pages still work from the Pages build, but its release-download and archive links have no file to point to.
+6. Push a real change to the fork's `pages` branch, and make the change touch `pages/versions.tsv`. That push starts the Pages deploy, which attaches the files of each version's formats to its draft. When a listed version still needs its Markdown tag built, the same push starts the `markdown-edition` workflow only if `pages/versions.tsv` changed, so touch that file. Running a workflow by hand needs its file on the default branch, and both workflows live only on `pages`, so use a push here and for a corrected draft later (edit the draft, then push a change that touches `pages/versions.tsv` again) instead of the manual runs in [Check the draft](#check-the-draft).
+7. Wait for both workflows to finish, then check each draft as [Check the draft](#check-the-draft) describes: it holds exactly the files that its row's format column selects. Only for a row that lists `markdown`, also check the fork's `markdown/v<version>` tag; rows without `markdown` produce no tag (the copied rows for 1.3.2–1.3.7 list none). Check the site's public links against the configured display repository, which can differ from the fork. Only then publish the drafts, as [Review and publish](#review-and-publish) describes.
+8. Check the fork's Pages address for the preview setting that you chose.
+   With the default or a custom preview address, every online book page has exactly one `og:image` in its `<head>` with that address, the PNG exists at that address, and no page names the repository that you forked from. With `none`, no page has `og:image`.
+
+Without a display override, release-note, download and Markdown-edition links come from the repository that runs the workflow, so the fork's links name the fork once the fork publishes them. With a `SITE_REPOSITORY` display override, those public links point at that repository instead, so it must have matching releases and tags for the links to work; the workflow still writes releases, cache and tags only to its own repository. A custom external `OG_IMAGE_URL` must serve an image that you supply at that address; the deploy renders only its own root PNG.
+To link the fork's own repository from a locally built online book, build the HTML with `book_source_url` (or `CLL_BOOK_SOURCE_URL`) set to the fork's repository address; the default names this edition's repository. In GitHub Actions, `scripts/build-selected-formats.sh` and the site build derive that address from the workflow repository on their own, and `run_container.sh` forwards `CLL_BOOK_SOURCE_URL` and `CLL_OG_IMAGE_URL` into the container.
+The HTML archive always builds with an empty preview address, whichever repository builds it.

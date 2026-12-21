@@ -9,6 +9,14 @@ for f in $formats; do
   case "$f" in html|epub|pdf|pdf-weasyprint|pdf-typst|pdf-context) ;; *) echo "Unknown format: $f" >&2; exit 1 ;; esac
 done
 mkdir -p "$out"
+# In GitHub Actions (including a fork's HTML preview), link the reading
+# bar to the repository that runs the workflow unless the caller set a
+# source address explicitly (issue #576).
+if [ -z "${CLL_BOOK_SOURCE_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+  CLL_BOOK_SOURCE_URL="${GITHUB_SERVER_URL:-https://github.com}"
+  CLL_BOOK_SOURCE_URL="${CLL_BOOK_SOURCE_URL%/}/$GITHUB_REPOSITORY"
+  export CLL_BOOK_SOURCE_URL
+fi
 version=$(scripts/build-version.sh)
 # Validate metadata before inserting it into the landing page.
 [[ "$version" =~ ^[A-Za-z0-9.+_-]+$ ]] || { echo 'Unsafe build version' >&2; exit 1; }

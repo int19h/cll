@@ -517,9 +517,27 @@ def build_start_page():
         online_desc = (
             "The book as web pages. A bar at the top opens the contents and sets the theme: "
             "Automatic, Light or Dark. A linked Lojban word shows a card with its glossary definition. "
-            "After the first visit, the browser keeps a copy of the form that you opened, "
+            "After the first visit, with data saver off, the browser keeps a copy of the form that you opened, "
             "so that form also opens with no network."
             if has_web_features else "The book as web pages."
+        )
+        # The ePub pop-up glossary and wrapping examples also arrived in
+        # 1.5.0; the 1.3.7 ePub has ordinary glossary links and fixed tables.
+        epub_note = (
+            "For Apple Books, Google Play Books and most other apps. "
+            "A long example wraps onto more lines, and most examples keep each gloss under its word."
+            if has_web_features else
+            "For Apple Books, Google Play Books and most other apps. "
+            "Most examples keep each gloss under its word in tables that do not wrap, "
+            "so a long example can be wider than the page."
+        )
+        epub_para = (
+            "An EPUB 3 book for e-book apps and e-readers. The settings of the app control the "
+            "text size and the theme. A linked Lojban word opens its glossary definition, in a pop-up in "
+            "Apple Books, Google Play Books and Kindle."
+            if has_web_features else
+            "An EPUB 3 book for e-book apps and e-readers. The settings of the app control the "
+            "text size and the theme. A linked Lojban word is an ordinary link to its glossary definition."
         )
 
         read_tiles = []
@@ -626,8 +644,7 @@ def build_start_page():
             sz = format_size((vdir / epub_file).stat().st_size)
             epub_items.append(
                 f'          <li><span class="what"><a href="{esc(latest)}/{esc(epub_file)}"><code>{esc(epub_file)}</code></a> '
-                f'<span class="note">For Apple Books, Google Play Books and most other apps. '
-                f'A long example wraps onto more lines, and most examples keep each gloss under its word.</span></span> '
+                f'<span class="note">{epub_note}</span></span> '
                 f'<span class="size">{sz}</span></li>'
             )
         if has_epub_ruby:
@@ -659,9 +676,7 @@ def build_start_page():
                 '    <section class="format">\n'
                 '      <h3><span class="kind">E-book</span> ePub</h3>\n'
                 '      <div class="body">\n'
-                '        <p>An EPUB 3 book for e-book apps and e-readers. The settings of the app control the '
-                'text size and the theme. A linked Lojban word opens its glossary definition, in a pop-up in '
-                f'Apple Books, Google Play Books and Kindle.{differ}</p>\n'
+                f'        <p>{epub_para}{differ}</p>\n'
                 '        <ul class="files">\n'
                 + "\n".join(epub_items) + "\n"
                 '        </ul>\n'

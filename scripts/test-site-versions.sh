@@ -864,6 +864,19 @@ eq "draft newest: latest points at previous published final" 'url=../1.3.6/' \
   "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
 eq "draft newest: draft keeps its own version path" yes \
   "$([ -f "$d/1.3.7/index.html" ] && echo yes || echo no)"
+# An explicit draft latest is rejected with its message, before any page
+# changes: the redirect still points at the previous published release.
+explicit_log="$t/explicit-draft.log"
+if SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.7 >"$explicit_log" 2>&1; then
+  explicit_result=accepted
+else
+  explicit_result=rejected
+fi
+eq "explicit latest cannot be a draft" "rejected latest is not a published final release: 1.3.7 url=../1.3.6/" \
+  "$explicit_result $(grep -F 'latest is not a published final release: 1.3.7' "$explicit_log" || echo missing) $(grep -o 'url=[^"]*' "$d/latest/index.html")"
+SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.6 >/dev/null
+eq "explicit latest accepts the published version" 'url=../1.3.6/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
 jq '.[0].draft = false' "$t/releases-draft.json" > "$t/releases-published.json"
 SITE_RELEASES_JSON="$t/releases-published.json" gen_index "$d" >/dev/null
 eq "published newest: start page shows it" "Version 1.3.7" \
@@ -872,9 +885,6 @@ eq "published newest: past versions list the older finals" "1.3.6|1.3.5" \
   "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$d/versions/index.html")"
 eq "published newest: latest points at it" 'url=../1.3.7/' \
   "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
-explicit_draft=ok
-SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.7 >/dev/null 2>&1 || explicit_draft=failed
-eq "explicit latest cannot be a draft" failed "$explicit_draft"
 jq '.[1].draft = true | .[2].draft = true' "$t/releases-draft.json" > "$t/releases-none.json"
 SITE_RELEASES_JSON="$t/releases-none.json" gen_index "$d" >/dev/null
 eq "no published final: no latest redirect" no "$([ -e "$d/latest" ] && echo yes || echo no)"
@@ -905,12 +915,18 @@ eq "cover.png is 800x1250 PNG" "800x1250" \
 eq "site.css reuses the newest version book fonts without copying fonts/" "yes no" \
   "$(grep -Fq '1.5.0/xhtml_section_chunks/assets/fonts/linux-libertine/LinLibertine_R.otf' "$full/site.css" && echo yes || echo no) $([ -e "$full/fonts" ] && echo yes || echo no)"
 eq "theme.js uses the book cll-theme key" 1 "$(grep -Fc "'cll-theme'" "$full/theme.js")"
-# The online-book features (theme selector, word cards, offline reading)
-# arrived in 1.5.0: the 1.3.7 start page must not promise them, the 1.5.0 one must.
-eq "1.3.7 start page does not promise 1.5.0 web features" "0 0" \
-  "$(grep -c 'night mode and word pop-ups' "$partial/index.html" || true) $(grep -c 'sets the theme' "$partial/index.html" || true)"
-eq "1.5.0 start page promises its web features" "1 1" \
-  "$(grep -Fc 'night mode and word pop-ups' "$full/index.html" || true) $(grep -Fc 'sets the theme' "$full/index.html" || true)"
+# The online-book and ePub features arrived in 1.5.0. Check every promise
+# on the start page for each version: the read tile, the online-book
+# paragraph (theme selector, glossary card, offline copy) and the ePub
+# file note and format paragraph (pop-ups, wrapping examples).
+eq "1.3.7 start page promises no 1.5.0 features" "0 0 0 0 0 0" \
+  "$(grep -Fc 'night mode and word pop-ups' "$partial/index.html" || true) $(grep -Fc 'sets the theme' "$partial/index.html" || true) $(grep -Fc 'shows a card with its glossary definition' "$partial/index.html" || true) $(grep -Fc 'opens with no network' "$partial/index.html" || true) $(grep -Fc 'opens its glossary definition, in a pop-up' "$partial/index.html" || true) $(grep -Fc 'A long example wraps onto more lines' "$partial/index.html" || true)"
+eq "1.3.7 start page describes its own features" "1 1 1" \
+  "$(grep -Fc 'The book as web pages.' "$partial/index.html" || true) $(grep -Fc 'ordinary link to its glossary definition' "$partial/index.html" || true) $(grep -Fc 'tables that do not wrap' "$partial/index.html" || true)"
+eq "1.5.0 start page promises its features" "1 1 1 1 1 1" \
+  "$(grep -Fc 'night mode and word pop-ups' "$full/index.html" || true) $(grep -Fc 'sets the theme' "$full/index.html" || true) $(grep -Fc 'shows a card with its glossary definition' "$full/index.html" || true) $(grep -Fc 'with data saver off' "$full/index.html" || true) $(grep -Fc 'opens its glossary definition, in a pop-up' "$full/index.html" || true) $(grep -Fc 'A long example wraps onto more lines' "$full/index.html" || true)"
+eq "1.5.0 start page has no 1.3.7 ePub description" "0 0" \
+  "$(grep -Fc 'ordinary link to its glossary definition' "$full/index.html" || true) $(grep -Fc 'tables that do not wrap' "$full/index.html" || true)"
 
 # Partial-formats fixture checks (1.3.7 newest, no markdown, no extra ePubs, fork repo someone/fork).
 ruby -rnokogiri - "$partial" <<'RUBY'

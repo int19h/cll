@@ -78,6 +78,10 @@ The formats select these files:
 
 - `html` selects `cll-<version>-html.tar.gz`, the online book, and its comparison pages.
 - `epub` selects `cll.epub`.
+- `epub-ruby` selects `cll-ruby.epub`.
+  In that ePub, most examples are lines of Lojban words, with each gloss over its word as ruby.
+- `epub-tables` selects `cll-tables.epub`.
+  In that ePub, each printed line of an example is a table of its own.
 - `pdf` selects Prince's `cll.pdf`.
 - `pdf-weasyprint` selects `cll-weasyprint.pdf`.
 - `pdf-typst` selects `cll-typst.pdf`.
@@ -89,6 +93,7 @@ The formats select these files:
   See [The Markdown edition](#the-markdown-edition).
 
 Any combination works, but `markdown` needs at least one other format.
+Only an edition branch whose `scripts/Makefile` has the targets `epub_ruby` and `epub_tables` can list `epub-ruby` and `epub-tables`.
 Comparison pages require `html` because they use the online book's assets.
 Versions `1.3.6` and `1.3.7` use `html,epub,pdf,pdf-weasyprint`.
 Typst and ConTeXt need more work before publication.

@@ -59,8 +59,8 @@ class JoinTest < Minitest::Test
   end
 
   # The main ePub joins as the online HTML does (it wraps). The table ePub
-  # for Kindle keeps each printed line, because Kindle scales a wide table
-  # down.
+  # keeps each printed line as a table of its own, because Kindle scales a
+  # wide table down.
   def test_the_main_epub_joins_and_the_table_epub_keeps_each_printed_line
     document = page(example(table(FIRST), table(SECOND)))
     assert_empty R.transform!(document, :epub)

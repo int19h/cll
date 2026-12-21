@@ -11,13 +11,15 @@ Report errors and suggest changes in the [issues](https://github.com/int19h/cll/
 
 ## Reading formats
 
-The book comes as an HTML book for browsers, an ePub for e-book readers, two PDFs for print and for PDF viewers, and a Markdown edition.
+The book comes as an HTML book for browsers, ePub files for e-book readers, two PDFs for print and for PDF viewers, and a Markdown edition.
 Each release on the [releases page](https://github.com/int19h/cll/releases) has these files and links:
 
 | Format | File or link | Releases |
 | --- | --- | --- |
 | HTML book | Online at <https://int19h.github.io/cll/>, and `cll-<version>-html.tar.gz` to read from disk | All |
 | ePub | `cll.epub` | All |
+| ePub with plain tables | `cll-tables.epub` | 1.5.0 and later |
+| ePub with glosses over words | `cll-ruby.epub` | 1.5.0 and later |
 | PDF made by Prince | `cll.pdf` | All |
 | PDF made by WeasyPrint | `cll-weasyprint.pdf` | 1.3.6 and later |
 | Markdown edition | Tag `markdown/v<version>` on the branch [`markdown-edition`](https://github.com/int19h/cll/tree/markdown-edition), and its zip | 1.5.0 and later |
@@ -94,8 +96,24 @@ Known problems:
 ### ePub
 
 The ePub is an EPUB 3 book.
-It is tested by hand in Apple Books and Kindle on macOS, an iPhone 15 Pro, and a previous-generation iPad mini.
+From version 1.5.0, each release has three ePub files with the same title.
+They differ only in the examples with word-by-word glosses:
+
+- `cll.epub` is the default.
+  Use it in Apple Books, Google Play Books, and most other apps.
+  Most examples are one table each, and a long example wraps onto more lines.
+- In `cll-tables.epub`, each printed line of an example is a table of its own.
+  Use it or `cll-ruby.epub` on Kindle.
+- In `cll-ruby.epub`, most examples are lines of Lojban words, and each gloss stands over its word as ruby (a line of text set over a word).
+  The lines wrap like text.
+  An example with a formula, two Lojban lines, or a very long word or gloss keeps its tables, one for each printed line, as in `cll-tables.epub`.
+  Use it on Kindle or in KOReader.
+  KOReader cannot wrap the tables of `cll.epub`: it squeezes them until words break between letters.
+
+The ePub is tested by hand in Apple Books and Kindle on macOS, an iPhone 15 Pro, and a previous-generation iPad mini.
 Kindle is also tested on a Kindle Oasis, and Google Play Books is tested on Android.
+The example forms of `cll-tables.epub` and `cll-ruby.epub` were tested on Kindle with small test books, not yet with the whole book.
+KOReader was run on a computer with some pages of `cll.epub` and `cll-ruby.epub`.
 Kindle converts the ePub before it shows it, so the book can look different there.
 Browser tests check the layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
 For the examples with word-by-word glosses, they also imitate some behavior of Apple Books, Google Play Books, Kindle, and KOReader.
@@ -112,12 +130,15 @@ Known problems:
 
 - On a phone, the examples with word-by-word glosses are made for the full screen and a text size of up to 125% of the reader's default (Google Play Books shows this percentage) ([#443](https://github.com/int19h/cll/issues/443)).
   A split screen is not supported.
-  Long examples wrap onto more lines, and most keep each gloss under its word.
+  In `cll.epub`, long examples wrap onto more lines, and most keep each gloss under its word.
   Some long examples show all of their Lojban words first and all of their glosses below them.
   At a larger text size, more examples do this.
   On a phone, this layout is tested in Apple Books and Google Play Books.
-  Kindle does not wrap the examples.
-  It shows a wide example small, and each example has a zoom button.
+- Kindle does not wrap the table of an example.
+  It shows a wide table small, and each table has a zoom button that shows it at full size.
+- In `cll-ruby.epub`, Kindle search does not find the glosses, and the speech of Kindle does not read them.
+- In KOReader, a search finds one Lojban word of an example, but not a phrase of several words.
+  This is the same in all three files.
 - Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
 - Google Play Books shows its own font unless you set the font to "Original".
   With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.

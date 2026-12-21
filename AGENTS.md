@@ -139,6 +139,8 @@ The formats select these release files:
 
 - `html` selects the online book, comparison pages, and `cll-<version>-html.tar.gz`.
 - `epub` selects `cll.epub`. Word pop-ups use definitions from its glossary.
+- `epub-ruby` selects `cll-ruby.epub`. Most of its examples are lines of Lojban words, with each gloss over its word as ruby.
+- `epub-tables` selects `cll-tables.epub`. Each printed line of its examples is a table of its own.
 - `pdf` selects Prince's `cll.pdf`.
 - `pdf-weasyprint` selects `cll-weasyprint.pdf`.
 - `pdf-typst` selects `cll-typst.pdf`.

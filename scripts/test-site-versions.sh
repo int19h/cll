@@ -872,6 +872,9 @@ eq "published newest: past versions list the older finals" "1.3.6|1.3.5" \
   "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$d/versions/index.html")"
 eq "published newest: latest points at it" 'url=../1.3.7/' \
   "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+explicit_draft=ok
+SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.7 >/dev/null 2>&1 || explicit_draft=failed
+eq "explicit latest cannot be a draft" failed "$explicit_draft"
 jq '.[1].draft = true | .[2].draft = true' "$t/releases-draft.json" > "$t/releases-none.json"
 SITE_RELEASES_JSON="$t/releases-none.json" gen_index "$d" >/dev/null
 eq "no published final: no latest redirect" no "$([ -e "$d/latest" ] && echo yes || echo no)"
@@ -902,6 +905,12 @@ eq "cover.png is 800x1250 PNG" "800x1250" \
 eq "site.css reuses the newest version book fonts without copying fonts/" "yes no" \
   "$(grep -Fq '1.5.0/xhtml_section_chunks/assets/fonts/linux-libertine/LinLibertine_R.otf' "$full/site.css" && echo yes || echo no) $([ -e "$full/fonts" ] && echo yes || echo no)"
 eq "theme.js uses the book cll-theme key" 1 "$(grep -Fc "'cll-theme'" "$full/theme.js")"
+# The online-book features (theme selector, word cards, offline reading)
+# arrived in 1.5.0: the 1.3.7 start page must not promise them, the 1.5.0 one must.
+eq "1.3.7 start page does not promise 1.5.0 web features" "0 0" \
+  "$(grep -c 'night mode and word pop-ups' "$partial/index.html" || true) $(grep -c 'sets the theme' "$partial/index.html" || true)"
+eq "1.5.0 start page promises its web features" "1 1" \
+  "$(grep -Fc 'night mode and word pop-ups' "$full/index.html" || true) $(grep -Fc 'sets the theme' "$full/index.html" || true)"
 
 # Partial-formats fixture checks (1.3.7 newest, no markdown, no extra ePubs, fork repo someone/fork).
 ruby -rnokogiri - "$partial" <<'RUBY'

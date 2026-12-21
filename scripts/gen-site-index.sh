@@ -504,13 +504,31 @@ def build_start_page():
             f'<a href="{REPO_URL}/releases/tag/v{esc(latest)}">What is new in this version</a></p>'
         ]
 
+        # The theme selector, word cards and offline reading of the online
+        # book arrived in 1.5.0; earlier versions do not promise them.
+        def version_number(ver: str):
+            return tuple(int(p) for p in ver.split("-")[0].split(".") if p.isdigit())
+
+        has_web_features = version_number(latest) >= (1, 5, 0)
+        read_for = (
+            "in your browser, with a night mode and word pop-ups"
+            if has_web_features else "in your browser"
+        )
+        online_desc = (
+            "The book as web pages. A bar at the top opens the contents and sets the theme: "
+            "Automatic, Light or Dark. A linked Lojban word shows a card with its glossary definition. "
+            "After the first visit, the browser keeps a copy of the form that you opened, "
+            "so that form also opens with no network."
+            if has_web_features else "The book as web pages."
+        )
+
         read_tiles = []
         if online_href:
             read_tiles.append(
                 f'        <a class="tile first" href="{esc(online_href)}">\n'
                 f'          <span class="name">Read online</span>\n'
                 f"          {ARROW_RIGHT}\n"
-                f'          <span class="for">in your browser, with a night mode and word pop-ups</span>\n'
+                f'          <span class="for">{read_for}</span>\n'
                 f"        </a>"
             )
         if has_markdown:
@@ -594,10 +612,7 @@ def build_start_page():
                 '    <section class="format">\n'
                 '      <h3><span class="kind">In the browser</span> Online book</h3>\n'
                 '      <div class="body">\n'
-                '        <p>The book as web pages. A bar at the top opens the contents and sets the theme: '
-                'Automatic, Light or Dark. A linked Lojban word shows a card with its glossary definition. '
-                'After the first visit, the browser keeps a copy of the form that you opened, '
-                'so that form also opens with no network.</p>\n'
+                f'        <p>{online_desc}</p>\n'
                 '        <ul class="files">\n'
                 + "\n".join(items) + "\n"
                 '        </ul>\n'

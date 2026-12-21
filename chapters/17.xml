@@ -1674,7 +1674,7 @@
       <interlinear-gloss>
         <jbo>li .abu du li by. su'i cy.</jbo>
         <gloss>the-number a equals the-number b plus c</gloss>
-        <natlang>a = b + c</natlang>
+        <natlang><mmlinlinemath><mrow><mi>a</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>c</mi></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
     <itemizedlist>

@@ -921,11 +921,11 @@
       Is the Lojban version of
       <xref linkend="example-random-id-7a2Q" />
       true? No!
-      <quote>3 + 4 × 5</quote>
+      <quote><mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>5</mn></mrow></mmlinlinemath></quote>
       is indeed 23, because the usual conventions of mathematics state that multiplication takes precedence over addition; that is, the multiplication
-      <quote>4 × 5</quote>
+      <quote><mmlinlinemath><mrow><mn>4</mn><mo>×</mo><mn>5</mn></mrow></mmlinlinemath></quote>
       is done first, giving 20, and only then the addition
-      <quote>3 + 20</quote>. But VUhU operators by default are done left to right, like other Lojban grouping, and so a truthful bridi would be:
+      <quote><mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>20</mn></mrow></mmlinlinemath></quote>. But VUhU operators by default are done left to right, like other Lojban grouping, and so a truthful bridi would be:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-XUQh">
       <title><anchor xml:id="c18e5d8" /></title>
@@ -939,7 +939,7 @@
     <para role="indent">
       <indexterm type="general"><primary>default operator precedence</primary><secondary>contrasted with mekso goal</secondary>
       </indexterm>
-      Here we calculate 3 + 4 first, giving 7, and then calculate 7 × 5 second, leading to the result 35. While possessing the advantage of simplicity, this result violates the design goal of matching the standards of mathematics. What can be done?
+      Here we calculate <mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>4</mn></mrow></mmlinlinemath> first, giving 7, and then calculate <mmlinlinemath><mrow><mn>7</mn><mo>×</mo><mn>5</mn></mrow></mmlinlinemath> second, leading to the result 35. While possessing the advantage of simplicity, this result violates the design goal of matching the standards of mathematics. What can be done?
     </para>
     <para>
       <indexterm type="general"><primary>operator precedence</primary><secondary>effect of pragmatic convention</secondary>
@@ -1014,9 +1014,9 @@
         <jbo>li vei ny. su'i pa ve'o pi'i vei ny. su'i pa [ve'o]</jbo>
         <gloss>
           The-number (
-          <mmlinlinemath><mi>n</mi></mmlinlinemath>
+          n
           plus one ) times (
-          <mmlinlinemath><mi>n</mi></mmlinlinemath>
+          n
           plus one )
         </gloss>
       </interlinear-gloss>
@@ -1028,7 +1028,7 @@
         <jbo>… su'i re bi'e pi'i ny. su'i pa</jbo>
         <gloss>
           … plus two - times
-          <mmlinlinemath><mi>n</mi></mmlinlinemath>
+          n
           plus 1.
         </gloss>
         <natlang><mmlinlinemath><mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>&InvisibleTimes;</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mmlinlinemath></natlang>
@@ -1049,13 +1049,13 @@
       <valsi>ny.</valsi>, representing the letter
       <quote>n</quote>. In mekso, letters stand for just what they do in ordinary mathematics: variables. The parser will accept a string of lerfu words (called a
       <quote>lerfu string</quote>) as the equivalent of a single lerfu word, in agreement with computer-science conventions;
-      <quote>abc</quote>
+      <mmlinlinemath><mi>abc</mi></mmlinlinemath>
       is a single variable, not the equivalent of
-      <quote>a × b × c</quote>. (Of course, a local convention could state that the value of a variable like
-      <quote>abc</quote>, with a multi-lerfu name, was equal to the values of the variables
-      <quote>a</quote>,
-      <quote>b</quote>, and
-      <quote>c</quote>
+      <quote><mmlinlinemath><mrow><mi>a</mi><mo>×</mo><mi>b</mi><mo>×</mo><mi>c</mi></mrow></mmlinlinemath></quote>. (Of course, a local convention could state that the value of a variable like
+      <mmlinlinemath><mi>abc</mi></mmlinlinemath>, with a multi-lerfu name, was equal to the values of the variables
+      <mmlinlinemath><mi>a</mi></mmlinlinemath>,
+      <mmlinlinemath><mi>b</mi></mmlinlinemath>, and
+      <mmlinlinemath><mi>c</mi></mmlinlinemath>
       multiplied together.)
     </para>
     <para>
@@ -1225,7 +1225,7 @@
     </para>
     <para>
       Forethought mekso is also useful for matching standard functional notation. How do we represent
-      <quote>z = f(x)</quote>? The answer is:
+      <quote><mmlinlinemath><mrow><mi>z</mi><mo>=</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow></mmlinlinemath></quote>? The answer is:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-VybU">
@@ -1301,7 +1301,7 @@
   </section>
   <section xml:id="section-useful-selbri">
     <title><anchor xml:id="c18s7" />Other useful selbri for mekso bridi</title>
-    <para>      So far our examples have been isolated mekso (it is legal to have a bare mekso as a sentence in Lojban) and equation bridi involving      <valsi>du</valsi>. What about inequalities such as      <quote>x &lt; 5</quote>? The answer is to use a bridi with an appropriate selbri, thus:
+    <para>      So far our examples have been isolated mekso (it is legal to have a bare mekso as a sentence in Lojban) and equation bridi involving      <valsi>du</valsi>. What about inequalities such as      <quote><mmlinlinemath><mrow><mi>x</mi><mo>&lt;</mo><mn>5</mn></mrow></mmlinlinemath></quote>? The answer is to use a bridi with an appropriate selbri, thus:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-s4TW">
       <title><anchor xml:id="c18e7d1" /></title>
@@ -3312,7 +3312,7 @@
       <interlinear-gloss>
         <jbo>… pipanopano bi'eju'u re ge'a re</jbo>
         <gloss>… (point-one-zero-one-zero base 2) with-base 2</gloss>
-        <natlang><mmlinlinemath><mrow><msub><mn>.1010</mn><mn>2</mn></msub><mo>x</mo><msup><mn>2</mn><msub><mn>110</mn><mn>2</mn></msub></msup></mrow></mmlinlinemath></natlang>
+        <natlang><mmlinlinemath><mrow><msub><mn>.1010</mn><mn>2</mn></msub><mo>×</mo><msup><mn>2</mn><msub><mn>110</mn><mn>2</mn></msub></msup></mrow></mmlinlinemath></natlang>
       </interlinear-gloss>
     </example>
   </section>
@@ -4183,9 +4183,9 @@
         <jbo>me'o re su'i re du me'o vo</jbo>
         <gloss>The-mekso two plus two equals the-mekso four.</gloss>
         <natlang>
-          <quote>2 + 2</quote>
+          <quote><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn></mrow></mmlinlinemath></quote>
           =
-          <quote>4</quote>
+          <quote><mmlinlinemath><mn>4</mn></mmlinlinemath></quote>
         </natlang>
       </interlinear-gloss>
     </example>
@@ -4195,9 +4195,9 @@
       <indexterm type="lojban-word"><primary>li</primary><secondary>relation to &quot;<phrase xml:lang="jbo">me'o</phrase>&quot; compared with &quot;<phrase xml:lang="jbo">la</phrase>&quot;/&quot;<phrase xml:lang="jbo">zo</phrase>&quot; relation</secondary>
       </indexterm>
       since the expressions
-      <quote>2 + 2</quote>
+      <quote><mmlinlinemath><mrow><mn>2</mn><mo>+</mo><mn>2</mn></mrow></mmlinlinemath></quote>
       and
-      <quote>4</quote>
+      <quote><mmlinlinemath><mn>4</mn></mmlinlinemath></quote>
       are not the same. The relationship between
       <valsi>li</valsi>
       and
@@ -4865,7 +4865,7 @@
     <title><anchor xml:id="c18s24" />Complete table of VUhU cmavo, with operand structures</title>
 
     <para>
-      The operand structures specify what various operands (labeled a, b, c, ...) mean. The implied context is forethought, since only forethought operators can have a variable number of operands; however, the same rules apply to infix and RP uses of VUhU.
+      The operand structures specify what various operands (labeled <mmlinlinemath><mi>a</mi></mmlinlinemath>, <mmlinlinemath><mi>b</mi></mmlinlinemath>, <mmlinlinemath><mi>c</mi></mmlinlinemath>, ...) mean. The implied context is forethought, since only forethought operators can have a variable number of operands; however, the same rules apply to infix and RP uses of VUhU.
       <indexterm type="general"><primary>operators</primary><secondary>list of simple</secondary>
       </indexterm>
     </para>
@@ -4917,7 +4917,7 @@
           <mmlinlinemath><mi>a</mi></mmlinlinemath>
           to
           <mmlinlinemath><mi>b</mi></mmlinlinemath>
-          a:b
+          <mmlinlinemath><mrow><mi>a</mi><mo lspace="0" rspace="0">:</mo><mi>b</mi></mrow></mmlinlinemath>
         </description>
       </cmavo-entry>
       <cmavo-entry>
@@ -4931,7 +4931,7 @@
         <cmavo>gei</cmavo>
         <description>scientific notation</description>
         <description>
-          b × (c [default 10] to the
+          <mmlinlinemath><mi>b</mi></mmlinlinemath> × (<mmlinlinemath><mi>c</mi></mmlinlinemath> [default 10] to the
           <mmlinlinemath><mi>a</mi></mmlinlinemath>
           power)
         </description>
@@ -4969,9 +4969,8 @@
         <cmavo>fe'a</cmavo>
         <description>nth root of/inverse power</description>
         <description>
-          b
-          <superscript>th</superscript>
-          root of a (default square root: b = 2)
+          <mmlinlinemath><mi>b</mi></mmlinlinemath><superscript>th</superscript>
+          root of <mmlinlinemath><mi>a</mi></mmlinlinemath> (default square root: <mmlinlinemath><mrow><mi>b</mi><mo>=</mo><mn>2</mn></mrow></mmlinlinemath>)
         </description>
       </cmavo-entry>
       <cmavo-entry>
@@ -4984,7 +4983,7 @@
       <cmavo-entry>
         <cmavo>ne'o</cmavo>
         <description>factorial</description>
-        <description>a!</description>
+        <description><mmlinlinemath><mrow><mi>a</mi><mo>!</mo></mrow></mmlinlinemath></description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>pi'a</cmavo>
@@ -5001,13 +5000,13 @@
       <cmavo-entry>
         <cmavo>ri'o</cmavo>
         <description>integral</description>
-        <description>integral of a with respect to b over range c</description>
+        <description>integral of <mmlinlinemath><mi>a</mi></mmlinlinemath> with respect to <mmlinlinemath><mi>b</mi></mmlinlinemath> over range <mmlinlinemath><mi>c</mi></mmlinlinemath></description>
       </cmavo-entry>
 
       <cmavo-entry>
         <cmavo>sa'o</cmavo>
         <description>derivative</description>
-        <description>derivative of a with respect to b of degree c (default 1)</description>
+        <description>derivative of <mmlinlinemath><mi>a</mi></mmlinlinemath> with respect to <mmlinlinemath><mi>b</mi></mmlinlinemath> of degree <mmlinlinemath><mi>c</mi></mmlinlinemath> (default 1)</description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>fu'u</cmavo>
@@ -5017,12 +5016,12 @@
       <cmavo-entry>
         <cmavo>si'i</cmavo>
         <description>sigma (Σ) summation</description>
-        <description>summation of a using variable b over range c</description>
+        <description>summation of <mmlinlinemath><mi>a</mi></mmlinlinemath> using variable <mmlinlinemath><mi>b</mi></mmlinlinemath> over range <mmlinlinemath><mi>c</mi></mmlinlinemath></description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>va'a</cmavo>
         <description>negation of/additive inverse</description>
-        <description>-a</description>
+        <description><mmlinlinemath><mrow><mo form="prefix" lspace="0" rspace="0">−</mo><mi>a</mi></mrow></mmlinlinemath></description>
       </cmavo-entry>
       <cmavo-entry>
         <cmavo>re'a</cmavo>

@@ -105,11 +105,11 @@ The row of 1.3.7, which has no Markdown edition:
 1.3.7	edition/1.3.7	html,epub,pdf,pdf-weasyprint
 ```
 
-A row that keeps those four formats and adds the Markdown edition, as for 1.5.0.
+A row that keeps those four formats and adds the two other ePub files and the Markdown edition, as for 1.5.0.
 The real row lists every format of that release, so it can list more:
 
 ```text
-1.5.0	edition/1.5.0	html,epub,pdf,pdf-weasyprint,markdown
+1.5.0	edition/1.5.0	html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown
 ```
 
 Commit the version entry on `pages`.

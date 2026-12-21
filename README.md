@@ -106,17 +106,19 @@ They differ only in the examples with word-by-word glosses:
   Use it or `cll-ruby.epub` on Kindle.
 - In `cll-ruby.epub`, most examples are lines of Lojban words, and each gloss stands over its word as ruby (a line of text set over a word).
   The lines wrap like text.
-  An example with a formula, two Lojban lines, or a very long word or gloss keeps its tables, one for each printed line, as in `cll-tables.epub`.
+  Some examples keep the tables of `cll-tables.epub`, one for each printed line.
+  An example keeps them if a formula stands among its words or glosses, if one printed line has two Lojban rows, or if a word or gloss is very long.
   Use it on Kindle or in KOReader.
-  KOReader cannot wrap the tables of `cll.epub`: it squeezes them until words break between letters.
+  KOReader cannot wrap the tables of `cll.epub`: it squeezes a wide table until words break between letters.
 
 The ePub is tested by hand in Apple Books and Kindle on macOS, an iPhone 15 Pro, and a previous-generation iPad mini.
 Kindle is also tested on a Kindle Oasis, and Google Play Books is tested on Android.
 The example forms of `cll-tables.epub` and `cll-ruby.epub` were tested on Kindle with small test books, not yet with the whole book.
-KOReader was run on a computer with some pages of `cll.epub` and `cll-ruby.epub`.
-Kindle converts the ePub before it shows it, so the book can look different there.
+KOReader was run on a computer with some pages of the three files.
+Send to Kindle converts the ePub before Kindle shows it, so the book can look different there.
 Browser tests check the layout in Chromium and WebKit, and imitate some behavior of Thorium and Calibre.
 For the examples with word-by-word glosses, they also imitate some behavior of Apple Books, Google Play Books, Kindle, and KOReader.
+Nook, Kobo and BooxReader on Android ran only some early test books of the examples.
 No other reader is tested.
 
 What the ePub offers and lacks:
@@ -136,9 +138,11 @@ Known problems:
   On a phone, this layout is tested in Apple Books and Google Play Books.
 - Kindle does not wrap the table of an example.
   It shows a wide table small, and each table has a zoom button that shows it at full size.
-- In `cll-ruby.epub`, Kindle search does not find the glosses, and the speech of Kindle does not read them.
-- In KOReader, a search finds one Lojban word of an example, but not a phrase of several words.
+- In `cll-ruby.epub`, Kindle search and read-aloud skip the glosses that stand over the words.
+- In KOReader, search for one Lojban word of an example at a time.
+  A phrase can be hard to find when its words have separate glosses.
   This is the same in all three files.
+  A phrase from the English translation of an example is found.
 - Kindle shows only the first paragraph of a pop-up. Its pop-ups therefore show the definition without any examples. The glossary entry has them.
 - Google Play Books shows its own font unless you set the font to "Original".
   With its own font, the Zbalermorna text does not appear, because that text uses character codes that only the book's font has.

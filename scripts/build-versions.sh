@@ -18,7 +18,8 @@
 # markdown-edition workflow publishes (scripts/markdown-edition.sh).
 # The release files of a version are exactly the files of
 # its formats: cll-<version>-html.tar.gz for html, and cll.pdf, cll.epub,
-# cll-weasyprint.pdf, cll-typst.pdf, cll-context.pdf for the others.
+# cll-ruby.epub, cll-tables.epub, cll-weasyprint.pdf, cll-typst.pdf,
+# cll-context.pdf for the others.
 #
 # The policy (maintainer decision, issue #128):
 #

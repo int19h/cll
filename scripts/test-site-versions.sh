@@ -137,6 +137,19 @@ eq "release files" "cll-1.3.6-html.tar.gz cll.epub cll.pdf cll-weasyprint.pdf" \
   "$(site_release_files "html,epub,pdf,pdf-weasyprint" 1.3.6 | paste -sd' ')"
 eq "download files" "cll-typst.pdf cll-context.pdf" \
   "$(site_download_files "html,pdf-typst,pdf-context" 1.3.6 | paste -sd' ')"
+# The two extra ePubs (issue #443) follow epub, and only a row that lists
+# them selects their files.
+eq "extra ePubs sort after epub" "html,epub,epub-ruby,epub-tables,pdf" \
+  "$(site_formats "pdf,epub-tables,epub-ruby,epub,html")"
+eq "extra ePub release files" "cll.epub cll-ruby.epub cll-tables.epub" \
+  "$(site_release_files "$(site_formats "epub,epub-tables,epub-ruby")" 1.5.0 | paste -sd' ')"
+eq "epub alone selects only cll.epub" "cll-1.5.0-html.tar.gz cll.epub cll.pdf" \
+  "$(site_release_files "html,epub,pdf" 1.5.0 | paste -sd' ')"
+eq "each extra ePub selects only its file" "cll-tables.epub|cll-ruby.epub" \
+  "$(site_release_files epub-tables 1.5.0)|$(site_release_files epub-ruby 1.5.0)"
+eq "extra ePubs need the java toolchain" "java" "$(site_toolchains "epub-ruby,epub-tables" | paste -sd' ')"
+eq "extra ePub files are release format files" "yes yes" \
+  "$(site_is_format_file cll-ruby.epub && echo yes || echo no) $(site_is_format_file cll-tables.epub && echo yes || echo no)"
 
 # markdown is accepted, sorted after the registry formats, and ignored by
 # the Pages deploy (issue #569).
@@ -825,7 +838,7 @@ fails_with "explicit latest must exist" gen_index "$s" 9.9
 
 # --- Full fixture tests for gen-site-index.sh:
 # 1. Partial-format newest release (1.3.7: html,epub,pdf,pdf-weasyprint;
-#    no Markdown and no extra ePubs, before those formats are registered).
+#    no Markdown and no extra ePubs, because its row lists neither).
 # 2. All-formats newest release (1.5.0: html,epub,epub-ruby,epub-tables,
 #    pdf,pdf-weasyprint,markdown) with prereleases (1.5.0-rc1) excluded
 #    and past versions (1.3.7, 1.3.6, 1.3.5) in versions/index.html.
@@ -948,6 +961,13 @@ raise "expected 3 download tiles" unless dl_tiles.map { |a| [a['href'], a.at_css
   ['1.5.0/cll-ruby.epub', "6.2\u00a0MB"]
 ]
 raise "three-button download row must have class 'tiles'" unless idx.at_css('#download + .tiles')['class'] == 'tiles'
+# The page describes each ePub by its form, not by one reader (issue #443).
+raise "ruby tile must describe its form" unless dl_tiles[2].at_css('.for')&.text == 'each gloss over its word, preferred on Kindle and in KOReader'
+epub_notes = idx.css('section.format ul.files li').select { |li| li.at_css('code')&.text&.end_with?('.epub') }.map { |li| li.at_css('.note').text }
+raise "expected three ePub notes, got #{epub_notes.length}" unless epub_notes.length == 3
+raise "ruby note must describe its form" unless epub_notes[1].start_with?('Each word carries its gloss over it')
+raise "tables note must describe its form" unless epub_notes[2].start_with?('Each printed line of an example is a plain table')
+raise "an ePub note names a file for one reader: #{epub_notes.inspect}" if epub_notes.any? { |n| n.start_with?('For Kindle') }
 
 headings = idx.css('section.format h3').map { |h| h.text.gsub(/\s+/, ' ').strip }
 raise "unexpected format sections: #{headings.inspect}" unless headings == [
@@ -1031,6 +1051,8 @@ case "$3" in
   xhtml_nochunks) mkdir -p build/xhtml_no_chunks; echo "html $CLL_BUILD_VERSION" > build/xhtml_no_chunks/index.html ;;
   pdf) [ ! -e build/pdf.done ]; echo "prince $CLL_BUILD_VERSION" > build/cll.pdf; touch build/pdf.done ;;
   epub) echo "epub $CLL_BUILD_VERSION" > build/cll.epub ;;
+  epub_ruby) echo "epub-ruby $CLL_BUILD_VERSION" > build/cll-ruby.epub ;;
+  epub_tables) echo "epub-tables $CLL_BUILD_VERSION" > build/cll-tables.epub ;;
   pdf_weasyprint) echo "weasy $CLL_BUILD_VERSION" > build/cll-weasyprint.pdf ;;
   pdf_typst) echo "typst $CLL_BUILD_VERSION" > build/cll-typst.pdf ;;
   *) exit 1 ;;
@@ -1083,7 +1105,7 @@ for tool in java rsvg-convert fc-match; do
     "$(grep -Fq "build-site.sh: epub needs $tool, which is missing" "$b/run.log" && echo yes || echo no)"
   eq "missing $tool stops before the edition build" "" "$(cat "$b/log")"
 done
-for selection in html epub pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_FORMATS" ''; do
+for selection in html epub epub-ruby epub-tables pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_FORMATS" ''; do
   : > "$b/log"
   if bs "$selection"; then echo "ok   build-site dispatch '$selection'"; else
     echo "FAIL build-site dispatch '$selection'"; cat "$b/run.log"; fails=$((fails + 1))
@@ -1118,7 +1140,7 @@ eq "the version's one-page HTML keeps its worker" yes "$(grep -qx 'xhtml_nochunk
 # One override reaches every native target, the container launcher, and
 # annotated source copies that lack Git metadata.
 CLL_BUILD_VERSION=colojban-1.4-rc1 BS_EXPECT_VERSION=colojban-1.4-rc1 bs "$SITE_ALL_FORMATS"
-for file in xhtml_section_chunks/index.html xhtml_no_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub cll-typst.pdf cll-context.pdf; do
+for file in xhtml_section_chunks/index.html xhtml_no_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub cll-ruby.epub cll-tables.epub cll-typst.pdf cll-context.pdf; do
   eq "plain release version reaches $file" 1 "$(grep -c 'colojban-1.4-rc1$' "$b/out/1.4-rc1/$file")"
 done
 # The start page of the release archive opens the book from disk (issue
@@ -1158,7 +1180,7 @@ RUBY
 links="$(archive_links "$b/out" 1.4-rc1)"
 eq "archive start page links name files in the archive" \
   "$(printf '%s\n' 'file xhtml_section_chunks/index.html' 'file xhtml_no_chunks/index.html' \
-    'file cll.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
+    'file cll.epub' 'file cll-ruby.epub' 'file cll-tables.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
     'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html' \
     "external $SITE_URL")" \
   "$links"

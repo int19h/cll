@@ -921,11 +921,11 @@
       Is the Lojban version of
       <xref linkend="example-random-id-7a2Q" />
       true? No!
-      <quote>3 + 4 × 5</quote>
+      <quote><mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>5</mn></mrow></mmlinlinemath></quote>
       is indeed 23, because the usual conventions of mathematics state that multiplication takes precedence over addition; that is, the multiplication
-      <quote>4 × 5</quote>
+      <quote><mmlinlinemath><mrow><mn>4</mn><mo>×</mo><mn>5</mn></mrow></mmlinlinemath></quote>
       is done first, giving 20, and only then the addition
-      <quote>3 + 20</quote>. But VUhU operators by default are done left to right, like other Lojban grouping, and so a truthful bridi would be:
+      <quote><mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>20</mn></mrow></mmlinlinemath></quote>. But VUhU operators by default are done left to right, like other Lojban grouping, and so a truthful bridi would be:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-XUQh">
       <title><anchor xml:id="c18e5d8" /></title>
@@ -939,7 +939,7 @@
     <para role="indent">
       <indexterm type="general"><primary>default operator precedence</primary><secondary>contrasted with mekso goal</secondary>
       </indexterm>
-      Here we calculate 3 + 4 first, giving 7, and then calculate 7 × 5 second, leading to the result 35. While possessing the advantage of simplicity, this result violates the design goal of matching the standards of mathematics. What can be done?
+      Here we calculate <mmlinlinemath><mrow><mn>3</mn><mo>+</mo><mn>4</mn></mrow></mmlinlinemath> first, giving 7, and then calculate <mmlinlinemath><mrow><mn>7</mn><mo>×</mo><mn>5</mn></mrow></mmlinlinemath> second, leading to the result 35. While possessing the advantage of simplicity, this result violates the design goal of matching the standards of mathematics. What can be done?
     </para>
     <para>
       <indexterm type="general"><primary>operator precedence</primary><secondary>effect of pragmatic convention</secondary>
@@ -1225,7 +1225,7 @@
     </para>
     <para>
       Forethought mekso is also useful for matching standard functional notation. How do we represent
-      <quote>z = f(x)</quote>? The answer is:
+      <quote><mmlinlinemath><mrow><mi>z</mi><mo>=</mo><mi>f</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow></mmlinlinemath></quote>? The answer is:
     </para>
 
     <example role="interlinear-gloss-example" xml:id="example-random-id-VybU">
@@ -1301,7 +1301,7 @@
   </section>
   <section xml:id="section-useful-selbri">
     <title><anchor xml:id="c18s7" />Other useful selbri for mekso bridi</title>
-    <para>      So far our examples have been isolated mekso (it is legal to have a bare mekso as a sentence in Lojban) and equation bridi involving      <valsi>du</valsi>. What about inequalities such as      <quote>x &lt; 5</quote>? The answer is to use a bridi with an appropriate selbri, thus:
+    <para>      So far our examples have been isolated mekso (it is legal to have a bare mekso as a sentence in Lojban) and equation bridi involving      <valsi>du</valsi>. What about inequalities such as      <quote><mmlinlinemath><mrow><mi>x</mi><mo>&lt;</mo><mn>5</mn></mrow></mmlinlinemath></quote>? The answer is to use a bridi with an appropriate selbri, thus:
     </para>
     <example role="interlinear-gloss-example" xml:id="example-random-id-s4TW">
       <title><anchor xml:id="c18e7d1" /></title>

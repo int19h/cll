@@ -138,6 +138,22 @@ eq "release files" "cll-1.3.6-html.tar.gz cll.epub cll.pdf cll-weasyprint.pdf" \
 eq "download files" "cll-typst.pdf cll-context.pdf" \
   "$(site_download_files "html,pdf-typst,pdf-context" 1.3.6 | paste -sd' ')"
 
+# markdown is accepted, sorted after the registry formats, and ignored by
+# the Pages deploy (issue #569).
+eq "markdown sorts after the registry formats" "html,pdf,markdown" "$(site_formats "markdown,pdf,html")"
+eq "the Pages formats leave out markdown" "html,pdf" "$(site_pages_formats "html,pdf,markdown")"
+eq "markdown has no release file" "cll-1.5.0-html.tar.gz cll.pdf" \
+  "$(site_release_files "$(site_pages_formats "html,pdf,markdown")" 1.5.0 | paste -sd' ')"
+eq "markdown needs no Pages toolchain" "base prince" "$(site_toolchains "html,pdf,markdown" | paste -sd' ')"
+eq "no markdown file is a release format file" no "$(site_is_format_file markdown && echo yes || echo no)"
+printf '1.5.0\tedition/1.5.0\thtml,epub,markdown\n1.4.0\tedition/1.4.0\n' > "$t/md.tsv"
+eq "site rows keep markdown" "1.4.0 edition/1.4.0 html,epub,pdf|1.5.0 edition/1.5.0 html,epub,markdown" \
+  "$(site_rows "$t/md.tsv" | tr '\t' ' ' | paste -sd'|')"
+eq "Pages rows leave out markdown" "1.4.0 edition/1.4.0 html,epub,pdf|1.5.0 edition/1.5.0 html,epub" \
+  "$(site_pages_rows "$t/md.tsv" | tr '\t' ' ' | paste -sd'|')"
+printf '1.5.0\tedition/1.5.0\tmarkdown\n' > "$t/md-only.tsv"
+fails_with "a row with markdown alone" site_rows "$t/md-only.tsv"
+
 # Cleanup recognizes exact registry files and archives of any valid version.
 for file in cll.pdf cll.epub cll-typst.pdf cll-1.0-html.tar.gz cll-1.4-rc2-html.tar.gz; do
   eq "registered format file $file" yes "$(site_is_format_file "$file" && echo yes || echo no)"
@@ -457,6 +473,20 @@ run_bv
 sed -i 's/^1.3.7\tedition\/1.3.7\thtml$/1.3.7\tedition\/1.3.7\thtml,pdf-typst/' "$w/versions.tsv"
 run_bv
 eq "a changed format list rebuilds that version" "1.3.7 formats=html,pdf-typst prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" "$(cat "$w/log/build-site")"
+# markdown in a row changes nothing in the Pages deploy: no rebuild, and
+# no file is expected on the published release (issue #569).
+cp "$w/versions.tsv" "$w/versions.saved"
+sed -i -e 's/^1.3.5\tedition\/1.3.5$/1.3.5\tedition\/1.3.5\thtml,epub,pdf,markdown/' \
+  -e 's/^1.3.7\tedition\/1.3.7\thtml,pdf-typst$/1.3.7\tedition\/1.3.7\thtml,pdf-typst,markdown/' "$w/versions.tsv"
+eq "the markdown fixture lists markdown twice" 2 "$(grep -c ',markdown$' "$w/versions.tsv")"
+: > "$w/log/build-site"
+if run_bv; then
+  eq "markdown in a row rebuilds nothing" "" "$(cat "$w/log/build-site")"
+  eq "a published release with markdown keeps its files" "cll-1.3.5-html.tar.gz cll.epub cll.pdf" "$(ls "$w/rel/v1.3.5" | paste -sd' ')"
+else
+  echo "FAIL markdown in a row stops the Pages run"; cat "$w/log/run"; fails=$((fails + 1))
+fi
+mv "$w/versions.saved" "$w/versions.tsv"
 # A published release that lacks a file of its formats stops the run.
 rm "$w/rel/v1.3.6-rc1/cll-weasyprint.pdf"
 if run_bv; then echo "FAIL a published release without its file must stop the run"; fails=$((fails + 1)); else

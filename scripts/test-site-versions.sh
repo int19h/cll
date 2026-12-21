@@ -433,8 +433,10 @@ expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, 
   'Read or download version 1.3.5.' 'https://o.github.io/r/social.png'
 expect_preview "$assembled/1.3.6-rc1/index.html" 'The Contemporary Lojban Language, version 1.3.6-rc1' \
   'Read or download version 1.3.6-rc1.' 'https://o.github.io/r/social.png'
-eq "assembly preserves the cached comparison bytes" yes \
-  "$(cmp -s "$warm/1.3.5/$comparison" "$assembled/1.3.5/$comparison" && echo yes || echo no)"
+# Assembly adds only the link-preview tag to a served comparison page
+# (issue #576); the release archive keeps the cached bytes.
+eq "assembly adds only the preview tag to the cached comparison" yes \
+  "$(python3 -c 'import sys; a=open(sys.argv[1],"rb").read(); w=open(sys.argv[2],"rb").read(); t=b"\n<meta property=\"og:image\" content=\"https://o.github.io/r/social.png\">\n"; print("yes" if a.count(b"og:image")==1 and a.replace(t,b"",1)==w else "no")' "$assembled/1.3.5/$comparison" "$warm/1.3.5/$comparison")"
 eq "assembly preserves the unassembled version page" yes \
   "$(cmp -s "$warm/1.3.5/index.html" "$w/out/1.3.5/index.html" && echo yes || echo no)"
 eq "assembly changes only the version page head" yes \

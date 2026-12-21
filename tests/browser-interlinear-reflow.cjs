@@ -134,9 +134,14 @@
 //             inside the text column, and no word of it runs past the
 //             column. Each ruby text stands over its word: its box ends
 //             above the box of the word, and the two boxes overlap across.
-//             A page without a ruby paragraph is a fault. A ruby pair
-//             cannot break across lines, and Kindle drops a line break in
-//             ruby text, so a pair wider than the text column runs past it.
+//             Each part of a word has its gloss over it, and a gloss stands
+//             on one line: Chromium breaks a pair at a space or hyphen
+//             inside it unless the word (span.b) and the gloss (span.g)
+//             cannot break. Chromium reads the stylesheet as Kindle does
+//             (the Kindle emulation of the fallback mode), WebKit as Apple
+//             Books does. A page without a ruby paragraph is a fault. A
+//             pair does not break across lines, and Kindle drops a line
+//             break in ruby text, so a pair wider than the column runs past it.
 //             The build keeps an example a table if a pair has more than 26
 //             characters. The default sizes are those of the bar for a full
 //             screen (text up to 125%). Above them, a long word or gloss can
@@ -1682,7 +1687,10 @@ async function ruby(browser, engine, files, options, report) {
   const widths = list(options.widths, '320,390,1000').map(Number);
   const sizes = list(options.sizes, '100,125').map(Number);
   for (const file of files) for (const size of sizes) for (const width of widths) {
-    const {context, page} = await openPage(browser, file, {width, height: 800, extraCss: sizeCss(size) + (options.css || '')});
+    // Chromium reads the stylesheet as Kindle does; WebKit reads it as
+    // Apple Books does.
+    const {context, page} = await openPage(browser, file, {width, height: 800, extraCss: sizeCss(size) + (options.css || ''),
+      cssText: css => (engine === 'chromium' ? EMULATIONS.kindle(css) : css)});
     const where = `${engine} ${file.split('/').pop()} ${width}px ${size}%`;
     const result = await page.evaluate(({gap}) => {
       const faults = [];
@@ -1708,11 +1716,14 @@ async function ruby(browser, engine, files, options, report) {
             faults.push(`${label(p)}: "${word}" runs past the column`);
           const over = (gloss, base) => gloss.bottom <= base.top + 1 && base.top - gloss.bottom < gloss.height + 2;
           const across = (gloss, base) => gloss.right > base.left && gloss.left < base.right;
+          // The number of lines that a list of boxes stands on.
+          const lines = boxes => boxes.reduce((tops, b) => (tops.some(t => Math.abs(t - b.top) <= 2) ? tops : [...tops, b.top]), []).length;
           if (!bases.length || !glosses.length) faults.push(`${label(p)}: "${word}" has no box for its word or its gloss`);
-          else if (!glosses.every(gloss => bases.some(base => over(gloss, base))) || !glosses.some(gloss => over(gloss, bases[0])))
-            faults.push(`${label(p)}: the gloss of "${word}" does not stand over the word`);
+          else if (lines(glosses) > 1) faults.push(`${label(p)}: the gloss of "${word}" stands on two lines`);
+          else if (!bases.every(base => glosses.some(gloss => over(gloss, base) && across(gloss, base))))
+            faults.push(`${label(p)}: a part of "${word}" has no gloss over it`);
           else if (!glosses.every(gloss => bases.some(base => over(gloss, base) && across(gloss, base))))
-            faults.push(`${label(p)}: the gloss of "${word}" is not across from the word`);
+            faults.push(`${label(p)}: the gloss of "${word}" does not stand over the word`);
         }
         // Two neighbouring glosses on one line keep a visible gap: the text
         // of each without the spaces at its ends. Where a gloss is wider

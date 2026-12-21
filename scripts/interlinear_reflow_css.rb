@@ -595,13 +595,16 @@ module InterlinearReflow
   # The ruby paragraphs of the ruby ePub, with the rules of the
   # probe books that Kindle showed as a normal book: the gloss over its word
   # at full size (Kindle shows ruby text at half size), and room for it in
-  # the line height. They stand at the top level, for Kindle. A paragraph
+  # the line height. The word (span.b) and the gloss (span.g) of a pair do
+  # not break, so a line breaks only between pairs. They stand at the top
+  # level, for Kindle. A paragraph
   # with no ruby (exw) needs no room. A row of full width (exx) stands at
   # the left, as in a box.
   RUBY_RULES = [
     '.exr { line-height: 3; font-style: italic; margin: 0.6em 0; text-align: left; }',
     '.exr rt { font-style: normal; }',
     '.exr rt .g { font-size: 200%; font-weight: bold; }',
+    '.exr .b, .exr .g { white-space: nowrap; }',
     '.exr.exw { line-height: normal; }',
     '.exx { margin: 0.6em 0; text-align: left; }'
   ].freeze

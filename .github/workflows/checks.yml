@@ -140,7 +140,11 @@ jobs:
           # which the ePub turns into blocks). It also copies the cell shapes
           # of real pages: sub, a formula (math, math-keep, math-nobreak), a
           # cited form, cmavo and a comment, an example label, inline math, a
-          # quoted word, and emphasis.
+          # quoted word, and emphasis. Three pairs of real pages that
+          # Chromium broke inside before the ruby ePub kept each word and
+          # gloss on one line: a word with a space (the BY entry of chapter
+          # 20), a word after an ellipsis (16.71), and an item of several
+          # words with a hyphenated gloss (2.95).
           reflow=chapter-interlinear-reflow-test.html
           for browser in chromium webkit; do
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y

@@ -921,7 +921,7 @@ class RubyTest < Minitest::Test
     rt = ->(gloss) { %(<rt lang="en" xml:lang="en"><span class="g">&#xA0;#{gloss}&#xA0;</span></rt>) }
     pairs = %w[lo nanmu cu batci lo gerku].zip(%w[The man [is] bites the dog.])
     expected = %(<p class="exr" lang="jbo" xml:lang="jbo">) +
-               pairs.map { |word, gloss| "<ruby>#{word}#{rt.call(gloss)}</ruby>" }.join(' ') + '</p>'
+               pairs.map { |word, gloss| %(<ruby><span class="b">#{word}</span>#{rt.call(gloss)}</ruby>) }.join(' ') + '</p>'
     assert_equal expected, flat(paragraph)
     # The layout classes of a box go with it.
     refute_match(/\brf[we]\b/, document.to_xml)
@@ -937,9 +937,9 @@ class RubyTest < Minitest::Test
   def test_empty_cells_drop_the_ruby_or_the_column_and_an_empty_word_gets_a_no_break_space
     document = ruby_page(example(table([['jbo', ['mi', '', 'cu', '', 'klama']], ['gloss', ['I', 'own', '', '', 'go']]])))
     (paragraph,) = paragraphs(document)
-    assert_equal %(<p class="exr" lang="jbo" xml:lang="jbo"><ruby>mi<rt lang="en" xml:lang="en"><span class="g">&#xA0;I&#xA0;</span></rt></ruby> ) +
-                 %(<ruby>&#xA0;<rt lang="en" xml:lang="en"><span class="g">&#xA0;own&#xA0;</span></rt></ruby> cu ) +
-                 %(<ruby>klama<rt lang="en" xml:lang="en"><span class="g">&#xA0;go&#xA0;</span></rt></ruby></p>),
+    assert_equal %(<p class="exr" lang="jbo" xml:lang="jbo"><ruby><span class="b">mi</span><rt lang="en" xml:lang="en"><span class="g">&#xA0;I&#xA0;</span></rt></ruby> ) +
+                 %(<ruby><span class="b">&#xA0;</span><rt lang="en" xml:lang="en"><span class="g">&#xA0;own&#xA0;</span></rt></ruby> cu ) +
+                 %(<ruby><span class="b">klama</span><rt lang="en" xml:lang="en"><span class="g">&#xA0;go&#xA0;</span></rt></ruby></p>),
                  flat(paragraph)
   end
 
@@ -948,6 +948,16 @@ class RubyTest < Minitest::Test
     (paragraph,) = paragraphs(document)
     assert_equal ['mi', "\u00a0"], paragraph.css('ruby').map { |ruby| ruby.children.first.text }
     assert_equal %w[I go].map { |gloss| spaced(gloss) }, paragraph.css('rt').map(&:text)
+  end
+
+  # A word with a space stays one word in span.b, with its plain space, so
+  # a search for the typed phrase finds it, and the pair does not break.
+  def test_a_word_with_a_space_stands_in_one_span_with_its_space
+    document = ruby_page(example(table([['jbo', ['la .ibymym.', 'skami']], ['gloss', %w[IBM computers]]])))
+    (paragraph,) = paragraphs(document)
+    assert_equal [['b'], ['b']], paragraph.css('ruby').map { |ruby| ruby.element_children.first['class'].split }
+    assert_equal ['la .ibymym.', 'skami'], paragraph.css('ruby > span.b').map(&:text)
+    assert_equal [2, 2], paragraph.css('ruby').map { |ruby| ruby.children.length }
   end
 
   # A forced break goes, and the hyphen before it stays.

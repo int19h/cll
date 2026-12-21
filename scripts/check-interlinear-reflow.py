@@ -83,7 +83,8 @@ set content, white-space or display if its subject has the element span,
 layout rules, a rule fails if it sets display, position, float or
 white-space, and its selector names an example: it holds "interlinear",
 .ix, a class rf..., tr.jbo or tr.gloss, or its subject is a class of the
-structure or a bare table element. Apart from that check, the guard does
+structure or a bare table element (the ruby rules aside, which must equal
+RUBY_RULES). Apart from that check, the guard does
 not see a rule of another shape outside the layout rules, such as div.fb,
 span.fb.other or an attribute selector on class. The reader-model layout
 step on section 5.10 finds a lost forced break from any rule. The rules
@@ -732,6 +733,7 @@ RUBY_RULES = [
     '.exr { line-height: 3; font-style: italic; margin: 0.6em 0; text-align: left; }',
     '.exr rt { font-style: normal; }',
     '.exr rt .g { font-size: 200%; font-weight: bold; }',
+    '.exr .b, .exr .g { white-space: nowrap; }',
     '.exr.exw { line-height: normal; }',
     '.exx { margin: 0.6em 0; text-align: left; }',
 ]
@@ -1105,7 +1107,8 @@ def check_css(css, edition):
     # Rules of the site that reach an example and change its layout.
     for rule, where in all_rules(rule_list(site)):
         selector = text(rule.prelude)
-        if not touches_interlinear(selector):
+        # The ruby rules are checked above: they equal RUBY_RULES.
+        if not touches_interlinear(selector) or RUBY_SELECTOR.search(selector):
             continue
         for decl in declarations(rule):
             if decl.lower_name in ('display', 'position', 'float', 'white-space'):
@@ -1752,6 +1755,11 @@ def ruby_faults(root, rules, parents):
                 faults.append('a ruby element without exactly one rt at its end')
                 continue
             annotation = children[-1]
+            # The word stands in one span.b, which does not break across
+            # lines (Chromium breaks a pair at a space or hyphen inside it).
+            if len(children) != 2 or local(children[0]) != 'span' or classes(children[0]) != ['b'] or \
+                    (node.text or '').strip() or (children[0].tail or '').strip():
+                faults.append('a ruby element without its word in exactly one span.b')
             if annotation.get('lang') != 'en' or annotation.get(XML_LANG) != 'en':
                 faults.append('an rt without lang and xml:lang en')
             if len(annotation) != 1 or local(annotation[0]) != 'span' or classes(annotation[0]) != ['g'] or \
@@ -1775,7 +1783,7 @@ def ruby_faults(root, rules, parents):
                 faults.append('a ruby paragraph with the class exw and ruby, or with neither')
             if node.get('lang') != 'jbo' or node.get(XML_LANG) != 'jbo':
                 faults.append('a ruby paragraph without lang and xml:lang jbo')
-            for cls in names + (['g'] if rubies else []):
+            for cls in names + (['b', 'g'] if rubies else []):
                 if cls not in rules:
                     faults.append(f'the class {cls} has no rule')
         if 'exx' in names:
@@ -2852,6 +2860,14 @@ def ruby_self_test():
         else:
             span.text += '\u00a0'
 
+    def unwrapped(root):
+        ruby = first(root, 'ruby')
+        word = ruby[0]
+        ruby.text = word.text
+        for at, child in enumerate(list(word)):
+            ruby.insert(at + 1, child)
+        ruby.remove(word)
+
     def stray_wrapper(root):
         first(root, 'p').append(element('div', None, 'informaltable rfw'))
 
@@ -2867,6 +2883,7 @@ def ruby_self_test():
         ('an example with ruby and a box', kept_box),
         ('a ruby text without its spaces', unspaced),
         ('a ruby text with two spaces at its end', doubled),
+        ('a ruby word outside its span.b', unwrapped),
         ('a wrapper rfw without a box', stray_wrapper),
     ]
     root = ElementTree.fromstring(page)

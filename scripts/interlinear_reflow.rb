@@ -1073,7 +1073,12 @@ module InterlinearReflow
         next
       end
       ruby = paragraph.add_child(make.call('ruby'))
-      base.empty? ? ruby.add_child(text.call("\u00a0")) : base.each { |node| ruby.add_child(node) }
+      # The word stands in span.b, which cannot break across lines, as
+      # the gloss in span.g cannot. Chromium breaks a pair at a space or
+      # hyphen inside it, and the CSS of the ruby element cannot stop
+      # that: Chromium then does not break before the pair at all.
+      word = ruby.add_child(make.call('span', 'b'))
+      base.empty? ? word.add_child(text.call("\u00a0")) : base.each { |node| word.add_child(node) }
       annotation = ruby.add_child(make.call('rt'))
       annotation['lang'] = 'en'
       annotation['xml:lang'] = 'en'

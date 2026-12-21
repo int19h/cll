@@ -106,16 +106,22 @@ done
 python3 - "$tmp/cover.svg" "$TITLE" <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
 import sys
 import xml.etree.ElementTree as ET
-from collections import Counter
 
 root = ET.parse(sys.argv[1]).getroot()
 # The cover names this edition from .env in its <title> element.
 title_element = root.find('{*}title')
 assert title_element is not None and title_element.text == sys.argv[2], (
     None if title_element is None else title_element.text)
-# Pin the cover paints: the green field, the black lower part and logo
-# backdrop, and the logo ring and arrow paints. Any paint change in the
-# cover drawing fails here, however thin the changed stroke is.
+# Check the cover paints by role, not as counts of values: the green field
+# and the black lower part; each logo ring's center with its outer and
+# inner strokes together, including the masked redraws; the black logo
+# backdrop rects and the white mask rects; the white arrows with their gray
+# outline; the Zbalermorna and credits groups in yellow; and the English
+# title group's white fill and black outline (its stroke width follows the
+# title scale, so only its color is checked). Swapping two paints between
+# roles fails here, however thin the changed stroke is. Nothing that
+# depends on the title text (line count, scale, outline width) is pinned.
+parent = {child: node for node in root.iter() for child in node}
 children = list(root)
 assert children[1].get('fill') == '#2b6907', children[1].get('fill')
 assert children[2].get('fill') == '#000000', children[2].get('fill')
@@ -123,16 +129,42 @@ backdrop = [rect.get('fill') for group in root.iter()
             if group.tag.endswith('}g') and group.get('mask')
             for rect in group.findall('{*}rect')]
 assert backdrop == ['#000000'] * 4, backdrop
-fills = Counter(node.get('fill') for node in root.iter() if node.get('fill') is not None)
-assert fills == Counter({'#2b6907': 1, '#000000': 5, '#fff382': 2,
-                         '#ffffff': 12, 'none': 16}), fills
-ring_paints = Counter((node.get('stroke'), node.get('stroke-width'))
-                      for node in root.iter()
-                      if node.tag.endswith(('}circle', '}polygon')))
-assert ring_paints == Counter({('#0939ca', '20'): 4, ('#3b84fd', '13'): 4,
-                                ('#971134', '20'): 4, ('#fc6c92', '13'): 4,
-                                ('#4c4c4c', '4'): 6}), ring_paints
+assert all(rect.get('fill') == '#ffffff'
+           for mask in root.iter() if mask.tag.endswith('}mask')
+           for rect in mask.findall('{*}rect'))
+rings = {}
+for circle in root.iter():
+    if circle.tag.endswith('}circle'):
+        rings.setdefault(circle.get('cx'), set()).add(
+            (circle.get('stroke'), circle.get('stroke-width')))
+assert rings == {'-37.5': {('#971134', '20'), ('#fc6c92', '13')},
+                 '37.5': {('#0939ca', '20'), ('#3b84fd', '13')}}, rings
+polygons = [node for node in root.iter() if node.tag.endswith('}polygon')]
+assert polygons and all(
+    (node.get('fill'), node.get('stroke'), node.get('stroke-width'))
+    == ('#ffffff', '#4c4c4c', '4') for node in polygons), polygons
+for group in root.iter():
+    if group.tag.endswith('}g'):
+        assert group.get('stroke') in (None, '#000000'), group.get('stroke')
+        assert group.get('fill') in (None, '#fff382', '#ffffff'), group.get('fill')
+for text in root.iter():
+    if text.tag.endswith('}text'):
+        assert text.get('fill') in (None, '#ffffff'), text.get('fill')
+def painted_ancestor(node):
+    while node is not None and not (node.tag.endswith('}g') and node.get('fill') is not None):
+        node = parent.get(node)
+    return node
+for text in root.findall('.//{*}text[@font-family="Untitled1"]'):
+    ancestor = painted_ancestor(text)
+    assert ancestor is not None and ancestor.get('fill') == '#fff382'
+    assert ancestor.get('stroke') is None
 groups = [child for child in root if child.tag.endswith('}g')]
+english_group = painted_ancestor(groups[1].findall('.//{*}text')[0])
+assert english_group.get('fill') == '#ffffff', english_group.get('fill')
+assert english_group.get('stroke') == '#000000', english_group.get('stroke')
+assert float(english_group.get('stroke-width')) > 0
+credits_group = painted_ancestor(groups[2].findall('.//{*}text')[0])
+assert credits_group.get('fill') == '#fff382', credits_group.get('fill')
 assert len(groups) == 4, len(groups)
 title, = root.findall('.//{*}text[@font-family="Untitled1"]')
 expected = (
@@ -162,7 +194,6 @@ for spec in "social:1200:1200:1" "social-640:640:640:1" "social-wide:1280:640:2"
   python3 - "$svg" "$mode" "$width" "$height" "$lines" "$TITLE" <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
 import sys
 import xml.etree.ElementTree as ET
-from collections import Counter
 
 path, mode, expected_w, expected_h, expected_lines, expected_title = sys.argv[1:]
 root = ET.parse(path).getroot()
@@ -173,10 +204,14 @@ assert root.get('viewBox') == f'0 0 {expected_w} {expected_h}'
 title_element = root.find('{*}title')
 assert title_element is not None and title_element.text == expected_title, (
     None if title_element is None else title_element.text)
-# Pin every paint of the preview: the green field, the black lower or left
-# part, the black logo backdrop, and the title, ring and arrow paints. Any
-# change of paint only inside the preview drawing fails here, even one
-# thinner than a rendered pixel.
+# Check the preview paints by role, not as counts of values: the green
+# field and the black lower or left part; each logo ring's center with its
+# outer and inner strokes together, including the masked redraws; the
+# black logo backdrop rects and the white mask rects; the white arrows
+# with their gray outline; and the Zbalermorna title group in yellow.
+# Swapping two paints between roles fails here, even one thinner than a
+# rendered pixel.
+parent = {child: node for node in root.iter() for child in node}
 children = list(root)
 assert children[1].get('fill') == '#2b6907', children[1].get('fill')
 assert children[2].get('fill') == '#000000', children[2].get('fill')
@@ -184,14 +219,32 @@ backdrop = [rect.get('fill') for group in root.iter()
             if group.tag.endswith('}g') and group.get('mask')
             for rect in group.findall('{*}rect')]
 assert backdrop == ['#000000'] * 4, backdrop
-fills = Counter(node.get('fill') for node in root.iter() if node.get('fill') is not None)
-assert fills == Counter({'#2b6907': 1, '#000000': 5, '#fff382': 1,
-                         '#ffffff': 10, 'none': 16}), fills
-strokes = Counter((node.get('stroke'), node.get('stroke-width'))
-                  for node in root.iter() if node.get('stroke') is not None)
-assert strokes == Counter({('#0939ca', '20'): 4, ('#3b84fd', '13'): 4,
-                           ('#971134', '20'): 4, ('#fc6c92', '13'): 4,
-                           ('#4c4c4c', '4'): 6}), strokes
+assert all(rect.get('fill') == '#ffffff'
+           for mask in root.iter() if mask.tag.endswith('}mask')
+           for rect in mask.findall('{*}rect'))
+rings = {}
+for circle in root.iter():
+    if circle.tag.endswith('}circle'):
+        rings.setdefault(circle.get('cx'), set()).add(
+            (circle.get('stroke'), circle.get('stroke-width')))
+assert rings == {'-37.5': {('#971134', '20'), ('#fc6c92', '13')},
+                 '37.5': {('#0939ca', '20'), ('#3b84fd', '13')}}, rings
+polygons = [node for node in root.iter() if node.tag.endswith('}polygon')]
+assert polygons and all(
+    (node.get('fill'), node.get('stroke'), node.get('stroke-width'))
+    == ('#ffffff', '#4c4c4c', '4') for node in polygons), polygons
+for group in root.iter():
+    if group.tag.endswith('}g'):
+        assert group.get('stroke') is None, group.get('stroke')
+        assert group.get('fill') in (None, '#fff382'), group.get('fill')
+def painted_ancestor(node):
+    while node is not None and not (node.tag.endswith('}g') and node.get('fill') is not None):
+        node = parent.get(node)
+    return node
+for text in root.findall('.//{*}text[@font-family="Untitled1"]'):
+    ancestor = painted_ancestor(text)
+    assert ancestor is not None and ancestor.get('fill') == '#fff382'
+    assert ancestor.get('stroke') is None
 ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
 assert len(ids) == len(set(ids)), ids
 texts = root.findall('.//{*}text')
@@ -235,12 +288,15 @@ assert root.tag == '{http://www.w3.org/2000/svg}svg'
 assert root.get('width') == '432' and root.get('height') == '600'
 assert root.get('viewBox') == '0 0 1800 2500'
 assert root.findall('.//{*}text') == []
-# Pin the outlined paints, including the three thin logo borders (the red
-# and blue ring outlines and the arrow outline). At 432x600 those borders
-# are thinner than the pixel comparison can see, so compare the paint
-# values themselves.
+# Check the outlined paints by role: each ring (known by the x where its
+# path starts, 19.5 for the left ring and 94.5 for the right) with its
+# outer and inner strokes together, including the masked redraws; the
+# white arrows with their gray outline; and a black outline on the English
+# title. At 432x600 the ring and arrow borders are thinner than the pixel
+# comparison can see, so compare the paint values themselves. Neither the
+# number of title outline paths nor their width is checked: both follow
+# the title text and its scale, so any valid branding passes.
 import re
-from collections import Counter
 
 def paint(value):
     if value is None:
@@ -250,16 +306,24 @@ def paint(value):
         return '#%02x%02x%02x' % tuple(round(float(part) * 255 / 100) for part in match.groups())
     return value.lower()
 
-paints = Counter((paint(node.get('fill')), paint(node.get('stroke')), node.get('stroke-width'))
-                 for node in root.iter()
-                 if node.get('fill') is not None or node.get('stroke') is not None)
-assert paints == Counter({
-    ('#000000', None, None): 5, ('#2b6907', None, None): 1,
-    ('#fff382', None, None): 3, ('#ffffff', '#4c4c4c', '4'): 6,
-    ('#ffffff', None, None): 5, ('none', '#000000', '6.236517'): 4,
-    ('none', '#0939ca', '20'): 4, ('none', '#3b84fd', '13'): 4,
-    ('none', '#971134', '20'): 4, ('none', '#fc6c92', '13'): 4,
-}), paints
+rings = {}
+for node in root.iter():
+    if node.get('stroke-width') in ('20', '13'):
+        start = (node.get('d') or '').split()
+        assert len(start) >= 2, node.get('d')
+        rings.setdefault(start[1], set()).add(
+            (paint(node.get('stroke')), node.get('stroke-width')))
+assert rings == {'19.5': {('#971134', '20'), ('#fc6c92', '13')},
+                 '94.5': {('#0939ca', '20'), ('#3b84fd', '13')}}, rings
+arrows = [node for node in root.iter() if node.get('stroke-width') == '4']
+assert arrows and all(
+    (paint(node.get('fill')), paint(node.get('stroke')))
+    == ('#ffffff', '#4c4c4c') for node in arrows), arrows
+title_outlines = [node for node in root.iter()
+                  if paint(node.get('stroke')) == '#000000']
+assert title_outlines and all(
+    float(node.get('stroke-width')) > 0 for node in title_outlines)
+assert any(paint(node.get('fill')) == '#2b6907' for node in root.iter())
 PYTHON
 
 if [ "$fail" = 0 ]; then

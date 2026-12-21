@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Exercise the real ePub packager with a small book and print-only assets."""
-from collections import Counter
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -86,13 +85,93 @@ class CoverRendering(unittest.TestCase):
         return value.lower()
 
     @classmethod
-    def paint_inventory(cls, svg_bytes):
+    def readme_paint_roles(cls, svg_bytes):
+        """Paints of the outlined README cover by role, for comparison with
+        a fresh render: each ring (known by the x where its path starts,
+        19.5 for the left ring and 94.5 for the right) with its outer and
+        inner strokes together, the arrows, and the English title outline
+        color. The number and width of title outline paths follow the
+        title text and its scale, so they are not part of the comparison."""
         root = ET.fromstring(svg_bytes)
-        return Counter(
-            (cls.normalize_paint(node.get('fill')), cls.normalize_paint(node.get('stroke')),
-             node.get('stroke-width'))
-            for node in root.iter()
-            if node.get('fill') is not None or node.get('stroke') is not None)
+        rings = {}
+        for node in root.iter():
+            if node.get('stroke-width') in ('20', '13'):
+                start = (node.get('d') or '').split()
+                assert len(start) >= 2, node.get('d')
+                rings.setdefault(start[1], set()).add(
+                    (cls.normalize_paint(node.get('stroke')), node.get('stroke-width')))
+        arrows = {(cls.normalize_paint(node.get('fill')),
+                   cls.normalize_paint(node.get('stroke')))
+                  for node in root.iter() if node.get('stroke-width') == '4'}
+        title_outline = {cls.normalize_paint(node.get('stroke'))
+                         for node in root.iter()
+                         if cls.normalize_paint(node.get('stroke')) == '#000000'}
+        return {'rings': rings, 'arrows': arrows, 'title_outline': title_outline,
+                'green': any(cls.normalize_paint(node.get('fill')) == '#2b6907'
+                             for node in root.iter())}
+
+    def assert_generated_paint_roles(self, svg_bytes, cover=False):
+        """Assert the paints of a generated cover or preview by role: the
+        green field and black lower or left part; each ring's center with
+        its outer and inner strokes together, including the masked
+        redraws; the black backdrop and white mask rects; the arrows; the
+        Zbalermorna title group in yellow; and, on the cover, the English
+        title group's white fill and black outline (width not checked, as
+        it follows the title scale) and the credits group in yellow."""
+        root = ET.fromstring(svg_bytes)
+        parent = {child: node for node in root.iter() for child in node}
+
+        def painted_ancestor(node):
+            while node is not None and not (
+                    node.tag.endswith('}g') and node.get('fill') is not None):
+                node = parent.get(node)
+            return node
+
+        children = list(root)
+        self.assertEqual(children[1].get('fill'), '#2b6907')
+        self.assertEqual(children[2].get('fill'), '#000000')
+        backdrop = [rect.get('fill') for group in root.iter()
+                    if group.tag.endswith('}g') and group.get('mask')
+                    for rect in group.findall('{*}rect')]
+        self.assertEqual(backdrop, ['#000000'] * 4)
+        self.assertTrue(all(rect.get('fill') == '#ffffff'
+                            for mask in root.iter() if mask.tag.endswith('}mask')
+                            for rect in mask.findall('{*}rect')))
+        rings = {}
+        for circle in root.iter():
+            if circle.tag.endswith('}circle'):
+                rings.setdefault(circle.get('cx'), set()).add(
+                    (circle.get('stroke'), circle.get('stroke-width')))
+        self.assertEqual(rings, {'-37.5': {('#971134', '20'), ('#fc6c92', '13')},
+                                 '37.5': {('#0939ca', '20'), ('#3b84fd', '13')}})
+        polygons = [node for node in root.iter() if node.tag.endswith('}polygon')]
+        self.assertTrue(polygons)
+        self.assertTrue(all(
+            (node.get('fill'), node.get('stroke'), node.get('stroke-width'))
+            == ('#ffffff', '#4c4c4c', '4') for node in polygons))
+        for group in root.iter():
+            if group.tag.endswith('}g'):
+                self.assertIn(group.get('stroke'),
+                              (None, '#000000') if cover else (None,))
+                self.assertIn(group.get('fill'),
+                              (None, '#fff382', '#ffffff') if cover else (None, '#fff382'))
+        for text in root.iter():
+            if text.tag.endswith('}text'):
+                self.assertIn(text.get('fill'), (None, '#ffffff'))
+        for text in root.findall('.//{*}text[@font-family="Untitled1"]'):
+            ancestor = painted_ancestor(text)
+            self.assertIsNotNone(ancestor)
+            self.assertEqual(ancestor.get('fill'), '#fff382')
+            self.assertIsNone(ancestor.get('stroke'))
+        if cover:
+            groups = [child for child in root if child.tag.endswith('}g')]
+            self.assertEqual(len(groups), 4)
+            english = painted_ancestor(groups[1].findall('.//{*}text')[0])
+            self.assertEqual(english.get('fill'), '#ffffff')
+            self.assertEqual(english.get('stroke'), '#000000')
+            self.assertGreater(float(english.get('stroke-width')), 0)
+            credits = painted_ancestor(groups[2].findall('.//{*}text')[0])
+            self.assertEqual(credits.get('fill'), '#fff382')
 
     @staticmethod
     def green_pixels(image, box):
@@ -386,11 +465,12 @@ class CoverRendering(unittest.TestCase):
 
         fresh_svg = subprocess.check_output(
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
-        # Compare the SVG paint values directly. The pixel comparison below
-        # cannot see the three thin logo borders at 432x600 (recoloring the
-        # red ring outline to its fill passed it), so a paint-only change
-        # must fail here however thin the stroke is.
-        self.assertEqual(self.paint_inventory(svg_bytes), self.paint_inventory(fresh_svg))
+        # Compare the SVG paints by role directly. The pixel comparison
+        # below cannot see the three thin logo borders at 432x600
+        # (recoloring the red ring outline to its fill passed it), so a
+        # paint-only change must fail here however thin the stroke is.
+        self.assertEqual(self.readme_paint_roles(svg_bytes),
+                         self.readme_paint_roles(fresh_svg))
         committed = self.render_png(svg_bytes, env, 432, 600, mode='RGBA')
         fresh = self.render_png(fresh_svg, env, 432, 600, mode='RGBA')
         # 1600 / 1800 * 432 = 384: the cover occupies x < 384, and the right strip is transparent.
@@ -407,6 +487,86 @@ class CoverRendering(unittest.TestCase):
     def test_readme_cover_matches_fresh_render(self):
         committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
         self.assert_readme_cover_matches(committed_svg, self.production_env())
+
+    def test_generated_paint_roles_pass_and_reject_swaps(self):
+        env = self.production_env()
+        cover = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
+        wide = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social-wide'], env=env)
+        self.assert_generated_paint_roles(cover, cover=True)
+        self.assert_generated_paint_roles(wide)
+
+        def mutated(svg, change):
+            root = ET.fromstring(svg)
+            change(root)
+            return ET.tostring(root)
+
+        def swap_ring_outlines(root):
+            for circle in root.iter():
+                if circle.tag.endswith('}circle') and circle.get('stroke-width') == '20':
+                    circle.set('stroke', '#0939ca' if circle.get('cx') == '-37.5' else '#971134')
+
+        def swap_rings(root):
+            swap = {'#971134': '#0939ca', '#0939ca': '#971134',
+                    '#fc6c92': '#3b84fd', '#3b84fd': '#fc6c92'}
+            for circle in root.iter():
+                if circle.tag.endswith('}circle'):
+                    circle.set('stroke', swap[circle.get('stroke')])
+
+        def recolor_title_outline(root):
+            for group in root.iter():
+                if group.tag.endswith('}g') and group.get('stroke') is not None:
+                    group.set('stroke', '#ff0000')
+
+        # The ring-outline swap in the cover and only in the wide preview,
+        # the full ring swap, and the cover title outline recolor each keep
+        # every paint value present, so a count of values cannot see them.
+        for name, svg, is_cover, change in (
+                ('cover ring outlines', cover, True, swap_ring_outlines),
+                ('wide ring outlines', wide, False, swap_ring_outlines),
+                ('wide rings', wide, False, swap_rings),
+                ('cover title outline', cover, True, recolor_title_outline)):
+            with self.subTest(name=name):
+                with self.assertRaises(AssertionError):
+                    self.assert_generated_paint_roles(mutated(svg, change), cover=is_cover)
+
+    def test_shell_check_accepts_other_branding(self):
+        # A different TITLE and an empty SUBTITL are legitimate branding:
+        # after the documented README refresh, the shell check must pass.
+        # Its title outline count and width follow the title, so the check
+        # must not pin them (both titles below changed them before).
+        with tempfile.TemporaryDirectory(prefix='cll-branding-env-') as temporary:
+            scratch = Path(temporary) / 'repo'
+            for name in ('assets/css', 'assets/fonts/linux-libertine',
+                         'assets/fonts/drakono', 'assets/media', 'epub', 'scripts'):
+                shutil.copytree(SOURCE / name, scratch / name)
+            original_lines = (SOURCE / '.env').read_text(encoding='utf-8').splitlines()
+            for title in ('The Modern Lojban Language',
+                          'The Contemporary Lojban Handbook'):
+                with self.subTest(title=title):
+                    lines = []
+                    for line in original_lines:
+                        key = line.partition('=')[0]
+                        if key == 'TITLE':
+                            line = f'TITLE={title}'
+                        elif key == 'SUBTITL':
+                            line = 'SUBTITL=""'
+                        lines.append(line)
+                    if not any(line.startswith('SUBTITL=') for line in lines):
+                        lines.append('SUBTITL=""')
+                    dotenv = scratch / '.env'
+                    dotenv.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+                    env = self.production_env(dotenv=dotenv)
+                    env['FONTCONFIG_FILE'] = str(scratch / 'epub/cover-fonts.conf')
+                    readme = subprocess.check_output(
+                        ['ruby', scratch / 'scripts/epub_branding.rb', 'readme-cover'],
+                        env=env)
+                    (scratch / 'assets/media/readme-cover.svg').write_bytes(readme)
+                    result = subprocess.run(
+                        ['bash', 'scripts/check-edition-branding.sh'],
+                        cwd=scratch, text=True, capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_readme_cover_rejects_thin_border_recolor(self):
         committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()

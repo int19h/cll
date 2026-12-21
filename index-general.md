@@ -1,6 +1,6 @@
 # General Index
 
-The Contemporary Lojban Language · colojban-1.3.7+d63d369 · [Contents](README.md) · [Reading key](README.md#reading-key)
+The Contemporary Lojban Language · colojban-1.3.7+0c3be22 · [Contents](README.md) · [Reading key](README.md#reading-key)
 
 - "`a`" is letteral — [17.10](17.md#section-meho)
 - `$` — [17.13](17.md#section-character-codes)

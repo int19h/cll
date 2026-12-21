@@ -4,7 +4,7 @@ John Woldemar Cowan
 
 revised by the Lojban community
 
-colojban-1.3.7+d63d369 │ 2026-12-20
+colojban-1.3.7+0c3be22 │ 2026-12-21
 
 (not a Logical Language Group publication)
 

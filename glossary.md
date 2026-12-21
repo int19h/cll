@@ -1,6 +1,6 @@
 # Lojban Words Glossary
 
-The Contemporary Lojban Language · colojban-1.3.7+d63d369 · [Contents](README.md) · [Reading key](README.md#reading-key)
+The Contemporary Lojban Language · colojban-1.3.7+0c3be22 · [Contents](README.md) · [Reading key](README.md#reading-key)
 
 All definitions in this glossary are brief and unofficial. Only the published dictionary is a truly official reference for word definitions. These definitions are here simply as a quick reference.
 

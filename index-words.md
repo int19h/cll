@@ -1,6 +1,6 @@
 # Lojban Words Index
 
-The Contemporary Lojban Language · colojban-1.3.7+d63d369 · [Contents](README.md) · [Reading key](README.md#reading-key)
+The Contemporary Lojban Language · colojban-1.3.7+0c3be22 · [Contents](README.md) · [Reading key](README.md#reading-key)
 
 - `.a` — [4.2](04.md#section-cmavo), [14.3](14.md#section-six-types), [14.6](14.md#section-sumti-connection), [14.21](14.md#section-truth-functions-summary), [16.10](16.md#section-connectives), [21.3.10](21.md#ebnf-connectives)
 - `.a'a` — [13.3](13.md#section-propositional-emotions)

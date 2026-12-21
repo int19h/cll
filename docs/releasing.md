@@ -229,6 +229,14 @@ The pipeline reads the draft state before each group of release changes.
 That read does not lock the release.
 After the deployment finishes, publish only with explicit authorization for publication.
 
+After publication, run the Pages deployment again and wait until it finishes:
+
+```sh
+gh workflow run pages.yml --ref pages -R OWNER/REPO
+```
+
+Publication itself starts no deployment. This deploy is what updates the site: the start page, the page of past versions and `/latest/` offer the newly published release only after it. While the release was a draft, they offered the previous published final release, and the draft stayed reachable at its own `/X.Y.Z/` path for the checks above.
+
 After publication, set `VERSION="colojban-<version>+dev"` in `.env` on `main`.
 Update the guidance that names the last release, in this guide and in the "Releases" section of `AGENTS.md`.
 After 1.3.7, for example, `main` moved to `colojban-1.3.7+dev`.

@@ -53,7 +53,9 @@ edition() { # <version> <book text> [no-build]
     git -C "$dir" checkout -q --orphan "edition/$ver"
     git -C "$dir" rm -q -r --cached --ignore-unmatch . >/dev/null
   fi
-  printf 'VERSION="colojban-%s"\n' "$ver" > "$dir/.env"
+  local prefix=colojban
+  if [ "$(printf '%s\n1.5.0\n' "${ver%%-*}" | sort -V | head -n 1)" = "1.5.0" ]; then prefix=cabjbo; fi
+  printf 'VERSION="%s-%s"\n' "$prefix" "$ver" > "$dir/.env"
   printf '%s\n' "$2" > "$dir/book.txt"
   mkdir -p "$dir/scripts"
   if [ "${3:-}" = no-build ]; then
@@ -121,7 +123,7 @@ eq "a row on main: no branch and no tag" "" "$(refs)"
 releases 1.5.0-rc1=draft 1.5.0=draft
 run_md "$(row 1.5.0 html,epub,markdown)" "$(row 1.5.0-rc1 html,markdown)" "$(row 1.3.7 html)"
 eq "first run: success" 0 "$status"
-eq "first run: builds oldest first" "colojban-1.5.0-rc1|colojban-1.5.0" "$(paste -sd'|' "$t/builds")"
+eq "first run: builds oldest first" "cabjbo-1.5.0-rc1|cabjbo-1.5.0" "$(paste -sd'|' "$t/builds")"
 eq "first run: one commit per version, in order" "Markdown edition 1.5.0|Markdown edition 1.5.0-rc1" "$(history)"
 rc1="$(ref refs/tags/markdown/v1.5.0-rc1)"
 final="$(ref refs/tags/markdown/v1.5.0)"
@@ -131,7 +133,7 @@ eq "first run: the prerelease commit is the root" "" "$(git -C "$origin" rev-par
 eq "first run: the edition is at the root of the tree" "01.md README.md assets" \
   "$(git -C "$origin" ls-tree --name-only "$final" | paste -sd' ')"
 eq "first run: the tree holds the build of its version" "final" "$(show "$final:01.md")"
-eq "first run: the README carries the version" "# Book colojban-1.5.0" "$(show "$final:README.md" | head -n 1)"
+eq "first run: the README carries the version" "# Book cabjbo-1.5.0" "$(show "$final:README.md" | head -n 1)"
 eq "first run: the message names the edition commit" 1 \
   "$(git -C "$origin" log -1 --format=%b "$final" | grep -c "from edition/1.5.0 at $(ref refs/heads/edition/1.5.0)")"
 eq "no tag for a version without markdown" "" "$(ref refs/tags/markdown/v1.3.7)"
@@ -243,6 +245,27 @@ eq "older new version: the run fails" 1 "$status"
 eq "older new version: the error names it" 1 \
   "$(grep -c '\[1.4.1\] has no tag markdown/v1.4.1, and the later version 1.5.0 is published' "$t/out")"
 eq "older new version: nothing changes" "$before" "$(refs)"
+
+# --- A wrong edition prefix for the version fails, naming the expected one.
+set_version_env() { # <version> <value>
+  git -C "$t/seed" checkout -q "edition/$1"
+  printf 'VERSION="%s"\n' "$2" > "$t/seed/.env"
+  git -C "$t/seed" add .env
+  git -C "$t/seed" commit -q -m "set VERSION $2"
+  git -C "$t/seed" push -q -f "$origin" "edition/$1"
+}
+releases 1.5.0=draft
+set_version_env 1.5.0 colojban-1.5.0
+run_md "$(row 1.5.0 html,markdown)"
+eq "old prefix on 1.5.0: the run fails" 1 "$status"
+eq "old prefix on 1.5.0: the message names the expected version" 1 \
+  "$(grep -c 'expected cabjbo-1.5.0' "$t/out")"
+releases 1.4.1=draft
+set_version_env 1.4.1 cabjbo-1.4.1
+run_md "$(row 1.4.1 html,markdown)"
+eq "new prefix before 1.5.0: the run fails" 1 "$status"
+eq "new prefix before 1.5.0: the message names the expected version" 1 \
+  "$(grep -c 'expected colojban-1.4.1' "$t/out")"
 
 # --- The checkout of pages has no new files or index changes.
 eq "the checkout of pages stays clean" "" "$(git -C "$t/pages" status --porcelain)"

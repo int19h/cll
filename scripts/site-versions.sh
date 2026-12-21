@@ -88,8 +88,19 @@ site_preview_url() {
   fi
 }
 
+# The edition version prefix: colojban- before 1.5.0, cabjbo- from 1.5.0
+# on. A release candidate follows its base version (1.5.0-rc1 is cabjbo-).
+site_edition_prefix() { # <version>
+  local base="${1%%-*}"
+  if [ "$(printf '%s\n1.5.0\n' "$base" | site_sort_versions | head -n 1)" = "1.5.0" ]; then
+    printf 'cabjbo\n'
+  else
+    printf 'colojban\n'
+  fi
+}
+
 site_edition_version() { # <version> <ref> <commit>
-  local version="$1" ref="$2" commit="$3" value
+  local version="$1" ref="$2" commit="$3" value expected
   # Other refs keep the source tree's development-version resolver.
   case "$ref" in edition/*) ;; *) return 0 ;; esac
   if [ "$ref" != "edition/$version" ]; then
@@ -97,8 +108,9 @@ site_edition_version() { # <version> <ref> <commit>
     return 1
   fi
   value="$(git show "$commit:.env" | sed -n 's/^VERSION=//p' | tr -d '"')" || return 1
-  if [ "$value" != "colojban-$version" ]; then
-    echo "site: $ref .env VERSION='$value'; expected colojban-$version" >&2
+  expected="$(site_edition_prefix "$version")-$version"
+  if [ "$value" != "$expected" ]; then
+    echo "site: $ref .env VERSION='$value'; expected $expected" >&2
     return 1
   fi
   printf '%s\n' "$value"

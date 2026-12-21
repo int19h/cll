@@ -10,6 +10,13 @@
 # final release exists, the generator writes the pages without a /latest/
 # redirect.
 #
+# When the deploy passes its release snapshot (SITE_RELEASES_JSON), only
+# final releases whose GitHub release is published count for the start
+# page, the page of past versions and /latest/. A draft keeps its own
+# /X.Y.Z/ directory for the check before publication but is not offered
+# as the current release. Without a snapshot, every final release counts,
+# as before.
+#
 # The start page's text describes the newest release, and a release that
 # changes what a format offers must update pages/index.html in the same
 # change.
@@ -71,6 +78,32 @@ versions=()
 for v in "${all_versions[@]}"; do
   if ! site_is_prerelease "$v"; then versions+=("$v"); fi
 done
+# With a release snapshot, keep only published final releases. A version
+# whose release is a draft, or that has no release, is not published.
+if [ -n "${SITE_RELEASES_JSON:-}" ] && [ -f "$SITE_RELEASES_JSON" ]; then
+  declare -A published_of
+  while IFS= read -r pub_ver; do
+    [ -n "$pub_ver" ] && published_of["$pub_ver"]=1
+  done < <(python3 - "$SITE_RELEASES_JSON" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+if not isinstance(data, list):
+    sys.exit("SITE_RELEASES_JSON must contain a list of releases")
+for rel in data:
+    tag = rel.get("tag_name") or ""
+    if tag.startswith("v") and rel.get("draft") is not True:
+        print(tag[1:])
+PY
+  )
+  published_versions=()
+  for v in "${versions[@]}"; do
+    if [ -n "${published_of[$v]+x}" ]; then published_versions+=("$v"); fi
+  done
+  versions=("${published_versions[@]}")
+fi
 if [ -z "$latest" ] && [ "${#versions[@]}" -gt 0 ]; then latest="${versions[0]}"; fi
 if [ -n "$latest" ]; then
   if ! site_is_version "$latest" || [ ! -d "$site/$latest" ]; then
@@ -78,6 +111,13 @@ if [ -n "$latest" ]; then
   fi
   if site_is_prerelease "$latest"; then
     echo "latest must be a final release" >&2; exit 1
+  fi
+  if [ -n "${SITE_RELEASES_JSON:-}" ] && [ -f "$SITE_RELEASES_JSON" ]; then
+    is_listed=false
+    for v in "${versions[@]}"; do [ "$v" = "$latest" ] && is_listed=true; done
+    if [ "$is_listed" != true ]; then
+      echo "latest is not a published final release: $latest" >&2; exit 1
+    fi
   fi
 fi
 

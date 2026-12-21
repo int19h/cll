@@ -846,6 +846,38 @@ mkdir -p "$s/1.3.5"
 fails_with "explicit latest cannot select RC when final exists" gen_index "$s" 1.3.6-rc2
 fails_with "explicit latest must exist" gen_index "$s" 9.9
 
+# A newest final release that is still a draft is not offered: the start
+# page, the page of past versions and /latest/ use the previous published
+# final release, while the draft keeps its own version path. After the
+# release is published, all three move to it.
+d="$t/draft-site"; mkdir -p "$d"/{1.3.5,1.3.6,1.3.7}
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$d/1.3.7/index.html"
+printf '%s\n' '[{"tag_name":"v1.3.7","draft":true},{"tag_name":"v1.3.6","draft":false},{"tag_name":"v1.3.5","draft":false},{"tag_name":"site-build-cache","draft":true}]' \
+  > "$t/releases-draft.json"
+SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" >/dev/null
+eq "draft newest: start page shows previous published final" "Version 1.3.6" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).at_css(".release b")&.text' "$d/index.html")"
+eq "draft newest: past versions omit the draft" "1.3.5" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$d/versions/index.html")"
+eq "draft newest: latest points at previous published final" 'url=../1.3.6/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+eq "draft newest: draft keeps its own version path" yes \
+  "$([ -f "$d/1.3.7/index.html" ] && echo yes || echo no)"
+jq '.[0].draft = false' "$t/releases-draft.json" > "$t/releases-published.json"
+SITE_RELEASES_JSON="$t/releases-published.json" gen_index "$d" >/dev/null
+eq "published newest: start page shows it" "Version 1.3.7" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).at_css(".release b")&.text' "$d/index.html")"
+eq "published newest: past versions list the older finals" "1.3.6|1.3.5" \
+  "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("table.versions td.v a").map(&:text).join("|")' "$d/versions/index.html")"
+eq "published newest: latest points at it" 'url=../1.3.7/' \
+  "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+jq '.[1].draft = true | .[2].draft = true' "$t/releases-draft.json" > "$t/releases-none.json"
+SITE_RELEASES_JSON="$t/releases-none.json" gen_index "$d" >/dev/null
+eq "no published final: no latest redirect" no "$([ -e "$d/latest" ] && echo yes || echo no)"
+eq "no published final: start page offers none" 1 \
+  "$(grep -c 'No final releases are available' "$d/index.html")"
+
 # --- Full fixture tests for gen-site-index.sh:
 # 1. Partial-format newest release (1.3.7: html,epub,pdf,pdf-weasyprint;
 #    no Markdown and no extra ePubs, because its row lists neither).

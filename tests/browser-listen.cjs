@@ -437,23 +437,39 @@ async function examples(browser, root, output) {
         }
         return null;
       }, anchored);
+      // Walk the section form's own links from this page (the root
+      // index page, when a build has one, only seeds the walk: some
+      // builds have none). Fetch each page's HTML first and render
+      // only pages that can hold a shape still missing.
       const found = {};
-      const visit = async href => {
+      const seen = new Set();
+      const queue = [url];
+      const seed = await (await fetch(new URL('index.html', root)).catch(() => null))?.text().catch(() => '');
+      for (const [, href] of (seed || '').matchAll(/href="((?:chapter|section)-[^"#]+\.html)/g)) {
+        queue.push(new URL(href, root).href);
+      }
+      queue.push(new URL('go01.html', root).href, new URL('chapter-word-card-test.html', root).href);
+      while (queue.length && Object.keys(found).length < 2 && seen.size < 400) {
+        const href = queue.shift();
+        if (seen.has(href)) continue;
+        seen.add(href);
+        const html = await (await fetch(href)).text().catch(() => '');
+        for (const [, link] of html.matchAll(/href="((?:chapter|section)-[^"#]+\.html)/g)) {
+          const abs = new URL(link, href).href;
+          if (!seen.has(abs)) queue.push(abs);
+        }
+        const wantsBare = !found['bare label'] && html.includes('data-audio');
+        const wantsAnchored = !found['index anchors'] && html.includes('data-audio') && html.includes('indexterm');
+        if (!wantsBare && !wantsAnchored) continue;
         await shapePage.goto(href, {waitUntil: 'load'});
         await frames(shapePage);
-        for (const [shape, anchored] of [['bare label', false], ['index anchors', true]]) {
-          if (!found[shape]) {
-            const label = await findShape(shapePage, anchored);
-            if (label) found[shape] = {label, href};
-          }
+        if (wantsBare) {
+          const label = await findShape(shapePage, false);
+          if (label) found['bare label'] = {label, href};
         }
-      };
-      await visit(url);
-      if (Object.keys(found).length < 2) {
-        const index = await (await fetch(new URL('index.html', root))).text();
-        for (const [, href] of index.matchAll(/href="((?:chapter|section)-[^"#]+\.html)/g)) {
-          await visit(new URL(href, root).href);
-          if (Object.keys(found).length === 2) break;
+        if (wantsAnchored) {
+          const label = await findShape(shapePage, true);
+          if (label) found['index anchors'] = {label, href};
         }
       }
       assert(found['bare label'], 'no recorded example has a bare title label');

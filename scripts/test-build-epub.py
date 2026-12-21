@@ -16,6 +16,7 @@ import zipfile
 
 sys.dont_write_bytecode = True
 
+import branding_paint
 from safe_rmtree import safe_rmtree
 
 SOURCE = Path(__file__).resolve().parent.parent
@@ -73,6 +74,35 @@ class CoverRendering(unittest.TestCase):
             if child.tag.endswith('}g'):
                 root.remove(child)
         return self.render_png(ET.tostring(root), env, width, height)
+
+    SNAPSHOT = SOURCE / 'scripts/branding-paint-snapshot.txt'
+
+    def assert_generated_paint_snapshot(self, svg_bytes, mode):
+        # The one implementation in scripts/branding_paint.py.
+        branding_paint.check_generated(
+            svg_bytes, mode,
+            branding_paint.load_snapshot(self.SNAPSHOT)[mode])
+
+    @staticmethod
+    def green_pixels(image, box, green):
+        return sum(1 for pixel in image.crop(box).getdata()
+                   if all(abs(channel - expected) < 12
+                          for channel, expected in zip(pixel[:3], green)))
+
+    def snapshot_colors(self, mode):
+        """(field, lower) backdrop colors of a mode, taken from the
+        committed snapshot: the fills of its field rect and its lower or
+        left path. No palette constant lives in the tests."""
+        entries = branding_paint.load_snapshot(self.SNAPSHOT)[mode]
+
+        def fill_of(tag):
+            entry = next(e for e in entries if e.startswith(tag + ' '))
+            return dict(pair.split('=', 1) for pair in entry.split()[1:])['fill']
+
+        def rgb(value):
+            return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+
+        return rgb(fill_of('rect')), rgb(fill_of('path')), fill_of('rect')
 
     def ink_bounds(self, image):
         from PIL import Image, ImageChops
@@ -312,11 +342,69 @@ class CoverRendering(unittest.TestCase):
         self.assertLessEqual(abs((ref_boxes[1][1] - ref_boxes[0][1]) - expected_step), 2,
                              (ref_boxes, expected_step))
 
+    def test_cover_and_previews_sample_their_backdrop_colors(self):
+        env = self.production_env()
+        # (mode, width, height, logo block index, which corners are the
+        # field color in TL, TR, BL, BR order; the rest are the lower color)
+        cases = (
+            ('cover', 800, 1250, 3, (True, True, False, False)),
+            ('social', 1200, 1200, 1, (True, True, False, False)),
+            ('social-640', 640, 640, 1, (True, True, False, False)),
+            ('social-wide', 1280, 640, 0, (False, True, False, True)),
+        )
+        for mode, width, height, logo_index, field_corners in cases:
+            with self.subTest(mode=mode):
+                green, black, _ = self.snapshot_colors(mode)
+                corners = tuple(green if field else black
+                                for field in field_corners)
+                svg = subprocess.check_output(
+                    ['ruby', SOURCE / 'scripts/epub_branding.rb', mode], env=env)
+                background = self.background_png(svg, env, width, height)
+                sampled = (background.getpixel((4, 4)), background.getpixel((width - 5, 4)),
+                           background.getpixel((4, height - 5)),
+                           background.getpixel((width - 5, height - 5)))
+                self.assertEqual(sampled, corners)
+                # The logo sits on the lower color, so no field color may
+                # show inside its box. A logo backdrop in the field color
+                # (the default that no caller wants) paints patches there.
+                boxes = self.block_boxes(svg, env, width, height, background)
+                image = self.render_png(svg, env, width, height)
+                self.assertEqual(
+                    self.green_pixels(image, boxes[logo_index], green), 0)
+
+        # The sampling above is not vacuous: painting the square preview's
+        # logo backdrop rects (the rects inside its masked groups) in the
+        # field color puts that color inside the logo box.
+        green, _, green_hex = self.snapshot_colors('social')
+        svg = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social'], env=env)
+        root = ET.fromstring(svg)
+        changed = 0
+        for group in root.iter():
+            if group.tag.endswith('}g') and group.get('mask'):
+                for rect in group.findall('{*}rect'):
+                    rect.set('fill', green_hex)
+                    changed += 1
+        self.assertGreater(changed, 0)
+        mutated = ET.tostring(root)
+        background = self.background_png(mutated, env, 1200, 1200)
+        boxes = self.block_boxes(mutated, env, 1200, 1200, background)
+        image = self.render_png(mutated, env, 1200, 1200)
+        self.assertGreater(self.green_pixels(image, boxes[1], green), 0)
+
     def assert_readme_cover_matches(self, svg_bytes, env):
         from PIL import ImageChops, ImageFilter, ImageStat
 
         fresh_svg = subprocess.check_output(
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
+        # Compare the SVG paints element by element, in order (the one
+        # implementation in scripts/branding_paint.py). The pixel
+        # comparison below cannot see the three thin logo borders at
+        # 432x600 (recoloring the red ring outline to its fill passed it),
+        # so a paint-only change must fail here however thin the stroke
+        # is. Only the outlined English title paths are normalized; their
+        # strokes must all be black.
+        branding_paint.check_readme(svg_bytes, fresh_svg)
         committed = self.render_png(svg_bytes, env, 432, 600, mode='RGBA')
         fresh = self.render_png(fresh_svg, env, 432, 600, mode='RGBA')
         # 1600 / 1800 * 432 = 384: the cover occupies x < 384, and the right strip is transparent.
@@ -333,6 +421,334 @@ class CoverRendering(unittest.TestCase):
     def test_readme_cover_matches_fresh_render(self):
         committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
         self.assert_readme_cover_matches(committed_svg, self.production_env())
+
+    def test_generated_paint_snapshots(self):
+        env = self.production_env()
+        generated = {}
+        for mode in ('cover', 'social', 'social-640', 'social-wide'):
+            generated[mode] = subprocess.check_output(
+                ['ruby', SOURCE / 'scripts/epub_branding.rb', mode], env=env)
+        if os.environ.get('CLL_UPDATE_PAINT_SNAPSHOTS'):
+            lines = ['## Paint snapshot of the generated cover and previews.',
+                     '## Refresh with: CLL_UPDATE_PAINT_SNAPSHOTS=1 '
+                     'python3 scripts/test-build-epub.py '
+                     'CoverRendering.test_generated_paint_snapshots']
+            for mode, svg in generated.items():
+                lines.append(f'# {mode}')
+                lines.extend(branding_paint.generated_entries(svg, mode))
+            self.SNAPSHOT.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            return
+        for mode, svg in generated.items():
+            with self.subTest(mode=mode):
+                self.assert_generated_paint_snapshot(svg, mode)
+
+    def test_paint_snapshot_rejects_paint_changes(self):
+        env = self.production_env()
+        cover = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
+        square = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social'], env=env)
+        wide = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'social-wide'], env=env)
+        for mode, svg in (('cover', cover), ('social', square), ('social-wide', wide)):
+            self.assert_generated_paint_snapshot(svg, mode)
+
+        def mutated(svg, change):
+            root = ET.fromstring(svg)
+            control = ET.tostring(root)
+            change(root)
+            result = ET.tostring(root)
+            assert result != control, 'mutation changed nothing'
+            return result
+
+        def circles(root):
+            return [node for node in root.iter() if node.tag.endswith('}circle')]
+
+        def ring_drawings(scope):
+            """The ring pairs of a scope, one pair set per drawing, by
+            structure: circles grouped by their parent (the base logo and
+            each masked redraw are separate drawings), within each parent
+            grouped by center and ordered outer (wider) then inner.
+            Strokes and widths are read from the file, never named here."""
+            parent = {child: node for node in scope.iter() for child in node}
+            by_parent = {}
+            for circle in scope.iter():
+                if circle.tag.endswith('}circle'):
+                    by_parent.setdefault(parent[circle], []).append(circle)
+            drawings = []
+            for pair_circles in by_parent.values():
+                by_center = {}
+                for circle in pair_circles:
+                    by_center.setdefault(circle.get('cx'), []).append(circle)
+                assert len(by_center) == 2, by_center.keys()
+                pairs = {}
+                for center, pair in by_center.items():
+                    pair.sort(key=lambda c: float(c.get('stroke-width')),
+                              reverse=True)
+                    assert len(pair) == 2, (center, pair)
+                    pairs[center] = pair
+                drawings.append(pairs)
+            assert drawings
+            return drawings
+
+        def swap_ring_outlines(root):
+            for pairs in ring_drawings(root):
+                centers = sorted(pairs, key=float)
+                outer = [pairs[center][0].get('stroke') for center in centers]
+                for center, stroke in zip(centers, reversed(outer)):
+                    pairs[center][0].set('stroke', stroke)
+
+        def swap_rings(root):
+            for pairs in ring_drawings(root):
+                centers = sorted(pairs, key=float)
+                strokes = {center: [c.get('stroke') for c in pairs[center]]
+                           for center in centers}
+                for center, other in zip(centers, reversed(centers)):
+                    for circle, stroke in zip(pairs[center], strokes[other]):
+                        circle.set('stroke', stroke)
+
+        def recolor_title_outline(root):
+            # The replacement is the current outer ring stroke, taken
+            # from the first pair of the first drawing.
+            pairs = ring_drawings(root)[0]
+            new_color = pairs[sorted(pairs, key=float)[0]][0].get('stroke')
+            for group in root.iter():
+                if group.tag.endswith('}g') and group.get('stroke') is not None:
+                    group.set('stroke', new_color)
+
+        def fill_zbale_text(root):
+            # The replacement is the current field color of the file.
+            field = next(node for node in root if node.tag.endswith('}rect'))
+            root.find('.//{*}text[@font-family="Untitled1"]').set(
+                'fill', field.get('fill'))
+
+        def stroke_english_text(root):
+            pairs = ring_drawings(root)[0]
+            new_color = pairs[sorted(pairs, key=float)[0]][0].get('stroke')
+            groups = [child for child in root if child.tag.endswith('}g')]
+            groups[1].find('.//{*}text').set('stroke', new_color)
+
+        def swap_credits_fills(root):
+            groups = [child for child in root if child.tag.endswith('}g')]
+            by, author, _ = groups[2].findall('.//{*}text')
+            by.set('fill', author.get('fill'))
+            del author.attrib['fill']
+
+        def fill_wide_tspan(root):
+            field = next(node for node in root if node.tag.endswith('}rect'))
+            root.find('.//{*}tspan').set('fill', field.get('fill'))
+
+        def blue_plus_blue(root):
+            region = next(node for node in root.iter()
+                          if node.tag.endswith('}g') and node.get('mask'))
+            pairs = ring_drawings(region)[0]
+            centers = sorted(pairs, key=float)
+            strokes = [c.get('stroke') for c in pairs[centers[1]]]
+            for circle, stroke in zip(pairs[centers[0]], strokes):
+                circle.set('stroke', stroke)
+
+        def fill_one_circle(root):
+            field = next(node for node in root if node.tag.endswith('}rect'))
+            circles(root)[0].set('fill', field.get('fill'))
+
+        def filter_wide_logo(root):
+            groups = [child for child in root if child.tag.endswith('}g')]
+            groups[0].set('filter', 'grayscale(1)')
+
+        def filter_square_title_text(root):
+            root.find('.//{*}text[@font-family="Untitled1"]').set(
+                'filter', 'invert(1)')
+
+        def decorate_square_title_text(root):
+            root.find('.//{*}text[@font-family="Untitled1"]').set(
+                'text-decoration', 'line-through')
+
+        def widen_square_title_group(root):
+            pairs = ring_drawings(root)[0]
+            width = pairs[sorted(pairs, key=float)[0]][0].get('stroke-width')
+            for group in root.iter():
+                if group.tag.endswith('}g') and any(
+                        child.tag.endswith('}text') for child in group):
+                    group.set('stroke-width', width)
+                    return
+
+        built = []
+        for name, svg, mode, change in (
+                ('cover ring outlines', cover, 'cover', swap_ring_outlines),
+                ('wide ring outlines', wide, 'social-wide', swap_ring_outlines),
+                ('wide rings', wide, 'social-wide', swap_rings),
+                ('cover title outline', cover, 'cover', recolor_title_outline),
+                ('cover Zbalermorna text fill', cover, 'cover', fill_zbale_text),
+                ('square Zbalermorna text fill', square, 'social', fill_zbale_text),
+                ('cover English text stroke', cover, 'cover', stroke_english_text),
+                ('credits by/author fill swap', cover, 'cover', swap_credits_fills),
+                ('wide tspan fill', wide, 'social-wide', fill_wide_tspan),
+                ('wide masked region blue+blue', wide, 'social-wide', blue_plus_blue),
+                ('wide circle fill', wide, 'social-wide', fill_one_circle),
+                ('wide logo filter', wide, 'social-wide', filter_wide_logo),
+                ('square title text filter', square, 'social', filter_square_title_text),
+                ('square title text decoration', square, 'social', decorate_square_title_text),
+                ('square title group stroke-width', square, 'social', widen_square_title_group)):
+            # Build and verify every mutated SVG first: a failing selector
+            # or an unchanged input must fail this test here, not count as
+            # a rejection inside assertRaises below.
+            built.append((name, mutated(svg, change), mode))
+        self.assertEqual(len(built), 15)
+        for name, changed_svg, mode in built:
+            with self.subTest(name=name):
+                with self.assertRaises(AssertionError):
+                    self.assert_generated_paint_snapshot(changed_svg, mode)
+
+    def test_shell_check_accepts_other_branding(self):
+        # A different TITLE and an empty SUBTITL are legitimate branding:
+        # after the documented README refresh, the shell check must pass.
+        # Its title outline count and width follow the title, so the check
+        # must not pin them (both titles below changed them before).
+        with tempfile.TemporaryDirectory(prefix='cll-branding-env-') as temporary:
+            scratch = Path(temporary) / 'repo'
+            for name in ('assets/css', 'assets/fonts/linux-libertine',
+                         'assets/fonts/drakono', 'assets/media', 'epub', 'scripts'):
+                shutil.copytree(SOURCE / name, scratch / name)
+            original_lines = (SOURCE / '.env').read_text(encoding='utf-8').splitlines()
+            for title in ('The Modern Lojban Language',
+                          'The Contemporary Lojban Handbook'):
+                with self.subTest(title=title):
+                    lines = []
+                    for line in original_lines:
+                        key = line.partition('=')[0]
+                        if key == 'TITLE':
+                            line = f'TITLE={title}'
+                        elif key == 'SUBTITL':
+                            line = 'SUBTITL=""'
+                        lines.append(line)
+                    if not any(line.startswith('SUBTITL=') for line in lines):
+                        lines.append('SUBTITL=""')
+                    dotenv = scratch / '.env'
+                    dotenv.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+                    env = self.production_env(dotenv=dotenv)
+                    env['FONTCONFIG_FILE'] = str(scratch / 'epub/cover-fonts.conf')
+                    readme = subprocess.check_output(
+                        ['ruby', scratch / 'scripts/epub_branding.rb', 'readme-cover'],
+                        env=env)
+                    (scratch / 'assets/media/readme-cover.svg').write_bytes(readme)
+                    result = subprocess.run(
+                        ['bash', 'scripts/check-edition-branding.sh'],
+                        cwd=scratch, text=True, capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def readme_ring_paths(self, root):
+        """The outlined logo ring paths, by structure: stroked paths that
+        are not the English title outlines (by the module's structural
+        identification), grouped in document order. No width or color is
+        named here."""
+        outlines = {id(node) for node in branding_paint._readme_outline_paths(root)}
+        return [node for node in root.iter()
+                if node.tag.endswith('}path') and node.get('stroke') is not None
+                and id(node) not in outlines]
+
+    def test_readme_cover_rejects_thin_border_recolor(self):
+        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        # The first ring pair (the paths sharing one path data, at the
+        # outer and inner widths, redraws included): recolor every outer
+        # stroke to the inner stroke of its own pair. The 432x600 pixel
+        # comparison alone passes this; the paint comparison must reject
+        # it.
+        root = ET.fromstring(committed_svg)
+        control = ET.tostring(root)
+        rings = self.readme_ring_paths(root)
+        first_data = rings[0].get('d')
+        pair = [node for node in rings if node.get('d') == first_data]
+        widths = sorted({float(n.get('stroke-width')) for n in pair},
+                        reverse=True)
+        self.assertEqual(len(widths), 2)
+        inner_stroke = next(n.get('stroke') for n in pair
+                            if float(n.get('stroke-width')) == widths[1])
+        for node in pair:
+            if float(node.get('stroke-width')) == widths[0]:
+                node.set('stroke', inner_stroke)
+        recolored = ET.tostring(root)
+        self.assertNotEqual(recolored, control)
+        with self.assertRaises(AssertionError):
+            self.assert_readme_cover_matches(recolored, self.production_env())
+
+    def test_readme_cover_rejects_filter_and_outline_opacity(self):
+        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        for name, change in (
+                ('filter on a ring border',
+                 lambda root: self.readme_ring_paths(root)[0].set(
+                     'filter', 'grayscale(1)')),
+                ('opacity on a title outline',
+                 lambda root: branding_paint._readme_outline_paths(root)[0].set(
+                     'opacity', '0.95'))):
+            with self.subTest(name=name):
+                root = ET.fromstring(committed_svg)
+                control = ET.tostring(root)
+                change(root)
+                mutated = ET.tostring(root)
+                self.assertNotEqual(mutated, control)
+                with self.assertRaises(AssertionError):
+                    self.assert_readme_cover_matches(
+                        mutated, self.production_env())
+
+    def test_design_change_needs_only_data_refresh(self):
+        # A deliberate design change to both ring outer widths (each
+        # widened by one, derived from the current file): with the
+        # snapshot refreshed from the changed drawing (the documented
+        # one-liner) and the README regenerated from it, the comparisons
+        # pass with no code change. Before the refresh, the changed
+        # drawing fails against the committed snapshot.
+        env = self.production_env()
+        cover = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
+        root = ET.fromstring(cover)
+        control = ET.tostring(root)
+        by_center = {}
+        for circle in root.iter():
+            if circle.tag.endswith('}circle'):
+                by_center.setdefault(circle.get('cx'), []).append(circle)
+        new_width = None
+        for pair in by_center.values():
+            pair.sort(key=lambda c: float(c.get('stroke-width')), reverse=True)
+            new_width = '%g' % (float(pair[0].get('stroke-width')) + 1)
+            pair[0].set('stroke-width', new_width)
+        changed_cover = ET.tostring(root)
+        self.assertNotEqual(changed_cover, control)
+        expected = branding_paint.load_snapshot(self.SNAPSHOT)['cover']
+        with self.assertRaises(AssertionError):
+            branding_paint.check_generated(changed_cover, 'cover', expected)
+        refreshed = branding_paint.generated_entries(changed_cover, 'cover')
+        branding_paint.check_generated(changed_cover, 'cover', refreshed)
+
+        def widen(data):
+            document = ET.fromstring(data)
+            outer = max(float(node.get('stroke-width'))
+                        for node in self.readme_ring_paths(document))
+            for node in self.readme_ring_paths(document):
+                if float(node.get('stroke-width')) == outer:
+                    node.set('stroke-width', '%g' % (outer + 1))
+            return ET.tostring(document)
+
+        committed = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        fresh = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
+        self.assertEqual(new_width, '%g' % (
+            max(float(n.get('stroke-width'))
+                for n in self.readme_ring_paths(ET.fromstring(committed))) + 1))
+        branding_paint.check_readme(widen(committed), widen(fresh))
+
+    def test_readme_cover_rejects_stroke_width_change(self):
+        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        # The first ring path, narrowed by one from its current width.
+        # The path must stay in the element-by-element comparison at its
+        # real width.
+        root = ET.fromstring(committed_svg)
+        control = ET.tostring(root)
+        first = self.readme_ring_paths(root)[0]
+        first.set('stroke-width', '%g' % (float(first.get('stroke-width')) - 1))
+        narrowed = ET.tostring(root)
+        self.assertNotEqual(narrowed, control)
+        with self.assertRaises(AssertionError):
+            self.assert_readme_cover_matches(narrowed, self.production_env())
 
     def test_readme_cover_rejects_stale_branding_and_accepts_refresh(self):
         original_lines = (SOURCE / '.env').read_text(encoding='utf-8').splitlines()

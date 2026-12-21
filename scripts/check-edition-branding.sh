@@ -103,11 +103,22 @@ done
 
 # Pin the code points of the fixed Zbalermorna cover title (Untitled1 is Drakono),
 # and check the baselines and font sizes of the multi-line cover blocks.
-python3 - "$tmp/cover.svg" <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
+python3 - "$tmp/cover.svg" "$TITLE" scripts/branding-paint-snapshot.txt <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
 import sys
 import xml.etree.ElementTree as ET
 
 root = ET.parse(sys.argv[1]).getroot()
+# The cover names this edition from .env in its <title> element.
+title_element = root.find('{*}title')
+assert title_element is not None and title_element.text == sys.argv[2], (
+    None if title_element is None else title_element.text)
+# Compare every paint with the committed snapshot, by the one rule in
+# scripts/branding_paint.py (see docs/checks.md).
+sys.path.insert(0, 'scripts')
+import branding_paint
+branding_paint.check_generated(
+    open(sys.argv[1], 'rb').read(), 'cover',
+    branding_paint.load_snapshot(sys.argv[3])['cover'])
 groups = [child for child in root if child.tag.endswith('}g')]
 assert len(groups) == 4, len(groups)
 title, = root.findall('.//{*}text[@font-family="Untitled1"]')
@@ -135,15 +146,26 @@ for spec in "social:1200:1200:1" "social-640:640:640:1" "social-wide:1280:640:2"
   ruby scripts/epub_branding.rb "$mode" >"$svg"
   python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$svg" ||
     bad "the generated $mode preview is not well-formed XML"
-  python3 - "$svg" "$mode" "$width" "$height" "$lines" <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
+  python3 - "$svg" "$mode" "$width" "$height" "$lines" "$TITLE" scripts/branding-paint-snapshot.txt <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
 import sys
 import xml.etree.ElementTree as ET
 
-path, mode, expected_w, expected_h, expected_lines = sys.argv[1:]
+path, mode, expected_w, expected_h, expected_lines, expected_title, snapshot_path = sys.argv[1:]
 root = ET.parse(path).getroot()
 assert root.tag == '{http://www.w3.org/2000/svg}svg'
 assert root.get('width') == expected_w and root.get('height') == expected_h
 assert root.get('viewBox') == f'0 0 {expected_w} {expected_h}'
+# The preview names this edition from .env in its <title> element.
+title_element = root.find('{*}title')
+assert title_element is not None and title_element.text == expected_title, (
+    None if title_element is None else title_element.text)
+# Compare every paint with the committed snapshot, by the one rule in
+# scripts/branding_paint.py (see docs/checks.md).
+sys.path.insert(0, 'scripts')
+import branding_paint
+branding_paint.check_generated(
+    open(path, 'rb').read(), mode,
+    branding_paint.load_snapshot(snapshot_path)[mode])
 ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
 assert len(ids) == len(set(ids)), ids
 texts = root.findall('.//{*}text')
@@ -171,10 +193,12 @@ PYTHON
 done
 
 # 7. The committed README cover is well-formed outlined SVG with its transparent right strip.
+ruby scripts/epub_branding.rb readme-cover >"$tmp/readme-cover.svg"
 python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' assets/media/readme-cover.svg ||
   bad "assets/media/readme-cover.svg is not well-formed XML"
-python3 - assets/media/readme-cover.svg <<'PYTHON' || bad "assets/media/readme-cover.svg is not an outlined 432x600 README cover"
+python3 - assets/media/readme-cover.svg "$tmp/readme-cover.svg" <<'PYTHON' || bad "assets/media/readme-cover.svg is not an outlined 432x600 README cover"
 import pathlib
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -187,6 +211,12 @@ assert root.tag == '{http://www.w3.org/2000/svg}svg'
 assert root.get('width') == '432' and root.get('height') == '600'
 assert root.get('viewBox') == '0 0 1800 2500'
 assert root.findall('.//{*}text') == []
+# Compare the committed cover with the fresh render element by element,
+# by the one rule in scripts/branding_paint.py (see docs/checks.md).
+sys.path.insert(0, 'scripts')
+import branding_paint
+branding_paint.check_readme(
+    path.read_bytes(), pathlib.Path(sys.argv[2]).read_bytes())
 PYTHON
 
 if [ "$fail" = 0 ]; then

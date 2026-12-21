@@ -112,53 +112,14 @@ root = ET.parse(sys.argv[1]).getroot()
 title_element = root.find('{*}title')
 assert title_element is not None and title_element.text == sys.argv[2], (
     None if title_element is None else title_element.text)
-# Compare the paints of the whole tree, in document order, with the
-# committed snapshot in scripts/branding-paint-snapshot.txt: one entry per
-# element, with its tag and every paint attribute (see PAINT_ATTRS in
-# scripts/test-build-epub.py for the list). Only the title groups are
-# normalized: their text content, positions, transforms, line and span
-# counts, and the English group's stroke width (which follows the title
-# scale) are not recorded, so a change of TITLE or SUBTITL needs no
-# snapshot change. Title text and tspan elements must carry no paint
-# attribute of their own, except the author credit (the second credits
-# text), which must keep its white fill exactly there. Any other paint
-# change, however thin, makes the ordered entries differ.
-PAINT_ATTRS = (
-    'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity',
-    'stroke-width', 'stroke-linecap', 'stroke-linejoin',
-    'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
-    'paint-order', 'opacity', 'display', 'visibility', 'color',
-    'clip-path', 'clip-rule', 'mask', 'style', 'flood-color',
-    'flood-opacity', 'stop-color', 'stop-opacity', 'lighting-color',
-    'color-interpolation', 'color-interpolation-filters',
-    'shape-rendering', 'marker', 'marker-start', 'marker-mid', 'marker-end',
-)
+# Compare every paint with the committed snapshot, by the one rule in
+# scripts/branding_paint.py (see docs/checks.md).
+sys.path.insert(0, 'scripts')
+import branding_paint
+branding_paint.check_generated(
+    open(sys.argv[1], 'rb').read(), 'cover',
+    branding_paint.load_snapshot(sys.argv[3])['cover'])
 groups = [child for child in root if child.tag.endswith('}g')]
-credits = groups[2].findall('.//{*}text')
-assert len(credits) == 3, len(credits)
-author = credits[1]
-for node in root.iter():
-    if node.tag.rsplit('}', 1)[-1] in ('text', 'tspan'):
-        paints = {name: node.get(name) for name in PAINT_ATTRS if node.get(name) is not None}
-        assert paints == ({'fill': '#ffffff'} if node is author else {}), paints
-entries = []
-for node in root.iter():
-    tag = node.tag.rsplit('}', 1)[-1]
-    if tag in ('text', 'tspan'):
-        continue
-    title_group = tag == 'g' and any(child.tag.endswith('}text') for child in node)
-    attrs = [f'{name}={node.get(name)}' for name in PAINT_ATTRS
-             if node.get(name) is not None
-             and not (title_group and name == 'stroke-width')]
-    entries.append(' '.join([tag, *attrs]))
-sections, current = {}, None
-for line in open(sys.argv[3], encoding='utf-8').read().splitlines():
-    if line.startswith('# ') and not line.startswith('##'):
-        current = line[2:].strip()
-        sections[current] = []
-    elif current is not None and line and not line.startswith('#'):
-        sections[current].append(line)
-assert entries == sections['cover'], 'cover paint snapshot differs'
 assert len(groups) == 4, len(groups)
 title, = root.findall('.//{*}text[@font-family="Untitled1"]')
 expected = (
@@ -198,42 +159,13 @@ assert root.get('viewBox') == f'0 0 {expected_w} {expected_h}'
 title_element = root.find('{*}title')
 assert title_element is not None and title_element.text == expected_title, (
     None if title_element is None else title_element.text)
-# Compare the paints of the whole tree, in document order, with the
-# committed snapshot (same rule as the cover; see PAINT_ATTRS in
-# scripts/test-build-epub.py). The title group is normalized as there,
-# and its text and tspan elements must carry no paint of their own.
-PAINT_ATTRS = (
-    'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity',
-    'stroke-width', 'stroke-linecap', 'stroke-linejoin',
-    'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
-    'paint-order', 'opacity', 'display', 'visibility', 'color',
-    'clip-path', 'clip-rule', 'mask', 'style', 'flood-color',
-    'flood-opacity', 'stop-color', 'stop-opacity', 'lighting-color',
-    'color-interpolation', 'color-interpolation-filters',
-    'shape-rendering', 'marker', 'marker-start', 'marker-mid', 'marker-end',
-)
-for node in root.iter():
-    if node.tag.rsplit('}', 1)[-1] in ('text', 'tspan'):
-        paints = {name: node.get(name) for name in PAINT_ATTRS if node.get(name) is not None}
-        assert paints == {}, paints
-entries = []
-for node in root.iter():
-    tag = node.tag.rsplit('}', 1)[-1]
-    if tag in ('text', 'tspan'):
-        continue
-    title_group = tag == 'g' and any(child.tag.endswith('}text') for child in node)
-    attrs = [f'{name}={node.get(name)}' for name in PAINT_ATTRS
-             if node.get(name) is not None
-             and not (title_group and name == 'stroke-width')]
-    entries.append(' '.join([tag, *attrs]))
-sections, current = {}, None
-for line in open(snapshot_path, encoding='utf-8').read().splitlines():
-    if line.startswith('# ') and not line.startswith('##'):
-        current = line[2:].strip()
-        sections[current] = []
-    elif current is not None and line and not line.startswith('#'):
-        sections[current].append(line)
-assert entries == sections[mode], f'{mode} paint snapshot differs'
+# Compare every paint with the committed snapshot, by the one rule in
+# scripts/branding_paint.py (see docs/checks.md).
+sys.path.insert(0, 'scripts')
+import branding_paint
+branding_paint.check_generated(
+    open(path, 'rb').read(), mode,
+    branding_paint.load_snapshot(snapshot_path)[mode])
 ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
 assert len(ids) == len(set(ids)), ids
 texts = root.findall('.//{*}text')
@@ -280,51 +212,11 @@ assert root.get('width') == '432' and root.get('height') == '600'
 assert root.get('viewBox') == '0 0 1800 2500'
 assert root.findall('.//{*}text') == []
 # Compare the committed cover with the fresh render element by element,
-# in document order, with every paint attribute (the PAINT_ATTRS list of
-# the generated snapshot), including repeated paths and their widths. At
-# 432x600 the ring and arrow borders are thinner than a pixel comparison
-# can see, so a paint change must fail here. Only the outlined English
-# title paths (an unfilled stroked path whose width is not a logo width)
-# are normalized: their count, data and width follow the branding, but
-# every one of their strokes must be black.
-PAINT_ATTRS = (
-    'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity',
-    'stroke-width', 'stroke-linecap', 'stroke-linejoin',
-    'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
-    'paint-order', 'opacity', 'display', 'visibility', 'color',
-    'clip-path', 'clip-rule', 'mask', 'style', 'flood-color',
-    'flood-opacity', 'stop-color', 'stop-opacity', 'lighting-color',
-    'color-interpolation', 'color-interpolation-filters',
-    'shape-rendering', 'marker', 'marker-start', 'marker-mid', 'marker-end',
-)
-
-def paint(value):
-    if value is None:
-        return None
-    match = re.fullmatch(r'rgb\(\s*([\d.]+)%,\s*([\d.]+)%,\s*([\d.]+)%\s*\)', value.strip())
-    if match:
-        return '#%02x%02x%02x' % tuple(round(float(part) * 255 / 100) for part in match.groups())
-    return value.lower()
-
-def entries(document):
-    found, title_strokes = [], []
-    for node in document.iter():
-        tag = node.tag.rsplit('}', 1)[-1]
-        if (tag == 'path' and node.get('fill') == 'none'
-                and node.get('stroke') is not None
-                and node.get('stroke-width') not in ('20', '13', '4')):
-            title_strokes.append(paint(node.get('stroke')))
-            continue
-        attrs = [f'{name}={paint(node.get(name))}' for name in PAINT_ATTRS
-                 if node.get(name) is not None]
-        found.append(' '.join([tag, *attrs]))
-    return found, title_strokes
-
-committed, committed_title = entries(root)
-fresh, fresh_title = entries(ET.parse(sys.argv[2]).getroot())
-assert committed == fresh, 'README cover paints differ from a fresh render'
-assert committed_title and fresh_title
-assert set(committed_title) == {'#000000'} and set(fresh_title) == {'#000000'}
+# by the one rule in scripts/branding_paint.py (see docs/checks.md).
+sys.path.insert(0, 'scripts')
+import branding_paint
+branding_paint.check_readme(
+    path.read_bytes(), pathlib.Path(sys.argv[2]).read_bytes())
 PYTHON
 
 if [ "$fail" = 0 ]; then

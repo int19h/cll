@@ -5,7 +5,6 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import struct
 import subprocess
@@ -17,6 +16,7 @@ import zipfile
 
 sys.dont_write_bytecode = True
 
+import branding_paint
 from safe_rmtree import safe_rmtree
 
 SOURCE = Path(__file__).resolve().parent.parent
@@ -75,106 +75,13 @@ class CoverRendering(unittest.TestCase):
                 root.remove(child)
         return self.render_png(ET.tostring(root), env, width, height)
 
-    @staticmethod
-    def normalize_paint(value):
-        if value is None:
-            return None
-        match = re.fullmatch(r'rgb\(\s*([\d.]+)%,\s*([\d.]+)%,\s*([\d.]+)%\s*\)', value.strip())
-        if match:
-            return '#%02x%02x%02x' % tuple(round(float(part) * 255 / 100) for part in match.groups())
-        return value.lower()
-
-    # Every SVG presentation attribute that can change paint (SVG 1.1
-    # appendix of presentation attributes, plus rendering hints).
-    PAINT_ATTRS = (
-        'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity',
-        'stroke-width', 'stroke-linecap', 'stroke-linejoin',
-        'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
-        'paint-order', 'opacity', 'display', 'visibility', 'color',
-        'clip-path', 'clip-rule', 'mask', 'style', 'flood-color',
-        'flood-opacity', 'stop-color', 'stop-opacity', 'lighting-color',
-        'color-interpolation', 'color-interpolation-filters',
-        'shape-rendering', 'marker', 'marker-start', 'marker-mid',
-        'marker-end',
-    )
     SNAPSHOT = SOURCE / 'scripts/branding-paint-snapshot.txt'
 
-    @classmethod
-    def paint_snapshot(cls, svg_bytes, cover=False):
-        """One entry per element, in document order: the tag and every
-        paint attribute. Text and tspan elements get no entry; instead the
-        caller checks they carry no paint of their own. Inside a group
-        that directly holds text (a title group), the stroke width follows
-        the title scale and is left out. Text content, positions,
-        transforms, path data, and the number of title lines and spans
-        are never recorded, so a branding change leaves this unchanged."""
-        root = ET.fromstring(svg_bytes)
-        entries = []
-        for node in root.iter():
-            tag = node.tag.rsplit('}', 1)[-1]
-            if tag in ('text', 'tspan'):
-                continue
-            title_group = tag == 'g' and any(
-                child.tag.endswith('}text') for child in node)
-            attrs = [f'{name}={node.get(name)}' for name in cls.PAINT_ATTRS
-                     if node.get(name) is not None
-                     and not (title_group and name == 'stroke-width')]
-            entries.append(' '.join([tag, *attrs]))
-        return entries
-
-    @classmethod
-    def expected_snapshots(cls):
-        sections, current = {}, None
-        for line in cls.SNAPSHOT.read_text(encoding='utf-8').splitlines():
-            if line.startswith('# ') and not line.startswith('##'):
-                current = line[2:].strip()
-                sections[current] = []
-            elif current is not None and line and not line.startswith('#'):
-                sections[current].append(line)
-        return sections
-
     def assert_generated_paint_snapshot(self, svg_bytes, mode):
-        cover = mode == 'cover'
-        root = ET.fromstring(svg_bytes)
-        # Title children carry no paint attribute of their own, except the
-        # author credit (the second credits text on the cover), which must
-        # keep its white fill exactly there.
-        author = None
-        if cover:
-            groups = [child for child in root if child.tag.endswith('}g')]
-            credits = groups[2].findall('.//{*}text')
-            self.assertEqual(len(credits), 3)
-            author = credits[1]
-        for node in root.iter():
-            if node.tag.rsplit('}', 1)[-1] in ('text', 'tspan'):
-                paints = {name: node.get(name) for name in self.PAINT_ATTRS
-                          if node.get(name) is not None}
-                self.assertEqual(paints, {'fill': '#ffffff'} if node is author else {},
-                                 (mode, paints))
-        self.assertEqual(self.paint_snapshot(svg_bytes, cover),
-                         self.expected_snapshots()[mode], mode)
-
-    @classmethod
-    def readme_paint_entries(cls, svg_bytes):
-        """One entry per element of the outlined README cover, in document
-        order: the tag and every paint attribute (values normalized from
-        rgb() percentages to hex). The outlined English title paths (an
-        unfilled stroked path whose width is not a logo width) get no
-        entry: their count, data and width follow the branding. Their
-        strokes are returned separately and must all be black."""
-        root = ET.fromstring(svg_bytes)
-        entries, title_strokes = [], []
-        for node in root.iter():
-            tag = node.tag.rsplit('}', 1)[-1]
-            if (tag == 'path' and node.get('fill') == 'none'
-                    and node.get('stroke') is not None
-                    and node.get('stroke-width') not in ('20', '13', '4')):
-                title_strokes.append(cls.normalize_paint(node.get('stroke')))
-                continue
-            attrs = [f'{name}={cls.normalize_paint(node.get(name))}'
-                     for name in cls.PAINT_ATTRS if node.get(name) is not None]
-            entries.append(' '.join([tag, *attrs]))
-        return entries, title_strokes
+        # The one implementation in scripts/branding_paint.py.
+        branding_paint.check_generated(
+            svg_bytes, mode,
+            branding_paint.load_snapshot(self.SNAPSHOT)[mode])
 
     @staticmethod
     def green_pixels(image, box):
@@ -468,18 +375,14 @@ class CoverRendering(unittest.TestCase):
 
         fresh_svg = subprocess.check_output(
             ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
-        # Compare the SVG paints element by element, in order. The pixel
+        # Compare the SVG paints element by element, in order (the one
+        # implementation in scripts/branding_paint.py). The pixel
         # comparison below cannot see the three thin logo borders at
         # 432x600 (recoloring the red ring outline to its fill passed it),
         # so a paint-only change must fail here however thin the stroke
-        # is. Only the outlined English title paths are normalized (see
-        # readme_paint_entries); their strokes must all be black.
-        committed_entries, committed_title = self.readme_paint_entries(svg_bytes)
-        fresh_entries, fresh_title = self.readme_paint_entries(fresh_svg)
-        self.assertEqual(committed_entries, fresh_entries)
-        self.assertTrue(committed_title and fresh_title)
-        self.assertEqual(set(committed_title), {'#000000'})
-        self.assertEqual(set(fresh_title), {'#000000'})
+        # is. Only the outlined English title paths are normalized; their
+        # strokes must all be black.
+        branding_paint.check_readme(svg_bytes, fresh_svg)
         committed = self.render_png(svg_bytes, env, 432, 600, mode='RGBA')
         fresh = self.render_png(fresh_svg, env, 432, 600, mode='RGBA')
         # 1600 / 1800 * 432 = 384: the cover occupies x < 384, and the right strip is transparent.
@@ -510,7 +413,7 @@ class CoverRendering(unittest.TestCase):
                      'CoverRendering.test_generated_paint_snapshots']
             for mode, svg in generated.items():
                 lines.append(f'# {mode}')
-                lines.extend(self.paint_snapshot(svg, cover=mode == 'cover'))
+                lines.extend(branding_paint.generated_entries(svg, mode))
             self.SNAPSHOT.write_text('\n'.join(lines) + '\n', encoding='utf-8')
             return
         for mode, svg in generated.items():
@@ -579,6 +482,25 @@ class CoverRendering(unittest.TestCase):
         def fill_one_circle(root):
             circles(root)[0].set('fill', '#000000')
 
+        def filter_wide_logo(root):
+            groups = [child for child in root if child.tag.endswith('}g')]
+            groups[0].set('filter', 'grayscale(1)')
+
+        def filter_square_title_text(root):
+            root.find('.//{*}text[@font-family="Untitled1"]').set(
+                'filter', 'invert(1)')
+
+        def decorate_square_title_text(root):
+            root.find('.//{*}text[@font-family="Untitled1"]').set(
+                'text-decoration', 'line-through')
+
+        def widen_square_title_group(root):
+            for group in root.iter():
+                if group.tag.endswith('}g') and any(
+                        child.tag.endswith('}text') for child in group):
+                    group.set('stroke-width', '9')
+                    return
+
         for name, svg, mode, change in (
                 ('cover ring outlines', cover, 'cover', swap_ring_outlines),
                 ('wide ring outlines', wide, 'social-wide', swap_ring_outlines),
@@ -590,7 +512,11 @@ class CoverRendering(unittest.TestCase):
                 ('credits by/author fill swap', cover, 'cover', swap_credits_fills),
                 ('wide tspan fill', wide, 'social-wide', fill_wide_tspan),
                 ('wide masked region blue+blue', wide, 'social-wide', blue_plus_blue),
-                ('wide circle fill', wide, 'social-wide', fill_one_circle)):
+                ('wide circle fill', wide, 'social-wide', fill_one_circle),
+                ('wide logo filter', wide, 'social-wide', filter_wide_logo),
+                ('square title text filter', square, 'social', filter_square_title_text),
+                ('square title text decoration', square, 'social', decorate_square_title_text),
+                ('square title group stroke-width', square, 'social', widen_square_title_group)):
             with self.subTest(name=name):
                 with self.assertRaises(AssertionError):
                     self.assert_generated_paint_snapshot(mutated(svg, change), mode)
@@ -644,6 +570,48 @@ class CoverRendering(unittest.TestCase):
         self.assertNotEqual(recolored, committed_svg)
         with self.assertRaises(AssertionError):
             self.assert_readme_cover_matches(recolored, self.production_env())
+
+    def test_readme_cover_rejects_filter_and_outline_opacity(self):
+        committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        cases = (
+            # A filter on the first thin ring border path.
+            committed_svg.replace(
+                b'stroke-width="20"', b'filter="grayscale(1)" stroke-width="20"', 1),
+            # An opacity on the first outlined English title path: only
+            # its count, data and width may follow the branding.
+            committed_svg.replace(
+                b'stroke-width="6.236517"',
+                b'opacity="0.95" stroke-width="6.236517"', 1),
+        )
+        for mutated in cases:
+            self.assertNotEqual(mutated, committed_svg)
+            with self.assertRaises(AssertionError):
+                self.assert_readme_cover_matches(mutated, self.production_env())
+
+    def test_design_change_needs_only_data_refresh(self):
+        # Both ring outer widths 20 -> 21 is a deliberate design change:
+        # with the snapshot refreshed from the changed drawing (the
+        # documented one-liner) and the README regenerated from it, the
+        # comparisons pass with no code change. Before the refresh, the
+        # changed drawing fails against the committed snapshot.
+        env = self.production_env()
+        cover = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'cover'], env=env)
+        root = ET.fromstring(cover)
+        for circle in root.iter():
+            if circle.tag.endswith('}circle') and circle.get('stroke-width') == '20':
+                circle.set('stroke-width', '21')
+        changed_cover = ET.tostring(root)
+        expected = branding_paint.load_snapshot(self.SNAPSHOT)['cover']
+        with self.assertRaises(AssertionError):
+            branding_paint.check_generated(changed_cover, 'cover', expected)
+        refreshed = branding_paint.generated_entries(changed_cover, 'cover')
+        branding_paint.check_generated(changed_cover, 'cover', refreshed)
+        committed = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()
+        fresh = subprocess.check_output(
+            ['ruby', SOURCE / 'scripts/epub_branding.rb', 'readme-cover'], env=env)
+        widen = lambda data: data.replace(b'stroke-width="20"', b'stroke-width="21"')
+        branding_paint.check_readme(widen(committed), widen(fresh))
 
     def test_readme_cover_rejects_stroke_width_change(self):
         committed_svg = (SOURCE / 'assets/media/readme-cover.svg').read_bytes()

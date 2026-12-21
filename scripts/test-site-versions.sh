@@ -1240,6 +1240,31 @@ end
 RUBY
 then echo "ok   consumer preview is in every head in both forms"; else
   echo "FAIL consumer preview is in every head in both forms"; fails=$((fails + 1)); fi
+# An explicit image URL takes the override branch of site_preview_url:
+# feed that derivation through generation on a fresh fixture too.
+derive ogcustom '' '' 'https://img.example.org/p.png' > "$t/consumer-img.env"
+consumer_img="$t/consumer-img-site"
+mkdir -p "$consumer_img/1.0/xhtml_section_chunks" "$consumer_img/1.0/xhtml_no_chunks"
+for f in index.html xhtml_section_chunks/index.html xhtml_no_chunks/index.html; do
+  printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+    > "$consumer_img/1.0/$f"
+done
+( set -a; . "$t/consumer-img.env"; set +a; GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
+  SITE_VERSIONS_TSV="$fx/full/versions.tsv" SITE_GIT_DIR="$fx/tags.git" \
+  bash "$here/gen-site-index.sh" "$consumer_img" 1.0 >/dev/null )
+if ruby -rnokogiri - "$consumer_img/1.0" 'https://img.example.org/p.png' <<'RUBY'
+dir, expected = ARGV
+%w[index.html xhtml_section_chunks/index.html xhtml_no_chunks/index.html].each do |rel|
+  path = File.join(dir, rel)
+  doc = Nokogiri::HTML5(File.read(path))
+  images = doc.css('meta[property="og:image"]')
+  raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: og:image is not in the head" unless images.first.parent == doc.at_css('head')
+  raise "#{path}: wrong og:image" unless images.first['content'] == expected
+end
+RUBY
+then echo "ok   consumer explicit image is in every head in both forms"; else
+  echo "FAIL consumer explicit image is in every head in both forms"; fails=$((fails + 1)); fi
 derive ognone '' '' 'none' > "$t/consumer-off.env"
 consumer_off="$t/consumer-off-site"
 mkdir -p "$consumer_off/1.0/xhtml_no_chunks" "$consumer_off/1.0/xhtml_section_chunks"

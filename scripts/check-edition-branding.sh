@@ -103,7 +103,7 @@ done
 
 # Pin the code points of the fixed Zbalermorna cover title (Untitled1 is Drakono),
 # and check the baselines and font sizes of the multi-line cover blocks.
-python3 - "$tmp/cover.svg" "$TITLE" <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
+python3 - "$tmp/cover.svg" "$TITLE" scripts/branding-paint-snapshot.txt <<'PYTHON' || bad "the cover does not match the Zbalermorna title or multi-line spacing contract"
 import sys
 import xml.etree.ElementTree as ET
 
@@ -112,59 +112,53 @@ root = ET.parse(sys.argv[1]).getroot()
 title_element = root.find('{*}title')
 assert title_element is not None and title_element.text == sys.argv[2], (
     None if title_element is None else title_element.text)
-# Check the cover paints by role, not as counts of values: the green field
-# and the black lower part; each logo ring's center with its outer and
-# inner strokes together, including the masked redraws; the black logo
-# backdrop rects and the white mask rects; the white arrows with their gray
-# outline; the Zbalermorna and credits groups in yellow; and the English
-# title group's white fill and black outline (its stroke width follows the
-# title scale, so only its color is checked). Swapping two paints between
-# roles fails here, however thin the changed stroke is. Nothing that
-# depends on the title text (line count, scale, outline width) is pinned.
-parent = {child: node for node in root.iter() for child in node}
-children = list(root)
-assert children[1].get('fill') == '#2b6907', children[1].get('fill')
-assert children[2].get('fill') == '#000000', children[2].get('fill')
-backdrop = [rect.get('fill') for group in root.iter()
-            if group.tag.endswith('}g') and group.get('mask')
-            for rect in group.findall('{*}rect')]
-assert backdrop == ['#000000'] * 4, backdrop
-assert all(rect.get('fill') == '#ffffff'
-           for mask in root.iter() if mask.tag.endswith('}mask')
-           for rect in mask.findall('{*}rect'))
-rings = {}
-for circle in root.iter():
-    if circle.tag.endswith('}circle'):
-        rings.setdefault(circle.get('cx'), set()).add(
-            (circle.get('stroke'), circle.get('stroke-width')))
-assert rings == {'-37.5': {('#971134', '20'), ('#fc6c92', '13')},
-                 '37.5': {('#0939ca', '20'), ('#3b84fd', '13')}}, rings
-polygons = [node for node in root.iter() if node.tag.endswith('}polygon')]
-assert polygons and all(
-    (node.get('fill'), node.get('stroke'), node.get('stroke-width'))
-    == ('#ffffff', '#4c4c4c', '4') for node in polygons), polygons
-for group in root.iter():
-    if group.tag.endswith('}g'):
-        assert group.get('stroke') in (None, '#000000'), group.get('stroke')
-        assert group.get('fill') in (None, '#fff382', '#ffffff'), group.get('fill')
-for text in root.iter():
-    if text.tag.endswith('}text'):
-        assert text.get('fill') in (None, '#ffffff'), text.get('fill')
-def painted_ancestor(node):
-    while node is not None and not (node.tag.endswith('}g') and node.get('fill') is not None):
-        node = parent.get(node)
-    return node
-for text in root.findall('.//{*}text[@font-family="Untitled1"]'):
-    ancestor = painted_ancestor(text)
-    assert ancestor is not None and ancestor.get('fill') == '#fff382'
-    assert ancestor.get('stroke') is None
+# Compare the paints of the whole tree, in document order, with the
+# committed snapshot in scripts/branding-paint-snapshot.txt: one entry per
+# element, with its tag and every paint attribute (see PAINT_ATTRS in
+# scripts/test-build-epub.py for the list). Only the title groups are
+# normalized: their text content, positions, transforms, line and span
+# counts, and the English group's stroke width (which follows the title
+# scale) are not recorded, so a change of TITLE or SUBTITL needs no
+# snapshot change. Title text and tspan elements must carry no paint
+# attribute of their own, except the author credit (the second credits
+# text), which must keep its white fill exactly there. Any other paint
+# change, however thin, makes the ordered entries differ.
+PAINT_ATTRS = (
+    'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity',
+    'stroke-width', 'stroke-linecap', 'stroke-linejoin',
+    'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
+    'paint-order', 'opacity', 'display', 'visibility', 'color',
+    'clip-path', 'clip-rule', 'mask', 'style', 'flood-color',
+    'flood-opacity', 'stop-color', 'stop-opacity', 'lighting-color',
+    'color-interpolation', 'color-interpolation-filters',
+    'shape-rendering', 'marker', 'marker-start', 'marker-mid', 'marker-end',
+)
 groups = [child for child in root if child.tag.endswith('}g')]
-english_group = painted_ancestor(groups[1].findall('.//{*}text')[0])
-assert english_group.get('fill') == '#ffffff', english_group.get('fill')
-assert english_group.get('stroke') == '#000000', english_group.get('stroke')
-assert float(english_group.get('stroke-width')) > 0
-credits_group = painted_ancestor(groups[2].findall('.//{*}text')[0])
-assert credits_group.get('fill') == '#fff382', credits_group.get('fill')
+credits = groups[2].findall('.//{*}text')
+assert len(credits) == 3, len(credits)
+author = credits[1]
+for node in root.iter():
+    if node.tag.rsplit('}', 1)[-1] in ('text', 'tspan'):
+        paints = {name: node.get(name) for name in PAINT_ATTRS if node.get(name) is not None}
+        assert paints == ({'fill': '#ffffff'} if node is author else {}), paints
+entries = []
+for node in root.iter():
+    tag = node.tag.rsplit('}', 1)[-1]
+    if tag in ('text', 'tspan'):
+        continue
+    title_group = tag == 'g' and any(child.tag.endswith('}text') for child in node)
+    attrs = [f'{name}={node.get(name)}' for name in PAINT_ATTRS
+             if node.get(name) is not None
+             and not (title_group and name == 'stroke-width')]
+    entries.append(' '.join([tag, *attrs]))
+sections, current = {}, None
+for line in open(sys.argv[3], encoding='utf-8').read().splitlines():
+    if line.startswith('# ') and not line.startswith('##'):
+        current = line[2:].strip()
+        sections[current] = []
+    elif current is not None and line and not line.startswith('#'):
+        sections[current].append(line)
+assert entries == sections['cover'], 'cover paint snapshot differs'
 assert len(groups) == 4, len(groups)
 title, = root.findall('.//{*}text[@font-family="Untitled1"]')
 expected = (
@@ -191,11 +185,11 @@ for spec in "social:1200:1200:1" "social-640:640:640:1" "social-wide:1280:640:2"
   ruby scripts/epub_branding.rb "$mode" >"$svg"
   python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' "$svg" ||
     bad "the generated $mode preview is not well-formed XML"
-  python3 - "$svg" "$mode" "$width" "$height" "$lines" "$TITLE" <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
+  python3 - "$svg" "$mode" "$width" "$height" "$lines" "$TITLE" scripts/branding-paint-snapshot.txt <<'PYTHON' || bad "the $mode preview does not match its SVG contract"
 import sys
 import xml.etree.ElementTree as ET
 
-path, mode, expected_w, expected_h, expected_lines, expected_title = sys.argv[1:]
+path, mode, expected_w, expected_h, expected_lines, expected_title, snapshot_path = sys.argv[1:]
 root = ET.parse(path).getroot()
 assert root.tag == '{http://www.w3.org/2000/svg}svg'
 assert root.get('width') == expected_w and root.get('height') == expected_h
@@ -204,47 +198,42 @@ assert root.get('viewBox') == f'0 0 {expected_w} {expected_h}'
 title_element = root.find('{*}title')
 assert title_element is not None and title_element.text == expected_title, (
     None if title_element is None else title_element.text)
-# Check the preview paints by role, not as counts of values: the green
-# field and the black lower or left part; each logo ring's center with its
-# outer and inner strokes together, including the masked redraws; the
-# black logo backdrop rects and the white mask rects; the white arrows
-# with their gray outline; and the Zbalermorna title group in yellow.
-# Swapping two paints between roles fails here, even one thinner than a
-# rendered pixel.
-parent = {child: node for node in root.iter() for child in node}
-children = list(root)
-assert children[1].get('fill') == '#2b6907', children[1].get('fill')
-assert children[2].get('fill') == '#000000', children[2].get('fill')
-backdrop = [rect.get('fill') for group in root.iter()
-            if group.tag.endswith('}g') and group.get('mask')
-            for rect in group.findall('{*}rect')]
-assert backdrop == ['#000000'] * 4, backdrop
-assert all(rect.get('fill') == '#ffffff'
-           for mask in root.iter() if mask.tag.endswith('}mask')
-           for rect in mask.findall('{*}rect'))
-rings = {}
-for circle in root.iter():
-    if circle.tag.endswith('}circle'):
-        rings.setdefault(circle.get('cx'), set()).add(
-            (circle.get('stroke'), circle.get('stroke-width')))
-assert rings == {'-37.5': {('#971134', '20'), ('#fc6c92', '13')},
-                 '37.5': {('#0939ca', '20'), ('#3b84fd', '13')}}, rings
-polygons = [node for node in root.iter() if node.tag.endswith('}polygon')]
-assert polygons and all(
-    (node.get('fill'), node.get('stroke'), node.get('stroke-width'))
-    == ('#ffffff', '#4c4c4c', '4') for node in polygons), polygons
-for group in root.iter():
-    if group.tag.endswith('}g'):
-        assert group.get('stroke') is None, group.get('stroke')
-        assert group.get('fill') in (None, '#fff382'), group.get('fill')
-def painted_ancestor(node):
-    while node is not None and not (node.tag.endswith('}g') and node.get('fill') is not None):
-        node = parent.get(node)
-    return node
-for text in root.findall('.//{*}text[@font-family="Untitled1"]'):
-    ancestor = painted_ancestor(text)
-    assert ancestor is not None and ancestor.get('fill') == '#fff382'
-    assert ancestor.get('stroke') is None
+# Compare the paints of the whole tree, in document order, with the
+# committed snapshot (same rule as the cover; see PAINT_ATTRS in
+# scripts/test-build-epub.py). The title group is normalized as there,
+# and its text and tspan elements must carry no paint of their own.
+PAINT_ATTRS = (
+    'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity',
+    'stroke-width', 'stroke-linecap', 'stroke-linejoin',
+    'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
+    'paint-order', 'opacity', 'display', 'visibility', 'color',
+    'clip-path', 'clip-rule', 'mask', 'style', 'flood-color',
+    'flood-opacity', 'stop-color', 'stop-opacity', 'lighting-color',
+    'color-interpolation', 'color-interpolation-filters',
+    'shape-rendering', 'marker', 'marker-start', 'marker-mid', 'marker-end',
+)
+for node in root.iter():
+    if node.tag.rsplit('}', 1)[-1] in ('text', 'tspan'):
+        paints = {name: node.get(name) for name in PAINT_ATTRS if node.get(name) is not None}
+        assert paints == {}, paints
+entries = []
+for node in root.iter():
+    tag = node.tag.rsplit('}', 1)[-1]
+    if tag in ('text', 'tspan'):
+        continue
+    title_group = tag == 'g' and any(child.tag.endswith('}text') for child in node)
+    attrs = [f'{name}={node.get(name)}' for name in PAINT_ATTRS
+             if node.get(name) is not None
+             and not (title_group and name == 'stroke-width')]
+    entries.append(' '.join([tag, *attrs]))
+sections, current = {}, None
+for line in open(snapshot_path, encoding='utf-8').read().splitlines():
+    if line.startswith('# ') and not line.startswith('##'):
+        current = line[2:].strip()
+        sections[current] = []
+    elif current is not None and line and not line.startswith('#'):
+        sections[current].append(line)
+assert entries == sections[mode], f'{mode} paint snapshot differs'
 ids = [node.get('id') for node in root.iter() if node.get('id') is not None]
 assert len(ids) == len(set(ids)), ids
 texts = root.findall('.//{*}text')
@@ -272,10 +261,12 @@ PYTHON
 done
 
 # 7. The committed README cover is well-formed outlined SVG with its transparent right strip.
+ruby scripts/epub_branding.rb readme-cover >"$tmp/readme-cover.svg"
 python3 -c 'import sys, xml.dom.minidom; xml.dom.minidom.parse(sys.argv[1])' assets/media/readme-cover.svg ||
   bad "assets/media/readme-cover.svg is not well-formed XML"
-python3 - assets/media/readme-cover.svg <<'PYTHON' || bad "assets/media/readme-cover.svg is not an outlined 432x600 README cover"
+python3 - assets/media/readme-cover.svg "$tmp/readme-cover.svg" <<'PYTHON' || bad "assets/media/readme-cover.svg is not an outlined 432x600 README cover"
 import pathlib
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -288,15 +279,24 @@ assert root.tag == '{http://www.w3.org/2000/svg}svg'
 assert root.get('width') == '432' and root.get('height') == '600'
 assert root.get('viewBox') == '0 0 1800 2500'
 assert root.findall('.//{*}text') == []
-# Check the outlined paints by role: each ring (known by the x where its
-# path starts, 19.5 for the left ring and 94.5 for the right) with its
-# outer and inner strokes together, including the masked redraws; the
-# white arrows with their gray outline; and a black outline on the English
-# title. At 432x600 the ring and arrow borders are thinner than the pixel
-# comparison can see, so compare the paint values themselves. Neither the
-# number of title outline paths nor their width is checked: both follow
-# the title text and its scale, so any valid branding passes.
-import re
+# Compare the committed cover with the fresh render element by element,
+# in document order, with every paint attribute (the PAINT_ATTRS list of
+# the generated snapshot), including repeated paths and their widths. At
+# 432x600 the ring and arrow borders are thinner than a pixel comparison
+# can see, so a paint change must fail here. Only the outlined English
+# title paths (an unfilled stroked path whose width is not a logo width)
+# are normalized: their count, data and width follow the branding, but
+# every one of their strokes must be black.
+PAINT_ATTRS = (
+    'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-opacity',
+    'stroke-width', 'stroke-linecap', 'stroke-linejoin',
+    'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
+    'paint-order', 'opacity', 'display', 'visibility', 'color',
+    'clip-path', 'clip-rule', 'mask', 'style', 'flood-color',
+    'flood-opacity', 'stop-color', 'stop-opacity', 'lighting-color',
+    'color-interpolation', 'color-interpolation-filters',
+    'shape-rendering', 'marker', 'marker-start', 'marker-mid', 'marker-end',
+)
 
 def paint(value):
     if value is None:
@@ -306,24 +306,25 @@ def paint(value):
         return '#%02x%02x%02x' % tuple(round(float(part) * 255 / 100) for part in match.groups())
     return value.lower()
 
-rings = {}
-for node in root.iter():
-    if node.get('stroke-width') in ('20', '13'):
-        start = (node.get('d') or '').split()
-        assert len(start) >= 2, node.get('d')
-        rings.setdefault(start[1], set()).add(
-            (paint(node.get('stroke')), node.get('stroke-width')))
-assert rings == {'19.5': {('#971134', '20'), ('#fc6c92', '13')},
-                 '94.5': {('#0939ca', '20'), ('#3b84fd', '13')}}, rings
-arrows = [node for node in root.iter() if node.get('stroke-width') == '4']
-assert arrows and all(
-    (paint(node.get('fill')), paint(node.get('stroke')))
-    == ('#ffffff', '#4c4c4c') for node in arrows), arrows
-title_outlines = [node for node in root.iter()
-                  if paint(node.get('stroke')) == '#000000']
-assert title_outlines and all(
-    float(node.get('stroke-width')) > 0 for node in title_outlines)
-assert any(paint(node.get('fill')) == '#2b6907' for node in root.iter())
+def entries(document):
+    found, title_strokes = [], []
+    for node in document.iter():
+        tag = node.tag.rsplit('}', 1)[-1]
+        if (tag == 'path' and node.get('fill') == 'none'
+                and node.get('stroke') is not None
+                and node.get('stroke-width') not in ('20', '13', '4')):
+            title_strokes.append(paint(node.get('stroke')))
+            continue
+        attrs = [f'{name}={paint(node.get(name))}' for name in PAINT_ATTRS
+                 if node.get(name) is not None]
+        found.append(' '.join([tag, *attrs]))
+    return found, title_strokes
+
+committed, committed_title = entries(root)
+fresh, fresh_title = entries(ET.parse(sys.argv[2]).getroot())
+assert committed == fresh, 'README cover paints differ from a fresh render'
+assert committed_title and fresh_title
+assert set(committed_title) == {'#000000'} and set(fresh_title) == {'#000000'}
 PYTHON
 
 if [ "$fail" = 0 ]; then

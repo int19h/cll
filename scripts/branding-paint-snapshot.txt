@@ -1,0 +1,186 @@
+## Paint snapshot of the generated cover and previews.
+## Refresh with: CLL_UPDATE_PAINT_SNAPSHOTS=1 python3 scripts/test-build-epub.py CoverRendering.test_generated_paint_snapshots
+# cover
+svg
+title
+rect fill=#2b6907
+path fill=#000000
+g
+g fill=#fff382
+g
+g fill=#ffffff stroke=#000000 stroke-linejoin=round paint-order=stroke
+g
+g fill=#fff382
+g
+g
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+mask
+rect fill=#ffffff
+rect fill=#ffffff
+g mask=url(#outer-sides)
+rect fill=#000000
+rect fill=#000000
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+mask
+rect fill=#ffffff
+g mask=url(#top-crossing)
+rect fill=#000000
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+mask
+rect fill=#ffffff
+g mask=url(#bottom-crossing)
+rect fill=#000000
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+# social
+svg
+title
+rect fill=#2b6907
+path fill=#000000
+g
+g fill=#fff382
+g
+g
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+mask
+rect fill=#ffffff
+rect fill=#ffffff
+g mask=url(#outer-sides)
+rect fill=#000000
+rect fill=#000000
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+mask
+rect fill=#ffffff
+g mask=url(#top-crossing)
+rect fill=#000000
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+mask
+rect fill=#ffffff
+g mask=url(#bottom-crossing)
+rect fill=#000000
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+# social-640
+svg
+title
+rect fill=#2b6907
+path fill=#000000
+g
+g fill=#fff382
+g
+g
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+mask
+rect fill=#ffffff
+rect fill=#ffffff
+g mask=url(#outer-sides)
+rect fill=#000000
+rect fill=#000000
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+mask
+rect fill=#ffffff
+g mask=url(#top-crossing)
+rect fill=#000000
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+mask
+rect fill=#ffffff
+g mask=url(#bottom-crossing)
+rect fill=#000000
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+# social-wide
+svg
+title
+rect fill=#2b6907
+path fill=#000000
+g
+g
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+mask
+rect fill=#ffffff
+rect fill=#ffffff
+g mask=url(#outer-sides)
+rect fill=#000000
+rect fill=#000000
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+mask
+rect fill=#ffffff
+g mask=url(#top-crossing)
+rect fill=#000000
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+mask
+rect fill=#ffffff
+g mask=url(#bottom-crossing)
+rect fill=#000000
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#971134 stroke-width=20
+circle fill=none stroke=#fc6c92 stroke-width=13
+polygon fill=#ffffff stroke=#4c4c4c stroke-width=4 stroke-linejoin=miter
+circle fill=none stroke=#0939ca stroke-width=20
+circle fill=none stroke=#3b84fd stroke-width=13
+g
+g fill=#fff382

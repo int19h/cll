@@ -7,6 +7,36 @@
     overflow-x: auto;
   }
 
+  /* An interlinear example that ends with its word rows gained a
+     vertical scrollbar (issue #591): the last row's cells carry a
+     bottom margin of 0.5em, the wrapper div.rfw cancels it with a
+     bottom margin of -0.5em, and that negative margin collapses with
+     the contents margin (0.4em) to -0.1em, so the example's box ended
+     about a tenth of an em above its content. Raise the ending
+     wrapper's bottom margin to -0.4em, so it and the contents margin
+     collapse to 0 and the content ends at the example's bottom edge;
+     the tenth of an em comes back in the example's own bottom
+     margin, so a following paragraph or example stands at the same
+     distance from the ink as before, as the browser check of the
+     scroll fixtures measures. The build marks such an example with
+     the class rfw-end (scripts/interlinear_reflow.rb): a screen
+     :has() rule could select the same examples, but Chromium
+     restyles the whole single page for one, and
+     tests/browser-reading-bar.cjs forbids it. Only a wrapper that
+     ends its example takes part: a translation or other content
+     after the wrapper keeps the old margins. The class twice and
+     the contents ancestor, as the generated rule (div.rfw.rfw)
+     stands later in the stylesheet. Screen only: print has no
+     scrollbars, and browser print of the online page keeps the
+     distances of main; the PDF pipelines do not use this file. */
+  div.example-contents > div.rfw.rfw:last-child {
+    margin-bottom: calc(-0.4em);
+  }
+
+  div.example.rfw-end {
+    margin-bottom: calc(-0.1em);
+  }
+
   /* A full-width row (.x, a display equation below the word rows)
      holds its equation's room the same way: the equation's negative
      bottom margin (reading.css) would otherwise collapse through

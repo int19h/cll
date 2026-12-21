@@ -587,7 +587,10 @@ class StylesheetTest < Minitest::Test
     %i[online epub].each do |edition|
       document, css = built(LONG + [['informalequation', 3]], edition)
       names = document.xpath('//*[@class]').flat_map { |node| node['class'].split }.uniq
-      names -= %w[example example-contents informaltable]
+      # Classes whose rules stand outside this stylesheet: the first
+      # three in master.css, and rfw-end in html-layout.css (its margin
+      # rule is screen-only, issue #591).
+      names -= %w[example example-contents informaltable rfw-end]
       %w[ix r j g f k c x rfw].each { |name| assert_includes names, name, edition } if edition == :online
       names.each { |name| assert_match(/\.#{Regexp.escape(name)}(?![\w-])/, css, "#{edition}: no rule for .#{name}") }
     end

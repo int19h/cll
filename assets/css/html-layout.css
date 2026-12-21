@@ -141,17 +141,23 @@
    example that has a recording with data-audio. The colours come from the
    theme tokens in theme.css, with the light colours as the fallback. */
 @media screen {
-  /* The visible gap before the icon is this margin plus the 0.3125rem
-     of button around the 1.125rem icon. The old 1.5rem margin gave a
-     1.8125rem gap; 0.59375rem here halves the visible gap to 0.90625rem.
-     The -0.185em alignment centres the icon on the middle of the
-     title's capitals and digits. The old "middle" centred it on the
-     middle of the lowercase letters instead, about 2.2px lower at the
-     title size in Chromium, Firefox and WebKit alike. */
+  /* Count the gap as a reader sees it, from the last glyph of the
+     title to the first stroke of the icon. The title ends in a
+     no-break space, and the drawn icon sits inside its SVG box and
+     its button, so the blank a reader sees is that space plus this
+     margin plus those insets. At 0.28125rem here, that blank halves:
+     19px in Chromium and 20px in Firefox and WebKit against 38-40px
+     with the old 1.5rem margin, and 25px against 49px at a 125%
+     root size, counting blank pixel columns in screenshots. The
+     button size and tap target do not change. The -0.185em alignment
+     centres the icon on the middle of the title's capitals and
+     digits. The old "middle" centred it on the middle of the
+     lowercase letters instead, about 2.2px lower at the title size
+     in Chromium, Firefox and WebKit alike. */
   .example-tools {
     display: inline-flex;
     gap: 0.125rem;
-    margin-left: 0.59375rem;
+    margin-left: 0.28125rem;
     vertical-align: -0.185em;
   }
 

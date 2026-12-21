@@ -327,25 +327,47 @@ async function examples(browser, root, output) {
     });
     assert(line.inside, 'the button is not on the title line');
 
-    // The visible gap from the title text to the frame's first icon is
-    // 0.90625rem: the 0.59375rem margin plus the 0.3125rem of button
-    // around the 1.125rem icon. That halves the old 1.8125rem gap (a
-    // 1.5rem margin). The icon's centre sits on the middle of the
-    // title's capitals and digits, within 1px, at the default text size
-    // and at 125%. The old vertical-align: middle centred it on the
-    // lowercase letters instead, about 2.2px low. The middle is the
-    // baseline less half the cap height, from the canvas glyphs E, 4
-    // and H in the title's font, with the baseline from a height-0
-    // probe on it.
+    // The visible gap runs from the title's last visible glyph to the
+    // first drawn stroke of the frame's first icon, so it covers the
+    // no-break space after the title's period, the frame's margin and
+    // the insets inside the button and the SVG. On main, with a 1.5rem
+    // margin, that blank was 38-40px at the default root size (about
+    // 2.44 times it); the 0.28125rem margin halves it to about 1.22
+    // times the root size. Measuring the whole text range instead
+    // would keep the trailing space inside the count's start, and the
+    // SVG box instead of its drawing would keep the SVG's inset.
+    // Drawn bounds come from the SVG path box run through its screen
+    // transform, less half the stroke width. The icon's centre also
+    // sits on the middle of the title's capitals and digits, within
+    // 1px, at the default text size and at 125%. The old
+    // vertical-align: middle centred it on the lowercase letters
+    // instead, about 2.2px low. The middle is the baseline less half
+    // the cap height, from the canvas glyphs E, 4 and H in the
+    // title's font, with the baseline from a height-0 probe on it.
     const measureButton = () => button.evaluate(node => {
       const title = node.closest('.example-title');
       const tools = node.parentElement;
-      const firstIcon = tools.querySelector('button svg').getBoundingClientRect();
       const icon = node.querySelector('svg').getBoundingClientRect();
-      const range = document.createRange();
-      range.setStart(title, 0);
-      range.setEndBefore(tools);
-      const text = range.getBoundingClientRect();
+      // The last visible glyph of the title, ignoring the whitespace
+      // (including its no-break space) that follows it.
+      let lastNode = null;
+      let lastIndex = -1;
+      const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      for (let textNode = walker.nextNode(); textNode; textNode = walker.nextNode()) {
+        if (tools.contains(textNode)) continue;
+        for (let i = textNode.data.length - 1; i >= 0; i--) {
+          if (/\S/.test(textNode.data[i])) { lastNode = textNode; lastIndex = i; break; }
+        }
+      }
+      const glyph = document.createRange();
+      glyph.setStart(lastNode, lastIndex);
+      glyph.setEnd(lastNode, lastIndex + 1);
+      const glyphRight = glyph.getBoundingClientRect().right;
+      const firstSvg = tools.querySelector('button svg');
+      const box = firstSvg.getBBox();
+      const matrix = firstSvg.getScreenCTM();
+      const stroke = parseFloat(getComputedStyle(firstSvg).strokeWidth) || 0;
+      const drawnLeft = matrix.a * (box.x - stroke / 2) + matrix.e;
       const probe = document.createElement('span');
       probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
       title.insertBefore(probe, tools);
@@ -356,14 +378,14 @@ async function examples(browser, root, output) {
       ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const cap = ['E', '4', 'H'].reduce((sum, ch) => sum + ctx.measureText(ch).actualBoundingBoxAscent, 0) / 3;
       return {
-        gap: firstIcon.left - text.right,
+        gap: drawnLeft - glyphRight,
         root: parseFloat(getComputedStyle(document.documentElement).fontSize),
         offset: (icon.top + icon.height / 2) - (baseline - cap / 2),
       };
     });
     const checkButtonPlace = (place, label) => {
-      assert(Math.abs(place.gap - 0.90625 * place.root) <= 1,
-        `${label}: the visible gap is ${place.gap}px, not half the old gap (${0.90625 * place.root}px)`);
+      assert(Math.abs(place.gap - 1.22 * place.root) <= 2,
+        `${label}: the visible gap is ${place.gap}px, not half the old gap (${1.22 * place.root}px)`);
       assert(Math.abs(place.offset) <= 1,
         `${label}: the icon centre is ${place.offset}px from the middle of the capitals and digits`);
     };

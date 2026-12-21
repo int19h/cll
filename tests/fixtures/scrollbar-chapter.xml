@@ -1,0 +1,113 @@
+<chapter xml:id="chapter-scrollbar-test">
+  <title>Scrollbar test chapter</title>
+  <section xml:id="section-scrollbar-test">
+    <title>Sideways-scrolling boxes without vertical scrollbars</title>
+    <para>Each example below has one shape that used to gain a vertical scrollbar (issue #591).</para>
+
+    <example role="interlinear-gloss-example" xml:id="scrollbar-gloss-end">
+      <title>An example that ends with its word rows, like Example 18.122</title>
+      <interlinear-gloss>
+        <jbo>li re su'i re du li vo .ije li re pi'i re du li vo</jbo>
+        <gloss>the-number two plus two equals the-number four and the-number two times two equals the-number four</gloss>
+      </interlinear-gloss>
+    </example>
+
+    <example role="interlinear-gloss-example" xml:id="scrollbar-equation-end">
+      <title>An example that ends with a display equation, like Example 18.120</title>
+      <interlinear-gloss>
+        <jbo>li xy. du li vei va'a by. su'i ja vu'u fe'a vei by. bi'ete'a re vu'u vo bi'epi'i .abu bi'epi'i cy. ve'o fe'i re bi'epi'i .abu</jbo>
+        <gloss>the-number x equals the-number [ the-negation-of b plus or minus the-root-of ( b power 2 minus four times a times c ) ] divided-by two times a</gloss>
+        <mmlmath>
+          <mrow>
+            <mi>x</mi>
+            <mo>=</mo>
+            <mfrac>
+              <mrow>
+                <mrow>
+                  <mo form="prefix" lspace="0" rspace="0">−</mo>
+                  <mi>b</mi>
+                </mrow>
+                <mo>±</mo>
+                <msqrt>
+                  <mrow>
+                    <msup>
+                      <mi>b</mi>
+                      <mn>2</mn>
+                    </msup>
+                    <mo>−</mo>
+                    <mrow>
+                      <mn>4</mn>
+                      <mo>&InvisibleTimes;</mo>
+                      <mi>a</mi>
+                      <mo>&InvisibleTimes;</mo>
+                      <mi>c</mi>
+                    </mrow>
+                  </mrow>
+                </msqrt>
+              </mrow>
+              <mrow>
+                <mn>2</mn>
+                <mo>&InvisibleTimes;</mo>
+                <mi>a</mi>
+              </mrow>
+            </mfrac>
+          </mrow>
+        </mmlmath>
+      </interlinear-gloss>
+    </example>
+
+    <example role="interlinear-gloss-example" xml:id="scrollbar-translation-end">
+      <title>An example that ends with a plain translation line, like Example 18.118</title>
+      <interlinear-gloss>
+        <jbo>li re su'i re du li vo</jbo>
+        <gloss>the-number two plus two equals the-number four</gloss>
+        <natlang>2 + 2 = 4.</natlang>
+      </interlinear-gloss>
+    </example>
+
+    <para>A display equation outside an example:</para>
+    <mmlmath>
+      <mrow>
+        <mi>x</mi>
+        <mo>=</mo>
+        <mfrac>
+          <mrow>
+            <mrow>
+              <mo form="prefix" lspace="0" rspace="0">−</mo>
+              <mi>b</mi>
+            </mrow>
+            <mo>±</mo>
+            <msqrt>
+              <mrow>
+                <msup>
+                  <mi>b</mi>
+                  <mn>2</mn>
+                </msup>
+                <mo>−</mo>
+                <mrow>
+                  <mn>4</mn>
+                  <mo>&InvisibleTimes;</mo>
+                  <mi>a</mi>
+                  <mo>&InvisibleTimes;</mo>
+                  <mi>c</mi>
+                </mrow>
+              </mrow>
+            </msqrt>
+          </mrow>
+          <mrow>
+            <mn>2</mn>
+            <mo>&InvisibleTimes;</mo>
+            <mi>a</mi>
+          </mrow>
+        </mfrac>
+      </mrow>
+    </mmlmath>
+
+    <para>A display equation too wide for a narrow page, which must still scroll sideways:</para>
+    <mmlmath>
+      <mrow>
+        <mn>1000</mn><mo>∗</mo><mi>L</mi><mo>−</mo><mn>500</mn><mo>∗</mo><mi>A</mi><mo>+</mo><mn>100</mn><mo>∗</mo><mi>H</mi><mo>−</mo><mn>500</mn><mo>∗</mo><mi>R</mi><mo>+</mo><mn>1000</mn><mo>∗</mo><mi>L</mi><mo>−</mo><mn>500</mn><mo>∗</mo><mi>A</mi><mo>+</mo><mn>100</mn><mo>∗</mo><mi>H</mi><mo>−</mo><mn>500</mn><mo>∗</mo><mi>R</mi><mo>+</mo><mn>1000</mn><mo>∗</mo><mi>L</mi><mo>−</mo><mn>500</mn><mo>∗</mo><mi>A</mi><mo>+</mo><mn>100</mn><mo>∗</mo><mi>H</mi><mo>−</mo><mn>500</mn><mo>∗</mo><mi>R</mi>
+      </mrow>
+    </mmlmath>
+  </section>
+</chapter>

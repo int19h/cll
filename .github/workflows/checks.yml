@@ -129,7 +129,7 @@ jobs:
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml \
             tests/fixtures/page-width-chapter.xml tests/fixtures/language-boundaries-chapter.xml \
             tests/fixtures/interlinear-reflow-chapter.xml tests/fixtures/listen-chapter.xml \
-            tests/fixtures/ruby-breaks-chapter.xml
+            tests/fixtures/ruby-breaks-chapter.xml tests/fixtures/scrollbar-chapter.xml
       - name: Check the interlinear layout in built HTML and EPUB
         run: |
           # The ePub build installs tinycss2 in build/epub-font-tools.
@@ -183,6 +183,14 @@ jobs:
             node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow" "build/epub-tables/$reflow" "build/epub-ruby/$reflow"
             # The lh forms of the room move no cell in a browser.
             node tests/browser-interlinear-reflow.cjs moves "$browser" "build/epub/$reflow" --against=nolh
+          done
+      - name: Check sideways-scrolling boxes have no vertical scrollbar
+        run: |
+          export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
+          for browser in chromium webkit; do
+            node tests/browser-scrollbars.cjs "$browser" \
+              build/xhtml_section_chunks/chapter-scrollbar-test.html \
+              build/epub/chapter-scrollbar-test.html
           done
       - name: Check language boundaries in built HTML and EPUB
         run: |

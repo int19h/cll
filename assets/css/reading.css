@@ -15,4 +15,16 @@
   div.informalequation {
     overflow-x: auto;
   }
+
+  /* Chromium's MathML layout overflows the math box by a few pixels
+     below (a tall fraction with a square root by 3-4px), which
+     overflow-x: auto turned into a vertical scrollbar (issue #591).
+     A quarter em of room at the bottom holds it: nothing is clipped,
+     and the box still scrolls sideways. The class twice, as
+     master.css sets the padding of "div.example-contents div" to 0,
+     which would otherwise take the room away inside an example. */
+  div.equation.equation,
+  div.informalequation.informalequation {
+    padding-bottom: 0.25em;
+  }
 }

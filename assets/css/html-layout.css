@@ -7,6 +7,41 @@
     overflow-x: auto;
   }
 
+  /* A box that scrolls sideways must never gain a vertical scrollbar
+     (issue #591). With overflow-x: auto, overflow-y also computes to
+     auto, so a few pixels of vertical overflow used to show one. The
+     fixes below remove that overflow; this clip is the guarantee for
+     the whole class: it cannot show a vertical scrollbar, it still
+     scrolls sideways, and it cuts nothing while the content fits, as
+     the browser check of the scroll fixtures verifies. A browser
+     without overflow: clip drops the declaration and keeps auto,
+     where the removed overflow still leaves nothing to scroll. */
+  div.example,
+  div.informaltable,
+  div.table,
+  div.equation,
+  div.informalequation,
+  .simplelist-scroll,
+  .literallayout > p,
+  pre {
+    overflow-y: clip;
+  }
+
+  /* An interlinear example that ends with its word rows lets the
+     wrapper's negative bottom margin (div.rfw, -0.5em) collapse with
+     the contents margin (0.4em) to -0.1em, so the example's box ended
+     about a tenth of an em above its content and scrolled by 1-2px.
+     Move a quarter em of the example's bottom margin inside the box
+     as padding: the padding keeps the collapsed margin, and with it
+     the content, inside the box, and the total space below the
+     example (0.25em padding + 0.25em margin, against the old 0.5em
+     margin) does not change. Screen only, so the PDF keeps the
+     margins of master.css. */
+  div.example {
+    padding-bottom: 0.25em;
+    margin-bottom: 0.25em;
+  }
+
   /* Keep the table's usual spacing outside the scroll box. */
   .simplelist-scroll {
     margin-bottom: 0.4em;

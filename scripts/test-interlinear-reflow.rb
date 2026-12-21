@@ -58,12 +58,25 @@ class JoinTest < Minitest::Test
     refute_includes document.to_xml, 'continuation'
   end
 
-  def test_the_epub_keeps_each_printed_line
+  # The main ePub joins as the online HTML does (it wraps). The table ePub
+  # for Kindle keeps each printed line, because Kindle scales a wide table
+  # down.
+  def test_the_main_epub_joins_and_the_table_epub_keeps_each_printed_line
     document = page(example(table(FIRST), table(SECOND)))
     assert_empty R.transform!(document, :epub)
+    assert_equal 1, tables(document).length
+    assert_equal %w[lo nanmu cu batci lo gerku], cell_texts(rows_of(tables(document)[0])[0])
+    refute_includes document.to_xml, 'continuation'
+    document = page(example(table(FIRST), table(SECOND)))
+    assert_empty R.transform!(document, :epub_tables)
     assert_equal 2, tables(document).length
     assert_equal %w[batci lo gerku], cell_texts(rows_of(tables(document)[1])[0])
     refute_includes document.to_xml, 'continuation'
+  end
+
+  def test_an_unknown_edition_stops
+    assert_raises(R::Error) { R.transform!(page(example(table(FIRST))), :epub_rich) }
+    assert_raises(R::Error) { R.restructure!(page(example(table(FIRST))), :tables) }
   end
 
   def test_marked_rows_inside_a_table_join_their_rows
@@ -75,9 +88,9 @@ class JoinTest < Minitest::Test
     assert_equal %w[The man [is] bites the dog.], cell_texts(gloss)
   end
 
-  def test_the_epub_splits_a_table_with_two_printed_lines
+  def test_the_table_epub_splits_a_table_with_two_printed_lines
     document = page(example(table(FIRST + SECOND)))
-    R.transform!(document, :epub)
+    R.transform!(document, :epub_tables)
     assert_equal 2, tables(document).length
     assert_equal 2, document.xpath('//*[local-name()="div"]').count { |node| classes_of(node).include?('informaltable') }
     assert_equal %w[lo nanmu cu], cell_texts(rows_of(tables(document)[0])[0])
@@ -90,8 +103,8 @@ class JoinTest < Minitest::Test
 
   def test_the_stylesheet_takes_a_split_table
     document = page(example(table(FIRST + SECOND)))
-    R.transform!(document, :epub)
-    R.restructure!(document, :epub)
+    R.transform!(document, :epub_tables)
+    R.restructure!(document, :epub_tables)
     usage = R::Usage.new
     usage.add_document(document, 'sample')
     assert_equal 2, usage.tables
@@ -636,7 +649,11 @@ class StylesheetTest < Minitest::Test
     refute_match(/(\.ix|table\.ix[.\w]*) > (tr|\.r|\.x)\b/, css)
     assert_includes css, "  table.ix { border-collapse: collapse; margin: 0.3em 0; }\n  table.ix.ix > tbody { display: table-row-group; }\n"
     # The block for Kindle, then the block for KOReader with plain lengths.
-    assert_includes css, "  table.ix.ix tr.r > td.kr { display: table-cell; }\n}\n@media (-cr-max-cre-dom-version: 99999999) {\n"
+    # The gloss row of LONG has four lines, so td.kr has a top padding of
+    # 1.357 * 2 + 1.023 * 3 - 1.4 = 4.383em.
+    assert_includes css, "  table.ix.ix tr.r > td.kr { display: table-cell; }\n" \
+                         "  table.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; padding-left: 0 !important; padding-right: 0 !important; }\n}\n" \
+                         "@media (-cr-max-cre-dom-version: 99999999) {\n"
     assert_includes css, "  table.ix.ix > tbody > tr.x > td { display: table-cell; padding: 0.2em 0.4em; text-align: left; }\n"
     assert_includes css, "@media (-cr-max-cre-dom-version: 99999999) {\n  table.ix.ix { display: table; border-collapse: collapse; margin: 0.3em 0; padding: 0; }\n" \
                          "  table.ix.ix > tbody { display: table-row-group; }\n"
@@ -754,9 +771,52 @@ class RestructureTest < Minitest::Test
   def test_two_lojban_rows_get_one_spanning_cell
     rows = [['jbo', %w[a b]], ['jbo', %w[c d]], ['gloss', %w[A B]]]
     _, (box,), = boxes_of(example(table(rows)), :epub)
-    spans = R.box_rows(box).map { |row| row.element_children[0] }.select { |cell| classes_of(cell) == %w[kr] }
+    spans = R.box_rows(box).map { |row| row.element_children[0] }.select { |cell| classes_of(cell).first == 'kr' }
     assert_equal [['3']], [spans.map { |cell| cell['rowspan'] }]
     assert_same R.box_rows(box)[0], spans[0].parent
+    # Three rows of one line: an em space and 1.357 * 3 - 1.4 = 2.671em.
+    assert_equal [%w[kr pt267], "\u2003"], [classes_of(spans[0]), spans[0].text]
+  end
+
+  # td.kr for Kindle: a table of two rows of one line keeps a no-break
+  # space and no class. Each other table gets an em space and the top
+  # padding 1.357 * rows + 1.023 * (lines above one) - 1.4 em, in
+  # hundredths, as the class ptN. The values are those of the plan for the
+  # shapes of the book.
+  def test_the_spanning_cell_moves_its_line_near_the_bottom_of_the_table
+    long = "#{'x' * 15} #{'y' * 15}"
+    {
+      FIRST => [%w[kr], "\u00a0"],
+      [['jbo', %w[a b]], ['gloss', %w[A B]], ['gloss', %w[C D]]] => [%w[kr pt267], "\u2003"],
+      [['jbo', %w[a b]], ['gloss', [long, 'B']]] => [%w[kr pt234], "\u2003"],
+      [['jbo', %w[a b]], ['gloss', [long, 'B']], ['gloss', %w[C D]]] => [%w[kr pt369], "\u2003"],
+      [['jbo', %w[a b]], ['gloss', %w[A B]], ['gloss', %w[C D]], ['gloss', %w[E F]]] => [%w[kr pt403], "\u2003"]
+    }.each do |rows, (names, space)|
+      document, (box,), = boxes_of(example(table(rows)), :epub)
+      kr = R.box_rows(box)[0].element_children[0]
+      assert_equal [names, space], [classes_of(kr), kr.text], rows.inspect
+      assert_equal rows.length.to_s, kr['rowspan']
+      usage = R::Usage.new
+      usage.add_document(document, 'sample')
+      kindle = R.stylesheet(usage, :epub)[/@media amzn-kf8 \{.*?\n\}\n/m]
+      padding = names[1]&.delete_prefix('pt')&.to_i
+      want = padding ? ["  table.ix tr.r > td.kr.pt#{padding} { padding-top: #{R.em(padding / 100.0)} !important; padding-left: 0 !important; padding-right: 0 !important; }\n"] : []
+      assert_equal want, kindle.scan(/^  table\.ix tr\.r > td\.kr\.pt.*\n/), rows.inspect
+    end
+  end
+
+  def test_the_stylesheet_stops_at_a_spanning_cell_of_another_class
+    document, = boxes_of(example(table(FIRST)), :epub)
+    document.at_xpath('//*[@class="kr"]')['class'] = 'kr wide'
+    usage = R::Usage.new
+    assert_raises(R::Error) { usage.add_document(document, 'sample') }
+  end
+
+  def test_the_two_epub_editions_have_the_same_markup
+    rows = [['jbo', %w[a b]], ['gloss', %w[A B]], ['gloss', %w[C D]]]
+    epub, = boxes_of(example(table(rows)), :epub)
+    tables, = boxes_of(example(table(rows)), :epub_tables)
+    assert_equal epub.to_xml, tables.to_xml
   end
 
   def test_a_single_row_has_no_spanning_cell

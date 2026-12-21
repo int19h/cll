@@ -10,8 +10,9 @@
     <dc:contributor id="reviser">REPLACEREVISER</dc:contributor>
     <meta refines="#reviser" property="role" scheme="marc:relators">edt</meta>
     <!-- This edition has no ISBN. The ISBN of the first edition belongs to
-         that edition, so this fixed UUID identifies this edition instead. -->
-    <dc:identifier id="book-id">urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218</dc:identifier>
+         that edition, so a fixed UUID identifies each ePub file of this
+         edition instead. scripts/build_epub.sh writes it here. -->
+    <dc:identifier id="book-id">REPLACEIDENTIFIER</dc:identifier>
     <dc:language>en-US</dc:language>
     <meta property="dcterms:modified">REPLACEDATE</meta>
     <meta name="cover" content="cover_image"/>

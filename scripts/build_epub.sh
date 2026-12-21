@@ -3,19 +3,35 @@
 set -e
 
 usage() {
-  echo "Usage: build_epub.sh BASE-DIR [--cover]" >&2
+  echo "Usage: build_epub.sh BASE-DIR [--cover | --tables]" >&2
   exit 1
 }
 [ -n "${1-}" ] && [ "$#" -le 2 ] || usage
 case "${2-}" in
-  ""|--cover) ;;
+  ""|--cover|--tables) ;;
   *) usage ;;
 esac
 
 basedir="$1"
 builddir="${CLL_EPUB_BUILD_DIR:-$basedir/build}"
-epubbuilddir="$builddir/epub"
-archive="$builddir/cll.epub"
+# The book has two ePub files (issue #443). cll.epub, the default, joins
+# the printed lines of a split example, as the online HTML does.
+# cll-tables.epub, the table ePub, keeps each printed line of an example a
+# table of its own (--tables). Both files have the same title. Each file
+# has its own identifier, because a reader app treats two files with one
+# identifier as one book. This edition has no ISBN. The ISBN of the first
+# edition belongs to that edition, so fixed UUIDs identify the files of
+# this edition instead.
+suffix=""
+identifier="urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218"
+if [ "${2-}" = "--tables" ]
+then
+  suffix="-tables"
+  identifier="urn:uuid:c5f46350-8be8-433e-91df-7251ad631160"
+fi
+xhtmldir="$builddir/epub$suffix-xhtml"
+epubbuilddir="$builddir/epub$suffix"
+archive="$builddir/cll$suffix.epub"
 srcdir="$basedir/epub"
 cover="$builddir/epub-cover.png"
 
@@ -81,7 +97,7 @@ mkdir $epubbuilddir/
 
 # cp -pr epub/META-INF epub/content.opf epub/mimetype epub/toc.xhtml epub-temp
 cp -pr $srcdir/META-INF $srcdir/mimetype $epubbuilddir/
-cp -pr $builddir/epub-xhtml/* $epubbuilddir/
+cp -pr "$xhtmldir"/* $epubbuilddir/
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/dtd"
 # Keep the ConTeXt renderer's source files out of the reader package.
 "$safe_rm_tree" --root "$epubbuilddir" "$epubbuilddir/assets/context"
@@ -132,6 +148,7 @@ fi
 version="$(xmllint --nonet --loaddtd --xpath 'normalize-space(/*[local-name()="book"]/*[local-name()="info"]/*[local-name()="releaseinfo"])' "$builddir/cll.xml")"
 RELEASEINFO="$version" $brand fill <$srcdir/content.opf.s1 | \
   sed -e "s/REPLACEDATE/$(date -u +%Y-%m-%dT%H:%M:%SZ)/" \
+      -e "s/REPLACEIDENTIFIER/$identifier/" \
       -e "s/properties=\"nav\"/properties=\"$nav_properties\"/" >$epubbuilddir/content.opf
 
 cd $epubbuilddir/

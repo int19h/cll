@@ -10,8 +10,11 @@
 #
 # transform! does these things to each interlinear table with word rows
 # (rows of class jbo or gloss):
-#   - In the online HTML, it joins the rows that xml_preprocess.rb marked as
-#     continuation lines. In the ePub, it only removes the marker.
+#   - In the online HTML and in the main ePub, it joins the rows that
+#     xml_preprocess.rb marked as continuation lines. In the table ePub
+#     (edition epub_tables), it only removes the marker: a reader such as
+#     Kindle scales a wide table down, so each printed line stays its own
+#     table.
 #   - It splits a table in which a jbo row follows a gloss row into one
 #     table for each printed line (class rfs on each later part).
 #   - It wraps the content of each word cell in span.c (div.c if the cell
@@ -34,7 +37,7 @@
 #     with gloss rows after it starts with a hidden cell td.kr that spans
 #     them, or, in a table with more than one Lojban row, the first word row
 #     starts with one td.kr that spans all word rows. A row of full width is
-#     tr.x > td with a colspan.
+#     tr.x > td with a colspan. Both ePub editions have the same markup.
 # A word row has the class j (Lojban) or g (gloss), f on each word row but
 # the last, and its room classes. A cell keeps its width class, nN and bN. The
 # box keeps s, mM and the size classes. An empty cell holds span.z.
@@ -109,6 +112,20 @@ module InterlinearReflow
     MATH_LINE_MARGIN_EM = 0.25
     # The size of sub and sup text (the browser's "smaller").
     SMALLER_SCALE = 0.83
+    # The cell td.kr of the ePub, for Kindle. Kindle makes no page cut in a
+    # table above a line of space characters that stands directly in a
+    # cell with a rowspan. A table of two word rows with one text line each
+    # has no other place for a cut, so its td.kr holds one no-break space.
+    # In each other table, td.kr holds one em space, whose line is about
+    # half as tall in Kindle, and a top padding moves that line near the
+    # bottom of the table. The padding in thousandths of 1em:
+    # KR_ROW * rows + KR_LINE * (the text lines above one, over the rows)
+    # - KR_OFFSET. The numbers come from Kindle at its default settings: a
+    # row of one line is 1.357em high, each more line adds 1.023em, and the
+    # padding aims 1.4em above the bottom of the rows.
+    KR_ROW = 1357
+    KR_LINE = 1023
+    KR_OFFSET = 1400
   end
 
   class Error < StandardError; end
@@ -318,16 +335,28 @@ module InterlinearReflow
   def marked?(row) = classes(row).include?(CONTINUATION)
   def cells(row) = row.element_children.select { |cell| cell.name == 'td' || cell.name == 'th' }
 
-  # edition: :online, :epub or :plain. :plain only removes the markers.
+  # The editions of the step. :online is the online HTML. :epub is the main
+  # ePub, and :epub_tables the table ePub: the same markup, with no
+  # join. :plain (the comparison pages) only removes the markers.
+  EDITIONS = %i[online epub epub_tables plain].freeze
+  # The editions that join the continuation lines.
+  JOINED = %i[online epub].freeze
+
+  def epub?(edition) = %i[epub epub_tables].include?(edition)
+
+  def check_edition!(edition)
+    raise Error, "unknown edition #{edition}" unless EDITIONS.include?(edition)
+  end
+
   # Returns the tables left plain for unknown content, as messages.
   def transform!(document, edition)
-    raise Error, "unknown edition #{edition}" unless %i[online epub plain].include?(edition)
+    check_edition!(edition)
 
     tables = document.xpath('//*[local-name()="table"]').select { |table| interlinear_table?(table) }
     # Plain mode (the comparison pages) only removes the markers. Its tables
     # can hold rows that the comparison duplicated, so it checks nothing.
     tables.each { |table| check_markers!(table) } unless edition == :plain
-    if edition == :online
+    if JOINED.include?(edition)
       tables = join!(tables)
     else
       tables.each { |table| rows(table).each { |row| remove_class(row, CONTINUATION) if marked?(row) } }
@@ -370,7 +399,8 @@ module InterlinearReflow
     end
   end
 
-  # The joining rules of the online HTML. Returns the tables that remain.
+  # The joining rules of the online HTML and the main ePub. Returns the
+  # tables that remain.
   def join!(tables)
     tables.reject do |table|
       join_inside!(table)
@@ -706,7 +736,7 @@ module InterlinearReflow
     else
       widest = widths.max.to_f / Config::WIDTH_STEPS_PER_CH
       add_class(table, 'rf', "m#{round_up(widest, 1)}")
-      if edition == :epub
+      if epub?(edition)
         size_pairs(widths, lines, other_rows.sum { |row| other_row_height(row) }).each_with_index do |(width, height), block|
           add_class(table, size_class(Config::BLOCKS[block][:family], width, height))
         end
@@ -729,7 +759,7 @@ module InterlinearReflow
         # bN (ePub only): the cell has N text lines fewer than its row. Its
         # generated empty lines put its last line box on the last line of
         # the row.
-        names << "b#{lines[index] - count}" if edition == :epub && lines[index] > count
+        names << "b#{lines[index] - count}" if epub?(edition) && lines[index] > count
         add_class(cell, *names) unless names.empty?
       end
     end
@@ -747,7 +777,7 @@ module InterlinearReflow
       next unless element?(node, 'div')
 
       if classes(node).include?('example')
-        add_class(node, 'rfe') if edition == :epub
+        add_class(node, 'rfe') if epub?(edition)
       elsif (classes(node) & %w[informaltable table]).any?
         add_class(node, 'rfo') if edition == :online
       end
@@ -764,14 +794,14 @@ module InterlinearReflow
   # page break and cut any other box, and Kindle needs a real table. A
   # reader without the style rules then shows a plain table.
   def restructure!(document, edition)
-    raise Error, "unknown edition #{edition}" unless %i[online epub plain].include?(edition)
+    check_edition!(edition)
     return 0 if edition == :plain
 
     tables = document.xpath('//*[local-name()="table"]').select do |table|
       interlinear_table?(table) && classes(table).include?('rf')
     end
     tables.each { |table| restructure_table!(table, edition) }
-    unnest_boxes!(document) if edition == :epub
+    unnest_boxes!(document) if epub?(edition)
     tables.length
   end
 
@@ -839,7 +869,7 @@ module InterlinearReflow
   CELL_CLASS = /\A[wnb]\d+\z/
 
   def restructure_table!(table, edition)
-    epub = edition == :epub
+    epub = epub?(edition)
     all = rows(table).to_a
     words = all.select { |row| classes(row).include?('w') }
     other = all - words
@@ -1000,7 +1030,8 @@ module InterlinearReflow
   # the gloss rows after it. Kindle does not cut a table between the rows of
   # such a cell, and every other reader hides it. A table with more than one
   # Lojban row gets one cell over all its word rows. The rows of full width
-  # get one column more.
+  # get one column more. See Config::KR_ROW for its content and its class
+  # ptN (a top padding of N hundredths of 1em).
   def add_spanning_cell!(rows, make)
     words = rows.select { |row| classes(row).include?('r') }
     lojban = words.select { |row| classes(row).include?('j') }
@@ -1017,10 +1048,12 @@ module InterlinearReflow
       end
     end
     spans.each do |row, count|
-      cell = make.call('td', ['kr'], nil)
+      spanned = words[words.index(row), count]
+      padding = kr_padding(count, spanned.sum { |other| row_lines(other) - 1 })
+      cell = make.call('td', ['kr'] + (padding ? ["pt#{padding}"] : []), nil)
       cell['rowspan'] = count.to_s
       cell['aria-hidden'] = 'true'
-      cell.add_child(row.document.create_text_node("\u00a0"))
+      cell.add_child(row.document.create_text_node(padding ? "\u2003" : "\u00a0"))
       row.children.first ? row.children.first.add_previous_sibling(cell) : row.add_child(cell)
     end
     return if spans.empty?
@@ -1029,6 +1062,21 @@ module InterlinearReflow
       inner = row.element_children.first
       inner['colspan'] = (inner['colspan'].to_i + 1).to_s
     end
+  end
+
+  # The text lines of a word row of a box: the most lines of its cells
+  # (their class nN), else 1.
+  def row_lines(row)
+    row.element_children.flat_map { |cell| classes(cell).grep(/\An\d+\z/) }.map { |name| name[1..].to_i }.max || 1
+  end
+
+  # The top padding of td.kr in hundredths of 1em, for a cell over ROWS
+  # rows with EXTRA text lines above one in all, or nil for a cell over two
+  # rows of one line each, which keeps its no-break space and no padding.
+  def kr_padding(rows, extra)
+    return nil if rows == 2 && extra.zero?
+
+    (Config::KR_ROW * rows + Config::KR_LINE * extra - Config::KR_OFFSET + 5) / 10
   end
 
   # The name of a size class: the family letter, W in ch and H in

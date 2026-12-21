@@ -120,7 +120,7 @@ jobs:
           node "$RUNNER_TEMP/cll-tools/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
       - name: Build the HTML and ePub fixtures
         run: |
-          ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub' \
+          ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub epub_tables' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml \
             tests/fixtures/page-width-chapter.xml tests/fixtures/language-boundaries-chapter.xml \
             tests/fixtures/interlinear-reflow-chapter.xml tests/fixtures/listen-chapter.xml
@@ -130,6 +130,7 @@ jobs:
           build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py markup build
           build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/xhtml_no_chunks/final.css online
           build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/epub/final.css epub
+          build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py css build/epub-tables/final.css epub
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"
           # The fixture chapter interlinear-reflow-chapter.xml has one example
           # of each shape: continuation lines, a split, a long gloss, an
@@ -143,7 +144,10 @@ jobs:
           for browser in chromium webkit; do
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100 --widths=600,1000 --media=print
-            node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200
+            # The main ePub joins split examples as the online HTML does, and
+            # the table ePub keeps each printed line a box.
+            node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200 --a11y
+            node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub-tables/$reflow" --fonts=book --sizes=100,200 --a11y
             # Pages in columns, with and without the @supports block.
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks
@@ -155,15 +159,18 @@ jobs:
             node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
             # The ePub page as Kindle, KOReader, Play Books and Play Books on
             # iOS read it, and parsed as HTML.
-            node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow"
-            node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow"
+            node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow" "build/epub-tables/$reflow"
+            # As Kindle shows it, the cell td.kr takes no more width than its
+            # base form, so a wide table shows no less of its last words.
+            node tests/browser-interlinear-reflow.cjs krwidth "$browser" "build/epub-tables/$reflow"
+            node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow" "build/epub-tables/$reflow"
             # The lh forms of the room move no cell in a browser.
             node tests/browser-interlinear-reflow.cjs moves "$browser" "build/epub/$reflow" --against=nolh
           done
       - name: Check language boundaries in built HTML and EPUB
         run: |
-          python3 scripts/test-language-boundaries.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub
-          python3 scripts/test-index-languages.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub
+          python3 scripts/test-language-boundaries.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub build/cll-tables.epub
+          python3 scripts/test-index-languages.py build/xhtml_no_chunks build/xhtml_section_chunks build/cll.epub build/cll-tables.epub
       - name: Check fixture width and local comparison pages from disk
         run: |
           export PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core"

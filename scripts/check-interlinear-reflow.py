@@ -11,9 +11,12 @@ of cells (k).
 The online HTML uses div and span elements, and the ePub uses table, tr and
 td elements. Each box, row and cell has the ARIA role table, row or cell.
 
-markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks and BUILD/epub
-(the folders that exist). It fails if none of them exists, if BASE lacks one
-of them, or if a page does not parse. It fails if an XHTML element inside a
+markup reads BUILD/xhtml_no_chunks, BUILD/xhtml_section_chunks, BUILD/epub
+and BUILD/epub-tables (the folders that exist). The two ePub folders have
+the same markup: epub joins split examples as the online HTML does, and
+epub-tables (the table ePub) keeps each printed line a box. It fails if
+none of them exists, if BASE lacks one of them, or if a page does not
+parse. It fails if an XHTML element inside a
 box has a style attribute (MathML elements keep theirs), if a table with
 word rows has no layout (left plain), if a box does not have
 the exact markup of its edition, or if a class of a box has no rule in the
@@ -21,15 +24,20 @@ stylesheet of its folder. The count classes must agree with the content:
 the line count nN of a cell with its forced breaks (one line more than
 breaks), the room classes of a row with the line counts of the rows, the
 width wN with the other cells of its column, and the width group mN with
-the widest column. The stylesheet must hold exactly one rule of each rule
-family member that a box needs (the width of a column, the margins of the
-empty lines for each count and each pair of width and count, the room of a
-row in each group of its box), and no member that no box needs. With
-BASE, a build of the base revision, it also compares the ePub examples with
-the base tables (the same rows and cells,
-apart from the classes, the cell wrapper and the forced breaks), the word
-columns of each output, and the IDs and links of every page with their
-counts (a link as its destination and its text).
+the widest column. The cell td.kr of an ePub box holds one no-break space
+and no other class over two rows of one line each; otherwise it holds one
+em space and the class ptN of its top padding. The stylesheet must hold
+exactly one rule of each rule family member that a box needs (the width of
+a column, the margins of the empty lines for each count and each pair of
+width and count, the room of a row in each group of its box, the padding
+of a td.kr in the Kindle block), and no member that no box needs. The
+word columns of the section pages equal those of both ePub folders, and
+the boxes of the section pages equal those of epub. With BASE, a build of
+the base revision, it also compares the examples of epub-tables with the
+base tables of epub-tables, or of epub if BASE has no epub-tables (the
+same rows and cells, apart from the classes, the cell wrapper and the
+forced breaks), the word columns of each output, and the IDs and links of
+every page with their counts (a link as its destination and its text).
 
 css checks the guard of the layout rules in a built stylesheet. In the
 ePub, outside the Kindle and KOReader blocks, which use plain lengths, each
@@ -40,8 +48,9 @@ unset. Each padding of such a rule also has !important. Each rule with
 generated content stands directly in "@media not amzn-kf8", except the forced
 break, which stands at the top level once. The rules of a column width
 (wN), a row room (dI-A, eJ-B, nN), a width group (mN) and a size group
-(gW-H, hW-H, kW-H) have the exact values that the generator writes for
-their class names, also as members of a selector list. A rule of empty
+(gW-H, hW-H, kW-H) and the top padding of a td.kr (ptN, directly in the
+Kindle block, with no padding on the sides) have the exact values that the generator writes for their
+class names, also as members of a selector list. A rule of empty
 lines (a selector that ends in .bN::after, with no content) must have a
 single selector, and the exact margins and priority of its classes. Each
 other layout rule in each block (a fixed rule) has the exact
@@ -391,6 +400,14 @@ def class_declarations(selector, edition):
     rules. A list of (name, value, important),
     or None for another selector."""
     epub = edition == 'epub'
+    # The top padding of a td.kr: a plain length, because only Kindle reads
+    # it, with the priority of the probe books that tested it. No padding on
+    # the sides, so that the cell with its em space is no wider than a td.kr
+    # with a no-break space.
+    found = re.fullmatch(r'table\.ix tr\.r > td\.kr\.pt(\d+)', selector)
+    if found:
+        return [('padding-top', css_number(int(found[1]) / 100) + 'em', True),
+                ('padding-left', '0', True), ('padding-right', '0', True)] if epub else None
     padding = css_number(2 * CELL_PADDING_EM) + 'em'
     room_text = lambda rows, lines: css_number(lines * LINE_HEIGHT_EM + rows * 2 * TEXT_PADDING_EM) + 'em'
     room_lh = lambda rows, lines: f'calc({lines} * 1lh + {css_number(rows * 2 * TEXT_PADDING_EM)}em)'
@@ -780,6 +797,9 @@ def check_css(css, edition):
         if kindle and set(names) & {'width', 'min-width', 'max-width'} and any(
                 re.search(r'(\btd|\.k|\.kr)(:[\w-]+)*\Z', part.strip()) for part in selector.split(',')):
             faults.append(f'{selector}: the Kindle block sets a width on a cell')
+        # The top padding of a td.kr is for Kindle only.
+        if re.search(r'\.kr\.pt\d+', selector) and heads != [('media', 'amzn-kf8')]:
+            faults.append(f'{selector}: the padding of a td.kr that does not stand directly in @media amzn-kf8')
         # KOReader drops each declaration with max(), so its block has plain
         # lengths, as the Kindle block does.
         if kindle or koreader or not is_structure(selector):
@@ -1054,6 +1074,33 @@ def nbsp_only(node):
     return node.text == ' ' and len(node) == 0
 
 
+# The cell td.kr for Kindle: over two word rows of one text line each, it
+# holds one no-break space and has no other class. Over more rows or more
+# lines, it holds one em space and the class ptN, a top padding of N
+# hundredths of 1em: 1.357em for each row, 1.023em for each text line above
+# one, less 1.4em (the generator's Config::KR_ROW).
+KR_ROW, KR_LINE, KR_OFFSET = 1357, 1023, 1400
+
+
+def kr_padding(rows, extra):
+    """The class ptN of a td.kr over ROWS rows with EXTRA lines above one,
+    as N, or None for the form with a no-break space."""
+    if rows == 2 and extra == 0:
+        return None
+    return (KR_ROW * rows + KR_LINE * extra - KR_OFFSET + 5) // 10
+
+
+def kr_faults(cell, rows, extra):
+    """The faults of the content and the class of a td.kr."""
+    padding = kr_padding(rows, extra)
+    want = ['kr'] if padding is None else ['kr', f'pt{padding}']
+    space = ' ' if padding is None else ' '
+    if classes(cell) != want or cell.text != space or len(cell):
+        return [f'a cell td.kr over {rows} rows with {extra} more lines is {classes(cell)} with {cell.text!r}, '
+                f'expected {want} with {space!r}']
+    return []
+
+
 def html_text(node):
     """The text of an element outside MathML, in order. A formula reads as
     M, a forced break (an empty span.fb) as |, and a br as <br>."""
@@ -1190,10 +1237,10 @@ def check_box(ix, epub):
                     faults.append(f'a cell of {lines} lines has {blank} empty lines in a row of {most} lines')
         for position, cell in enumerate(row):
             cell_names = classes(cell)
-            if cell_names == ['kr']:
+            if cell_names[:1] == ['kr']:
                 spanning += 1
                 if not epub or position != 0 or cell.get('aria-hidden') != 'true' or cell.get('role') is not None \
-                        or not nbsp_only(cell) or local(cell) != 'td':
+                        or local(cell) != 'td':
                     faults.append('a cell td.kr has the wrong form')
                 continue
             if local(cell) != want[2] or (cell.get('role') or '').split() != ['cell']:
@@ -1248,9 +1295,15 @@ def check_box(ix, epub):
                     count += 1
                 if count > 1:
                     expect.append((row, count))
-        got = [(row, int(row[0].get('rowspan', '0'))) for row in words if len(row) and classes(row[0]) == ['kr']]
+        got = [(row, int(row[0].get('rowspan', '0'))) for row in words if len(row) and classes(row[0])[:1] == ['kr']]
         if got != expect or spanning != len(expect):
             faults.append(f'the cells td.kr span {[count for _, count in got]}, expected {[count for _, count in expect]}')
+        else:
+            # The lines of the rows come from the forced breaks of their
+            # cells, as for the room classes.
+            for row, count in got:
+                spanned = words[words.index(row):words.index(row) + count]
+                faults += kr_faults(row[0], count, sum(row_lines.get(other, 1) - 1 for other in spanned))
     if any(a == 'g' and b == 'j' for a, b in zip(kinds, kinds[1:])):
         faults.append('a box holds more than one printed line')
     faults += derived_classes(ix, words, row_lines, epub)
@@ -1311,7 +1364,9 @@ def derived_classes(ix, words, row_lines, epub):
 # and for each pair of width and count), the room of a row, and the rules of
 # a switch group.
 GROUP = r'\.(?:m\d+|[ghk]\d+-\d+)'
-RULE_FAMILIES = re.compile(r'\A(?:\.ix \.k\.w\d+|\.ix \.k(?:\.w\d+)?\.b\d+::after'
+# The rule of the top padding of a td.kr of class ptN, in the Kindle block.
+KR_PADDING_RULE = 'table.ix tr.r > td.kr'
+RULE_FAMILIES = re.compile(r'\A(?:\.ix \.k\.w\d+|\.ix \.k(?:\.w\d+)?\.b\d+::after|table\.ix tr\.r > td\.kr\.pt\d+'
                            r'|\.ix(?:\.ix)?(?:' + GROUP + r')? \.r\.[de]\d+-\d+ > \.k(?:\.n\d+)?'
                            r'|\.ix(?:\.ix)?' + GROUP + r' (?:\.r\.f|\.k)|\.ix\.m\d+)\Z')
 
@@ -1325,6 +1380,9 @@ def box_needs(ix, epub):
     for row in box_rows(ix):
         if 'r' not in classes(row):
             continue
+        # The top padding of a td.kr, in the Kindle block.
+        if epub and len(row) and classes(row[0])[:1] == ['kr']:
+            needs += [((('media', 'amzn-kf8'),), f'{KR_PADDING_RULE}.{name}') for name in classes(row[0])[1:]]
         below = None
         for name in classes(row):
             if ROOM_CLASS.match(name):
@@ -1398,7 +1456,7 @@ def in_table_cell(ix, parents):
     return False
 
 
-def check_caption_blocks(root, page, build, rules):
+def check_caption_blocks(root, page, build, rules, edition='epub'):
     """The blocks of a caption list in the ePub: div.rfl > div.rfr > (div.rfh,
     div.rfd), in the order of the rows of the table on the online page of the
     same name, with the same text."""
@@ -1432,7 +1490,20 @@ def check_caption_blocks(root, page, build, rules):
     return faults
 
 
-EDITIONS = ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub')
+EDITIONS = ('xhtml_no_chunks', 'xhtml_section_chunks', 'epub', 'epub-tables')
+# The two ePub editions have the same markup. The main ePub (epub) joins the
+# split examples, as the online HTML does. The table ePub (epub-tables)
+# keeps each printed line a box of its own.
+EPUB_EDITIONS = ('epub', 'epub-tables')
+
+
+def base_of(base, name):
+    """The folder of the base build to compare an edition with: the same
+    edition, or the main ePub for the table ePub of a base build that has
+    no table ePub yet."""
+    if name == 'epub-tables' and not (base / name).is_dir():
+        return base / 'epub'
+    return base / name
 
 
 def check_markup(build, base=None):
@@ -1445,11 +1516,11 @@ def check_markup(build, base=None):
     # comparison is never skipped.
     if base is not None:
         for name in present:
-            if not (base / name).is_dir():
+            if not base_of(base, name).is_dir():
                 faults.append(f'{name}: the base {base} has no {name} to compare with')
     for name in present:
         folder = build / name
-        epub = name == 'epub'
+        epub = name in EPUB_EDITIONS
         css = (folder / 'final.css').read_text(encoding='utf-8')
         rules = selector_classes(css)
         needs = {}
@@ -1476,7 +1547,7 @@ def check_markup(build, base=None):
                 faults += [f'{where}: {label}: {fault}' for fault in check_box(ix, epub)]
                 for need in box_needs(ix, epub):
                     needs.setdefault(need, f'{where}: {label}')
-                spanned += sum(1 for row in box_rows(ix) if len(row) and classes(row[0]) == ['kr'])
+                spanned += sum(1 for row in box_rows(ix) if len(row) and classes(row[0])[:1] == ['kr'])
                 # The wrapper and the boxes around it: rfw on the wrapper,
                 # rfe on a div.example (the ePub only), rfo on a
                 # div.informaltable or div.table.
@@ -1504,7 +1575,7 @@ def check_markup(build, base=None):
                 if epub and in_table_cell(ix, parents):
                     faults.append(f'{where}: {label}: a box inside a table cell in the ePub')
             if epub:
-                faults += [f'{where}: {fault}' for fault in check_caption_blocks(root, path.name, build, rules)]
+                faults += [f'{where}: {fault}' for fault in check_caption_blocks(root, path.name, build, rules, name)]
         # The rules of the classes that the examples use, against the rule
         # families of the stylesheet.
         faults += [f'{name}/final.css: {fault}' for fault in family_faults(needs, rule_index(css))]
@@ -1512,17 +1583,62 @@ def check_markup(build, base=None):
               f'{len(needs)} rules of the classes that they use')
         if not count:
             faults.append(f'{name}: no example has the layout')
-    # The ePub does not join, so its pages keep the pairs of the source. The
-    # online pages of the same name must have the same word columns.
+    # Each edition keeps the pairs of words and glosses: the online pages and
+    # the pages of both ePub files of the same name have the same word
+    # columns. The main ePub joins as the online HTML does, so its pages have
+    # the same boxes as the online pages of the same name.
+    for name in EPUB_EDITIONS:
+        if (build / 'xhtml_section_chunks').is_dir() and (build / name).is_dir():
+            faults += compare_columns(build / 'xhtml_section_chunks', build / name,
+                                      f'xhtml_section_chunks against {name}', same_pages=False)
     if (build / 'xhtml_section_chunks').is_dir() and (build / 'epub').is_dir():
-        faults += compare_columns(build / 'xhtml_section_chunks', build / 'epub', 'xhtml_section_chunks against epub', same_pages=False)
+        faults += compare_boxes(build / 'xhtml_section_chunks', build / 'epub', 'xhtml_section_chunks against epub')
     if base is not None:
-        if (build / 'epub').is_dir() and (base / 'epub').is_dir():
-            faults += compare_epub(build / 'epub', base / 'epub')
+        # The table ePub has the plain tables of the base split into one box
+        # for each printed line. The main ePub joins, so it compares by its
+        # word columns.
+        if (build / 'epub-tables').is_dir() and base_of(base, 'epub-tables').is_dir():
+            faults += compare_epub(build / 'epub-tables', base_of(base, 'epub-tables'))
+        elif (build / 'epub').is_dir() and (base / 'epub').is_dir() and not (base / 'epub-tables').is_dir():
+            faults.append('epub: the main ePub joins, and the base has no table ePub: build epub_tables to compare its tables')
         for name in present:
-            if (base / name).is_dir():
-                faults += compare_targets(build / name, base / name, name)
-                faults += compare_columns(build / name, base / name, name)
+            if base_of(base, name).is_dir():
+                faults += compare_targets(build / name, base_of(base, name), name)
+                faults += compare_columns(build / name, base_of(base, name), name)
+    return faults
+
+
+def box_texts(ix):
+    """The rows of a box as their kinds and the texts of their cells. The
+    ePub packaging changes the links of glossary words, and it rewrites
+    MathML with no white space between its elements, so the comparison of
+    two editions reads the text only, without white space."""
+    return [(kind, [''.join(cell_text(cell).split()) for cell in cells])
+            for kind, cells, _ in unit_rows(ix)]
+
+
+def compare_boxes(online, epub, name):
+    """The main ePub joins as the online HTML does: each page of both has
+    the same boxes, in order, with the same rows and cell texts."""
+    faults = []
+    online_pages = {path.relative_to(online): root for path, root in pages(online)}
+    compared = 0
+    for path, root in pages(epub):
+        relative = path.relative_to(epub)
+        other = online_pages.get(relative)
+        if other is None:
+            continue
+        new = [box_texts(ix) for ix in boxes(root)]
+        old = [box_texts(ix) for ix in boxes(other)]
+        compared += len(old)
+        if len(new) != len(old):
+            faults.append(f'{name}: {relative}: {len(new)} boxes, the online page has {len(old)}')
+            continue
+        for index, (a, b) in enumerate(zip(new, old)):
+            if a != b:
+                faults.append(f'{name}: {relative}: box {index + 1} differs from the online box')
+                break
+    print(f'{name}: {compared} boxes compared')
     return faults
 
 
@@ -1743,6 +1859,18 @@ def group_widths(css, epub):
 BREAK_TEXT = BREAK_RULE + ' { content: "\\A"; content: "\\A" / ""; white-space: pre; }'
 
 MUTATIONS = [
+    # The top padding of td.kr: in the Kindle block, with the value of its
+    # class.
+    ('the padding of td.kr with another value', lambda c: c.replace(
+        'td.kr.pt438 { padding-top: 4.38em !important;', 'td.kr.pt438 { padding-top: 4em !important;', 1)),
+    # Its em space is wider than a no-break space, so it has no side padding
+    # (a wider cell shows less of the last word of a table in Kindle).
+    ('a padded td.kr with side padding', lambda c: c.replace(
+        'td.kr.pt438 { padding-top: 4.38em !important; padding-left: 0 !important; padding-right: 0 !important; }',
+        'td.kr.pt438 { padding-top: 4.38em !important; }', 1)),
+    ('the padding of td.kr outside the Kindle block', lambda c: c.replace(
+        '  table.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; padding-left: 0 !important; padding-right: 0 !important; }\n', '', 1).replace(
+        '.ix .kr { display: none; }\n', '.ix .kr { display: none; }\ntable.ix tr.r > td.kr.pt438 { padding-top: 4.38em !important; padding-left: 0 !important; padding-right: 0 !important; }\n', 1)),
     # The three ePub guards.
     ('a length outside max()', lambda c: re.sub(r'width: max\((calc\([^;]*?\)), 0px\);', r'width: \1;', c, count=1)),
     ('a padding without !important', first_padding_without_important),
@@ -2078,6 +2206,24 @@ def wrong_width_group(ix):
     ix.set('class', ix.get('class').replace('m18', 'm17'))
 
 
+def spanning_cell(ix):
+    return next(node for node in ix.iter() if classes(node)[:1] == ['kr'])
+
+
+def kr_with_nbsp(ix):
+    spanning_cell(ix).text = '\u00a0'
+
+
+def kr_wrong_padding(ix):
+    spanning_cell(ix).set('class', 'kr pt400')
+
+
+def kr_without_padding(ix):
+    cell = spanning_cell(ix)
+    cell.set('class', 'kr')
+    cell.text = '\u00a0'
+
+
 def wrong_empty_lines(ix):
     for node in ix.iter():
         if 'b3' in classes(node):
@@ -2132,6 +2278,10 @@ MARKUP_MUTATIONS = [
     ('a row with the wrong room class', wrong_room),
     ('a column with two width classes', wrong_column_width),
     ('a box with the wrong width group', wrong_width_group),
+    # The cell td.kr over a gloss row of four lines: an em space and pt438.
+    ('a td.kr with a no-break space in place of its em space', kr_with_nbsp),
+    ('a td.kr with the wrong top padding', kr_wrong_padding),
+    ('a td.kr in the form of two rows of one line', kr_without_padding),
 ]
 ONLINE_MARKUP_MUTATIONS = [
     ('the forced breaks deleted', lost_breaks),
@@ -2158,6 +2308,24 @@ def markup_self_test():
         failures.append('markup: an online cell with empty lines: the check accepts it')
     else:
         print(f'rejects (markup): an online cell with empty lines: {check_box(ix, False)[0]}')
+    # The box of the main ePub against the online box: the same rows and
+    # texts, also when the packaging drops the white space between the
+    # elements of a cell, as it does in MathML. A changed word differs.
+    (online,) = boxes(ElementTree.fromstring(sample_stylesheet('online', 'page')))
+    (epub,) = boxes(ElementTree.fromstring(sample_stylesheet('epub', 'page')))
+    for ix, tail in ((online, ' '), (epub, None)):
+        (cell,) = next(cells for kind, cells, _ in unit_rows(ix) if kind == 'other')
+        for text in ('x', '='):
+            ElementTree.SubElement(cell, XHTML + 'span').text = text
+            cell[-1].tail = tail
+    if box_texts(epub) != box_texts(online):
+        failures.append('markup: the ePub box of the sample differs from the online box')
+    cell = next(node for node in epub.iter() if 'c' in classes(node) and (node.text or '').strip())
+    cell.text = cell.text + 'x'
+    if box_texts(epub) == box_texts(online):
+        failures.append('markup: an ePub box with a changed word: the comparison accepts it')
+    else:
+        print('rejects (markup): an ePub box with a changed word')
     # A box inside a table cell, and caption lists of a wrong form.
     root = ElementTree.fromstring(sample_stylesheet('epub', 'page'))
     (ix,) = boxes(root)
@@ -2229,6 +2397,10 @@ FAMILY_MUTATIONS = {
          lambda c: c.replace('  .ix .k.w25 {', '  .ix .k.w99.b1::after { margin-top: 0; }\n  .ix .k.w25 {', 1)),
         ('a second margin rule for the pair w25 b3',
          lambda c: re.sub(r'^( *\.ix \.k\.w25\.b3::after \{[^}]*\}\n)', r'\1\1', c, count=1, flags=re.M)),
+        ('no padding rule of td.kr.pt438', drop_rules(r'table\.ix tr\.r > td\.kr\.pt438')),
+        ('a padding rule of a td.kr that no cell uses', lambda c: c.replace(
+            '  table.ix.ix tr.r > td.kr { display: table-cell; }\n',
+            '  table.ix.ix tr.r > td.kr { display: table-cell; }\n  table.ix tr.r > td.kr.pt999 { padding-top: 9.99em !important; padding-left: 0 !important; padding-right: 0 !important; }\n', 1)),
     ],
     'online': [
         ('no online width rule w175', drop_rules(r'\.ix \.k\.w175')),

@@ -11,8 +11,10 @@
 #                   cll-<version>-html.tar.gz
 #   epub            cll.epub, the default ePub. Most examples with
 #                   word-by-word glosses are one table that wraps.
-#   epub-ruby       cll-ruby.epub. Each gloss stands over its word as
-#                   ruby, and the line of words wraps like text.
+#   epub-ruby       cll-ruby.epub. In most examples, each gloss stands
+#                   over its word as ruby, and the line of words wraps
+#                   like text. Some examples keep one table for each
+#                   printed line, as in cll-tables.epub.
 #   epub-tables     cll-tables.epub. Each printed line of an example is
 #                   a plain table of its own.
 #   pdf             cll.pdf, made by Prince

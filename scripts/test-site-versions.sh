@@ -962,11 +962,12 @@ raise "expected 3 download tiles" unless dl_tiles.map { |a| [a['href'], a.at_css
 ]
 raise "three-button download row must have class 'tiles'" unless idx.at_css('#download + .tiles')['class'] == 'tiles'
 # The page describes each ePub by its form, not by one reader (issue #443).
-raise "ruby tile must describe its form" unless dl_tiles[2].at_css('.for')&.text == 'each gloss over its word, preferred on Kindle and in KOReader'
+raise "ruby tile must describe its form" unless dl_tiles[2].at_css('.for')&.text == 'glosses over words in most examples, preferred on Kindle and in KOReader'
 epub_notes = idx.css('section.format ul.files li').select { |li| li.at_css('code')&.text&.end_with?('.epub') }.map { |li| li.at_css('.note').text }
 raise "expected three ePub notes, got #{epub_notes.length}" unless epub_notes.length == 3
-raise "ruby note must describe its form" unless epub_notes[1].start_with?('Each word carries its gloss over it')
+raise "ruby note must describe its form" unless epub_notes[1].start_with?('In most examples, each gloss stands over its word') && epub_notes[1].include?('Some examples keep one table for each printed line.')
 raise "tables note must describe its form" unless epub_notes[2].start_with?('Each printed line of an example is a plain table')
+raise "tables note must compare with the other two files" unless epub_notes[2].end_with?('Try it if the other two files do not show the examples well in your app.')
 raise "an ePub note names a file for one reader: #{epub_notes.inspect}" if epub_notes.any? { |n| n.start_with?('For Kindle') }
 
 headings = idx.css('section.format h3').map { |h| h.text.gsub(/\s+/, ' ').strip }
@@ -1016,6 +1017,37 @@ raise "prerelease 1.5.0-rc1 leaked" if File.read("#{site}/index.html").include?(
 raise "oldest 1.3.2 row must omit diff_from_previous" if rows.last.css('a').any? { |a| a['href'].include?('diff_from_previous') }
 RUBY
 echo "ok   all-formats fixture renders every button, detail file, size, comparison and past version"
+
+# Two variants of the all-formats fixture (issue #443): 1.5.0 with
+# epub-tables as its only ePub, and a newer 1.5.1 that moves 1.5.0, with
+# all three ePubs, onto the page of past versions.
+for variant in tables past; do
+  vx="$fx/$variant"
+  mkdir -p "$vx"
+  cp -a "$full" "$vx/site"
+  case "$variant" in
+    tables) sed '1s/^\(1\.5\.0\t[^\t]*\t\).*/\1html,epub-tables,pdf/' "$fx/full/versions.tsv" > "$vx/versions.tsv" ;;
+    past) cp -a "$vx/site/1.5.0" "$vx/site/1.5.1"
+          { printf '1.5.1\tedition/1.5.1\thtml,epub,pdf\n'; cat "$fx/full/versions.tsv"; } > "$vx/versions.tsv" ;;
+  esac
+  env -u GITHUB_SERVER_URL GITHUB_REPOSITORY=someone/fork SITE_VERSIONS_TSV="$vx/versions.tsv" \
+    SITE_GIT_DIR="$fx/tags.git" bash "$fx/full/repo/scripts/gen-site-index.sh" "$vx/site" >/dev/null
+done
+ruby -rnokogiri - "$fx/tables/site" "$fx/past/site" <<'RUBY'
+tables, past = ARGV
+idx = Nokogiri::HTML5(File.read("#{tables}/index.html"))
+notes = idx.css('section.format ul.files li').select { |li| li.at_css('code')&.text&.end_with?('.epub') }.map { |li| li.at_css('.note').text }
+raise "expected only the tables ePub, got #{notes.length} notes" unless notes.length == 1
+raise "a lone tables ePub must not compare with other files: #{notes[0]}" if notes[0].include?('Try it')
+raise "the lone tables note lost its form" unless notes[0].start_with?('Each printed line of an example is a plain table')
+ver = Nokogiri::HTML5(File.read("#{past}/versions/index.html"))
+row = ver.css('table.versions tbody tr').find { |r| r.at_css('td.v a')&.text == '1.5.0' }
+raise "1.5.0 is not on the page of past versions" unless row
+links = row.css('a').map { |a| [a.text, a['href']] }
+raise "past 1.5.0 lacks the ruby ePub link: #{links.inspect}" unless links.include?(['ePub with glosses over words', '../1.5.0/cll-ruby.epub'])
+raise "past 1.5.0 lacks the tables ePub link: #{links.inspect}" unless links.include?(['ePub with plain tables', '../1.5.0/cll-tables.epub'])
+RUBY
+echo "ok   a lone tables ePub has no comparison, and past versions link the extra ePubs"
 expect_preview "$full/latest/index.html" 'The Contemporary Lojban Language, latest release' \
   'Read or download the latest release (1.5.0).'
 expect_preview "$full/1.5.0/index.html" 'The Contemporary Lojban Language, version 1.5.0' \

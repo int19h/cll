@@ -442,7 +442,7 @@ def build_start_page():
                 f'        <a class="tile" href="{esc(latest)}/{esc(epub_ruby_file)}">\n'
                 f'          <span class="name">ePub</span>\n'
                 f"          {ARROW_DOWN}\n"
-                f'          <span class="for">each gloss over its word, preferred on Kindle and in KOReader</span>\n'
+                f'          <span class="for">glosses over words in most examples, preferred on Kindle and in KOReader</span>\n'
                 f'          <span class="size">{sz}</span>\n'
                 f"        </a>"
             )
@@ -508,22 +508,23 @@ def build_start_page():
             sz = format_size((vdir / epub_ruby_file).stat().st_size)
             epub_items.append(
                 f'          <li><span class="what"><a href="{esc(latest)}/{esc(epub_ruby_file)}"><code>{esc(epub_ruby_file)}</code></a> '
-                f'<span class="note">Each word carries its gloss over it as a small note, and the words wrap like text, so the two stay together. '
+                f'<span class="note">In most examples, each gloss stands over its word, and the words wrap like text. '
+                f'Some examples keep one table for each printed line. '
                 f'Preferred on Kindle and in KOReader.</span></span> '
                 f'<span class="size">{sz}</span></li>'
             )
         if has_epub_tables:
             sz = format_size((vdir / epub_tables_file).stat().st_size)
-            others = (
-                "the other two files do not" if epub_count == 3 else
-                "the other file does not" if epub_count == 2 else
-                "other apps do not"
+            # With no other ePub in the release, there is nothing to compare.
+            try_it = (
+                " Try it if the other two files do not show the examples well in your app." if epub_count == 3 else
+                " Try it if the other file does not show the examples well in your app." if epub_count == 2 else
+                ""
             )
             epub_items.append(
                 f'          <li><span class="what"><a href="{esc(latest)}/{esc(epub_tables_file)}"><code>{esc(epub_tables_file)}</code></a> '
                 f'<span class="note">Each printed line of an example is a plain table of its own. '
-                f'Preferred on Kindle, which shrinks a wide table and can show it at full size. '
-                f'Try it if {others} show the examples well in your app.</span></span> '
+                f'Preferred on Kindle, which shrinks a wide table and can show it at full size.{try_it}</span></span> '
                 f'<span class="size">{sz}</span></li>'
             )
         if epub_items:

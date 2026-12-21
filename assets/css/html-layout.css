@@ -141,11 +141,18 @@
    example that has a recording with data-audio. The colours come from the
    theme tokens in theme.css, with the light colours as the fallback. */
 @media screen {
+  /* The visible gap before the icon is this margin plus the 0.3125rem
+     of button around the 1.125rem icon. The old 1.5rem margin gave a
+     1.8125rem gap; 0.59375rem here halves the visible gap to 0.90625rem.
+     The -0.185em alignment centres the icon on the middle of the
+     title's capitals and digits. The old "middle" centred it on the
+     middle of the lowercase letters instead, about 2.2px lower at the
+     title size in Chromium, Firefox and WebKit alike. */
   .example-tools {
     display: inline-flex;
     gap: 0.125rem;
-    margin-left: 1.5rem;
-    vertical-align: middle;
+    margin-left: 0.59375rem;
+    vertical-align: -0.185em;
   }
 
   .cll-tool {

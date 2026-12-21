@@ -327,6 +327,54 @@ async function examples(browser, root, output) {
     });
     assert(line.inside, 'the button is not on the title line');
 
+    // The visible gap from the title text to the frame's first icon is
+    // 0.90625rem: the 0.59375rem margin plus the 0.3125rem of button
+    // around the 1.125rem icon. That halves the old 1.8125rem gap (a
+    // 1.5rem margin). The icon's centre sits on the middle of the
+    // title's capitals and digits, within 1px, at the default text size
+    // and at 125%. The old vertical-align: middle centred it on the
+    // lowercase letters instead, about 2.2px low. The middle is the
+    // baseline less half the cap height, from the canvas glyphs E, 4
+    // and H in the title's font, with the baseline from a height-0
+    // probe on it.
+    const measureButton = () => button.evaluate(node => {
+      const title = node.closest('.example-title');
+      const tools = node.parentElement;
+      const firstIcon = tools.querySelector('button svg').getBoundingClientRect();
+      const icon = node.querySelector('svg').getBoundingClientRect();
+      const range = document.createRange();
+      range.setStart(title, 0);
+      range.setEndBefore(tools);
+      const text = range.getBoundingClientRect();
+      const probe = document.createElement('span');
+      probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+      title.insertBefore(probe, tools);
+      const baseline = probe.getBoundingClientRect().top;
+      probe.remove();
+      const style = getComputedStyle(title);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const cap = ['E', '4', 'H'].reduce((sum, ch) => sum + ctx.measureText(ch).actualBoundingBoxAscent, 0) / 3;
+      return {
+        gap: firstIcon.left - text.right,
+        root: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        offset: (icon.top + icon.height / 2) - (baseline - cap / 2),
+      };
+    });
+    const checkButtonPlace = (place, label) => {
+      assert(Math.abs(place.gap - 0.90625 * place.root) <= 1,
+        `${label}: the visible gap is ${place.gap}px, not half the old gap (${0.90625 * place.root}px)`);
+      assert(Math.abs(place.offset) <= 1,
+        `${label}: the icon centre is ${place.offset}px from the middle of the capitals and digits`);
+    };
+    checkButtonPlace(await measureButton(), `Example ${first} button`);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '125%'; });
+    await page.evaluate(() => document.fonts.ready);
+    checkButtonPlace(await measureButton(), `Example ${first} button at 125%`);
+    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+    await page.evaluate(() => document.fonts.ready);
+    console.log(`Example ${first}: the visible gap halves, and the icon centres on the capitals and digits`);
+
     // Mouse hover still gives the button its link colour and tint.
     await page.mouse.move(2, 2);
     await checkHover(page, button, `Example ${first} button`);

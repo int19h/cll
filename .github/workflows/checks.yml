@@ -123,7 +123,8 @@ jobs:
           ./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub epub_tables epub_ruby' \
             tests/fixtures/word-card-chapter.xml tests/fixtures/screen-font-size-chapter.xml \
             tests/fixtures/page-width-chapter.xml tests/fixtures/language-boundaries-chapter.xml \
-            tests/fixtures/interlinear-reflow-chapter.xml tests/fixtures/listen-chapter.xml
+            tests/fixtures/interlinear-reflow-chapter.xml tests/fixtures/listen-chapter.xml \
+            tests/fixtures/ruby-breaks-chapter.xml
       - name: Check the interlinear layout in built HTML and EPUB
         run: |
           # The ePub build installs tinycss2 in build/epub-font-tools.
@@ -140,11 +141,7 @@ jobs:
           # which the ePub turns into blocks). It also copies the cell shapes
           # of real pages: sub, a formula (math, math-keep, math-nobreak), a
           # cited form, cmavo and a comment, an example label, inline math, a
-          # quoted word, and emphasis. Three pairs of real pages that
-          # Chromium broke inside before the ruby ePub kept each word and
-          # gloss on one line: a word with a space (the BY entry of chapter
-          # 20), a word after an ellipsis (16.71), and an item of several
-          # words with a hyphenated gloss (2.95).
+          # quoted word, and emphasis.
           reflow=chapter-interlinear-reflow-test.html
           for browser in chromium webkit; do
             node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
@@ -157,6 +154,12 @@ jobs:
             # ruby paragraphs, each gloss over its word.
             node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub-ruby/$reflow" --fonts=book --sizes=100,200 --a11y
             node tests/browser-interlinear-reflow.cjs ruby "$browser" "build/epub-ruby/$reflow"
+            # Three pairs of real pages that Chromium broke inside before
+            # each word and gloss stayed on one line: a word after an
+            # ellipsis (16.71), an item of several words with a hyphenated
+            # gloss (2.95), and a word with a space (the BY entry of
+            # chapter 20).
+            node tests/browser-interlinear-reflow.cjs ruby "$browser" build/epub-ruby/chapter-ruby-breaks-test.html
             # Pages in columns, with and without the @supports block.
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
             node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks

@@ -242,11 +242,12 @@ If no final release exists, the site provides no `/latest/` redirect.
 
 Do not replace or change a published release's book files.
 The site serves those files directly from the release assets.
-Only comparison pages, the start page, the page of past versions, and the link-preview tags that the deploy adds to the served pages use current tooling.
+Only comparison pages, each version's index page, the start page, the page of past versions, and the link-preview tags that the deploy adds to the served pages use current tooling.
 The deploy renders the square preview (`social` in `scripts/epub_branding.rb`) to one PNG at the site root and adds an `og:image` tag with that PNG's address to the `<head>` of every online book page of every version, including published versions.
-`twitter:card` stays `summary`, so link cards stay small.
-The release archive never changes: the HTML build setting for the preview image URL (`og_image_url`, or `CLL_OG_IMAGE_URL` in the environment) is empty by default, and the archive `cll-<version>-html.tar.gz` is built with the empty value, so it has no `og:image` and no website address and stays fully relocatable.
-An empty preview URL turns the preview tag off.
+A `twitter:card` that a page already has stays `summary`, so link cards stay small; older book pages without one do not gain one.
+The release archive never changes: the HTML build setting for the preview image URL (`og_image_url`, or `CLL_OG_IMAGE_URL` in the environment) is empty by default, and the archive `cll-<version>-html.tar.gz` is built with the empty value, so it has no `og:image` and no deployment (Pages) address and stays fully relocatable.
+The reading bar's link to the source repository is part of the book, not a deployment address, and stays in the archive.
+At the script level, an explicitly empty preview URL turns the preview tag off; in the Pages workflow the off value is `none` (see [Set up a fork's own site](#set-up-a-forks-own-site)).
 If a published release contains missing or extra files, stop the deployment.
 
 Keep its format column unchanged after publication.
@@ -266,24 +267,28 @@ It does not permit changes to published book files.
 
 A fork can serve its own copy of the book from its own GitHub Pages.
 The site tooling names no repository and no Pages address of its own.
-The Pages deploy derives both from the GitHub Actions context: the repository from the workflow's own repository (`github.repository` and `github.server_url`), and the site address from the repository's Pages configuration.
-A repository variable can override each one.
+Two different repositories matter: the workflow repository (the fork itself, which hosts the deploy, the releases, the build cache and the Pages lookup) and the display repository (the one that links in pages name).
+The deploy always uses the workflow repository for releases, cache and the Pages lookup.
+It derives the site address from that repository's Pages configuration, and the display address from the workflow's own repository (`github.repository` and `github.server_url`).
+A repository variable can override the site address and the display repository, each on its own.
 
-To set up the site:
+To set up the site, in this order:
 
-1. Copy the branches that the site needs to the fork: `main`, `pages`, the `edition/<version>` branches and their tags `v<version>` that `pages/versions.tsv` lists, and `baseline/uncll-1.2.16`.
-2. In the fork's Settings, open Pages and set the source to GitHub Actions.
-3. Optional: set repository variables to override the derived addresses.
+1. Enable Actions in the fork (Settings, Actions). Workflows in a fork do not run until the fork's owner enables them.
+2. In the fork's Settings, open Pages and set the source to GitHub Actions. If the fork uses a deployment policy for the `github-pages` environment, allow the `pages` branch in it.
+3. Copy the branches and tags that the site needs to the fork: `main`, `pages`, the `edition/<version>` branches and their tags `v<version>` that `pages/versions.tsv` lists, and `baseline/uncll-1.2.16`.
+   Copying branches and tags brings no GitHub releases or assets, so at first the fork has no releases of its own (step 5).
+4. Optional: set repository variables.
    `SITE_URL` overrides the site address; give the full address with its trailing slash, such as the address of a custom domain.
-   `SITE_REPOSITORY` overrides the repository as `owner/repo`; the deploy combines it with the workflow's server address.
-   `OG_IMAGE_URL` overrides the preview image address itself.
-   Leave them unset to use the fork's own repository, its Pages address, and the preview PNG at that address.
-   With an empty preview URL, no page has `og:image` and the deploy still serves the book: the book build writes no tag for an empty `og_image_url`, and `scripts/gen-site-index.sh` writes none for an empty `OG_IMAGE_URL`.
-4. Run the `pages` workflow on the fork's `pages` branch (push to `pages`, or run it by hand).
+   `SITE_REPOSITORY` overrides the display repository as `owner/repo`; the deploy combines it with the workflow's server address, and uses the workflow repository for everything else.
+   `OG_IMAGE_URL` overrides the preview image address. Leave it unset for the default (the PNG at the site address). Set it to `none` to turn the preview off: no page then has `og:image`, and the deploy still serves the book. An empty value cannot mean off, because an unset variable reads as empty too.
+   Leave `SITE_URL` and `SITE_REPOSITORY` unset to use the fork's own Pages address and repository.
+5. Publish the fork's own releases before readers need their files. For each version in `pages/versions.tsv`, create a draft release at tag `v<version>` with your own notes in the fork, as [Create the draft](#create-the-draft) describes. The deploy then attaches the files of that version's formats to the draft, and you publish it. Until a version has a published release in the fork, its read-online pages still work from the Pages build, but its release-download and archive links have no file to point to, and its past-versions entry lists only what the build produced. Write the fork's own release notes; copied tags bring no notes.
+6. Push a real change to the fork's `pages` branch. That push starts the Pages deploy. Running the workflow by hand needs the workflow file on the default branch, and `pages.yml` lives only on `pages`, so use a push here. The Markdown edition has its own workflow (`markdown-edition`), which the same push starts when `pages/versions.tsv` changes; running Pages alone creates no Markdown tags.
    The deploy builds or restores every version in `pages/versions.tsv`, renders the square preview to `social.png` at the site root, and adds its `og:image` address to every online book page, the start page, and the page of past versions.
-5. Check the fork's Pages address.
-   Every online book page has exactly one `og:image` with that address, the PNG exists at that address, and no page names the repository that you forked from.
+7. Check the fork's Pages address for the preview setting that you chose.
+   With the default or a custom preview address, every online book page has exactly one `og:image` in its `<head>` with that address, the PNG exists at that address, and no page names the repository that you forked from. With `none`, no page has `og:image`.
 
-Release notes and the Markdown edition need no setup: their links come from the repository that runs the workflow, so the fork's notes and edition link the fork.
-To link the fork's own repository from a locally built online book, build the HTML with `book_source_url` (or `CLL_BOOK_SOURCE_URL`) set to the fork's repository address; the default names this edition's repository.
+Release-note and Markdown-edition links come from the repository that runs the workflow, so the fork's notes and edition link the fork once the fork publishes them.
+To link the fork's own repository from a locally built online book, build the HTML with `book_source_url` (or `CLL_BOOK_SOURCE_URL`) set to the fork's repository address; the default names this edition's repository. In GitHub Actions, `scripts/build-selected-formats.sh` and the site build derive that address from the workflow repository on their own, and `run_container.sh` forwards `CLL_BOOK_SOURCE_URL` and `CLL_OG_IMAGE_URL` into the container.
 The HTML archive always builds with an empty preview address, whichever repository builds it.

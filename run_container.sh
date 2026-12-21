@@ -97,7 +97,7 @@ if [ -n "$diff_tools_dir" ]; then
   extra_vols+=(-v "$diff_tools_dir:/tmp/cll-diff-tools:ro")
   extra_env+=(-e CLL_DIFF_TOOLS_DIR=/tmp/cll-diff-tools)
 fi
-for diff_var in CLL_PAGES_REF CLL11_SOURCE CLL11_LABEL UNCLL_SOURCE UNCLL_LABEL CLL_PREVIOUS_SOURCE CLL_PREVIOUS_LABEL CLL_NEW_LABEL; do
+for diff_var in CLL_PAGES_REF CLL11_SOURCE CLL11_LABEL UNCLL_SOURCE UNCLL_LABEL CLL_PREVIOUS_SOURCE CLL_PREVIOUS_LABEL CLL_NEW_LABEL CLL_BOOK_SOURCE_URL CLL_OG_IMAGE_URL; do
   if [ -n "${!diff_var:-}" ]; then
     extra_env+=(-e "$diff_var=${!diff_var}")
   fi

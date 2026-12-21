@@ -19,6 +19,20 @@ class HtmlLinkPreviewsTest < Minitest::Test
     HtmlLinkPreviews.add!(document, BOOK_TITLE, og_image_url: og_image_url)
     result = Nokogiri::XML(HtmlFormat.write(document)) { |config| config.strict.nonet }
     assert_equal before, result.at_css('body').to_xml
+    # Count the serialized nodes before reducing them to values, so a
+    # duplicated tag cannot hide inside the hash below.
+    images = result.css('head > meta[property="og:image"]')
+    expected_images = og_image_url.to_s.strip.empty? ? 0 : 1
+    assert_equal expected_images, images.length, 'og:image node count in the head'
+    assert_equal expected_images, result.css('meta[property="og:image"]').length, 'og:image node count in the document'
+    if expected_images == 1
+      assert_equal 'og:image', images.first['property']
+      assert_equal result.at_css('head'), images.first.parent
+      assert_equal og_image_url.to_s.strip, images.first['content']
+    end
+    cards = result.css('head > meta[name="twitter:card"]')
+    assert_equal 1, cards.length, 'twitter:card node count'
+    assert_equal 'summary', cards.first['content']
     result.css('head > meta').reject { |meta| meta['http-equiv'] }.to_h do |meta|
       [meta['name'] || meta['property'], meta['content']]
     end

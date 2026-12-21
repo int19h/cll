@@ -31,9 +31,16 @@ display_repo="${SITE_REPOSITORY_VAR:-$repo}"
 display_url="${server%/}/$display_repo"
 
 if [ -n "${SITE_URL_VAR:-}" ]; then
+  # The explicit site override never needs the API.
   site_url="$SITE_URL_VAR"
 else
-  site_url="$(gh api "repos/$repo/pages" --jq '.html_url // empty' 2>/dev/null || true)"
+  # A failed lookup (nonzero exit, whatever it printed) or an empty
+  # html_url must not become an address. Nothing is written before
+  # this check passes.
+  if ! site_url="$(gh api "repos/$repo/pages" --jq '.html_url // empty' 2>/dev/null)"; then
+    echo "derive-site-addresses: could not read the Pages configuration for $repo; enable Pages (source: GitHub Actions) or set the SITE_URL repository variable" >&2
+    exit 1
+  fi
   if [ -z "$site_url" ]; then
     echo "derive-site-addresses: could not read the Pages configuration for $repo; enable Pages (source: GitHub Actions) or set the SITE_URL repository variable" >&2
     exit 1

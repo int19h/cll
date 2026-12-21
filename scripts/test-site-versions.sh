@@ -1196,7 +1196,13 @@ eq "derive og override writes its address" \
   $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Wf/Book\nOG_IMAGE_URL=https://img.example.org/p.png' \
   "$(derive ogcustom '' '' 'https://img.example.org/p.png')"
 mkdir -p "$t/derive-fail-bin"
-printf '#!/bin/bash\nexit 1\n' > "$t/derive-fail-bin/gh"; chmod +x "$t/derive-fail-bin/gh"
+cat > "$t/derive-fail-bin/gh" <<'GHSTUB'
+#!/bin/bash
+printf '%s\n' '{"message":"Not Found","status":"404"}'
+exit 1
+GHSTUB
+chmod +x "$t/derive-fail-bin/gh"
+: > "$t/derive-fail.env"
 if PATH="$t/derive-fail-bin:$PATH" GITHUB_REPOSITORY=Wf/Book SITE_URL_VAR= SITE_REPOSITORY_VAR= OG_IMAGE_URL_VAR= GITHUB_ENV="$t/derive-fail.env" \
     bash "$here/derive-site-addresses.sh" >/dev/null 2>"$t/derive-fail.log"; then
   echo "FAIL derive failure is an error"; fails=$((fails + 1))
@@ -1206,6 +1212,7 @@ fi
 grep -q 'could not read the Pages configuration' "$t/derive-fail.log" \
   && echo "ok   derive failure names the Pages configuration" \
   || { echo "FAIL derive failure names the Pages configuration"; fails=$((fails + 1)); }
+eq "derive failure exports no address" "" "$(cat "$t/derive-fail.env")"
 # The consumer reads the derived environment: display links and the
 # preview address come from it, never from GITHUB_REPOSITORY alone.
 consumer_site="$t/consumer-site"
@@ -1220,13 +1227,26 @@ derive both 'https://cdn.example.org/reader' 'Other/Edition' '' > "$t/consumer.e
   bash "$here/gen-site-index.sh" "$consumer_site" 1.0 >/dev/null )
 eq "consumer names only the display repository" "yes 0" \
   "$(grep -Fq 'https://github.example/Other/Edition' "$consumer_site/index.html" && echo yes || echo no) $(grep -c 'Wf/Book' "$consumer_site/index.html" || true)"
-eq "consumer preview uses the derived site address" 1 \
-  "$(grep -Fc 'content="https://cdn.example.org/reader/social.png"' "$consumer_site/1.0/xhtml_no_chunks/index.html" || true)"
+if ruby -rnokogiri - "$consumer_site/1.0" 'https://cdn.example.org/reader/social.png' <<'RUBY'
+dir, expected = ARGV
+%w[index.html xhtml_section_chunks/index.html xhtml_no_chunks/index.html].each do |rel|
+  path = File.join(dir, rel)
+  doc = Nokogiri::HTML5(File.read(path))
+  images = doc.css('meta[property="og:image"]')
+  raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: og:image is not in the head" unless images.first.parent == doc.at_css('head')
+  raise "#{path}: wrong og:image" unless images.first['content'] == expected
+end
+RUBY
+then echo "ok   consumer preview is in every head in both forms"; else
+  echo "FAIL consumer preview is in every head in both forms"; fails=$((fails + 1)); fi
 derive ognone '' '' 'none' > "$t/consumer-off.env"
 consumer_off="$t/consumer-off-site"
-mkdir -p "$consumer_off/1.0/xhtml_no_chunks"
+mkdir -p "$consumer_off/1.0/xhtml_no_chunks" "$consumer_off/1.0/xhtml_section_chunks"
 printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
   > "$consumer_off/1.0/xhtml_no_chunks/index.html"
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$consumer_off/1.0/xhtml_section_chunks/index.html"
 printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
   > "$consumer_off/1.0/index.html"
 ( set -a; . "$t/consumer-off.env"; set +a; GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
@@ -1301,8 +1321,10 @@ echo html5 > "$b/tools/docbook-diff-html5.xsl"
 echo style > "$b/tools/docbook-diff-style.xsl"
 echo 'xhtml_nochunks: xsl_file = original' > "$b/src/scripts/Makefile"
 chmod +x "$b/bin/"* "$b/src/cll_build" "$b/src/scripts/"*.sh "$b/src/run_context_container.sh"
+# Explicit repository inputs: the runner's Actions variables are set
+# here, never inherited, so the expectations below name their source.
 bs() {
-  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" SITE_URL="https://someone.github.io/fork/" bash "$b/tools/build-site.sh" "$b/src" "${2:-1.4-rc1}" '' "$b/out" > "$b/run.log" 2>&1
+  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" GITHUB_REPOSITORY=someone/fork GITHUB_SERVER_URL=https://github.com bash "$b/tools/build-site.sh" "$b/src" "${2:-1.4-rc1}" '' "$b/out" > "$b/run.log" 2>&1
 }
 cat > "$b/hide-tool.sh" <<'EOF'
 command() {
@@ -1359,8 +1381,8 @@ done
 # #489). Pack the version as build-versions.sh does, unpack it elsewhere,
 # and resolve each local link of <version>/index.html there. A link must
 # name a file, because a browser shows a folder from disk as a listing.
-# The one link out of the archive is the site's list of all versions, by
-# its absolute address.
+# No link leaves the archive: site navigation is added only to the
+# served copy at assembly.
 archive_links() { # <out-dir> <version>
   local x
   x="$(mktemp -d "$t/archive.XXXXXX")"
@@ -1402,10 +1424,22 @@ arch_x="$(mktemp -d "$t/archx.XXXXXX")"
 mkdir "$arch_x/unpacked"
 tar -C "$b/out" -czf "$arch_x/a.tar.gz" 1.4-rc1
 tar -xzf "$arch_x/a.tar.gz" -C "$arch_x/unpacked"
-eq "unpacked archive book forms record an empty preview setting" "og= src=unset/og= src=unset" \
+eq "unpacked archive book forms record an empty preview setting" "og= src=https://github.com/someone/fork/og= src=https://github.com/someone/fork" \
   "$(sed -n '2p' "$arch_x/unpacked/1.4-rc1/xhtml_section_chunks/index.html")/$(sed -n '2p' "$arch_x/unpacked/1.4-rc1/xhtml_no_chunks/index.html")"
 eq "unpacked HTML archive has no og:image" 0 "$(grep -r -c 'og:image' "$arch_x/unpacked" | awk -F: '{sum+=$2} END{print sum+0}')"
 eq "unpacked HTML archive has no deployment address" 0 "$(grep -r -c 'someone.github.io' "$arch_x/unpacked" | awk -F: '{sum+=$2} END{print sum+0}')"
+# The same build with the Actions variables removed selects the local
+# default (no derived source), and a display override wins over the
+# workflow repository. Both forms record the result.
+env -u GITHUB_REPOSITORY -u GITHUB_SERVER_URL -u DISPLAY_REPO_URL -u CLL_BOOK_SOURCE_URL \
+  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS=html bash "$b/tools/build-site.sh" "$b/src" 1.4-rc1 '' "$b/out" > "$b/run.log" 2>&1
+eq "local default records no derived source in either form" "og= src=unset/og= src=unset" \
+  "$(sed -n '2p' "$b/out/1.4-rc1/xhtml_section_chunks/index.html")/$(sed -n '2p' "$b/out/1.4-rc1/xhtml_no_chunks/index.html")"
+DISPLAY_REPO_URL=https://git.example.org/Other/Edition \
+  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS=html GITHUB_REPOSITORY=someone/fork GITHUB_SERVER_URL=https://github.com bash "$b/tools/build-site.sh" "$b/src" 1.4-rc1 '' "$b/out" > "$b/run.log" 2>&1
+eq "display override records its source in either form" "og= src=https://git.example.org/Other/Edition/og= src=https://git.example.org/Other/Edition" \
+  "$(sed -n '2p' "$b/out/1.4-rc1/xhtml_section_chunks/index.html")/$(sed -n '2p' "$b/out/1.4-rc1/xhtml_no_chunks/index.html")"
+bs html
 # Without an override, the source resolver still controls development builds.
 bs pdf
 eq "source resolver still controls builds without an override" 'prince source-version' "$(cat "$b/out/1.4-rc1/cll.pdf")"

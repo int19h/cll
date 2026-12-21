@@ -59,10 +59,10 @@ SITE_ALL_FORMATS="$(IFS=,; echo "${SITE_FORMATS[*]}")"
 # start page and the page of past versions link the Markdown edition.
 SITE_OTHER_FORMATS=(markdown)
 SITE_DEFAULT_FORMATS="html,epub,pdf"
-# The address of the site's list of all versions. The landing page of a
-# version is also the start page of its release archive, which a reader
-# opens from disk, so it links to the list by this absolute address
-# (issue #489). No address is hardcoded (issue #576): SITE_URL in the
+# The address of the deployed site. The version index in the release
+# archive links only to files beside it (issue #489); assembly adds
+# site navigation to the served copy, so no deployment address is
+# packed. No address is hardcoded (issue #576): SITE_URL in the
 # environment (the Pages deploy sets it from the repository's Pages
 # configuration, with a repository-variable override) wins. Without it,
 # the address is derived from GITHUB_REPOSITORY as the project Pages

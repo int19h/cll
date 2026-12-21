@@ -329,21 +329,25 @@ async function examples(browser, root, output) {
 
     // The visible gap runs from the title's last visible glyph to the
     // first drawn stroke of the frame's first icon, so it covers the
-    // no-break space after the title's period, the frame's margin and
-    // the insets inside the button and the SVG. On main, with a 1.5rem
-    // margin, that blank was 38-40px at the default root size (about
-    // 2.44 times it); the 0.28125rem margin halves it to about 1.22
-    // times the root size. Measuring the whole text range instead
-    // would keep the trailing space inside the count's start, and the
-    // SVG box instead of its drawing would keep the SVG's inset.
-    // Drawn bounds come from the SVG path box run through its screen
-    // transform, less half the stroke width. The icon's centre also
-    // sits on the middle of the title's capitals and digits, within
-    // 1px, at the default text size and at 125%. The old
-    // vertical-align: middle centred it on the lowercase letters
-    // instead, about 2.2px low. The middle is the baseline less half
-    // the cap height, from the canvas glyphs E, 4 and H in the
-    // title's font, with the baseline from a height-0 probe on it.
+    // whitespace after the title's period, the frame's margin and
+    // the insets inside the button and the SVG. Measuring the whole
+    // text range instead would start the count after that whitespace,
+    // and the SVG box instead of its drawing would keep the SVG's
+    // inset. Drawn bounds come from the SVG path box run through its
+    // screen transform, less half the stroke width. Past the trailing
+    // whitespace, which the fixture and the book set differently, the
+    // blank is 0.66 times the root size: the 0.28125rem margin, the
+    // button's 0.3125rem around the icon, and the drawing's inset in
+    // its box. On main's 1.5rem margin the same sum was 1.88 times,
+    // and counting blank pixels in screenshots of the book halves
+    // with this margin (38-40px to 19-20px, and 49px to 25px at
+    // 125%). The icon's centre also sits on the middle of the
+    // title's capitals and digits, within 1px, at the default text
+    // size and at 125%. The old vertical-align: middle centred it on
+    // the lowercase letters instead, about 2.2px low. The middle is
+    // the baseline less half the cap height, from the canvas glyphs
+    // E, 4 and H in the title's font, with the baseline from a
+    // height-0 probe on it.
     const measureButton = () => button.evaluate(node => {
       const title = node.closest('.example-title');
       const tools = node.parentElement;
@@ -363,6 +367,11 @@ async function examples(browser, root, output) {
       glyph.setStart(lastNode, lastIndex);
       glyph.setEnd(lastNode, lastIndex + 1);
       const glyphRight = glyph.getBoundingClientRect().right;
+      // The whitespace run after that glyph, up to the frame.
+      const range = document.createRange();
+      range.setStart(title, 0);
+      range.setEndBefore(tools);
+      const trailing = range.getBoundingClientRect().right - glyphRight;
       const firstSvg = tools.querySelector('button svg');
       const box = firstSvg.getBBox();
       const matrix = firstSvg.getScreenCTM();
@@ -379,13 +388,14 @@ async function examples(browser, root, output) {
       const cap = ['E', '4', 'H'].reduce((sum, ch) => sum + ctx.measureText(ch).actualBoundingBoxAscent, 0) / 3;
       return {
         gap: drawnLeft - glyphRight,
+        trailing,
         root: parseFloat(getComputedStyle(document.documentElement).fontSize),
         offset: (icon.top + icon.height / 2) - (baseline - cap / 2),
       };
     });
     const checkButtonPlace = (place, label) => {
-      assert(Math.abs(place.gap - 1.22 * place.root) <= 2,
-        `${label}: the visible gap is ${place.gap}px, not half the old gap (${1.22 * place.root}px)`);
+      assert(Math.abs(place.gap - (place.trailing + 0.66 * place.root)) <= 2,
+        `${label}: the visible gap is ${place.gap}px, not half the old gap (${place.trailing + 0.66 * place.root}px past the last glyph)`);
       assert(Math.abs(place.offset) <= 1,
         `${label}: the icon centre is ${place.offset}px from the middle of the capitals and digits`);
     };

@@ -71,8 +71,8 @@ It runs beside the Prince pipeline and writes `build/cll-context.pdf`.
   See [build-pins.md](build-pins.md).
 
   `./cll_build -n -T epub` writes `build/cll.epub`.
-  `./cll_build -n -T epub_tables` writes `build/cll-tables.epub`, the table ePub: each printed line of an example is a table of its own.
-  In that file, each printed line of a split example stays a table of its own.
+  `./cll_build -n -T epub_tables` writes `build/cll-tables.epub`, the table ePub.
+  In that file, each printed line of an example is a table of its own.
   `./cll_build -n -T epub_ruby` writes `build/cll-ruby.epub`, the ruby ePub.
   In that file, most examples are lines of Lojban words, with each gloss over its word as ruby.
   Readers with pop-up support show the glossary definition and examples when you select a word link.

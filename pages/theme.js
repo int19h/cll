@@ -62,8 +62,16 @@
 
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
+      const before = root.dataset.theme || null;
       restore();
       show();
+      // Force Firefox to repaint the themed SVGs when a back/forward cache
+      // restore changed the theme: the divider, the GitHub icon and the tile arrows.
+      if ((root.dataset.theme || null) !== before) {
+        for (const svg of document.querySelectorAll('.arc, .i-github, .tile .sign')) {
+          svg.replaceWith(svg.cloneNode(true));
+        }
+      }
     }
   });
 

@@ -527,7 +527,7 @@ code {
   }
 }
 
-@media (max-width: 38rem) {
+@media (max-width: 36rem) {
   .tiles .tile, .tiles.one .tile, .tiles.two .tile, .tiles .tile.first { grid-column: 1 / -1; }
 }
 

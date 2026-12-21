@@ -467,11 +467,19 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
             await page.mouse.move(0, 0);
           }
 
-          // Sweep 320..1920 px in steps of 5 px on index.html (checking scrollWidth AND
-          // every tile's label range box vs icon box) and steps of 10 px on versions/.
+          // Sweep 320..1920 px in steps of 5 px on index.html (plus every integer
+          // width across 576..608 px and 832..840 px) and steps of 10 px on versions/.
           const step = rel === 'index.html' ? 5 : 10;
+          const widthsToCheck = new Set();
+          for (let w = 320; w <= 1920; w += step) widthsToCheck.add(w);
+          if (rel === 'index.html') {
+            for (let w = 576; w <= 608; w++) widthsToCheck.add(w);
+            for (let w = 832; w <= 840; w++) widthsToCheck.add(w);
+            widthsToCheck.add(960);
+            widthsToCheck.add(961);
+          }
           await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
-          for (let width = 320; width <= 1920; width += step) {
+          for (const width of [...widthsToCheck].sort((a, b) => a - b)) {
             await page.setViewportSize({ width, height: 800 });
             const fit = await page.evaluate(isStart => {
               const sw = document.documentElement.scrollWidth;

@@ -162,7 +162,8 @@ Follow this release order:
 3. Wait for the deployment to attach the files that the format column selects. If the row lists `markdown`, wait for the `markdown-edition` run too.
 4. Make sure that the draft contains the correct files and notes, and do the draft check below for the final source commit.
 5. Publish the release when the current task authorizes publication.
-6. After publication, set `VERSION="colojban-X.Y.Z+dev"` in `.env` on `main`, and update the guidance that names the last release, here and in `docs/releasing.md`, as for 1.3.7.
+6. If the published release is the newest final release, run the Pages workflow on `pages` (`gh workflow run pages.yml --ref pages -R OWNER/REPO`), wait for it to succeed, and make sure that the start page, the page of past versions and `/latest/` show the new release. Publication itself starts no deployment, and a published release candidate stays off those pages, so this step does not apply to one.
+7. After publication, set `VERSION="colojban-X.Y.Z+dev"` in `.env` on `main`, and update the guidance that names the last release, here and in `docs/releasing.md`, as for 1.3.7.
 
 Check the draft before publication, and check it again after any change to it.
 A push to an edition branch starts no workflow.

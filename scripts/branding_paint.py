@@ -67,9 +67,18 @@ def _local(tag):
     return tag.rsplit('}', 1)[-1]
 
 
-def normalize_paint(value):
-    if value is None:
-        return None
+COLOR_ATTRS = frozenset({
+    'fill', 'stroke', 'flood-color', 'stop-color', 'lighting-color',
+    'color', 'text-decoration-color',
+})
+
+
+def normalize_paint(name, value):
+    """Normalize a color value (rgb() percentages to hex, case folded).
+    Only color values are touched: references such as url(#mask-0) and
+    every other attribute value keep their case."""
+    if value is None or name not in COLOR_ATTRS:
+        return value
     match = re.fullmatch(
         r'rgb\(\s*([\d.]+)%,\s*([\d.]+)%,\s*([\d.]+)%\s*\)', value.strip())
     if match:
@@ -210,10 +219,10 @@ def readme_entries(svg_bytes):
         if id(node) in outlines:
             pairs = _compared(node, drop=('stroke-width',))
             normalized = tuple(
-                (name, normalize_paint(value)) for name, value in pairs)
+                (name, normalize_paint(name, value)) for name, value in pairs)
             outline_attrs.append(normalized)
             continue
-        pairs = [(name, normalize_paint(value))
+        pairs = [(name, normalize_paint(name, value))
                  for name, value in _compared(node)]
         entries.append(' '.join(
             [_local(node.tag),

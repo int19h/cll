@@ -351,8 +351,19 @@ module InterlinearReflow
     # width of its box, or the cell would be only as wide as its text. The
     # ePub has no such table: the build turns it into blocks.
     if edition == :online
+      # An example that ends with a wrapper (the build marks it with
+      # the class rfw-end) gained a vertical scrollbar in the online
+      # book (issue #591): the wrapper's bottom margin of -0.5em
+      # collapses with the contents margin of 0.4em to -0.1em, so the
+      # example's box ended a tenth of an em above its content. Raise
+      # the ending wrapper's margin to -0.4em, so the two collapse to
+      # 0, and take the tenth of an em back in the example's own
+      # bottom margin. The ink and every following distance stay as
+      # they were, in print as on screen.
       return rules + ['div.rfo > table { width: calc(100%); }',
-                      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }']
+                      'div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }',
+                      'div.example-contents > div.rfw.rfw:last-child { margin-bottom: calc(-0.4em); }',
+                      'div.example.rfw-end { margin-bottom: calc(-0.1em); }']
     end
 
     # master.css makes div.example, div.informaltable and div.table scroll

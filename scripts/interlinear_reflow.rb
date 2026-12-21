@@ -384,7 +384,30 @@ module InterlinearReflow
         plain << "#{table_label(table)}: #{error.message}"
       end
     end
+    mark_wrapped_ends!(document) if edition == :online
     plain
+  end
+
+  # Online only: a div.example whose contents end with a wrapper
+  # (div.rfw) gets the class rfw-end, so that html-layout.css can take
+  # the tenth of an em of the collapsed wrapper margin back in the
+  # example's own bottom margin (issue #591). A screen :has() rule
+  # would do this from the stylesheet, but Chromium restyles the whole
+  # single page for one (tests/browser-reading-bar.cjs forbids it).
+  def mark_wrapped_ends!(document)
+    document.xpath('//*[local-name()="div"]').each do |node|
+      next unless classes(node).include?('example')
+
+      contents = node.element_children.find do |child|
+        element?(child, 'div') && classes(child).include?('example-contents')
+      end
+      next unless contents
+
+      last = contents.element_children.last
+      if last && element?(last, 'div') && classes(last).include?('rfw')
+        add_class(node, 'rfw-end')
+      end
+    end
   end
 
   def table_label(table)

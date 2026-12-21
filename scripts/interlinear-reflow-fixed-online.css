@@ -8,6 +8,8 @@
   div.rfw.rfw { overflow-x: auto; overflow-y: hidden; min-width: calc(3em); margin-bottom: calc(-0.5em); }
   div.rfo > table { width: calc(100%); }
   div.rfo td div.rfw.rfw { width: calc(0px); min-width: calc(100%); }
+  div.example-contents > div.rfw.rfw:last-child { margin-bottom: calc(-0.4em); }
+  div.example.rfw-end { margin-bottom: calc(-0.1em); }
   .ix.ix { display: flow-root; text-align: left; padding-left: 1px; margin: 0; break-inside: avoid; page-break-inside: avoid; }
   .ix.ix::after { content: ""; display: block; clear: both; }
   .ix .r { display: block; float: left; width: 100%; box-sizing: border-box; font-style: normal; font-weight: normal; line-height: 1.25em; widows: 1; orphans: 1; }

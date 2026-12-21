@@ -91,15 +91,22 @@ tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 formats="$(site_formats "${FORMATS:-}")"
 has() { site_has_format "$formats" "$1"; }
 # The HTML archive is built with an empty preview address, so it has no
-# og:image and no website address (issue #576). The deploy adds the tag
-# to the served pages when it assembles the site. A fork's book links to
-# its own repository: derive the reading-bar source address from the
-# Actions context when the caller has not set it.
+# og:image and no deployment address (issue #576). The deploy adds the
+# tag to the served pages when it assembles the site. The reading bar
+# links to the display repository (DISPLAY_REPO_URL from the deploy,
+# else the workflow repository) when the caller has not set a source
+# address explicitly. That source link is part of the book, not a
+# deployment address.
 export CLL_OG_IMAGE_URL=""
-if [ -z "${CLL_BOOK_SOURCE_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
-  CLL_BOOK_SOURCE_URL="${GITHUB_SERVER_URL:-https://github.com}"
-  CLL_BOOK_SOURCE_URL="${CLL_BOOK_SOURCE_URL%/}/$GITHUB_REPOSITORY"
-  export CLL_BOOK_SOURCE_URL
+if [ -z "${CLL_BOOK_SOURCE_URL:-}" ]; then
+  if [ -n "${DISPLAY_REPO_URL:-}" ]; then
+    CLL_BOOK_SOURCE_URL="$DISPLAY_REPO_URL"
+    export CLL_BOOK_SOURCE_URL
+  elif [ -n "${GITHUB_REPOSITORY:-}" ]; then
+    CLL_BOOK_SOURCE_URL="${GITHUB_SERVER_URL:-https://github.com}"
+    CLL_BOOK_SOURCE_URL="${CLL_BOOK_SOURCE_URL%/}/$GITHUB_REPOSITORY"
+    export CLL_BOOK_SOURCE_URL
+  fi
 fi
 
 # The previous-release arguments come as a pair: both empty (the oldest
@@ -317,14 +324,6 @@ if [ -n "$prevlabel" ] && [ -s "$dest/diff_from_previous/difference.html" ]; the
 fi
 cat <<HTML
 </ul>
-HTML
-# Without a site address (a local build with no SITE_URL and no
-# GITHUB_REPOSITORY), the archive start page omits the list link rather
-# than naming another site.
-if [ -n "$SITE_URL" ]; then
-  printf '<p class="muted"><a href="%s">All versions</a></p>\n' "$SITE_URL"
-fi
-cat <<HTML
 </body></html>
 HTML
 } > "$dest/index.html"

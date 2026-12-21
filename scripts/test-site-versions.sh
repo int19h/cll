@@ -223,7 +223,7 @@ echo "$ver formats=$formats prev=$prev label=$label diffs_only=${DIFFS_ONLY:-}" 
 echo "$ver=${CLL_BUILD_VERSION:-}" >> "$LOG/build-version"
 d="$out/$ver"; mkdir -p "$d"
 if [ -z "${DIFFS_ONLY:-}" ]; then
-  if site_has_format "$formats" html; then mkdir -p "$d/xhtml_no_chunks" "$d/xhtml_section_chunks"; echo "built $CLL_BUILD_VERSION" > "$d/xhtml_no_chunks/index.html"; echo "built $CLL_BUILD_VERSION" > "$d/xhtml_section_chunks/index.html"; fi
+  if site_has_format "$formats" html; then mkdir -p "$d/xhtml_no_chunks" "$d/xhtml_section_chunks"; printf 'built %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > "$d/xhtml_no_chunks/index.html"; printf 'built %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > "$d/xhtml_section_chunks/index.html"; fi
   for f in $(site_download_files "$formats" "$ver"); do echo "built $ver $CLL_BUILD_VERSION" > "$d/$f"; done
 fi
 if site_has_format "$formats" html; then
@@ -404,7 +404,7 @@ eq "published 1.3.5 serves its released ePub" 'released cll.epub' "$(cat "$w/out
 for file in xhtml_no_chunks/index.html xhtml_section_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub; do
   eq "draft final uses its declared version in $file" 1 "$(grep -c 'colojban-1.3.6$' "$w/out/1.3.6/$file")"
 done
-eq "HTML archive carries the declared version" 'built colojban-1.3.6' \
+eq "HTML archive carries the declared version" $'built colojban-1.3.6\nog=unset src=unset' \
   "$(tar -xOzf "$w/rel/v1.3.6/cll-1.3.6-html.tar.gz" 1.3.6/xhtml_no_chunks/index.html)"
 # Seed the published version's cache before assembly. A fresh build
 # cannot recreate this comparison body.
@@ -439,8 +439,10 @@ eq "assembly adds only the preview tag to the cached comparison" yes \
   "$(python3 -c 'import sys; a=open(sys.argv[1],"rb").read(); w=open(sys.argv[2],"rb").read(); t=b"\n<meta property=\"og:image\" content=\"https://o.github.io/r/social.png\">\n"; print("yes" if a.count(b"og:image")==1 and a.replace(t,b"",1)==w else "no")' "$assembled/1.3.5/$comparison" "$warm/1.3.5/$comparison")"
 eq "assembly preserves the unassembled version page" yes \
   "$(cmp -s "$warm/1.3.5/index.html" "$w/out/1.3.5/index.html" && echo yes || echo no)"
-eq "assembly changes only the version page head" yes \
-  "$(sed '/^<meta /d' "$assembled/1.3.5/index.html" | cmp -s "$warm/1.3.5/index.html" - && echo yes || echo no)"
+eq "assembly changes only the version page head and served navigation" yes \
+  "$(python3 -c 'import sys; a=open(sys.argv[1],"rb").read(); w=open(sys.argv[2],"rb").read(); a=b"\n".join(l for l in a.split(b"\n") if not l.startswith(b"<meta ")); a=a.replace(b"<p class=\"muted\"><a href=\"../\">All versions</a></p>\n", b"", 1); print("yes" if a==w else "no")' "$assembled/1.3.5/index.html" "$warm/1.3.5/index.html")"
+eq "served version page links to all versions relatively" 1 \
+  "$(grep -Fc '<a href="../">All versions</a>' "$assembled/1.3.5/index.html" || true)"
 GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
   'Read or download version 1.3.5.' 'https://o.github.io/r/social.png'
@@ -1083,6 +1085,7 @@ pages.each do |path|
   doc = Nokogiri::HTML5(File.read(path))
   images = doc.css('meta[property="og:image"]')
   raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: og:image is not in the head" unless images.first.parent == doc.at_css('head')
   raise "#{path}: wrong og:image #{images.first['content'].inspect}" unless images.first['content'] == expected
 end
 raise 'int19h leaked into a fixture book page' if pages.any? { |f| File.read(f).include?('int19h') }
@@ -1105,8 +1108,25 @@ fork_full="$t/fork-fx/full/site"
 SITE_URL="https://fork.example.invalid/book/" GITHUB_REPOSITORY=someone/fork \
   SITE_VERSIONS_TSV="$t/fork-fx/full/versions.tsv" SITE_GIT_DIR="$t/fork-fx/tags.git" \
   bash "$here/gen-site-index.sh" "$fork_full" >/dev/null
-eq "fork site address reaches every book page" 0 \
-  "$(grep -r -h -o 'property="og:image" content="[^"]*"' "$fork_full" --include='*.html' | grep -v -F 'content="https://fork.example.invalid/book/social.png"' | wc -l)"
+if ruby -rnokogiri - "$fork_full" 'https://fork.example.invalid/book/social.png' <<'RUBY'
+site, expected = ARGV
+require 'find'
+count = 0
+Find.find(site) do |path|
+  next unless File.file?(path) && path.end_with?('.html')
+  rel = path.delete_prefix("#{site}/")
+  next if rel == 'index.html' || rel == 'versions/index.html' || rel.start_with?('latest/')
+  count += 1
+  doc = Nokogiri::HTML5(File.read(path))
+  images = doc.css('meta[property="og:image"]')
+  raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: og:image is not in the head" unless images.first.parent == doc.at_css('head')
+  raise "#{path}: wrong og:image #{images.first['content'].inspect}" unless images.first['content'] == expected
+end
+raise 'no book pages checked' if count.zero?
+RUBY
+then echo "ok   fork site address reaches every book page head"; else
+  echo "FAIL fork site address reaches every book page head"; fails=$((fails + 1)); fi
 eq "fork site names no other site" 0 \
   "$(grep -r -l 'someone.github.io\|int19h' "$fork_full" --include='*.html' | wc -l)"
 eq "fork preview PNG exists at its address" yes "$([ -s "$fork_full/social.png" ] && echo yes || echo no)"
@@ -1119,9 +1139,101 @@ OG_IMAGE_URL="" bash "$here/../tests/site-index-fixtures.sh" "$empty_site" >/dev
 OG_IMAGE_URL="" GITHUB_REPOSITORY=someone/fork \
   SITE_VERSIONS_TSV="$empty_site/full/versions.tsv" SITE_GIT_DIR="$empty_site/tags.git" \
   bash "$here/gen-site-index.sh" "$empty_site/full/site" >/dev/null
-eq "empty preview URL writes no og:image" 0 \
-  "$(grep -r -c 'og:image' "$empty_site/full/site" --include='*.html' | awk -F: '{sum+=$2} END{print sum+0}')"
+if ruby -rnokogiri - "$empty_site/full/site" <<'RUBY'
+site = ARGV[0]
+require 'find'
+count = 0
+Find.find(site) do |path|
+  next unless File.file?(path) && path.end_with?('.html')
+  count += 1
+  doc = Nokogiri::HTML5(File.read(path))
+  raise "#{path}: empty preview must write no og:image" unless doc.css('meta[property="og:image"]').empty?
+end
+raise 'no pages checked' if count.zero?
+RUBY
+then echo "ok   empty preview URL writes no og:image in any head"; else
+  echo "FAIL empty preview URL writes no og:image in any head"; fails=$((fails + 1)); fi
 expect_landing_preview "$empty_site/full/site/index.html" 'The Contemporary Lojban Language' "$landing_desc" ''
+
+# --- Workflow address derivation (issue #576, round 2)
+# The derive step and its consumer together: the workflow repository
+# stays in charge of the Pages lookup, the display repository only
+# names links, and "none" passes an explicitly empty OG_IMAGE_URL.
+derive_bin="$t/derive-bin"; mkdir -p "$derive_bin"
+cat > "$derive_bin/gh" <<'EOF'
+#!/bin/bash
+# Stub Pages API: repos/<workflow-repo>/pages -> its html_url.
+case "$2" in
+  repos/Wf/Book/pages) printf 'https://wf.example.org/book/\n' ;;
+  *) echo "unexpected gh $*" >&2; exit 1 ;;
+esac
+EOF
+chmod +x "$derive_bin/gh"
+derive() { # <name> <site-var> <repo-var> <og-var>
+  local env_file="$t/derive-$1.env"
+  : > "$env_file"
+  PATH="$derive_bin:$PATH" GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
+    SITE_URL_VAR="$2" SITE_REPOSITORY_VAR="$3" OG_IMAGE_URL_VAR="$4" GITHUB_ENV="$env_file" \
+    bash "$here/derive-site-addresses.sh" >/dev/null
+  cat "$env_file"
+}
+eq "derive default uses the workflow Pages and repository" \
+  $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Wf/Book' \
+  "$(derive default '' '' '')"
+eq "derive display override alone keeps the workflow Pages address" \
+  $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Other/Edition' \
+  "$(derive display '' 'Other/Edition' '')"
+eq "derive site override alone keeps the workflow display repository" \
+  $'SITE_URL=https://cdn.example.org/reader/\nDISPLAY_REPO_URL=https://github.example/Wf/Book' \
+  "$(derive site 'https://cdn.example.org/reader' '' '')"
+eq "derive both overrides together" \
+  $'SITE_URL=https://cdn.example.org/reader/\nDISPLAY_REPO_URL=https://github.example/Other/Edition' \
+  "$(derive both 'https://cdn.example.org/reader' 'Other/Edition' '')"
+eq "derive og none writes an explicitly empty preview address" \
+  $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Wf/Book\nOG_IMAGE_URL=' \
+  "$(derive ognone '' '' 'none')"
+eq "derive og override writes its address" \
+  $'SITE_URL=https://wf.example.org/book/\nDISPLAY_REPO_URL=https://github.example/Wf/Book\nOG_IMAGE_URL=https://img.example.org/p.png' \
+  "$(derive ogcustom '' '' 'https://img.example.org/p.png')"
+mkdir -p "$t/derive-fail-bin"
+printf '#!/bin/bash\nexit 1\n' > "$t/derive-fail-bin/gh"; chmod +x "$t/derive-fail-bin/gh"
+if PATH="$t/derive-fail-bin:$PATH" GITHUB_REPOSITORY=Wf/Book SITE_URL_VAR= SITE_REPOSITORY_VAR= OG_IMAGE_URL_VAR= GITHUB_ENV="$t/derive-fail.env" \
+    bash "$here/derive-site-addresses.sh" >/dev/null 2>"$t/derive-fail.log"; then
+  echo "FAIL derive failure is an error"; fails=$((fails + 1))
+else
+  echo "ok   derive failure is an error"
+fi
+grep -q 'could not read the Pages configuration' "$t/derive-fail.log" \
+  && echo "ok   derive failure names the Pages configuration" \
+  || { echo "FAIL derive failure names the Pages configuration"; fails=$((fails + 1)); }
+# The consumer reads the derived environment: display links and the
+# preview address come from it, never from GITHUB_REPOSITORY alone.
+consumer_site="$t/consumer-site"
+mkdir -p "$consumer_site/1.0/xhtml_section_chunks" "$consumer_site/1.0/xhtml_no_chunks"
+for f in index.html xhtml_section_chunks/index.html xhtml_no_chunks/index.html; do
+  printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+    > "$consumer_site/1.0/$f"
+done
+derive both 'https://cdn.example.org/reader' 'Other/Edition' '' > "$t/consumer.env"
+( set -a; . "$t/consumer.env"; set +a; GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
+  SITE_VERSIONS_TSV="$fx/full/versions.tsv" SITE_GIT_DIR="$fx/tags.git" \
+  bash "$here/gen-site-index.sh" "$consumer_site" 1.0 >/dev/null )
+eq "consumer names only the display repository" "yes 0" \
+  "$(grep -Fq 'https://github.example/Other/Edition' "$consumer_site/index.html" && echo yes || echo no) $(grep -c 'Wf/Book' "$consumer_site/index.html" || true)"
+eq "consumer preview uses the derived site address" 1 \
+  "$(grep -Fc 'content="https://cdn.example.org/reader/social.png"' "$consumer_site/1.0/xhtml_no_chunks/index.html" || true)"
+derive ognone '' '' 'none' > "$t/consumer-off.env"
+consumer_off="$t/consumer-off-site"
+mkdir -p "$consumer_off/1.0/xhtml_no_chunks"
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$consumer_off/1.0/xhtml_no_chunks/index.html"
+printf '<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+  > "$consumer_off/1.0/index.html"
+( set -a; . "$t/consumer-off.env"; set +a; GITHUB_REPOSITORY=Wf/Book GITHUB_SERVER_URL=https://github.example \
+  SITE_VERSIONS_TSV="$fx/full/versions.tsv" SITE_GIT_DIR="$fx/tags.git" \
+  bash "$here/gen-site-index.sh" "$consumer_off" 1.0 >/dev/null )
+eq "consumer with og none writes no preview tag" 0 \
+  "$(grep -r -c 'og:image' "$consumer_off" | awk -F: '{sum+=$2} END{print sum+0}')"
 
 # Run the real build-site script with stub renderers. This tests dispatch,
 # removal of old output, native installers, fresh Prince markers, and links.
@@ -1147,8 +1259,8 @@ echo "$3" >> "$BS_LOG"
 echo "$3 offline=${offline-}" >> "$BS_LOG.offline"
 mkdir -p build
 case "$3" in
-  xhtml_sections) mkdir -p build/xhtml_section_chunks; echo "html $CLL_BUILD_VERSION" > build/xhtml_section_chunks/index.html ;;
-  xhtml_nochunks) mkdir -p build/xhtml_no_chunks; echo "html $CLL_BUILD_VERSION" > build/xhtml_no_chunks/index.html ;;
+  xhtml_sections) mkdir -p build/xhtml_section_chunks; printf 'html %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > build/xhtml_section_chunks/index.html ;;
+  xhtml_nochunks) mkdir -p build/xhtml_no_chunks; printf 'html %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > build/xhtml_no_chunks/index.html ;;
   pdf) [ ! -e build/pdf.done ]; echo "prince $CLL_BUILD_VERSION" > build/cll.pdf; touch build/pdf.done ;;
   epub) echo "epub $CLL_BUILD_VERSION" > build/cll.epub ;;
   epub_ruby) echo "epub-ruby $CLL_BUILD_VERSION" > build/cll-ruby.epub ;;
@@ -1281,12 +1393,19 @@ links="$(archive_links "$b/out" 1.4-rc1)"
 eq "archive start page links name files in the archive" \
   "$(printf '%s\n' 'file xhtml_section_chunks/index.html' 'file xhtml_no_chunks/index.html' \
     'file cll.epub' 'file cll-ruby.epub' 'file cll-tables.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
-    'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html' \
-    "external https://someone.github.io/fork/")" \
+    'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html')" \
   "$links"
-eq "the site address is absolute" yes "$([[ "https://someone.github.io/fork/" == https://*/ ]] && echo yes || echo no)"
-eq "archive start page has no folder or missing links" "" "$(grep -vFx "external https://someone.github.io/fork/" <<< "$links" | grep -v '^file ' || true)"
-eq "HTML archive has no og:image" 0 "$(grep -r -c 'og:image' "$b/out/1.4-rc1" | awk -F: '{sum+=$2} END{print sum+0}')"
+eq "archive start page has no folder, missing or external links" "" "$(grep -v '^file ' <<< "$links" || true)"
+# Inspect the unpacked archive itself: both book forms record the real
+# build settings, with an empty preview address and no deployment URL.
+arch_x="$(mktemp -d "$t/archx.XXXXXX")"
+mkdir "$arch_x/unpacked"
+tar -C "$b/out" -czf "$arch_x/a.tar.gz" 1.4-rc1
+tar -xzf "$arch_x/a.tar.gz" -C "$arch_x/unpacked"
+eq "unpacked archive book forms record an empty preview setting" "og= src=unset/og= src=unset" \
+  "$(sed -n '2p' "$arch_x/unpacked/1.4-rc1/xhtml_section_chunks/index.html")/$(sed -n '2p' "$arch_x/unpacked/1.4-rc1/xhtml_no_chunks/index.html")"
+eq "unpacked HTML archive has no og:image" 0 "$(grep -r -c 'og:image' "$arch_x/unpacked" | awk -F: '{sum+=$2} END{print sum+0}')"
+eq "unpacked HTML archive has no deployment address" 0 "$(grep -r -c 'someone.github.io' "$arch_x/unpacked" | awk -F: '{sum+=$2} END{print sum+0}')"
 # Without an override, the source resolver still controls development builds.
 bs pdf
 eq "source resolver still controls builds without an override" 'prince source-version' "$(cat "$b/out/1.4-rc1/cll.pdf")"

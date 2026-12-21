@@ -104,7 +104,7 @@ run_gen_index() { # <script> <tsv> <site-dir>
   if [ "${OG_IMAGE_URL+x}" = x ]; then extra+=("OG_IMAGE_URL=$OG_IMAGE_URL"); fi
   if [ -n "${SITE_FIXTURE_SITE_URL:-}" ]; then extra+=("SITE_URL=$SITE_FIXTURE_SITE_URL"); fi
   if [ -n "${SITE_FIXTURE_SERVER_URL:-}" ]; then
-    GITHUB_SERVER_URL="$SITE_FIXTURE_SERVER_URL" GITHUB_REPOSITORY="$fixture_repo" \
+    env GITHUB_SERVER_URL="$SITE_FIXTURE_SERVER_URL" GITHUB_REPOSITORY="$fixture_repo" \
       "${extra[@]}" bash "$1" "$3" >/dev/null
   else
     env -u GITHUB_SERVER_URL GITHUB_REPOSITORY="$fixture_repo" \

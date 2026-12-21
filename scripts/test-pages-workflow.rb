@@ -8,7 +8,7 @@ workflow = YAML.safe_load(text)
 errors = []
 errors << 'Top-level permissions must be empty.' unless workflow['permissions'] == {}
 expected = {
-  'build' => { 'contents' => 'write' },
+  'build' => { 'contents' => 'write', 'pages' => 'read' },
   'deploy' => { 'pages' => 'write', 'id-token' => 'write' }
 }
 expected.each do |name, permissions|

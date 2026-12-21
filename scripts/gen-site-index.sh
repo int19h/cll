@@ -23,7 +23,11 @@ site="${1:?usage: gen-site-index.sh <site-dir> [latest-version]}"
 latest="${2-}"
 repo="${GITHUB_REPOSITORY:?}"
 server_url="${GITHUB_SERVER_URL:-https://github.com}"
-export REPO_URL="${server_url%/}/$repo"
+# The display repository (links in pages) is separate from the workflow
+# repository in GITHUB_REPOSITORY (releases, cache, Pages). The deploy
+# passes it as DISPLAY_REPO_URL; direct callers fall back to the
+# workflow repository.
+export REPO_URL="${DISPLAY_REPO_URL:-${server_url%/}/$repo}"
 # The square preview PNG at the site root, and its absolute address.
 # OG_IMAGE_URL overrides the address; an explicitly empty value turns
 # the tag off. SITE_URL comes from site-versions.sh (the deploy sets it
@@ -97,6 +101,9 @@ done
 
 # The workflow runs this on the site copy after it restores the release
 # cache. Insert into the generated head without rewriting the rest of the page.
+# Site navigation lives only in this served copy: the version index in
+# the archive and the cache carries no deployment address, so assembly
+# adds a relative link to the site's start page (issue #576).
 for v in "${all_versions[@]}"; do
   page="$site/$v/index.html"
   [ -f "$page" ] || continue
@@ -106,11 +113,16 @@ import sys
 
 page = Path(sys.argv[1])
 tags = (sys.argv[2] + "\n").encode("utf-8")
-head, end, rest = page.read_bytes().partition(b"</head>")
+data = page.read_bytes()
+head, end, rest = data.partition(b"</head>")
 if not end:
     sys.exit(f"{page}: missing closing head tag")
 if not head.endswith(tags):
-    page.write_bytes(head + tags + end + rest)
+    data = head + tags + end + rest
+if b"All versions" not in data and b"</body>" in data:
+    link = b'<p class="muted"><a href="../">All versions</a></p>\n'
+    data = data.replace(b"</body>", link + b"</body>", 1)
+page.write_bytes(data)
 PY
 done
 

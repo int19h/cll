@@ -6,7 +6,11 @@
   xmlns:exsl="http://exslt.org/common"
   exclude-result-prefixes="h exsl">
 
-  <xsl:variable name="book.source.url" select="'https://github.com/int19h/cll'"/>
+  <!-- The repository that hosts the book source. The HTML build setting
+       book_source_url (or CLL_BOOK_SOURCE_URL) overrides it, so a fork's
+       online book links to its own repository (issue #576). The default
+       names this edition's repository. -->
+  <xsl:param name="book.source.url" select="'https://github.com/int19h/cll'"/>
 
   <xsl:template name="reading-body">
     <xsl:param name="content"/>

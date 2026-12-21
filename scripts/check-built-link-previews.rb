@@ -10,13 +10,22 @@ fields = %w[description og:title og:description og:site_name og:type twitter:car
 read_previews = lambda do |path|
   document = Nokogiri::XML(File.binread(path)) { |config| config.strict.nonet }
   metas = document.css('head > meta').group_by { |meta| meta['property'] || meta['name'] }
-  fields.to_h do |field|
+  values = fields.to_h do |field|
     nodes = metas.fetch(field, [])
     abort "#{path}: expected exactly one #{field} tag, found #{nodes.length}" unless nodes.length == 1
     value = nodes.first['content']
     abort "#{path}: empty #{field}" if value.nil? || value.empty?
     [field, value]
   end
+  # og:image is optional: an empty preview URL writes no tag (issue #576).
+  image_nodes = metas.fetch('og:image', [])
+  abort "#{path}: expected at most one og:image tag, found #{image_nodes.length}" if image_nodes.length > 1
+  if image_nodes.length == 1
+    image = image_nodes.first['content']
+    abort "#{path}: empty og:image" if image.nil? || image.empty?
+    values['og:image'] = image
+  end
+  values
 end
 
 changed = false
@@ -43,7 +52,7 @@ changed = false
     next if before == after
 
     differences += 1
-    fields.each do |field|
+    (fields + ['og:image']).each do |field|
       next if before[field] == after[field]
 
       warn "#{edition}/#{page} #{field}: #{before[field].inspect} → #{after[field].inspect}"

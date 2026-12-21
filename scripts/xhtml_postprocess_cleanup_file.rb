@@ -30,7 +30,7 @@ InlineMath.keep_rendered_edges($document)
 book_title = ARGV[2].to_s
 unless book_title.empty?
   require "#{mydir}/html_link_previews.rb"
-  HtmlLinkPreviews.add!($document, book_title)
+  HtmlLinkPreviews.add!($document, book_title, og_image_url: ENV['CLL_OG_IMAGE_URL'])
 end
 # The online forms that play recordings. The page is in the book folder.
 if ENV['CLL_EXAMPLE_AUDIO'] == 'yes'

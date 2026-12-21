@@ -8,7 +8,7 @@ require_relative 'html_link_previews'
 class HtmlLinkPreviewsTest < Minitest::Test
   BOOK_TITLE = 'A Book of "Lojban" & English'
 
-  def preview(body, title: '1.1. Where x1 Meets &lt;Text&gt;')
+  def preview(body, title: '1.1. Where x1 Meets &lt;Text&gt;', og_image_url: nil)
     document = Nokogiri::XML(<<~HTML) { |config| config.strict.nonet }
       <html xmlns="http://www.w3.org/1999/xhtml">
         <head><title>#{title}</title></head>
@@ -16,7 +16,7 @@ class HtmlLinkPreviewsTest < Minitest::Test
       </html>
     HTML
     before = document.at_css('body').to_xml
-    HtmlLinkPreviews.add!(document, BOOK_TITLE)
+    HtmlLinkPreviews.add!(document, BOOK_TITLE, og_image_url: og_image_url)
     result = Nokogiri::XML(HtmlFormat.write(document)) { |config| config.strict.nonet }
     assert_equal before, result.at_css('body').to_xml
     result.css('head > meta').reject { |meta| meta['http-equiv'] }.to_h do |meta|
@@ -123,6 +123,22 @@ class HtmlLinkPreviewsTest < Minitest::Test
     assert_equal "Look up Lojban words and their definitions in the glossary of #{BOOK_TITLE}.", glossary['description']
     index = preview('<main id="text"><section class="index"><p>An entry.</p></section></main>', title: 'General Index')
     assert_equal "Use the General Index to find words and topics in #{BOOK_TITLE}.", index['description']
+  end
+
+  def test_empty_preview_image_url_writes_no_og_image
+    body = '<section class="section"><p>Lojban has six vowels.</p></section>'
+    [nil, '', '  '].each do |url|
+      metadata = preview(body, og_image_url: url)
+      assert_nil metadata['og:image'], "expected no og:image for #{url.inspect}"
+      assert_equal 'summary', metadata['twitter:card']
+    end
+  end
+
+  def test_preview_image_url_writes_one_og_image_and_keeps_summary_card
+    body = '<section class="section"><p>Lojban has six vowels.</p></section>'
+    metadata = preview(body, og_image_url: 'https://example.invalid/cll/social.png')
+    assert_equal 'https://example.invalid/cll/social.png', metadata['og:image']
+    assert_equal 'summary', metadata['twitter:card']
   end
 
   def test_section_with_only_table_labels_uses_its_title

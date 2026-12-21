@@ -546,6 +546,35 @@ if [ "$only_mode" != yes ] && [ -z "${CLL_PREVIOUS_SOURCE:-}" ]; then
   read_env_version_raw _validated_env_ver "$newtree/.env" || exit 1
 fi
 
+# One pairing check on the .env value, before the build version (and so
+# the new-side label) is derived from it: every mode passes through here,
+# including --only and a set CLL_PREVIOUS_SOURCE. A supplied
+# CLL_BUILD_VERSION (or CLL_NEW_LABEL) value itself stays exempt.
+if [ -z "${CLL_BUILD_VERSION:-}" ]; then
+  _pairing_env_ver=""
+  read_env_version_raw _pairing_env_ver "$newtree/.env" || exit 1
+  (
+    _site_sh_found=no
+    if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ] && [ -f "$CLL_DIFF_TOOLS_DIR/site-versions.sh" ]; then
+      # shellcheck disable=SC1090
+      . "$CLL_DIFF_TOOLS_DIR/site-versions.sh"
+      _site_sh_found=yes
+    else
+      for _cand in origin/pages pages upstream/pages; do
+        if git -C "$repo" cat-file -e "${_cand}:scripts/site-versions.sh" 2>/dev/null; then
+          # shellcheck disable=SC1090
+          . <(git -C "$repo" show "${_cand}:scripts/site-versions.sh")
+          _site_sh_found=yes
+          break
+        fi
+      done
+    fi
+    if [ "$_site_sh_found" = yes ]; then
+      bare_edition_version "$_pairing_env_ver" >/dev/null
+    fi
+  ) || exit 1
+fi
+
 if [ -z "${CLL_BUILD_VERSION:-}" ]; then
   _fallback_env_ver=""
   read_env_version_raw _fallback_env_ver "$newtree/.env" || exit 1

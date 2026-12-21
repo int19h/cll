@@ -568,6 +568,48 @@ class LocalDiffUnitTests(unittest.TestCase):
                 self.assertNotEqual(res.returncode, 0, env_version)
                 self.assertIn(expected_msg, res.stderr, env_version)
 
+    def test_env_prefix_pairing_checked_in_only_and_override_modes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+            run_idx = 0
+            for mode in ('only', 'override'):
+                for env_version, should_pass in (
+                    ('colojban-1.5.0', False),
+                    ('cabjbo-1.5.0', True),
+                ):
+                    run_idx += 1
+                    (ctx['new_tree'] / '.env').write_text(
+                        f'VERSION="{env_version}"\n', encoding='utf-8')
+                    bdir = work / f'pairing-{run_idx}'
+                    shutil.copytree(ctx['builddir'], bdir)
+                    run_env = dict(env)
+                    args = ['bash', str(DIFF_OFFICIAL),
+                            '--repo', str(ctx['repo']),
+                            '--new-tree', str(ctx['new_tree']),
+                            '--builddir', str(bdir)]
+                    if mode == 'only':
+                        args += ['--only', 'v1.3.7', 'draft', 'v1.3.7']
+                    else:
+                        run_env.update(CLL_PREVIOUS_SOURCE='v1.3.7',
+                                       CLL_PREVIOUS_LABEL='v1.3.7')
+                    res = subprocess.run(args, env=run_env,
+                                         capture_output=True, text=True)
+                    if should_pass:
+                        self.assertEqual(
+                            res.returncode, 0,
+                            f'{mode} {env_version}: {res.stdout}\n{res.stderr}')
+                    else:
+                        self.assertNotEqual(res.returncode, 0,
+                                            f'{mode} {env_version} passed')
+                        self.assertIn('expected cabjbo-1.5.0', res.stderr,
+                                      f'{mode} {env_version}')
+
     def test_missing_built_html_and_bad_pages_ref_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)

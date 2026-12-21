@@ -7,37 +7,39 @@
     overflow-x: auto;
   }
 
-  /* A box that scrolls sideways must never gain a vertical scrollbar
-     (issue #591). With overflow-x: auto, overflow-y also computes to
-     auto, so a few pixels of vertical overflow used to show one. The
-     fixes below remove that overflow; this clip is the guarantee for
-     the whole class: it cannot show a vertical scrollbar, it still
-     scrolls sideways, and it cuts nothing while the content fits, as
-     the browser check of the scroll fixtures verifies. A browser
-     without overflow: clip drops the declaration and keeps auto,
-     where the removed overflow still leaves nothing to scroll. */
-  div.example,
-  div.informaltable,
-  div.table,
-  div.equation,
-  div.informalequation,
-  .simplelist-scroll,
-  .literallayout > p,
-  pre {
-    overflow-y: clip;
+  /* An interlinear example that ends with its word rows gained a
+     vertical scrollbar (issue #591): the last row's cells carry a
+     bottom margin of 0.5em, the wrapper div.rfw cancels it with a
+     bottom margin of -0.5em, and that negative margin collapses with
+     the contents margin (0.4em) to -0.1em, so the example's box ended
+     about a tenth of an em above its content. Raise the wrapper's
+     bottom margin to -0.4em, so it and the contents margin collapse
+     to 0 and the content ends at the example's bottom edge; and take
+     the tenth of an em back below the example, whose bottom margin
+     becomes -0.1em. A following paragraph (top margin 1em) or
+     example (0.5em) then stands at the same distance from the ink
+     as before, as the browser check of the scroll fixtures measures.
+     Only a wrapper that ends its example takes part: a translation
+     or other content after the wrapper keeps the old margins. The
+     class twice and the contents ancestor, as the generated rule
+     (div.rfw.rfw) stands later in the stylesheet. Screen only, so
+     the PDF and the ePub keep the generated margins. */
+  div.example-contents > div.rfw.rfw:last-child {
+    margin-bottom: calc(-0.4em);
   }
 
-  /* An interlinear example that ends with its word rows lets the
-     wrapper's negative bottom margin (div.rfw, -0.5em) collapse with
-     the contents margin (0.4em) to -0.1em, so the example's box ended
-     about a tenth of an em above its content and scrolled by 1-2px.
-     Move a quarter em of the example's bottom margin inside the box
-     as padding: the padding keeps the collapsed margin, and with it
-     the content, inside the box, and the total space below the
-     example (0.25em padding + 0.25em margin, against the old 0.5em
-     margin) does not change. Screen only, so the PDF keeps the
-     margins of master.css. */
-  div.example {
+  div.example:has(> div.example-contents > div.rfw.rfw:last-child) {
+    margin-bottom: calc(-0.1em);
+  }
+
+  /* A full-width row (.x, a display equation below the word rows)
+     holds its equation's room the same way: the equation's negative
+     bottom margin (reading.css) would otherwise collapse through
+     the row and leave the equation's padded box above it. A quarter
+     em of padding at the row's bottom holds the box, and the row's
+     bottom margin falls by the same quarter em, so the distance to
+     what follows does not change. */
+  div.rfw > .ix.ix > .x {
     padding-bottom: 0.25em;
     margin-bottom: 0.25em;
   }

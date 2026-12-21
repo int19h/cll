@@ -190,7 +190,9 @@ jobs:
           for browser in chromium webkit; do
             node tests/browser-scrollbars.cjs "$browser" \
               build/xhtml_section_chunks/chapter-scrollbar-test.html \
-              build/epub/chapter-scrollbar-test.html
+              build/epub/chapter-scrollbar-test.html \
+              build/epub-tables/chapter-scrollbar-test.html \
+              build/epub-ruby/chapter-scrollbar-test.html
           done
       - name: Check language boundaries in built HTML and EPUB
         run: |

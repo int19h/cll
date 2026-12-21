@@ -103,6 +103,25 @@
       </mrow>
     </mmlmath>
 
+    <para>Preformatted lines that must scroll sideways without a vertical scrollbar:</para>
+    <literallayout>first line of the scale        second column of the scale        third column of the scale
+short
+lines</literallayout>
+
+    <para>A standalone table:</para>
+    <informaltable>
+      <tr>
+        <td><valsi>pa</valsi></td>
+        <td>1</td>
+        <td>the first row of the standalone table</td>
+      </tr>
+      <tr>
+        <td><valsi>re</valsi></td>
+        <td>2</td>
+        <td>the second row of the standalone table</td>
+      </tr>
+    </informaltable>
+
     <para>A display equation too wide for a narrow page, which must still scroll sideways:</para>
     <mmlmath>
       <mrow>

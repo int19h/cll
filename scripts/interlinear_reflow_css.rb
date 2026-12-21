@@ -606,7 +606,16 @@ module InterlinearReflow
     '.exr rt .g { font-size: 200%; font-weight: bold; }',
     '.exr .b, .exr .g { white-space: nowrap; }',
     '.exr.exw { line-height: normal; }',
-    '.exx { margin: 0.6em 0; text-align: left; }'
+    # The bottom padding holds a display equation's room (reading.css
+    # gives the equation a quarter em at its bottom and takes it back
+    # with a negative margin, which would otherwise collapse through
+    # this block), and a negative bottom margin takes the room back
+    # below the block. The class twice, as master.css sets the margin
+    # and padding of "div.example-contents div" to 0.
+    '.exx.exx { margin-bottom: -0.25em; padding-bottom: 0.25em; text-align: left; }',
+    # The table that holds such a block: the same padding and negative
+    # margin, so the equation's room ends inside the example.
+    'div.informaltable:has(> div.exx) { margin-bottom: -0.25em; padding-bottom: 0.25em; }'
   ].freeze
 
   ONLINE_MEDIA = 'screen, print'

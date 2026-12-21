@@ -265,7 +265,9 @@ $(builddir)/words-data.js: $(builddir)/cll.xml scripts/word_cards.rb scripts/glo
 og_image_url ?=
 book_source_url ?=
 effective_og_image_url = $(if $(strip $(og_image_url)),$(strip $(og_image_url)),$(strip $(CLL_OG_IMAGE_URL)))
-effective_book_source_url = $(if $(strip $(book_source_url)),$(strip $(book_source_url)),$(strip $(CLL_BOOK_SOURCE_URL)))
+# With no explicit setting, GitHub Actions builds link to the repository
+# that runs the workflow, whichever entry point builds the HTML.
+effective_book_source_url = $(if $(strip $(book_source_url)),$(strip $(book_source_url)),$(if $(strip $(CLL_BOOK_SOURCE_URL)),$(strip $(CLL_BOOK_SOURCE_URL)),$(if $(strip $(GITHUB_REPOSITORY)),$(if $(strip $(GITHUB_SERVER_URL)),$(strip $(GITHUB_SERVER_URL)),https://github.com)/$(strip $(GITHUB_REPOSITORY)))))
 book_xhtml_drivers = $(xsl_base)/xhtml5/chunk.xsl $(xsl_base)/xhtml5/docbook.xsl
 comparison_xhtml_drivers = xml/docbook2html_diff.xsl $(builddir)/xml/docbook2html_diff.xsl
 xhtml_driver = $(call resolved_paths,$(xsl_file))

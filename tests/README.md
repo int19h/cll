@@ -171,25 +171,31 @@ Set the Playwright variables shown above. `tests/browser-interlinear-reflow.cjs`
 - `htmlparse`: each EPUB page parsed as XHTML and as HTML gives the same layout.
 - `overlay`: each word card that opens from a cell paints above every cell, on an online page.
 - `krwidth`: on an EPUB page in the Kindle emulation, each table shows at least as much cell text in its first view as with the base form of the cell `td.kr` (one no-break space, no padding class).
+- `ruby`: on a page of the ruby ePub, each ruby paragraph stays inside the text column, and each gloss stands over its word. Each part of a word must have its gloss over it, and a gloss must stand on one line. Chromium breaks a pair at a space or hyphen inside it unless the word (`span.b`) and the gloss (`span.g`) cannot break, and the ruby rules make both `nowrap`. Chromium reads the stylesheet as Kindle does, with the Kindle emulation of the `fallback` mode, and WebKit reads it as Apple Books does. A ruby pair does not break, so the build keeps an example a table if a word or gloss of a pair has more than 26 characters, and the default text sizes are 100% and 125%. At a larger size, a long word or gloss can run past a narrow column. Two neighbouring glosses on one line must be at least 2 px apart (`--gap`), measured without the no-break space at each end of a ruby text. Run this mode in Chromium or WebKit. In Firefox, the box of a ruby word is as tall as its line, so the test cannot see the gloss over it.
 
-The test exits with status 1 and lists the faults if a check fails. The `word-cards-browser` CI job builds the fixture chapter `tests/fixtures/interlinear-reflow-chapter.xml` and runs these commands in Chromium and WebKit. `build/epub` is the main ePub, which joins split examples as the online HTML does. `build/epub-tables` is the table ePub, which keeps each printed line of an example a table of its own. With `--a11y`, the layout test checks that the joined example of the fixture lists the whole Lojban row first, on each page outside an `epub-tables` folder.
+The test exits with status 1 and lists the faults if a check fails. The `word-cards-browser` CI job builds the fixture chapter `tests/fixtures/interlinear-reflow-chapter.xml` and runs these commands in Chromium and WebKit. It also runs the `ruby` mode on `tests/fixtures/ruby-breaks-chapter.xml`, which holds three pairs of real pages that Chromium broke inside before each word and gloss stayed on one line: 16.71, 2.95 and the BY entry of chapter 20. `build/epub` is the main ePub, which joins split examples as the online HTML does. `build/epub-tables` is the table ePub, which keeps each printed line of an example a table of its own. `build/epub-ruby` is the ruby ePub, which turns most examples into Lojban words with ruby, each gloss over its word. Its other examples stay tables, and the layout test checks them. With `--a11y`, the layout test checks that the joined example of the fixture lists the whole Lojban row first, on each page outside an `epub-tables` folder.
+
 
 ```sh
-./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub epub_tables' tests/fixtures/interlinear-reflow-chapter.xml
+./cll_build -n -s -T 'xhtml_sections xhtml_nochunks epub epub_tables epub_ruby' tests/fixtures/interlinear-reflow-chapter.xml \
+  tests/fixtures/ruby-breaks-chapter.xml
 reflow=chapter-interlinear-reflow-test.html
 for browser in chromium webkit; do
   node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100,200 --a11y
   node tests/browser-interlinear-reflow.cjs layout "$browser" build/xhtml_no_chunks/index.html --fonts=book --sizes=100 --widths=600,1000 --media=print
   node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub/$reflow" --fonts=book --sizes=100,200 --a11y
   node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub-tables/$reflow" --fonts=book --sizes=100,200 --a11y
+  node tests/browser-interlinear-reflow.cjs layout "$browser" "build/epub-ruby/$reflow" --fonts=book --sizes=100,200 --a11y
+  node tests/browser-interlinear-reflow.cjs ruby "$browser" "build/epub-ruby/$reflow"
+  node tests/browser-interlinear-reflow.cjs ruby "$browser" build/epub-ruby/chapter-ruby-breaks-test.html
   node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=full
   node tests/browser-interlinear-reflow.cjs pagebreak "$browser" "build/epub/$reflow" --variant=playbooks
   node tests/browser-interlinear-reflow.cjs overlay "$browser" "build/xhtml_section_chunks/$reflow"
   node tests/browser-interlinear-reflow.cjs find "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow" '--phrases=ckule|cmalu nixli ckule'
   node tests/browser-interlinear-reflow.cjs captions "$browser" "build/xhtml_section_chunks/$reflow" "build/epub/$reflow"
-  node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow" "build/epub-tables/$reflow"
-  node tests/browser-interlinear-reflow.cjs krwidth "$browser" "build/epub-tables/$reflow"
-  node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow" "build/epub-tables/$reflow"
+  node tests/browser-interlinear-reflow.cjs fallback "$browser" "build/epub/$reflow" "build/epub-tables/$reflow" "build/epub-ruby/$reflow"
+  node tests/browser-interlinear-reflow.cjs krwidth "$browser" "build/epub-tables/$reflow" "build/epub-ruby/$reflow"
+  node tests/browser-interlinear-reflow.cjs htmlparse "$browser" "build/epub/$reflow" "build/epub-tables/$reflow" "build/epub-ruby/$reflow"
   node tests/browser-interlinear-reflow.cjs moves "$browser" "build/epub/$reflow" --against=nolh
 done
 ```

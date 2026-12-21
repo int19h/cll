@@ -1045,32 +1045,42 @@ class EpubAssets(unittest.TestCase):
             self.assertEqual(tool_stamp.stat().st_mtime_ns, prepared_at)
             self.assertEqual(list(build.glob('*.epub')), [build / 'cll.epub'])
 
-            # The table ePub (issue #443) packs its own pages into its own
-            # folder and file, with its own identifier and the title of the
-            # main file.
-            shutil.copytree(xhtml, build / 'epub-tables-xhtml')
-            (build / 'epub-tables-xhtml/chapter.html').write_text(
-                (xhtml / 'chapter.html').read_text().replace('Reader text.', 'Table text.'))
-            result = package('--tables')
-            self.assertEqual(result.returncode, 0, result.stdout)
-            self.assertEqual(sorted(build.glob('*.epub')), [build / 'cll-tables.epub', build / 'cll.epub'])
+            # The table and ruby ePub files (issue #443) each pack their own
+            # pages into their own folder and file, with their own
+            # identifier and the title of the main file.
+            texts = {'cll.epub': 'Reader text.', 'cll-tables.epub': 'Table text.',
+                     'cll-ruby.epub': 'Ruby text.'}
+            for edition in ('tables', 'ruby'):
+                shutil.copytree(xhtml, build / f'epub-{edition}-xhtml')
+                (build / f'epub-{edition}-xhtml/chapter.html').write_text(
+                    (xhtml / 'chapter.html').read_text().replace('Reader text.', texts[f'cll-{edition}.epub']))
+                result = package(f'--{edition}')
+                self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(sorted(build.glob('*.epub')),
+                             [build / 'cll-ruby.epub', build / 'cll-tables.epub', build / 'cll.epub'])
             titles = {}
             for name, identifier in (('cll.epub', 'urn:uuid:b3a48812-3799-4068-aa0c-794b61a9f218'),
-                                     ('cll-tables.epub', 'urn:uuid:c5f46350-8be8-433e-91df-7251ad631160')):
+                                     ('cll-tables.epub', 'urn:uuid:c5f46350-8be8-433e-91df-7251ad631160'),
+                                     ('cll-ruby.epub', 'urn:uuid:72ea353d-5b89-40c5-9e99-848f00267d48')):
                 with zipfile.ZipFile(build / name) as archive:
                     opf = ET.fromstring(archive.read('content.opf'))
                     found = opf.find(f'{{*}}metadata/{{*}}identifier[@id="{opf.get("unique-identifier")}"]')
                     self.assertEqual(found.text, identifier, name)
                     titles[name] = opf.findtext('{*}metadata/{*}title')
                     chapter = archive.read('chapter.html').decode()
-                    self.assertIn('Table text.' if name == 'cll-tables.epub' else 'Reader text.', chapter)
-                    self.assertNotIn('Reader text.' if name == 'cll-tables.epub' else 'Table text.', chapter)
+                    for other, text in texts.items():
+                        (self.assertIn if other == name else self.assertNotIn)(text, chapter)
             self.assertTrue(titles['cll.epub'])
             self.assertEqual(titles['cll-tables.epub'], titles['cll.epub'])
-            self.assertTrue((build / 'epub-tables/content.opf').is_file())
+            self.assertEqual(titles['cll-ruby.epub'], titles['cll.epub'])
+            for edition in ('tables', 'ruby'):
+                self.assertTrue((build / f'epub-{edition}/content.opf').is_file())
             (build / 'cll-tables.epub').unlink()
+            (build / 'cll-ruby.epub').unlink()
             safe_rmtree(build / 'epub-tables-xhtml', root)
             safe_rmtree(build / 'epub-tables', root)
+            safe_rmtree(build / 'epub-ruby-xhtml', root)
+            safe_rmtree(build / 'epub-ruby', root)
             with zipfile.ZipFile(build / 'cll.epub') as archive:
                 self.assertNotIn('word-notes.xhtml', archive.namelist())
                 self.assertFalse(any(name.endswith('words-data.js') for name in archive.namelist()))

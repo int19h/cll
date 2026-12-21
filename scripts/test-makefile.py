@@ -543,7 +543,8 @@ print('xmlto fixture')
 
     def test_epub_depends_on_the_epubcheck_scripts(self):
         self.touch_output(self.build / 'epub-source/index.html')
-        for name, folder in (('cll.epub', 'epub-xhtml'), ('cll-tables.epub', 'epub-tables-xhtml')):
+        for name, folder in (('cll.epub', 'epub-xhtml'), ('cll-tables.epub', 'epub-tables-xhtml'),
+                             ('cll-ruby.epub', 'epub-ruby-xhtml')):
             epub = self.build / name
             self.touch_output(self.build / folder / 'index.html')
             self.touch_output(self.build / 'epub-cover.png')
@@ -557,21 +558,24 @@ print('xmlto fixture')
                     self.assertIn('scripts/run-epubcheck.sh', output)
                     self.assertNotIn('is up to date', output)
 
-    # Issue #443: two ePub files from one xmlto run. cll.epub joins the
-    # split examples, and cll-tables.epub (the table ePub) does not.
-    def test_two_epub_files_share_one_xmlto_run(self):
-        both = self.make('-n', 'epub', 'epub_tables')
+    # Issue #443: three ePub files from one xmlto run. cll.epub joins the
+    # split examples, cll-tables.epub (the table ePub) does not, and
+    # cll-ruby.epub (the ruby ePub) shows the examples that it can as ruby.
+    def test_three_epub_files_share_one_xmlto_run(self):
+        both = self.make('-n', 'epub', 'epub_tables', 'epub_ruby')
         self.assertEqual(both.count('xmlto -m xml/docbook2html_config_epub.xsl'), 1, both)
         self.assertIn('CLL_INTERLINEAR=epub scripts/xhtml_postprocess_cleanup.sh', both)
-        self.assertIn('CLL_INTERLINEAR=epub-tables scripts/xhtml_postprocess_cleanup.sh', both)
-        self.assertIn('scripts/build_epub.sh "' + str(SOURCE) + '" --tables', both)
-        self.assertIn(f'scripts/run-epubcheck.sh {self.build}/cll-tables.tmp.epub', both)
-        # The MathML check runs where its checker is in use, on each file.
-        self.assertEqual(f'--epub-source "{self.build}/epub-xhtml"' in both,
-                         f'--epub-source "{self.build}/epub-tables-xhtml"' in both)
-        tables = self.make('-n', 'epub_tables')
-        self.assertNotIn('CLL_INTERLINEAR=epub scripts/', tables)
-        self.assertNotIn(f'{self.build}/cll.tmp.epub', tables)
+        for edition, option in (('tables', '--tables'), ('ruby', '--ruby')):
+            with self.subTest(edition=edition):
+                self.assertIn(f'CLL_INTERLINEAR=epub-{edition} scripts/xhtml_postprocess_cleanup.sh', both)
+                self.assertIn('scripts/build_epub.sh "' + str(SOURCE) + '" ' + option, both)
+                self.assertIn(f'scripts/run-epubcheck.sh {self.build}/cll-{edition}.tmp.epub', both)
+                # The MathML check runs where its checker is in use, on each file.
+                self.assertEqual(f'--epub-source "{self.build}/epub-xhtml"' in both,
+                                 f'--epub-source "{self.build}/epub-{edition}-xhtml"' in both)
+                alone = self.make('-n', f'epub_{edition}')
+                self.assertNotIn('CLL_INTERLINEAR=epub scripts/', alone)
+                self.assertNotIn(f'{self.build}/cll.tmp.epub', alone)
 
     def test_only_one_epub_target_remains(self):
         output = self.make('-n', 'epub')
@@ -648,6 +652,7 @@ print('xmlto fixture')
             (self.build / 'weasyprint/cll_processed_xhtml_pdf.html', True),
             (self.build / 'epub-xhtml/index.html', False),
             (self.build / 'epub-tables-xhtml/index.html', False),
+            (self.build / 'epub-ruby-xhtml/index.html', False),
         ]
         self.touch_output(self.build / 'cll.xml')
         self.touch_output(self.build / 'words-data.js')

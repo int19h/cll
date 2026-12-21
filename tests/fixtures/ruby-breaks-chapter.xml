@@ -1,0 +1,43 @@
+<chapter xml:id="chapter-ruby-breaks-test">
+  <title>Ruby line break test chapter</title>
+  <section xml:id="section-ruby-breaks-test">
+    <title>Pairs that a line can break inside</title>
+    <para>Before the ruby ePub kept each word and each gloss on one line, Chromium broke these pairs across lines (issue #443): a word after an ellipsis, an item of several words with a hyphenated gloss, and a word with a space.</para>
+    <example role="interlinear-gloss-example" xml:id="reflow-ruby-ellipsis">
+      <title>A word after an ellipsis (from chapter 16)</title>
+      <interlinear-gloss>
+        <jbo>naku naku su'oda</jbo>
+        <gloss>It-is-false-that it-is-false-that there-is-some-X-such-that </gloss>
+      </interlinear-gloss>
+      <interlinear-gloss>
+        <jbo>…rode zo'u da prami de</jbo>
+        <gloss>… for-every-Y : X loves Y</gloss>
+        <natlang>It is false that it is false that: for an X, for every Y: X loves Y.</natlang>
+      </interlinear-gloss>
+    </example>
+    <example role="interlinear-gloss-example" xml:id="reflow-ruby-item">
+      <title>Items of several words (from chapter 2)</title>
+      <interlinear-gloss-itemized>
+        <jbo>
+          <sumti>lo ca vi tavla </sumti>
+          <elidable>ku</elidable>
+          <elidable>cu</elidable>
+          <selbri>ba vu tavla</selbri>
+        </jbo>
+        <gloss>
+          <sumti>The [present] here talker</sumti>
+          <elidable></elidable>
+          <elidable></elidable>
+          <selbri>[future] far-away talks.</selbri>
+        </gloss>
+        <natlang>The one who is talking here will talk far away.</natlang>
+      </interlinear-gloss-itemized>
+    </example>
+    <para>A word with a space, outside an example (from chapter 20, BY):</para>
+    <interlinear-gloss>
+      <jbo>.abu tavla by - lo -- la--.ibymym. skami</jbo>
+      <gloss>A talks-to B about the of- IBM computers.</gloss>
+      <natlang>A talks to B about IBM computers.</natlang>
+    </interlinear-gloss>
+  </section>
+</chapter>

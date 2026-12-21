@@ -128,6 +128,33 @@
 //             and no class ptN. A wider td.kr pushes the last words of a wide
 //             table out of view. A page without a padded td.kr is a fault.
 //             Options: --widths=320,390,768 --sizes=100,125 --css=RULES.
+//   ruby      A page of the ruby ePub (cll-ruby.epub), where an
+//             example is a paragraph of words with ruby (p.exr), each gloss
+//             in the ruby text over its word. Each ruby paragraph stays
+//             inside the text column, and no word of it runs past the
+//             column. Each ruby text stands over its word: its box ends
+//             above the box of the word, and the two boxes overlap across.
+//             Each part of a word has its gloss over it, and a gloss stands
+//             on one line: Chromium breaks a pair at a space or hyphen
+//             inside it unless the word (span.b) and the gloss (span.g)
+//             cannot break. Chromium reads the stylesheet as Kindle does
+//             (the Kindle emulation of the fallback mode), WebKit as Apple
+//             Books does. A page without a ruby paragraph is a fault. A
+//             pair does not break across lines, and Kindle drops a line
+//             break in ruby text, so a pair wider than the column runs past it.
+//             The build keeps an example a table if a pair has more than 26
+//             characters. The default sizes are those of the bar for a full
+//             screen (text up to 125%). Above them, a long word or gloss can
+//             run past a narrow column. The search of a browser
+//             (window.find) does not find a phrase across two words with
+//             ruby, and Kindle search is a test on the device, so this mode
+//             does not test search. Two neighbouring glosses on one line
+//             must be at least --gap pixels apart (default 2), measured
+//             without the no-break spaces at the ends of each ruby text.
+//             Run it in Chromium or WebKit: in Firefox, the box of a ruby
+//             word is as tall as its line, so the gloss never ends above
+//             it. Options: --widths=320,390,1000 --sizes=100,125 --gap=2
+//             --css=RULES.
 //   overlay   With the page scripts: each word card that opens from a cell
 //             paints above every cell. PAGE is an online page. Options:
 //             --widths=390,1000.
@@ -827,8 +854,9 @@ async function layout(browser, engine, files, options, report) {
           const first = page.locator('.ix').first();
           if (await first.count()) {
             const tree = await first.ariaSnapshot();
-            const row = epub ? /^  - rowgroup:?\n    - row/m : /^  - row/m;
-            const cell = epub ? /^      - cell/m : /^    - cell/m;
+            // A name with ": " in it puts the line in quotes: - 'row "A: mi"'.
+            const row = epub ? /^  - rowgroup:?\n    - '?row/m : /^  - '?row/m;
+            const cell = epub ? /^      - '?cell/m : /^    - '?cell/m;
             if (!/^- table/.test(tree) || !row.test(tree) || !cell.test(tree))
               faults.push('the first example is not a table of rows of cells:\n' + tree);
           }
@@ -1655,6 +1683,88 @@ async function krwidth(browser, engine, files, options, report) {
   }
 }
 
+async function ruby(browser, engine, files, options, report) {
+  const widths = list(options.widths, '320,390,1000').map(Number);
+  const sizes = list(options.sizes, '100,125').map(Number);
+  for (const file of files) for (const size of sizes) for (const width of widths) {
+    // Chromium reads the stylesheet as Kindle does; WebKit reads it as
+    // Apple Books does.
+    const {context, page} = await openPage(browser, file, {width, height: 800, extraCss: sizeCss(size) + (options.css || ''),
+      cssText: css => (engine === 'chromium' ? EMULATIONS.kindle(css) : css)});
+    const where = `${engine} ${file.split('/').pop()} ${width}px ${size}%`;
+    const result = await page.evaluate(({gap}) => {
+      const faults = [];
+      const paragraphs = [...document.querySelectorAll('p.exr')];
+      const label = p => (p.closest('[id]') || {}).id || 'a ruby paragraph';
+      for (const p of paragraphs) {
+        const column = p.parentElement.getBoundingClientRect();
+        const box = p.getBoundingClientRect();
+        if (box.left < column.left - 1 || box.right > column.right + 1 || p.scrollWidth > p.clientWidth + 1)
+          faults.push(`${label(p)}: the paragraph runs past its column`);
+        for (const r of p.querySelectorAll('ruby')) {
+          const rt = r.querySelector('rt');
+          const range = document.createRange();
+          range.setStart(r, 0);
+          range.setEndBefore(rt);
+          // Chromium can break a pair whose word has a space, with a part of
+          // the gloss over each part of the word, so the test compares the
+          // parts on each line.
+          const bases = [...range.getClientRects()].filter(r => r.width > 0);
+          const glosses = [...rt.getClientRects()].filter(r => r.width > 0);
+          const word = range.toString().trim() || '(empty)';
+          if ([...bases, ...glosses].some(r => r.right > column.right + 1 || r.left < column.left - 1))
+            faults.push(`${label(p)}: "${word}" runs past the column`);
+          const over = (gloss, base) => gloss.bottom <= base.top + 1 && base.top - gloss.bottom < gloss.height + 2;
+          const across = (gloss, base) => gloss.right > base.left && gloss.left < base.right;
+          // The number of lines that a list of boxes stands on.
+          const lines = boxes => boxes.reduce((tops, b) => (tops.some(t => Math.abs(t - b.top) <= 2) ? tops : [...tops, b.top]), []).length;
+          if (!bases.length || !glosses.length) faults.push(`${label(p)}: "${word}" has no box for its word or its gloss`);
+          else if (lines(glosses) > 1) faults.push(`${label(p)}: the gloss of "${word}" stands on two lines`);
+          else if (!bases.every(base => glosses.some(gloss => over(gloss, base) && across(gloss, base))))
+            faults.push(`${label(p)}: a part of "${word}" has no gloss over it`);
+          else if (!glosses.every(gloss => bases.some(base => over(gloss, base) && across(gloss, base))))
+            faults.push(`${label(p)}: the gloss of "${word}" does not stand over the word`);
+        }
+        // Two neighbouring glosses on one line keep a visible gap: the text
+        // of each without the spaces at its ends. Where a gloss is wider
+        // than its word, WebKit (Apple Books) lets it reach over the space
+        // between the pairs, so the build puts a no-break space at each end.
+        const ink = ruby => {
+          const span = ruby.querySelector('rt .g') || ruby.querySelector('rt');
+          const nodes = [], walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT);
+          for (let node; (node = walker.nextNode());) nodes.push(node);
+          const text = nodes.map(node => node.data).join('');
+          const start = text.search(/[^\s\u00a0]/);
+          if (start < 0) return [];
+          const end = text.replace(/[\s\u00a0]+$/, '').length;
+          const at = offset => {
+            let seen = 0;
+            for (const node of nodes) { if (offset <= seen + node.data.length) return [node, offset - seen]; seen += node.data.length; }
+            return [nodes[nodes.length - 1], nodes[nodes.length - 1].data.length];
+          };
+          const range = document.createRange();
+          range.setStart(...at(start));
+          range.setEnd(...at(end));
+          return [...range.getClientRects()].filter(r => r.width > 0);
+        };
+        const rubies = [...p.querySelectorAll('ruby')];
+        for (let i = 0; i + 1 < rubies.length; i++) {
+          const left = ink(rubies[i]).pop(), right = ink(rubies[i + 1])[0];
+          if (!left || !right || Math.abs(left.top - right.top) > 2 || right.left < left.left) continue;
+          if (right.left - left.right < gap)
+            faults.push(`${label(p)}: the glosses of "${rubies[i].firstChild.textContent.trim()}" and ` +
+                        `"${rubies[i + 1].firstChild.textContent.trim()}" touch (${(right.left - left.right).toFixed(1)} px apart)`);
+        }
+      }
+      return {count: paragraphs.length, faults};
+    }, {gap: Number(options.gap || 2)});
+    if (!result.count) result.faults.push('no ruby paragraph');
+    if (size === sizes[0] && width === widths[0]) report.note(`${engine} ${file.split('/').pop()}: ${result.count} ruby paragraphs`);
+    report.add(where, result.faults);
+    await context.close();
+  }
+}
+
 async function htmlparse(browser, engine, files, options, report) {
   const widths = list(options.widths, '390,600').map(Number);
   const sizes = list(options.sizes, '100').map(Number);
@@ -1734,13 +1844,14 @@ const MODE_OPTIONS = {
   captions: ['widths', 'sizes', 'css', 'any', 'reader'],
   htmlparse: ['widths', 'sizes', 'css', 'reader'],
   krwidth: ['widths', 'sizes', 'css', 'reader'],
+  ruby: ['widths', 'sizes', 'css', 'reader', 'gap'],
   fallback: ['emulations', 'widths', 'sizes', 'mutate', 'lines-base', 'lines', 'css', 'reader'],
 };
 
 async function main() {
   const {options, positional} = parseArgs(process.argv.slice(2));
   const [mode, engine, ...paths] = positional;
-  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback, krwidth};
+  const modes = {layout, moves, noclamp, pagebreak, switch: switchTests, font, narrow, find, overlay, captions, htmlparse, fallback, krwidth, ruby};
   assert(modes[mode] && ['chromium', 'webkit', 'firefox'].includes(engine) && paths.length,
     'Usage: node tests/browser-interlinear-reflow.cjs MODE ENGINE PAGE [PAGE...] [--option=value]');
   const allowed = MODE_OPTIONS[mode];

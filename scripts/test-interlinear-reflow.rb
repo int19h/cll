@@ -892,6 +892,191 @@ class RestructureTest < Minitest::Test
   end
 end
 
+# The ruby ePub: each box that can be ruby becomes a paragraph
+# of ruby pairs, the Lojban word as the base and its gloss as the ruby text.
+class RubyTest < Minitest::Test
+  MATH = '<span class="math-nobreak math-compact"><math xmlns="http://www.w3.org/1998/Math/MathML">' \
+         '<msub><mi>x</mi><mn>1</mn></msub></math></span>'
+
+  def ruby_page(body)
+    document = page(body)
+    assert_empty R.transform!(document, :epub_ruby)
+    R.restructure!(document, :epub_ruby)
+    document
+  end
+
+  def paragraphs(document, name = 'exr')
+    document.xpath("//*[contains(concat(' ', @class, ' '), ' #{name} ')]").to_a
+  end
+
+  def boxes(document) = document.xpath('//*[contains(concat(" ", @class, " "), " ix ")]').to_a
+  def flat(node) = node.to_xml(save_with: 0)
+  # Each ruby text has a no-break space at each end.
+  def spaced(gloss) = "\u00a0#{gloss}\u00a0"
+
+  def test_a_box_becomes_one_paragraph_of_ruby_pairs_in_the_form_that_kindle_showed
+    document = ruby_page(example(table(FIRST), table(SECOND)))
+    (paragraph,) = paragraphs(document)
+    assert_empty boxes(document)
+    rt = ->(gloss) { %(<rt lang="en" xml:lang="en"><span class="g">&#xA0;#{gloss}&#xA0;</span></rt>) }
+    pairs = %w[lo nanmu cu batci lo gerku].zip(%w[The man [is] bites the dog.])
+    expected = %(<p class="exr" lang="jbo" xml:lang="jbo">) +
+               pairs.map { |word, gloss| %(<ruby><span class="b">#{word}</span>#{rt.call(gloss)}</ruby>) }.join(' ') + '</p>'
+    assert_equal expected, flat(paragraph)
+    # The layout classes of a box go with it.
+    refute_match(/\brf[we]\b/, document.to_xml)
+    assert_equal 'informaltable', paragraph.parent['class']
+  end
+
+  def test_two_gloss_rows_give_one_ruby_text_with_a_slash
+    document = ruby_page(example(table([['jbo', %w[mi klama]], ['gloss', %w[I go]], ['gloss', %w[me come]]])))
+    (paragraph,) = paragraphs(document)
+    assert_equal ['I / me', 'go / come'].map { |gloss| spaced(gloss) }, paragraph.css('rt').map(&:text)
+  end
+
+  def test_empty_cells_drop_the_ruby_or_the_column_and_an_empty_word_gets_a_no_break_space
+    document = ruby_page(example(table([['jbo', ['mi', '', 'cu', '', 'klama']], ['gloss', ['I', 'own', '', '', 'go']]])))
+    (paragraph,) = paragraphs(document)
+    assert_equal %(<p class="exr" lang="jbo" xml:lang="jbo"><ruby><span class="b">mi</span><rt lang="en" xml:lang="en"><span class="g">&#xA0;I&#xA0;</span></rt></ruby> ) +
+                 %(<ruby><span class="b">&#xA0;</span><rt lang="en" xml:lang="en"><span class="g">&#xA0;own&#xA0;</span></rt></ruby> cu ) +
+                 %(<ruby><span class="b">klama</span><rt lang="en" xml:lang="en"><span class="g">&#xA0;go&#xA0;</span></rt></ruby></p>),
+                 flat(paragraph)
+  end
+
+  def test_a_gloss_row_longer_than_the_lojban_row_keeps_its_glosses
+    document = ruby_page(example(table([['jbo', %w[mi]], ['gloss', %w[I go]]])))
+    (paragraph,) = paragraphs(document)
+    assert_equal ['mi', "\u00a0"], paragraph.css('ruby').map { |ruby| ruby.children.first.text }
+    assert_equal %w[I go].map { |gloss| spaced(gloss) }, paragraph.css('rt').map(&:text)
+  end
+
+  # A word with a space stays one word in span.b, with its plain space, so
+  # a search for the typed phrase finds it, and the pair does not break.
+  def test_a_word_with_a_space_stands_in_one_span_with_its_space
+    document = ruby_page(example(table([['jbo', ['la .ibymym.', 'skami']], ['gloss', %w[IBM computers]]])))
+    (paragraph,) = paragraphs(document)
+    assert_equal [['b'], ['b']], paragraph.css('ruby').map { |ruby| ruby.element_children.first['class'].split }
+    assert_equal ['la .ibymym.', 'skami'], paragraph.css('ruby > span.b').map(&:text)
+    assert_equal [2, 2], paragraph.css('ruby').map { |ruby| ruby.children.length }
+  end
+
+  # A forced break goes, and the hyphen before it stays.
+  def test_a_long_gloss_loses_its_forced_breaks
+    long = 'specific-things-described'
+    document = ruby_page(example(table([['jbo', %w[le]], ['gloss', [long]]])))
+    (paragraph,) = paragraphs(document)
+    assert_equal [spaced(long)], paragraph.css('rt').map(&:text)
+    assert_empty document.css('.fb')
+  end
+
+  def test_a_row_of_full_width_becomes_a_block_after_the_ruby_paragraph
+    document = ruby_page(example(table(FIRST + [['informalequation', 3]])))
+    (paragraph,) = paragraphs(document)
+    after = paragraph.next_element
+    assert_equal ['div', 'exx', 'informalequation'], [after.name, after['class'], after.text]
+  end
+
+  def test_a_box_without_gloss_rows_becomes_words_with_no_ruby
+    document = ruby_page(example(table([['jbo', %w[mi klama]]])))
+    (paragraph,) = paragraphs(document)
+    assert_equal %(<p class="exr exw" lang="jbo" xml:lang="jbo">mi klama</p>), flat(paragraph)
+  end
+
+  # Kindle delivers the whole book as fixed pages for MathML in ruby text.
+  def test_a_box_with_mathml_or_two_lojban_rows_stays_a_table_with_its_layout
+    document = ruby_page(example(table([['jbo', %w[li xy]], ['gloss', ['the-number', MATH]]]), id: 'm') +
+                         example(table([['jbo', %w[mi]], ['jbo', %w[do]], ['gloss', %w[I]]]), id: 'j') +
+                         example(table(FIRST), id: 'r'))
+    assert_equal 2, boxes(document).length
+    assert_equal 1, paragraphs(document).length
+    boxes(document).each do |box|
+      assert_equal 'table', box.name
+      assert_includes classes_of(box.parent), 'rfw'
+      assert_includes classes_of(box.ancestors('div').find { |node| classes_of(node).include?('example') }), 'rfe'
+      assert box.at_xpath('.//*[local-name()="td"][contains(@class, "kr")]')
+    end
+    refute_includes classes_of(document.at_xpath('//*[@id="r"]')), 'rfe'
+    assert_equal ['MathML in a word cell', 'more than one Lojban row'], boxes(document).map { |box| R.ruby_reason(box) }
+  end
+
+  # An example decides on its joined form. If it stays a table, it keeps one
+  # box for each printed line, exactly as in the table ePub, and none of its
+  # lines becomes ruby, though the first line alone could.
+  def test_an_example_that_stays_a_table_keeps_its_printed_lines_as_in_the_table_epub
+    long = [['jbo continuation', %w[batci lo gerku]], ['gloss continuation', ['bites', 'a' * 30, 'dog.']]]
+    body = example(table(FIRST), table(long))
+    document = ruby_page(body)
+    tables = page(body)
+    assert_empty R.transform!(tables, :epub_tables)
+    R.restructure!(tables, :epub_tables)
+    assert_empty paragraphs(document)
+    assert_equal 2, boxes(document).length
+    assert_equal boxes(tables).map { |box| flat(box) }, boxes(document).map { |box| flat(box) }
+    refute_match(/\brfk\b/, document.to_xml)
+    assert_equal [nil, "a word or gloss longer than #{R::RUBY_PAIR_LIMIT} characters"],
+                 boxes(document).map { |box| R.ruby_reason(box) }
+  end
+
+  # Outside an example, each table decides with the continuation tables
+  # that follow it, and no more.
+  def test_a_table_outside_an_example_decides_with_its_continuations_only
+    long = [['jbo', %w[mi]], ['gloss', ['a' * 30]]]
+    document = ruby_page(%(<div class="section">#{table(long)}#{table(FIRST)}#{table(SECOND)}</div>))
+    assert_equal 1, boxes(document).length
+    (paragraph,) = paragraphs(document)
+    assert_equal 6, paragraph.css('ruby').length
+    refute_match(/\brfk\b/, document.to_xml)
+  end
+
+  # A ruby pair cannot break, and Kindle cuts a pair that runs past the page.
+  def test_a_box_with_a_ruby_pair_over_the_limit_stays_a_table
+    limit = R::RUBY_PAIR_LIMIT
+    document = ruby_page(example(table([['jbo', %w[le nanmu]], ['gloss', ['a' * (limit + 1), 'man']]]), id: 'g') +
+                         example(table([['jbo', %w[le nanmu]], ['gloss', ['a' * 10, 'man']],
+                                        ['gloss', ['b' * (limit - 12), 'x']]]), id: 's') +
+                         example(table([['jbo', %w[le nanmu]], ['gloss', ['a' * limit, 'man']]]), id: 'f') +
+                         example(table([['jbo', ['l' * (limit + 5), 'mi']], ['gloss', ['', 'I']]]), id: 'w'))
+    assert_equal ["a word or gloss longer than #{limit} characters"] * 2, boxes(document).map { |box| R.ruby_reason(box) }
+    assert_equal 2, paragraphs(document).length
+  end
+
+  def test_the_step_stops_at_ruby_that_kindle_does_not_take
+    document = ruby_page(example(table(FIRST)))
+    rt = document.at_css('rt span')
+    rt.add_child(Nokogiri::XML(%(<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>)).root)
+    error = assert_raises(R::Error) { R.check_ruby!(document) }
+    assert_match(/MathML in ruby/, error.message)
+    document = ruby_page(example(table(FIRST)))
+    document.at_css('ruby').add_child(document.create_element('rtc'))
+    assert_raises(R::Error) { R.check_ruby!(document) }
+  end
+
+  def test_the_main_and_table_epub_keep_their_boxes
+    %i[epub epub_tables].each do |edition|
+      document = page(example(table(FIRST)))
+      R.transform!(document, edition)
+      R.restructure!(document, edition)
+      assert_empty paragraphs(document)
+      assert_equal 1, boxes(document).length
+    end
+  end
+
+  def test_the_stylesheet_has_the_ruby_rules_only_with_ruby_paragraphs
+    document = ruby_page(example(table(FIRST)) + example(table([['jbo', %w[mi]], ['jbo', %w[do]], ['gloss', %w[I]]]), id: 'j'))
+    usage = R::Usage.new
+    usage.add_document(document, 'sample')
+    assert_equal [1, 1], [usage.tables, usage.ruby]
+    css = R.stylesheet(usage, :epub)
+    assert css.end_with?(R::RUBY_RULES.map { |rule| "#{rule}\n" }.join)
+    plain = page(example(table(FIRST)))
+    R.transform!(plain, :epub)
+    R.restructure!(plain, :epub)
+    usage = R::Usage.new
+    usage.add_document(plain, 'sample')
+    refute_includes R.stylesheet(usage, :epub), '.exr'
+  end
+end
+
 class PreprocessTest < Minitest::Test
   # The marker comes from scripts/xml_preprocess.rb. Run the real script on
   # a small book and read the classes of its rows.

@@ -735,7 +735,8 @@ RUBY_RULES = [
     '.exr rt .g { font-size: 200%; font-weight: bold; }',
     '.exr .b, .exr .g { white-space: nowrap; }',
     '.exr.exw { line-height: normal; }',
-    '.exx { margin: 0.6em 0; text-align: left; }',
+    '.exx.exx { margin-bottom: -0.25em; padding-bottom: 0.25em; text-align: left; }',
+    'div.informaltable:has(> div.exx) { margin-bottom: -0.25em; padding-bottom: 0.25em; }',
 ]
 
 

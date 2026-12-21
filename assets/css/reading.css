@@ -15,4 +15,31 @@
   div.informalequation {
     overflow-x: auto;
   }
+
+  /* Chromium's MathML layout overflows the math box by a few pixels
+     below (a tall fraction with a square root by 3-4px), which
+     overflow-x: auto turned into a vertical scrollbar (issue #591).
+     A quarter em of room at the bottom holds it, and an equal
+     negative bottom margin takes the room back outside the box, so
+     the distance to what follows does not change and nothing is
+     clipped; the box still scrolls sideways. The class twice, as
+     master.css sets the padding and margin of
+     "div.example-contents div" to 0, which would otherwise take
+     the room away inside an example. */
+  div.equation.equation,
+  div.informalequation.informalequation {
+    padding-bottom: 0.25em;
+    margin-bottom: -0.25em;
+  }
+
+  /* The ePub's table form of a full-width row (tr.x) holds the
+     room the same way, in the row itself, with its bottom margin
+     reduced by the same quarter em. Online rows are divs, so this
+     matches nothing there. The padding is important, as the ePub
+     stylesheet sets the padding of such a row to 0 with that
+     priority. */
+  .ix.ix > tbody > tr.x {
+    padding-bottom: 0.25em !important;
+    margin-bottom: 0.25em;
+  }
 }

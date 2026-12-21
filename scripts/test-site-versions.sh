@@ -22,9 +22,9 @@ fails_with() { # <what> <command...>
   if "$@" >/dev/null 2>&1; then echo "FAIL $what: no error"; fails=$((fails + 1)); else echo "ok   $what"; fi
 }
 
-expect_preview() { # <page> <expected-title> <expected-description>
-  if ruby -rnokogiri - "$1" "$2" "$3" <<'RUBY'
-page, title, description = ARGV
+expect_preview() { # <page> <expected-title> <expected-description> [expected-og-image]
+  if ruby -rnokogiri - "$1" "$2" "$3" "${4-https://someone.github.io/fork/social.png}" <<'RUBY'
+page, title, description, image = ARGV
 document = Nokogiri::HTML5(File.read(page))
 expected = {
   ['name', 'description'] => description,
@@ -35,6 +35,7 @@ expected = {
   ['name', 'twitter:card'] => 'summary',
   ['name', 'theme-color'] => '#1f5f5b'
 }
+expected[['property', 'og:image']] = image unless image.empty?
 
 tags = document.css('meta').flat_map do |meta|
   %w[name property].filter_map do |attribute|
@@ -56,16 +57,19 @@ RUBY
   fi
 }
 
-expect_landing_preview() { # <page> <expected-title> <expected-description>
-  if ruby -rnokogiri - "$1" "$2" "$3" <<'RUBY'
-page, title, description = ARGV
+expect_landing_preview() { # <page> <expected-title> <expected-description> [expected-og-image]
+  if ruby -rnokogiri - "$1" "$2" "$3" "${4-https://someone.github.io/fork/social.png}" <<'RUBY'
+page, title, description, image = ARGV
 document = Nokogiri::HTML5(File.read(page))
 expected = [
   [['name', 'description', nil], description],
   [['property', 'og:title', nil], title],
   [['property', 'og:description', nil], description],
   [['property', 'og:site_name', nil], 'The Contemporary Lojban Language'],
-  [['property', 'og:type', nil], 'website'],
+  [['property', 'og:type', nil], 'website']
+]
+expected << [['property', 'og:image', nil], image] unless image.empty?
+expected += [
   [['name', 'twitter:card', nil], 'summary'],
   [['name', 'theme-color', '(prefers-color-scheme: light)'], '#ffffff'],
   [['name', 'theme-color', '(prefers-color-scheme: dark)'], '#2b2a27']
@@ -426,9 +430,9 @@ mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"
 GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
-  'Read or download version 1.3.5.'
+  'Read or download version 1.3.5.' 'https://o.github.io/r/social.png'
 expect_preview "$assembled/1.3.6-rc1/index.html" 'The Contemporary Lojban Language, version 1.3.6-rc1' \
-  'Read or download version 1.3.6-rc1.'
+  'Read or download version 1.3.6-rc1.' 'https://o.github.io/r/social.png'
 eq "assembly preserves the cached comparison bytes" yes \
   "$(cmp -s "$warm/1.3.5/$comparison" "$assembled/1.3.5/$comparison" && echo yes || echo no)"
 eq "assembly preserves the unassembled version page" yes \
@@ -437,7 +441,7 @@ eq "assembly changes only the version page head" yes \
   "$(sed '/^<meta /d' "$assembled/1.3.5/index.html" | cmp -s "$warm/1.3.5/index.html" - && echo yes || echo no)"
 GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
-  'Read or download version 1.3.5.'
+  'Read or download version 1.3.5.' 'https://o.github.io/r/social.png'
 # Edition labels do not depend on publication tags. Reject bad metadata
 # even when a cache entry exists, before any release or cache write.
 eq "edition rows pass their exact versions to every build" \
@@ -486,8 +490,10 @@ run_bv
 sed -i 's/^1.3.7\tedition\/1.3.7\thtml$/1.3.7\tedition\/1.3.7\thtml,pdf-typst/' "$w/versions.tsv"
 run_bv
 eq "a changed format list rebuilds that version" "1.3.7 formats=html,pdf-typst prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" "$(cat "$w/log/build-site")"
-# markdown in a row changes nothing in the Pages deploy: no rebuild, and
-# no file is expected on the published release (issue #569).
+# markdown in a row changes nothing in the per-version build and assets
+# that this test checks: no rebuild, and no file is expected on the
+# published release (issue #569). The start-page links are checked by
+# the landing tests below.
 cp "$w/versions.tsv" "$w/versions.saved"
 sed -i -e 's/^1.3.5\tedition\/1.3.5$/1.3.5\tedition\/1.3.5\thtml,epub,pdf,markdown/' \
   -e 's/^1.3.7\tedition\/1.3.7\thtml,pdf-typst$/1.3.7\tedition\/1.3.7\thtml,pdf-typst,markdown/' "$w/versions.tsv"
@@ -1055,6 +1061,66 @@ expect_preview "$full/1.5.0/index.html" 'The Contemporary Lojban Language, versi
 expect_preview "$full/1.5.0-rc1/index.html" 'The Contemporary Lojban Language, version 1.5.0-rc1' \
   'Read or download version 1.5.0-rc1.'
 
+# --- Square link preview (issue #576)
+# Every online book page of every version in the fixture has exactly one
+# og:image with the fork's own address, the PNG exists at that address,
+# and no page names another repository or site.
+for og_site in "$partial" "$full"; do
+  if ruby -rnokogiri - "$og_site" 'https://someone.github.io/fork/social.png' <<'RUBY'
+site, expected = ARGV
+require 'find'
+pages = []
+Find.find(site) do |path|
+  next unless File.file?(path) && path.end_with?('.html')
+  rel = path.delete_prefix("#{site}/")
+  next if rel == 'index.html' || rel == 'versions/index.html' || rel.start_with?('latest/')
+  pages << path
+end
+raise 'no book pages in fixture' if pages.empty?
+pages.each do |path|
+  doc = Nokogiri::HTML5(File.read(path))
+  images = doc.css('meta[property="og:image"]')
+  raise "#{path}: expected exactly one og:image, got #{images.length}" unless images.length == 1
+  raise "#{path}: wrong og:image #{images.first['content'].inspect}" unless images.first['content'] == expected
+end
+raise 'int19h leaked into a fixture book page' if pages.any? { |f| File.read(f).include?('int19h') }
+RUBY
+  then echo "ok   every book page in $og_site has exactly one fork og:image"; else
+    echo "FAIL every book page in $og_site has exactly one fork og:image"; fails=$((fails + 1)); fi
+done
+eq "social.png is a 1200x1200 PNG at the site root" "1200x1200" \
+  "$(python3 -c 'import struct,sys; d=open(sys.argv[1],"rb").read(24); assert d[:8]==b"\x89PNG\r\n\x1a\n"; w,h=struct.unpack(">II",d[16:24]); print(f"{w}x{h}")' "$full/social.png")"
+eq "start and past-versions pages use the same picture" "yes yes" \
+  "$(grep -Fq 'content="https://someone.github.io/fork/social.png"' "$full/index.html" && echo yes || echo no) $(grep -Fq 'content="https://someone.github.io/fork/social.png"' "$full/versions/index.html" && echo yes || echo no)"
+eq "twitter:card stays summary on the start page" 1 \
+  "$(grep -Fc 'name="twitter:card" content="summary"' "$full/index.html" || true)"
+
+# With a fork's own Pages address, the generated site names only that fork.
+bash "$here/../tests/site-index-fixtures.sh" "$t/fork-fx" >/dev/null
+# The fixture script derives the address from someone/fork; run the
+# generator once more with an explicit fork site address instead.
+fork_full="$t/fork-fx/full/site"
+SITE_URL="https://fork.example.invalid/book/" GITHUB_REPOSITORY=someone/fork \
+  SITE_VERSIONS_TSV="$t/fork-fx/full/versions.tsv" SITE_GIT_DIR="$t/fork-fx/tags.git" \
+  bash "$here/gen-site-index.sh" "$fork_full" >/dev/null
+eq "fork site address reaches every book page" 0 \
+  "$(grep -r -h -o 'property="og:image" content="[^"]*"' "$fork_full" --include='*.html' | grep -v -F 'content="https://fork.example.invalid/book/social.png"' | wc -l)"
+eq "fork site names no other site" 0 \
+  "$(grep -r -l 'someone.github.io\|int19h' "$fork_full" --include='*.html' | wc -l)"
+eq "fork preview PNG exists at its address" yes "$([ -s "$fork_full/social.png" ] && echo yes || echo no)"
+
+# An empty preview URL turns the tag off everywhere.
+empty_site="$t/empty-fx"
+OG_IMAGE_URL="" bash "$here/../tests/site-index-fixtures.sh" "$empty_site" >/dev/null
+# The fixture forwards OG_IMAGE_URL only through run_gen_index for its
+# own runs; regenerate the full site explicitly with the empty value.
+OG_IMAGE_URL="" GITHUB_REPOSITORY=someone/fork \
+  SITE_VERSIONS_TSV="$empty_site/full/versions.tsv" SITE_GIT_DIR="$empty_site/tags.git" \
+  bash "$here/gen-site-index.sh" "$empty_site/full/site" >/dev/null
+eq "empty preview URL writes no og:image" 0 \
+  "$(grep -r -c 'og:image' "$empty_site/full/site" --include='*.html' | awk -F: '{sum+=$2} END{print sum+0}')"
+expect_landing_preview "$empty_site/full/site/index.html" 'The Contemporary Lojban Language' "$landing_desc" ''
+
 # Run the real build-site script with stub renderers. This tests dispatch,
 # removal of old output, native installers, fresh Prince markers, and links.
 b="$t/bs"; mkdir -p "$b/src/scripts" "$b/src/xml" "$b/bin" "$b/tools"
@@ -1122,7 +1188,7 @@ echo style > "$b/tools/docbook-diff-style.xsl"
 echo 'xhtml_nochunks: xsl_file = original' > "$b/src/scripts/Makefile"
 chmod +x "$b/bin/"* "$b/src/cll_build" "$b/src/scripts/"*.sh "$b/src/run_context_container.sh"
 bs() {
-  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" bash "$b/tools/build-site.sh" "$b/src" "${2:-1.4-rc1}" '' "$b/out" > "$b/run.log" 2>&1
+  PATH="$b/bin:$PATH" BS_LOG="$b/log" FORMATS="$1" SITE_URL="https://someone.github.io/fork/" bash "$b/tools/build-site.sh" "$b/src" "${2:-1.4-rc1}" '' "$b/out" > "$b/run.log" 2>&1
 }
 cat > "$b/hide-tool.sh" <<'EOF'
 command() {
@@ -1214,10 +1280,11 @@ eq "archive start page links name files in the archive" \
   "$(printf '%s\n' 'file xhtml_section_chunks/index.html' 'file xhtml_no_chunks/index.html' \
     'file cll.epub' 'file cll-ruby.epub' 'file cll-tables.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
     'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html' \
-    "external $SITE_URL")" \
+    "external https://someone.github.io/fork/")" \
   "$links"
-eq "the site address is absolute" yes "$([[ "$SITE_URL" == https://*/ ]] && echo yes || echo no)"
-eq "archive start page has no folder or missing links" "" "$(grep -vFx "external $SITE_URL" <<< "$links" | grep -v '^file ' || true)"
+eq "the site address is absolute" yes "$([[ "https://someone.github.io/fork/" == https://*/ ]] && echo yes || echo no)"
+eq "archive start page has no folder or missing links" "" "$(grep -vFx "external https://someone.github.io/fork/" <<< "$links" | grep -v '^file ' || true)"
+eq "HTML archive has no og:image" 0 "$(grep -r -c 'og:image' "$b/out/1.4-rc1" | awk -F: '{sum+=$2} END{print sum+0}')"
 # Without an override, the source resolver still controls development builds.
 bs pdf
 eq "source resolver still controls builds without an override" 'prince source-version' "$(cat "$b/out/1.4-rc1/cll.pdf")"

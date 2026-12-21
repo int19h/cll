@@ -90,6 +90,17 @@ tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$tools/site-versions.sh"
 formats="$(site_formats "${FORMATS:-}")"
 has() { site_has_format "$formats" "$1"; }
+# The HTML archive is built with an empty preview address, so it has no
+# og:image and no website address (issue #576). The deploy adds the tag
+# to the served pages when it assembles the site. A fork's book links to
+# its own repository: derive the reading-bar source address from the
+# Actions context when the caller has not set it.
+export CLL_OG_IMAGE_URL=""
+if [ -z "${CLL_BOOK_SOURCE_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+  CLL_BOOK_SOURCE_URL="${GITHUB_SERVER_URL:-https://github.com}"
+  CLL_BOOK_SOURCE_URL="${CLL_BOOK_SOURCE_URL%/}/$GITHUB_REPOSITORY"
+  export CLL_BOOK_SOURCE_URL
+fi
 
 # The previous-release arguments come as a pair: both empty (the oldest
 # version, whose predecessor is the UnCLL baseline) or both set — and a
@@ -306,7 +317,14 @@ if [ -n "$prevlabel" ] && [ -s "$dest/diff_from_previous/difference.html" ]; the
 fi
 cat <<HTML
 </ul>
-<p class="muted"><a href="$SITE_URL">All versions</a></p>
+HTML
+# Without a site address (a local build with no SITE_URL and no
+# GITHUB_REPOSITORY), the archive start page omits the list link rather
+# than naming another site.
+if [ -n "$SITE_URL" ]; then
+  printf '<p class="muted"><a href="%s">All versions</a></p>\n' "$SITE_URL"
+fi
+cat <<HTML
 </body></html>
 HTML
 } > "$dest/index.html"

@@ -51,6 +51,38 @@ jobs:
       - name: Make all content refs available
         run: git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
 
+      # Derive the site and repository addresses from the Actions
+      # context (issue #576). No address is hardcoded: the repository
+      # comes from the workflow's own repository, and the site address
+      # from the repository's Pages configuration. A repository
+      # variable overrides each one: SITE_URL (full site address),
+      # SITE_REPOSITORY (owner/repo), OG_IMAGE_URL (preview address).
+      - name: Derive site addresses
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_URL_VAR: ${{ vars.SITE_URL }}
+          SITE_REPOSITORY_VAR: ${{ vars.SITE_REPOSITORY }}
+          OG_IMAGE_URL_VAR: ${{ vars.OG_IMAGE_URL }}
+        run: |
+          repo="${SITE_REPOSITORY_VAR:-${{ github.repository }}}"
+          server="${{ github.server_url }}"
+          if [ -n "$SITE_URL_VAR" ]; then
+            site_url="$SITE_URL_VAR"
+          elif site_url="$(gh api "repos/$repo/pages" --jq '.html_url // empty' 2>/dev/null)" && [ -n "$site_url" ]; then
+            :
+          else
+            owner="${repo%%/*}"; name="${repo#*/}"
+            site_url="https://$(printf '%s' "$owner" | tr 'A-Z' 'a-z').github.io/$name/"
+          fi
+          case "$site_url" in */) ;; *) site_url="$site_url/" ;; esac
+          {
+            echo "SITE_URL=$site_url"
+            echo "GITHUB_REPOSITORY=$repo"
+            echo "GITHUB_SERVER_URL=$server"
+            if [ -n "$OG_IMAGE_URL_VAR" ]; then echo "OG_IMAGE_URL=$OG_IMAGE_URL_VAR"; fi
+          } >> "$GITHUB_ENV"
+          echo "site=$site_url repository=$server/$repo"
+
       - name: Read the formats of the versions
         id: formats
         run: |
@@ -157,8 +189,9 @@ jobs:
 
       - name: Generate landing pages
         env:
-          GITHUB_SERVER_URL: ${{ github.server_url }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
+          # SITE_URL, GITHUB_REPOSITORY, GITHUB_SERVER_URL and any
+          # OG_IMAGE_URL come from the derive step (GITHUB_ENV), so a
+          # fork's pages name only that fork.
           SITE_RELEASES_JSON: ${{ runner.temp }}/cll-site-releases.json
         run: bash scripts/gen-site-index.sh build/_site
 

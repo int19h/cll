@@ -108,24 +108,34 @@ strip_edition_prefix() { # <version-string>
 }
 
 # Print the bare version of an .env VERSION value, after checking that its
-# prefix is the one for that version. The cutoff comes from
-# site_edition_prefix in the pages scripts/site-versions.sh, which the
-# caller sources before calling this; a sourced file without it is stale.
+# prefix is the one for that version: colojban before 1.5.0, cabjbo from
+# 1.5.0 on. The cutoff is a fixed historical fact, so this copy beside the
+# one on pages is fine. Any other value is custom and passes through.
 bare_edition_version() { # <env-version>
-  local value="$1" no_dev="$1" bare expected
-  if ! declare -F site_edition_prefix >/dev/null; then
-    echo "scripts/diff_official: the sourced site-versions.sh does not define site_edition_prefix; run 'git fetch origin pages' and retry" >&2
-    return 1
-  fi
+  local value="$1" no_dev="$1" bare prefix base expected
   if [[ "$no_dev" == *+dev ]]; then no_dev="${no_dev%+dev}"; fi
-  bare="$(strip_edition_prefix "$no_dev")"
-  if site_is_version "$bare"; then
-    expected="$(site_edition_prefix "$bare")-$bare"
-    if [ "$no_dev" != "$expected" ]; then
-      if [[ "$value" == *+dev ]]; then expected="$expected+dev"; fi
-      echo "scripts/diff_official: VERSION='$value' has the wrong edition prefix; expected $expected" >&2
-      return 1
+  case "$no_dev" in
+    colojban-*) prefix=colojban; bare="${no_dev#colojban-}" ;;
+    cabjbo-*) prefix=cabjbo; bare="${no_dev#cabjbo-}" ;;
+    *) printf '%s\n' "$no_dev"; return 0 ;;
+  esac
+  if [[ ! "$bare" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+    printf '%s\n' "$bare"
+    return 0
+  fi
+  base="${bare%%-*}"
+  if [ "$(printf '%s\n1.5.0\n' "$base" | sort -V | head -n 1)" = "1.5.0" ]; then
+    expected=cabjbo
+  else
+    expected=colojban
+  fi
+  if [ "$prefix" != "$expected" ]; then
+    if [[ "$value" == *+dev ]]; then
+      echo "scripts/diff_official: VERSION='$value' has the wrong edition prefix; expected $expected-$bare+dev" >&2
+    else
+      echo "scripts/diff_official: VERSION='$value' has the wrong edition prefix; expected $expected-$bare" >&2
     fi
+    return 1
   fi
   printf '%s\n' "$bare"
 }
@@ -553,26 +563,7 @@ fi
 if [ -z "${CLL_BUILD_VERSION:-}" ]; then
   _pairing_env_ver=""
   read_env_version_raw _pairing_env_ver "$newtree/.env" || exit 1
-  (
-    _site_sh_found=no
-    if [ -n "${CLL_DIFF_TOOLS_DIR:-}" ] && [ -f "$CLL_DIFF_TOOLS_DIR/site-versions.sh" ]; then
-      # shellcheck disable=SC1090
-      . "$CLL_DIFF_TOOLS_DIR/site-versions.sh"
-      _site_sh_found=yes
-    else
-      for _cand in origin/pages pages upstream/pages; do
-        if git -C "$repo" cat-file -e "${_cand}:scripts/site-versions.sh" 2>/dev/null; then
-          # shellcheck disable=SC1090
-          . <(git -C "$repo" show "${_cand}:scripts/site-versions.sh")
-          _site_sh_found=yes
-          break
-        fi
-      done
-    fi
-    if [ "$_site_sh_found" = yes ]; then
-      bare_edition_version "$_pairing_env_ver" >/dev/null
-    fi
-  ) || exit 1
+  bare_edition_version "$_pairing_env_ver" >/dev/null || exit 1
 fi
 
 if [ -z "${CLL_BUILD_VERSION:-}" ]; then

@@ -54,9 +54,9 @@ LEGACY_ELEMENTS = {'dbmath', 'dbinlinemath'}
 OLD_CHAPTER = """<chapter xml:id="chapter-mekso"><title><anchor xml:id="c18"/>Mekso</title>
 <section xml:id="section-one"><title><anchor xml:id="c18s1"/>One</title>
 <example role="interlinear-gloss-example" xml:id="example-old"><title><anchor xml:id="c18e1"/></title>
-<interlinear-gloss><jbo>li vo</jbo><gloss>the-number four</gloss><dbmath>4</dbmath></interlinear-gloss>
+<interlinear-gloss><jbo>li vo</jbo><gloss>the-number four</gloss><dbmath>4<subscript>0</subscript></dbmath></interlinear-gloss>
 </example>
-<para>Both <dbinlinemath>2 + 2 = 4</dbinlinemath> here.</para>
+<para>Both <dbinlinemath>x<subscript>0</subscript> + 2 = 4</dbinlinemath> here.</para>
 </section></chapter>
 """
 
@@ -101,9 +101,10 @@ class LegacyMathTests(unittest.TestCase):
                 + '</book>')
         result = run_preprocess(book)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('<mathphrase revisionflag="deleted" role="dbmath">4</mathphrase>',
+        self.assertIn('<mathphrase revisionflag="deleted" role="dbmath">4<subscript>0</subscript></mathphrase>',
                       result.stdout)
-        self.assertIn('role="dbinlinemath">2 + 2 = 4</mathphrase>', result.stdout)
+        self.assertIn('<mathphrase revisionflag="deleted" role="dbinlinemath">x<subscript>0</subscript> + 2 = 4</mathphrase>',
+                      result.stdout)
 
     def test_legacy_math_outside_removed_text_is_an_error(self):
         for fragment in ('<para><dbinlinemath>2 + 2</dbinlinemath></para>',
@@ -139,7 +140,7 @@ class LegacyMathTests(unittest.TestCase):
             # The removed <dbmath> is flagged on the element itself and sits
             # beside an added <natlang> in the same <interlinear-gloss>:
             # the shape of the failed comparison build this guards.
-            self.assertIn('<dbmath revisionflag="deleted">4</dbmath>', annotated)
+            self.assertIn('<dbmath revisionflag="deleted">4<subscript>0</subscript></dbmath>', annotated)
             self.assertIn(
                 '<natlang revisionflag="added">'
                 '<mmlinlinemath><mn>4</mn></mmlinlinemath></natlang>',
@@ -148,19 +149,19 @@ class LegacyMathTests(unittest.TestCase):
             # ancestor <para>.
             self.assertIn(
                 '<para revisionflag="deleted">'
-                'Both <dbinlinemath>2 + 2 = 4</dbinlinemath> here.</para>',
+                'Both <dbinlinemath>x<subscript>0</subscript> + 2 = 4</dbinlinemath> here.</para>',
                 annotated)
             book = ('<book xmlns:xlink="http://www.w3.org/1999/xlink">'
                     + annotated + '</book>')
             result = run_preprocess(book)
             self.assertEqual(result.returncode, 0, result.stderr[-2000:])
             self.assertIn(
-                '<mathphrase revisionflag="deleted" role="dbmath">4</mathphrase>',
+                '<mathphrase revisionflag="deleted" role="dbmath">4<subscript>0</subscript></mathphrase>',
                 result.stdout)
             self.assertIn(
                 '<para revisionflag="deleted">Both '
                 '<inlineequation role="dbinlinemath">'
-                '<mathphrase role="dbinlinemath">2 + 2 = 4</mathphrase>',
+                '<mathphrase role="dbinlinemath">x<subscript>0</subscript> + 2 = 4</mathphrase>',
                 result.stdout)
 
     def test_older_element_names_stay_accepted(self):

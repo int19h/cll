@@ -1,6 +1,7 @@
 #!/bin/bash
 #
-# Build two fixture site folders and run scripts/gen-site-index.sh on them:
+# Build two fixture site folders and run scripts/gen-site-index.sh on them,
+# and one unpacked HTML archive with the page of scripts/gen-version-page.sh:
 #
 #   <out-dir>/partial/site  newest release 1.3.7 with html,epub,pdf,pdf-weasyprint
 #                           (no Markdown and no extra ePubs), prerelease 1.3.6-rc1,
@@ -10,6 +11,7 @@
 #                           (html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown),
 #                           prerelease 1.5.0-rc1, and past releases 1.3.7..1.3.2
 #                           with release tag dates in a local Git repository.
+#   <out-dir>/archive/1.5.0 the archive copy of version 1.5.0, to open from disk.
 #
 #   tests/site-index-fixtures.sh <out-dir>
 set -euo pipefail
@@ -20,7 +22,7 @@ out="$(cd "$out" && pwd)"
 
 # Local bare Git repository with release tags matching the published release dates.
 git_repo="$out/tags.git"
-"$root/scripts/safe-rm-tree.sh" --root "$out" "$git_repo" "$out/partial" "$out/full"
+"$root/scripts/safe-rm-tree.sh" --root "$out" "$git_repo" "$out/partial" "$out/full" "$out/archive"
 git init -q --bare "$git_repo"
 seed="$out/seed"
 git init -q -b seed "$seed"
@@ -123,7 +125,8 @@ ln -s "$root/pages" "$out/full/repo/pages"
 ln -s "$root/.env" "$out/full/repo/.env"
 cp -p "$root/scripts/gen-site-index.sh" "$root/scripts/safe-rm-tree.sh" \
   "$root/scripts/epub_branding.rb" "$root/scripts/site-versions.sh" \
-  "$root/scripts/update-served-sw.py" "$out/full/repo/scripts/"
+  "$root/scripts/update-served-sw.py" "$root/scripts/site-pages-lib.sh" \
+  "$root/scripts/site_pages.py" "$out/full/repo/scripts/"
 
 python3 - "$out/full/repo/scripts/site-versions.sh" <<'PY'
 from pathlib import Path
@@ -203,3 +206,9 @@ for old in 1.3.5 1.3.4 1.3.3 1.3.2; do
 done
 
 run_gen_index "$out/full/repo/scripts/gen-site-index.sh" "$out/full/versions.tsv" "$out/full/site"
+
+# --- 3. The archive copy of version 1.5.0.
+mkdir -p "$out/archive"
+cp -a "$out/full/site/1.5.0" "$out/archive/1.5.0"
+bash "$root/scripts/gen-version-page.sh" "$out/archive/1.5.0" 1.5.0 \
+  html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown "https://github.com/$fixture_repo" 1.3.7 >/dev/null

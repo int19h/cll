@@ -1,9 +1,13 @@
 'use strict';
 
-// Browser check for the generated start page and page of past versions:
-//   node tests/browser-site-index.cjs <chromium|firefox|webkit> <site-dir>...
+// Browser check for the generated start page, page of past versions and
+// page of the newest version:
+//   node tests/browser-site-index.cjs <chromium|firefox|webkit> <site-dir|archive-page.html>...
 //
-// Verifies across both pages:
+// An argument that ends in .html is the page of a version in an unpacked
+// HTML archive. The test opens it from disk.
+//
+// Verifies across the pages:
 //   1. With JavaScript disabled, #theme-toggle stays hidden (display: none)
 //      and the page follows the system light and dark color schemes.
 //   2. Theme menu (Light, Dark, Automatic), cll-theme storage persistence,
@@ -20,6 +24,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const playwright = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 const MIME = {
@@ -174,6 +179,40 @@ async function checkThemeUiState(page, expectedChoice, expectedStageBg, expected
   }
 }
 
+// The archive copy of a version page, opened with a file: address: the
+// theme menu works and the choice stays, the fonts load from the archive,
+// and nothing asks the network.
+async function checkArchivePage(browser, file, failures) {
+  const url = pathToFileURL(path.resolve(file)).href;
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => failures.push(`${file}: pageerror: ${e.message}`));
+  page.on('requestfailed', r => failures.push(`${file}: request failed: ${r.url()}`));
+  page.on('request', r => {
+    if (!r.url().startsWith('file:')) failures.push(`${file}: network request: ${r.url()}`);
+  });
+  await page.goto(url, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  await checkThemeUiState(page, 'automatic', 'rgb(255, 255, 255)', 'rgb(245, 243, 238)', `${file}: initial light`, failures);
+  const loaded = await page.evaluate(() => ({
+    fonts: [...document.fonts].filter(f => f.status === 'loaded').length,
+    cover: document.querySelector('.cover img').naturalWidth,
+  }));
+  if (loaded.fonts < 2 || loaded.cover !== 800) {
+    failures.push(`${file}: fonts or cover did not load from disk: ${JSON.stringify(loaded)}`);
+  }
+  await page.click('#theme-toggle');
+  await page.click('#theme-menu button[data-theme-choice="dark"]');
+  await page.reload({ waitUntil: 'load' });
+  await checkThemeUiState(page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)', `${file}: dark after a reload`, failures);
+  for (const width of [320, 390, 768, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (scrollWidth > width) failures.push(`${file} (@ ${width}px): scrollWidth=${scrollWidth}`);
+  }
+  await ctx.close();
+}
+
 async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
   const bfBrowser = await playwright.chromium.launch({
     channel: 'chromium',
@@ -242,9 +281,11 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
 }
 
 (async () => {
-  const [browserName, ...siteDirs] = process.argv.slice(2);
-  if (!browserName || siteDirs.length === 0) {
-    console.error('usage: browser-site-index.cjs <browser> <site-dir>...');
+  const [browserName, ...targets] = process.argv.slice(2);
+  const siteDirs = targets.filter(target => !target.endsWith('.html'));
+  const archivePages = targets.filter(target => target.endsWith('.html'));
+  if (!browserName || targets.length === 0) {
+    console.error('usage: browser-site-index.cjs <browser> <site-dir|archive-page.html>...');
     process.exit(2);
   }
   const engine = playwright[browserName];
@@ -257,10 +298,16 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
   const failures = [];
 
   try {
+    for (const file of archivePages) await checkArchivePage(browser, file, failures);
+
     for (const [siteIndex, siteDir] of siteDirs.entries()) {
       const { server, baseUrl } = await startServer(siteDir);
+      // The start page's cover opens the book of the newest version.
+      const newest = /<a class="cover" href="([^"/]+)\//.exec(
+        fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8'))[1];
+      const versionRel = `${newest}/index.html`;
       try {
-        // 1. JavaScript disabled check in both light and dark system schemes on both pages.
+        // 1. JavaScript disabled check in both light and dark system schemes on every page.
         for (const [scheme, expStage, expBody] of [
           ['light', 'rgb(255, 255, 255)', 'rgb(245, 243, 238)'],
           ['dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)'],
@@ -271,7 +318,7 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
             colorScheme: scheme,
           });
           const noJsPage = await noJsCtx.newPage();
-          for (const rel of ['', 'versions/']) {
+          for (const rel of ['', 'versions/', versionRel]) {
             await noJsPage.goto(baseUrl + rel, { waitUntil: 'load' });
             const noJsState = await noJsPage.evaluate(() => {
               const btn = document.getElementById('theme-toggle');
@@ -364,6 +411,16 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
           page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)',
           `${siteDir}: versions keeps dark`, failures
         );
+        await page.goto(baseUrl + versionRel, { waitUntil: 'load' });
+        await checkThemeUiState(
+          page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)',
+          `${siteDir}: ${versionRel} keeps dark`, failures
+        );
+        await page.reload({ waitUntil: 'load' });
+        await checkThemeUiState(
+          page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)',
+          `${siteDir}: ${versionRel} keeps dark after a reload`, failures
+        );
 
         // Switch back to Automatic and verify removal from localStorage.
         await page.click('#theme-toggle');
@@ -377,7 +434,7 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
         }
 
         // Verify persisted pageshow listener in every engine (and real BFCache below in Chromium).
-        for (const rel of ['index.html', 'versions/index.html']) {
+        for (const rel of ['index.html', 'versions/index.html', versionRel]) {
           await page.goto(baseUrl + rel, { waitUntil: 'load' });
           await page.evaluate(() => {
             localStorage.setItem('cll-theme', 'dark');
@@ -398,7 +455,7 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
         }
 
         // 3. Fonts, no bold-italic, resting + hover WCAG >= 4.5:1 contrast, and 320..1920 px sweep.
-        for (const rel of ['index.html', 'versions/index.html']) {
+        for (const rel of ['index.html', 'versions/index.html', versionRel]) {
           await page.setViewportSize({ width: 1280, height: 900 });
           await page.goto(baseUrl + rel, { waitUntil: 'load' });
           await page.evaluate(() => document.fonts.ready);
@@ -429,7 +486,7 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
             await checkContrastInPage(page, null, fallbackRgb, `${siteDir}/${rel} (${theme} resting)`, failures);
 
             // Hover every bar link/button and every tile.
-            const hoverSelectors = rel === 'index.html'
+            const hoverSelectors = rel !== 'versions/index.html'
               ? ['nav.bar a', '#theme-toggle', '.tile', '.files a', '.plain a', 'footer.foot a']
               : ['nav.bar a', '#theme-toggle', '.versions a', 'footer.foot a'];
             for (const sel of hoverSelectors) {
@@ -467,12 +524,12 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
             await page.mouse.move(0, 0);
           }
 
-          // Sweep 320..1920 px in steps of 5 px on index.html (plus every integer
+          // Sweep 320..1920 px in steps of 5 px on the pages with tiles (plus every integer
           // width across 576..608 px and 832..840 px) and steps of 10 px on versions/.
-          const step = rel === 'index.html' ? 5 : 10;
+          const step = rel !== 'versions/index.html' ? 5 : 10;
           const widthsToCheck = new Set();
           for (let w = 320; w <= 1920; w += step) widthsToCheck.add(w);
-          if (rel === 'index.html') {
+          if (rel !== 'versions/index.html') {
             for (let w = 576; w <= 608; w++) widthsToCheck.add(w);
             for (let w = 832; w <= 840; w++) widthsToCheck.add(w);
             widthsToCheck.add(960);
@@ -481,10 +538,10 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
           await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
           for (const width of [...widthsToCheck].sort((a, b) => a - b)) {
             await page.setViewportSize({ width, height: 800 });
-            const fit = await page.evaluate(isStart => {
+            const fit = await page.evaluate(hasTiles => {
               const sw = document.documentElement.scrollWidth;
               const tileIssues = [];
-              if (isStart) {
+              if (hasTiles) {
                 for (const tile of document.querySelectorAll('.tile')) {
                   const tileBox = tile.getBoundingClientRect();
                   const nameEl = tile.querySelector('.name');
@@ -516,7 +573,7 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
                 }
               }
               return { sw, tileIssues };
-            }, rel === 'index.html');
+            }, rel !== 'versions/index.html');
 
             if (fit.sw > width) {
               failures.push(`${siteDir}/${rel} (@ ${width}px): scrollWidth=${fit.sw}`);
@@ -550,5 +607,5 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
     for (const f of failures) console.error('FAIL', f);
     process.exit(1);
   }
-  console.log(`${browserName}: start page and past-versions page passed no-JS, theme, BFCache, contrast, font and 320..1920px tile/width checks (${siteDirs.length} fixtures)`);
+  console.log(`${browserName}: start page, past-versions page and version page passed no-JS, theme, BFCache, contrast, font and 320..1920px tile/width checks (${siteDirs.length} fixtures, ${archivePages.length} archive pages from disk)`);
 })();

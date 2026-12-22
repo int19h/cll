@@ -89,32 +89,48 @@ class DeletionTests(unittest.TestCase):
         result, output = self.compare(old, new)
         self.assertEqual(result.returncode, 0, result.stderr)
         root = ET.fromstring(output)
-        # Identify the old formula by its own node: exactly one removed
-        # formula, carrying its own ALEF glyph and subscript 0.
-        deleted = [el for el in root.iter()
-                   if el.get('revisionflag') == 'deleted'
-                   and el.find('.//dbinlinemath') is not None]
-        self.assertEqual(len(deleted), 1, output)
-        formula = deleted[0].find('.//dbinlinemath')
-        self.assertIn('ℵ', ''.join(formula.itertext()), output)
-        subscripts = [c for c in formula.iter()
+        nodes = list(root.iter())
+        parent = {c: el for el in nodes for c in el}
+
+        def effective_mark(el):
+            # Own revision flag, else the nearest marked ancestor's.
+            while el is not None:
+                flag = el.get('revisionflag')
+                if flag:
+                    return flag
+                el = parent.get(el)
+            return None
+
+        # Count the formula nodes themselves: exactly one old formula
+        # and one new formula, each with its own payload.
+        old_formulas = [el for el in nodes if isinstance(el.tag, str)
+                        and el.tag == 'dbinlinemath']
+        new_formulas = [el for el in nodes if isinstance(el.tag, str)
+                        and el.tag == 'msub']
+        self.assertEqual(len(old_formulas), 1, output)
+        self.assertEqual(len(new_formulas), 1, output)
+        old_formula, new_formula = old_formulas[0], new_formulas[0]
+        self.assertIn('ℵ', ''.join(old_formula.itertext()), output)
+        subscripts = [c for c in old_formula.iter()
                       if isinstance(c.tag, str) and c.tag == 'subscript']
         self.assertEqual([s.text for s in subscripts], ['0'], output)
-        # Then the added formula, then the one unchanged comment, in
-        # that order by node position.
-        added = [el for el in root.iter()
-                 if el.get('revisionflag') == 'added'
-                 and el.find('.//msub') is not None]
-        self.assertEqual(len(added), 1, output)
-        comments = [el for el in root.iter()
-                    if isinstance(el.tag, str) and el.tag == 'comment']
+        self.assertEqual([''.join(c.itertext()) for c in new_formula],
+                         ['ℵ', '0'], output)
+        # Effective marks: old formula removed, new formula added, and
+        # the single comment under no marked ancestor of either kind.
+        self.assertEqual(effective_mark(old_formula), 'deleted', output)
+        self.assertEqual(effective_mark(new_formula), 'added', output)
+        comments = [el for el in nodes if isinstance(el.tag, str)
+                    and el.tag == 'comment']
         self.assertEqual(len(comments), 1, output)
-        self.assertIsNone(comments[0].get('revisionflag'), output)
+        self.assertIsNone(effective_mark(comments[0]), output)
         self.assertEqual(''.join(comments[0].itertext()),
                          '(a transfinite cardinal)', output)
-        nodes = list(root.iter())
-        self.assertLess(nodes.index(deleted[0]), nodes.index(added[0]), output)
-        self.assertLess(nodes.index(added[0]), nodes.index(comments[0]), output)
+        # Order by node position: old formula, new formula, comment.
+        self.assertLess(nodes.index(old_formula), nodes.index(new_formula),
+                        output)
+        self.assertLess(nodes.index(new_formula), nodes.index(comments[0]),
+                        output)
 
     def test_removed_own_text_around_surviving_nested_block(self):
         # Own text on both sides of a nested block that stays: both sides

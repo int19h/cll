@@ -1194,11 +1194,12 @@ eq "start and past-versions pages use the same picture" "yes yes" \
 eq "twitter:card stays summary on the start page" 1 \
   "$(grep -Fc 'name="twitter:card" content="summary"' "$full/index.html" || true)"
 
-# Every entry of every served sw.js matches the served file, after the
-# og:image step changed the pages (issue #607). The verifier is the same
-# check a later page change must fail.
-sw_mismatches() { # <sw.js>...
-  python3 - "$@" <<'PY'
+# Check every served sw.js under a site at once: both expected forms
+# must be present, and every listed entry must match its file (issue
+# #607). Run it right after each generation, before another run can
+# repair a mismatch. Prints "<forms> <mismatches>".
+sw_state() { # <site-dir>
+  python3 - "$1" <<'PY'
 import base64
 import hashlib
 import json
@@ -1206,9 +1207,11 @@ import re
 import sys
 from pathlib import Path
 
+site = Path(sys.argv[1])
+workers = sorted(site.rglob("sw.js"))
+forms = sorted({sw.parent.name for sw in workers})
 bad = 0
-for name in sys.argv[1:]:
-    sw = Path(name)
+for sw in workers:
     text = sw.read_text(encoding="utf-8")
     match = re.search(r"^const PRECACHE = (\[\n.*?\n\]);$", text, re.M | re.S)
     entries = [json.loads(line.rstrip(",")) for line in match.group(1)[2:-2].split("\n")]
@@ -1217,11 +1220,15 @@ for name in sys.argv[1:]:
             hashlib.sha256((sw.parent / rel).read_bytes()).digest()).decode("ascii")
         if sri != old:
             bad += 1
-print(bad)
+print(",".join(forms), bad)
 PY
 }
-eq "served sw.js entries match the served files" "0" \
-  "$(sw_mismatches "$full/1.5.0/xhtml_section_chunks/sw.js" "$full/1.5.0/xhtml_no_chunks/sw.js")"
+sw_builds() { # <site-dir>: the BUILD values of both forms, in path order
+  grep -h "^const BUILD" "$1/1.5.0/xhtml_no_chunks/sw.js" "$1/1.5.0/xhtml_section_chunks/sw.js" \
+    | sed "s/.*'\(.*\)'.*/\1/" | paste -sd' ' -
+}
+eq "served sw.js entries match the served files (full fixture)" \
+  "xhtml_no_chunks,xhtml_section_chunks 0" "$(sw_state "$full")"
 
 # With the preview off, gen leaves a valid sw.js byte for byte; with it
 # on, the entries are refreshed and the build name changes.
@@ -1256,17 +1263,38 @@ for form in ("xhtml_section_chunks", "xhtml_no_chunks"):
     (folder / "sw.js").write_text(out, encoding="utf-8")
 PY
 sw_before="$(sha256sum "$swstub/1.5.0/xhtml_section_chunks/sw.js" "$swstub/1.5.0/xhtml_no_chunks/sw.js")"
+builds_before="$(sw_builds "$swstub")"
 OG_IMAGE_URL= gen_index "$swstub" >/dev/null
 eq "sw.js is unchanged when the preview is off" "$sw_before" \
   "$(sha256sum "$swstub/1.5.0/xhtml_section_chunks/sw.js" "$swstub/1.5.0/xhtml_no_chunks/sw.js")"
+eq "served sw.js entries match with the preview off" \
+  "xhtml_no_chunks,xhtml_section_chunks 0" "$(sw_state "$swstub")"
+printf '<!-- late edit -->\n' >> "$swstub/1.5.0/xhtml_no_chunks/index.html"
+eq "a late edit of a page with the preview off fails the sw.js check" \
+  "xhtml_no_chunks,xhtml_section_chunks 1" "$(sw_state "$swstub")"
 gen_index "$swstub" >/dev/null
-eq "served sw.js entries match after the preview step" "0" \
-  "$(sw_mismatches "$swstub/1.5.0/xhtml_section_chunks/sw.js" "$swstub/1.5.0/xhtml_no_chunks/sw.js")"
-eq "sw.js build name changes when the pages change" changed \
-  "$(if [ "$(sha256sum "$swstub/1.5.0/xhtml_no_chunks/sw.js")" != "$(printf '%s\n' "$sw_before" | grep no_chunks)" ]; then echo changed; else echo same; fi)"
-printf '<!-- later -->\n' >> "$swstub/1.5.0/xhtml_no_chunks/index.html"
-eq "a later change to a served page fails the sw.js check" "1" \
-  "$(sw_mismatches "$swstub/1.5.0/xhtml_no_chunks/sw.js")"
+eq "served sw.js entries match after the preview step" \
+  "xhtml_no_chunks,xhtml_section_chunks 0" "$(sw_state "$swstub")"
+builds_default="$(sw_builds "$swstub")"
+eq "both BUILD values change when the pages change" "changed changed" \
+  "$(for i in 1 2; do
+      if [ "$(printf '%s' "$builds_before" | cut -d' ' -f"$i")" != "$(printf '%s' "$builds_default" | cut -d' ' -f"$i")" ]; then
+        printf 'changed '
+      else
+        printf 'same '
+      fi
+    done | sed 's/ $//')"
+OG_IMAGE_URL="https://example.invalid/social.png" gen_index "$swstub" >/dev/null
+eq "served sw.js entries match after a changed preview address" \
+  "xhtml_no_chunks,xhtml_section_chunks 0" "$(sw_state "$swstub")"
+eq "both BUILD values change with the preview address" "changed changed" \
+  "$(for i in 1 2; do
+      if [ "$(printf '%s' "$builds_default" | cut -d' ' -f"$i")" != "$(sw_builds "$swstub" | cut -d' ' -f"$i")" ]; then
+        printf 'changed '
+      else
+        printf 'same '
+      fi
+    done | sed 's/ $//')"
 
 # With a fork's own Pages address, the generated site names only that fork.
 bash "$here/../tests/site-index-fixtures.sh" "$t/fork-fx" >/dev/null

@@ -201,6 +201,11 @@ for version in versions:
 PY
 fi
 
+# The preview tag changed the served book pages after their sw.js
+# checksums were made; refresh those checksums and the build name they
+# derive, so the offline download still installs and updates (issue #607).
+python3 "$here/update-served-sw.py" "$site" "${all_versions[@]}"
+
 # Remove an earlier redirect when the site contains only prereleases.
 "$here/safe-rm-tree.sh" --root "$site" "$site/latest"
 if [ -n "$latest" ]; then

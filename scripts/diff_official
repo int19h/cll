@@ -119,7 +119,7 @@ bare_edition_version() { # <env-version>
     cabjbo-*) prefix=cabjbo; bare="${no_dev#cabjbo-}" ;;
     *) printf '%s\n' "$no_dev"; return 0 ;;
   esac
-  if [[ ! "$bare" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+  if [[ ! "$bare" =~ ^[0-9]+(\.[0-9]+)*(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
     printf '%s\n' "$bare"
     return 0
   fi

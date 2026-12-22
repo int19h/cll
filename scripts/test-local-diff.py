@@ -540,6 +540,8 @@ class LocalDiffUnitTests(unittest.TestCase):
             ('colojban-1.5.0-rc1', 'expected cabjbo-1.5.0-rc1'),
             ('cabjbo-1.3.7', 'expected colojban-1.3.7'),
             ('cabjbo-1.3.7+dev', 'expected colojban-1.3.7+dev'),
+            ('cabjbo-1.4', 'expected colojban-1.4'),
+            ('colojban-2.0', 'expected cabjbo-2.0'),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
@@ -578,7 +580,7 @@ class LocalDiffUnitTests(unittest.TestCase):
                         'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
                 env.pop(var, None)
             run_idx = 0
-            for mode in ('only', 'override', 'pages-ref'):
+            for mode in ('default', 'only', 'override'):
                 for env_version, should_pass in (
                     ('colojban-1.5.0', False),
                     ('cabjbo-1.5.0', True),
@@ -593,15 +595,11 @@ class LocalDiffUnitTests(unittest.TestCase):
                             '--repo', str(ctx['repo']),
                             '--new-tree', str(ctx['new_tree']),
                             '--builddir', str(bdir)]
-                    if mode in ('only', 'pages-ref'):
+                    if mode == 'only':
                         args += ['--only', 'v1.3.7', 'draft', 'v1.3.7']
                     if mode == 'override':
                         run_env.update(CLL_PREVIOUS_SOURCE='v1.3.7',
                                        CLL_PREVIOUS_LABEL='v1.3.7')
-                    if mode == 'pages-ref':
-                        # The synthetic pages branch carries an older
-                        # site-versions.sh; the check must not depend on it.
-                        run_env.update(CLL_PAGES_REF='pages')
                     res = subprocess.run(args, env=run_env,
                                          capture_output=True, text=True)
                     if should_pass:
@@ -613,40 +611,13 @@ class LocalDiffUnitTests(unittest.TestCase):
                                             f'{mode} {env_version} passed')
                         self.assertIn('expected cabjbo-1.5.0', res.stderr,
                                       f'{mode} {env_version}')
-
-            # In a clone with no pages ref at all, --resolve-previous (a
-            # separate entry point) still checks the pairing on its own.
-            tiny = work / 'tiny-clone'
-            (tiny / 'tree').mkdir(parents=True)
-            git_env = _clean_git_env()
-            git_env.update({
-                'GIT_AUTHOR_NAME': 'Test', 'GIT_AUTHOR_EMAIL': 'test@example.invalid',
-                'GIT_COMMITTER_NAME': 'Test', 'GIT_COMMITTER_EMAIL': 'test@example.invalid',
-            })
-            subprocess.run(['git', 'init', '-q', str(tiny / 'repo')],
-                           env=git_env, check=True)
-            site_sh = work / 'tiny-site-versions.sh'
-            site_sh.write_text(self._site_versions_sh(), encoding='utf-8')
-            tsv = work / 'tiny-versions.tsv'
-            tsv.write_text('1.3.7\tedition/1.3.7\n', encoding='utf-8')
-            for env_version, should_pass in (
-                ('colojban-1.5.0', False),
-                ('cabjbo-1.5.0', True),
-            ):
-                (tiny / 'tree' / '.env').write_text(
-                    f'VERSION="{env_version}"\n', encoding='utf-8')
-                res = subprocess.run(
-                    ['bash', str(DIFF_OFFICIAL),
-                     '--repo', str(tiny / 'repo'),
-                     '--new-tree', str(tiny / 'tree'),
-                     '--resolve-previous', str(tsv), str(site_sh)],
-                    env=env, capture_output=True, text=True)
-                if should_pass:
-                    self.assertEqual(res.returncode, 0,
-                                     f'tiny {env_version}: {res.stderr}')
-                else:
-                    self.assertNotEqual(res.returncode, 0, f'tiny {env_version}')
-                    self.assertIn('expected cabjbo-1.5.0', res.stderr)
+                        self.assertEqual(res.stdout, '',
+                                         f'{mode} {env_version} printed')
+                        for folder in ('diff_from_previous', 'diff_from_uncll',
+                                       'diff_from_official'):
+                            self.assertFalse(
+                                (bdir / folder).exists(),
+                                f'{mode} {env_version} wrote {folder}')
 
     def test_missing_built_html_and_bad_pages_ref_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:

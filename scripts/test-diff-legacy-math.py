@@ -14,6 +14,7 @@ is still accepted somewhere: in the current chapters, in the DTD, or
 as legacy markup in removed text. Removing one of those names breaks
 this test before it breaks a comparison build.
 """
+import os
 import re
 import subprocess
 import sys
@@ -23,6 +24,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PREPROCESS = ROOT / 'scripts' / 'xml_preprocess.rb'
+IN_CI = (os.environ.get('CI', '').lower() == 'true'
+         or os.environ.get('GITHUB_ACTIONS', '').lower() == 'true')
 
 # Element names in chapters/*.xml of v1.1-2016-08-26-html,
 # baseline/uncll-1.2.16 and v1.3.7, recorded for issue #604.
@@ -114,6 +117,8 @@ class LegacyMathTests(unittest.TestCase):
     def test_diff_then_preprocess(self):
         tool = load_diff_tool()
         if tool is None:
+            if IN_CI:
+                self.fail('docbook-diff.py from a pages ref is required in CI')
             self.skipTest('docbook-diff.py is not available from a pages ref')
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -131,13 +136,32 @@ class LegacyMathTests(unittest.TestCase):
                 capture_output=True, text=True)
             self.assertEqual(diff.returncode, 0, diff.stderr[-2000:])
             annotated = (out / 'chapters' / '18.xml').read_text(encoding='utf-8')
-            self.assertIn('dbmath', annotated)
+            # The removed <dbmath> is flagged on the element itself and sits
+            # beside an added <natlang> in the same <interlinear-gloss>:
+            # the shape of the failed comparison build this guards.
+            self.assertIn('<dbmath revisionflag="deleted">4</dbmath>', annotated)
+            self.assertIn(
+                '<natlang revisionflag="added">'
+                '<mmlinlinemath><mn>4</mn></mmlinlinemath></natlang>',
+                annotated)
+            # The removed <dbinlinemath> carries the mark only on its
+            # ancestor <para>.
+            self.assertIn(
+                '<para revisionflag="deleted">'
+                'Both <dbinlinemath>2 + 2 = 4</dbinlinemath> here.</para>',
+                annotated)
             book = ('<book xmlns:xlink="http://www.w3.org/1999/xlink">'
                     + annotated + '</book>')
             result = run_preprocess(book)
             self.assertEqual(result.returncode, 0, result.stderr[-2000:])
-            self.assertIn('role="dbmath">4</mathphrase>', result.stdout)
-            self.assertIn('revisionflag="deleted"', result.stdout)
+            self.assertIn(
+                '<mathphrase revisionflag="deleted" role="dbmath">4</mathphrase>',
+                result.stdout)
+            self.assertIn(
+                '<para revisionflag="deleted">Both '
+                '<inlineequation role="dbinlinemath">'
+                '<mathphrase role="dbinlinemath">2 + 2 = 4</mathphrase>',
+                result.stdout)
 
     def test_older_element_names_stay_accepted(self):
         current = set()

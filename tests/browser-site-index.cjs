@@ -181,9 +181,9 @@ async function checkThemeUiState(page, expectedChoice, expectedStageBg, expected
 
 // The archive copy of a version page, opened with a file: address: the
 // theme menu works, the fonts and the cover load from the archive, and
-// nothing asks the network. The choice stays after a reload, except that
-// Chromium sometimes gives a page from disk an empty localStorage after a
-// reload, also a page that does nothing but read it. So Chromium skips that.
+// nothing asks the network. The choice stays after a reload. Chromium skips
+// that check: from disk, it sometimes gives an empty localStorage to a page
+// that first reads it in an inline script, as this page does.
 async function checkArchivePage(browser, file, failures) {
   const url = pathToFileURL(path.resolve(file)).href;
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });

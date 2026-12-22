@@ -515,6 +515,7 @@ class LocalDiffUnitTests(unittest.TestCase):
     def test_previous_release_selection_skips_prereleases_and_handles_dev(self):
         site_sh_text = self._site_versions_sh()
         tsv_text = '\n'.join([
+            '1.5.0\tedition/1.5.0\thtml,epub,pdf,pdf-weasyprint',
             '1.3.8-rc1\tedition/1.3.8-rc1\thtml,epub,pdf,pdf-weasyprint',
             '1.3.7\tedition/1.3.7\thtml,epub,pdf,pdf-weasyprint',
             '1.3.6\tedition/1.3.6\thtml,epub,pdf,pdf-weasyprint',
@@ -529,6 +530,18 @@ class LocalDiffUnitTests(unittest.TestCase):
             ('colojban-1.3.6', '1.3.2\tedition/1.3.2'),
             ('colojban-1.3.6-rc1', '1.3.2\tedition/1.3.2'),
             ('colojban-1.3.2', ''),
+            ('cabjbo-1.5.0', '1.3.7\tedition/1.3.7'),
+            ('cabjbo-1.5.0+dev', '1.5.0\tedition/1.5.0'),
+            ('cabjbo-1.5.0-rc1', '1.3.7\tedition/1.3.7'),
+        ]
+        wrong_cases = [
+            ('colojban-1.5.0', 'expected cabjbo-1.5.0'),
+            ('colojban-1.5.0+dev', 'expected cabjbo-1.5.0+dev'),
+            ('colojban-1.5.0-rc1', 'expected cabjbo-1.5.0-rc1'),
+            ('cabjbo-1.3.7', 'expected colojban-1.3.7'),
+            ('cabjbo-1.3.7+dev', 'expected colojban-1.3.7+dev'),
+            ('cabjbo-1.4', 'expected colojban-1.4'),
+            ('colojban-2.0', 'expected cabjbo-2.0'),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
@@ -547,6 +560,67 @@ class LocalDiffUnitTests(unittest.TestCase):
                 )
                 self.assertEqual(res.returncode, 0, f'{env_version}: {res.stderr}')
                 self.assertEqual(res.stdout.strip(), expected, env_version)
+            for env_version, expected_msg in wrong_cases:
+                (tree / '.env').write_text(f'VERSION="{env_version}"\n', encoding='utf-8')
+                res = subprocess.run(
+                    ['bash', str(DIFF_OFFICIAL), '--new-tree', str(tree),
+                     '--resolve-previous', str(tsv), str(site_sh)],
+                    capture_output=True, text=True,
+                )
+                self.assertNotEqual(res.returncode, 0, env_version)
+                self.assertIn(expected_msg, res.stderr, env_version)
+
+    def test_env_prefix_pairing_checked_in_only_and_override_modes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            ctx = self._make_synthetic_repo_and_tree(work)
+            env = _clean_git_env()
+            for var in ('CLL_BUILD_VERSION', 'CLL_PAGES_REF', 'CLL_DIFF_TOOLS_DIR',
+                        'CLL11_SOURCE', 'CLL11_LABEL', 'UNCLL_SOURCE', 'UNCLL_LABEL',
+                        'CLL_PREVIOUS_SOURCE', 'CLL_PREVIOUS_LABEL', 'CLL_NEW_LABEL'):
+                env.pop(var, None)
+            run_idx = 0
+            for mode in ('default', 'only', 'override'):
+                for env_version, should_pass in (
+                    ('colojban-1.5.0', False),
+                    ('cabjbo-1.5.0', True),
+                ):
+                    run_idx += 1
+                    (ctx['new_tree'] / '.env').write_text(
+                        f'VERSION="{env_version}"\n', encoding='utf-8')
+                    bdir = work / f'pairing-{run_idx}'
+                    shutil.copytree(ctx['builddir'], bdir)
+                    run_env = dict(env)
+                    args = ['bash', str(DIFF_OFFICIAL),
+                            '--repo', str(ctx['repo']),
+                            '--new-tree', str(ctx['new_tree']),
+                            '--builddir', str(bdir)]
+                    if mode == 'only':
+                        args += ['--only', 'v1.3.7', 'draft', 'v1.3.7']
+                    if mode == 'override':
+                        run_env.update(CLL_PREVIOUS_SOURCE='v1.3.7',
+                                       CLL_PREVIOUS_LABEL='v1.3.7')
+                    res = subprocess.run(args, env=run_env,
+                                         capture_output=True, text=True)
+                    if should_pass:
+                        self.assertEqual(
+                            res.returncode, 0,
+                            f'{mode} {env_version}: {res.stdout}\n{res.stderr}')
+                    else:
+                        self.assertNotEqual(res.returncode, 0,
+                                            f'{mode} {env_version} passed')
+                        self.assertIn('expected cabjbo-1.5.0', res.stderr,
+                                      f'{mode} {env_version}')
+                        self.assertEqual(res.stdout, '',
+                                         f'{mode} {env_version} printed')
+                        folders = ('diff_from_previous', 'diff_from_uncll',
+                                   'diff_from_official')
+                        if mode == 'only':
+                            folders = ('draft',) + folders
+                        for folder in folders:
+                            self.assertFalse(
+                                (bdir / folder).exists(),
+                                f'{mode} {env_version} wrote {folder}')
 
     def test_missing_built_html_and_bad_pages_ref_fail_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:

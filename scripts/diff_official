@@ -97,6 +97,49 @@ usage() {
   exit "${1:-1}"
 }
 
+# Strip the edition version prefix (colojban- before 1.5.0, cabjbo- from
+# 1.5.0 on), leaving the bare version.
+strip_edition_prefix() { # <version-string>
+  case "$1" in
+    colojban-*) printf '%s\n' "${1#colojban-}" ;;
+    cabjbo-*) printf '%s\n' "${1#cabjbo-}" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
+# Print the bare version of an .env VERSION value, after checking that its
+# prefix is the one for that version: colojban before 1.5.0, cabjbo from
+# 1.5.0 on. The cutoff is a fixed historical fact, so this copy beside the
+# one on pages is fine. Any other value is custom and passes through.
+bare_edition_version() { # <env-version>
+  local value="$1" no_dev="$1" bare prefix base expected
+  if [[ "$no_dev" == *+dev ]]; then no_dev="${no_dev%+dev}"; fi
+  case "$no_dev" in
+    colojban-*) prefix=colojban; bare="${no_dev#colojban-}" ;;
+    cabjbo-*) prefix=cabjbo; bare="${no_dev#cabjbo-}" ;;
+    *) printf '%s\n' "$no_dev"; return 0 ;;
+  esac
+  if [[ ! "$bare" =~ ^[0-9]+(\.[0-9]+)*(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+    printf '%s\n' "$bare"
+    return 0
+  fi
+  base="${bare%%-*}"
+  if [ "$(printf '%s\n1.5.0\n' "$base" | sort -V | head -n 1)" = "1.5.0" ]; then
+    expected=cabjbo
+  else
+    expected=colojban
+  fi
+  if [ "$prefix" != "$expected" ]; then
+    if [[ "$value" == *+dev ]]; then
+      echo "scripts/diff_official: VERSION='$value' has the wrong edition prefix; expected $expected-$bare+dev" >&2
+    else
+      echo "scripts/diff_official: VERSION='$value' has the wrong edition prefix; expected $expected-$bare" >&2
+    fi
+    return 1
+  fi
+  printf '%s\n' "$bare"
+}
+
 read_env_version_raw() { # <out-var> <env-file>
   local out_var="$1" env_file="$2" line trimmed raw_val quote inner val="" count=0 first_lineno=0 lineno=0
   [ -f "$env_file" ] && [ -r "$env_file" ] \
@@ -111,7 +154,7 @@ read_env_version_raw() { # <out-var> <env-file>
     esac
     if [[ "$trimmed" =~ ^(export[[:space:]]+)?VERSION([[:space:]]*=(.*))?$ ]]; then
       if [ -n "${BASH_REMATCH[1]:-}" ] || [ -z "${BASH_REMATCH[2]:-}" ]; then
-        echo "scripts/diff_official: malformed VERSION line at $env_file:$lineno; expected VERSION=\"colojban-<version>[+dev]\"" >&2
+        echo "scripts/diff_official: malformed VERSION line at $env_file:$lineno; expected VERSION=\"colojban-<version>[+dev]\" (before 1.5.0) or \"cabjbo-<version>[+dev]\" (from 1.5.0 on)" >&2
         return 1
       fi
       count=$((count + 1))
@@ -148,7 +191,7 @@ read_env_version_raw() { # <out-var> <env-file>
     fi
   done < "$env_file"
   if [ "$count" -eq 0 ] || [ -z "$val" ]; then
-    echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+    echo "scripts/diff_official: missing or empty VERSION in $env_file; set VERSION to colojban-<version>[+dev] (before 1.5.0) or cabjbo-<version>[+dev] (from 1.5.0 on) or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
     return 1
   fi
   printf -v "$out_var" '%s' "$val"
@@ -209,9 +252,9 @@ select_previous_release() { # [--tagged] <env-file> <versions-tsv> <site-version
       is_dev=yes
       clean_ver="${clean_ver%+dev}"
     fi
-    clean_ver="${clean_ver#colojban-}"
+    clean_ver="$(bare_edition_version "$env_ver")" || exit 1
     if ! site_is_version "$clean_ver"; then
-      echo "scripts/diff_official: cannot order VERSION='$env_ver' from $env_file against pages/versions.tsv; set VERSION to colojban-<version>[+dev] or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
+      echo "scripts/diff_official: cannot order VERSION='$env_ver' from $env_file against pages/versions.tsv; set VERSION to colojban-<version>[+dev] (before 1.5.0) or cabjbo-<version>[+dev] (from 1.5.0 on) or set CLL_PREVIOUS_SOURCE and CLL_PREVIOUS_LABEL" >&2
       exit 1
     fi
 
@@ -513,6 +556,16 @@ if [ "$only_mode" != yes ] && [ -z "${CLL_PREVIOUS_SOURCE:-}" ]; then
   read_env_version_raw _validated_env_ver "$newtree/.env" || exit 1
 fi
 
+# One pairing check on the .env value, before the build version (and so
+# the new-side label) is derived from it: every mode passes through here,
+# including --only and a set CLL_PREVIOUS_SOURCE. A supplied
+# CLL_BUILD_VERSION (or CLL_NEW_LABEL) value itself stays exempt.
+if [ -z "${CLL_BUILD_VERSION:-}" ]; then
+  _pairing_env_ver=""
+  read_env_version_raw _pairing_env_ver "$newtree/.env" || exit 1
+  bare_edition_version "$_pairing_env_ver" >/dev/null || exit 1
+fi
+
 if [ -z "${CLL_BUILD_VERSION:-}" ]; then
   _fallback_env_ver=""
   read_env_version_raw _fallback_env_ver "$newtree/.env" || exit 1
@@ -524,7 +577,7 @@ if [ -z "${CLL_BUILD_VERSION:-}" ]; then
   [ -n "$CLL_BUILD_VERSION" ] || die "could not determine CLL_BUILD_VERSION"
   export CLL_BUILD_VERSION
 fi
-newlabel="${CLL_NEW_LABEL:-${CLL_BUILD_VERSION#colojban-}}"
+newlabel="${CLL_NEW_LABEL:-$(strip_edition_prefix "$CLL_BUILD_VERSION")}"
 
 # Map every --chapters selector to chapters/<name>.xml inside the staged new
 # tree so inner cll_build renders the annotated copy written by docbook-diff.py
@@ -837,8 +890,7 @@ check_pages_freshness() { # <env-file> <versions-tsv> <site-versions-sh>
     env_ver=""
     read_env_version_raw env_ver "$env_file" || exit 1
     if [[ "$env_ver" == *+dev ]]; then
-      base_ver="${env_ver%+dev}"
-      base_ver="${base_ver#colojban-}"
+      base_ver="$(bare_edition_version "$env_ver")" || exit 1
       if site_is_version "$base_ver"; then
         match_rc=0
         grep -qxF -- "$base_ver" <<< "$known" || match_rc=$?

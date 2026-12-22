@@ -96,20 +96,6 @@ CELL = {'td', 'th', 'entry'}
 # Elements whose subtree is foreign (non-DocBook) markup, even when unprefixed:
 # no DocBook markup (<phrase>, <anchor>, revisionflag) may ever go inside them.
 FOREIGN_ROOTS = {'mmlmath', 'mmlinlinemath', 'math', 'svg'}
-# MathML elements (issue #608). Several of them (msub, msup, msubsup,
-# mfrac, mroot, munder, mover, munderover) must keep an exact number of
-# children, so a change inside one may never be marked in place: the
-# smallest whole formula part that can carry the mark is the outermost
-# MathML element, marked as a whole. MathML is foreign wherever it
-# appears, in any namespace or with none, wrapped in a DocBook formula
-# element or bare. (DocBook <annotation> is not MathML and stays out.)
-MATHML = {'math', 'mrow', 'mi', 'mn', 'mo', 'mtext', 'mspace', 'msub',
-          'msup', 'msubsup', 'munder', 'mover', 'munderover', 'mfrac',
-          'msqrt', 'mroot', 'mstyle', 'merror', 'mphantom', 'mpadded',
-          'mfenced', 'menclose', 'mtable', 'mtr', 'mtd', 'mlabeledtr',
-          'mmultiscripts', 'mprescripts', 'none', 'mglyph', 'maction',
-          'mlongdiv', 'msgroup', 'msrow', 'mscarriers', 'msline', 'mstack',
-          'maligngroup', 'malignmark'}
 # Inline DocBook elements whose DTD content model allows #PCDATA but forbids
 # <phrase> as a child, while <phrase> allows them as a child.
 NO_PHRASE_ATOMS = {'computeroutput', 'userinput', 'date', 'nonterminal'}
@@ -229,14 +215,7 @@ def is_foreign(el):
     ns = el_ns(el)
     if ns is not None and ns != DOCBOOK_NS:
         return True
-    if local(el.tag) in FOREIGN_ROOTS:
-        return True
-    # Bare MathML (no DocBook formula wrapper) is still foreign: never
-    # descend into it to place a mark (#608). These names never occur as
-    # DocBook elements, in any namespace; unprefixed MathML in a chapter
-    # inherits the chapter's default namespace, so the name is the only
-    # reliable sign. (DocBook <annotation> is not MathML and stays out.)
-    return local(el.tag) in MATHML
+    return local(el.tag) in FOREIGN_ROOTS
 
 
 def contains_foreign(el):

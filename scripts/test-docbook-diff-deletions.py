@@ -78,30 +78,43 @@ class DeletionTests(unittest.TestCase):
         # unmarked.
         old = ('<example xml:id="e1"><title>Ex</title><interlinear-gloss>'
                '<jbo>ci\'i no</jbo><natlang>infinity zero</natlang>'
-               '<natlang><dbinlinemath>ALEF<subscript>0</subscript></dbinlinemath> '
+               '<natlang><dbinlinemath>ℵ<subscript>0</subscript></dbinlinemath> '
                '<comment>(a transfinite cardinal)</comment></natlang>'
                '</interlinear-gloss></example>')
         new = ('<example xml:id="e1"><title>Ex</title><interlinear-gloss>'
                '<jbo>ci\'i no</jbo><natlang>infinity zero</natlang>'
-               '<natlang><mmlinlinemath><msub><mi>ALEF</mi><mn>0</mn></msub></mmlinlinemath> '
+               '<natlang><mmlinlinemath><msub><mi>ℵ</mi><mn>0</mn></msub></mmlinlinemath> '
                '<comment>(a transfinite cardinal)</comment></natlang>'
                '</interlinear-gloss></example>')
         result, output = self.compare(old, new)
         self.assertEqual(result.returncode, 0, result.stderr)
         root = ET.fromstring(output)
-        deleted = [el for el in root.iter() if el.get('revisionflag') == 'deleted']
-        self.assertTrue(any(el.find('.//dbinlinemath') is not None for el in deleted),
-                        output)
-        added = [el for el in root.iter() if el.get('revisionflag') == 'added']
-        self.assertTrue(any(el.find('.//msub') is not None for el in added), output)
-        text = ''.join(root.itertext())
-        self.assertEqual(text.count('(a transfinite cardinal)'), 1, output)
-        for el in root.iter():
-            if el.get('revisionflag') in ('deleted', 'added'):
-                self.assertNotIn('(a transfinite cardinal)', ''.join(el.itertext()),
-                                 output)
-        order = [text.index('ALEF'), text.index('(a transfinite cardinal)')]
-        self.assertEqual(order, sorted(order), output)
+        # Identify the old formula by its own node: exactly one removed
+        # formula, carrying its own ALEF glyph and subscript 0.
+        deleted = [el for el in root.iter()
+                   if el.get('revisionflag') == 'deleted'
+                   and el.find('.//dbinlinemath') is not None]
+        self.assertEqual(len(deleted), 1, output)
+        formula = deleted[0].find('.//dbinlinemath')
+        self.assertIn('ℵ', ''.join(formula.itertext()), output)
+        subscripts = [c for c in formula.iter()
+                      if isinstance(c.tag, str) and c.tag == 'subscript']
+        self.assertEqual([s.text for s in subscripts], ['0'], output)
+        # Then the added formula, then the one unchanged comment, in
+        # that order by node position.
+        added = [el for el in root.iter()
+                 if el.get('revisionflag') == 'added'
+                 and el.find('.//msub') is not None]
+        self.assertEqual(len(added), 1, output)
+        comments = [el for el in root.iter()
+                    if isinstance(el.tag, str) and el.tag == 'comment']
+        self.assertEqual(len(comments), 1, output)
+        self.assertIsNone(comments[0].get('revisionflag'), output)
+        self.assertEqual(''.join(comments[0].itertext()),
+                         '(a transfinite cardinal)', output)
+        nodes = list(root.iter())
+        self.assertLess(nodes.index(deleted[0]), nodes.index(added[0]), output)
+        self.assertLess(nodes.index(added[0]), nodes.index(comments[0]), output)
 
     def test_removed_own_text_around_surviving_nested_block(self):
         # Own text on both sides of a nested block that stays: both sides
@@ -139,6 +152,30 @@ class DeletionTests(unittest.TestCase):
         self.assertIn('OLDVALSI', deleted_text, output)
         text = ''.join(root.itertext())
         self.assertEqual(text.count('SHAREDCELL'), 1, output)
+
+    def test_removed_row_stays_inside_row_sequence_after_caption(self):
+        # A removed row before a table's first surviving row must land
+        # in the row sequence, after caption/colgroup — not between the
+        # caption and column declarations (these tokens are from real
+        # Mini-Glossary shapes).
+        old = ('<table><caption>Mini-Glossary</caption><colgroup/>'
+               '<tr><td><valsi>OLDVALSI</valsi></td><td><para>SHAREDCELL</para></td></tr>'
+               '<tr><td><valsi>KEEPVALSI</valsi></td><td><para>keepcell</para></td></tr></table>'
+               '<para>NEWVALSI</para>')
+        new = ('<table><caption>Mini-Glossary</caption><colgroup/>'
+               '<tr><td><valsi>NEWVALSI</valsi></td><td><para>SHAREDCELL</para></td></tr>'
+               '<tr><td><valsi>KEEPVALSI</valsi></td><td><para>keepcell</para></td></tr></table>')
+        result, output = self.compare(old, new)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        root = ET.fromstring(output)
+        table = [el for el in root.iter() if isinstance(el.tag, str) and el.tag == 'table'][0]
+        self.assertEqual([c.tag for c in table if isinstance(c.tag, str)],
+                         ['caption', 'colgroup', 'tr', 'tr', 'tr'], output)
+        # surviving cell unchanged and not duplicated
+        cells = [ ''.join(el.itertext()).strip() for el in table.iter()
+                  if isinstance(el.tag, str) and el.tag == 'para']
+        self.assertEqual(cells.count('SHAREDCELL'), 1, output)
+        self.assertIn('OLDVALSI', ''.join(table.itertext()), output)
 
     def test_removed_own_text_leaves_no_empty_container(self):
         # The removed para's own text surrounded a list whose item

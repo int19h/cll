@@ -2069,7 +2069,10 @@ class Differ:
             anchor = chain[-1]
             par = el
         cp.tail = '\n'
-        par.insert(list(par).index(anchor), cp)
+        i = list(par).index(anchor)
+        if local(cp.tag) in self.STRUCTURAL:
+            i = self.run_index(par, i, local(cp.tag))
+        par.insert(i, cp)
         self.parent_of[cp] = par
         for p in cp.iter():
             for ch in p:
@@ -2436,7 +2439,7 @@ class Differ:
         old, so = self.old, self.so
         lojban = self.deleted_lojban_rows.get(parallel_row(old, O))
         if lojban is not None:
-            self.insert_after(lojban, nodes)
+            self.insert_after(lojban, nodes, run=True)
             return True
         inserting_lojban = local(O.tag) == 'jbo' and O in old.row_keys
         P = old.parent.get(O)
@@ -2452,7 +2455,8 @@ class Differ:
                         lojban = self.new_lojban_for_gloss.get(Xn, Xn)
                         Xn = self.last_new_gloss.get(lojban, Xn)
                     anchor = self._anchor_after(Xn)
-                    self.insert_after(Xn, self.merge_singletons(self.parent_of[anchor], nodes))
+                    self.insert_after(Xn, self.merge_singletons(self.parent_of[anchor], nodes),
+                                      run=True)
                     return True
                 break
         for X in sibs[idx + 1:]:
@@ -2463,15 +2467,22 @@ class Differ:
                     if inserting_lojban:
                         Xn = self.new_lojban_for_gloss.get(Xn, Xn)
                     anchor = self._anchor_before(Xn)
-                    self.insert_before(Xn, self.merge_singletons(self.parent_of[anchor], nodes))
+                    self.insert_before(Xn, self.merge_singletons(self.parent_of[anchor], nodes),
+                                       run=True)
                     return True
                 break
         if P in so.own and so.own[P].status in SURV:
             Pn = self._anchor_after(so.own[P].partner.el)
-            for n in self.merge_singletons(Pn, nodes):
-                n.tail = None
-                Pn.append(n)
-                self.parent_of[n] = Pn
+            merged = self.merge_singletons(Pn, nodes)
+            if merged:
+                i = len(Pn)
+                if local(merged[-1].tag) in self.STRUCTURAL:
+                    i = self.run_index(Pn, i, local(merged[-1].tag))
+                for n in merged:
+                    n.tail = None
+                    Pn.insert(i, n)
+                    self.parent_of[n] = Pn
+                    i += 1
             return True
         return self.place_in_container(O, nodes)
 
@@ -2555,23 +2566,52 @@ class Differ:
             return None
         return Xn
 
-    def insert_after(self, Xn, nodes):
+    # Blocks whose parents keep whole groups in a fixed order (rows
+    # and other table parts, list items): only these insertions are
+    # clamped into their own group by run_index.
+    STRUCTURAL = {'tr', 'row', 'thead', 'tfoot', 'tbody', 'colgroup',
+                  'caption', 'member', 'listitem', 'varlistentry',
+                  'seglistitem', 'li'}
+
+    def run_index(self, par, i, tag):
+        """Clamp a block insertion point into the run of same-tag
+        siblings in par, if there is one. Ordered content models (a
+        table's caption, column declarations, then rows; a list's
+        items) put whole groups in a fixed order, so a deleted block
+        anchored on a neighbour from another group — a caption or title
+        with no aligned text of its own, say — must still land inside
+        its own group, not between the groups."""
+        same = [j for j, c in enumerate(par)
+                if is_el(c) and local(c.tag) == tag]
+        if not same:
+            return i
+        if i < same[0]:
+            return same[0]
+        if i > same[-1] + 1:
+            return same[-1] + 1
+        return i
+
+    def insert_after(self, Xn, nodes, run=False):
         base = self._anchor_after(Xn)
         ref = self.after.get(id(base), base)
         par = self.parent_of[ref]
-        i = list(par).index(ref)
+        i = list(par).index(ref) + 1
+        if run and nodes and local(nodes[-1].tag) in self.STRUCTURAL:
+            i = self.run_index(par, i, local(nodes[-1].tag))
         for n in nodes:
             n.tail = '\n'
-            i += 1
             par.insert(i, n)
             self.parent_of[n] = par
+            i += 1
             ref = n
         self.after[id(base)] = ref
 
-    def insert_before(self, Xn, nodes):
+    def insert_before(self, Xn, nodes, run=False):
         base = self._anchor_before(Xn)
         par = self.parent_of[base]
         i = list(par).index(base)
+        if run and nodes and local(nodes[-1].tag) in self.STRUCTURAL:
+            i = self.run_index(par, i, local(nodes[-1].tag))
         for n in nodes:
             n.tail = '\n'
             par.insert(i, n)

@@ -34,6 +34,7 @@
 # UnCLL 1.2.16 baseline = baseline/uncll-1.2.16.
 # See scripts/site-versions.sh, scripts/build-versions.sh and
 # scripts/markdown-edition.sh.
+1.5.0	edition/1.5.0	html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown
 1.3.7	edition/1.3.7	html,epub,pdf,pdf-weasyprint
 1.3.6	edition/1.3.6	html,epub,pdf,pdf-weasyprint
 1.3.5	edition/1.3.5

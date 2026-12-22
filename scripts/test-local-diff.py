@@ -613,8 +613,11 @@ class LocalDiffUnitTests(unittest.TestCase):
                                       f'{mode} {env_version}')
                         self.assertEqual(res.stdout, '',
                                          f'{mode} {env_version} printed')
-                        for folder in ('diff_from_previous', 'diff_from_uncll',
-                                       'diff_from_official'):
+                        folders = ('diff_from_previous', 'diff_from_uncll',
+                                   'diff_from_official')
+                        if mode == 'only':
+                            folders = ('draft',) + folders
+                        for folder in folders:
                             self.assertFalse(
                                 (bdir / folder).exists(),
                                 f'{mode} {env_version} wrote {folder}')

@@ -181,13 +181,21 @@ async function checkThemeUiState(page, expectedChoice, expectedStageBg, expected
 
 // The archive copy of a version page, opened with a file: address: the
 // theme menu works, the fonts and the cover load from the archive, and
-// nothing asks the network. The choice stays after a reload. Chromium skips
-// that check: from disk, it sometimes gives an empty localStorage to a page
-// that first reads it in an inline script, as this page does.
+// nothing asks the network. The choice stays after each of several reloads
+// and applies before the body exists, so before the first paint. (From disk,
+// Chromium often gives an empty localStorage to a page that first reads it
+// in an inline script. One reload would not always show that.)
 async function checkArchivePage(browser, file, failures) {
   const url = pathToFileURL(path.resolve(file)).href;
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
   const page = await ctx.newPage();
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      if (!document.body) return;
+      window.__themeAtBody = document.documentElement.dataset.theme || 'automatic';
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+  });
   page.on('pageerror', e => failures.push(`${file}: pageerror: ${e.message}`));
   page.on('requestfailed', r => failures.push(`${file}: request failed: ${r.url()}`));
   page.on('request', r => {
@@ -203,12 +211,19 @@ async function checkArchivePage(browser, file, failures) {
   if (loaded.fonts < 2 || loaded.cover !== 800) {
     failures.push(`${file}: fonts or cover did not load from disk: ${JSON.stringify(loaded)}`);
   }
-  await page.click('#theme-toggle');
-  await page.click('#theme-menu button[data-theme-choice="dark"]');
-  await checkThemeUiState(page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)', `${file}: dark selected`, failures);
-  if (browser.browserType().name() !== 'chromium') {
-    await page.reload({ waitUntil: 'load' });
-    await checkThemeUiState(page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)', `${file}: dark after a reload`, failures);
+  for (let round = 1; round <= 5; round++) {
+    for (const [choice, stage, body] of [
+      ['light', 'rgb(255, 255, 255)', 'rgb(245, 243, 238)'],
+      ['dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)'],
+    ]) {
+      await page.click('#theme-toggle');
+      await page.click(`#theme-menu button[data-theme-choice="${choice}"]`);
+      await checkThemeUiState(page, choice, stage, body, `${file}: ${choice} selected`, failures);
+      await page.reload({ waitUntil: 'load' });
+      await checkThemeUiState(page, choice, stage, body, `${file}: ${choice} after reload ${round}`, failures);
+      const early = await page.evaluate(() => window.__themeAtBody);
+      if (early !== choice) failures.push(`${file}: ${choice} was ${early} when the body started`);
+    }
   }
   for (const width of [320, 390, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });

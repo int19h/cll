@@ -1,12 +1,14 @@
 #!/bin/bash
 #
-# Write the page of one version for its HTML archive, with its cover.
+# Write the page of one version for its HTML archive, with its cover and
+# its theme script.
 #
 #   scripts/gen-version-page.sh <version-dir> <version> <formats> \
 #                               <repository-url> [<previous-version>]
 #
 # <version-dir>       the folder that the archive packs. The command writes
-#                     index.html and cover.png there, and nothing else.
+#                     index.html, cover.png and theme.js there, and nothing
+#                     else.
 # <version>           the version, such as 1.5.0 or 1.5.0-rc1
 # <formats>           the formats of the version, comma-separated (see
 #                     scripts/site-versions.sh). The page shows a format only
@@ -46,4 +48,4 @@ trap '"$here/safe-rm-tree.sh" --root "$(dirname "$tmp")" "$tmp"' EXIT
 prepare_pictures "$tmp"
 draw_cover "$tmp" "$dir/cover.png"
 python3 "$here/site_pages.py" archive "$dir" "$version" "$formats" "$previous"
-echo "wrote $dir/index.html and $dir/cover.png"
+echo "wrote $dir/index.html, $dir/cover.png and $dir/theme.js"

@@ -9,7 +9,8 @@
       nothing. The newest version comes first.
 
   site_pages.py archive <version-dir> <version> <formats> [previous]
-      Write <version-dir>/index.html, the copy for the HTML archive.
+      Write <version-dir>/index.html, the copy for the HTML archive, and
+      <version-dir>/theme.js, its theme script.
       <previous> is the version that diff_from_previous compares with.
 
 The start page and the version page are one page with one template
@@ -443,8 +444,29 @@ def license_line(href: str) -> str:
     return f"    <p>Section 1.8 of the book, {name}, gives the license of the text.</p>"
 
 
+def template_text(name: str) -> str:
+    return (TEMPLATES / name).read_text(encoding="utf-8")
+
+
+def inline_script(code: str) -> str:
+    return f"<script>\n{code}</script>"
+
+
+def archive_theme_script() -> str:
+    """The theme code of the archive copy, for one file in the head: the
+    stored choice applies before the first paint, and the menu starts when
+    the page is parsed."""
+    return (
+        template_text("theme-head.js")
+        + "\ndocument.addEventListener('DOMContentLoaded', () => {\n"
+        + template_text("theme.js")
+        + "});\n"
+    )
+
+
 def shared_values() -> dict:
     return {
+        "THEME_HEAD": inline_script(template_text("theme-head.js")),
         "TITLE": esc(TITLE),
         "PUBLISHER": esc(PUBLISHER),
         "REPO_URL": esc(REPO_URL),
@@ -555,13 +577,19 @@ def version_page(version: Version, archive: bool, newest: bool = False) -> str:
     if not newest:
         bar_links.insert(0, '    <a href="../">Newest version</a>')
     book = esc(TITLE) if archive else f'<a href="../">{esc(TITLE)}</a>'
-    script = (TEMPLATES / "theme.js").read_text(encoding="utf-8")
-    return fill("index.html", shared_values() | {
+    values = shared_values()
+    script = inline_script(template_text("theme.js"))
+    if archive:
+        # From disk, Chromium often gives an empty localStorage to a page
+        # that first reads it in an inline script. A script file is reliable.
+        values["THEME_HEAD"] = '<script src="theme.js"></script>'
+        script = None
+    return fill("index.html", values | {
         "PAGE_TITLE": esc(page_title),
         "DESCRIPTION": esc(description),
         "PREVIEW_TAGS": None if archive else preview_tags(page_title, description),
         "STYLE": f"<style>\n{inline_style(version.folder)}</style>",
-        "SCRIPT": f"<script>\n{script}</script>",
+        "SCRIPT": script,
         "BAR_LINKS": None if archive else "\n".join(bar_links),
         "FOOT_LINKS": None if archive else '      <a href="../versions/">Past versions</a>',
         "SOURCE_URL": f"{esc(REPO_URL)}/tree/v{name}",
@@ -726,6 +754,7 @@ def main() -> None:
         version = Version(
             args[1], folder, frozenset(args[2].split(",")), args[3] if len(args) == 4 else "")
         write(folder / "index.html", version_page(version, archive=True))
+        write(folder / "theme.js", archive_theme_script())
     else:
         sys.exit(__doc__)
 

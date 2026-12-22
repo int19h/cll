@@ -779,7 +779,7 @@ w=$main_w
 # --- gen-site-index.sh
 eq "site page generators and templates contain no hardcoded int19h" "" \
   "$(grep -l 'int19h' "$here/gen-site-index.sh" "$here/gen-version-page.sh" "$here/site-pages-lib.sh" "$here/site_pages.py" \
-    "$here/../pages/"{index.html,versions.html,site.css,version.css,theme.js} || true)"
+    "$here/../pages/"{index.html,versions.html,site.css,version.css,theme.js,theme-head.js} || true)"
 
 landing_desc='A new edition of The Complete Lojban Language, the reference grammar of Lojban, brought up to date with the language as people speak and write it today. Read it online, or download it as a PDF or an ePub.'
 versions_desc='Every release of The Contemporary Lojban Language, with its files and its comparison pages.'
@@ -1344,8 +1344,10 @@ for v in 1.5.0 1.6.0-rc1 1.6.0; do
   check_local_links "every local link of the $v archive page stays in its folder" "$vp/archive/$v" "$vp/archive/$v/index.html"
   eq "the $v archive page has no link out, preview tag, site address or network statement" "" \
     "$(grep -E -o '\.\./|og:[a-z_]*|twitter:[a-z]*|github\.io|someone|social\.png|first visit|no network|html\.tar\.gz' "$vp/archive/$v/index.html" || true)"
-  eq "the $v archive command writes only the page and the cover" "./cover.png ./index.html" \
+  eq "the $v archive command writes only the page, the cover and the theme script" "./cover.png ./index.html ./theme.js" \
     "$(cd "$vp/archive/$v" && find . -type f | sort | xargs sha256sum | diff "../$v.before" - | sed -n 's/^> [0-9a-f]*  //p' | paste -sd' ')"
+  eq "the $v archive page has no inline script and loads its theme code in the head" "theme.js head" \
+    "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("script").map { |s| "#{s["src"] || "inline"} #{s.parent.name}" }' "$vp/archive/$v/index.html")"
   eq "the $v archive cover is the site cover" yes "$(cmp -s "$vp/archive/$v/cover.png" "$vp/site/cover.png" && echo yes || echo no)"
 done
 if ruby -rnokogiri - "$vp/archive" <<'RUBY'
@@ -1367,12 +1369,12 @@ check.call('files of a version with one PDF', ['cll-weasyprint.pdf'], pages['1.6
 RUBY
 then echo "ok   the archive page has its own texts"; else
   echo "FAIL the archive page has its own texts"; fails=$((fails + 1)); fi
-archive_sums="$(cat "$vp/archive/1.5.0/index.html" "$vp/archive/1.5.0/cover.png" | sha256sum)"
+archive_sums="$(cat "$vp/archive/1.5.0/"{index.html,cover.png,theme.js} | sha256sum)"
 SITE_URL=https://cdn.example.org/ GITHUB_REPOSITORY=else/where OG_IMAGE_URL=https://img.example.org/p.png TZ=Asia/Tokyo \
   bash "$here/gen-version-page.sh" "$vp/archive/1.5.0" 1.5.0 \
     html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown https://git.example.org/Some/Book 1.3.7 >/dev/null
 eq "the archive command gives the same bytes in another environment" "$archive_sums" \
-  "$(cat "$vp/archive/1.5.0/index.html" "$vp/archive/1.5.0/cover.png" | sha256sum)"
+  "$(cat "$vp/archive/1.5.0/"{index.html,cover.png,theme.js} | sha256sum)"
 fails_with "the archive command needs a repository address" bash "$here/gen-version-page.sh" "$vp/archive/1.5.0" 1.5.0 html
 
 # --- Square link preview (issue #576)

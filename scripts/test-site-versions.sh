@@ -877,6 +877,43 @@ eq "explicit latest cannot be a draft" "rejected latest is not a published final
 SITE_RELEASES_JSON="$t/releases-draft.json" gen_index "$d" 1.3.6 >/dev/null
 eq "explicit latest accepts the published version" 'url=../1.3.6/' \
   "$(grep -o 'url=[^"]*' "$d/latest/index.html")"
+
+# Edition prefix: colojban- before 1.5.0, cabjbo- from 1.5.0 on, and a
+# release candidate follows its base version. A wrong pairing fails and
+# names the expected string.
+eq "edition prefix by version" "colojban colojban cabjbo cabjbo cabjbo" \
+  "$(site_edition_prefix 1.3.7) $(site_edition_prefix 1.4.9-rc1) $(site_edition_prefix 1.5.0) $(site_edition_prefix 1.5.0-rc1) $(site_edition_prefix 1.6.0)"
+pfx="$t/prefix-repo"
+git init -q -b main "$pfx"
+prefix_case() { # <version> <value> <ok|fail>
+  git -C "$pfx" checkout -q --orphan "edition/$1" 2>/dev/null || git -C "$pfx" checkout -q "edition/$1"
+  git -C "$pfx" rm -q -r --cached --ignore-unmatch . >/dev/null 2>&1 || true
+  printf 'VERSION="%s"\n' "$2" > "$pfx/.env"
+  git -C "$pfx" add .env
+  GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid \
+  GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid \
+    git -C "$pfx" commit -q -m "VERSION $2"
+  if [ "$3" = ok ]; then
+    ( cd "$pfx" && site_edition_version "$1" "edition/$1" HEAD )
+  else
+    ( cd "$pfx" && site_edition_version "$1" "edition/$1" HEAD ) >"$t/prefix.out" 2>&1
+  fi
+}
+eq "1.3.7 passes with the old prefix" "colojban-1.3.7" "$(prefix_case 1.3.7 colojban-1.3.7 ok)"
+eq "1.5.0 passes with the new prefix" "cabjbo-1.5.0" "$(prefix_case 1.5.0 cabjbo-1.5.0 ok)"
+eq "1.5.0-rc1 passes with the new prefix" "cabjbo-1.5.0-rc1" "$(prefix_case 1.5.0-rc1 cabjbo-1.5.0-rc1 ok)"
+if prefix_case 1.5.0 colojban-1.5.0 fail; then
+  echo "FAIL old prefix on 1.5.0 must fail"; fails=$((fails + 1))
+else
+  eq "old prefix on 1.5.0 names the expected version" 1 \
+    "$(grep -c 'expected cabjbo-1.5.0' "$t/prefix.out")"
+fi
+if prefix_case 1.3.7 cabjbo-1.3.7 fail; then
+  echo "FAIL new prefix on 1.3.7 must fail"; fails=$((fails + 1))
+else
+  eq "new prefix on 1.3.7 names the expected version" 1 \
+    "$(grep -c 'expected colojban-1.3.7' "$t/prefix.out")"
+fi
 jq '.[0].draft = false' "$t/releases-draft.json" > "$t/releases-published.json"
 SITE_RELEASES_JSON="$t/releases-published.json" gen_index "$d" >/dev/null
 eq "published newest: start page shows it" "Version 1.3.7" \

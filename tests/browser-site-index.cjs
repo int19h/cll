@@ -180,8 +180,10 @@ async function checkThemeUiState(page, expectedChoice, expectedStageBg, expected
 }
 
 // The archive copy of a version page, opened with a file: address: the
-// theme menu works and the choice stays, the fonts load from the archive,
-// and nothing asks the network.
+// theme menu works, the fonts and the cover load from the archive, and
+// nothing asks the network. The choice stays after a reload, except that
+// Chromium sometimes gives a page from disk an empty localStorage after a
+// reload, also a page that does nothing but read it. So Chromium skips that.
 async function checkArchivePage(browser, file, failures) {
   const url = pathToFileURL(path.resolve(file)).href;
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
@@ -203,8 +205,11 @@ async function checkArchivePage(browser, file, failures) {
   }
   await page.click('#theme-toggle');
   await page.click('#theme-menu button[data-theme-choice="dark"]');
-  await page.reload({ waitUntil: 'load' });
-  await checkThemeUiState(page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)', `${file}: dark after a reload`, failures);
+  await checkThemeUiState(page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)', `${file}: dark selected`, failures);
+  if (browser.browserType().name() !== 'chromium') {
+    await page.reload({ waitUntil: 'load' });
+    await checkThemeUiState(page, 'dark', 'rgb(43, 42, 39)', 'rgb(27, 27, 26)', `${file}: dark after a reload`, failures);
+  }
   for (const width of [320, 390, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -591,7 +596,7 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
         }
         await ctx.close();
 
-        // 4. Real back/forward cache restoration check on both pages (run on the full fixture in Chromium).
+        // 4. Real back/forward cache restoration check on the start page and the page of past versions (run on the full fixture in Chromium).
         if (browserName === 'chromium' && siteIndex === siteDirs.length - 1) {
           await runRealBfcacheCheck(baseUrl, siteDir, failures);
         }

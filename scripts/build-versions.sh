@@ -1,6 +1,7 @@
 #!/bin/bash
 #
-# Build or restore every published version of the site (issue #128).
+# Build every published version of the site (issue #128). The output of the
+# expensive steps is cached (issue #612).
 #
 #   scripts/build-versions.sh <versions.tsv> <baseline-ref> <out-dir>
 #   scripts/build-versions.sh --prepare-width-check <versions.tsv>
@@ -8,9 +9,8 @@
 # The preparation command saves the release snapshot to SITE_RELEASES_JSON
 # and prints whether the build needs the browser tools.
 #
-# The site output of a version, <out-dir>/<version>/, is kept as the
-# archive cll-<version>-html.tar.gz. It unpacks to <version>/ and holds a
-# BUILD-INFO file.
+# The HTML archive of a version, cll-<version>-html.tar.gz, holds its whole
+# site output, <out-dir>/<version>/, with a BUILD-INFO file.
 #
 # Each row of <versions.tsv> names a version, its git ref, and optionally
 # its formats (scripts/site-versions.sh). A row without formats has
@@ -27,8 +27,8 @@
 #   the HTML (xhtml_section_chunks, xhtml_no_chunks) from the release's
 #   archive, and the other files from the release's own assets. A
 #   published release that lacks a file of its formats stops the run.
-#   Only its comparison pages (diff_from_*) and its landing page are made again,
-#   with the current tooling (build-site.sh with DIFFS_ONLY=1).
+#   Only its comparison pages (diff_from_*) are made again, with the
+#   current tooling (build-site.sh with DIFFS_ONLY=1).
 #   Those pages are computed from the commit of the release tag v<version>,
 #   not from the edition branch. The workflow fetches branches with
 #   --no-tags, so this script fetches that one tag. An annotated tag is
@@ -43,41 +43,34 @@
 # - While a Pages deploy runs, do not publish a release. Wait for the whole
 #   deploy to finish. A fresh read does not lock the release. Publication
 #   can still race with the following asset requests.
-# - Build and check files before changing releases. At each version's end, read
-#   the live draft state and keep that release's uploads and deletions
-#   together. Guard cache uploads with their own fresh draft read too.
+# - Build and check files before changing the release of a version. At each
+#   version's end, read the live draft state and keep that release's uploads
+#   and deletions together. Guard cache uploads with their own fresh draft
+#   read too.
 #
 # Versions are built oldest first, prereleases (such as 1.3.6-rc1) before
 # their final release. diff_from_previous of every version compares with
 # the latest final release before it: prereleases are never the previous
 # release. The release of a prerelease must be marked as a prerelease.
 #
-# The build cache is a draft release named site-build-cache. Its entry for
-# a version is the archive of the whole <out-dir>/<version>/, named
-# cll-<version>-html.tar.gz whatever the formats. Drafts are
-# not public, and the deploy replaces its assets freely: a failed upload
-# there costs at most one rebuild. A cache entry is used when its
-# BUILD-INFO matches this run in all of these fields:
+# The build cache is a draft release named site-build-cache. Drafts are not
+# public, and the deploy replaces its assets freely: a failed upload there
+# costs at most one rebuild. It has two kinds of entry:
 #
-#   commit             the version's content commit. A published version
-#                      uses the commit of its release tag. Any other
-#                      version uses its git ref.
-#   formats            the version's formats, in canonical order
-#   tools_sha256       sha256 of the site tooling: build-site.sh,
-#                      site-versions.sh, docbook-diff.py, docbook-diff.xsl,
-#                      docbook-diff-html5.xsl, docbook-diff-style.xsl
-#   toolchain          the build OS (ubuntu-26.04). A toolchain change must
-#                      rebuild every cache entry, so this field is part of
-#                      the key. It must match runs-on in
-#                      .github/workflows/pages.yml; test-pages-workflow.rb
-#                      checks that (issue #312).
-#   previous_commit    the content commit of the version before it
-#                      (diff_from_previous)
-#   source_url         the reading-bar source address of a source build
-#   baseline_commit    the UnCLL baseline commit (diff_from_uncll)
-#   release_files      for a published version, the names and sha256
-#                      digests of the release files it serves; empty
-#                      otherwise
+#   cache-<version>-book.tar.gz         the book files of a version without a
+#                                       published release
+#   cache-<version>-<comparison>.tar.gz the built page of one comparison
+#                                       (diff_from_uncll, diff_from_official
+#                                       or diff_from_previous)
+#
+# build-site.sh makes the entries, and their file "key" lists the inputs
+# that must match. This script only moves them between GitHub and the folder
+# that build-site.sh reads and writes. A new entry is stored as soon as its
+# step is complete, so a job that GitHub stops loses little work.
+#
+# Everything else runs each time: the annotation of the sources, the finish
+# step of the comparisons, the page of the version, BUILD-INFO and the
+# archive of a draft.
 #
 # Any error of the GitHub API fails the run.
 #
@@ -86,8 +79,8 @@
 #   GITHUB_REPOSITORY   owner/repo
 #   FORCE_REBUILD       "true" ignores the cache: every version without a
 #                       published release is built again, and every
-#                       published version rebuilds its diffs. Published
-#                       releases stay as they are.
+#                       version rebuilds its diffs. Published releases stay
+#                       as they are.
 #   BASELINE_COMMIT     the baseline commit, recorded in BUILD-INFO
 #   SITE_RELEASES_JSON  optional saved snapshot from --prepare-width-check
 #   CLL_WIDTH_CHECKER   path to the browser checker for the HTML versions
@@ -106,6 +99,7 @@ repo="${GITHUB_REPOSITORY:?}"
 # The rows without formats that another workflow publishes (markdown).
 rows="$(site_pages_rows "$tsv")"
 dl="$(mktemp -d)"
+entries="$dl/cache"
 safe_rm="$PWD/scripts/safe-rm-tree.sh"
 trap '"$safe_rm" --root "$(dirname "$dl")" "$dl"' EXIT
 
@@ -142,27 +136,22 @@ baseline="${2:?missing baseline ref}"
 outdir="$(mkdir -p "${3:?missing out-dir}" && cd "$3" && pwd)"
 force="${FORCE_REBUILD:-false}"
 baseline_commit="${BASELINE_COMMIT:?}"
-bs_sha="$(cat scripts/build-site.sh scripts/site-versions.sh scripts/docbook-diff.py scripts/docbook-diff-gloss.rb scripts/docbook-diff.xsl scripts/docbook-diff-html5.xsl scripts/docbook-diff-style.xsl | sha256sum | cut -c1-64)"
-# Must match runs-on in .github/workflows/pages.yml (issue #312).
+# The versions of the tools, for the cache keys. A change here rebuilds each
+# entry that has them in its key. They must match runs-on and the pins in
+# .github/workflows/pages.yml; test-pages-workflow.rb checks that (issues
+# #312, #612). Packages of the Ubuntu release have no pin. If a change of
+# one of them matters, run the workflow with force_rebuild.
 toolchain="ubuntu-26.04"
-# The reading-bar source address baked into a source-built edition is a
-# build input: a cached copy built for another display repository must
-# not be reused (issue #576). The value follows build-site.sh.
-if [ -n "${CLL_BOOK_SOURCE_URL:-}" ]; then
-  source_url="$CLL_BOOK_SOURCE_URL"
-elif [ -n "${DISPLAY_REPO_URL:-}" ]; then
-  source_url="$DISPLAY_REPO_URL"
-elif [ -n "${GITHUB_REPOSITORY:-}" ]; then
-  source_url="${GITHUB_SERVER_URL:-https://github.com}"
-  source_url="${source_url%/}/$GITHUB_REPOSITORY"
-else
-  source_url=""
-fi
+toolchain_pins="nokogiri:1.18.8 optimist:3.2.0 htmlentities:4.3.4 regenerator@0.14.12 node:24.22.1"
+book_pins="prince_16.2-1_ubuntu26.04_amd64.deb"
+export CLL_TOOLCHAIN="$toolchain $toolchain_pins"
+export CLL_BOOK_TOOLCHAIN="$book_pins"
 cache_tag="site-build-cache"
 
+# An upload that stopped halfway can leave an asset in another state.
 has_asset() { # <tag> <name>
   jq -e --arg t "$1" --arg n "$2" \
-    'map(select(.tag_name == $t)) | .[0].assets // [] | any(.name == $n)' "$releases" >/dev/null
+    'map(select(.tag_name == $t)) | .[0].assets // [] | any(.name == $n and .state == "uploaded")' "$releases" >/dev/null
 }
 
 # Refuse API failures and every state other than an explicit live draft.
@@ -180,61 +169,66 @@ draft_release() { # <tag>
   printf '%s\n' "$release"
 }
 
-info() { # <file> <key>
-  sed -n "s/^$2=//p" "$1" | head -n 1
-}
-
-asset_digest() { # <tag> <name>
-  jq -r --arg t "$1" --arg n "$2" \
-    'map(select(.tag_name == $t)) | .[0].assets // [] | map(select(.name == $n)) | if length > 0 then (.[0].digest // "") else "" end' "$releases"
-}
-
 asset_size() { # <tag> <name>
   jq -r --arg t "$1" --arg n "$2" \
     'map(select(.tag_name == $t)) | .[0].assets // [] | map(select(.name == $n)) | if length > 0 then (.[0].size // "" | tostring) else "" end' "$releases"
 }
 
-# Download one asset. A failure is an API error and ends the run. (The
-# callers run inside if conditions, where set -e does not apply.)
+# Download one asset. A failure is an API error and ends the run.
 fetch() { # <tag> <name> <dir>
-  if ! gh release download "$1" -R "$repo" -p "$2" -D "$3" --clobber; then
-    echo "download of $1/$2 failed" >&2
-    exit 1
-  fi
+  gh release download "$1" -R "$repo" -p "$2" -D "$3" --clobber || { echo "download of $1/$2 failed" >&2; exit 1; }
 }
 
-# Unpack an archive into <out-dir>. Returns 1, with nothing left behind,
-# when the archive is damaged.
-unpack() { # <file> <ver>
-  scripts/safe-rm-tree.sh --root "$outdir" "$outdir/$2"
-  if ! tar -tzf "$1" >/dev/null || ! tar -xzf "$1" -C "$outdir"; then
+# Unpack an archive that holds one folder. Returns 1, with nothing left
+# behind, when the archive is damaged.
+unpack() { # <file> <root> <folder>
+  scripts/safe-rm-tree.sh --root "$2" "$2/$3"
+  if ! tar -tzf "$1" >/dev/null || ! tar -xzf "$1" -C "$2"; then
     echo "::warning::$(basename "$1") is damaged"
-    scripts/safe-rm-tree.sh --root "$outdir" "$outdir/$2"
+    scripts/safe-rm-tree.sh --root "$2" "$2/$3"
     return 1
   fi
 }
 
-# The fields that a cache entry must match. For a published version they
-# include the digests of its release files, so the entry proves that its
-# book files are the release's.
-expect() { # <ver> <commit> <prev-commit> <released-digests> <formats>
-  printf 'commit=%s\nformats=%s\ntools_sha256=%s\ntoolchain=%s\nprevious_commit=%s\nbaseline_commit=%s\nrelease_files=%s\nsource_url=%s\n' \
-    "$2" "$5" "$bs_sha" "$toolchain" "$3" "$baseline_commit" "$4" "$source_url"
-}
-matches() { # <ver> <expected-fields> <formats>
-  local bi="$outdir/$1/BUILD-INFO" key val f
-  [ -f "$bi" ] || return 1
-  [ -s "$outdir/$1/index.html" ] || return 1
-  if site_has_format "$3" html; then
-    [ -s "$outdir/$1/xhtml_no_chunks/index.html" ] || return 1
-    [ -s "$outdir/$1/xhtml_section_chunks/index.html" ] || return 1
-  fi
-  for f in $(site_download_files "$3" "$1"); do
-    [ -s "$outdir/$1/$f" ] || return 1
+# Get the cache entries of this version that exist. A damaged one counts
+# as missing.
+restore() { # <entry>...
+  local entry asset
+  for entry in "$@"; do
+    asset="cache-$ver-$entry.tar.gz"
+    if [ "$force" != true ] && has_asset "$cache_tag" "$asset"; then
+      fetch "$cache_tag" "$asset" "$dl"
+      unpack "$dl/$asset" "$entries" "$entry" || true
+      rm -f "$dl/$asset"
+    fi
   done
-  while IFS='=' read -r key val; do
-    [ "$(info "$bi" "$key")" = "$val" ] || return 1
-  done <<< "$2"
+  touch "$dl/restored"
+}
+# Upload the cache entries that build-site.sh wrote since restore. A new
+# cache is created as a draft here, then read before each upload.
+save() { # <entry>...
+  local entry asset
+  for entry in "$@"; do
+    [ "$entries/$entry/key" -nt "$dl/restored" ] || continue
+    if [ -z "$cache_exists" ]; then
+      gh api -X POST "repos/$repo/releases" -f tag_name="$cache_tag" \
+        -f name="Site build cache (do not publish)" \
+        -f body="The Pages deploy keeps the output of its expensive steps here (scripts/build-versions.sh). Never publish this draft." \
+        -F draft=true >/dev/null
+      echo "==> created the draft release $cache_tag"
+      cache_exists=yes
+    fi
+    asset="cache-$ver-$entry.tar.gz"
+    tar -C "$entries" -czf "$dl/$asset" "$entry"
+    draft_release "$cache_tag" >/dev/null
+    gh release upload "$cache_tag" -R "$repo" --clobber "$dl/$asset"
+    rm -f "$dl/$asset"
+    echo "==> [$ver] stored $cache_tag/$asset"
+  done
+}
+build_site() { # <mode of build-site.sh>
+  env "$1=1" CLL_BUILD_VERSION="$build_version" FORMATS="$formats" CLL_SITE_CACHE="$entries" \
+    bash scripts/build-site.sh "_v_$ver" "$ver" "$baseline" "$outdir" "$prev" "$prevlabel"
 }
 
 # Refuse every published asset mismatch before any upload or deletion,
@@ -265,7 +259,8 @@ prev=""; prevlabel=""; prev_commit=""
 # side of diff_from_previous for the versions after it. A published
 # release contributes its tag commit. Any other release contributes its
 # branch.
-while IFS=$'\t' read -r ver ref formats; do
+while IFS=$'\t' read -r ver ref listed; do
+  formats="$(site_pages_formats "$listed")"
   echo "::group::$ver from $ref ($formats)"
   tag="v$ver"
   archive="cll-$ver-html.tar.gz"
@@ -280,7 +275,6 @@ while IFS=$'\t' read -r ver ref formats; do
     fi
   fi
   published=""
-  released=""
   if is_published "$tag"; then
     # A published release must carry every file of its formats. The site
     # serves exactly these files, so a missing one is an error, not a
@@ -291,12 +285,11 @@ while IFS=$'\t' read -r ver ref formats; do
         echo "::error::published release $tag has no $f; leave the release unchanged"
         exit 1
       fi
-      released="${released:+$released,}$f:$(asset_digest "$tag" "$f")"
     done
   fi
-  # Edition rows use their declared version. Validate even cache hits,
-  # and pass one label to every format. A published version reads .env
-  # from the tag commit. A draft still reads it from the branch.
+  # Edition rows use their declared version. Pass one label to every
+  # format. A published version reads .env from the tag commit. A draft
+  # still reads it from the branch.
   if [ -n "$published" ]; then
     if ! git fetch --no-tags origin "refs/tags/${tag}:refs/tags/${tag}"; then
       echo "::error::published version $ver has no git tag $tag" >&2
@@ -312,91 +305,86 @@ while IFS=$'\t' read -r ver ref formats; do
     source_rev="origin/$ref"
   fi
   build_version="$(site_edition_version "$ver" "$ref" "$commit")"
-  want="$(expect "$ver" "$commit" "$prev_commit" "$released" "$formats")"
+  git worktree add --detach "_v_$ver" "$source_rev"
+  scripts/safe-rm-tree.sh --root "$dl" "$entries"; mkdir -p "$entries"
 
-  from=""
-  store_cache=""
-  if [ "$force" != "true" ] && has_asset "$cache_tag" "$archive"; then
-    fetch "$cache_tag" "$archive" "$dl"
-    if unpack "$dl/$archive" "$ver" && matches "$ver" "$want" "$formats"; then
-      from=cache
-      echo "==> [$ver] restored from $cache_tag/$archive"
+  if [ -n "$published" ]; then
+    # The book files of a published version come from its release: the
+    # HTML from the archive, the other files from the release's own
+    # assets. Only the diffs are made again.
+    if site_has_format "$formats" html; then
+      fetch "$tag" "$archive" "$dl"
+      unpack "$dl/$archive" "$outdir" "$ver" || { echo "the release archive $tag/$archive is damaged" >&2; exit 1; }
+      rm -f "$dl/$archive"
     else
-      scripts/safe-rm-tree.sh --root "$outdir" "$outdir/$ver"
+      scripts/safe-rm-tree.sh --root "$outdir" "$outdir/$ver"; mkdir -p "$outdir/$ver"
     fi
+    for f in $(site_download_files "$SITE_ALL_FORMATS" "$ver"); do
+      rm -f "$outdir/$ver/$f"
+    done
+    for f in "${downloads[@]}"; do
+      fetch "$tag" "$f" "$outdir/$ver"
+    done
+    echo "==> [$ver] book files: from the release $tag"
+  else
+    restore book
+    build_site BOOK_ONLY
+    save book
   fi
-
-  if [ -z "$from" ]; then
-    git worktree add --detach "_v_$ver" "$source_rev"
-    if [ -n "$published" ]; then
-      # The book files of a published version come from its release: the
-      # HTML from the archive, the other files from the release's own
-      # assets. Only the diffs and the landing page are made again.
-      if site_has_format "$formats" html; then
-        fetch "$tag" "$archive" "$dl"
-        unpack "$dl/$archive" "$ver" || { echo "the release archive $tag/$archive is damaged" >&2; exit 1; }
-      else
-        scripts/safe-rm-tree.sh --root "$outdir" "$outdir/$ver"; mkdir -p "$outdir/$ver"
-      fi
-      scripts/safe-rm-tree.sh --root "$outdir/$ver" "$outdir/$ver/diff_from_official" "$outdir/$ver/diff_from_uncll" "$outdir/$ver/diff_from_previous" "$outdir/$ver/BUILD-INFO"
-      for f in $(site_download_files "$SITE_ALL_FORMATS" "$ver"); do
-        rm -f "$outdir/$ver/$f"
-      done
-      for f in "${downloads[@]}"; do
-        fetch "$tag" "$f" "$outdir/$ver"
-      done
-      CLL_BUILD_VERSION="$build_version" FORMATS="$formats" DIFFS_ONLY=1 bash scripts/build-site.sh "_v_$ver" "$ver" "$baseline" "$outdir" "$prev" "$prevlabel"
-      echo "==> [$ver] served the book files of $tag, rebuilt its diffs"
-    else
-      CLL_BUILD_VERSION="$build_version" FORMATS="$formats" bash scripts/build-site.sh "_v_$ver" "$ver" "$baseline" "$outdir" "$prev" "$prevlabel"
-    fi
-    { echo "version=$ver"; echo "ref=$ref"; echo "$want";
-      echo "pages_commit=$(git rev-parse HEAD)"; echo "workflow_run=${GITHUB_RUN_ID:-local}"; } > "$outdir/$ver/BUILD-INFO"
-    store_cache=yes
+  if site_has_format "$formats" html; then
+    comparisons=(diff_from_uncll diff_from_official diff_from_previous)
+    restore "${comparisons[@]}"
+    build_site DIFFS_ONLY
+    save "${comparisons[@]}"
   fi
+  # The page for the archive of a draft. gen-site-index.sh writes the page
+  # that the site serves, for every version.
+  if [ -z "$published" ]; then
+    bash scripts/gen-version-page.sh "$outdir/$ver" "$ver" "$listed" \
+      "${DISPLAY_REPO_URL:-${GITHUB_SERVER_URL:-https://github.com}/$repo}" ${prevlabel:+"${prevlabel#v}"}
+  fi
+  cat > "$outdir/$ver/BUILD-INFO" <<INFO
+version=$ver
+ref=$ref
+commit=$commit
+formats=$formats
+previous_commit=$prev_commit
+baseline_commit=$baseline_commit
+toolchain=$CLL_TOOLCHAIN
+pages_commit=$(git rev-parse HEAD)
+workflow_run=${GITHUB_RUN_ID:-local}
+INFO
 
   # A published version keeps the book files of its release, so only its
   # comparison pages are checked. They load the release's own CSS, but
   # they carry their own rules for wide content (docbook-diff.py
-  # contain_wide_content, issue #486). Check cache hits again.
+  # contain_wide_content, issue #486).
   if site_has_format "$formats" html; then
     scope=()
     [ -z "$published" ] || scope=(--comparisons)
     if ! bash scripts/check-site-width.sh ${scope[@]+"${scope[@]}"} "${CLL_WIDTH_CHECKER:?missing browser width checker}" "$outdir" "$ver"; then
-      echo "::error::[$ver] phone-width check failed before release and cache writes" >&2
+      echo "::error::[$ver] phone-width check failed before release writes" >&2
       exit 1
-    fi
-  fi
-
-  if [ -n "$store_cache" ]; then
-    tar -C "$outdir" -czf "$dl/$archive" "$ver"
-  fi
-  if site_has_format "$formats" html && [ -f "$outdir/$ver/BUILD-INFO" ]; then
-    archive_bytes="$(asset_size "$tag" "$archive")"
-    if [ -z "$archive_bytes" ] && [ -f "$dl/$archive" ]; then
-      archive_bytes="$(stat -c %s "$dl/$archive")"
-    fi
-    if [ -n "$archive_bytes" ]; then
-      sed -i '/^archive_bytes=/d' "$outdir/$ver/BUILD-INFO"
-      echo "archive_bytes=$archive_bytes" >> "$outdir/$ver/BUILD-INFO"
     fi
   fi
 
   # Attach the requested files to a draft. Clean up only known format
   # files, and preserve other assets with warnings. Published releases
   # still require exactly the selected files.
+  archive_bytes=""
   if [ "$(release_field "$tag" draft)" = "true" ]; then
     files=()
     for f in "${want_files[@]}"; do
       if [ "$f" = "$archive" ]; then
-        [ -f "$dl/$archive" ] || tar -C "$outdir" -czf "$dl/$archive" "$ver"
+        tar -C "$outdir" -czf "$dl/$archive" "$ver"
+        archive_bytes="$(stat -c %s "$dl/$archive")"
         files+=("$dl/$archive")
       else
         files+=("$outdir/$ver/$f")
       fi
     done
     # All local preparation is complete. Keep the live read and this
-    # release's changes together, without another build or cache upload.
+    # release's changes together.
     live_release="$(draft_release "$tag")"
     gh release upload "$tag" -R "$repo" --clobber "${files[@]}"
     echo "==> [$ver] attached ${want_files[*]} to the draft $tag"
@@ -410,25 +398,14 @@ while IFS=$'\t' read -r ver ref formats; do
         echo "::warning::draft release $tag has unlisted asset '$f'. The deploy leaves it unchanged." >&2
       fi
     done < <(jq -r '.assets[].name' <<< "$live_release")
-  elif [ -z "$(release_field "$tag" id)" ]; then
+    rm -f "$dl/$archive"
+  elif [ -n "$published" ]; then
+    archive_bytes="$(asset_size "$tag" "$archive")"
+  else
     echo "::warning::release $tag does not exist; create it as a draft to receive the files of $ver"
   fi
-  # Cache writes also wait until this version is ready. A new cache is
-  # created as a draft here, then read again before its first upload.
-  if [ -n "$store_cache" ]; then
-    if [ -z "$cache_exists" ]; then
-      gh api -X POST "repos/$repo/releases" -f tag_name="$cache_tag" \
-        -f name="Site build cache (do not publish)" \
-        -f body="The Pages deploy keeps the site output of each version here (scripts/build-versions.sh). Never publish this draft." \
-        -F draft=true >/dev/null
-      echo "==> created the draft release $cache_tag"
-      cache_exists=yes
-    fi
-    draft_release "$cache_tag" >/dev/null
-    gh release upload "$cache_tag" -R "$repo" --clobber "$dl/$archive"
-    echo "==> [$ver] stored in $cache_tag"
-  fi
-  rm -f "$dl/$archive"
+  # The size of the archive, for the pages of the site.
+  if [ -n "$archive_bytes" ]; then echo "archive_bytes=$archive_bytes" >> "$outdir/$ver/BUILD-INFO"; fi
 
   # A prerelease is never the previous release of another version.
   if ! site_is_prerelease "$ver"; then
@@ -437,4 +414,4 @@ while IFS=$'\t' read -r ver ref formats; do
     prev_commit="$commit"
   fi
   echo "::endgroup::"
-done <<< "$rows"
+done < <(site_rows "$tsv")

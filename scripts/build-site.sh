@@ -41,14 +41,34 @@
 #   cll-weasyprint.pdf      made by WeasyPrint                (pdf-weasyprint)
 #   cll-typst.pdf           made by Typst                     (pdf-typst)
 #   cll-context.pdf         made by ConTeXt                   (pdf-context)
-#   index.html              version landing page              (always)
 #
-# A listed format whose tool is missing is an error, so a release never
-# lacks a file that its row lists.
+# The page of the version, index.html, comes from gen-version-page.sh (for
+# the archive) and gen-site-index.sh (for the site).
 #
-# DIFFS_ONLY=1 in the environment keeps the book files already in
-# <out-dir>/<version>/ and makes only the diffs and index.html (issue
-# #128: a published version serves the book files of its release).
+# Two modes, set in the environment. Without one, both parts run.
+#   BOOK_ONLY=1   make the book files, all but the diffs
+#   DIFFS_ONLY=1  keep the book files already in <out-dir>/<version>/ and
+#                 make only the diffs (issue #128: a published version
+#                 serves the book files of its release)
+#
+# The build cache (issue #612). CLL_SITE_CACHE in the environment names a
+# folder with the output of the two expensive steps. Without it, every step
+# runs. An entry is a folder with a file named key, which lists the inputs
+# of the step in plain lines. If it equals the key of this run, the output
+# is reused. Otherwise the step runs and replaces the entry.
+#
+#   book/                key, files/     the book files (book_key)
+#   diff_from_official/  key, index.html the built page of the annotated
+#   diff_from_uncll/                     tree, before docbook-diff.py
+#   diff_from_previous/                  finishes it (make_diff)
+#
+# Everything else is cheap and runs each time, so it needs no key.
+#
+# CLL_TOOLCHAIN       the versions of the tools of the HTML build. It is in
+#                     every key.
+# CLL_BOOK_TOOLCHAIN  the versions of the tools that only the book files
+#                     need. It is in the key of the book files.
+# scripts/build-versions.sh sets both.
 #
 # The diffs are computed on the DocBook sources (issue #127):
 # scripts/docbook-diff.py writes annotated chapters into a copy of the
@@ -60,10 +80,8 @@
 # scripts/docbook-diff-html5.xsl (issue #209). The diff pages load their
 # images and CSS from the version's own xhtml_no_chunks/.
 #
-# Toolchain: the base XML/HTML build tools, Prince for pdf, and Java,
-# rsvg-convert and fc-match for epub. WeasyPrint and Typst use their native
-# cll_build targets and the version's pinned installers. ConTeXt uses its
-# isolated container launcher.
+# Toolchain: the base XML/HTML build tools. scripts/build-book.sh lists the
+# tools of the other formats.
 
 # The source of "the official CLL 1.1" for diff_from_official: the tag
 # v1.1-2016-08-26-html (commit 6c0556c7), the sources of "Version 1.1,
@@ -84,6 +102,8 @@ baseline="${3-}"
 outdir="$(mkdir -p "${4:?missing out-dir}" && cd "$4" && pwd)"
 previous="${5-}"
 prevlabel="${6-}"
+cache=""
+if [ -n "${CLL_SITE_CACHE:-}" ]; then cache="$(mkdir -p "$CLL_SITE_CACHE" && cd "$CLL_SITE_CACHE" && pwd)"; fi
 
 tools="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=site-versions.sh
@@ -141,103 +161,90 @@ if [ -x scripts/build-version.sh ]; then
   export CLL_BUILD_VERSION
 fi
 
+# The variables that this script passes to a build of the version. They are
+# in every key. If a build gets another variable, add it here.
+build_env() {
+  local name
+  for name in CLL_BUILD_VERSION CLL_BOOK_SOURCE_URL CLL_OG_IMAGE_URL; do echo "$name=${!name-}"; done
+}
+# True when a cache entry was made from the inputs of this key.
+cached() { # <entry> <key>
+  [ -n "$cache" ] && [ -f "$cache/$1/key" ] && [ "$(< "$cache/$1/key")" = "$2" ]
+}
+# Replace a cache entry. The key comes last, so a stopped copy has none.
+store() { # <entry> <key> <file or folder> <its name in the entry>
+  [ -n "$cache" ] || return 0
+  "$tools/safe-rm-tree.sh" --root "$cache" "$cache/$1"
+  mkdir -p "$cache/$1"
+  cp -pr "$3" "$cache/$1/$4"
+  printf '%s\n' "$2" > "$cache/$1/key"
+}
+
+# The inputs of the book files. See the header of scripts/build-book.sh.
+book_key() { # <commit>
+  local f
+  echo "book-build"
+  echo "toolchain=${CLL_TOOLCHAIN:-} ${CLL_BOOK_TOOLCHAIN:-}"
+  echo "commit=$1"
+  echo "build_book_sha256=$(sha256sum < "$tools/build-book.sh" | cut -c1-64)"
+  echo "plan=$(for f in ${formats//,/ }; do site_format_field "$f" 1-; done | paste -sd';')"
+  build_env
+}
+has_book_files() { # <folder>
+  local f
+  if has html; then
+    [ -s "$1/xhtml_section_chunks/index.html" ] && [ -s "$1/xhtml_no_chunks/index.html" ] || return 1
+  fi
+  for f in $(site_download_files "$formats" "$version"); do [ -s "$1/$f" ] || return 1; done
+}
+
 if [ -n "${DIFFS_ONLY:-}" ]; then
-  # A published version keeps the book files of its release (restored into
-  # <out-dir>/<version>/ by build-versions.sh); only the comparison pages
-  # and the landing page are made again. The diffs need only the sources,
-  # and their pages load their assets from the restored xhtml_no_chunks/.
+  # The diffs need only the sources, and their pages load their assets
+  # from the xhtml_no_chunks/ that is already in place.
   if has html && [ ! -s "$dest/xhtml_no_chunks/index.html" ]; then
-    echo "DIFFS_ONLY: no restored xhtml_no_chunks in $dest" >&2; exit 1
+    echo "DIFFS_ONLY: no xhtml_no_chunks in $dest" >&2; exit 1
   fi
-  echo "==> [$version] keeping the released book files; rebuilding the diffs only"
 else
-echo "==> [$version] formats: $formats"
-if has html; then
-  echo "==> [$version] building xhtml_section_chunks + xhtml_no_chunks in $src"
-  mkdir -p "$src/build"
-  "$tools/safe-rm-tree.sh" --root "$src/build" "$src/build/xhtml_section_chunks" \
-    "$src/build/xhtml_section_chunks.done" "$src/build/xhtml_no_chunks" \
-    "$src/build/xhtml_no_chunks.done" "$src/build/cll.xml" \
-    "$src/build/cll_processed_xhtml.xml"
-  for target in $(site_format_field html 4); do
-    ./cll_build -n -T "$target"
-  done
-  [ -s build/xhtml_section_chunks/index.html ] || { echo "no section-chunks output" >&2; exit 1; }
-  [ -s build/xhtml_no_chunks/index.html ]      || { echo "no no-chunks output" >&2; exit 1; }
-
-  "$tools/safe-rm-tree.sh" --root "$dest" "$dest/xhtml_section_chunks" "$dest/xhtml_no_chunks"
-  cp -pr build/xhtml_section_chunks "$dest/xhtml_section_chunks"
-  cp -pr build/xhtml_no_chunks      "$dest/xhtml_no_chunks"
-  find "$dest" -name 'sed*' -type f -delete 2>/dev/null || true
-fi
-
-# Build one downloadable file and copy it into <dest>. The output of an
-# earlier build is removed first, so a stale file never passes.
-download() { # <format> <file> <command...>
-  local fmt="$1" file="$2"; shift 2
-  echo "==> [$version] building $file ($fmt)"
-  rm -f "build/$file"
-  "$@"
-  [ -s "build/$file" ] || { echo "no $file output" >&2; exit 1; }
-  cp -p "build/$file" "$dest/$file"
-}
-need_tool() { # <format> <command>
-  command -v "$2" >/dev/null 2>&1 || { echo "build-site.sh: $1 needs $2, which is missing" >&2; exit 1; }
-}
-need_launcher() { # <format> <launcher>
-  [ -x "$src/$2" ] || { echo "build-site.sh: $1 needs $2, which version $version does not have" >&2; exit 1; }
-}
-# Install optional native dependencies only for the requested formats.
-# Each version supplies its own pinned installer and build target.
-for toolchain in $(site_toolchains "$formats"); do
-  case "$toolchain" in
-    prince) need_tool pdf prince ;;
-    java)
-      need_tool epub java
-      need_tool epub rsvg-convert
-      need_tool epub fc-match ;;
-    weasyprint)
-      need_launcher pdf-weasyprint scripts/install-weasyprint.sh
-      ./scripts/install-weasyprint.sh ;;
-    typst)
-      need_launcher pdf-typst scripts/install_typst.sh
-      ./scripts/install_typst.sh build/typst-tools
-      export TYPST="$src/build/typst-tools/typst" ;;
-    base|container) ;;
-    *) echo "unsupported toolchain: $toolchain" >&2; exit 1 ;;
-  esac
-done
-for f in ${formats//,/ }; do
-  [ "$f" != html ] || continue
-  file="$(site_format_file "$f" "$version")"
-  target="$(site_format_field "$f" 4)"
-  # Prince's make target uses a completion marker rather than the PDF.
-  # Remove that marker as well as the file before a fresh build.
-  rm -f "build/$target.done"
-  if [ "$(site_format_field "$f" 5)" = container ]; then
-    need_launcher "$f" "$target"
-    download "$f" "$file" "./$target"
+  commit="$(git rev-parse HEAD)"
+  key="$(book_key "$commit")"
+  if cached book "$key" && has_book_files "$cache/book/files"; then
+    cp -pr "$cache/book/files/." "$dest/"
+    echo "==> [$version] book files: reused ($formats)"
   else
-    download "$f" "$file" ./cll_build -n -T "$target"
+    FORMATS="$formats" "$tools/build-book.sh" "$src" "$dest" "$version"
+    store book "$key" "$dest" files
+    echo "==> [$version] book files: built ($formats)"
   fi
-done
-fi  # DIFFS_ONLY
+  if [ -n "${BOOK_ONLY:-}" ]; then exit 0; fi
+fi
 
 # Produce one visual diff: the book of <src-tree> with the changes since
 # <old-ref> marked, published as <dest>/<outname>/difference{,_prefixed}.html.
 # The annotated tree and its build live under this src tree's build/ and
 # are removed afterwards.
+#
+# The build of the tree is the expensive step, so its page is cached. The
+# key holds a hash of the whole tree, and the tree holds the result of the
+# annotation, the driver and the edited Makefile. So no list of tool files
+# is necessary. To keep the key exact, nothing changes the tree between the
+# hash and the build, and nothing but docbook-diff.py finish changes the
+# page after the build. The labels are not in the key: only finish reads
+# them.
 make_diff() {
   local oldref="$1" outname="$2" oldlabel="$3"
   local d="$src/build/site_diff/$outname"
+  local build=(env offline=no ./cll_build -n -T xhtml_nochunks)
+  local tree key page how
   mkdir -p "$src/build/site_diff"
   "$tools/safe-rm-tree.sh" --root "$src/build/site_diff" "$d"; mkdir -p "$d"
-  # a copy of the version's tree, without what the HTML build does not use
-  tar -C "$src" --exclude=./.git --exclude=./build --exclude=./official \
-      --exclude=./orig --exclude=./epub --exclude=./coverage -cf - . | tar -C "$d" -xf -
+  # A copy of the version's tracked files, without what the HTML build does
+  # not use. A build of the book leaves other files in the tree, and they
+  # must not reach the comparison or its key.
+  git -C "$src" ls-files -z -- . ':!official' ':!orig' ':!epub' ':!coverage' \
+    | tar -C "$src" --null -T - -cf - | tar -C "$d" -xf -
   mkdir -p "$d/build"
   python3 "$tools/docbook-diff.py" --repo "$src" --stats "$d/build/dbdiff-stats.json" \
-    "$oldref" "$src" "$d"
+    "$oldref" "$d" "$d"
   # Choose the driver from the version's own Makefile, before the line
   # below replaces it. A version that still imports xhtml/docbook.xsl
   # keeps today's driver. Only a version that names the xhtml5 base
@@ -257,10 +264,26 @@ make_diff() {
   # A comparison page needs no offline worker (issue #205). Since #246, the
   # HTML build writes one unless the make variable offline is "no", and its
   # file checks could stop a comparison build.
-  ( cd "$d" && offline=no ./cll_build -n -T xhtml_nochunks )
-  [ -s "$d/build/xhtml_no_chunks/index.html" ] || { echo "no diff output for $outname" >&2; exit 1; }
+  #
+  # build/ holds only the statistics, which have timings and which only
+  # finish reads.
+  tree="$(cd "$d" && tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+    --exclude=./build -cf - . | sha256sum | cut -c1-64)"
+  key="$(echo "comparison-build"; echo "toolchain=${CLL_TOOLCHAIN:-}"; echo "command=${build[*]}"
+    build_env; echo "tree=$tree")"
+  page="$cache/$outname/index.html"
+  if cached "$outname" "$key" && [ -s "$page" ]; then
+    how="reused the built page"
+  else
+    how="built the page"
+    page="$d/build/xhtml_no_chunks/index.html"
+    ( cd "$d" && "${build[@]}" )
+    [ -s "$page" ] || { echo "no diff output for $outname" >&2; exit 1; }
+    store "$outname" "$key" "$page" index.html
+  fi
+  echo "==> [$version] $outname: $how (tree ${tree:0:12})"
   "$tools/safe-rm-tree.sh" --root "$dest" "$dest/$outname"
-  python3 "$tools/docbook-diff.py" finish "$d/build/xhtml_no_chunks/index.html" "$dest/$outname" \
+  python3 "$tools/docbook-diff.py" finish "$page" "$dest/$outname" \
     --old-label "$oldlabel" --new-label "$version" --assets ../xhtml_no_chunks/ \
     --stats "$d/build/dbdiff-stats.json"
   "$tools/safe-rm-tree.sh" --root "$src/build/site_diff" "$d"
@@ -292,40 +315,5 @@ if has html; then
 else
   echo "==> [$version] no html format; skipping the diffs"
 fi
-
-prerelease=""
-site_is_prerelease "$version" && prerelease=" ($(site_prerelease_label "$version"))"
-{
-cat <<HTML
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Contemporary Lojban Language &mdash; $version</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:44rem;margin:3rem auto;padding:0 1rem}
-h1{font-size:1.5rem}a{color:#0b6}li{margin:.4rem 0}.muted{color:#666;font-size:.9rem}</style>
-</head><body>
-<h1>The Contemporary Lojban Language &mdash; version $version$prerelease</h1>
-<p class="muted">An unofficial publication, community edition (not by the LLG).</p>
-<ul>
-HTML
-echo '<li>'
-site_format_links "$dest" "$version" ""
-echo '</li>'
-if [ -s "$dest/diff_from_official/difference.html" ]; then
-  echo '<li><a href="diff_from_official/difference.html">Changes marked vs CLL&nbsp;1.1 (the official book)</a>
-    &middot; <a href="diff_from_official/difference_prefixed.html">(with text markers)</a></li>'
-fi
-if [ -s "$dest/diff_from_uncll/difference.html" ]; then
-  echo '<li><a href="diff_from_uncll/difference.html">Changes marked vs UnCLL&nbsp;1.2.16</a>
-    &middot; <a href="diff_from_uncll/difference_prefixed.html">(with text markers)</a></li>'
-fi
-if [ -n "$prevlabel" ] && [ -s "$dest/diff_from_previous/difference.html" ]; then
-  echo '<li><a href="diff_from_previous/difference.html">Changes marked vs '"$prevlabel"' (previous release)</a>
-    &middot; <a href="diff_from_previous/difference_prefixed.html">(with text markers)</a></li>'
-fi
-cat <<HTML
-</ul>
-</body></html>
-HTML
-} > "$dest/index.html"
 
 echo "==> [$version] done: $dest"

@@ -213,34 +213,56 @@ for candidate in 1.3.6-alpha.1 1.3.6-rc.2 1.3.6-1; do
 done
 
 # --- build-versions.sh with stubs
-# A copy of the pages tooling, where build-site.sh records its arguments
-# and makes the files of its formats, and gh and git are stubs that work
-# on a directory of fake releases.
+# A copy of the pages tooling, where build-site.sh and gen-version-page.sh
+# are stubs that record their calls and make the files of a version, and
+# gh and git are stubs that work on a directory of fake releases.
 w="$t/bv"; mkdir -p "$w/scripts" "$w/bin" "$w/rel" "$w/log"
-cp "$here/build-versions.sh" "$here/safe-rm-tree.sh" "$here/site-versions.sh" "$here/docbook-diff.py" "$here/docbook-diff-gloss.rb" "$here/docbook-diff.xsl" "$here/docbook-diff-html5.xsl" "$here/docbook-diff-style.xsl" "$w/scripts/"
+cp "$here/build-versions.sh" "$here/safe-rm-tree.sh" "$here/site-versions.sh" "$w/scripts/"
 cat > "$w/scripts/build-site.sh" <<'EOF'
 #!/bin/bash
+# Like the real script, it reuses a step whose entry in CLL_SITE_CACHE has
+# the same key. log/build-site gets each call, and log/built each step
+# that runs. FAIL_STEP stops a step halfway.
 set -euo pipefail
 . scripts/site-versions.sh
 src="$1" ver="$2" out="$4" prev="${5-}" label="${6-}"
 formats="$(site_formats "${FORMATS:-}")"
-echo "$ver formats=$formats prev=$prev label=$label diffs_only=${DIFFS_ONLY:-}" >> "$LOG/build-site"
+echo "$ver ${BOOK_ONLY:+book}${DIFFS_ONLY:+diffs} formats=$formats prev=$prev label=$label" >> "$LOG/build-site"
 echo "$ver=${CLL_BUILD_VERSION:-}" >> "$LOG/build-version"
-d="$out/$ver"; mkdir -p "$d"
-if [ -z "${DIFFS_ONLY:-}" ]; then
-  if site_has_format "$formats" html; then mkdir -p "$d/xhtml_no_chunks" "$d/xhtml_section_chunks"; printf 'built %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > "$d/xhtml_no_chunks/index.html"; printf 'built %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > "$d/xhtml_section_chunks/index.html"; fi
-  for f in $(site_download_files "$formats" "$ver"); do echo "built $ver $CLL_BUILD_VERSION" > "$d/$f"; done
-fi
-if site_has_format "$formats" html; then
-  for comparison in diff_from_official diff_from_uncll diff_from_previous; do
+d="$out/$ver"
+needed() { # <entry> <key>
+  entry="$CLL_SITE_CACHE/$1"
+  if [ -f "$entry/key" ] && [ "$(cat "$entry/key")" = "$2" ]; then return 1; fi
+  echo "$ver $1" >> "$LOG/built"
+  [ "${FAIL_STEP:-}" != "$ver $1" ] || exit 1
+  rm -f "$entry/key"; mkdir -p "$entry"
+}
+if [ -n "${BOOK_ONLY:-}" ]; then
+  scripts/safe-rm-tree.sh --root "$out" "$d"; mkdir -p "$d"
+  key="book $formats $CLL_TOOLCHAIN $CLL_BOOK_TOOLCHAIN"
+  if needed book "$key"; then
+    mkdir -p "$entry/files"
+    if site_has_format "$formats" html; then
+      mkdir -p "$entry/files/xhtml_no_chunks" "$entry/files/xhtml_section_chunks"
+      printf 'built %s\n' "$CLL_BUILD_VERSION" | tee "$entry/files/"xhtml_{no,section}_chunks/index.html >/dev/null
+    fi
+    for f in $(site_download_files "$formats" "$ver"); do echo "built $ver $CLL_BUILD_VERSION" > "$entry/files/$f"; done
+    echo "$key" > "$entry/key"
+  fi
+  cp -pr "$entry/files/." "$d/"
+else
+  test -s "$d/xhtml_no_chunks/index.html"
+  for comparison in diff_from_uncll diff_from_official ${prev:+diff_from_previous}; do
+    # The tree of a version is the same from its branch and from its tag.
+    key="$comparison $CLL_TOOLCHAIN"
+    if [ "$comparison" = diff_from_previous ]; then key="$key ${prev##*/}"; fi
+    if needed "$comparison" "$key"; then echo "built page" > "$entry/index.html"; echo "$key" > "$entry/key"; fi
     mkdir -p "$d/$comparison"
-    printf '<p>Comparison</p>\n' | tee "$d/$comparison/"difference{,_prefixed}.html >/dev/null
+    printf '<html><head><title>Comparison</title></head><body>%s</body></html>\n' "$(cat "$entry/index.html")" \
+      | tee "$d/$comparison/"difference{,_prefixed}.html >/dev/null
   done
+  [ -n "$prev" ] || cp -pr "$d/diff_from_uncll" "$d/diff_from_previous"
 fi
-cat > "$d/index.html" <<HTML
-<!doctype html><html lang="en"><head><title>Version $ver</title>
-</head><body>Version $ver</body></html>
-HTML
 # Simulate another actor publishing a release while the build runs.
 if [ -n "${PUBLISH_DURING_BUILD:-}" ]; then
   jq '.draft = false' "$REL/$PUBLISH_DURING_BUILD.json" > "$REL/next.json"
@@ -250,6 +272,13 @@ if [ -n "${ADD_DURING_BUILD:-}" ]; then
   echo added > "$REL/$ADD_DURING_BUILD/cll-0.9-rc1-html.tar.gz"
   echo added > "$REL/$ADD_DURING_BUILD/late-asset.txt"
 fi
+EOF
+cat > "$w/scripts/gen-version-page.sh" <<'EOF'
+#!/bin/bash
+set -euo pipefail
+echo "$2 $3 $4 previous=${5-}" >> "$LOG/version-page"
+echo "Page of $2" > "$1/index.html"
+echo cover > "$1/cover.png"
 EOF
 cat > "$w/scripts/check-site-width.sh" <<'EOF'
 #!/bin/bash
@@ -319,12 +348,13 @@ EOF
 cat > "$w/bin/gh" <<'EOF'
 #!/bin/bash
 # Fake releases: $REL/<tag>/ holds the assets, $REL/<tag>.json the fields.
+# $REL/open lists assets whose upload stopped halfway.
 set -euo pipefail
 case "$1 $2" in
   "api --paginate")
     for j in "$REL"/*.json; do
       tag="$(basename "$j" .json)"
-      assets="$(cd "$REL/$tag" 2>/dev/null && for a in *; do [ -e "$a" ] && printf '{"name":"%s","digest":"sha256:%s"},' "$a" "$(sha256sum "$a" | cut -c1-8)"; done || true)"
+      assets="$(cd "$REL/$tag" 2>/dev/null && for a in *; do [ -e "$a" ] && printf '{"name":"%s","state":"%s","size":%s},' "$a" "$(grep -qxF "$a" "$REL/open" 2>/dev/null && echo open || echo uploaded)" "$(stat -c %s "$a")"; done || true)"
       jq -c --arg t "$tag" --argjson a "[${assets%,}]" '. + {tag_name: $t, assets: $a}' "$j"
     done ;;
   "api -X") echo "create site-build-cache" >> "$LOG/events"; echo "gh $*" >> "$LOG/gh"; t="$(printf '%s\n' "$@" | sed -n 's/^tag_name=//p')"; mkdir -p "$REL/$t"; echo '{"id":9,"draft":true,"prerelease":false}' > "$REL/$t.json" ;;
@@ -335,6 +365,8 @@ case "$1 $2" in
     jq -c --argjson a "[${assets%,}]" '{isDraft:.draft,assets:$a}' "$REL/$tag.json" ;;
   "release download") tag="$3"; shift 3; pat="" dir=""
     while [ $# -gt 0 ]; do case "$1" in -p) pat="$2"; shift 2 ;; -D) dir="$2"; shift 2 ;; *) shift ;; esac; done
+    echo "$tag $pat" >> "$LOG/downloads"
+    if grep -qxF "$pat" "$REL/open" 2>/dev/null; then echo "$pat is not complete" >&2; exit 1; fi
     cp "$REL/$tag/$pat" "$dir/"
     if [ "$tag" = site-build-cache ] && [ -n "${PUBLISH_DURING_DOWNLOAD:-}" ]; then
       jq '.draft = false' "$REL/$PUBLISH_DURING_DOWNLOAD.json" > "$REL/next.json"
@@ -347,7 +379,7 @@ case "$1 $2" in
   *) echo "unexpected gh $*" >&2; exit 1 ;;
 esac
 EOF
-chmod +x "$w/bin/"* "$w/scripts/build-site.sh"
+chmod +x "$w/bin/"* "$w/scripts/"*.sh
 rel() { # <tag> <draft> <prerelease> <assets...>
   local tag="$1"; mkdir -p "$w/rel/$tag"
   printf '{"id":1,"draft":%s,"prerelease":%s}\n' "$2" "$3" > "$w/rel/$tag.json"
@@ -359,6 +391,7 @@ rel() { # <tag> <draft> <prerelease> <assets...>
 rel v1.3.5 false false cll-1.3.5-html.tar.gz cll.pdf cll.epub
 mkdir -p "$t/arch/1.3.5/xhtml_no_chunks"; echo released > "$t/arch/1.3.5/xhtml_no_chunks/index.html"
 mkdir -p "$t/arch/1.3.5/xhtml_section_chunks"; echo released > "$t/arch/1.3.5/xhtml_section_chunks/index.html"
+echo 'released page' > "$t/arch/1.3.5/index.html"
 tar -C "$t/arch" -czf "$w/rel/v1.3.5/cll-1.3.5-html.tar.gz" 1.3.5
 rel v1.3.6-rc1 false true cll-weasyprint.pdf
 rel v1.3.6-rc2 true true
@@ -368,35 +401,40 @@ prepare_width() {
   ( cd "$w" && PATH="$w/bin:$PATH" REL="$w/rel" LOG="$w/log" GITHUB_REPOSITORY=o/r \
     SITE_RELEASES_JSON="$w/releases.json" bash scripts/build-versions.sh --prepare-width-check "$1" )
 }
-run_bv() {
+run_bv() { # [force]
+  local log
+  for log in build-site built build-version version-page events gh downloads git; do : > "$w/log/$log"; done
   ( cd "$w" && PATH="$w/bin:$PATH" REL="$w/rel" LOG="$w/log" GITHUB_REPOSITORY=o/r BASELINE_COMMIT=b \
       CLL_WIDTH_CHECKER=stub.cjs FORCE_REBUILD="${1:-false}" bash scripts/build-versions.sh versions.tsv origin/baseline "$w/out" ) > "$w/log/run" 2>&1
 }
+must_run() { # <what> [force]
+  if run_bv "${2:-}"; then echo "ok   $1"; else echo "FAIL $1"; cat "$w/log/run"; fails=$((fails + 1)); fi
+}
+must_stop() { # <what>
+  if run_bv; then echo "FAIL $1"; fails=$((fails + 1)); else echo "ok   $1"; fi
+}
+cache_uploads() { sed -n 's/^upload site-build-cache //p' "$w/log/gh" | paste -sd' '; }
+built() { paste -sd'|' "$w/log/built"; }
+publish() { jq '.draft = false' "$w/rel/$1.json" > "$w/next.json"; mv "$w/next.json" "$w/rel/$1.json"; }
 printf '1.3.6-rc1\tedition/1.3.6-rc1\tpdf-weasyprint\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/no-width.tsv"
 eq "published and source-built PDF-only versions skip browser setup" false "$(prepare_width no-width.tsv)"
 printf '1.3.5\tedition/1.3.5\thtml\n1.3.7\tedition/1.3.7\tpdf\n' > "$w/published-width.tsv"
 eq "published HTML needs browser setup for its comparison pages" true "$(prepare_width published-width.tsv)"
 eq "source-built HTML needs browser setup" true "$(prepare_width versions.tsv)"
-if SITE_RELEASES_JSON="$w/releases.json" run_bv; then
-  echo "ok   build-versions.sh runs with the prepared snapshot"
-else
-  echo "FAIL build-versions.sh with the prepared snapshot"
-  cat "$w/log/run"
-  fails=$((fails + 1))
-fi
+SITE_RELEASES_JSON="$w/releases.json" must_run "build-versions.sh runs with the prepared snapshot"
 checked_versions=$'width 1.3.6-rc2\nwidth 1.3.6\nwidth 1.3.7'
 eq "checks source-built HTML versions in full" \
   "$checked_versions" "$(grep '^width ' "$w/log/events" || true)"
 eq "checks only the comparison pages of published HTML versions" \
   "width-comparisons 1.3.5" "$(grep '^width-comparisons ' "$w/log/events" || true)"
 eq "order, formats and previous final release" \
-"1.3.5 formats=html,epub,pdf prev= label= diffs_only=1|1.3.6-rc1 formats=pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=1|1.3.6-rc2 formats=html,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.6 formats=html,epub,pdf,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=|1.3.7 formats=html prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" \
+"1.3.5 diffs formats=html,epub,pdf prev= label=|1.3.6-rc2 book formats=html,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5|1.3.6-rc2 diffs formats=html,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5|1.3.6 book formats=html,epub,pdf,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5|1.3.6 diffs formats=html,epub,pdf,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5|1.3.7 book formats=html prev=origin/edition/1.3.6 label=v1.3.6|1.3.7 diffs formats=html prev=origin/edition/1.3.6 label=v1.3.6" \
   "$(paste -sd'|' "$w/log/build-site")"
 eq "published 1.3.5 records the same commit as its branch" "commit=commit-of-edition/1.3.5" \
   "$(grep '^commit=' "$w/out/1.3.5/BUILD-INFO")"
 eq "published 1.3.5 serves its released PDF" "released cll.pdf" "$(cat "$w/out/1.3.5/cll.pdf")"
 eq "published 1.3.5 serves its released HTML" "released" "$(cat "$w/out/1.3.5/xhtml_no_chunks/index.html")"
-eq "published PDF-only prerelease has only its PDF" "BUILD-INFO cll-weasyprint.pdf index.html" "$(ls "$w/out/1.3.6-rc1" | paste -sd' ')"
+eq "published PDF-only prerelease has only its PDF" "BUILD-INFO cll-weasyprint.pdf" "$(ls "$w/out/1.3.6-rc1" | paste -sd' ')"
 eq "draft rc2 gets exactly its files" "cll-1.3.6-rc2-html.tar.gz cll-weasyprint.pdf" "$(ls "$w/rel/v1.3.6-rc2" | paste -sd' ')"
 eq "draft 1.3.6 removes known stale files and preserves manual assets" "cll-1.3.6-html.tar.gz cll-weasyprint.pdf cll.epub cll.pdf notes.txt" "$(ls "$w/rel/v1.3.6" | paste -sd' ')"
 eq "manual asset content stays unchanged" "released notes.txt" "$(cat "$w/rel/v1.3.6/notes.txt")"
@@ -409,27 +447,65 @@ eq "published 1.3.5 serves its released ePub" 'released cll.epub' "$(cat "$w/out
 for file in xhtml_no_chunks/index.html xhtml_section_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub; do
   eq "draft final uses its declared version in $file" 1 "$(grep -c 'colojban-1.3.6$' "$w/out/1.3.6/$file")"
 done
-eq "HTML archive carries the declared version" $'built colojban-1.3.6\nog=unset src=unset' \
+eq "HTML archive carries the declared version" 'built colojban-1.3.6' \
   "$(tar -xOzf "$w/rel/v1.3.6/cll-1.3.6-html.tar.gz" 1.3.6/xhtml_no_chunks/index.html)"
-# Seed the published version's cache before assembly. A fresh build
-# cannot recreate this comparison body.
-warm="$t/warm-cache"
-archive="$w/rel/site-build-cache/cll-1.3.5-html.tar.gz"
-comparison=diff_from_official/difference.html
-mkdir -p "$warm"
-tar -xzf "$archive" -C "$warm"
-mkdir -p "$warm/1.3.5/diff_from_official"
-printf '<html><head><title>Comparison</title></head><body>Cached on 2001-02-03.</body></html>\n' \
-  > "$warm/1.3.5/$comparison"
-tar -C "$warm" -czf "$archive" 1.3.5
-# A second run restores every version from the cache.
-: > "$w/log/build-site"; : > "$w/log/events"
-run_bv
-eq "second run restores everything from the cache" "" "$(cat "$w/log/build-site")"
+eq "edition rows pass their exact versions to every build" \
+  '1.3.5=colojban-1.3.5|1.3.6-rc2=colojban-1.3.6-rc2|1.3.6=colojban-1.3.6|1.3.7=colojban-1.3.7' "$(uniq "$w/log/build-version" | paste -sd'|')"
+# The page for the archive: each version without a published release, with
+# its whole format list and the previous final release.
+eq "the archive page gets its version, formats, repository and previous release" \
+  "1.3.6-rc2 html,pdf-weasyprint https://github.com/o/r previous=1.3.5|1.3.6 html,epub,pdf,pdf-weasyprint https://github.com/o/r previous=1.3.5|1.3.7 html https://github.com/o/r previous=1.3.6" \
+  "$(paste -sd'|' "$w/log/version-page")"
+eq "a published version keeps the page of its release for the assembly" 'released page' "$(cat "$w/out/1.3.5/index.html")"
+archive_size_is_recorded() { # <what>
+  eq "$1" "archive_bytes=$(stat -c %s "$w/rel/v1.3.6/cll-1.3.6-html.tar.gz")" "$(grep '^archive_bytes=' "$w/out/1.3.6/BUILD-INFO")"
+}
+archive_size_is_recorded "BUILD-INFO has the size of a new draft archive"
+eq "BUILD-INFO has the size of a published archive" "archive_bytes=$(stat -c %s "$w/rel/v1.3.5/cll-1.3.5-html.tar.gz")" \
+  "$(grep '^archive_bytes=' "$w/out/1.3.5/BUILD-INFO")"
+
+# The cache has one entry for the book files of each version without a
+# published release, and one for each comparison.
+eq "the cache has an entry for each expensive step" \
+  "$(for v in 1.3.5 1.3.6-rc2 1.3.6 1.3.7; do
+       [ "$v" = 1.3.5 ] || echo "cache-$v-book.tar.gz"
+       echo "cache-$v-diff_from_uncll.tar.gz"; echo "cache-$v-diff_from_official.tar.gz"
+       [ "$v" = 1.3.5 ] || echo "cache-$v-diff_from_previous.tar.gz"
+     done | sort)" "$(ls "$w/rel/site-build-cache" | sort)"
+eq "a cache entry has its key and its output" "diff_from_uncll/index.html diff_from_uncll/key" \
+  "$(tar -tzf "$w/rel/site-build-cache/cache-1.3.5-diff_from_uncll.tar.gz" | grep -v '/$' | sort | paste -sd' ')"
+
+# A second run builds nothing. It writes the page and the archive of a
+# draft again, and leaves the cache and the published releases alone. A
+# mark in one entry shows that the pages come from the cache.
+mark="$t/mark"; mkdir -p "$mark"
+tar -xzf "$w/rel/site-build-cache/cache-1.3.5-diff_from_official.tar.gz" -C "$mark"
+echo 'cached on 2001-02-03' > "$mark/diff_from_official/index.html"
+tar -C "$mark" -czf "$w/rel/site-build-cache/cache-1.3.5-diff_from_official.tar.gz" diff_from_official
+must_run "second run"
+eq "second run builds nothing" "" "$(built)"
+eq "second run uploads nothing to the cache" "" "$(cache_uploads)"
+eq "second run takes the built page from the cache" 1 "$(grep -c 'cached on 2001-02-03' "$w/out/1.3.5/diff_from_official/difference.html")"
+eq "second run takes the published book files from the release" "cll-1.3.5-html.tar.gz cll.epub cll.pdf" \
+  "$(sed -n 's/^v1.3.5 //p' "$w/log/downloads" | sort | paste -sd' ')"
+eq "second run does not change a published release" "" "$(grep -E ' v1\.3\.(5|6-rc1) ' "$w/log/gh" || true)"
+eq "second run attaches all files to the draft again" "cll-1.3.6-html.tar.gz cll.epub cll.pdf cll-weasyprint.pdf" \
+  "$(sed -n 's/^upload v1.3.6 //p' "$w/log/gh" | paste -sd' ')"
 eq "checks the same source-built HTML on cache hits" \
   "$checked_versions" "$(grep '^width ' "$w/log/events" || true)"
 eq "checks the published comparison pages on cache hits" \
   "width-comparisons 1.3.5" "$(grep '^width-comparisons ' "$w/log/events" || true)"
+# A new page of the version reaches the archive without a build.
+sed -i 's/Page of/A longer new page, with other words, of/' "$w/scripts/gen-version-page.sh"
+must_run "run with a new page"
+eq "a new page builds nothing and stores nothing" "|" "$(built)|$(cache_uploads)"
+eq "a new page reaches the draft archive" "A longer new page, with other words, of 1.3.6" \
+  "$(tar -xOzf "$w/rel/v1.3.6/cll-1.3.6-html.tar.gz" 1.3.6/index.html)"
+archive_size_is_recorded "BUILD-INFO has the size of the archive of this run, not of the one before it"
+
+warm="$t/warm-cache"
+comparison=diff_from_official/difference.html
+cp -pr "$w/out" "$warm"
 assembled="$t/assembled"
 mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"
@@ -449,113 +525,142 @@ GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
 eq "a second assembly writes the same version page" "$served_page" "$(sha256sum < "$assembled/1.3.5/index.html")"
 # Edition labels do not depend on publication tags. Reject bad metadata
 # even when a cache entry exists, before any release or cache write.
-eq "edition rows pass their exact versions to every build" \
-  $'1.3.5=colojban-1.3.5\n1.3.6-rc1=colojban-1.3.6-rc1\n1.3.6-rc2=colojban-1.3.6-rc2\n1.3.6=colojban-1.3.6\n1.3.7=colojban-1.3.7' "$(cat "$w/log/build-version")"
-: > "$w/log/gh"
-if BAD_EDITION_VERSION=colojban-9.9 run_bv; then
-  echo "FAIL mismatched edition VERSION must stop the run"; fails=$((fails + 1))
-else
-  eq "mismatched edition VERSION names the expected version" 1 "$(grep -c 'expected colojban-1.3.5' "$w/log/run")"
-fi
+BAD_EDITION_VERSION=colojban-9.9 must_stop "mismatched edition VERSION stops the run"
+eq "mismatched edition VERSION names the expected version" 1 "$(grep -c 'expected colojban-1.3.5' "$w/log/run")"
 eq "mismatched edition VERSION writes no release or cache" "" "$(cat "$w/log/gh")"
-if BAD_EDITION_VERSION=colojban-1.3.5+dev run_bv; then
-  echo "FAIL development VERSION on an edition must stop the run"; fails=$((fails + 1))
-else
-  echo "ok   development VERSION on an edition stops the run"
-fi
+BAD_EDITION_VERSION=colojban-1.3.5+dev must_stop "development VERSION on an edition stops the run"
 cp "$w/versions.tsv" "$w/versions.saved"
 sed -i 's|edition/1.3.5|edition/9.9|' "$w/versions.tsv"
-if run_bv; then
-  echo "FAIL edition ref must match its row version"; fails=$((fails + 1))
-else
-  eq "mismatched edition ref names the expected ref" 1 "$(grep -c 'expected edition/1.3.5' "$w/log/run")"
-fi
+must_stop "edition ref must match its row version"
+eq "mismatched edition ref names the expected ref" 1 "$(grep -c 'expected edition/1.3.5' "$w/log/run")"
 mv "$w/versions.saved" "$w/versions.tsv"
-# Old tooling cannot supply a cache hit after the version policy changes.
-mkdir -p "$t/stale-cache"
-tar -xzf "$w/rel/site-build-cache/cll-1.3.6-rc2-html.tar.gz" -C "$t/stale-cache"
-sed -i 's/^tools_sha256=.*/tools_sha256=before-release-version-fix/' "$t/stale-cache/1.3.6-rc2/BUILD-INFO"
-tar -C "$t/stale-cache" -czf "$w/rel/site-build-cache/cll-1.3.6-rc2-html.tar.gz" 1.3.6-rc2
-: > "$w/log/build-site"; : > "$w/log/build-version"
-run_bv
-eq "old tooling rebuilds the draft without FORCE_REBUILD" \
-  "1.3.6-rc2 formats=html,pdf-weasyprint prev=commit-of-edition/1.3.5 label=v1.3.5 diffs_only=" "$(cat "$w/log/build-site")"
-eq "rebuilt draft gets its plain edition version" "1.3.6-rc2=colojban-1.3.6-rc2" "$(cat "$w/log/build-version")"
-: > "$w/log/build-site"
+# The versions of the tools are in the keys: those of the book files only
+# in the key of the book.
+cp "$w/scripts/build-versions.sh" "$w/build-versions.saved"
+sed -i 's/^book_pins="/&newer-/' "$w/scripts/build-versions.sh"
+must_run "run with another book tool"
+eq "another version of a book tool builds only book files" "1.3.6-rc2 book|1.3.6 book|1.3.7 book" "$(built)"
+sed -i 's/^toolchain_pins="/&newer:1 /' "$w/scripts/build-versions.sh"
+must_run "run with another HTML tool"
+eq "another version of an HTML tool builds every step" 14 "$(wc -l < "$w/log/built")"
+mv "$w/build-versions.saved" "$w/scripts/build-versions.sh"
 # A development row receives no release override.
 cp "$w/versions.tsv" "$w/versions.saved"
 sed -i 's|edition/1.3.7|main|' "$w/versions.tsv"
-: > "$w/log/build-site"; : > "$w/log/build-version"
-CLL_BUILD_VERSION=ambient-override run_bv
-eq "a main row keeps source version resolution" '1.3.7=' "$(cat "$w/log/build-version")"
+CLL_BUILD_VERSION=ambient-override must_run "run with a main row"
+eq "a main row keeps source version resolution" '1.3.7=' "$(grep '^1.3.7=' "$w/log/build-version" | uniq)"
 mv "$w/versions.saved" "$w/versions.tsv"
-run_bv
-: > "$w/log/build-site"
-# A changed format list misses the cache for that version only.
+must_run "run with the edition row again"
+# A changed format list builds the book files of that version only.
 sed -i 's/^1.3.7\tedition\/1.3.7\thtml$/1.3.7\tedition\/1.3.7\thtml,pdf-typst/' "$w/versions.tsv"
-run_bv
-eq "a changed format list rebuilds that version" "1.3.7 formats=html,pdf-typst prev=origin/edition/1.3.6 label=v1.3.6 diffs_only=" "$(cat "$w/log/build-site")"
+must_run "run with a changed format list"
+eq "a changed format list builds only the book files of that version" "1.3.7 book" "$(built)"
 # markdown in a row changes nothing in the per-version build and assets
 # that this test checks: no rebuild, and no file is expected on the
-# published release (issue #569). The start-page links are checked by
-# the landing tests below.
+# published release (issue #569). The page of the version lists it. The
+# start-page links are checked by the landing tests below.
 cp "$w/versions.tsv" "$w/versions.saved"
 sed -i -e 's/^1.3.5\tedition\/1.3.5$/1.3.5\tedition\/1.3.5\thtml,epub,pdf,markdown/' \
   -e 's/^1.3.7\tedition\/1.3.7\thtml,pdf-typst$/1.3.7\tedition\/1.3.7\thtml,pdf-typst,markdown/' "$w/versions.tsv"
 eq "the markdown fixture lists markdown twice" 2 "$(grep -c ',markdown$' "$w/versions.tsv")"
-: > "$w/log/build-site"
-if run_bv; then
-  eq "markdown in a row rebuilds nothing" "" "$(cat "$w/log/build-site")"
-  eq "a published release with markdown keeps its files" "cll-1.3.5-html.tar.gz cll.epub cll.pdf" "$(ls "$w/rel/v1.3.5" | paste -sd' ')"
-else
-  echo "FAIL markdown in a row stops the Pages run"; cat "$w/log/run"; fails=$((fails + 1))
-fi
+must_run "run with markdown in two rows"
+eq "markdown in a row rebuilds nothing" "" "$(built)"
+eq "a published release with markdown keeps its files" "cll-1.3.5-html.tar.gz cll.epub cll.pdf" "$(ls "$w/rel/v1.3.5" | paste -sd' ')"
+eq "the archive page gets markdown in its formats" "1.3.7 html,pdf-typst,markdown https://github.com/o/r previous=1.3.6" "$(grep '^1.3.7 ' "$w/log/version-page")"
 mv "$w/versions.saved" "$w/versions.tsv"
+# The page links the display repository when the deploy names one.
+DISPLAY_REPO_URL=https://git.example.org/Other/Edition must_run "run with a display repository"
+eq "the archive page gets the display repository" "https://git.example.org/Other/Edition" "$(cut -d' ' -f3 "$w/log/version-page" | uniq)"
+
+# A stopped job keeps the book files that were complete, and the next run
+# continues from them.
+cp -r "$w/rel" "$w/rel.saved"
+rm "$w/rel/site-build-cache/"cache-1.3.6-{book,diff_from_uncll,diff_from_official,diff_from_previous}.tar.gz
+FAIL_STEP="1.3.6 diff_from_official" must_stop "a comparison that fails stops the run"
+eq "the book files were stored before the comparison failed" "cache-1.3.6-book.tar.gz" "$(cache_uploads)"
+must_run "the run after a stopped one"
+eq "the run after a stopped one builds only the comparisons" "1.3.6 diff_from_uncll|1.3.6 diff_from_official|1.3.6 diff_from_previous" "$(built)"
+
+# A damaged entry, and one whose upload stopped halfway, count as missing.
+echo damaged > "$w/rel/site-build-cache/cache-1.3.6-diff_from_uncll.tar.gz"
+echo cache-1.3.6-book.tar.gz > "$w/rel/open"
+must_run "run with a damaged and an incomplete entry"
+eq "a damaged and an incomplete entry are built again" "1.3.6 book|1.3.6 diff_from_uncll" "$(built)"
+eq "a damaged and an incomplete entry are replaced" "cache-1.3.6-book.tar.gz cache-1.3.6-diff_from_uncll.tar.gz" "$(cache_uploads)"
+eq "a damaged entry gets a warning" 1 "$(grep -c '::warning::cache-1.3.6-diff_from_uncll.tar.gz is damaged' "$w/log/run")"
+rm "$w/rel/open"
+must_run "the run after the repair"
+eq "the replaced entries match again" "" "$(built)"
+
+# FORCE_REBUILD reads no entry and replaces each one. The mark of the test
+# above is gone.
+must_run "forced run" true
+eq "a forced run reads nothing from the cache" "" "$(grep '^site-build-cache ' "$w/log/downloads" || true)"
+eq "a forced run builds every step" 14 "$(wc -l < "$w/log/built")"
+eq "a forced run replaces every entry" "$(ls "$w/rel/site-build-cache" | sort)" "$(cache_uploads | tr ' ' '\n' | sort)"
+eq "a forced run replaces a wrong entry" "built page" \
+  "$(tar -xOzf "$w/rel/site-build-cache/cache-1.3.5-diff_from_official.tar.gz" diff_from_official/index.html)"
+
+# The publication of a draft builds nothing: its comparisons keep their
+# entries, and its book files now come from the release.
+publish v1.3.6-rc2
+rm "$w/rel/v1.3.6/notes.txt"; publish v1.3.6
+must_run "the run after a publication"
+eq "a publication builds nothing" "" "$(built)"
+eq "a new release is not changed" "" "$(grep ' v1\.3\.' "$w/log/gh" || true)"
+eq "a new release supplies the book files" "cll-1.3.6-html.tar.gz cll.epub cll.pdf cll-weasyprint.pdf" \
+  "$(sed -n 's/^v1.3.6 //p' "$w/log/downloads" | paste -sd' ')"
+"$here/safe-rm-tree.sh" --root "$w" "$w/rel"
+mv "$w/rel.saved" "$w/rel"
+
 # A published release that lacks a file of its formats stops the run.
 rm "$w/rel/v1.3.6-rc1/cll-weasyprint.pdf"
-if run_bv; then echo "FAIL a published release without its file must stop the run"; fails=$((fails + 1)); else
-  eq "a published release without its file stops the run" "1" "$(grep -c 'published release v1.3.6-rc1 has a different asset set' "$w/log/run")"; fi
+must_stop "a published release without its file stops the run"
+eq "a published release without its file is named" "1" "$(grep -c 'published release v1.3.6-rc1 has a different asset set' "$w/log/run")"
 rel v1.3.6-rc1 false false cll-weasyprint.pdf
-run_bv
+must_run "run with an unmarked prerelease"
 eq "a prerelease release not marked as prerelease gets a warning" "1" "$(grep -c 'release v1.3.6-rc1 is for a prerelease version but is not marked' "$w/log/run")"
 
 # Each release's fresh read and mutations form one uninterrupted group.
-# The cache gets a separate live read after that version's asset changes.
 for target in v1.3.6-rc2 v1.3.6; do
   eq "fresh view directly precedes upload for $target" "view $target" \
     "$(awk -v target="$target" '$0 == "upload " target {print previous; exit} {previous=$0}' "$w/log/events")"
 done
 
 # Isolated race fixtures use the real orchestrator and fake API state.
-race_case() { # <case> <publication target> <failed-read target> <late-asset target>
-  local name="$1" publish="$2" failed_read="$3" late="$4"
-  local original="$w" w="$t/race-$1"
+sub_world() { # <folder>
+  local original="$w"
+  w="$t/$1"
   mkdir -p "$w/scripts" "$w/bin" "$w/rel" "$w/log"
   cp "$original/scripts/"* "$w/scripts/"
   cp "$original/bin/"* "$w/bin/"
+}
+main_w=$w
+race_case() { # <case> <publication target> <failed-read target> <late-asset target>
+  local name="$1" publish="$2" failed_read="$3" late="$4"
+  local blocked="${publish:-$failed_read}"
+  sub_world "race-$name"
   rel v1.4 true false cll-typst.pdf
   rel site-build-cache true false
   printf '1.4\tedition/1.4\tpdf-weasyprint\n' > "$w/versions.tsv"
   if PUBLISH_DURING_BUILD="$publish" FAIL_VIEW_TAG="$failed_read" ADD_DURING_BUILD="$late" run_bv true; then
-    eq "$name succeeds" yes "$([ -z "$publish$failed_read" ] && echo yes || echo no)"
+    eq "$name succeeds" "" "$blocked"
   else
-    eq "$name refuses unsafe writes" yes "$([ -n "$publish$failed_read" ] && echo yes || echo no)"
+    eq "$name refuses unsafe writes" yes "$([ -n "$blocked" ] && echo yes || echo no)"
   fi
-  if [ -n "$publish$failed_read" ]; then
-    local blocked="${publish:-$failed_read}"
+  if [ -n "$blocked" ]; then
     eq "$name leaves $blocked assets unchanged" "" "$(grep -E "^(upload|delete) $blocked( |$)" "$w/log/gh" 2>/dev/null || true)"
     eq "$name reports the refusal" 1 "$(grep -c 'refusing asset changes' "$w/log/run")"
-    if [ "$blocked" = v1.4 ]; then
-      eq "$name writes no cache before refusal" "" "$(cat "$w/log/gh" 2>/dev/null || true)"
-    fi
+    eq "$name leaves v1.4 as it was" "cll-typst.pdf" "$(ls "$w/rel/v1.4" | paste -sd' ')"
   else
     eq "late known files are removed and manual assets stay" "cll-weasyprint.pdf late-asset.txt" "$(ls "$w/rel/v1.4" | paste -sd' ')"
     eq "late manual asset gets a warning" 1 "$(grep -c "::warning::draft release v1.4 has unlisted asset 'late-asset.txt'" "$w/log/run")"
     eq "late archive from another version is removed" 1 "$(grep -c '^delete v1.4 cll-0.9-rc1-html.tar.gz$' "$w/log/gh")"
     eq "all version writes stay together after one fresh read" \
-      $'view v1.4\nupload v1.4\ndelete v1.4\ndelete v1.4\nview site-build-cache\nupload site-build-cache' \
+      $'view site-build-cache\nupload site-build-cache\nview v1.4\nupload v1.4\ndelete v1.4\ndelete v1.4' \
       "$(cat "$w/log/events")"
   fi
+  w=$main_w
 }
 race_case "publish version during build" v1.4 '' ''
 race_case "publish cache during build" site-build-cache '' ''
@@ -564,105 +669,48 @@ race_case "cache read failure" '' site-build-cache ''
 race_case "fresh asset cleanup" '' '' v1.4
 
 # A cache hit still needs a new decision before uploading to a draft.
-cached_race() {
-  local w="$t/race-fresh asset cleanup"
-  : > "$w/log/gh"; : > "$w/log/build-site"
-  if PUBLISH_DURING_DOWNLOAD=v1.4 run_bv; then
-    echo "FAIL publication during cache restore must refuse writes"; fails=$((fails + 1))
-  else
-    echo "ok   publication during cache restore refuses writes"
-  fi
-  eq "cached publication race runs no build" "" "$(cat "$w/log/build-site")"
-  eq "cached publication race changes no release" "" "$(cat "$w/log/gh")"
-}
-cached_race
+w="$t/race-fresh asset cleanup"
+PUBLISH_DURING_DOWNLOAD=v1.4 must_stop "publication during cache restore refuses writes"
+eq "cached publication race runs no build" "" "$(built)"
+eq "cached publication race changes no release" "" "$(cat "$w/log/gh")"
+w=$main_w
 
-# A failed width check must stop both a fresh build and a cache hit before
-# any draft or cache mutation. A known stale format makes deletion observable.
-width_write_order() {
-  local original="$w" w="$t/width-order"
-  mkdir -p "$w/scripts" "$w/bin" "$w/rel" "$w/log"
-  cp "$original/scripts/"* "$w/scripts/"
-  cp "$original/bin/"* "$w/bin/"
-  rel v1.4 true false cll-typst.pdf
-  printf '1.4\tedition/1.4\thtml,epub\n' > "$w/versions.tsv"
+# The entries of a version are stored before its width check, so a failed
+# check does not lose them. The check stops the run before any change to
+# the draft. A known stale format makes deletion observable.
+sub_world width-order
+rel v1.4 true false cll-typst.pdf
+printf '1.4\tedition/1.4\thtml,epub\n' > "$w/versions.tsv"
+FAIL_WIDTH=1.4 must_stop "a failed width check stops the run after a build"
+eq "a build stores its entries before the width check, each after a fresh read" \
+  $'create site-build-cache\nview site-build-cache\nupload site-build-cache\nview site-build-cache\nupload site-build-cache\nview site-build-cache\nupload site-build-cache\nwidth 1.4' \
+  "$(cat "$w/log/events")"
+eq "a failed check after a build does not change the draft" "cll-typst.pdf" "$(ls "$w/rel/v1.4" | paste -sd' ')"
+FAIL_WIDTH=1.4 must_stop "a failed width check stops the run after a cache hit"
+eq "a failed check after a cache hit changes nothing" "width 1.4|" "$(cat "$w/log/events")|$(cat "$w/log/gh")"
+eq "a cache hit is checked without a build" "" "$(built)"
+must_run "run with a passing width check"
+eq "a passing width check precedes draft upload and removal" \
+  $'width 1.4\nview v1.4\nupload v1.4\ndelete v1.4' "$(cat "$w/log/events")"
+w=$main_w
 
-  local source
-  for source in build cache; do
-    if [ "$source" = cache ]; then
-      : > "$w/log/events"
-      run_bv
-      eq "passing width check precedes draft upload, removal and cache writes" \
-        $'width 1.4\nview v1.4\nupload v1.4\ndelete v1.4\ncreate site-build-cache\nview site-build-cache\nupload site-build-cache' \
-        "$(cat "$w/log/events")"
-      printf 'stale format\n' > "$w/rel/v1.4/cll-typst.pdf"
-    fi
-    : > "$w/log/events"; : > "$w/log/gh"; : > "$w/log/build-site"
-    if FAIL_WIDTH=1.4 run_bv; then
-      echo "FAIL width rejection stops the $source path"; fails=$((fails + 1))
-    else
-      echo "ok   width rejection stops the $source path"
-    fi
-    eq "failed $source gate runs before any release write" "width 1.4" "$(cat "$w/log/events")"
-    eq "failed $source gate writes no draft or cache assets" "" "$(cat "$w/log/gh")"
-    eq "failed $source gate preserves the stale draft asset" yes \
-      "$([ -f "$w/rel/v1.4/cll-typst.pdf" ] && echo yes || echo no)"
-    if [ "$source" = build ]; then
-      eq "failed width check creates no cache release" no \
-        "$([ -e "$w/rel/site-build-cache.json" ] && echo yes || echo no)"
-    else
-      eq "rejected cache hit is checked without a rebuild" "" "$(cat "$w/log/build-site")"
-      eq "rejected cache hit was restored" 1 "$(grep -c 'restored from site-build-cache' "$w/log/run" || true)"
-    fi
-  done
-}
-width_write_order
-
-# A published version's comparison pages pass the width check too. The
-# check precedes the cache writes on a fresh build of its comparisons, and
-# a failure stops both a fresh build and a cache hit before any write.
-published_width_write_order() {
-  local original="$w" w="$t/published-width-order"
-  mkdir -p "$w/scripts" "$w/bin" "$w/rel" "$w/log" "$t/published-arch/1.5/xhtml_no_chunks" "$t/published-arch/1.5/xhtml_section_chunks"
-  cp "$original/scripts/"* "$w/scripts/"
-  cp "$original/bin/"* "$w/bin/"
-  rel v1.5 false false
-  echo released > "$t/published-arch/1.5/xhtml_no_chunks/index.html"
-  echo released > "$t/published-arch/1.5/xhtml_section_chunks/index.html"
-  tar -C "$t/published-arch" -czf "$w/rel/v1.5/cll-1.5-html.tar.gz" 1.5
-  printf '1.5\tedition/1.5\thtml\n' > "$w/versions.tsv"
-
-  : > "$w/log/events"; : > "$w/log/build-site"
-  run_bv true
-  eq "published fresh build rebuilds only the comparisons" "1.5 formats=html prev= label= diffs_only=1" \
-    "$(cat "$w/log/build-site")"
-  eq "passing published comparison check precedes the cache writes" \
-    $'width-comparisons 1.5\ncreate site-build-cache\nview site-build-cache\nupload site-build-cache' \
-    "$(cat "$w/log/events")"
-
-  local source force
-  for source in build cache; do
-    force=false; [ "$source" = build ] && force=true
-    : > "$w/log/events"; : > "$w/log/gh"; : > "$w/log/build-site"
-    if FAIL_WIDTH=1.5 run_bv "$force"; then
-      echo "FAIL a wide published comparison page stops the $source path"; fails=$((fails + 1))
-    else
-      echo "ok   a wide published comparison page stops the $source path"
-    fi
-    eq "failed published $source check runs before any write" "width-comparisons 1.5" "$(cat "$w/log/events")"
-    eq "failed published $source check writes no release or cache asset" "" "$(cat "$w/log/gh")"
-    eq "failed published $source check names the version" 1 \
-      "$(grep -c '::error::\[1.5\] phone-width check failed' "$w/log/run")"
-    if [ "$source" = build ]; then
-      eq "failed published build check followed a fresh build" "1.5 formats=html prev= label= diffs_only=1" \
-        "$(cat "$w/log/build-site")"
-    else
-      eq "failed published cache check needed no rebuild" "" "$(cat "$w/log/build-site")"
-    fi
-  done
-  eq "the published release keeps its assets" "cll-1.5-html.tar.gz" "$(ls "$w/rel/v1.5" | paste -sd' ')"
-}
-published_width_write_order
+# A published version's comparison pages pass the width check too, after a
+# build and after a cache hit, and no run changes its release.
+sub_world published-width-order
+rel v1.5 false false
+mkdir -p "$t/published-arch/1.5/xhtml_no_chunks" "$t/published-arch/1.5/xhtml_section_chunks"
+echo released > "$t/published-arch/1.5/xhtml_no_chunks/index.html"
+echo released > "$t/published-arch/1.5/xhtml_section_chunks/index.html"
+tar -C "$t/published-arch" -czf "$w/rel/v1.5/cll-1.5-html.tar.gz" 1.5
+printf '1.5\tedition/1.5\thtml\n' > "$w/versions.tsv"
+FAIL_WIDTH=1.5 must_stop "a wide published comparison page stops the run after a build"
+eq "a published version builds only its comparisons" "1.5 diff_from_uncll|1.5 diff_from_official" "$(built)"
+eq "a failed published check names the version" 1 "$(grep -c '::error::\[1.5\] phone-width check failed' "$w/log/run")"
+eq "a published version stores its comparisons" "cache-1.5-diff_from_uncll.tar.gz cache-1.5-diff_from_official.tar.gz" "$(cache_uploads)"
+FAIL_WIDTH=1.5 must_stop "a wide published comparison page stops the run after a cache hit"
+eq "the published cache hit needed no build and changed nothing" "|width-comparisons 1.5|" "$(built)|$(cat "$w/log/events")|$(cat "$w/log/gh")"
+eq "the published release keeps its assets" "cll-1.5-html.tar.gz" "$(ls "$w/rel/v1.5" | paste -sd' ')"
+w=$main_w
 
 # The real check-site-width.sh, with a recording checker in place of the
 # browser tool. The tests above replace the wrapper, so this one checks
@@ -722,15 +770,7 @@ EOF
 real_width_wrapper
 
 # A published version's comparison tree is the release tag's commit.
-main_w=$w
 # An annotated tag is followed. A missing tag fails. A draft keeps the branch.
-tag_world() { # <name>
-  local original="$w"
-  w="$t/tag-$1"
-  mkdir -p "$w/scripts" "$w/bin" "$w/rel/tags" "$w/rel/show" "$w/log"
-  cp "$original/scripts/"* "$w/scripts/"
-  cp "$original/bin/"* "$w/bin/"
-}
 html_archive() { # <version>
   local arch="$w/arch/$1"
   mkdir -p "$arch/xhtml_no_chunks" "$arch/xhtml_section_chunks"
@@ -739,19 +779,19 @@ html_archive() { # <version>
   tar -C "$w/arch" -czf "$w/rel/v$1/cll-$1-html.tar.gz" "$1"
 }
 
-tag_world moved
+sub_world tag-moved
+mkdir -p "$w/rel/tags" "$w/rel/show"
 peeled=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 tagobj=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 printf '%s\n' "$peeled" > "$w/rel/tags/v1.3.5.peeled"
 printf '%s\n' "$tagobj" > "$w/rel/tags/v1.3.5.object"
-mkdir -p "$w/rel/show"
 printf 'VERSION="colojban-1.3.5"\n' > "$w/rel/show/${peeled}:.env"
 rel v1.3.5 false false cll-1.3.5-html.tar.gz
 html_archive 1.3.5
 printf 'ccccddddccccddddccccddddccccddddccccdddd\n' > "$w/rel/tags/v1.3.6.peeled"
 rel v1.3.6 true false
 printf '1.3.5\tedition/1.3.5\thtml\n1.3.6\tedition/1.3.6\thtml\n' > "$w/versions.tsv"
-if run_bv; then echo "ok   moved tag builds"; else echo "FAIL moved tag builds"; cat "$w/log/run"; fails=$((fails + 1)); fi
+must_run "moved tag builds"
 eq "published worktree uses the peeled tag commit" \
   "git worktree add --detach _v_1.3.5 $peeled" "$(grep '_v_1.3.5' "$w/log/git" | grep worktree)"
 eq "published worktree does not use the tag object" 0 \
@@ -762,17 +802,18 @@ eq "draft worktree keeps the branch" \
   "git worktree add --detach _v_1.3.6 origin/edition/1.3.6" "$(grep '_v_1.3.6' "$w/log/git" | grep worktree)"
 eq "draft does not fetch its tag" 0 "$(grep -c 'refs/tags/v1.3.6' "$w/log/git" || true)"
 eq "later diff uses the published tag commit" \
-  "1.3.6 formats=html prev=$peeled label=v1.3.5 diffs_only=" "$(grep '^1.3.6 ' "$w/log/build-site")"
+  "1.3.6 diffs formats=html prev=$peeled label=v1.3.5" "$(grep '^1.3.6 diffs ' "$w/log/build-site")"
 eq "published BUILD-INFO commit is the tag commit" "commit=$peeled" \
   "$(grep '^commit=' "$w/out/1.3.5/BUILD-INFO")"
 
-tag_world missing
+w=$main_w; sub_world tag-missing
+mkdir -p "$w/rel/tags"
 rel v1.3.5 false false cll-1.3.5-html.tar.gz
 html_archive 1.3.5
 : > "$w/rel/tags/v1.3.5.missing"
 printf '1.3.5\tedition/1.3.5\thtml\n' > "$w/versions.tsv"
-if run_bv; then echo "FAIL a published version with no tag must stop"; fails=$((fails + 1)); else
-  eq "a published version with no tag stops the run" 1 "$(grep -c 'published version 1.3.5 has no git tag v1.3.5' "$w/log/run")"; fi
+must_stop "a published version with no tag stops the run"
+eq "a missing tag is named" 1 "$(grep -c 'published version 1.3.5 has no git tag v1.3.5' "$w/log/run")"
 eq "a missing tag writes no release" "" "$(cat "$w/log/gh" 2>/dev/null || true)"
 w=$main_w
 
@@ -1721,13 +1762,12 @@ eq "consumer with og none writes no preview tag" 0 \
   "$(grep -r -c 'og:image' "$consumer_off" | awk -F: '{sum+=$2} END{print sum+0}')"
 
 # Run the real build-site script with stub renderers. This tests dispatch,
-# removal of old output, native installers, fresh Prince markers, and links.
-b="$t/bs"; mkdir -p "$b/src/scripts" "$b/src/xml" "$b/bin" "$b/tools"
-cp "$here/build-site.sh" "$here/safe-rm-tree.sh" "$here/site-versions.sh" "$b/tools/"
-cat > "$b/bin/git" <<'EOF'
-#!/bin/bash
-exit 0
-EOF
+# removal of old output, native installers, fresh Prince markers, and the
+# cache. The source tree is a small Git repository, and the comparisons
+# use the real annotator and finish step.
+b="$t/bs"; mkdir -p "$b/src/scripts" "$b/src/xml" "$b/src/chapters" "$b/bin" "$b/tools"
+cp "$here/"build-{site,book}.sh "$here/safe-rm-tree.sh" "$here/site-versions.sh" \
+  "$here/docbook-diff.py" "$here/docbook-diff-gloss.rb" "$here/"docbook-diff{,-html5,-style}.xsl "$b/tools/"
 cat > "$b/bin/prince" <<'EOF'
 #!/bin/bash
 exit 0
@@ -1743,11 +1783,16 @@ set -euo pipefail
 echo "$3" >> "$BS_LOG"
 echo "$3 offline=${offline-}" >> "$BS_LOG.offline"
 mkdir -p build
+page() {
+  mkdir -p "build/$1"
+  printf '<html><head></head><body>\nog=%s src=%s\nhtml %s\n</body></html>\n' \
+    "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" "$CLL_BUILD_VERSION" > "build/$1/index.html"
+}
 case "$3" in
-  xhtml_sections) mkdir -p build/xhtml_section_chunks; printf 'html %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > build/xhtml_section_chunks/index.html ;;
-  xhtml_nochunks) mkdir -p build/xhtml_no_chunks; printf 'html %s\nog=%s src=%s\n' "$CLL_BUILD_VERSION" "${CLL_OG_IMAGE_URL-unset}" "${CLL_BOOK_SOURCE_URL-unset}" > build/xhtml_no_chunks/index.html ;;
+  xhtml_sections) page xhtml_section_chunks ;;
+  xhtml_nochunks) page xhtml_no_chunks ;;
   pdf) [ ! -e build/pdf.done ]; echo "prince $CLL_BUILD_VERSION" > build/cll.pdf; touch build/pdf.done ;;
-  epub) echo "epub $CLL_BUILD_VERSION" > build/cll.epub ;;
+  epub|other_epub) echo "epub $CLL_BUILD_VERSION" > build/cll.epub ;;
   epub_ruby) echo "epub-ruby $CLL_BUILD_VERSION" > build/cll-ruby.epub ;;
   epub_tables) echo "epub-tables $CLL_BUILD_VERSION" > build/cll-tables.epub ;;
   pdf_weasyprint) echo "weasy $CLL_BUILD_VERSION" > build/cll-weasyprint.pdf ;;
@@ -1773,19 +1818,24 @@ cat > "$b/src/scripts/build-version.sh" <<'EOF'
 #!/bin/bash
 echo "${CLL_BUILD_VERSION:-source-version}"
 EOF
-# The diff helper copies HTML for this orchestration test.
-cat > "$b/tools/docbook-diff.py" <<'EOF'
-import pathlib, sys
-if sys.argv[1] == 'finish':
-    out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True)
-    (out / 'difference.html').write_text('diff')
-    (out / 'difference_prefixed.html').write_text('diff')
-EOF
-echo stylesheet > "$b/tools/docbook-diff.xsl"
-echo html5 > "$b/tools/docbook-diff-html5.xsl"
-echo style > "$b/tools/docbook-diff-style.xsl"
 echo 'xhtml_nochunks: xsl_file = original' > "$b/src/scripts/Makefile"
 chmod +x "$b/bin/"* "$b/src/cll_build" "$b/src/scripts/"*.sh "$b/src/run_context_container.sh"
+printf 'build/\n' > "$b/src/.gitignore"
+echo base > "$b/src/xml/base.xsl"
+chapter() { # <folder> <text>
+  printf '<chapter xmlns="http://docbook.org/ns/docbook" version="5.0" xml:id="c1"><title>One</title><section xml:id="c1s1"><title>First</title><para>%s</para></section></chapter>\n' \
+    "$2" > "$1/chapters/01.xml"
+}
+src_git() { git -C "$b/src" -c user.name=test -c user.email=test@example.org "$@"; }
+src_commit() { src_git add -A; src_git commit -q -m "$1"; src_git rev-parse HEAD; }
+git init -q "$b/src"
+chapter "$b/src" "An older text."
+older="$(src_commit older)"
+chapter "$b/src" "The old text."
+old="$(src_commit old)"
+chapter "$b/src" "The new text."
+src_commit new >/dev/null
+export CLL11_SOURCE="$old"
 # Explicit repository inputs: the runner's Actions variables are set
 # here, never inherited, so the expectations below name their source.
 bs() {
@@ -1801,7 +1851,7 @@ for tool in java rsvg-convert fc-match; do
   : > "$b/log"
   BASH_ENV="$b/hide-tool.sh" BS_MISSING_TOOL="$tool" fails_with "EPUB needs $tool" bs epub
   eq "missing $tool names the preflight dependency" yes \
-    "$(grep -Fq "build-site.sh: epub needs $tool, which is missing" "$b/run.log" && echo yes || echo no)"
+    "$(grep -Fq "build-book.sh: epub needs $tool, which is missing" "$b/run.log" && echo yes || echo no)"
   eq "missing $tool stops before the edition build" "" "$(cat "$b/log")"
 done
 for selection in html epub epub-ruby epub-tables pdf pdf-weasyprint pdf-typst pdf-context "$SITE_ALL_FORMATS" ''; do
@@ -1818,14 +1868,11 @@ for selection in html epub epub-ruby epub-tables pdf pdf-weasyprint pdf-typst pd
       eq "unrequested $f absent for '$selection'" no "$([ -e "$b/out/1.4-rc1/$file" ] && echo yes || echo no)"
     fi
   done
-  eq "RC label for '$selection'" 1 "$(grep -c 'version 1.4-rc1 (release candidate)' "$b/out/1.4-rc1/index.html")"
+  eq "no version page for '$selection'" no "$([ -e "$b/out/1.4-rc1/index.html" ] && echo yes || echo no)"
 done
 bs html main
-eq "direct build accepts the main label" 1 "$(grep -c 'version main' "$b/out/main/index.html")"
-eq "direct build with main writes the official comparison" 'diff' \
-  "$(cat "$b/out/main/diff_from_official/difference.html")"
-eq "direct build leaves preview generation to assembly" 0 \
-  "$(grep -c 'property="og:title"' "$b/out/main/index.html" || true)"
+eq "direct build with the main label writes the official comparison" 1 \
+  "$(grep -c '<strong>Changes from CLL 1.1 (the official book) to main.</strong>' "$b/out/main/diff_from_official/difference.html")"
 # Comparison builds skip the offline worker; the version's own HTML keeps it.
 : > "$b/log"; : > "$b/log.offline"
 bs html
@@ -1842,47 +1889,6 @@ CLL_BUILD_VERSION=colojban-1.4-rc1 BS_EXPECT_VERSION=colojban-1.4-rc1 bs "$SITE_
 for file in xhtml_section_chunks/index.html xhtml_no_chunks/index.html cll.pdf cll-weasyprint.pdf cll.epub cll-ruby.epub cll-tables.epub cll-typst.pdf cll-context.pdf; do
   eq "plain release version reaches $file" 1 "$(grep -c 'colojban-1.4-rc1$' "$b/out/1.4-rc1/$file")"
 done
-# The start page of the release archive opens the book from disk (issue
-# #489). Pack the version as build-versions.sh does, unpack it elsewhere,
-# and resolve each local link of <version>/index.html there. A link must
-# name a file, because a browser shows a folder from disk as a listing.
-# No link leaves the archive: site navigation is added only to the
-# served copy at assembly.
-archive_links() { # <out-dir> <version>
-  local x
-  x="$(mktemp -d "$t/archive.XXXXXX")"
-  tar -C "$1" -czf "$x/archive.tar.gz" "$2"
-  mkdir "$x/unpacked"
-  tar -xzf "$x/archive.tar.gz" -C "$x/unpacked"
-  ruby -rnokogiri - "$x/unpacked" "$2" <<'RUBY'
-root, version = ARGV
-top = File.join(root, version)
-document = Nokogiri::HTML5(File.read(File.join(top, 'index.html')))
-document.css('a[href], link[href], img[src], script[src]').each do |node|
-  ref = node['href'] || node['src']
-  next if ref.start_with?('#')
-  if ref.match?(/\A[a-z][a-z0-9+.-]*:/i)
-    puts "external #{ref}"
-    next
-  end
-  target = File.expand_path(ref.sub(/[?#].*\z/m, ''), top)
-  if target != top && !target.start_with?("#{top}/")
-    puts "outside #{ref}"
-  elsif File.file?(target)
-    puts "file #{ref}"
-  else
-    puts "missing #{ref}"
-  end
-end
-RUBY
-}
-links="$(archive_links "$b/out" 1.4-rc1)"
-eq "archive start page links name files in the archive" \
-  "$(printf '%s\n' 'file xhtml_section_chunks/index.html' 'file xhtml_no_chunks/index.html' \
-    'file cll.epub' 'file cll-ruby.epub' 'file cll-tables.epub' 'file cll.pdf' 'file cll-weasyprint.pdf' 'file cll-typst.pdf' 'file cll-context.pdf' \
-    'file diff_from_official/difference.html' 'file diff_from_official/difference_prefixed.html')" \
-  "$links"
-eq "archive start page has no folder, missing or external links" "" "$(grep -v '^file ' <<< "$links" || true)"
 # Inspect the unpacked archive itself: both book forms record the real
 # build settings, with an empty preview address and no deployment URL.
 arch_x="$(mktemp -d "$t/archx.XXXXXX")"
@@ -1910,11 +1916,134 @@ bs pdf
 eq "source resolver still controls builds without an override" 'prince source-version' "$(cat "$b/out/1.4-rc1/cll.pdf")"
 bs pdf-weasyprint
 eq "PDF-only runs no HTML targets or other installers" $'install-weasyprint\npdf_weasyprint' "$(tail -n2 "$b/log")"
-eq "PDF-only landing omits HTML links" 0 "$(grep -c 'href="xhtml_' "$b/out/1.4-rc1/index.html" || true)"
-eq "PDF-only landing links its PDF" 1 "$(grep -c 'href="cll-weasyprint.pdf"' "$b/out/1.4-rc1/index.html")"
 
-# A future non-PDF format needs one registry entry, with no new dispatch,
-# asset-name, or landing-page cases.
+# The cache of the comparisons (issue #612). Each case starts from the same
+# entries and prints how many trees it built, of two.
+cp -r "$b/tools" "$b/tools.saved"
+cache_run() { # [VAR=value]...
+  : > "$b/log"; : > "$b/log.offline"
+  env PATH="$b/bin:$PATH" BS_LOG="$b/log" GITHUB_REPOSITORY=someone/fork GITHUB_SERVER_URL=https://github.com \
+    CLL_SITE_CACHE="$b/cache" CLL_TOOLCHAIN=tools CLL_BOOK_TOOLCHAIN=book-tools CLL_BUILD_VERSION=colojban-1.4 BS_EXPECT_VERSION=colojban-1.4 \
+    "$@" bash "$b/tools/build-site.sh" "$from" 1.4 '' "$b/out" "$old" "$label" > "$b/run.log" 2>&1 || { echo "failed: $(tail -n 3 "$b/run.log")"; return; }
+}
+trees() { # [VAR=value]...
+  cache_run DIFFS_ONLY=1 FORMATS=html "$@"; grep -c 'offline=no' "$b/log.offline" || true
+}
+reset_cache() { # Put the entries and the tools of the first run back.
+  "$b/tools.saved/safe-rm-tree.sh" --root "$b" "$b/cache" "$b/tools"
+  cp -r "$b/cache.saved" "$b/cache"; cp -r "$b/tools.saved" "$b/tools"
+  label=v1.3
+}
+pages_sum() { cat "$b/out/1.4/"diff_from_{official,previous}/difference{,_prefixed}.html | sha256sum; }
+from="$b/src"; label=v1.3
+cache_run BOOK_ONLY=1 FORMATS=html
+eq "the first run builds each tree" 2 "$(trees PYTHONHASHSEED=1)"
+cp -r "$b/cache" "$b/cache.saved"
+first_pages="$(pages_sum)"
+eq "the log names each built page" 2 "$(grep -c '^==> \[1.4\] diff_from_[a-z]*: built the page (tree [0-9a-f]\{12\})$' "$b/run.log")"
+eq "the same inputs build no tree" 0 "$(trees PYTHONHASHSEED=7)"
+eq "the log names each reused page" 2 "$(grep -c '^==> \[1.4\] diff_from_[a-z]*: reused the built page (tree [0-9a-f]\{12\})$' "$b/run.log")"
+eq "a reused page gives the same finished pages" "$first_pages" "$(pages_sum)"
+eq "an entry has only the built page and its key" "index.html key" "$(ls "$b/cache/diff_from_previous" | paste -sd' ')"
+eq "the key lists its inputs" "comparison-build|toolchain=tools|command=env offline=no ./cll_build -n -T xhtml_nochunks|CLL_BUILD_VERSION=colojban-1.4|CLL_BOOK_SOURCE_URL=https://github.com/someone/fork|CLL_OG_IMAGE_URL=" \
+  "$(grep -v '^tree=' "$b/cache/diff_from_previous/key" | paste -sd'|')"
+git clone -q "$b/src" "$b/src2"
+from="$b/src2"
+eq "another checkout of the same commit builds no tree" 0 "$(trees)"
+
+# Each real input builds again.
+chapter "$b/src2" "The newer text."
+eq "a changed chapter builds each tree" 2 "$(trees)"
+git -C "$b/src2" checkout -q -- .
+from="$b/src"
+reset_cache
+eq "a changed old side builds its tree" 1 "$(trees CLL11_SOURCE="$older")"
+for file in docbook-diff.xsl docbook-diff-style.xsl; do
+  reset_cache; echo '<!-- changed -->' >> "$b/tools/$file"
+  eq "a changed $file builds each tree" 2 "$(trees)"
+done
+for change in CLL_TOOLCHAIN=other CLL_BOOK_SOURCE_URL=https://example.org/book; do
+  reset_cache
+  eq "a changed ${change%%=*} builds each tree" 2 "$(trees "$change")"
+done
+reset_cache
+eq "a changed CLL_BUILD_VERSION builds each tree" 2 "$(trees CLL_BUILD_VERSION=other BS_EXPECT_VERSION=other)"
+reset_cache
+sed -i "s/^def serialize(root):/&\n    root.set('role', 'probe')/" "$b/tools/docbook-diff.py"
+eq "a changed annotation builds each tree" 2 "$(trees)"
+
+# The finish step runs each time, so its changes need no build.
+reset_cache; label=v1.2
+sed -i 's/<strong>Changes from/<strong>All changes from/' "$b/tools/docbook-diff.py"
+eq "a changed label and banner build no tree" 0 "$(trees)"
+eq "a changed label and banner reach the pages" "1 1" \
+  "$(grep -c '<strong>All changes from v1.2 to 1.4.</strong>' "$b/out/1.4/diff_from_previous/difference.html") $(grep -c '<strong>All changes from CLL 1.1 (the official book) to 1.4.</strong>' "$b/out/1.4/diff_from_official/difference_prefixed.html")"
+# A build of the book leaves files in the tree that are not tracked.
+reset_cache
+mkdir -p "$b/src/fontconfig"; echo left > "$b/src/fontconfig/left"; echo left > "$b/src/scripts/chapter-list"
+sed 's/c1/c9/g' "$b/src/chapters/01.xml" > "$b/src/chapters/99.xml"
+eq "untracked files in the source tree build no tree" 0 "$(trees)"
+src_git clean -qfd
+# A stopped copy or build leaves no key.
+reset_cache; rm "$b/cache/diff_from_official/key"
+eq "an entry without a key is built again" 1 "$(trees)"
+
+# The cache of the book files. Each case prints the targets that it built.
+"$here/safe-rm-tree.sh" --root "$b" "$b/cache" "$b/cache.saved"
+book() { # <formats> [VAR=value]...
+  local formats="$1"; shift
+  cache_run BOOK_ONLY=1 FORMATS="$formats" "$@"; paste -sd' ' "$b/log"
+}
+from="$b/src2"; label=v1.3
+eq "the first run builds the book files" "xhtml_sections xhtml_nochunks epub pdf" "$(book html,epub,pdf)"
+cp -r "$b/cache" "$b/cache.saved"
+book_sum() { ( cd "$b/out/1.4" && find . -type f | sort | xargs sha256sum | sha256sum ); }
+first_book="$(book_sum)"
+eq "the same inputs build no book file" "" "$(book html,epub,pdf)"
+eq "reused book files are the built ones" "$first_book" "$(book_sum)"
+eq "BOOK_ONLY makes no comparison" "" "$(cd "$b/out/1.4" && find . -name 'diff_from_*')"
+reset_cache
+eq "another format list builds the book files" "xhtml_sections xhtml_nochunks epub" "$(book html,epub)"
+reset_cache
+sed -i 's/|epub|java/|other_epub|java/' "$b/tools/site-versions.sh"
+eq "another registry target builds the book files" "xhtml_sections xhtml_nochunks other_epub pdf" "$(book html,epub,pdf)"
+reset_cache; echo '# changed' >> "$b/tools/build-book.sh"
+eq "a changed build-book.sh builds the book files" "xhtml_sections xhtml_nochunks epub pdf" "$(book html,epub,pdf)"
+for change in CLL_TOOLCHAIN=other CLL_BOOK_TOOLCHAIN=other CLL_BOOK_SOURCE_URL=https://example.org/book; do
+  reset_cache
+  eq "a changed ${change%%=*} builds the book files" "xhtml_sections xhtml_nochunks epub pdf" "$(book html,epub,pdf "$change")"
+done
+reset_cache; rm "$b/cache/book/files/cll.epub"
+eq "an entry without one of its files is built again" "xhtml_sections xhtml_nochunks epub pdf" "$(book html,epub,pdf)"
+reset_cache
+chapter "$b/src2" "A new commit."
+git -C "$b/src2" -c user.name=test -c user.email=test@example.org commit -qam newer
+eq "a new commit builds the book files" "xhtml_sections xhtml_nochunks epub pdf" "$(book html,epub,pdf)"
+git -C "$b/src2" reset -q --hard HEAD~1
+# A change to the comparison code or to the version policy builds nothing.
+reset_cache
+trees >/dev/null
+sed -i 's/^make_diff() {/&\n  : changed/' "$b/tools/build-site.sh"
+sed -i "s/printf 'cabjbo/printf 'changed/" "$b/tools/site-versions.sh"
+echo '# changed' >> "$b/tools/docbook-diff.py"
+eq "three tools changed" 3 "$(diff -rq "$b/tools" "$b/tools.saved" | wc -l)"
+eq "changes to make_diff, the version prefix and docbook-diff.py build no book file" "" "$(book html,epub,pdf)"
+eq "changes to make_diff, the version prefix and docbook-diff.py build no tree" 0 "$(trees)"
+"$here/safe-rm-tree.sh" --root "$b" "$b/tools"; cp -r "$b/tools.saved" "$b/tools"
+
+# The key of the book files covers build-book.sh and these inputs of it.
+# The script changes into the source tree first, so a script without
+# $tools/ in its name is part of the version's commit.
+book_code="$(grep -v '^ *#' "$here/build-book.sh")"
+key_hint="add the input to book_key in build-site.sh, then extend this list"
+eq "build-book.sh uses only helpers that the key covers ($key_hint)" \
+  "site_format_field site_format_file site_formats site_has_format site_toolchains" \
+  "$(grep -oiE '\bsite_[a-z_]+' <<< "$book_code" | sort -u | paste -sd' ')"
+eq "build-book.sh runs only scripts that the key covers ($key_hint)" "safe-rm-tree.sh site-versions.sh" \
+  "$(grep -oE '\$\{?tools\}?/[^" ]+' <<< "$book_code" | sed 's|.*/||' | sort -u | paste -sd' ')"
+
+# A future non-PDF format needs one registry entry, with no new dispatch
+# or asset-name cases.
 python3 - "$b/tools/site-versions.sh" "$b/src/cll_build" <<'EOF'
 from pathlib import Path
 import sys
@@ -1928,19 +2057,15 @@ EOF
 : > "$b/log"
 bs text
 eq "new non-PDF format uses generic dispatch" text "$(cat "$b/log")"
-eq "new non-PDF format gets a landing link" 1 "$(grep -c 'href="cll.txt">Download text' "$b/out/1.4-rc1/index.html")"
 eq "new non-PDF registry entry also controls cleanup" yes \
   "$(bash -c '. "$1"; site_is_format_file cll.txt && echo yes || echo no' _ "$b/tools/site-versions.sh")"
 # A PDF-only version needs no comparison commits.
-echo -e '#!/bin/bash\nexit 1' > "$b/bin/git"
 : > "$b/log"
-bs pdf-weasyprint
+CLL11_SOURCE=0000000000000000000000000000000000000000 bs pdf-weasyprint
 eq "PDF-only needs no git comparison commits" $'install-weasyprint\npdf_weasyprint' "$(cat "$b/log")"
-fails_with "HTML requires its comparison commit" bs html
+CLL11_SOURCE=0000000000000000000000000000000000000000 fails_with "HTML requires its comparison commit" bs html
 
 # A version whose Makefile names the xhtml5 base selects the other driver.
-# Restore the stub git first: the PDF-only case above replaced it with a failure.
-echo -e '#!/bin/bash\nexit 0' > "$b/bin/git"
 echo 'xhtml_nochunks: xsl_file = $(xsl_base)/xhtml5/docbook.xsl' > "$b/src/scripts/Makefile"
 : > "$b/log"
 bs html

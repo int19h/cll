@@ -28,11 +28,40 @@ expected.each do |name, permissions|
     end
   end
 end
-# The cache key in scripts/build-versions.sh carries a toolchain field so a
-# toolchain change invalidates cached archives (issue #312). It must match
-# the runners that produce the archives.
-toolchain = File.read(File.expand_path('../scripts/build-versions.sh', __dir__))[/^toolchain="(ubuntu-\d+\.\d+)"$/, 1]
+# The cache keys (scripts/build-versions.sh) name the Ubuntu release and the
+# pinned tools, so a change of either rebuilds what it affects (issues #312
+# and #612). They must match the workflow that produces the cached files.
+build_versions = File.read(File.expand_path('../scripts/build-versions.sh', __dir__))
+toolchain = build_versions[/^toolchain="(ubuntu-\d+\.\d+)"$/, 1]
 errors << 'build-versions.sh must pin a toolchain="ubuntu-NN.NN" cache field.' if toolchain.nil?
+
+def pin_errors(workflow, build_versions)
+  steps = workflow.fetch('jobs').fetch('build').fetch('steps')
+  scripts = steps.map { |step| step['run'].to_s.lines.map { |line| line.sub(/(^|\s)#.*$/, '') }.join }.join("\n")
+  gems = scripts.scan(/\bgem install\b(.*)/).flat_map { |line| line.first.split.reject { |word| word.start_with?('-') } }
+  npm = scripts.scan(/\bnpm install -g\b(.*)/).flat_map { |line| line.first.split }
+  node = steps.filter_map { |step| (step['with'] || {})['node-version'] }.uniq.map { |version| "node:#{version}" }
+  { 'toolchain_pins' => gems + npm + node,
+    'book_pins' => scripts.scan(/\bprince_[\w.-]+\.deb\b/).uniq }.filter_map do |name, pins|
+    recorded = build_versions[/^#{name}="(.*)"$/, 1]
+    next if recorded == pins.join(' ')
+
+    "#{name} in build-versions.sh is #{recorded.inspect}, but pages.yml installs #{pins.join(' ').inspect}. Change them together."
+  end
+end
+found_pins = pin_errors(workflow, build_versions)
+errors.concat(found_pins)
+if found_pins.empty?
+  # Each changed pin must fail the rule.
+  [['nokogiri:1.18.8', 'nokogiri:1.18.9'], ['htmlentities:4.3.4', 'htmlentities:4.3.4 rake:13.0.0'],
+   ['regenerator@0.14.12', 'regenerator@0.14.13'], ["node-version: '24.22.1'", "node-version: '24.23.0'"],
+   ['prince_16.2-1_', 'prince_16.3-1_']].each do |old, new|
+    # The second pass changes only the last place that has the pin.
+    [text.gsub(old, new), text.reverse.sub(old.reverse, new.reverse).reverse].each do |changed|
+      errors << "The pin rule misses the change from #{old} to #{new}." if changed == text || pin_errors(YAML.safe_load(changed), build_versions).empty?
+    end
+  end
+end
 markdown_path = File.expand_path('../.github/workflows/markdown-edition.yml', __dir__)
 {
   'pages.yml' => path,
@@ -227,4 +256,4 @@ unless publish.fetch('steps', []).any? { |step| step['run'].to_s.include?('bash 
 end
 
 abort errors.join("\n") unless errors.empty?
-puts 'Pages workflow: direct actions are pinned, each job has its required permissions, runners match the cache toolchain, Prince is hash-checked, and the deploy runs only pages code, with the pages copy of the width checker. Markdown edition workflow: pinned, contents: write only, one run at a time.'
+puts 'Pages workflow: direct actions are pinned, each job has its required permissions, runners and tool pins match the cache keys, Prince is hash-checked, and the deploy runs only pages code, with the pages copy of the width checker. Markdown edition workflow: pinned, contents: write only, one run at a time.'

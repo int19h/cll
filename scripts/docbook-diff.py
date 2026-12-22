@@ -96,6 +96,20 @@ CELL = {'td', 'th', 'entry'}
 # Elements whose subtree is foreign (non-DocBook) markup, even when unprefixed:
 # no DocBook markup (<phrase>, <anchor>, revisionflag) may ever go inside them.
 FOREIGN_ROOTS = {'mmlmath', 'mmlinlinemath', 'math', 'svg'}
+# MathML elements (issue #608). Several of them (msub, msup, msubsup,
+# mfrac, mroot, munder, mover, munderover) must keep an exact number of
+# children, so a change inside one may never be marked in place: the
+# smallest whole formula part that can carry the mark is the outermost
+# MathML element, marked as a whole. MathML is foreign wherever it
+# appears, in any namespace or with none, wrapped in a DocBook formula
+# element or bare. (DocBook <annotation> is not MathML and stays out.)
+MATHML = {'math', 'mrow', 'mi', 'mn', 'mo', 'mtext', 'mspace', 'msub',
+          'msup', 'msubsup', 'munder', 'mover', 'munderover', 'mfrac',
+          'msqrt', 'mroot', 'mstyle', 'merror', 'mphantom', 'mpadded',
+          'mfenced', 'menclose', 'mtable', 'mtr', 'mtd', 'mlabeledtr',
+          'mmultiscripts', 'mprescripts', 'none', 'mglyph', 'maction',
+          'mlongdiv', 'msgroup', 'msrow', 'mscarriers', 'msline', 'mstack',
+          'maligngroup', 'malignmark'}
 # Inline DocBook elements whose DTD content model allows #PCDATA but forbids
 # <phrase> as a child, while <phrase> allows them as a child.
 NO_PHRASE_ATOMS = {'computeroutput', 'userinput', 'date', 'nonterminal'}
@@ -215,7 +229,14 @@ def is_foreign(el):
     ns = el_ns(el)
     if ns is not None and ns != DOCBOOK_NS:
         return True
-    return local(el.tag) in FOREIGN_ROOTS
+    if local(el.tag) in FOREIGN_ROOTS:
+        return True
+    # Bare MathML (no DocBook formula wrapper) is still foreign: never
+    # descend into it to place a mark (#608). These names never occur as
+    # DocBook elements, in any namespace; unprefixed MathML in a chapter
+    # inherits the chapter's default namespace, so the name is the only
+    # reliable sign. (DocBook <annotation> is not MathML and stays out.)
+    return local(el.tag) in MATHML
 
 
 def contains_foreign(el):
@@ -2002,12 +2023,20 @@ class Differ:
                 self.last_new_gloss[lojban] = row
         deleted_files = []
         todo = []
+        own_todo = []
 
         def walk(O, is_root):
             c = so.get(O)
             if not c:
                 return
             if any(c.get(s) for s in SURV):
+                # The element's own block may still be deleted even though
+                # a nested block survives: its own inline content (text,
+                # inline atoms, and the tails of nested blocks) is not
+                # covered by descending, so queue it separately (#606).
+                own = so.own.get(O)
+                if own is not None and own.status == 'del' and not is_root:
+                    own_todo.append(O)
                 for ch in O:
                     if is_el(ch):
                         walk(ch, False)
@@ -2026,7 +2055,108 @@ class Differ:
                 self.count('unplaced')
             elif O in self.old.row_keys and len(nodes) == 1 and local(nodes[0].tag) == 'jbo':
                 self.deleted_lojban_rows[O] = nodes[0]
+        for O in own_todo:
+            cp = self.own_deleted_copy(O)
+            if cp is None:
+                continue
+            if not self.place(O, [cp]) and not self.place_before_survivor(O, cp):
+                self.unplaced.append(O)
+                self.count('unplaced')
         return deleted_files
+
+    def place_before_survivor(self, O, cp):
+        """Place an own-deletion copy just before the new element that
+        holds its first surviving nested block, in the counterpart of
+        O's old parent. Used when sibling-based placement has no anchor,
+        as for a deleted table row whose cell text survives in the new
+        row (#606)."""
+        P = self.old.parent.get(O)
+        if P is None:
+            return False
+        survivors = [b for b in self.so.blocks_under(O) if b.status in SURV]
+        if not survivors:
+            return False
+        N = survivors[0].partner.el
+        chain = []
+        el = N
+        while el is not None and local(el.tag) != local(P.tag):
+            chain.append(el)
+            el = self.parent_of.get(el)
+        if el is None or not chain:
+            return False
+        anchor = self._anchor_before(chain[-1])
+        par = self.parent_of.get(anchor)
+        if par is None or par is not el:
+            anchor = chain[-1]
+            par = el
+        cp.tail = '\n'
+        par.insert(list(par).index(anchor), cp)
+        self.parent_of[cp] = par
+        for p in cp.iter():
+            for ch in p:
+                self.parent_of.setdefault(ch, p)
+        return True
+
+    def own_deleted_copy(self, O):
+        """A deleted copy of O holding only O's own inline content.
+
+        Nested blocks keep their own alignment and are placed (or kept)
+        separately, so their subtrees are pruned; their tails are O's own
+        text and stay. Returns None when no own content remains.
+        """
+        cp = self.sanitize(O)
+
+        def prune(el):
+            last = None
+            for ch in list(el):
+                if not is_el(ch):
+                    continue
+                t = local(ch.tag)
+                if t in BLOCK or (t == 'informalequation' and contains_foreign(ch)):
+                    tail = ch.tail
+                    el.remove(ch)
+                    if tail:
+                        if last is None:
+                            el.text = (el.text or '') + tail
+                        else:
+                            last.tail = (last.tail or '') + tail
+                    continue
+                if not is_foreign(ch):
+                    prune(ch)
+                last = ch
+        prune(cp)
+
+        def cleanup(el):
+            # Pruning can leave a container with nothing in it (a list
+            # whose items are nested blocks, say), which the DTD does
+            # not allow. Drop such containers; table cells stay, since
+            # a row needs its cells, and foreign subtrees stay intact.
+            last = None
+            for ch in list(el):
+                if not is_el(ch):
+                    continue
+                if is_foreign(ch):
+                    last = ch
+                    continue
+                cleanup(ch)
+                if local(ch.tag) in CELL or len(ch) or (ch.text or '').strip():
+                    last = ch
+                    continue
+                tail = ch.tail
+                el.remove(ch)
+                if tail:
+                    if last is None:
+                        el.text = (el.text or '') + tail
+                    else:
+                        last.tail = (last.tail or '') + tail
+        cleanup(cp)
+        if not (cp.text or '').strip() and not len(cp) and \
+                not any((c.tail or '').strip() for c in cp):
+            return None
+        cp.tail = None
+        cp = self.mark_deleted_copy(cp, O)
+        self.count('deleted_elements')
+        return cp
 
     def old_file_of(self, root):
         for name, r in self.old.files:

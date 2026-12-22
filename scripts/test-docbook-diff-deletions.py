@@ -71,6 +71,96 @@ class DeletionTests(unittest.TestCase):
                             + '</para></blockquote>', '<para>' + KEEP + '</para>',
                             [KEEP, DELETED])
 
+    def test_removed_own_text_with_surviving_nested_comment(self):
+        # Issue #606: the old natlang is removed and the new one inserted,
+        # but the nested comment stays. The old natlang's own formula must
+        # still appear, marked as removed; the comment must appear once,
+        # unmarked.
+        old = ('<example xml:id="e1"><title>Ex</title><interlinear-gloss>'
+               '<jbo>ci\'i no</jbo><natlang>infinity zero</natlang>'
+               '<natlang><dbinlinemath>ALEF<subscript>0</subscript></dbinlinemath> '
+               '<comment>(a transfinite cardinal)</comment></natlang>'
+               '</interlinear-gloss></example>')
+        new = ('<example xml:id="e1"><title>Ex</title><interlinear-gloss>'
+               '<jbo>ci\'i no</jbo><natlang>infinity zero</natlang>'
+               '<natlang><mmlinlinemath><msub><mi>ALEF</mi><mn>0</mn></msub></mmlinlinemath> '
+               '<comment>(a transfinite cardinal)</comment></natlang>'
+               '</interlinear-gloss></example>')
+        result, output = self.compare(old, new)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        root = ET.fromstring(output)
+        deleted = [el for el in root.iter() if el.get('revisionflag') == 'deleted']
+        self.assertTrue(any(el.find('.//dbinlinemath') is not None for el in deleted),
+                        output)
+        added = [el for el in root.iter() if el.get('revisionflag') == 'added']
+        self.assertTrue(any(el.find('.//msub') is not None for el in added), output)
+        text = ''.join(root.itertext())
+        self.assertEqual(text.count('(a transfinite cardinal)'), 1, output)
+        for el in root.iter():
+            if el.get('revisionflag') in ('deleted', 'added'):
+                self.assertNotIn('(a transfinite cardinal)', ''.join(el.itertext()),
+                                 output)
+        order = [text.index('ALEF'), text.index('(a transfinite cardinal)')]
+        self.assertEqual(order, sorted(order), output)
+
+    def test_removed_own_text_around_surviving_nested_block(self):
+        # Own text on both sides of a nested block that stays: both sides
+        # are removed text and must appear marked as removed, once.
+        old = ('<para>KEEP SENTENCE HERE.</para>'
+               '<natlang>BEFOREDEL <comment>SHAREDNOTE</comment> AFTERDEL</natlang>')
+        new = ('<para>KEEP SENTENCE HERE.</para>'
+               '<natlang>REPLACEMENT <comment>SHAREDNOTE</comment></natlang>')
+        result, output = self.compare(old, new)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        root = ET.fromstring(output)
+        deleted_text = ' '.join(''.join(el.itertext()) for el in root.iter()
+                                if el.get('revisionflag') == 'deleted')
+        self.assertIn('BEFOREDEL', deleted_text, output)
+        self.assertIn('AFTERDEL', deleted_text, output)
+        text = ''.join(root.itertext())
+        self.assertEqual(text.count('SHAREDNOTE'), 1, output)
+        self.assertEqual(text.count('BEFOREDEL'), 1, output)
+        self.assertEqual(text.count('AFTERDEL'), 1, output)
+
+    def test_removed_row_own_text_with_surviving_cell(self):
+        # A removed table row whose cell text survives in the new row:
+        # the row's own removed text must appear as a deleted row, and
+        # the surviving cell text must not be duplicated in it.
+        old = ('<informaltable><tr><td><valsi>OLDVALSI</valsi></td>'
+               '<td><para>SHAREDCELL</para></td></tr></informaltable>'
+               '<para>NEWVALSI</para>')
+        new = ('<informaltable><tr><td><valsi>NEWVALSI</valsi></td>'
+               '<td><para>SHAREDCELL</para></td></tr></informaltable>')
+        result, output = self.compare(old, new)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        root = ET.fromstring(output)
+        deleted_text = ' '.join(''.join(el.itertext()) for el in root.iter()
+                                if el.get('revisionflag') == 'deleted')
+        self.assertIn('OLDVALSI', deleted_text, output)
+        text = ''.join(root.itertext())
+        self.assertEqual(text.count('SHAREDCELL'), 1, output)
+
+    def test_removed_own_text_leaves_no_empty_container(self):
+        # The removed para's own text surrounded a list whose item
+        # stays: the copy must show the text, must not duplicate the
+        # item, and must not leave an empty list behind (#606).
+        old = ('<para>OLD INTRO WORDS <simplelist><member>SURVIVING MEMBER</member>'
+               '</simplelist> OLD TAIL.</para><para>KEEP SENTENCE HERE.</para>')
+        new = ('<para>NEW INTRO WORDS <simplelist><member>SURVIVING MEMBER</member>'
+               '</simplelist></para><para>KEEP SENTENCE HERE.</para>')
+        result, output = self.compare(old, new)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        root = ET.fromstring(output)
+        for el in root.iter():
+            if isinstance(el.tag, str) and el.tag == 'simplelist':
+                self.assertTrue(len(el), 'empty simplelist in output:\n' + output)
+        deleted_text = ' '.join(''.join(el.itertext()) for el in root.iter()
+                                if el.get('revisionflag') == 'deleted')
+        self.assertIn('OLD INTRO WORDS', deleted_text, output)
+        self.assertIn('OLD TAIL.', deleted_text, output)
+        self.assertEqual(''.join(root.itertext()).count('SURVIVING MEMBER'), 1,
+                         output)
+
     def test_unplaceable_structure_fails_before_writes(self):
         result, output = self.compare(
             '<informaltable><tbody><tr><td>' + KEEP + '</td></tr>'

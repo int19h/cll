@@ -1256,7 +1256,7 @@ for form in ("xhtml_section_chunks", "xhtml_no_chunks"):
     (folder / "sw.js").write_text(out, encoding="utf-8")
 PY
 sw_before="$(sha256sum "$swstub/1.5.0/xhtml_section_chunks/sw.js" "$swstub/1.5.0/xhtml_no_chunks/sw.js")"
-env OG_IMAGE_URL= gen_index "$swstub" >/dev/null
+OG_IMAGE_URL= gen_index "$swstub" >/dev/null
 eq "sw.js is unchanged when the preview is off" "$sw_before" \
   "$(sha256sum "$swstub/1.5.0/xhtml_section_chunks/sw.js" "$swstub/1.5.0/xhtml_no_chunks/sw.js")"
 gen_index "$swstub" >/dev/null

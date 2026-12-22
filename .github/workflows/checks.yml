@@ -532,6 +532,8 @@ jobs:
           scripts/check-whole-book-validation.sh
       - name: GFM converter fixtures
         run: ruby scripts/test_docbook_to_gfm.rb
+      - name: Removed legacy math in comparisons
+        run: python3 scripts/test-diff-legacy-math.py
       - name: Build and check the GFM edition
         run: bash scripts/build-gfm.sh --validated build/whole-book-validation
       - name: Zbalermorna and GFM checker fixtures

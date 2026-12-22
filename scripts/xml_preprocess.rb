@@ -27,6 +27,15 @@ def raw_xml(node_or_set)
   node_or_set.to_xml(save_with: AS_XML)
 end
 
+# True when a node is removed text on a comparison page: the node itself
+# or an ancestor carries revisionflag="deleted". Legacy markup that only
+# older editions use (dbmath, dbinlinemath) is accepted only there; see
+# the Math section below.
+def in_deleted_text?(node)
+  node['revisionflag'] == 'deleted' ||
+    node.ancestors.any? { |ancestor| ancestor.element? && ancestor['revisionflag'] == 'deleted' }
+end
+
 # Add index information ; put the index entry element as the first
 # child of this node
 def indexify!( node:, indextype:, role: nil )
@@ -199,11 +208,11 @@ end
 #       
 #     </interlinear-gloss>
 $document.css('interlinear-gloss').each do |node|
-  unless (node.css('jbo').length > 0 or node.css('jbophrase').length > 0) and (node.css('natlang').length > 0 or node.css('gloss').length > 0 or node.css('mmlmath').length > 0)
+  unless (node.css('jbo').length > 0 or node.css('jbophrase').length > 0) and (node.css('natlang').length > 0 or node.css('gloss').length > 0 or node.css('dbmath').length > 0 or node.css('mmlmath').length > 0)
     abort "Found a bad interlinear-gloss element; it must have one jbo or jbophrase sub-element and at least one gloss, natlang, or mmlmath sub-element.  Context: #{node.to_xml}"
   end
 
-  handle_children( node: node, allowed_children_names: [ 'jbo', 'jbophrase', 'gloss', 'mmlmath', 'natlang', 'para' ] ) do |child|
+  handle_children( node: node, allowed_children_names: [ 'jbo', 'jbophrase', 'gloss', 'dbmath', 'mmlmath', 'natlang', 'para' ] ) do |child|
     if child.name == 'jbo' or child.name == 'gloss'
       # A line that starts with "…" continues the line before it.
       # table_row_by_words deletes the "…", so mark the row first. The
@@ -212,6 +221,12 @@ $document.css('interlinear-gloss').each do |node|
       continued = child.text.lstrip.start_with?('…')
       row = table_row_by_words child
       row['class'] = "#{row['class']} continuation" if continued
+    elsif child.name == 'dbmath'
+      # Legacy plain-text formula from an older edition; only removed
+      # text on a comparison page may hold one (see the Math section).
+      abort "Found dbmath outside removed text in an interlinear-gloss.  Context: #{node.to_xml}" unless in_deleted_text?(child)
+
+      child.replace("<tr class='informalequation'><td colspan='0'>#{raw_xml(child)}</td></tr>")
     elsif child.name == 'mmlmath'
       child.replace("<tr class='informalequation'><td colspan='0'>#{raw_xml(child)}</td></tr>" )
     else
@@ -275,6 +290,27 @@ end
 
 
 # Math
+# Older editions wrote formulas as plain text in dbmath and dbinlinemath.
+# The chapters use MathML instead, so these elements survive only inside
+# removed text (revisionflag="deleted") that a comparison page renders.
+# They render as the plain text they always were; the revision flag on
+# the converted node marks them as removed. Outside removed text they
+# stay an error. The GFM, Typst and ConTeXt converters never see them:
+# they do not render comparisons.
+$document.css('dbinlinemath').each do |node|
+  abort "Found dbinlinemath outside removed text.  Context: #{node.to_xml}" unless in_deleted_text?(node)
+
+  convert!(node: node, newname: 'mathphrase')
+  node.replace("<inlineequation role='dbinlinemath'>#{raw_xml(node)}</inlineequation>")
+end
+
+$document.css('dbmath').each do |node|
+  abort "Found dbmath outside removed text.  Context: #{node.to_xml}" unless in_deleted_text?(node)
+
+  convert!(node: node, newname: 'mathphrase')
+  node.replace("<informalequation role='dbmath'>#{raw_xml(node)}</informalequation>")
+end
+
 $document.css('mmlinlinemath').each do |node|
   children = raw_xml(node.children)
   convert!(node: node, newname: 'inlineequation')

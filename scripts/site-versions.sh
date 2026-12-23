@@ -36,7 +36,7 @@
 # Add a format here. Fields: name | release file | link label | build
 # target (or container launcher) | toolchain. {version} is substituted.
 # Existing native targets use cll_build. A new toolchain also needs its
-# installer in build-site.sh and its runner dependencies in pages.yml.
+# installer in build-book.sh and its runner dependencies in pages.yml.
 SITE_FORMAT_REGISTRY=(
   'html|cll-{version}-html.tar.gz|Read online|xhtml_sections xhtml_nochunks|base'
   'epub|cll.epub|Download ePub|epub|java'
@@ -212,34 +212,6 @@ site_download_files() { # <formats> <version>
   return 0
 }
 
-# The label of a format on a landing page.
-site_download_label() { site_format_field "$1" 3; }
-
-# Print links only for the formats present on disk. Both landing pages
-# use this function. The prefix is relative to the page being written.
-# The book links name index.html, not the folder: the landing page of a
-# version is also the start page of its release archive, and a browser
-# that opens the archive from disk shows a folder link as a file listing
-# (issue #489). The web server gives the same page for both forms.
-site_format_links() { # <version-dir> <version> <URL-prefix>
-  local f file label
-  if [ -s "$1/xhtml_section_chunks/index.html" ]; then
-    printf '<a href="%sxhtml_section_chunks/index.html">Read online (section by section)</a> ' "$3"
-  fi
-  if [ -s "$1/xhtml_no_chunks/index.html" ]; then
-    printf '<a href="%sxhtml_no_chunks/index.html">Read online (single page)</a> ' "$3"
-  fi
-  for f in "${SITE_FORMATS[@]}"; do
-    [ "$f" != html ] || continue
-    file="$(site_format_file "$f" "$2")"
-    label="$(site_download_label "$f")"
-    if [ -s "$1/$file" ]; then
-      printf '<a href="%s%s">%s</a> ' "$3" "$file" "$label"
-    fi
-  done
-  return 0
-}
-
 SITE_VERSION_RE='^[0-9]+(\.[0-9]+)*(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
 
 site_is_version() { # <string>
@@ -248,14 +220,6 @@ site_is_version() { # <string>
 
 site_is_prerelease() { # <version>
   [[ "$1" == *-* ]]
-}
-
-# A human name for a prerelease suffix: "release candidate" for -rcN.
-site_prerelease_label() { # <version>
-  case "${1#*-}" in
-    rc*) echo "release candidate" ;;
-    *)   echo "prerelease" ;;
-  esac
 }
 
 # Sort version numbers, one per line, oldest first. GNU sort -V sorts "~"

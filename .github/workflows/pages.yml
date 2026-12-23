@@ -5,9 +5,10 @@ name: pages
 # The site is multi-version: pages/versions.tsv maps each published
 # version to the git ref that holds its content, and every listed version
 # is built from its ref, or, once published, served from the book files of
-# its release with freshly built diffs. Each result is cached as
-# cll-<version>-html.tar.gz in the site-build-cache draft release, and later
-# runs restore it from there (issue #128, scripts/build-versions.sh).
+# its release with freshly made diffs (issue #128). The output of the
+# expensive steps is cached in the site-build-cache draft release (issue
+# #612, scripts/build-versions.sh). A changed pin of a gem, npm, Node or
+# Prince below also changes in that script, and rebuilds what it affects.
 # The three visual diffs of each version are computed on the DocBook
 # sources (scripts/docbook-diff.py, issue #127) against the sources of the
 # official CLL 1.1, of UnCLL 1.2.16 (baseline/uncll-1.2.16), and of the
@@ -25,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       force_rebuild:
-        description: Ignore the build cache (unpublished versions rebuild from source, published versions rebuild their diffs; published releases never change)
+        description: Empty the build cache first (unpublished versions rebuild from source, published versions rebuild their diffs; published releases never change). If the run stops and its log says "emptied site-build-cache", start a new run without this option to finish it; if it stopped before that, use the option again.
         type: boolean
         default: false
   push:
@@ -153,10 +154,11 @@ jobs:
           CLL_WIDTH_CHECKER: ${{ github.workspace }}/tests/browser-page-width.cjs
           PLAYWRIGHT_CORE: ${{ runner.temp }}/cll-width/node_modules/playwright-core
         # A published version serves the book files of its release and
-        # rebuilds only its diffs; other versions build from source. Each
-        # result is cached in the site-build-cache draft release and restored
-        # when it still matches. Draft releases get the files of the
-        # version's formats; published releases never change (issue #128).
+        # makes only its diffs again; other versions build from source. The
+        # site-build-cache draft release keeps the output of the expensive
+        # steps, and a step runs again only when its input changes. Draft
+        # releases get the files of the version's formats; published
+        # releases never change (issue #128).
         # See scripts/build-versions.sh.
         # The site folders live under build/: the guarded delete helper
         # (scripts/safe-rm-tree.sh) only accepts a delete root inside a

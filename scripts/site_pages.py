@@ -705,12 +705,11 @@ def archive_size(folder: Path, name: str, file: str, releases: list) -> int:
                           build_info.read_text(encoding="utf-8", errors="replace"), re.MULTILINE)
         if found and int(found[1]) > 0:
             return int(found[1])
-    for tag in (f"v{name}", "site-build-cache"):
-        for release in releases:
-            if release.get("tag_name") == tag:
-                for asset in release.get("assets") or []:
-                    if asset.get("name") == file and asset.get("size"):
-                        return asset["size"]
+    for release in releases:
+        if release.get("tag_name") == f"v{name}":
+            for asset in release.get("assets") or []:
+                if asset.get("name") == file and asset.get("size"):
+                    return asset["size"]
     return 0
 
 

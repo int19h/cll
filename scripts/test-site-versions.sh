@@ -3,8 +3,8 @@
 # Tests of the site scripts that need Nokogiri and no GitHub access:
 # the formats and versions helpers (site-versions.sh), the version order,
 # the previous-final-release choice, the release files of
-# build-versions.sh (with stub gh, git and build-site.sh), and the landing
-# page of gen-site-index.sh.
+# build-versions.sh (with stub gh, git and build-site.sh), the pages of
+# gen-site-index.sh, and the archive page of gen-version-page.sh.
 #
 #   scripts/test-site-versions.sh
 set -euo pipefail
@@ -33,7 +33,8 @@ expected = {
   ['property', 'og:site_name'] => 'The Contemporary Lojban Language',
   ['property', 'og:type'] => 'website',
   ['name', 'twitter:card'] => 'summary',
-  ['name', 'theme-color'] => '#1f5f5b'
+  ['name', 'theme-color', '(prefers-color-scheme: light)'] => '#ffffff',
+  ['name', 'theme-color', '(prefers-color-scheme: dark)'] => '#2b2a27'
 }
 expected[['property', 'og:image']] = image unless image.empty?
 
@@ -43,7 +44,7 @@ tags = document.css('meta').flat_map do |meta|
     next unless key&.match?(/\A(?:description|og:.*|twitter:.*|theme-color)\z/)
 
     abort "Preview tag outside the parsed head: #{key}" unless meta.parent == document.at_css('head')
-    [[attribute, key], meta['content']]
+    [[attribute, key, meta['media']].compact, meta['content']]
   end
 end
 abort "Incorrect preview tags: #{tags.inspect}" unless tags.length == expected.size && tags.to_h == expected
@@ -93,6 +94,10 @@ RUBY
     echo "FAIL $1 landing preview tags"
     fails=$((fails + 1))
   fi
+}
+
+version_desc() { # <version> <offer>
+  echo "Version $1 of a new edition of The Complete Lojban Language, the reference grammar of Lojban. $2"
 }
 
 html_check_files=()
@@ -429,23 +434,19 @@ assembled="$t/assembled"
 mkdir -p "$assembled"
 cp -pr "$w/out/." "$assembled/"
 GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
-expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
-  'Read or download version 1.3.5.' 'https://o.github.io/r/social.png'
-expect_preview "$assembled/1.3.6-rc1/index.html" 'The Contemporary Lojban Language, version 1.3.6-rc1' \
-  'Read or download version 1.3.6-rc1.' 'https://o.github.io/r/social.png'
+expect_landing_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
+  "$(version_desc 1.3.5 'Read it online, or download it as a PDF or an ePub.')" 'https://o.github.io/r/social.png'
+expect_landing_preview "$assembled/1.3.6-rc1/index.html" 'The Contemporary Lojban Language, version 1.3.6-rc1' \
+  "$(version_desc 1.3.6-rc1 'Download it as a PDF.')" 'https://o.github.io/r/social.png'
 # Assembly adds only the link-preview tag to a served comparison page
 # (issue #576); the release archive keeps the cached bytes.
 eq "assembly adds only the preview tag to the cached comparison" yes \
   "$(python3 -c 'import sys; a=open(sys.argv[1],"rb").read(); w=open(sys.argv[2],"rb").read(); t=b"\n<meta property=\"og:image\" content=\"https://o.github.io/r/social.png\">\n"; print("yes" if a.count(b"og:image")==1 and a.replace(t,b"",1)==w else "no")' "$assembled/1.3.5/$comparison" "$warm/1.3.5/$comparison")"
 eq "assembly preserves the unassembled version page" yes \
   "$(cmp -s "$warm/1.3.5/index.html" "$w/out/1.3.5/index.html" && echo yes || echo no)"
-eq "assembly changes only the version page head and served navigation" yes \
-  "$(python3 -c 'import sys; a=open(sys.argv[1],"rb").read(); w=open(sys.argv[2],"rb").read(); a=b"\n".join(l for l in a.split(b"\n") if not l.startswith(b"<meta ")); a=a.replace(b"<p class=\"muted\"><a href=\"../\">All versions</a></p>\n", b"", 1); print("yes" if a==w else "no")' "$assembled/1.3.5/index.html" "$warm/1.3.5/index.html")"
-eq "served version page links to all versions relatively" 1 \
-  "$(grep -Fc '<a href="../">All versions</a>' "$assembled/1.3.5/index.html" || true)"
+served_page="$(sha256sum < "$assembled/1.3.5/index.html")"
 GITHUB_REPOSITORY=o/r bash "$here/gen-site-index.sh" "$assembled" >/dev/null
-expect_preview "$assembled/1.3.5/index.html" 'The Contemporary Lojban Language, version 1.3.5' \
-  'Read or download version 1.3.5.' 'https://o.github.io/r/social.png'
+eq "a second assembly writes the same version page" "$served_page" "$(sha256sum < "$assembled/1.3.5/index.html")"
 # Edition labels do not depend on publication tags. Reject bad metadata
 # even when a cache entry exists, before any release or cache write.
 eq "edition rows pass their exact versions to every build" \
@@ -776,8 +777,9 @@ eq "a missing tag writes no release" "" "$(cat "$w/log/gh" 2>/dev/null || true)"
 w=$main_w
 
 # --- gen-site-index.sh
-eq "landing generator and templates contain no hardcoded int19h" "0 0 0" \
-  "$(grep -c 'int19h' "$here/gen-site-index.sh" || true) $(grep -c 'int19h' "$here/../pages/index.html" || true) $(grep -c 'int19h' "$here/../pages/versions.html" || true)"
+eq "site page generators and templates contain no hardcoded int19h" "" \
+  "$(grep -l 'int19h' "$here/gen-site-index.sh" "$here/gen-version-page.sh" "$here/site-pages-lib.sh" "$here/site_pages.py" \
+    "$here/../pages/"{index.html,versions.html,site.css,version.css,theme.js,theme-head.js} || true)"
 
 landing_desc='A new edition of The Complete Lojban Language, the reference grammar of Lojban, brought up to date with the language as people speak and write it today. Read it online, or download it as a PDF or an ePub.'
 versions_desc='Every release of The Contemporary Lojban Language, with its files and its comparison pages.'
@@ -1154,10 +1156,252 @@ RUBY
 echo "ok   a lone tables ePub has no comparison, and past versions link the extra ePubs"
 expect_preview "$full/latest/index.html" 'The Contemporary Lojban Language, latest release' \
   'Read or download the latest release (1.5.0).'
-expect_preview "$full/1.5.0/index.html" 'The Contemporary Lojban Language, version 1.5.0' \
-  'Read or download version 1.5.0.'
-expect_preview "$full/1.5.0-rc1/index.html" 'The Contemporary Lojban Language, version 1.5.0-rc1' \
-  'Read or download version 1.5.0-rc1.'
+
+# --- The page of one version (issue #611)
+# A site with every row of pages/versions.tsv, so that each format list in
+# use is checked, and four drafts: one with no online book, one with ePub
+# files alone, a prerelease, and one with the online book alone. The
+# oldest folders hold an old page, as from an archive, and the others none.
+vp="$t/version-pages"
+mkdir -p "$vp/site"
+{ printf '9.0.3\tedition/9.0.3\thtml\n9.0.2-rc1\tedition/9.0.2-rc1\thtml,pdf\n'
+  printf '9.0.1\tedition/9.0.1\tepub-ruby,epub-tables\n9.0.0\tedition/9.0.0\tpdf-weasyprint\n'
+  grep -v '^#' "$here/../pages/versions.tsv"; } > "$vp/versions.tsv"
+make_version() { # <folder> <version> <formats>
+  local form comparison f
+  mkdir -p "$1"
+  if site_has_format "$3" html; then
+    for form in xhtml_section_chunks xhtml_no_chunks; do
+      mkdir -p "$1/$form/assets/fonts/linux-libertine"
+      cp "$here/../assets/fonts/linux-libertine/"LinLibertine_{R,RI,RB}.otf "$1/$form/assets/fonts/linux-libertine/"
+      printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+        | tee "$1/$form/index.html" > "$1/$form/section-copyright.html"
+    done
+    for comparison in diff_from_official diff_from_uncll diff_from_previous; do
+      mkdir -p "$1/$comparison"
+      printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>\n' \
+        | tee "$1/$comparison/difference.html" > "$1/$comparison/difference_prefixed.html"
+    done
+  fi
+  for f in $(site_download_files "$(site_pages_formats "$3")" "$2"); do truncate -s 2500000 "$1/$f"; done
+}
+while IFS=$'\t' read -r v _ f; do
+  make_version "$vp/site/$v" "$v" "$f"
+  case "$v" in 1.3.*) echo '<html><head></head><body>OLD PAGE</body></html>' > "$vp/site/$v/index.html" ;; esac
+done < <(site_rows "$vp/versions.tsv")
+printf 'archive_bytes=170000000\n' > "$vp/site/1.5.0/BUILD-INFO"
+ruby -rjson -e 'puts JSON.generate(ARGF.map { |l| v = l.split("\t").first; { tag_name: "v#{v}", draft: v.start_with?("9.") } })' \
+  "$vp/versions.tsv" > "$vp/releases.json"
+vp_index() { # <site>: generate with the fixture's rows, releases and tags
+  SITE_VERSIONS_TSV="$vp/versions.tsv" SITE_RELEASES_JSON="$vp/releases.json" SITE_GIT_DIR="$fx/tags.git" gen_index "$1" >/dev/null
+}
+vp_index "$vp/site"
+check_html "the page of every version" "$vp/site/"*/index.html
+
+# The links under "What changed", label and address together and in order:
+# each comparison, its page with text markers, and the release notes. The
+# oldest version has no previous version. Run with ruby -r.
+cat > "$vp/changes.rb" <<'RUBY'
+def expected_changes(repo, version, html, previous)
+  comparisons = []
+  if html
+    comparisons << ["Compared with version #{previous}", 'diff_from_previous'] if previous
+    comparisons << ['Compared with CLL 1.1', 'diff_from_official'] << ['Compared with unCLL 1.2.16', 'diff_from_uncll']
+  end
+  comparisons.flat_map do |label, folder|
+    [[label, "#{folder}/difference.html"], ['with text markers', "#{folder}/difference_prefixed.html"]]
+  end << ["Release notes for version #{version}", "#{repo}/releases/tag/v#{version}"]
+end
+
+def shown_changes(document)
+  document.css('.plain a').map { |a| [a.text, a['href']] }
+end
+RUBY
+
+# Every local link, picture and font of every page has its target. A link
+# to a folder needs an index.html there.
+check_local_links() { # <what> <root> <page...>
+  local what="$1" result; shift
+  if result="$(ruby -rnokogiri - "$@" <<'RUBY'
+root, *pages = ARGV
+bad = pages.flat_map do |page|
+  raw = File.read(page)
+  doc = Nokogiri::HTML5(raw)
+  refs = doc.css('[href], [src]').map { |node| node['href'] || node['src'] }
+  refs += raw.scan(/url\(["']?([^"')]+)/).flatten
+  refs.reject { |ref| ref.match?(/\A(?:[a-z][a-z0-9+.-]*:|#)/i) }.filter_map do |ref|
+    target = File.expand_path(ref.sub(/[?#].*\z/m, ''), File.dirname(page))
+    target = File.join(target, 'index.html') if ref.end_with?('/')
+    next if target.start_with?("#{File.expand_path(root)}/") && File.file?(target)
+    "#{page}: #{ref}"
+  end
+end
+puts bad
+exit bad.empty?
+RUBY
+  )"; then echo "ok   $what"; else
+    echo "FAIL $what"; echo "$result"; fails=$((fails + 1)); fi
+}
+check_local_links "every local link of the site pages has its target" "$vp/site" \
+  "$vp/site/index.html" "$vp/site/versions/index.html" "$vp/site/latest/index.html" "$vp/site/"*/index.html
+
+if ruby -rnokogiri -r"$vp/changes.rb" - "$vp" <<'RUBY'
+vp = ARGV[0]
+repo = 'https://github.com/someone/fork'
+files = {
+  'epub' => 'cll.epub', 'epub-ruby' => 'cll-ruby.epub', 'epub-tables' => 'cll-tables.epub',
+  'pdf' => 'cll.pdf', 'pdf-weasyprint' => 'cll-weasyprint.pdf'
+}
+dates = {
+  '1.5.0' => 'December 20, 2026', '1.3.7' => 'November 8, 2026', '1.3.6' => 'October 30, 2026',
+  '1.3.5' => 'September 26, 2026', '1.3.4' => 'August 31, 2026', '1.3.3' => 'August 30, 2026',
+  '1.3.2' => 'July 17, 2026'
+}
+previous = {
+  '9.0.3' => '9.0.1', '9.0.2-rc1' => '9.0.1', '9.0.1' => '9.0.0', '9.0.0' => '1.5.0', '1.5.0' => '1.3.7',
+  '1.3.7' => '1.3.6', '1.3.6' => '1.3.5', '1.3.5' => '1.3.4', '1.3.4' => '1.3.3', '1.3.3' => '1.3.2'
+}
+rows = File.readlines("#{vp}/versions.tsv", chomp: true).map { |line| line.split("\t") }
+raise 'the fixture lost its rows' if rows.length < 11
+rows.each do |version, _ref, list|
+  formats = (list || 'html,epub,pdf').split(',')
+  html = formats.include?('html')
+  number = version[/\A[\d.]+/].split('.').map(&:to_i)
+  raw = File.read("#{vp}/site/#{version}/index.html")
+  doc = Nokogiri::HTML5(raw)
+  check = lambda do |what, expected, actual|
+    raise "#{version}: #{what}: expected #{expected.inspect}, got #{actual.inspect}" unless expected == actual
+  end
+  check.call('old page', false, raw.include?('OLD PAGE'))
+  check.call('title', "The Contemporary Lojban Language, version #{version}", doc.at_css('title').text)
+  check.call('heading', "Version #{version}#{' (release candidate)' if version.include?('-rc')}", doc.at_css('h1').text)
+  check.call('book link', ['The Contemporary Lojban Language', '../'], doc.at_css('.titles .back a').then { |a| [a.text, a['href']] })
+  check.call('notice', '(not a Logical Language Group publication)', doc.at_css('.notice').text)
+  check.call('bar', [*(['Newest version', '../'] unless version == '1.5.0'), 'Past versions', '../versions/', '', "#{repo}/tree/v#{version}"],
+             doc.css('nav.bar a').flat_map { |a| [a.text, a['href']] })
+  check.call('GitHub mark', ["Source of version #{version} on GitHub"] * 2, doc.css('nav.bar a').last.then { |a| [a['title'], a['aria-label']] })
+  check.call('foot', ['../versions/', "#{repo}/tree/v#{version}", "#{repo}/issues"], doc.css('footer nav a').map { |a| a['href'] })
+  check.call('release line', [dates[version], 'What is new in this version'].compact.join(' '), doc.at_css('.release').text)
+  check.call('release link', "#{repo}/releases/tag/v#{version}", doc.at_css('.release a')['href'])
+  check.call('cover', [html ? 'a' : 'div', html ? 'xhtml_section_chunks/index.html' : nil, '../cover.png'],
+             doc.at_css('.cover').then { |c| [c.name, c['href'], c.at_css('img')['src']] })
+
+  # Exactly the formats of the version, in the buttons and in the details.
+  details = []
+  if html
+    details += ['xhtml_section_chunks/index.html', 'xhtml_no_chunks/index.html',
+                "#{repo}/releases/download/v#{version}/cll-#{version}-html.tar.gz"]
+  end
+  details += files.filter_map { |format, file| file if formats.include?(format) }
+  if formats.include?('markdown')
+    details += ["#{repo}/tree/markdown/v#{version}", "#{repo}/archive/refs/tags/markdown/v#{version}.zip"]
+  end
+  check.call('detail links', details, doc.css('.files a').map { |a| a['href'] })
+  buttons = []
+  buttons << 'xhtml_section_chunks/index.html' if html
+  buttons << "#{repo}/tree/markdown/v#{version}" if formats.include?('markdown')
+  buttons += %w[pdf epub epub-ruby].filter_map { |format| files[format] if formats.include?(format) }
+  check.call('buttons', buttons, doc.css('.tile').map { |a| a['href'] })
+  check.call('changes', expected_changes(repo, version, html, previous[version]), shown_changes(doc))
+
+  # Promises that depend on the version.
+  modern = html && (number <=> [1, 5, 0]) >= 0
+  check.call('night mode', modern, raw.include?('with a night mode and word pop-ups'))
+  check.call('theme bar', modern, raw.include?('sets the theme'))
+  check.call('offline copy', modern, raw.include?('opens with no network'))
+  size = ((number <=> [1, 3, 6]) >= 0 ? '21' : '18') if html
+  check.call('first visit', size, raw[/first visit downloads about (\d+)&nbsp;MB/, 1])
+  check.call('fonts', html ? 3 : 0, raw.scan('@font-face').length)
+
+  # Each preview tag once, in front of the inline stylesheet, for the
+  # services that read only the start of a page.
+  %w[description og:title og:description og:site_name og:type og:image twitter:card].each do |name|
+    tags = raw.enum_for(:scan, /<meta (?:name|property)="#{name}"/).map { Regexp.last_match.begin(0) }
+    check.call("#{name} count", 1, tags.length)
+    check.call("#{name} before the stylesheet", true, tags.first < raw.index('<style>'))
+  end
+end
+RUBY
+then echo "ok   each version page shows its own formats, links and promises"; else
+  echo "FAIL each version page shows its own formats, links and promises"; fails=$((fails + 1)); fi
+
+vp_title='The Contemporary Lojban Language, version'
+for case in '1.5.0|Read it online, or download it as a PDF or an ePub.' '1.3.2|Read it online, or download it as a PDF or an ePub.' \
+  '9.0.3|Read it online.' '9.0.2-rc1|Read it online, or download it as a PDF.' '9.0.1|Download it as an ePub.' '9.0.0|Download it as a PDF.'; do
+  expect_landing_preview "$vp/site/${case%%|*}/index.html" "$vp_title ${case%%|*}" "$(version_desc "${case%%|*}" "${case#*|}")"
+done
+eq "the served pages do not depend on an earlier copy" "" \
+  "$(cp -a "$vp/site" "$vp/other"
+    for v in "$vp/other/"*/; do [ ! -d "$v/xhtml_no_chunks" ] || echo '<html><head><meta property="og:image" content="x"></head></html>' > "$v/index.html"; done
+    vp_index "$vp/other"; diff -r "$vp/site" "$vp/other")"
+OG_IMAGE_URL=https://img.example.org/p.png vp_index "$vp/other"
+expect_landing_preview "$vp/other/1.3.7/index.html" "$vp_title 1.3.7" \
+  "$(version_desc 1.3.7 'Read it online, or download it as a PDF or an ePub.')" https://img.example.org/p.png
+OG_IMAGE_URL= vp_index "$vp/other"
+expect_landing_preview "$vp/other/1.3.7/index.html" "$vp_title 1.3.7" \
+  "$(version_desc 1.3.7 'Read it online, or download it as a PDF or an ePub.')" ''
+
+# The copy for the HTML archive opens from disk: every local link stays in
+# the version folder, and nothing names the deployed site.
+file_sums() { # <folder>: the files and their checksums
+  ( cd "$1" && find . -type f | sort | xargs sha256sum )
+}
+archive_page() { # <version> <formats> [previous]
+  mkdir -p "$vp/archive"
+  make_version "$vp/archive/$1" "$1" "$2"
+  file_sums "$vp/archive/$1" > "$vp/archive/$1.before"
+  env -u GITHUB_REPOSITORY -u GITHUB_SERVER_URL bash "$here/gen-version-page.sh" \
+    "$vp/archive/$1" "$1" "$2" https://git.example.org/Some/Book "${3-}" >/dev/null
+}
+archive_page 1.5.0 html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown 1.3.7
+archive_page 1.6.0-rc1 html,epub,pdf 1.5.0
+archive_page 1.6.0 pdf-weasyprint 1.5.0
+check_html "archive pages" "$vp/archive/"*/index.html
+for v in 1.5.0 1.6.0-rc1 1.6.0; do
+  check_local_links "every local link of the $v archive page stays in its folder" "$vp/archive/$v" "$vp/archive/$v/index.html"
+  eq "the $v archive page has no link out, preview tag, site address or network statement" "" \
+    "$(grep -E -o '\.\./|og:[a-z_]*|twitter:[a-z]*|github\.io|someone|social\.png|first visit|no network|html\.tar\.gz' "$vp/archive/$v/index.html" || true)"
+  eq "the $v archive command leaves every other file as it was" "$(cat "$vp/archive/$v.before")" \
+    "$(file_sums "$vp/archive/$v" | grep -v -E '  \./(index\.html|cover\.png|theme\.js)$')"
+  for f in index.html cover.png theme.js; do
+    eq "the $v archive command writes $f" yes "$([ -s "$vp/archive/$v/$f" ] && echo yes || echo no)"
+  done
+  eq "the $v archive page has no inline script and loads its theme code in the head" "theme.js head" \
+    "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("script").map { |s| "#{s["src"] || "inline"} #{s.parent.name}" }' "$vp/archive/$v/index.html")"
+  eq "the $v archive cover is the site cover" yes "$(cmp -s "$vp/archive/$v/cover.png" "$vp/site/cover.png" && echo yes || echo no)"
+done
+if ruby -rnokogiri -r"$vp/changes.rb" - "$vp/archive" <<'RUBY'
+pages = %w[1.5.0 1.6.0-rc1 1.6.0].to_h { |v| [v, Nokogiri::HTML5(File.read("#{ARGV[0]}/#{v}/index.html"))] }
+check = ->(what, expected, actual) { raise "#{what}: expected #{expected.inspect}, got #{actual.inspect}" unless expected == actual }
+repo = 'https://git.example.org/Some/Book'
+page = pages['1.5.0']
+check.call('bar', ["#{repo}/tree/v1.5.0"], page.css('nav.bar a').map { |a| a['href'] })
+check.call('foot', ["#{repo}/tree/v1.5.0", "#{repo}/issues"], page.css('footer nav a').map { |a| a['href'] })
+check.call('book title', ['The Contemporary Lojban Language', nil], page.at_css('.back').then { |b| [b.text, b.at_css('a')] })
+check.call('release line without a date', 'What is new in this version', page.at_css('.release').text)
+check.call('cover', ['Read version 1.5.0', 'cover.png'], page.at_css('a.cover').then { |c| [c['title'], c.at_css('img')['src']] })
+check.call('main button', ['Read in the browser', 'with a night mode and word pop-ups'],
+           page.at_css('.tile.first').then { |a| [a.at_css('.name').text, a.at_css('.for').text] })
+check.call('headings of the buttons', ['Read', 'Other formats'], page.css('.kicker').map(&:text))
+check.call('changes of 1.5.0', expected_changes(repo, '1.5.0', true, '1.3.7'), shown_changes(page))
+check.call('changes of 1.6.0-rc1', expected_changes(repo, '1.6.0-rc1', true, '1.5.0'), shown_changes(pages['1.6.0-rc1']))
+check.call('changes of 1.6.0', expected_changes(repo, '1.6.0', false, '1.5.0'), shown_changes(pages['1.6.0']))
+%w[1.5.0 1.6.0-rc1].each do |version|
+  check.call("reading links of #{version}", %w[xhtml_section_chunks/index.html xhtml_no_chunks/index.html],
+             pages[version].css('.files a').map { |a| a['href'] }.first(2))
+end
+check.call('prerelease heading', 'Version 1.6.0-rc1 (release candidate)', pages['1.6.0-rc1'].at_css('h1').text)
+check.call('files of a version with one PDF', ['cll-weasyprint.pdf'], pages['1.6.0'].css('.files a').map { |a| a['href'] })
+RUBY
+then echo "ok   the archive page has its own texts"; else
+  echo "FAIL the archive page has its own texts"; fails=$((fails + 1)); fi
+archive_sums="$(cat "$vp/archive/1.5.0/"{index.html,cover.png,theme.js} | sha256sum)"
+SITE_URL=https://cdn.example.org/ GITHUB_REPOSITORY=else/where OG_IMAGE_URL=https://img.example.org/p.png TZ=Asia/Tokyo \
+  bash "$here/gen-version-page.sh" "$vp/archive/1.5.0" 1.5.0 \
+    html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown https://git.example.org/Some/Book 1.3.7 >/dev/null
+eq "the archive command gives the same bytes in another environment" "$archive_sums" \
+  "$(cat "$vp/archive/1.5.0/"{index.html,cover.png,theme.js} | sha256sum)"
+fails_with "the archive command needs a repository address" bash "$here/gen-version-page.sh" "$vp/archive/1.5.0" 1.5.0 html
 
 # --- Square link preview (issue #576)
 # Every online book page of every version in the fixture has exactly one

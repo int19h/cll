@@ -5,21 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Past versions of {{TITLE}}</title>
 <meta name="description" content="{{VERSIONS_DESCRIPTION}}">
-<meta property="og:title" content="Past versions of {{TITLE}}">
-<meta property="og:description" content="{{VERSIONS_DESCRIPTION}}">
-<meta property="og:site_name" content="{{TITLE}}">
-<meta property="og:type" content="website">
-<meta property="og:image" content="{{OG_IMAGE_URL}}">
-<meta name="twitter:card" content="summary">
+{{PREVIEW_TAGS}}
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#2b2a27" media="(prefers-color-scheme: dark)">
-<script>
-// Keep the theme that the reader chose in the online book.
-try {
-  var theme = localStorage.getItem('cll-theme');
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-} catch (e) {}
-</script>
+{{THEME_HEAD}}
 <link rel="stylesheet" href="../site.css">
 </head>
 <body>

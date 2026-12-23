@@ -34,7 +34,7 @@ jobs:
         run: python3 scripts/test-build-sh.py
       - name: Check script syntax
         run: |
-          for script in scripts/derive-site-addresses.sh scripts/site-versions.sh scripts/build-versions.sh scripts/build-site.sh scripts/gen-site-index.sh scripts/test-site-versions.sh scripts/safe-rm-tree.sh scripts/build_epub.sh scripts/diff_official scripts/install-vnu.sh scripts/markdown-edition.sh scripts/test-markdown-edition.sh tests/site-index-fixtures.sh; do
+          for script in scripts/derive-site-addresses.sh scripts/site-versions.sh scripts/build-versions.sh scripts/build-site.sh scripts/gen-site-index.sh scripts/gen-version-page.sh scripts/site-pages-lib.sh scripts/test-site-versions.sh scripts/safe-rm-tree.sh scripts/build_epub.sh scripts/diff_official scripts/install-vnu.sh scripts/markdown-edition.sh scripts/test-markdown-edition.sh tests/site-index-fixtures.sh; do
             bash -n "$script" || exit 1
           done
       - name: Markdown edition branch, tags and release rules
@@ -96,11 +96,12 @@ jobs:
             PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" CLL_WIDTH_BROWSER="$browser" \
               node tests/browser-page-width.cjs 320,390 "$RUNNER_TEMP"/diff-width/*/difference*.html
           done
-      - name: Start page and past-versions page theme, fonts and widths in browsers
+      - name: Start page, past-versions page and version page theme, fonts and widths in browsers
         run: |
           bash tests/site-index-fixtures.sh "$RUNNER_TEMP/site-index"
           for browser in chromium webkit; do
             PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
               node tests/browser-site-index.cjs "$browser" \
+                "$RUNNER_TEMP/site-index/archive/1.5.0/index.html" \
                 "$RUNNER_TEMP/site-index/partial/site" "$RUNNER_TEMP/site-index/full/site"
           done

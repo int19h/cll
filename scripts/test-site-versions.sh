@@ -1198,6 +1198,26 @@ vp_index() { # <site>: generate with the fixture's rows, releases and tags
 vp_index "$vp/site"
 check_html "the page of every version" "$vp/site/"*/index.html
 
+# The links under "What changed", label and address together and in order:
+# each comparison, its page with text markers, and the release notes. The
+# oldest version has no previous version. Run with ruby -r.
+cat > "$vp/changes.rb" <<'RUBY'
+def expected_changes(repo, version, html, previous)
+  comparisons = []
+  if html
+    comparisons << ["Compared with version #{previous}", 'diff_from_previous'] if previous
+    comparisons << ['Compared with CLL 1.1', 'diff_from_official'] << ['Compared with unCLL 1.2.16', 'diff_from_uncll']
+  end
+  comparisons.flat_map do |label, folder|
+    [[label, "#{folder}/difference.html"], ['with text markers', "#{folder}/difference_prefixed.html"]]
+  end << ["Release notes for version #{version}", "#{repo}/releases/tag/v#{version}"]
+end
+
+def shown_changes(document)
+  document.css('.plain a').map { |a| [a.text, a['href']] }
+end
+RUBY
+
 # Every local link, picture and font of every page has its target. A link
 # to a folder needs an index.html there.
 check_local_links() { # <what> <root> <page...>
@@ -1225,7 +1245,7 @@ RUBY
 check_local_links "every local link of the site pages has its target" "$vp/site" \
   "$vp/site/index.html" "$vp/site/versions/index.html" "$vp/site/latest/index.html" "$vp/site/"*/index.html
 
-if ruby -rnokogiri - "$vp" <<'RUBY'
+if ruby -rnokogiri -r"$vp/changes.rb" - "$vp" <<'RUBY'
 vp = ARGV[0]
 repo = 'https://github.com/someone/fork'
 files = {
@@ -1282,13 +1302,7 @@ rows.each do |version, _ref, list|
   buttons << "#{repo}/tree/markdown/v#{version}" if formats.include?('markdown')
   buttons += %w[pdf epub epub-ruby].filter_map { |format| files[format] if formats.include?(format) }
   check.call('buttons', buttons, doc.css('.tile').map { |a| a['href'] })
-  comparisons = []
-  if html
-    comparisons << "Compared with version #{previous[version]}" if previous[version]
-    comparisons += ['Compared with CLL 1.1', 'Compared with unCLL 1.2.16']
-  end
-  comparisons << "Release notes for version #{version}"
-  check.call('changes', comparisons, doc.css('.plain li > a').map(&:text))
+  check.call('changes', expected_changes(repo, version, html, previous[version]), shown_changes(doc))
 
   # Promises that depend on the version.
   modern = html && (number <=> [1, 5, 0]) >= 0
@@ -1329,10 +1343,13 @@ expect_landing_preview "$vp/other/1.3.7/index.html" "$vp_title 1.3.7" \
 
 # The copy for the HTML archive opens from disk: every local link stays in
 # the version folder, and nothing names the deployed site.
+file_sums() { # <folder>: the files and their checksums
+  ( cd "$1" && find . -type f | sort | xargs sha256sum )
+}
 archive_page() { # <version> <formats> [previous]
   mkdir -p "$vp/archive"
   make_version "$vp/archive/$1" "$1" "$2"
-  ( cd "$vp/archive/$1" && find . -type f | sort | xargs sha256sum ) > "$vp/archive/$1.before"
+  file_sums "$vp/archive/$1" > "$vp/archive/$1.before"
   env -u GITHUB_REPOSITORY -u GITHUB_SERVER_URL bash "$here/gen-version-page.sh" \
     "$vp/archive/$1" "$1" "$2" https://git.example.org/Some/Book "${3-}" >/dev/null
 }
@@ -1344,13 +1361,16 @@ for v in 1.5.0 1.6.0-rc1 1.6.0; do
   check_local_links "every local link of the $v archive page stays in its folder" "$vp/archive/$v" "$vp/archive/$v/index.html"
   eq "the $v archive page has no link out, preview tag, site address or network statement" "" \
     "$(grep -E -o '\.\./|og:[a-z_]*|twitter:[a-z]*|github\.io|someone|social\.png|first visit|no network|html\.tar\.gz' "$vp/archive/$v/index.html" || true)"
-  eq "the $v archive command writes only the page, the cover and the theme script" "./cover.png ./index.html ./theme.js" \
-    "$(cd "$vp/archive/$v" && find . -type f | sort | xargs sha256sum | diff "../$v.before" - | sed -n 's/^> [0-9a-f]*  //p' | paste -sd' ')"
+  eq "the $v archive command leaves every other file as it was" "$(cat "$vp/archive/$v.before")" \
+    "$(file_sums "$vp/archive/$v" | grep -v -E '  \./(index\.html|cover\.png|theme\.js)$')"
+  for f in index.html cover.png theme.js; do
+    eq "the $v archive command writes $f" yes "$([ -s "$vp/archive/$v/$f" ] && echo yes || echo no)"
+  done
   eq "the $v archive page has no inline script and loads its theme code in the head" "theme.js head" \
     "$(ruby -rnokogiri -e 'puts Nokogiri::HTML5(File.read(ARGV[0])).css("script").map { |s| "#{s["src"] || "inline"} #{s.parent.name}" }' "$vp/archive/$v/index.html")"
   eq "the $v archive cover is the site cover" yes "$(cmp -s "$vp/archive/$v/cover.png" "$vp/site/cover.png" && echo yes || echo no)"
 done
-if ruby -rnokogiri - "$vp/archive" <<'RUBY'
+if ruby -rnokogiri -r"$vp/changes.rb" - "$vp/archive" <<'RUBY'
 pages = %w[1.5.0 1.6.0-rc1 1.6.0].to_h { |v| [v, Nokogiri::HTML5(File.read("#{ARGV[0]}/#{v}/index.html"))] }
 check = ->(what, expected, actual) { raise "#{what}: expected #{expected.inspect}, got #{actual.inspect}" unless expected == actual }
 repo = 'https://git.example.org/Some/Book'
@@ -1363,7 +1383,13 @@ check.call('cover', ['Read version 1.5.0', 'cover.png'], page.at_css('a.cover').
 check.call('main button', ['Read in the browser', 'with a night mode and word pop-ups'],
            page.at_css('.tile.first').then { |a| [a.at_css('.name').text, a.at_css('.for').text] })
 check.call('headings of the buttons', ['Read', 'Other formats'], page.css('.kicker').map(&:text))
-check.call('comparison', 'Compared with version 1.3.7', page.at_css('.plain a').text)
+check.call('changes of 1.5.0', expected_changes(repo, '1.5.0', true, '1.3.7'), shown_changes(page))
+check.call('changes of 1.6.0-rc1', expected_changes(repo, '1.6.0-rc1', true, '1.5.0'), shown_changes(pages['1.6.0-rc1']))
+check.call('changes of 1.6.0', expected_changes(repo, '1.6.0', false, '1.5.0'), shown_changes(pages['1.6.0']))
+%w[1.5.0 1.6.0-rc1].each do |version|
+  check.call("reading links of #{version}", %w[xhtml_section_chunks/index.html xhtml_no_chunks/index.html],
+             pages[version].css('.files a').map { |a| a['href'] }.first(2))
+end
 check.call('prerelease heading', 'Version 1.6.0-rc1 (release candidate)', pages['1.6.0-rc1'].at_css('h1').text)
 check.call('files of a version with one PDF', ['cll-weasyprint.pdf'], pages['1.6.0'].css('.files a').map { |a| a['href'] })
 RUBY

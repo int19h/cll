@@ -4,6 +4,10 @@
 // page of the newest version:
 //   node tests/browser-site-index.cjs <chromium|firefox|webkit> <site-dir|archive-page.html>...
 //
+//   7. With a default font of 32 px, no text overlaps other text or leaves
+//      the window, on the same pages and on one past version (Chromium and
+//      Firefox, where a test can set that font).
+//
 // An argument that ends in .html is the page of a version in an unpacked
 // HTML archive. The test opens it from disk.
 //
@@ -231,6 +235,71 @@ async function checkArchivePage(browser, file, failures) {
     if (scrollWidth > width) failures.push(`${file} (@ ${width}px): scrollWidth=${scrollWidth}`);
   }
   await ctx.close();
+}
+
+// A reader can set a default font of 32 px, twice the normal size.
+async function checkLargeText(browserName, baseUrl, siteDir, pages, failures) {
+  const firefoxUserPrefs = { 'font.size.variable.x-western': 32 };
+  const browser = await playwright[browserName].launch(browserName === 'firefox' ? { firefoxUserPrefs } : {});
+  try {
+    const page = await (await browser.newContext({ colorScheme: 'light' })).newPage();
+    if (browserName === 'chromium') {
+      const session = await page.context().newCDPSession(page);
+      await session.send('Page.enable');
+      await session.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+    }
+    for (const rel of pages) {
+      for (const width of [320, 390, 480, 600, 640, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(baseUrl + rel, { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+        const result = await page.evaluate(() => {
+          const boxes = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (!node.nodeValue.trim() || node.parentElement.closest('script, style')) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const box of range.getClientRects()) {
+              if (box.width < 1) continue;
+              // The box of a line of text is higher than its letters.
+              const trim = box.height * 0.2;
+              boxes.push({
+                node, text: node.nodeValue.trim().slice(0, 30),
+                left: box.left, right: box.right, top: box.top + trim, bottom: box.bottom - trim,
+              });
+            }
+          }
+          const bad = [];
+          const windowWidth = document.documentElement.clientWidth;
+          boxes.forEach((a, i) => {
+            if (a.left < 0 || a.right > windowWidth + 0.5) {
+              bad.push(`"${a.text}" leaves the window: ${a.left.toFixed(1)}..${a.right.toFixed(1)}`);
+            }
+            for (const b of boxes.slice(i + 1)) {
+              if (a.node !== b.node &&
+                  Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                  Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) {
+                bad.push(`"${a.text}" overlaps "${b.text}"`);
+              }
+            }
+          });
+          return {
+            bad,
+            rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+            scrollWidth: document.documentElement.scrollWidth,
+          };
+        });
+        const label = `${siteDir}/${rel} (32 px font @ ${width}px)`;
+        if (result.rem !== 32) failures.push(`${label}: the default font is ${result.rem}px`);
+        if (result.scrollWidth > width) failures.push(`${label}: scrollWidth=${result.scrollWidth}`);
+        if (result.bad.length > 0) failures.push(`${label}: ${result.bad.slice(0, 5).join('; ')}`);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
 }
 
 async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
@@ -611,7 +680,15 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
         }
         await ctx.close();
 
-        // 4. Real back/forward cache restoration check on the start page and the page of past versions (run on the full fixture in Chromium).
+        // 4. The same pages and the first past version with a large default font.
+        if (browserName !== 'webkit') {
+          const past = /<td class="v"><a href="\.\.\/([^"/]+)\//.exec(
+            fs.readFileSync(path.join(siteDir, 'versions', 'index.html'), 'utf8'))[1];
+          await checkLargeText(
+            browserName, baseUrl, siteDir, ['index.html', 'versions/index.html', versionRel, `${past}/index.html`], failures);
+        }
+
+        // 5. Real back/forward cache restoration check on the start page and the page of past versions (run on the full fixture in Chromium).
         if (browserName === 'chromium' && siteIndex === siteDirs.length - 1) {
           await runRealBfcacheCheck(baseUrl, siteDir, failures);
         }
@@ -627,5 +704,5 @@ async function runRealBfcacheCheck(baseUrl, siteLabel, failures) {
     for (const f of failures) console.error('FAIL', f);
     process.exit(1);
   }
-  console.log(`${browserName}: start page, past-versions page and version page passed no-JS, theme, BFCache, contrast, font and 320..1920px tile/width checks (${siteDirs.length} fixtures, ${archivePages.length} archive pages from disk)`);
+  console.log(`${browserName}: start page, past-versions page and version page passed no-JS, theme, BFCache, contrast, font, large text and 320..1920px tile/width checks (${siteDirs.length} fixtures, ${archivePages.length} archive pages from disk)`);
 })();

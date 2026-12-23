@@ -35,12 +35,17 @@ build_versions = File.read(File.expand_path('../scripts/build-versions.sh', __di
 toolchain = build_versions[/^toolchain="(ubuntu-\d+\.\d+)"$/, 1]
 errors << 'build-versions.sh must pin a toolchain="ubuntu-NN.NN" cache field.' if toolchain.nil?
 
+def setup_node(workflow)
+  workflow.fetch('jobs').fetch('build').fetch('steps').select { |step| step['uses'].to_s.start_with?('actions/setup-node@') }
+end
+
 def pin_errors(workflow, build_versions)
   steps = workflow.fetch('jobs').fetch('build').fetch('steps')
   scripts = steps.map { |step| step['run'].to_s.lines.map { |line| line.sub(/(^|\s)#.*$/, '') }.join }.join("\n")
   gems = scripts.scan(/\bgem install\b(.*)/).flat_map { |line| line.first.split.reject { |word| word.start_with?('-') } }
   npm = scripts.scan(/\bnpm install -g\b(.*)/).flat_map { |line| line.first.split }
-  node = steps.filter_map { |step| (step['with'] || {})['node-version'] }.uniq.map { |version| "node:#{version}" }
+  # Each setup step must name its version. One without it gives "node:".
+  node = setup_node(workflow).map { |step| "node:#{(step['with'] || {})['node-version']}" }.uniq
   { 'toolchain_pins' => gems + npm + node,
     'book_pins' => scripts.scan(/\bprince_[\w.-]+\.deb\b/).uniq }.filter_map do |name, pins|
     recorded = build_versions[/^#{name}="(.*)"$/, 1]
@@ -52,14 +57,19 @@ end
 found_pins = pin_errors(workflow, build_versions)
 errors.concat(found_pins)
 if found_pins.empty?
-  # Each changed pin must fail the rule.
-  [['nokogiri:1.18.8', 'nokogiri:1.18.9'], ['htmlentities:4.3.4', 'htmlentities:4.3.4 rake:13.0.0'],
-   ['regenerator@0.14.12', 'regenerator@0.14.13'], ["node-version: '24.22.1'", "node-version: '24.23.0'"],
-   ['prince_16.2-1_', 'prince_16.3-1_']].each do |old, new|
-    # The second pass changes only the last place that has the pin.
-    [text.gsub(old, new), text.reverse.sub(old.reverse, new.reverse).reverse].each do |changed|
-      errors << "The pin rule misses the change from #{old} to #{new}." if changed == text || pin_errors(YAML.safe_load(changed), build_versions).empty?
-    end
+  # Each pin that changes in one place only must fail the rule. The same
+  # change in both files must pass.
+  build_versions.scan(/^(?:toolchain|book)_pins="(.*)"$/).flat_map { |line| line.first.split }.each do |pin|
+    new_pin = pin.sub(/\d/) { |digit| ((digit.to_i + 1) % 10).to_s }
+    old, new = [pin, new_pin].map { |value| value.sub(/\Anode:(.*)/, "node-version: '\\1'") }
+    errors << "The pin rule misses a change of #{pin}." if pin_errors(YAML.safe_load(text.sub(old, new)), build_versions).empty?
+    both = pin_errors(YAML.safe_load(text.gsub(old, new)), build_versions.sub(pin, new_pin))
+    errors << "The pin rule refuses a correct change of #{pin}: #{both.join(' ')}" unless both.empty?
+  end
+  setup_node(workflow).each_index do |index|
+    mutated = Marshal.load(Marshal.dump(workflow))
+    setup_node(mutated)[index]['with'] = { 'node-version-file' => '.node-version' }
+    errors << "The pin rule misses setup-node step #{index + 1} without node-version." if pin_errors(mutated, build_versions).empty?
   end
 end
 markdown_path = File.expand_path('../.github/workflows/markdown-edition.yml', __dir__)

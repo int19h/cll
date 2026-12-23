@@ -26,7 +26,7 @@ on:
   workflow_dispatch:
     inputs:
       force_rebuild:
-        description: Ignore the build cache (unpublished versions rebuild from source, published versions rebuild their diffs; published releases never change)
+        description: Empty the build cache first (unpublished versions rebuild from source, published versions rebuild their diffs; published releases never change). If GitHub stops the run, start a new run without this option to finish it.
         type: boolean
         default: false
   push:

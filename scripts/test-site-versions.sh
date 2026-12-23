@@ -256,7 +256,7 @@ else
     # The tree of a version is the same from its branch and from its tag.
     key="$comparison $CLL_TOOLCHAIN"
     if [ "$comparison" = diff_from_previous ]; then key="$key ${prev##*/}"; fi
-    if needed "$comparison" "$key"; then echo "built page" > "$entry/index.html"; echo "$key" > "$entry/key"; fi
+    if needed "$comparison" "$key"; then echo "built page ${RENDERER:-old}" > "$entry/index.html"; echo "$key" > "$entry/key"; fi
     mkdir -p "$d/$comparison"
     printf '<html><head><title>Comparison</title></head><body>%s</body></html>\n' "$(cat "$entry/index.html")" \
       | tee "$d/$comparison/"difference{,_prefixed}.html >/dev/null
@@ -592,14 +592,38 @@ rm "$w/rel/open"
 must_run "the run after the repair"
 eq "the replaced entries match again" "" "$(built)"
 
-# FORCE_REBUILD reads no entry and replaces each one. The mark of the test
-# above is gone.
-must_run "forced run" true
+# FORCE_REBUILD empties the cache once, before the first build, and then
+# runs as usual. Other assets of the cache release stay. RENDERER stands for
+# a change that no key can see, such as a package of the Ubuntu release.
+entries_with() { # <text>: count the built pages in the cache that have it
+  local f n=0
+  for f in "$w/rel/site-build-cache/"cache-*-diff_from_*.tar.gz; do
+    if tar -xOzf "$f" --wildcards '*/index.html' | grep -q "$1"; then n=$((n + 1)); fi
+  done
+  echo "$n"
+}
+echo note > "$w/rel/site-build-cache/note.txt"
+prepare_width versions.tsv >/dev/null
+cp "$w/rel/site-build-cache.json" "$w/cache.saved"; publish site-build-cache
+SITE_RELEASES_JSON="$w/releases.json" run_bv true && forced=yes || forced=no
+eq "a forced run deletes nothing if the cache is not a draft any more" "no|" "$forced|$(cat "$w/log/gh")"
+mv "$w/cache.saved" "$w/rel/site-build-cache.json"
+RENDERER=new must_run "forced run" true
+eq "a forced run deletes every entry after one fresh read, before it stores one" "view 14 upload" \
+  "$(awk '$2 == "site-build-cache" { if ($1 == "delete") n++; else if (n == 0) first = $1; else { print first, n, "upload"; exit } }' "$w/log/events")"
 eq "a forced run reads nothing from the cache" "" "$(grep '^site-build-cache ' "$w/log/downloads" || true)"
 eq "a forced run builds every step" 14 "$(wc -l < "$w/log/built")"
-eq "a forced run replaces every entry" "$(ls "$w/rel/site-build-cache" | sort)" "$(cache_uploads | tr ' ' '\n' | sort)"
-eq "a forced run replaces a wrong entry" "built page" \
-  "$(tar -xOzf "$w/rel/site-build-cache/cache-1.3.5-diff_from_official.tar.gz" diff_from_official/index.html)"
+eq "a forced run replaces every built page" "0 11" "$(entries_with old) $(entries_with new)"
+eq "a forced run keeps another asset of the cache release" note "$(cat "$w/rel/site-build-cache/note.txt")"
+# An ordinary run finishes the work of a forced run that was stopped. No
+# old page comes back, and nothing that was stored is built again.
+RENDERER=newer FAIL_STEP="1.3.7 diff_from_official" run_bv true && forced=yes || forced=no
+eq "a forced run that stops in the last version keeps no old entry" "no 0 8" "$forced $(entries_with 'page new$') $(entries_with newer)"
+RENDERER=newer must_run "an ordinary run after a stopped forced run"
+eq "an ordinary run builds only what the forced run did not store" \
+  "1.3.7 diff_from_uncll|1.3.7 diff_from_official|1.3.7 diff_from_previous" "$(built)"
+eq "every built page is new after the ordinary run" "0 11" "$(entries_with 'page new$') $(entries_with newer)"
+eq "every finished comparison is new after the ordinary run" 0 "$(grep -L 'page newer' "$w/out/"*/diff_from_*/*.html | wc -l)"
 
 # The publication of a draft builds nothing: its comparisons keep their
 # entries, and its book files now come from the release.
@@ -643,7 +667,7 @@ race_case() { # <case> <publication target> <failed-read target> <late-asset tar
   rel v1.4 true false cll-typst.pdf
   rel site-build-cache true false
   printf '1.4\tedition/1.4\tpdf-weasyprint\n' > "$w/versions.tsv"
-  if PUBLISH_DURING_BUILD="$publish" FAIL_VIEW_TAG="$failed_read" ADD_DURING_BUILD="$late" run_bv true; then
+  if PUBLISH_DURING_BUILD="$publish" FAIL_VIEW_TAG="$failed_read" ADD_DURING_BUILD="$late" run_bv; then
     eq "$name succeeds" "" "$blocked"
   else
     eq "$name refuses unsafe writes" yes "$([ -n "$blocked" ] && echo yes || echo no)"
@@ -2034,13 +2058,17 @@ eq "changes to make_diff, the version prefix and docbook-diff.py build no tree" 
 # The key of the book files covers build-book.sh and these inputs of it.
 # The script changes into the source tree first, so a script without
 # $tools/ in its name is part of the version's commit.
+# Quotes and braces do not count: "$tools"/x and "${tools}/x" are $tools/x.
+scripts_used() { tr -d "\"'{}" | grep -oE '\$tools/[^ ;|)]+' | sed 's|.*/||' | sort -u | paste -sd' '; }
 book_code="$(grep -v '^ *#' "$here/build-book.sh")"
 key_hint="add the input to book_key in build-site.sh, then extend this list"
 eq "build-book.sh uses only helpers that the key covers ($key_hint)" \
   "site_format_field site_format_file site_formats site_has_format site_toolchains" \
   "$(grep -oiE '\bsite_[a-z_]+' <<< "$book_code" | sort -u | paste -sd' ')"
 eq "build-book.sh runs only scripts that the key covers ($key_hint)" "safe-rm-tree.sh site-versions.sh" \
-  "$(grep -oE '\$\{?tools\}?/[^" ]+' <<< "$book_code" | sed 's|.*/||' | sort -u | paste -sd' ')"
+  "$(scripts_used <<< "$book_code")"
+eq "the check of the scripts sees each form of quotes" "a.sh b.sh c.sh" \
+  "$(printf '%s\n' '. "$tools"/a.sh' '"${tools}/b.sh" x' '"$tools/c.sh"' | scripts_used)"
 
 # A future non-PDF format needs one registry entry, with no new dispatch
 # or asset-name cases.

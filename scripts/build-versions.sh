@@ -68,6 +68,11 @@
 # that build-site.sh reads and writes. A new entry is stored as soon as its
 # step is complete, so a job that GitHub stops loses little work.
 #
+# FORCE_REBUILD deletes all entries once, at the start, and then the run is
+# an ordinary one. A forced run of all versions can take longer than GitHub
+# allows. If GitHub stops it, start a new run without the option: it keeps
+# the entries that the forced run stored, and builds the rest.
+#
 # Everything else runs each time: the annotation of the sources, the finish
 # step of the comparisons, the page of the version, BUILD-INFO and the
 # archive of a draft.
@@ -77,10 +82,10 @@
 # Environment:
 #   GH_TOKEN            token for gh (contents: write)
 #   GITHUB_REPOSITORY   owner/repo
-#   FORCE_REBUILD       "true" ignores the cache: every version without a
-#                       published release is built again, and every
-#                       version rebuilds its diffs. Published releases stay
-#                       as they are.
+#   FORCE_REBUILD       "true" empties the cache first: every version
+#                       without a published release is built again, and
+#                       every version rebuilds its diffs. Published releases
+#                       stay as they are.
 #   BASELINE_COMMIT     the baseline commit, recorded in BUILD-INFO
 #   SITE_RELEASES_JSON  optional saved snapshot from --prepare-width-check
 #   CLL_WIDTH_CHECKER   path to the browser checker for the HTML versions
@@ -134,7 +139,6 @@ fi
 
 baseline="${2:?missing baseline ref}"
 outdir="$(mkdir -p "${3:?missing out-dir}" && cd "$3" && pwd)"
-force="${FORCE_REBUILD:-false}"
 baseline_commit="${BASELINE_COMMIT:?}"
 # The versions of the tools, for the cache keys. A change here rebuilds each
 # entry that has them in its key. They must match runs-on and the pins in
@@ -196,7 +200,7 @@ restore() { # <entry>...
   local entry asset
   for entry in "$@"; do
     asset="cache-$ver-$entry.tar.gz"
-    if [ "$force" != true ] && has_asset "$cache_tag" "$asset"; then
+    if has_asset "$cache_tag" "$asset"; then
       fetch "$cache_tag" "$asset" "$dl"
       unpack "$dl/$asset" "$entries" "$entry" || true
       rm -f "$dl/$asset"
@@ -254,6 +258,15 @@ if is_published "$cache_tag"; then
 fi
 
 cache_exists="$(release_field "$cache_tag" id)"
+if [ "${FORCE_REBUILD:-}" = true ] && [ -n "$cache_exists" ]; then
+  live_release="$(draft_release "$cache_tag")"
+  for f in $(jq -r '.assets[].name | select(startswith("cache-"))' <<< "$live_release"); do
+    gh release delete-asset "$cache_tag" "$f" -R "$repo" --yes
+  done
+  jq --arg t "$cache_tag" 'map(select(.tag_name == $t).assets = [])' "$releases" > "$dl/emptied.json"
+  releases="$dl/emptied.json"
+  echo "==> emptied $cache_tag"
+fi
 prev=""; prevlabel=""; prev_commit=""
 # oldest first. The content commit of each final release is the previous
 # side of diff_from_previous for the versions after it. A published

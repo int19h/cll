@@ -2002,12 +2002,20 @@ class Differ:
                 self.last_new_gloss[lojban] = row
         deleted_files = []
         todo = []
+        own_todo = []
 
         def walk(O, is_root):
             c = so.get(O)
             if not c:
                 return
             if any(c.get(s) for s in SURV):
+                # The element's own block may still be deleted even though
+                # a nested block survives: its own inline content (text,
+                # inline atoms, and the tails of nested blocks) is not
+                # covered by descending, so queue it separately (#606).
+                own = so.own.get(O)
+                if own is not None and own.status == 'del' and not is_root:
+                    own_todo.append(O)
                 for ch in O:
                     if is_el(ch):
                         walk(ch, False)
@@ -2026,7 +2034,111 @@ class Differ:
                 self.count('unplaced')
             elif O in self.old.row_keys and len(nodes) == 1 and local(nodes[0].tag) == 'jbo':
                 self.deleted_lojban_rows[O] = nodes[0]
+        for O in own_todo:
+            cp = self.own_deleted_copy(O)
+            if cp is None:
+                continue
+            if not self.place(O, [cp]) and not self.place_before_survivor(O, cp):
+                self.unplaced.append(O)
+                self.count('unplaced')
         return deleted_files
+
+    def place_before_survivor(self, O, cp):
+        """Place an own-deletion copy just before the new element that
+        holds its first surviving nested block, in the counterpart of
+        O's old parent. Used when sibling-based placement has no anchor,
+        as for a deleted table row whose cell text survives in the new
+        row (#606)."""
+        P = self.old.parent.get(O)
+        if P is None:
+            return False
+        survivors = [b for b in self.so.blocks_under(O) if b.status in SURV]
+        if not survivors:
+            return False
+        N = survivors[0].partner.el
+        chain = []
+        el = N
+        while el is not None and local(el.tag) != local(P.tag):
+            chain.append(el)
+            el = self.parent_of.get(el)
+        if el is None or not chain:
+            return False
+        anchor = self._anchor_before(chain[-1])
+        par = self.parent_of.get(anchor)
+        if par is None or par is not el:
+            anchor = chain[-1]
+            par = el
+        cp.tail = '\n'
+        i = list(par).index(anchor)
+        if local(cp.tag) in self.STRUCTURAL:
+            i = self.run_index(par, i, local(cp.tag))
+        par.insert(i, cp)
+        self.parent_of[cp] = par
+        for p in cp.iter():
+            for ch in p:
+                self.parent_of.setdefault(ch, p)
+        return True
+
+    def own_deleted_copy(self, O):
+        """A deleted copy of O holding only O's own inline content.
+
+        Nested blocks keep their own alignment and are placed (or kept)
+        separately, so their subtrees are pruned; their tails are O's own
+        text and stay. Returns None when no own content remains.
+        """
+        cp = self.sanitize(O)
+
+        def prune(el):
+            last = None
+            for ch in list(el):
+                if not is_el(ch):
+                    continue
+                t = local(ch.tag)
+                if t in BLOCK or (t == 'informalequation' and contains_foreign(ch)):
+                    tail = ch.tail
+                    el.remove(ch)
+                    if tail:
+                        if last is None:
+                            el.text = (el.text or '') + tail
+                        else:
+                            last.tail = (last.tail or '') + tail
+                    continue
+                if not is_foreign(ch):
+                    prune(ch)
+                last = ch
+        prune(cp)
+
+        def cleanup(el):
+            # Pruning can leave a container with nothing in it (a list
+            # whose items are nested blocks, say), which the DTD does
+            # not allow. Drop such containers; table cells stay, since
+            # a row needs its cells, and foreign subtrees stay intact.
+            last = None
+            for ch in list(el):
+                if not is_el(ch):
+                    continue
+                if is_foreign(ch):
+                    last = ch
+                    continue
+                cleanup(ch)
+                if local(ch.tag) in CELL or len(ch) or (ch.text or '').strip():
+                    last = ch
+                    continue
+                tail = ch.tail
+                el.remove(ch)
+                if tail:
+                    if last is None:
+                        el.text = (el.text or '') + tail
+                    else:
+                        last.tail = (last.tail or '') + tail
+        cleanup(cp)
+        if not (cp.text or '').strip() and not len(cp) and \
+                not any((c.tail or '').strip() for c in cp):
+            return None
+        cp.tail = None
+        cp = self.mark_deleted_copy(cp, O)
+        self.count('deleted_elements')
+        return cp
 
     def old_file_of(self, root):
         for name, r in self.old.files:
@@ -2327,7 +2439,7 @@ class Differ:
         old, so = self.old, self.so
         lojban = self.deleted_lojban_rows.get(parallel_row(old, O))
         if lojban is not None:
-            self.insert_after(lojban, nodes)
+            self.insert_after(lojban, nodes, run=True)
             return True
         inserting_lojban = local(O.tag) == 'jbo' and O in old.row_keys
         P = old.parent.get(O)
@@ -2343,7 +2455,8 @@ class Differ:
                         lojban = self.new_lojban_for_gloss.get(Xn, Xn)
                         Xn = self.last_new_gloss.get(lojban, Xn)
                     anchor = self._anchor_after(Xn)
-                    self.insert_after(Xn, self.merge_singletons(self.parent_of[anchor], nodes))
+                    self.insert_after(Xn, self.merge_singletons(self.parent_of[anchor], nodes),
+                                      run=True)
                     return True
                 break
         for X in sibs[idx + 1:]:
@@ -2354,15 +2467,22 @@ class Differ:
                     if inserting_lojban:
                         Xn = self.new_lojban_for_gloss.get(Xn, Xn)
                     anchor = self._anchor_before(Xn)
-                    self.insert_before(Xn, self.merge_singletons(self.parent_of[anchor], nodes))
+                    self.insert_before(Xn, self.merge_singletons(self.parent_of[anchor], nodes),
+                                       run=True)
                     return True
                 break
         if P in so.own and so.own[P].status in SURV:
             Pn = self._anchor_after(so.own[P].partner.el)
-            for n in self.merge_singletons(Pn, nodes):
-                n.tail = None
-                Pn.append(n)
-                self.parent_of[n] = Pn
+            merged = self.merge_singletons(Pn, nodes)
+            if merged:
+                i = len(Pn)
+                if local(merged[-1].tag) in self.STRUCTURAL:
+                    i = self.run_index(Pn, i, local(merged[-1].tag))
+                for n in merged:
+                    n.tail = None
+                    Pn.insert(i, n)
+                    self.parent_of[n] = Pn
+                    i += 1
             return True
         return self.place_in_container(O, nodes)
 
@@ -2446,23 +2566,52 @@ class Differ:
             return None
         return Xn
 
-    def insert_after(self, Xn, nodes):
+    # Blocks whose parents keep whole groups in a fixed order (rows
+    # and other table parts, list items): only these insertions are
+    # clamped into their own group by run_index.
+    STRUCTURAL = {'tr', 'row', 'thead', 'tfoot', 'tbody', 'colgroup',
+                  'caption', 'member', 'listitem', 'varlistentry',
+                  'seglistitem', 'li'}
+
+    def run_index(self, par, i, tag):
+        """Clamp a block insertion point into the run of same-tag
+        siblings in par, if there is one. Ordered content models (a
+        table's caption, column declarations, then rows; a list's
+        items) put whole groups in a fixed order, so a deleted block
+        anchored on a neighbour from another group — a caption or title
+        with no aligned text of its own, say — must still land inside
+        its own group, not between the groups."""
+        same = [j for j, c in enumerate(par)
+                if is_el(c) and local(c.tag) == tag]
+        if not same:
+            return i
+        if i < same[0]:
+            return same[0]
+        if i > same[-1] + 1:
+            return same[-1] + 1
+        return i
+
+    def insert_after(self, Xn, nodes, run=False):
         base = self._anchor_after(Xn)
         ref = self.after.get(id(base), base)
         par = self.parent_of[ref]
-        i = list(par).index(ref)
+        i = list(par).index(ref) + 1
+        if run and nodes and local(nodes[-1].tag) in self.STRUCTURAL:
+            i = self.run_index(par, i, local(nodes[-1].tag))
         for n in nodes:
             n.tail = '\n'
-            i += 1
             par.insert(i, n)
             self.parent_of[n] = par
+            i += 1
             ref = n
         self.after[id(base)] = ref
 
-    def insert_before(self, Xn, nodes):
+    def insert_before(self, Xn, nodes, run=False):
         base = self._anchor_before(Xn)
         par = self.parent_of[base]
         i = list(par).index(base)
+        if run and nodes and local(nodes[-1].tag) in self.STRUCTURAL:
+            i = self.run_index(par, i, local(nodes[-1].tag))
         for n in nodes:
             n.tail = '\n'
             par.insert(i, n)

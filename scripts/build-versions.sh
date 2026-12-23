@@ -70,8 +70,9 @@
 #
 # FORCE_REBUILD deletes all entries once, at the start, and then the run is
 # an ordinary one. A forced run of all versions can take longer than GitHub
-# allows. If GitHub stops it, start a new run without the option: it keeps
-# the entries that the forced run stored, and builds the rest.
+# allows. If it stops and its log says "emptied site-build-cache", start a
+# new run without the option to finish the work. If it stopped before that,
+# start it again with the option.
 #
 # Everything else runs each time: the annotation of the sources, the finish
 # step of the comparisons, the page of the version, BUILD-INFO and the

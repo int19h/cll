@@ -1071,8 +1071,8 @@
         <gloss>That-named John - is/does-something. And</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>la .alis. klama lo zarci</jbo>
-        <gloss>that-named Alice goes-to the market.</gloss>
+        <jbo>… la .alis. klama lo zarci</jbo>
+        <gloss>… that-named Alice goes-to the market.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">leaving the reader uncertain why John is mentioned at all.</para>
@@ -1774,16 +1774,16 @@
         <gloss>A-goer to-that-named New-York</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>la .finyks.</jbo>
-        <gloss>from-that-named Phoenix</gloss>
+        <jbo>… la .finyks.</jbo>
+        <gloss>… from-that-named Phoenix</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
         <jbo>… gi'e klama la .nu,IORK.</jbo>
         <gloss>… and a-goer to-that-named New-York</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>la .rom.</jbo>
-        <gloss>from-that-named Rome.</gloss>
+        <jbo>… la .rom.</jbo>
+        <gloss>… from-that-named Rome.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3158,8 +3158,8 @@
         <gloss>That-named James in-common-with</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>la .djordj. cu remei bruna</jbo>
-        <gloss>that-named George - are-a-twosome type-of-brothers.</gloss>
+        <jbo>… la .djordj. cu remei bruna</jbo>
+        <gloss>… that-named George - are-a-twosome type-of-brothers.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -3178,8 +3178,8 @@
         <gloss>That-named James in-a-group-with</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>la .djordj. cu bruna remei</jbo>
-        <gloss>that-named George - are-a-brother type-of-twosome.</gloss>
+        <jbo>… la .djordj. cu bruna remei</jbo>
+        <gloss>… that-named George - are-a-brother type-of-twosome.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -3420,8 +3420,8 @@
         <gloss>… [joint] and under-compulsion-by</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>tu'a la .djordj. [nu'u]</jbo>
-        <gloss>something-about that-named George. -</gloss>
+        <jbo>… tu'a la .djordj. [nu'u]</jbo>
+        <gloss>… something-about that-named George. -</gloss>
         <natlang>John and Frank speak in Lojban and under George's compulsion, respectively.</natlang>
       </interlinear-gloss>
     </example>
@@ -3553,8 +3553,8 @@
         <gloss>I [present] stand-on-surface</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>la .drezdn. bi'i la .frankfurt.</jbo>
-        <gloss>that-named Dresden [interval] that-named Frankfurt.</gloss>
+        <jbo>… la .drezdn. bi'i la .frankfurt.</jbo>
+        <gloss>… that-named Dresden [interval] that-named Frankfurt.</gloss>
         <natlang>I am standing between Dresden and Frankfurt.</natlang>
 
       </interlinear-gloss>
@@ -3763,8 +3763,8 @@
         <gloss>You disturb (allowed) me at that-named 10</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>bi'onai la .gaicac.</jbo>
-        <gloss>not-from-...-to that-named 12</gloss>
+        <jbo>… bi'onai la .gaicac.</jbo>
+        <gloss>… not-from-...-to that-named 12</gloss>
         <natlang>You can contact me except from 10 to 12.</natlang>
       </interlinear-gloss>
     </example>
@@ -4123,8 +4123,8 @@
         <gloss>That-named Arthur [past] is-a-noblest-governor.</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>.ije la .artr. ba nolraitru</jbo>
-        <gloss>And that-named Arthur [future] is-a-noblest-governor.</gloss>
+        <jbo>… .ije la .artr. ba nolraitru</jbo>
+        <gloss>… And that-named Arthur [future] is-a-noblest-governor.</gloss>
         <natlang>Arthur was a king, and Arthur will be a king.</natlang>
       </interlinear-gloss>
     </example>

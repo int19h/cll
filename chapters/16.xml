@@ -753,8 +753,8 @@
         <gloss>There-is-a-Z which is-a-person :</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>ti xarci di di</jbo>
-        <gloss>this-thing is-a-weapon for-use-against-Z by-Z</gloss>
+        <jbo>… ti xarci di di</jbo>
+        <gloss>… this-thing is-a-weapon for-use-against-Z by-Z</gloss>
         <natlang>This is a weapon for someone to use against himself/herself.</natlang>
       </interlinear-gloss>
     </example>
@@ -1603,7 +1603,7 @@
         <gloss>It-is-false-that it-is-false-that there-is-some-X-such-that </gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>…rode zo'u da prami de</jbo>
+        <jbo>… rode zo'u da prami de</jbo>
         <gloss>… for-every-Y : X loves Y</gloss>
         <natlang>It is false that it is false that: for an X, for every Y: X loves Y.</natlang>
       </interlinear-gloss>
@@ -1779,8 +1779,8 @@
         <gloss>For-each-thing : I love it, and</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>naku do prami da</jbo>
-        <gloss>it-is-false-that you love (the-same)-it.</gloss>
+        <jbo>… naku do prami da</jbo>
+        <gloss>… it-is-false-that you love (the-same)-it.</gloss>
         <natlang>For each thing: I love it, and it is false that you love (the same) it.</natlang>
       </interlinear-gloss>
     </example>
@@ -2284,8 +2284,8 @@
         <gloss>that-named John [false] goes-to either</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>la .paris. gi la .rom.</jbo>
-        <gloss>that-named Paris or that-named Rome.</gloss>
+        <jbo>… la .paris. gi la .rom.</jbo>
+        <gloss>… that-named Paris or that-named Rome.</gloss>
       </interlinear-gloss>
     </example>
     <example xml:id="example-random-id-qHPI" role="interlinear-gloss-example">
@@ -2389,8 +2389,8 @@
         <gloss>It-is-false-that : that-named Jane to-the market</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>ge dzukla gi bajrykla</jbo>
-        <gloss>(both walks and runs).</gloss>
+        <jbo>… ge dzukla gi bajrykla</jbo>
+        <gloss>… (both walks and runs).</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">And by dividing the bridi with logically connected selbri into two bridi,</para>
@@ -2505,8 +2505,8 @@
         <gloss>For-at-least-one relationship-F : that-named Jim</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>bu'a la .djan.</jbo>
-        <gloss>stands-in-relationship-F to-that-named John.</gloss>
+        <jbo>… bu'a la .djan.</jbo>
+        <gloss>… stands-in-relationship-F to-that-named John.</gloss>
         <natlang>There's some relationship between Jim and John.</natlang>
 
       </interlinear-gloss>
@@ -2557,8 +2557,8 @@
         <gloss>For-every relationship-F : that-named Jim</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>bu'a la .djan.</jbo>
-        <gloss>stands-in-relationship-F to-that-named John.</gloss>
+        <jbo>… bu'a la .djan.</jbo>
+        <gloss>… stands-in-relationship-F to-that-named John.</gloss>
         <natlang>Every relationship exists between Jim and John.</natlang>
       </interlinear-gloss>
     </example>

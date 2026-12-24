@@ -335,8 +335,8 @@
         <gloss>For-all X which are-persons, -</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>su'o de zo'u de patfu da</jbo>
-        <gloss>there-exists-a Y such-that Y is-the-father-of X.</gloss>
+        <jbo>… su'o de zo'u de patfu da</jbo>
+        <gloss>… there-exists-a Y such-that Y is-the-father-of X.</gloss>
         <natlang>Every person has a father.</natlang>
       </interlinear-gloss>
     </example>
@@ -1321,8 +1321,8 @@
         <gloss>[quote] <phrase role="cited-form" xml:lang="jbo">mi--du--do--du--la--.djan.</phrase> [unquote]</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>na tergerna la .lojban.</jbo>
-        <gloss>is-not a-grammatical-structure in Lojban.</gloss>
+        <jbo>… na tergerna la .lojban.</jbo>
+        <gloss>… is-not a-grammatical-structure in Lojban.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">

@@ -1873,12 +1873,12 @@
       <title><anchor xml:id="c17e12d1" /></title>
 
       <interlinear-gloss>
-        <jbophrase>la .dyny'abub. .i la .ny'abuty'obub. .i la .cy'ibu'abub.</jbophrase>
-        <natlang>DNA. NATO. CIA.</natlang>
+        <jbo>la .dyny'abub. .i la .ny'abuty'obub. .i la .cy'ibu'abub.</jbo>
+        <gloss>that-named DNA. - that-named NATO. - that-named CIA.</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbophrase>… .i la .sykybulyl. .i la .ibubymym. .i la .ny'ybucyc.</jbophrase>
-        <natlang>… SQL. IBM. NYC.</natlang>
+        <jbo>… .i la .sykybulyl. .i la .ibubymym. .i la .ny'ybucyc.</jbo>
+        <gloss>… - that-named SQL. - that-named IBM. - that-named NYC.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -1904,12 +1904,12 @@
       </title>
 
       <interlinear-gloss>
-        <jbophrase>la .dyny'am. .i la .ny'aty'om. .i la .cy'i'am.</jbophrase>
-        <natlang>DNA. NATO. CIA.</natlang>
+        <jbo>la .dyny'am. .i la .ny'aty'om. .i la .cy'i'am.</jbo>
+        <gloss>that-named DNA. - that-named NATO. - that-named CIA.</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbophrase>… .i la .sykybulym. .i la .ibymym. .i la .ny'ybucym.</jbophrase>
-        <natlang>… SQL. IBM. NYC.</natlang>
+        <jbo>… .i la .sykybulym. .i la .ibymym. .i la .ny'ybucym.</jbo>
+        <gloss>… - that-named SQL. - that-named IBM. - that-named NYC.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -1936,12 +1936,12 @@
       <title><anchor xml:id="c17e12d3" /></title>
 
       <interlinear-gloss>
-        <jbophrase>la .dynyzaz. .i la .nyzatyzoz. .i la .cyzizaz.</jbophrase>
-        <natlang>DNA. NATO. CIA.</natlang>
+        <jbo>la .dynyzaz. .i la .nyzatyzoz. .i la .cyzizaz.</jbo>
+        <gloss>that-named DNA. - that-named NATO. - that-named CIA.</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbophrase>… .i la .sykybulyz. .i la .ibymyz. .i la .nyzybucyz.</jbophrase>
-        <natlang>… SQL. IBM. NYC.</natlang>
+        <jbo>… .i la .sykybulyz. .i la .ibymyz. .i la .nyzybucyz.</jbo>
+        <gloss>… - that-named SQL. - that-named IBM. - that-named NYC.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -2012,8 +2012,8 @@
         <gloss>The-expression [code] 36 -- is-a-letteral-in-set -- ASCII</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>loi rupnu be fi lo merko</jbo>
-        <gloss>for-a-group-of currency-units - in the American-system.</gloss>
+        <jbo>… loi rupnu be fi lo merko</jbo>
+        <gloss>… for-a-group-of currency-units - in the American-system.</gloss>
         <natlang>The character code 36 in ASCII represents American dollars.</natlang>
         <natlang>
           <quote>$</quote>

@@ -2,16 +2,16 @@
 """Make assets/fonts/crisa-cll.otf from sources/fonts/crisa-regular.otf.
 
 Adds a dotted circle (U+25CC) so that a bare Zbalermorna vowel mark can be
-shown on it (issue #617). The circle glyph is twelve small circles on a ring,
-as in the approved prototype. The new glyph gets a mark anchor in each GPOS
-mark-to-base lookup (so every vowel mark attaches to it, above and below),
-and it joins the backtrack class of the GSUB rule that would otherwise insert
-a period (denpabu) before a vowel mark that follows no Crisa letter.
+shown on it (issue #617). The circle glyph is twelve small circles on a ring.
+The new glyph gets a mark anchor in each GPOS mark-to-base lookup (so every
+vowel mark attaches to it, above and below), and it joins the backtrack class
+of the GSUB rule that would otherwise insert a period (denpabu) before a
+vowel mark that follows no Crisa letter.
 
 The input must be the pinned upstream file: the script checks its SHA-256
 and stops with a clear message otherwise. The output is deterministic with
-the pinned fontTools (scripts/epub-font-requirements.txt): the head
-timestamps of the original are kept and no run-dependent data is written.
+the pinned fontTools (scripts/epub-font-requirements.txt): the font is
+opened with recalcTimestamp off, so no run-dependent data is written.
 
 Usage: make-crisa-cll.py [INPUT [OUTPUT]]
 Defaults: sources/fonts/crisa-regular.otf -> assets/fonts/crisa-cll.otf
@@ -26,15 +26,23 @@ EXPECTED_SHA256 = "ef36e1fb84c82f0902ccca282204bb2e7476dd20bd1490775a519750cebb4
 GLYPH_NAME = "uni25CC"
 CODEPOINT = 0x25CC
 
-# Circle geometry, as in the approved prototype (font units).
+# Circle geometry (font units): twelve small circles on a ring.
 ADVANCE = 560
 CENTER_X, CENTER_Y = 280, 250
 RING_RADIUS, DOT_RADIUS = 225, 26
 DOTS = 12
 
+# The ten vowel marks, as glyph names. The first six are single marks; the
+# last four are the diphthong marks, which ligature rules build from pairs.
 VOWEL_MARKS = ["abu", "ebu", "ibu", "obu", "ubu",
                "ybu", "aibu", "eibu", "oibu", "aubu"]
-MARK_ANCHORS = [(1, 657), (2, 0)]  # (mark class is implicit; y per lookup role)
+# The marks that sit below a letter, as glyph names.
+BELOW_MARKS = ["patonga", "retonga", "citonga", "votonga", "bahebu",
+               "tcenabu", "bahebu_bahebu", "bahebu_bahebu_bahebu"]
+# Anchor heights on the circle: vowel marks sit above it, at y 657 (the
+# height the font uses for marks over a letter), the marks below at y 0.
+ABOVE_ANCHOR_Y = 657
+BELOW_ANCHOR_Y = 0
 
 NOTE = (" Added a dotted circle (U+25CC) with mark anchors for the bare "
         "Zbalermorna vowel marks, and renamed to Crisa CLL, by the CLL "
@@ -42,37 +50,46 @@ NOTE = (" Added a dotted circle (U+25CC) with mark anchors for the bare "
 
 
 def find_mark_base_lookups(font):
-    """GPOS mark-to-base lookups, found by the marks they position."""
-    found = []
+    """The two GPOS mark-to-base subtables, each found by its own marks.
+
+    Returns {"above": subtable, "below": subtable}: the one that positions
+    exactly the ten vowel marks (they sit above a letter), and the one that
+    positions exactly the marks below a letter.
+    """
+    found = {}
     for lookup in font["GPOS"].table.LookupList.Lookup:
         if lookup.LookupType != 4:
             continue
         for subtable in lookup.SubTable:
             marks = set(subtable.MarkCoverage.glyphs)
-            if marks and marks.issubset(set(VOWEL_MARKS) | set(subtable.MarkCoverage.glyphs)):
-                if set(VOWEL_MARKS) & marks or any(
-                        g.endswith("tonga") or g.endswith("bu") for g in marks):
-                    found.append((lookup, subtable))
-                    break
+            if marks == set(VOWEL_MARKS):
+                found["above"] = subtable
+            elif marks == set(BELOW_MARKS):
+                found["below"] = subtable
     return found
 
 
 def find_period_rule(font):
-    """The GSUB chain-context rule whose input is the vowel marks.
+    """The one GSUB subtable that keeps a period off a vowel mark.
 
-    That rule inserts a period before a vowel mark that follows no Crisa
-    letter. Returning its subtables lets the caller add the circle to the
-    backtrack class, so a mark on the circle gets no extra period.
+    Several chain-context subtables take the vowel marks as their input.
+    The one to change is the one whose backtrack class holds the consonant
+    letters (glyphs such as py, ty, ky): it is the rule that decides what
+    may stand before a vowel mark without a period being inserted. Adding
+    the circle to that backtrack class gives a mark on the circle the same
+    standing, so it gets no extra period.
     """
-    found = []
     for lookup in font["GSUB"].table.LookupList.Lookup:
         if lookup.LookupType != 6:
             continue
         for subtable in lookup.SubTable:
             inputs = getattr(subtable, "InputCoverage", None)
-            if inputs and set(inputs[0].glyphs) == set(VOWEL_MARKS):
-                found.append(subtable)
-    return found
+            if not inputs or set(inputs[0].glyphs) != set(VOWEL_MARKS):
+                continue
+            backtrack = getattr(subtable, "BacktrackCoverage", None)
+            if backtrack and "py" in backtrack[0].glyphs:
+                return subtable
+    return None
 
 
 def main(argv):
@@ -80,7 +97,7 @@ def main(argv):
     source = Path(argv[1]) if len(argv) > 1 else root / "sources/fonts/crisa-regular.otf"
     output = Path(argv[2]) if len(argv) > 2 else root / "assets/fonts/crisa-cll.otf"
     if len(argv) > 3:
-        raise SystemExit(__doc__.splitlines()[-2])
+        raise SystemExit("Usage: make-crisa-cll.py [INPUT [OUTPUT]]")
 
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     if digest != EXPECTED_SHA256:
@@ -92,21 +109,21 @@ def main(argv):
     from fontTools.ttLib import TTFont
     from fontTools.ttLib.tables import otTables as ot
 
-    font = TTFont(source)
-    created, modified = font["head"].created, font["head"].modified
+    font = TTFont(source, recalcTimestamp=False)
 
     mark_lookups = find_mark_base_lookups(font)
-    if len(mark_lookups) != 2:
+    if set(mark_lookups) != {"above", "below"}:
         raise SystemExit(
-            f"make-crisa-cll: expected 2 GPOS mark-to-base lookups in {source}, "
-            f"found {len(mark_lookups)}; the input is not the expected font.")
-    period_rules = find_period_rule(font)
-    if not period_rules:
+            f"make-crisa-cll: expected the two GPOS mark-to-base lookups in "
+            f"{source}, found {sorted(mark_lookups)}; the input is not the "
+            "expected font.")
+    period_rule = find_period_rule(font)
+    if period_rule is None:
         raise SystemExit(
             f"make-crisa-cll: no GSUB period rule for the vowel marks in {source}; "
             "the input is not the expected font.")
 
-    # --- New glyph: twelve dots on a ring (the prototype's dotted circle). ---
+    # --- New glyph: the dotted circle, twelve dots on a ring. ---
     top = font["CFF "].cff.topDictIndex[0]
     private = top.Private if hasattr(top, "Private") else top.FDArray[0].Private
     glyph_set = font.getGlyphSet()
@@ -141,9 +158,9 @@ def main(argv):
             table.cmap[CODEPOINT] = GLYPH_NAME
     font["GDEF"].table.GlyphClassDef.classDefs[GLYPH_NAME] = 1  # base glyph
 
-    # --- Mark anchors: one per mark-to-base lookup, at the prototype heights. ---
-    for index, (lookup, subtable) in enumerate(mark_lookups):
-        y = (657, 0)[index]
+    # --- Mark anchors: one on the circle in each mark-to-base lookup. ---
+    for name, y in (("above", ABOVE_ANCHOR_Y), ("below", BELOW_ANCHOR_Y)):
+        subtable = mark_lookups[name]
         anchor = ot.Anchor()
         anchor.Format = 1
         anchor.XCoordinate = CENTER_X
@@ -155,9 +172,7 @@ def main(argv):
         subtable.BaseArray.BaseCount = len(subtable.BaseArray.BaseRecord)
 
     # --- No extra period before a mark that sits on the circle. ---
-    # The prototype patches the first matching subtable (the one whose
-    # backtrack class lists the consonant bases); keep exactly that scope.
-    period_rules[0].BacktrackCoverage[0].glyphs.append(GLYPH_NAME)
+    period_rule.BacktrackCoverage[0].glyphs.append(GLYPH_NAME)
 
     font["maxp"].numGlyphs = len(order)
 
@@ -177,8 +192,6 @@ def main(argv):
     top.FullName = "Crisa CLL"
     top.FamilyName = "Crisa CLL"
 
-    font["head"].created, font["head"].modified = created, modified
-    font.recalcTimestamp = False  # keep the original timestamps: no run data
     output.parent.mkdir(parents=True, exist_ok=True)
     font.save(output)
     print(f"make-crisa-cll: wrote {output} from {source}")

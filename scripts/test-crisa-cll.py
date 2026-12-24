@@ -3,8 +3,16 @@
 
 Run with the pinned EPUB font tools, like the other font tests:
     build/epub-font-tools/bin/python scripts/test-crisa-cll.py
+
+The main proof compares the whole tables of the original and the built
+font after the added circle entries are removed from the built font, and
+compares the outline and width of every original glyph. Three mutation
+tests change one outline, one anchor and one look-ahead class in a copy
+and check that the comparison reports the change, so the proof cannot
+pass vacuously.
 """
-import hashlib
+import copy
+import io
 import subprocess
 import sys
 import tempfile
@@ -15,8 +23,100 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "sources/fonts/crisa-regular.otf"
 BUILT = ROOT / "assets/fonts/crisa-cll.otf"
 MAKER = ROOT / "scripts/make-crisa-cll.py"
-MARKS = [0xEDA0, 0xEDA1, 0xEDA2, 0xEDA3, 0xEDA4,
-         0xEDA5, 0xEDA0 + 0x10000, 0, 0, 0]  # replaced below
+GLYPH = "uni25CC"
+# The ten marks of the book: six single vowels and four diphthongs.
+SINGLES = ["abu", "ebu", "ibu", "obu", "ubu", "ybu"]
+DIPHTHONGS = {"aubu": ("abu", "ubu"), "aibu": ("abu", "ibu"),
+              "eibu": ("ebu", "ibu"), "oibu": ("obu", "ibu")}
+
+
+def strip_circle(font):
+    """A copy of the built font with every added circle entry removed."""
+    # Load every table first: a deep copy of a font with lazy tables would
+    # share the file reader and lose glyphs.
+    for tag in list(font.keys()):
+        font[tag]
+    font = copy.deepcopy(font)
+    order = [g for g in font.getGlyphOrder() if g != GLYPH]
+    font.setGlyphOrder(order)
+    font["maxp"].numGlyphs = len(order)
+    del font["hmtx"].metrics[GLYPH]
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap.pop(0x25CC, None)
+    font["GDEF"].table.GlyphClassDef.classDefs.pop(GLYPH, None)
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        for subtable in lookup.SubTable:
+            coverage = getattr(subtable, "BaseCoverage", None)
+            if coverage is not None and GLYPH in coverage.glyphs:
+                index = coverage.glyphs.index(GLYPH)
+                coverage.glyphs.pop(index)
+                subtable.BaseArray.BaseRecord.pop(index)
+                subtable.BaseArray.BaseCount = len(subtable.BaseArray.BaseRecord)
+    for lookup in font["GSUB"].table.LookupList.Lookup:
+        for subtable in lookup.SubTable:
+            for attr in ("BacktrackCoverage", "InputCoverage", "LookAheadCoverage"):
+                for coverage in getattr(subtable, attr, []):
+                    if GLYPH in coverage.glyphs:
+                        coverage.glyphs.remove(GLYPH)
+    top = font["CFF "].cff.topDictIndex[0]
+    del top.CharStrings.charStrings[GLYPH]
+    if GLYPH in top.charset:
+        top.charset.remove(GLYPH)
+    return font
+
+
+def table_text(font):
+    """The XML dump of every table except name and CFF (checked apart)."""
+    from fontTools.misc.xmlWriter import XMLWriter
+    parts = {}
+    for tag in font.keys():
+        # GlyphOrder is compared separately in the tests; dumping it here
+        # would also disturb fontTools' shared glyph-order state.
+        if tag in ("name", "CFF ", "GlyphOrder"):
+            continue
+        buffer = io.BytesIO()
+        writer = XMLWriter(buffer)
+        font[tag].toXML(writer, font)
+        writer.close()
+        text = buffer.getvalue()
+        if tag == "head":
+            # checkSumAdjustment is recomputed over the whole font file on
+            # every save, so it differs whenever the file differs at all.
+            text = b"\n".join(line for line in text.split(b"\n")
+                              if b"checkSumAdjustment" not in line)
+        if tag == "hhea":
+            # numberOfHMetrics is derived from the glyph count on save
+            # (the original packs 111 glyphs into 109 metrics).
+            text = b"\n".join(line for line in text.split(b"\n")
+                              if b"numberOfHMetrics" not in line)
+        parts[tag] = text
+    return parts
+
+
+def outlines(font):
+    """(width, outline) for every glyph, drawn through a recording pen."""
+    from fontTools.pens.recordingPen import RecordingPen
+    glyph_set = font.getGlyphSet()
+    result = {}
+    for name in font.getGlyphOrder():
+        pen = RecordingPen()
+        glyph_set[name].draw(pen)
+        result[name] = (glyph_set[name].width, pen.value)
+    return result
+
+
+def differences(original, built):
+    """Names of the tables and glyphs in which a built font differs."""
+    diffs = []
+    stripped = strip_circle(built)
+    old_tables = table_text(original)
+    new_tables = table_text(stripped)
+    diffs += [tag for tag in old_tables if old_tables[tag] != new_tables.get(tag)]
+    old_outlines = outlines(original)
+    new_outlines = outlines(stripped)
+    diffs += [g for g in old_outlines if old_outlines[g] != new_outlines.get(g)]
+    return diffs
 
 
 class CrisaCll(unittest.TestCase):
@@ -50,72 +150,94 @@ class CrisaCll(unittest.TestCase):
         self.assertIn((4, "Crisa CLL"), names)
         self.assertIn((6, "CrisaCLL"), names)
         self.assertEqual(self.built["CFF "].cff.fontNames, ["CrisaCLL"])
+        top = self.built["CFF "].cff.topDictIndex[0]
+        self.assertEqual((top.FullName, top.FamilyName), ("Crisa CLL", "Crisa CLL"))
         copyrights = [text for nid, text in names if nid == 0]
         self.assertTrue(all("tyPoland" in text and "SIL Open Font License" in text
                             for text in copyrights))
         self.assertTrue(any("dotted circle" in text for text in copyrights))
 
-    def test_original_glyphs_metrics_and_rules_unchanged(self):
-        original, built = self.original, self.built
-        self.assertEqual(built.getGlyphOrder()[:-1], original.getGlyphOrder())
-        self.assertEqual(built.getGlyphOrder()[-1], "uni25CC")
-        old_cmap, new_cmap = original.getBestCmap(), built.getBestCmap()
-        self.assertEqual({k: v for k, v in new_cmap.items() if k != 0x25CC}, old_cmap)
-        self.assertEqual(new_cmap[0x25CC], "uni25CC")
-        for glyph in original.getGlyphOrder():
-            self.assertEqual(built["hmtx"].metrics[glyph], original["hmtx"].metrics[glyph],
-                             glyph)
-        # Every original GPOS/GSUB coverage keeps its glyphs, in order; the
-        # only additions are the circle entries checked in the next test.
-        for tag in ("GPOS", "GSUB"):
-            for old_lookup, new_lookup in zip(original[tag].table.LookupList.Lookup,
-                                              built[tag].table.LookupList.Lookup):
-                self.assertEqual(new_lookup.LookupType, old_lookup.LookupType)
-                for old_sub, new_sub in zip(old_lookup.SubTable, new_lookup.SubTable):
-                    for attr in ("BaseCoverage", "MarkCoverage"):
-                        old_cov = getattr(old_sub, attr, None)
-                        new_cov = getattr(new_sub, attr, None)
-                        if old_cov is None:
-                            continue
-                        self.assertEqual(new_cov.glyphs[:len(old_cov.glyphs)],
-                                         old_cov.glyphs)
-                    for attr in ("BacktrackCoverage", "InputCoverage", "LookaheadCoverage"):
-                        for old_cov, new_cov in zip(getattr(old_sub, attr, []),
-                                                    getattr(new_sub, attr, [])):
-                            self.assertEqual(new_cov.glyphs[:len(old_cov.glyphs)],
-                                             old_cov.glyphs)
+    def test_original_tables_and_outlines_unchanged(self):
+        self.assertEqual(differences(self.original, self.built), [])
+        self.assertEqual(self.built.getGlyphOrder()[:-1], self.original.getGlyphOrder())
+        self.assertEqual(self.built.getGlyphOrder()[-1], GLYPH)
+        self.assertEqual(self.built.getBestCmap()[0x25CC], GLYPH)
+
+    def test_comparison_catches_an_outline_change(self):
+        changed = self.TTFont(BUILT)
+        top = changed["CFF "].cff.topDictIndex[0]
+        char_string = top.CharStrings["py"]
+        char_string.decompile()
+        move = char_string.program.index("rmoveto")
+        char_string.program[move - 2] += 1  # move the outline by one unit
+        self.assertIn("py", differences(self.original, changed))
+
+    def test_comparison_catches_an_anchor_change(self):
+        changed = self.TTFont(BUILT)
+        subtable = changed["GPOS"].table.LookupList.Lookup[1].SubTable[0]
+        subtable.BaseArray.BaseRecord[0].BaseAnchor[0].XCoordinate += 1
+        self.assertNotEqual(differences(self.original, changed), [])
+
+    def test_comparison_catches_a_lookahead_change(self):
+        changed = self.TTFont(BUILT)
+        done = False
+        for lookup in changed["GSUB"].table.LookupList.Lookup:
+            for subtable in lookup.SubTable:
+                for coverage in getattr(subtable, "LookAheadCoverage", []):
+                    if coverage.glyphs:
+                        coverage.glyphs[0] = "py" if coverage.glyphs[0] != "py" else "ty"
+                        done = True
+                        break
+                if done:
+                    break
+            if done:
+                break
+        self.assertTrue(done, "no GSUB look-ahead coverage to mutate")
+        self.assertNotEqual(differences(self.original, changed), [])
 
     def test_each_of_the_ten_marks_attaches_to_the_circle(self):
         built = self.built
         cmap = built.getBestCmap()
-        mark_glyphs = [cmap[point] for point in
-                       (0xEDA0, 0xEDA1, 0xEDA2, 0xEDA3, 0xEDA4, 0xEDA5)]
-        # The ten marks: six single vowels plus the four diphthongs, whose
-        # first glyphs are among the singles; attachment is per glyph.
-        self.assertEqual(len(set(mark_glyphs)), 6)
-        attached = 0
+        ten = [cmap[point] for point in
+               (0xEDA0, 0xEDA1, 0xEDA2, 0xEDA3, 0xEDA4, 0xEDA5)]
+        ten += list(DIPHTHONGS)
+        self.assertEqual(len(ten), 10)
+        # The lookup that positions marks above a letter holds all ten
+        # marks and an anchor for the circle.
+        above = None
         for lookup in built["GPOS"].table.LookupList.Lookup:
             if lookup.LookupType != 4:
                 continue
             for subtable in lookup.SubTable:
-                if "uni25CC" not in subtable.BaseCoverage.glyphs:
-                    continue
-                index = subtable.BaseCoverage.glyphs.index("uni25CC")
-                anchors = subtable.BaseArray.BaseRecord[index].BaseAnchor
-                self.assertTrue(all(a is not None for a in anchors))
-                attached += len(set(mark_glyphs) & set(subtable.MarkCoverage.glyphs))
-        # Both mark-to-base lookups carry the circle; the vowel lookup
-        # covers all six vowel glyphs (hence all ten marks).
-        self.assertGreaterEqual(attached, 6)
-        # The period rule no longer fires after the circle.
+                if set(subtable.MarkCoverage.glyphs) == set(SINGLES) | set(DIPHTHONGS):
+                    above = subtable
+        self.assertIsNotNone(above, "no GPOS lookup positions the ten marks")
+        for mark in ten:
+            self.assertIn(mark, above.MarkCoverage.glyphs)
+        self.assertIn(GLYPH, above.BaseCoverage.glyphs)
+        index = above.BaseCoverage.glyphs.index(GLYPH)
+        anchors = above.BaseArray.BaseRecord[index].BaseAnchor
+        self.assertTrue(anchors and all(a is not None for a in anchors))
+        # The ligature rules build each diphthong mark from its pair.
+        ligatures = {}
+        for lookup in built["GSUB"].table.LookupList.Lookup:
+            if lookup.LookupType != 4:
+                continue
+            for subtable in lookup.SubTable:
+                for first, entries in getattr(subtable, "ligatures", {}).items():
+                    for entry in entries:
+                        ligatures[entry.LigGlyph] = (first, *entry.Component)
+        for glyph, pair in DIPHTHONGS.items():
+            self.assertEqual(ligatures.get(glyph), pair, glyph)
+        # The period rule has the circle in its backtrack class.
         found = False
         for lookup in built["GSUB"].table.LookupList.Lookup:
             if lookup.LookupType != 6:
                 continue
             for subtable in lookup.SubTable:
                 inputs = getattr(subtable, "InputCoverage", None)
-                if inputs and "abu" in inputs[0].glyphs:
-                    if any("uni25CC" in cov.glyphs
+                if inputs and set(inputs[0].glyphs) == set(SINGLES) | set(DIPHTHONGS):
+                    if any(GLYPH in cov.glyphs
                            for cov in getattr(subtable, "BacktrackCoverage", [])):
                         found = True
         self.assertTrue(found, "circle missing from the period rule backtrack")

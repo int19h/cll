@@ -86,21 +86,27 @@ class StyleTests(unittest.TestCase):
         # that stands completely inside the change, in either nesting
         # order and for both spellings of the Zbalermorna marker.
         for selector in (
-                'span.added .zbalermorna', 'span.deleted .zbalermorna',
-                'span.added [lang="zlm"]', 'span.deleted [lang="zlm"]',
-                '.zbalermorna span.added', '.zbalermorna span.deleted',
-                '[lang="zlm"] span.added', '[lang="zlm"] span.deleted'):
+                ':is(span.added, span.deleted) :is(.zbalermorna, [lang="zlm"])',
+                ':is(.zbalermorna, [lang="zlm"]) :is(span.added, span.deleted)',
+                ':is(span.added, span.deleted) :is(.zbalermorna, [lang="zlm"]) *',
+                ':is(.zbalermorna, [lang="zlm"]) :is(span.added, span.deleted) *'):
             self.assertIn(selector, STYLE)
         self.assertIn('font-feature-settings: "liga" 1, "clig" 1, '
                       '"dlig" 1, "hlig" 1 !important', STYLE)
-        # The old marker spelling also needs the Crisa face itself.
-        self.assertIn('font-family: "Crisa CLL", "crisa-regular1"', STYLE)
 
-    def test_exception_reaches_inner_spans(self):
-        # The dotted-circle phrase carries a nested span in the prefixed
-        # variant, and the general rule reaches every descendant.
-        self.assertIn('.zbalermorna span.added *', STYLE)
-        self.assertIn('span.added .zbalermorna *', STYLE)
+    def test_face_applies_once_to_the_outer_old_phrase(self):
+        # The book wraps an old phrase in a span and an em with the same
+        # attributes. The Crisa face rule must reach the outer element
+        # only, so the 110% size cannot multiply down the nesting, and
+        # no size may ride on the ligature rule.
+        self.assertIn('[lang="zlm"]:not(.zbalermorna):not([lang="zlm"] *)', STYLE)
+        self.assertIn('font-family: "Crisa CLL", "crisa-regular1"', STYLE)
+        self.assertEqual(STYLE.count('font-size: 110%'), 1)
+        ligature_rule = STYLE.split(':is(span.added, span.deleted) '
+                                    ':is(.zbalermorna, [lang="zlm"]),', 1)[1]
+        ligature_rule = ligature_rule.split('}', 1)[0]
+        self.assertNotIn('font-size', ligature_rule)
+        self.assertNotIn('font-family', ligature_rule)
 
 
 if __name__ == '__main__':

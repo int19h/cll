@@ -31,18 +31,19 @@ span.added *, span.deleted * {
 /* A Zbalermorna phrase fully inside a change keeps Crisa's ligatures:
    its liga feature joins two vowel marks into one diphthong mark and
    draws the period, so turning it off breaks the letter. */
-span.added .zbalermorna, span.deleted .zbalermorna,
-span.added [lang="zlm"], span.deleted [lang="zlm"],
-.zbalermorna span.added, .zbalermorna span.deleted,
-[lang="zlm"] span.added, [lang="zlm"] span.deleted,
-span.added .zbalermorna *, span.deleted .zbalermorna *,
-span.added [lang="zlm"] *, span.deleted [lang="zlm"] *,
-.zbalermorna span.added *, .zbalermorna span.deleted *,
-[lang="zlm"] span.added *, [lang="zlm"] span.deleted * {
+:is(span.added, span.deleted) :is(.zbalermorna, [lang="zlm"]),
+:is(.zbalermorna, [lang="zlm"]) :is(span.added, span.deleted),
+:is(span.added, span.deleted) :is(.zbalermorna, [lang="zlm"]) *,
+:is(.zbalermorna, [lang="zlm"]) :is(span.added, span.deleted) * {
   font-variant-ligatures: normal !important;
   font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "hlig" 1 !important;
-  /* The old spelling of the marker (lang="zlm") predates the book's
-     zbalermorna class, so give it the same Crisa face the book uses. */
+}
+/* The old spelling of the marker (lang="zlm") predates the book's
+   zbalermorna class, so give it the same Crisa face the book uses.
+   The book wraps such a phrase in a span and an em with the same
+   attributes, so apply this once, to the outer element only. */
+:is(span.added, span.deleted) [lang="zlm"]:not(.zbalermorna):not([lang="zlm"] *),
+[lang="zlm"]:not(.zbalermorna):not([lang="zlm"] *) :is(span.added, span.deleted) {
   font-family: "Crisa CLL", "crisa-regular1";
   font-style: normal;
   font-size: 110%;

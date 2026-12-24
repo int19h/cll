@@ -39,11 +39,11 @@ span.added *, span.deleted * {
   font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "hlig" 1 !important;
 }
 /* The old spelling of the marker (lang="zlm") predates the book's
-   zbalermorna class, so give it the same Crisa face the book uses.
-   The book wraps such a phrase in a span and an em with the same
-   attributes, so apply this once, to the outer element only. */
-:is(span.added, span.deleted) [lang="zlm"]:not(.zbalermorna):not([lang="zlm"] *),
-[lang="zlm"]:not(.zbalermorna):not([lang="zlm"] *) :is(span.added, span.deleted) {
+   zbalermorna class. The book of 1.3.7 gives both phrase elements,
+   the span and the em inside it, its Crisa face, normal style, 110%
+   size and weight 100, so this rule matches each of them. A revision
+   span itself gets no size. */
+:is(span.added, span.deleted) [lang="zlm"]:not(.zbalermorna) {
   font-family: "Crisa CLL", "crisa-regular1";
   font-style: normal;
   font-size: 110%;

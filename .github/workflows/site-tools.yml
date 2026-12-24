@@ -85,6 +85,10 @@ jobs:
               node tests/browser-diff-reading-bar.cjs "$browser" \
                 "$RUNNER_TEMP/diff-bar/1.3.2/difference.html" "$RUNNER_TEMP/diff-bar/1.3.7/difference.html"
           done
+      - name: Zbalermorna computed styles in Chromium
+        run: |
+          PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+            node tests/browser-diff-zbalermorna.cjs chromium
       - name: Comparison pages fit the window with release stylesheets in browsers
         run: |
           python3 tests/diff-width-fixtures.py "$RUNNER_TEMP/diff-width"

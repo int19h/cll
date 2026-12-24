@@ -405,6 +405,7 @@ jobs:
         run: |
           python3 scripts/test-build-epub.py CoverRendering FontToolInstaller
           build/epub-font-tools/bin/python scripts/test-build-epub.py FontSubsets EpubAssets
+          build/epub-font-tools/bin/python scripts/test-crisa-cll.py
       - name: The guard of the interlinear layout rules rejects broken rules
         run: build/epub-font-tools/bin/python scripts/check-interlinear-reflow.py self-test
       - name: Install pinned EPUBCheck

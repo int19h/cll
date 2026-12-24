@@ -154,7 +154,7 @@ class DocBookTypst
     lojban_form = lang == 'jbo' &&
       (node.name == 'foreignphrase' || (node.name == 'phrase' && roles.include?('rafsi')))
     if roles.include?('zbalermorna')
-      body = "#text(font: \"Crisa\", size: 1.1em, weight: \"regular\", style: \"normal\", ligatures: true)[#{body}]"
+      body = "#text(font: \"Crisa CLL\", size: 1.1em, weight: \"regular\", style: \"normal\", ligatures: true)[#{body}]"
     elsif lang == 'ko'
       body = "#text(font: \"Noto Serif KR\")[#{body}]"
     elsif lang.start_with?('zh')

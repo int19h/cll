@@ -33,7 +33,7 @@ def ink_size(image):
 
 def main():
     assert features.check("raqm"), "Pillow RAQM shaping support is required"
-    font = ImageFont.truetype(str(ROOT / "assets" / "fonts" / "crisa-regular.otf"), 112)
+    font = ImageFont.truetype(str(ROOT / "assets" / "fonts" / "crisa-cll.otf"), 112)
     for text in STRINGS:
         image = zbale.render(text, font)
         bbox, size = ink_size(image)

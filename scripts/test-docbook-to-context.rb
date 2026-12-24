@@ -474,7 +474,7 @@ class ContextBookTest < Minitest::Test
   def test_crisa_font_enables_ligatures
     layout = File.read(File.join(__dir__, '../assets/context/cll-layout.tex'))
     assert_match(/\\definefontfeature\[cllcrisa\]\[default\]\[liga=yes\]/, layout)
-    assert_match(/\\definefont\[CLLcrisa\]\[file:crisa-regular\.otf\*cllcrisa /, layout)
+    assert_match(/\\definefont\[CLLcrisa\]\[file:crisa-cll\.otf\*cllcrisa /, layout)
   end
 
   def test_glossterm_in_table_cell_links_to_glossary_entry

@@ -50,7 +50,7 @@ Words in other languages keep underscores.
 An example made only of natural-language paragraphs renders them as block quotes, like the translation of a Lojban example; place-structure lines stay plain, and a paragraph with a literal place token such as `ka1` counts as a place-structure line.
 The §2.1 diagram prints its source text alternative (Unicode box drawing) in a `text` fence instead of the picture.
 Chapter pictures are centered. The converter rounds the display width to the nearest pixel, using the smaller of the natural width, 528 px (60% of an assumed 880 px column) and the width at 350 px tall. On narrower screens a picture can fill the column.
-`scripts/gfm-zbalermorna.py` renders each distinct Zbalermorna string to a white-backed PNG with the book's Crisa font, and `scripts/gfm-assets.py` copies the chapter pictures, giving transparent ones a white backing.
+`scripts/gfm-zbalermorna.py` renders each distinct Zbalermorna string to a white-backed PNG with the book's Crisa CLL font, and `scripts/gfm-assets.py` copies the chapter pictures, giving transparent ones a white backing.
 Status notes use `scripts/status_labels.rb`, and gloss cells come from `table_row_by_words` in `scripts/gloss-cells.rb`, the same helpers the other formats use.
 
 GitHub presents the result with its own limits: wide tables can scroll or wrap on screen, inline `` $`...`$ `` and fenced ```` ```math ```` formulas render through GitHub's math support, and custom anchors work through the lowercase `<a name>` targets the build emits.

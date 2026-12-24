@@ -67,7 +67,7 @@ CJK_FONTS = {
     "ko": Path("assets/fonts/noto-cjk-korean-serif.otf"),
     "zh": Path("assets/fonts/noto-cjk-simplified-chinese-serif.otf"),
 }
-CRISA = Path("assets/fonts/crisa-regular.otf")
+CRISA = Path("assets/fonts/crisa-cll.otf")
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 
@@ -246,6 +246,9 @@ def process(package, source, check=False):
         scripts = {"Hani", "Hang"} if language == "ko" else {"Hani", "Bopo"}
         required[path].update(ord(char) for char in by_language[language] if script(char) in scripts)
     required[CRISA].update(point for point in points if 0xED80 <= point <= 0xEDBF)
+    # The dotted circle for bare Zbalermorna marks must come from Crisa CLL
+    # itself, never from a fallback font (issue #617).
+    required[CRISA].update(point for point in points if point == 0x25CC)
 
     for path in sorted(references | {path for path, chars in required.items() if chars}):
         if path not in references:

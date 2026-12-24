@@ -125,7 +125,7 @@ def main(argv):
 
     # --- New glyph: the dotted circle, twelve dots on a ring. ---
     top = font["CFF "].cff.topDictIndex[0]
-    private = top.Private if hasattr(top, "Private") else top.FDArray[0].Private
+    private = top.Private
     glyph_set = font.getGlyphSet()
     pen = T2CharStringPen(ADVANCE - private.nominalWidthX, glyph_set)
     k = 0.5523
@@ -180,9 +180,7 @@ def main(argv):
     for record in font["name"].names:
         if record.nameID in (1, 4, 16):
             record.string = "Crisa CLL"
-        elif record.nameID == 6:
-            record.string = "CrisaCLL"
-        elif record.nameID == 3:
+        elif record.nameID in (3, 6):
             record.string = "CrisaCLL"
         elif record.nameID in (0, 10):
             text = record.toStr()

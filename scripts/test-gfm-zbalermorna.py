@@ -31,17 +31,32 @@ def ink_size(image):
     return bbox, (bbox[2] - bbox[0], bbox[3] - bbox[1])
 
 
-# The twelve dotted-circle strings of section 3.12: U+ED9A, U+25CC and
-# each of the ten vowel marks (the diphthongs are mark pairs).
+# The ten distinct dotted-circle strings of section 3.12: U+ED9A, U+25CC
+# and each of the ten vowel marks (the diphthongs are mark pairs). The i
+# and u strings also occur in the prose, for twelve uses in all.
 CIRCLE_STRINGS = [
     "\ued9a\u25cc" + mark
     for mark in ("\ueda0", "\ueda1", "\ueda2", "\ueda3", "\ueda4", "\ueda5",
                  "\ueda0\ueda4", "\ueda0\ueda2", "\ueda1\ueda2", "\ueda3\ueda2")
-] + ["\ued9a\u25cc\ueda2", "\ued9a\u25cc\ueda4"]
+]
+CENTER_TOLERANCE = 8  # pixels at the 112px render size
+
+
+def draw_at(text, font):
+    """The ink of a string drawn at a fixed position, as a set of points."""
+    image = Image.new("L", (1024, 1024), 255)
+    ImageDraw.Draw(image).text((512, 512), text, font=font, fill=0,
+                               features=zbale.FEATURES)
+    gray = image.point(lambda v: 255 if v < 128 else 0)
+    bbox = gray.getbbox()
+    assert bbox is not None, f"rendering has no ink for {text!r}"
+    return {(x, y) for y in range(bbox[1], bbox[3]) for x in range(bbox[0], bbox[2])
+            if gray.getpixel((x, y))}, bbox
 
 
 def check_circle_strings(font):
-    _, circle_size = ink_size(zbale.render("\u25cc", font))
+    circle, circle_bbox = draw_at("\u25cc", font)
+    circle_center = (circle_bbox[0] + circle_bbox[2]) / 2
     for text in CIRCLE_STRINGS:
         image = zbale.render(text, font)
         bbox, size = ink_size(image)
@@ -51,12 +66,21 @@ def check_circle_strings(font):
         ImageDraw.Draw(big).text((512, 512), text, font=font, fill="black", features=zbale.FEATURES)
         _, unclipped = ink_size(big)
         assert size == unclipped, f"clipped ink for {text!r}: {size} != {unclipped}"
-        # The mark attaches above the circle: the pair is no wider than
-        # the circle alone, and taller, because the mark sits on top.
-        assert size[0] == circle_size[0], \
-            f"mark does not attach to the circle for {text!r}: width {size[0]} != {circle_size[0]}"
-        assert size[1] > circle_size[1], \
-            f"no mark above the circle for {text!r}: height {size[1]} <= {circle_size[1]}"
+        # Draw the circle alone and the circle with its mark at the same
+        # baseline position. The mark must sit above: the lower edge of
+        # the ink stays where the circle's is, the ink reaches higher,
+        # and the added ink is centred over the circle.
+        pair, pair_bbox = draw_at(text, font)
+        assert pair_bbox[3] == circle_bbox[3], \
+            f"lower ink edge moved for {text!r}: {pair_bbox[3]} != {circle_bbox[3]}"
+        assert pair_bbox[1] < circle_bbox[1], \
+            f"no ink above the circle for {text!r}: top {pair_bbox[1]} >= {circle_bbox[1]}"
+        added = pair - circle
+        assert added, f"the mark added no ink for {text!r}"
+        added_center = sum(x for x, _ in added) / len(added)
+        assert abs(added_center - circle_center) <= CENTER_TOLERANCE, \
+            f"mark not centred over the circle for {text!r}: " \
+            f"centre {added_center:.1f} vs circle {circle_center:.1f}"
 
 
 def main():

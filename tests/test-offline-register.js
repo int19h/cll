@@ -279,7 +279,7 @@ async function settle() {
       href: BOOK + 'final.css',
       cssRules: [
         new FontFaceRule('"noto-cjk-korean-serif"', 'url("./assets/fonts/noto-cjk-korean-serif.otf")'),
-        new FontFaceRule('crisa', 'url(./assets/fonts/crisa-regular.otf)'),
+        new FontFaceRule('crisa', 'url(./assets/fonts/crisa-cll.otf)'),
         { style: {}, cssRules: [new FontFaceRule("'noto-cjk-korean-serif'", "url('assets/fonts/other.otf') format('opentype')")] },
       ],
     }],

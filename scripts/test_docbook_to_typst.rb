@@ -63,7 +63,7 @@ class DocBookTypstTest < Minitest::Test
       <foreignphrase xml:lang="jbo">mi</foreignphrase></para>
       </chapter>
     XML
-    assert_includes source, '#text(font: "Crisa", size: 1.1em, weight: "regular", style: "normal", ligatures: true)[#text(lang: "jbo")[#text("' + "\uEDB0\uEDB2" + '")]]'
+    assert_includes source, '#text(font: "Crisa CLL", size: 1.1em, weight: "regular", style: "normal", ligatures: true)[#text(lang: "jbo")[#text("' + "\uEDB0\uEDB2" + '")]]'
     assert_includes source, '#emph[#text(lang: "jbo")[#text("mi")]]'
   end
 

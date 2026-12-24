@@ -1,9 +1,20 @@
-Crisa Regular
-The vendored Crisa file matches the upstream download byte for byte.
+Crisa CLL (modified from Crisa Regular)
+The book ships assets/fonts/crisa-cll.otf, a modified copy of Crisa. It is
+not identical to the upstream file. The unmodified upstream file is kept at
+sources/fonts/crisa-regular.otf, byte for byte as downloaded from
 https://jackhumbert.github.io/zbalermorna/fonts/crisa-regular.otf
+(SHA-256 ef36e1fb84c82f0902ccca282204bb2e7476dd20bd1490775a519750cebb41b9).
+scripts/make-crisa-cll.py makes crisa-cll.otf from that file. It adds a
+dotted circle glyph for U+25CC with mark anchors so that the bare
+Zbalermorna vowel marks attach to it, stops an extra period before such a
+mark, and renames the font to "Crisa CLL" / "CrisaCLL". Every other glyph,
+metric and layout rule is unchanged. A test in scripts/test-crisa-cll.py
+remakes the font and checks this. The normal build does not run the script.
 The copyright field records the 2011-2015 tyPoland Lukasz Dziedzic notice
-and Jack Humbert's 2019 adaptation. It reserves the name Lato. The OFL 1.1
-text comes from the Lato archive.
+and Jack Humbert's 2019 adaptation. It reserves the name Lato. The full
+SIL Open Font License 1.1 text is beside the font in
+assets/fonts/crisa-OFL.txt, as before. The OFL 1.1 text comes from the
+Lato archive.
 https://www.latofonts.com/files/Lato2OFL.zip
 
 Linux Libertine and Linux Biolinum

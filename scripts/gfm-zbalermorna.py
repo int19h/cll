@@ -52,7 +52,7 @@ def main(argv):
     if not features.check("raqm"):
         raise SystemExit("zbalermorna: Pillow RAQM shaping support is required")
     strings_path, outdir = Path(argv[1]), Path(argv[2])
-    font_path = argv[3] if len(argv) == 4 else "assets/fonts/crisa-regular.otf"
+    font_path = argv[3] if len(argv) == 4 else "assets/fonts/crisa-cll.otf"
     font = ImageFont.truetype(font_path, RENDER_SIZE)
     texts = [line for line in strings_path.read_text(encoding="utf-8").split("\n") if line != ""]
     outdir.mkdir(parents=True, exist_ok=True)

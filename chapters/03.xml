@@ -4190,7 +4190,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>a</letteral>
@@ -4200,7 +4200,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>e</letteral>
@@ -4210,7 +4210,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>i</letteral>
@@ -4220,7 +4220,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>o</letteral>
@@ -4230,7 +4230,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>u</letteral>
@@ -4242,7 +4242,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>y</letteral>
@@ -4252,7 +4252,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>au</letteral>
@@ -4262,7 +4262,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>ai</letteral>
@@ -4272,7 +4272,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>ei</letteral>
@@ -4282,7 +4282,7 @@
           <td>
             <simplelist type="vert">
               <member>
-                <foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase>
+                <foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase>
               </member>
               <member>
                 <letteral>oi</letteral>
@@ -4293,7 +4293,7 @@
       </informaltable>
     </para>
     <para>
-      Diacritic elements are written above radical elements, e.g. <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote><phrase xml:lang="jbo">drani</phrase></quote>),
+      The dotted circle stands for the letter that carries the mark. Diacritic elements are written above radical elements, e.g. <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote> (<quote><phrase xml:lang="jbo">drani</phrase></quote>),
       <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
       (<quote><phrase xml:lang="jbo">roda</phrase></quote>),
       <quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>
@@ -4305,7 +4305,7 @@
 Words in zbalermorna are separated with spaces.
     </para>
     <para>
-    The radical element for the Lojban letter <quote><phrase xml:lang="jbo">i</phrase></quote> (<quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels; it is not interchangeable with <quote><foreignphrase role="zbalermorna" xml:lang="jbo">    </foreignphrase></quote>. Similarly, the element for <quote><phrase xml:lang="jbo">u</phrase></quote> (<quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels and is not interchangeable with <quote><foreignphrase role="zbalermorna" xml:lang="jbo">    </foreignphrase></quote>).
+    The radical element for the Lojban letter <quote><phrase xml:lang="jbo">i</phrase></quote> (<quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels; it is not interchangeable with <quote><foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase></quote>. Similarly, the element for <quote><phrase xml:lang="jbo">u</phrase></quote> (<quote><foreignphrase role="zbalermorna" xml:lang="jbo"></foreignphrase></quote>) is only used in front of vowels and is not interchangeable with <quote><foreignphrase role="zbalermorna" xml:lang="jbo">◌</foreignphrase></quote>).
     </para>
     <para>When a fu'ivla or a cmavo starts with <quote><phrase xml:lang="jbo">i</phrase></quote> or <quote><phrase xml:lang="jbo">u</phrase></quote> and a vowel follows it, then in zbalermorna the radical for the initial period is not used.</para>
     <para>

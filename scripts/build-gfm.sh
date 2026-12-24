@@ -84,7 +84,7 @@ done
 echo "build-gfm: repeat render is byte-identical"
 bash scripts/safe-rm-tree.sh --root build/gfm-check "$stage2"
 
-"$python" scripts/gfm-zbalermorna.py build/gfm-check/zbalermorna.txt "$stage/assets/zbalermorna" assets/fonts/crisa-regular.otf
+"$python" scripts/gfm-zbalermorna.py build/gfm-check/zbalermorna.txt "$stage/assets/zbalermorna" assets/fonts/crisa-cll.otf
 "$python" scripts/gfm-assets.py build/gfm-check/manifest.json "$stage"
 "$python" scripts/check-gfm.py "$stage" build/gfm-check/manifest.json
 

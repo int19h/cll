@@ -349,11 +349,11 @@ class RoleMatchingTests(unittest.TestCase):
         rules = re.findall(r'(?m)^ *\.zbalermorna\s*\{([^}]+)\}', css)
         self.assertEqual(len(rules), 2)
         screen, print_rule = rules
-        self.assertIn('font-family: "crisa-regular1"', screen)
+        self.assertIn('font-family: "Crisa CLL"', screen)
         self.assertIn('font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "hlig" 1', screen)
         self.assertIn('-prince-text-replace: prince-force-ligatures', print_rule)
-        self.assertRegex(css, r'@font-face\s*\{\s*font-family: "crisa-regular1";\s*'
-                              r'src: url\("\./assets/fonts/crisa-regular\.otf"\)')
+        self.assertRegex(css, r'@font-face\s*\{\s*font-family: "Crisa CLL";\s*'
+                              r'src: url\("\./assets/fonts/crisa-cll\.otf"\)')
 
     def test_korean_font_and_language_stay_on_letters(self):
         paragraph = self.by_id['mixed-korean']

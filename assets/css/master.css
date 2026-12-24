@@ -272,8 +272,8 @@ special glyphs
   src: url("./assets/fonts/noto-cjk-simplified-chinese-serif.otf");
 }
 @font-face {
-  font-family: "crisa-regular1";
-  src: url("./assets/fonts/crisa-regular.otf");
+  font-family: "Crisa CLL";
+  src: url("./assets/fonts/crisa-cll.otf");
 }
 @font-face {
   font-family: "Linux Libertine";
@@ -301,7 +301,7 @@ math {
 }
 
 .zbalermorna {
-  font-family: "crisa-regular1";
+  font-family: "Crisa CLL";
   font-style: normal;
   font-size: 110%;
   font-weight: 100;

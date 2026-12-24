@@ -68,15 +68,16 @@ def check_circle_strings(font):
         assert size == unclipped, f"clipped ink for {text!r}: {size} != {unclipped}"
         # Draw the circle alone and the circle with its mark at the same
         # baseline position. The mark must sit above: the lower edge of
-        # the ink stays where the circle's is, the ink reaches higher,
-        # and the added ink is centred over the circle.
+        # the ink stays where the circle's is, all the added ink is above
+        # the circle, and the added ink is centred over the circle.
         pair, pair_bbox = draw_at(text, font)
         assert pair_bbox[3] == circle_bbox[3], \
             f"lower ink edge moved for {text!r}: {pair_bbox[3]} != {circle_bbox[3]}"
-        assert pair_bbox[1] < circle_bbox[1], \
-            f"no ink above the circle for {text!r}: top {pair_bbox[1]} >= {circle_bbox[1]}"
         added = pair - circle
         assert added, f"the mark added no ink for {text!r}"
+        assert max(y for _, y in added) < circle_bbox[1], \
+            f"added ink is not all above the circle for {text!r}: " \
+            f"lowest added ink at y {max(y for _, y in added)} >= {circle_bbox[1]}"
         added_center = sum(x for x, _ in added) / len(added)
         assert abs(added_center - circle_center) <= CENTER_TOLERANCE, \
             f"mark not centred over the circle for {text!r}: " \

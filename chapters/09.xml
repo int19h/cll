@@ -237,19 +237,19 @@
         <gloss>Goes - to-Boston</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>la .atlantas.</jbo>
-        <gloss>from-that-named Atlanta</gloss>
-        <gloss>- from-Atlanta</gloss>
+        <jbo>… la .atlantas.</jbo>
+        <gloss>… from-that-named Atlanta</gloss>
+        <gloss>… - from-Atlanta</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>lo dargu</jbo>
-        <gloss>via-the road</gloss>
-        <gloss>via-the road</gloss>
+        <jbo>… lo dargu</jbo>
+        <gloss>… via-the road</gloss>
+        <gloss>… via-the road</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>lo karce</jbo>
-        <gloss>using-the car.</gloss>
-        <gloss>using-the car.</gloss>
+        <jbo>… lo karce</jbo>
+        <gloss>… using-the car.</gloss>
+        <gloss>… using-the car.</gloss>
         <natlang>Look: a goer to Boston from Atlanta via the road using the car!</natlang>
       </interlinear-gloss>
     </example>
@@ -2100,8 +2100,8 @@
         <gloss>I speak in-language that-named Lojban</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>bai tu'a la .frank.</jbo>
-        <gloss>with-compeller some-act-by that-named Frank.</gloss>
+        <jbo>… bai tu'a la .frank.</jbo>
+        <gloss>… with-compeller some-act-by that-named Frank.</gloss>
         <natlang>I speak in Lojban, under compulsion by Frank.</natlang>
       </interlinear-gloss>
     </example>
@@ -2149,8 +2149,8 @@
         <gloss>I speak in-some-language -</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>bai tu'a la .frank.</jbo>
-        <gloss>under-compulsion-by some-act-by that-named Frank.</gloss>
+        <jbo>… bai tu'a la .frank.</jbo>
+        <gloss>… under-compulsion-by some-act-by that-named Frank.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -2526,8 +2526,8 @@
         <gloss>That-named Frank likes that-named Betty,</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>ne semau la .meiris.</jbo>
-        <gloss>which-is more-than that-named Mary.</gloss>
+        <jbo>… ne semau la .meiris.</jbo>
+        <gloss>… which-is more-than that-named Mary.</gloss>
         <natlang>Frank likes Betty more than (he likes) Mary.</natlang>
       </interlinear-gloss>
     </example>
@@ -2554,8 +2554,8 @@
         <gloss>That-named Frank likes that-named Mary,</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>ne seme'a la .betis.</jbo>
-        <gloss>which-is less-than that-named Betty.</gloss>
+        <jbo>… ne seme'a la .betis.</jbo>
+        <gloss>… which-is less-than that-named Betty.</gloss>
         <natlang>Frank likes Mary less than (he likes) Betty.</natlang>
       </interlinear-gloss>
     </example>
@@ -2636,16 +2636,16 @@
         <gloss>The quantity-of that-named Frank's</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>nelci la .betis. cu</jbo>
-        <gloss>liking that-named Betty -</gloss>
+        <jbo>… nelci la .betis. cu</jbo>
+        <gloss>… liking that-named Betty -</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>zmadu lo ni la .frank.</jbo>
-        <gloss>is-more-than the quantity-of that-named Frank's</gloss>
+        <jbo>… zmadu lo ni la .frank.</jbo>
+        <gloss>… is-more-than the quantity-of that-named Frank's</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>nelci la .meiris.</jbo>
-        <gloss>liking that-named Mary.</gloss>
+        <jbo>… nelci la .meiris.</jbo>
+        <gloss>… liking that-named Mary.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent"><indexterm type="general"><primary>modals in relative phrases</primary><secondary>list</secondary>

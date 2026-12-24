@@ -617,8 +617,8 @@
         <gloss>You (Not!) like a-group-of cats</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>.i di'u jitfa jufra</jbo>
-        <gloss>. The-previous-utterance is-a-false sentence.</gloss>
+        <jbo>… .i di'u jitfa jufra</jbo>
+        <gloss>… . The-previous-utterance is-a-false sentence.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent"><indexterm type="lojban-word"><primary><phrase xml:lang="jbo">ti</phrase>-series</primary><secondary>contrasted with <phrase xml:lang="jbo">di'u</phrase>-series pro-sumti</secondary>
@@ -886,8 +886,8 @@
         <gloss>That-named Alice goes-to the store</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>.i ko'a goi la .alis. cu blanu</jbo>
-        <gloss>. It-1, also-known-as that-named Alice , is-blue.</gloss>
+        <jbo>… .i ko'a goi la .alis. cu blanu</jbo>
+        <gloss>… . It-1, also-known-as that-named Alice , is-blue.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">
@@ -915,8 +915,8 @@
         <gloss>That-named Alice goes-to the store</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>.i la .alis. goi ko'a cu blanu</jbo>
-        <gloss>. That-named Alice, also-known-as it-1, -- is-blue.</gloss>
+        <jbo>… .i la .alis. goi ko'a cu blanu</jbo>
+        <gloss>… . That-named Alice, also-known-as it-1, -- is-blue.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -1463,8 +1463,8 @@
         <gloss>That-named Alice goes-to the store</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>.i ri goi ko'a blanu</jbo>
-        <gloss>. It-last-mentioned also-known-as it-1 is-blue.</gloss>
+        <jbo>… .i ri goi ko'a blanu</jbo>
+        <gloss>… . It-last-mentioned also-known-as it-1 is-blue.</gloss>
       </interlinear-gloss>
     </example>
     <para role="noindent">
@@ -1971,8 +1971,8 @@
         <gloss>A-group-of living-things --</gloss>
       </interlinear-gloss>
       <interlinear-gloss>
-        <jbo>se--zbasu zi'o - loi selci</jbo>
-        <gloss>is-made [without-maker] from a-group-of cells.</gloss>
+        <jbo>… se--zbasu zi'o - loi selci</jbo>
+        <gloss>… is-made [without-maker] from a-group-of cells.</gloss>
       </interlinear-gloss>
     </example>
     <para role="indent">

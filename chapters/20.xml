@@ -633,8 +633,8 @@
       <gloss>The-number array( one, two ) plus array( three, four) equals</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>li jo'i voboi xaboi</jbo>
-      <gloss>the-number array( four, six).</gloss>
+      <jbo>… li jo'i voboi xaboi</jbo>
+      <gloss>… the-number array( four, six).</gloss>
       <natlang>
         <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>)</mo></mrow></mrow></mmlinlinemath>
       </natlang>
@@ -1078,8 +1078,8 @@
       <gloss>The-number the-operator( tangent )</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>vei pai fe'i re [ve'o] du li ci'i</jbo>
-      <gloss>( π / 2 ) = the-number infinity.</gloss>
+      <jbo>… vei pai fe'i re [ve'o] du li ci'i</jbo>
+      <gloss>… ( π / 2 ) = the-number infinity.</gloss>
       <natlang><mmlinlinemath><mrow><mi>tan</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>π</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></mmlinlinemath></natlang>
     </interlinear-gloss>
     <bridgehead>
@@ -1096,8 +1096,8 @@
       <gloss>The-number -- quantity-of length -- times</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>ni'e ni ganra [te'u] pi'i</jbo>
-      <gloss>-- quantity-of width -- times</gloss>
+      <jbo>… ni'e ni ganra [te'u] pi'i</jbo>
+      <gloss>… -- quantity-of width -- times</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
       <jbo>… ni'e ni condi te'u du li ni'e ni canlu</jbo>
@@ -1387,8 +1387,8 @@
       <gloss>The-number array( one, two ) plus array( three, four) equals</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>li jo'i voboi xaboi</jbo>
-      <gloss>the-number array( four, six).</gloss>
+      <jbo>… li jo'i voboi xaboi</jbo>
+      <gloss>… the-number array( four, six).</gloss>
       <natlang>
         <mmlinlinemath><mrow><mrow><mo>(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>)</mo></mrow><mo>+</mo><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>)</mo></mrow></mrow></mmlinlinemath>
       </natlang>
@@ -1493,8 +1493,8 @@
       <gloss>I (give the book ) and</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>lebna lo jdini vau - do [vau]</jbo>
-      <gloss>(take some money ) to/from you. -</gloss>
+      <jbo>… lebna lo jdini vau - do [vau]</jbo>
+      <gloss>… (take some money ) to/from you. -</gloss>
     </interlinear-gloss>
     <bridgehead>
       <anchor xml:id="VEI" xreflabel="VEI" />
@@ -1510,16 +1510,16 @@
       <gloss>The-number ( “n” plus one )</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>pi'i vei ny. su'i pa [ve'o] du</jbo>
-      <gloss>times ( “n” plus one ) equals</gloss>
+      <jbo>… pi'i vei ny. su'i pa [ve'o] du</jbo>
+      <gloss>… times ( “n” plus one ) equals</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>li ny. [bi'e] te'a re</jbo>
-      <gloss>the-number n [priority] power two</gloss>
+      <jbo>… li ny. [bi'e] te'a re</jbo>
+      <gloss>… the-number n [priority] power two</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>su'i re bi'e pi'i ny. su'i pa</jbo>
-      <gloss>plus two [priority] times “n” plus 1.</gloss>
+      <jbo>… su'i re bi'e pi'i ny. su'i pa</jbo>
+      <gloss>… plus two [priority] times “n” plus 1.</gloss>
       <natlang>
         <mmlinlinemath><mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>&InvisibleTimes;</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mmlinlinemath>
       </natlang>
@@ -1544,16 +1544,16 @@
       <gloss>The-number ( “n” plus one ) times</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>vei ny. su'i pa [ve'o] du</jbo>
-      <gloss>( “n” plus one ) equals</gloss>
+      <jbo>… vei ny. su'i pa [ve'o] du</jbo>
+      <gloss>… ( “n” plus one ) equals</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>li ny. [bi'e] te'a re su'i</jbo>
-      <gloss>the-number n [priority] power two plus</gloss>
+      <jbo>… li ny. [bi'e] te'a re su'i</jbo>
+      <gloss>… the-number n [priority] power two plus</gloss>
     </interlinear-gloss>
     <interlinear-gloss>
-      <jbo>re bi'e pi'i ny. su'i pa</jbo>
-      <gloss>two [priority] times “n” plus 1.</gloss>
+      <jbo>… re bi'e pi'i ny. su'i pa</jbo>
+      <gloss>… two [priority] times “n” plus 1.</gloss>
       <natlang>
         <mmlinlinemath><mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>&InvisibleTimes;</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>&InvisibleTimes;</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mmlinlinemath>
       </natlang>

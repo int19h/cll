@@ -20,6 +20,8 @@ jobs:
         run: python3 scripts/test-docbook-diff-deletions.py
       - name: Ligatures stay inside comparison changes
         run: python3 scripts/test-docbook-diff-style.py
+      - name: Zbalermorna runs stay whole in DocBook comparisons
+        run: python3 scripts/test-docbook-diff-zbalermorna.py
       - name: Table-of-contents markers in DocBook comparisons
         run: python3 scripts/test-docbook-diff-toc.py
       - name: Table-row markers in DocBook comparisons
@@ -83,6 +85,10 @@ jobs:
               node tests/browser-diff-reading-bar.cjs "$browser" \
                 "$RUNNER_TEMP/diff-bar/1.3.2/difference.html" "$RUNNER_TEMP/diff-bar/1.3.7/difference.html"
           done
+      - name: Zbalermorna computed styles in Chromium
+        run: |
+          PLAYWRIGHT_CORE="$RUNNER_TEMP/cll-tools/node_modules/playwright-core" \
+            node tests/browser-diff-zbalermorna.cjs chromium
       - name: Comparison pages fit the window with release stylesheets in browsers
         run: |
           python3 tests/diff-width-fixtures.py "$RUNNER_TEMP/diff-width"

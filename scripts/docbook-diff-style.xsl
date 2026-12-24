@@ -28,6 +28,27 @@ span.added *, span.deleted * {
   font-variant-numeric: normal !important;
   font-feature-settings: "liga" 0, "clig" 0, "dlig" 0, "hlig" 0, "calt" 0, "frac" 0 !important;
 }
+/* A Zbalermorna phrase fully inside a change keeps Crisa's ligatures:
+   its liga feature joins two vowel marks into one diphthong mark and
+   draws the period, so turning it off breaks the letter. */
+:is(span.added, span.deleted) :is(.zbalermorna, [lang="zlm"]),
+:is(.zbalermorna, [lang="zlm"]) :is(span.added, span.deleted),
+:is(span.added, span.deleted) :is(.zbalermorna, [lang="zlm"]) *,
+:is(.zbalermorna, [lang="zlm"]) :is(span.added, span.deleted) * {
+  font-variant-ligatures: normal !important;
+  font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "hlig" 1 !important;
+}
+/* The old spelling of the marker (lang="zlm") predates the book's
+   zbalermorna class. The book of 1.3.7 gives both phrase elements,
+   the span and the em inside it, its Crisa face, normal style, 110%
+   size and weight 100, so this rule matches each of them. A revision
+   span itself gets no size. */
+:is(span.added, span.deleted) [lang="zlm"]:not(.zbalermorna) {
+  font-family: "Crisa CLL", "crisa-regular1";
+  font-style: normal;
+  font-size: 110%;
+  font-weight: 100;
+}
 span.added::before, span.added::after,
 span.deleted::before, span.deleted::after { content: "\200c"; }
 div.added    { background-color: #e5fbe4; border-left: 4px solid #97f295;

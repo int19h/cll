@@ -751,8 +751,8 @@ MOVED = ('move', 'movechg')
 
 # ---------------------------------------------------------------- word-level engine
 
-TOK = re.compile(r"\s+|\.?[\w'’]+(?:-[\w'’]+)*|[^\w\s]", re.UNICODE)
-WORDTOK = re.compile(r'\s+|\S+')
+TOK = re.compile(r"[\uED80-\uEDBF\u25CC]+|\s+|\.?[\w'’]+(?:-[\w'’]+)*|[^\w\s]", re.UNICODE)
+WORDTOK = re.compile(r'[\uED80-\uEDBF\u25CC]+|\s+|[^\s\uED80-\uEDBF\u25CC]+')
 
 
 class Seg:

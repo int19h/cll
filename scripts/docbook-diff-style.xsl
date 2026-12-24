@@ -28,6 +28,26 @@ span.added *, span.deleted * {
   font-variant-numeric: normal !important;
   font-feature-settings: "liga" 0, "clig" 0, "dlig" 0, "hlig" 0, "calt" 0, "frac" 0 !important;
 }
+/* A Zbalermorna phrase fully inside a change keeps Crisa's ligatures:
+   its liga feature joins two vowel marks into one diphthong mark and
+   draws the period, so turning it off breaks the letter. */
+span.added .zbalermorna, span.deleted .zbalermorna,
+span.added [lang="zlm"], span.deleted [lang="zlm"],
+.zbalermorna span.added, .zbalermorna span.deleted,
+[lang="zlm"] span.added, [lang="zlm"] span.deleted,
+span.added .zbalermorna *, span.deleted .zbalermorna *,
+span.added [lang="zlm"] *, span.deleted [lang="zlm"] *,
+.zbalermorna span.added *, .zbalermorna span.deleted *,
+[lang="zlm"] span.added *, [lang="zlm"] span.deleted * {
+  font-variant-ligatures: normal !important;
+  font-feature-settings: "liga" 1, "clig" 1, "dlig" 1, "hlig" 1 !important;
+  /* The old spelling of the marker (lang="zlm") predates the book's
+     zbalermorna class, so give it the same Crisa face the book uses. */
+  font-family: "Crisa CLL", "crisa-regular1";
+  font-style: normal;
+  font-size: 110%;
+  font-weight: 100;
+}
 span.added::before, span.added::after,
 span.deleted::before, span.deleted::after { content: "\200c"; }
 div.added    { background-color: #e5fbe4; border-left: 4px solid #97f295;

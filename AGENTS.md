@@ -131,7 +131,7 @@ The full book build uses `Dockerfile` and `run_container.sh`. Prince produces th
 
 The `.env` file defines the edition's branding. `TITLE` gives the title, and `VERSION` gives the version. Optional `SUBTITL` gives the subtitle. `scripts/merge.sh` puts these values on the title page. An empty `SUBTITL` produces no subtitle element.
 
-Keep `main` at `<prefix>-<last release>+dev`, where the prefix (without a hyphen) is `colojban` for versions before 1.5.0 and `cabjbo` from 1.5.0 on. The last release includes prereleases. After `1.3.7`, keep `main` at `colojban-1.3.7+dev` until the final 1.5.0 is published, then move it to `cabjbo-1.5.0+dev`; publishing a 1.5.0 release candidate (its edition is `cabjbo-1.5.0-rcN`) does not move `main`. Published versions before 1.5.0 keep `colojban-<version>`. Before creating an `edition/X.Y.Z` branch, make sure that all branding values describe the intended release. Set that branch's `VERSION` to the release version. Do not retain an upstream title or a stale subtitle.
+Keep `main` at `<prefix>-<last release>+dev`, where the prefix (without a hyphen) is `colojban` for versions before 1.5.0 and `cabjbo` from 1.5.0 on. The last release includes prereleases. Keep `main` at `cabjbo-1.5.0+dev` until the next release. Published versions before 1.5.0 keep `colojban-<version>`. Before creating an `edition/X.Y.Z` branch, make sure that all branding values describe the intended release. Set that branch's `VERSION` to `<prefix>-X.Y.Z`, or to `<prefix>-X.Y.Z-rcN` for a release candidate (for example `cabjbo-1.6.0-rc1`); a bare number is not valid. Do not retain an upstream title or a stale subtitle.
 
 A release uses tag `vX.Y.Z` at the exact published commit on `edition/X.Y.Z`. The `pages` branch lists it in `pages/versions.tsv`. Its optional third column lists formats, separated by commas. An empty or missing column means `html,epub,pdf`.
 
@@ -147,11 +147,11 @@ The formats select these release files:
 - `pdf-context` selects `cll-context.pdf`.
 - `markdown` selects the Markdown edition. It adds no release file. The site's start page links the edition for the newest final release, and the page of past versions links it for earlier final releases. Nothing else on the site changes.
 
-Any combination works, but `markdown` needs at least one other format. Comparison pages require `html` because they use the online book's assets. Each release must contain exactly the files that its formats select. Versions 1.3.6 and 1.3.7 list `html,epub,pdf,pdf-weasyprint`. Among the additional PDF engines, only WeasyPrint is ready for publication. Typst and ConTeXt need more work before publication.
+Any combination works, but `markdown` needs at least one other format. Comparison pages require `html` because they use the online book's assets. Each release must contain exactly the files that its formats select. Versions 1.3.6 and 1.3.7 list `html,epub,pdf,pdf-weasyprint`. Version 1.5.0 lists `html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown`. Among the additional PDF engines, only WeasyPrint is ready for publication. Typst and ConTeXt need more work before publication.
 
 A prerelease is a version before its final release. For example, version `1.3.6-rc1` uses tag `v1.3.6-rc1` and its own branch, `edition/1.3.6-rc1`. Mark its GitHub release as a prerelease. Keep its branding consistent with that version. Never reuse an edition branch for the final release.
 
-Versions 1.3.6 and 1.3.7 were published directly, without a release candidate. Both use `html,epub,pdf,pdf-weasyprint`.
+Versions 1.3.6, 1.3.7 and 1.5.0 were published directly, without a release candidate. Versions 1.3.6 and 1.3.7 use `html,epub,pdf,pdf-weasyprint`. Version 1.5.0 uses `html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown`.
 
 The site builds prereleases but omits them from the top-level start page. Readers reach each prerelease through its GitHub release links. `/latest/` selects the newest final release. If no final release exists, the site has no `/latest/` redirect.
 
@@ -163,7 +163,7 @@ Follow this release order:
 4. Make sure that the draft contains the correct files and notes, and do the draft check below for the final source commit.
 5. Publish the release when the current task authorizes publication.
 6. If the published release is the newest final release, run the Pages workflow on `pages` (`gh workflow run pages.yml --ref pages -R OWNER/REPO`), wait for it to succeed, and make sure that the start page, the page of past versions and `/latest/` show the new release. Publication itself starts no deployment, and a published release candidate stays off those pages, so this step does not apply to one.
-7. After publication, set `VERSION="<prefix>-X.Y.Z+dev"` in `.env` on `main` (prefix `colojban` before 1.5.0, `cabjbo` from 1.5.0 on), and update the guidance that names the last release, here and in `docs/releasing.md`, as for 1.3.7.
+7. After publication, set `VERSION="<prefix>-<version>+dev"` in `.env` on `main`, where `<version>` is `X.Y.Z` or `X.Y.Z-rcN` for a release candidate (prefix `colojban` before 1.5.0, `cabjbo` from 1.5.0 on), and update the guidance that names the last release, here and in `docs/releasing.md`, as for 1.5.0.
 
 Check the draft before publication, and check it again after any change to it.
 A push to an edition branch starts no workflow.

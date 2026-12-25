@@ -21,7 +21,7 @@ An empty `SUBTITL` produces no subtitle element.
 Make sure that the title and subtitle contain no stale upstream branding.
 
 Create `edition/<version>` at the intended release commit.
-Set its `.env` value for `VERSION` to the edition version for that release: `colojban-<version>` before 1.5.0, `cabjbo-<version>` from 1.5.0 on (a release candidate follows its base version, so a release candidate for a version from 1.5.0 on is `cabjbo-<version>-rcN`).
+Set its `.env` value for `VERSION` to `<prefix>-X.Y.Z` for that release, with `colojban` before 1.5.0 and `cabjbo` from 1.5.0 on, or to `<prefix>-X.Y.Z-rcN` for a release candidate (for example `cabjbo-1.6.0-rc1`); a bare number is not valid.
 Commit that change on the edition branch.
 Keep `main` at `<prefix>-<last release>+dev` with the same prefix rule (the prefix, without a hyphen, is `colojban` or `cabjbo`).
 The last release includes prereleases.
@@ -241,7 +241,7 @@ After publication, set `VERSION="<prefix>-<version>+dev"` in `.env` on `main`, w
 Update the guidance that names the last release, in this guide and in the "Releases" section of `AGENTS.md`.
 After 1.3.7, for example, `main` moved to `colojban-1.3.7+dev`.
 After 1.5.0, `main` moved to `cabjbo-1.5.0+dev`.
-A published release candidate does not move `main`.
+After a published `1.6.0-rc1`, for example, `main` moves to `cabjbo-1.6.0-rc1+dev`.
 Published versions before 1.5.0 keep the `colojban` prefix.
 
 The site builds prereleases but omits them from the top-level start page.

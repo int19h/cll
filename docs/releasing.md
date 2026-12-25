@@ -21,16 +21,16 @@ An empty `SUBTITL` produces no subtitle element.
 Make sure that the title and subtitle contain no stale upstream branding.
 
 Create `edition/<version>` at the intended release commit.
-Set its `.env` value for `VERSION` to the edition version for that release: `colojban-<version>` before 1.5.0, `cabjbo-<version>` from 1.5.0 on (a release candidate follows its base version, so a published 1.5.0 release candidate is `cabjbo-1.5.0-rcN`).
+Set its `.env` value for `VERSION` to the edition version for that release: `colojban-<version>` before 1.5.0, `cabjbo-<version>` from 1.5.0 on (a release candidate follows its base version, so a release candidate for a version from 1.5.0 on is `cabjbo-<version>-rcN`).
 Commit that change on the edition branch.
 Keep `main` at `<prefix>-<last release>+dev` with the same prefix rule (the prefix, without a hyphen, is `colojban` or `cabjbo`).
 The last release includes prereleases.
-After `1.3.7`, use `colojban-1.3.7+dev` on `main` until the final 1.5.0 is published, then `cabjbo-1.5.0+dev`; a published 1.5.0 release candidate does not move `main`.
+Use `cabjbo-1.5.0+dev` on `main` until the next release.
 
 For example, `1.3.6-rc1` uses branch `edition/1.3.6-rc1` and tag `v1.3.6-rc1`.
 The final `1.3.6` release uses its own `edition/1.3.6` branch and `v1.3.6` tag.
 Never reuse a prerelease branch for the final release.
-Versions 1.3.6 and 1.3.7 were published directly, without a release candidate.
+Versions 1.3.6, 1.3.7 and 1.5.0 were published directly, without a release candidate.
 
 ## Write the release notes
 
@@ -96,6 +96,7 @@ Any combination works, but `markdown` needs at least one other format.
 Only an edition branch whose `scripts/Makefile` has the targets `epub_ruby` and `epub_tables` can list `epub-ruby` and `epub-tables`.
 Comparison pages require `html` because they use the online book's assets.
 Versions `1.3.6` and `1.3.7` use `html,epub,pdf,pdf-weasyprint`.
+Version `1.5.0` uses `html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown`.
 Typst and ConTeXt need more work before publication.
 
 These example rows contain tab characters between columns.
@@ -105,8 +106,7 @@ The row of 1.3.7, which has no Markdown edition:
 1.3.7	edition/1.3.7	html,epub,pdf,pdf-weasyprint
 ```
 
-A row that keeps those four formats and adds the two other ePub files and the Markdown edition, as for 1.5.0.
-The real row lists every format of that release, so it can list more:
+The row of 1.5.0, which keeps those four formats and adds the two other ePub files and the Markdown edition:
 
 ```text
 1.5.0	edition/1.5.0	html,epub,epub-ruby,epub-tables,pdf,pdf-weasyprint,markdown
@@ -239,7 +239,10 @@ Publication itself starts no deployment. This deploy is what updates the site: t
 
 After publication, set `VERSION="<prefix>-<version>+dev"` in `.env` on `main`, with prefix `colojban` before 1.5.0 and `cabjbo` from 1.5.0 on (prefix without a hyphen).
 Update the guidance that names the last release, in this guide and in the "Releases" section of `AGENTS.md`.
-After 1.3.7, for example, `main` moved to `colojban-1.3.7+dev`; after the final 1.5.0 it moves to `cabjbo-1.5.0+dev`, while a published 1.5.0 release candidate leaves it at `colojban-1.3.7+dev`. Published versions before 1.5.0 keep the `colojban` prefix.
+After 1.3.7, for example, `main` moved to `colojban-1.3.7+dev`.
+After 1.5.0, `main` moved to `cabjbo-1.5.0+dev`.
+A published release candidate does not move `main`.
+Published versions before 1.5.0 keep the `colojban` prefix.
 
 The site builds prereleases but omits them from the top-level start page.
 Readers reach prereleases through their GitHub release links.
